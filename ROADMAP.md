@@ -64,9 +64,13 @@ Nothing comes over from the prototype unless we know it may be sold.
       delivered, bodies and movement stats (Darwin from Brik's, DudDud from Talon's with a third jump), no moves.
       The other 11 stay loaded as extras for the sim checks.
 - [ ] Their moves, clips and hitbox fit: built by the owner in the Move Lab (`Scenes/CombatVFX_TestArena`, MOVE LAB)
-- [ ] Skin weights: the starter rigs smear the arms on large rotations (seen when retargeting library clips onto
-      Darwin); needs weight cleanup in Blender before big swings look right. Darwin is about 96,000 triangles: a game
-      version around 30,000 is needed for 4 fighters on screen
+- [x] Rig cleanup (2026-12-09, `tools/rigfix`): bones renamed to the runtime's names (hips, upperarm.l, lowerleg.r...)
+      so Move Lab reach, strikes, props and hit reactions find them; toes and handslot bones added; the stray
+      icosphere and the baked test clip removed. Darwin re-skinned from a closed stand-in body, so the arms hold
+      their shape when raised or out (the fur used to stretch from the chest). DudDud's pistols now follow his hands.
+      Darwin 96,191 to 28,856 triangles, DudDud 101,228 to 32,921.
+- [ ] Rig follow-ups: light specks in Darwin's fur after decimation; DudDud's mech claws stay with the backpack
+      when the pistols move (pose them in the Move Lab); no finger bones.
 - [ ] One or two original stages
 - [ ] Original UI identity: logo, menus and fighter select (no Smash look-alikes)
 - [ ] Original music and SFX: commission, licensed library, or synthesized

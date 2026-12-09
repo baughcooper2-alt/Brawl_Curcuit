@@ -17,6 +17,7 @@ BrawlCircuit/                    Unity 6 project
   Assets/BrawlCircuit/Tests/     sim checks (also run by SimTests)
   Assets/StreamingAssets/data/   fighters, stages and mechanics as JSON
 SimTests/                        .NET console runner for the sim checks (no Unity needed)
+tools/rigfix/                    Blender scripts that clean up a fighter GLB and render stress poses
 ```
 
 ## Run the sim checks

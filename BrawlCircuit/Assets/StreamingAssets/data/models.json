@@ -382,13 +382,13 @@
     },
     "darwin": {
       "anims": null,
-      "rootBone": "pelvis",
+      "rootBone": "hips",
       "states": {},
       "moves": {}
     },
     "duddud": {
       "anims": null,
-      "rootBone": "pelvis",
+      "rootBone": "hips",
       "states": {},
       "moves": {}
     }

@@ -1,0 +1,13 @@
+{
+  "_about": "Online play (ONLINE in the main menu): where session codes are looked up, how the two games find each other, and the short names in codes. Runtime/Net/OnlineSession.cs reads it; docs/ONLINE.md.",
+  "version": 2,
+  "server": "",
+  "key": "",
+  "stun": [
+    "stun.l.google.com:19302",
+    "stun1.l.google.com:19302",
+    "stun.cloudflare.com:3478"
+  ],
+  "connectSeconds": 15,
+  "codeNames": {}
+}

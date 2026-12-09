@@ -1,0 +1,143 @@
+{
+  "id": "twinspire",
+  "name": "Twin Spire",
+  "description": "Small deck, two low platforms and a high perch.",
+  "solids": [
+    {
+      "x1": -64,
+      "x2": 64,
+      "y1": -40,
+      "y2": 0,
+      "ledges": true
+    }
+  ],
+  "platforms": [
+    {
+      "x1": -52,
+      "x2": -26,
+      "y": 22
+    },
+    {
+      "x1": 26,
+      "x2": 52,
+      "y": 22
+    },
+    {
+      "x1": -10.5,
+      "x2": 10.5,
+      "y": 60
+    }
+  ],
+  "blast": {
+    "left": -220,
+    "right": 220,
+    "top": 195,
+    "bottom": -188
+  },
+  "camera": {
+    "left": -160,
+    "right": 160,
+    "top": 140,
+    "bottom": -138
+  },
+  "spawns": [
+    {
+      "x": -35,
+      "y": 0,
+      "facing": 1
+    },
+    {
+      "x": 35,
+      "y": 0,
+      "facing": -1
+    },
+    {
+      "x": -12,
+      "y": 0,
+      "facing": 1
+    },
+    {
+      "x": 12,
+      "y": 0,
+      "facing": -1
+    }
+  ],
+  "respawn": [
+    {
+      "x": -25,
+      "y": 80
+    },
+    {
+      "x": 25,
+      "y": 80
+    },
+    {
+      "x": -10,
+      "y": 85
+    },
+    {
+      "x": 10,
+      "y": 85
+    }
+  ],
+  "theme": {
+    "sky": 992032,
+    "fog": 992032,
+    "deck": 3099204,
+    "trim": 11075424,
+    "platform": 5601904
+  },
+  "derived": {
+    "surfaces": [
+      {
+        "x1": -64,
+        "x2": 64,
+        "y": 0,
+        "solid": true,
+        "solidIndex": 0
+      },
+      {
+        "x1": -50,
+        "x2": -20,
+        "y": 22,
+        "solid": false,
+        "solidIndex": -1
+      },
+      {
+        "x1": 20,
+        "x2": 50,
+        "y": 22,
+        "solid": false,
+        "solidIndex": -1
+      },
+      {
+        "x1": -12,
+        "x2": 12,
+        "y": 60,
+        "solid": false,
+        "solidIndex": -1
+      }
+    ],
+    "ledges": [
+      {
+        "x": -64,
+        "y": 0,
+        "side": -1,
+        "solidIndex": 0
+      },
+      {
+        "x": 64,
+        "y": 0,
+        "side": 1,
+        "solidIndex": 0
+      }
+    ]
+  },
+  "backdropZoom": 0.8,
+  "grade": {
+    "saturation": 1.08,
+    "bloom": 0.65,
+    "bloomThreshold": 0.74,
+    "vignette": 0.12
+  }
+}

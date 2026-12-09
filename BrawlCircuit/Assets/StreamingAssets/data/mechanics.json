@@ -1,0 +1,311 @@
+{
+  "tickRate": 60,
+  "BUFFER_FRAMES": 9,
+  "STICK_DEADZONE": 0.2,
+  "STICK_WALK_MIN": 0.2,
+  "WALK_CREEP": 0.08,
+  "WALK_CURVE_TO": 0.6,
+  "STICK_TILT": 0.5,
+  "STICK_SMASH": 0.8,
+  "STICK_FLICK_FROM": 0.3,
+  "SMASH_WINDOW": 4,
+  "CROUCH_Y": -0.5,
+  "PLATFORM_DROP_Y": -0.7,
+  "FASTFALL_Y": -0.66,
+  "TAPJUMP_Y": 0.66,
+  "CSTICK_THRESHOLD": 0.5,
+  "JUMP_SQUAT": 3,
+  "LANDING_LAG_NORMAL": 2,
+  "TURN_FRAMES": 11,
+  "DASH_TURN_MIN_FRAME": 1,
+  "SKID_FRAMES": 12,
+  "RUN_TURN_FRAMES": 10,
+  "RUN_TURN_FLIP_FRAME": 1,
+  "WALKOFF_KEEPS_GROUND_JUMP": false,
+  "FASTFALL_MIN_VY": 0,
+  "AIR_FRICTION_DEFAULT": 0.01,
+  "PLATFORM_DROP_FRAMES": 6,
+  "KB_WEIGHT_CONST": 200,
+  "KB_MULT": 1.4,
+  "KB_ADD": 18,
+  "HITSTUN_MULT": 0.4,
+  "LAUNCH_SPEED_MULT": 0.03,
+  "LAUNCH_DECAY": 0.051,
+  "LAUNCH_BURST_MAX": 1.6,
+  "LAUNCH_BURST_FULL": 250,
+  "LAUNCH_BEND_RATE": 0.4,
+  "LAUNCH_BEND_MAX": 8,
+  "TUMBLE_THRESHOLD": 80,
+  "ONE_V_ONE_DAMAGE_MULT": 1.2,
+  "DI_MAX_DEG": 18,
+  "LSI_UP": 0.095,
+  "LSI_DOWN": 0.08,
+  "SDI_DISTANCE": 1.5,
+  "SDI_THRESHOLD": 0.7,
+  "UPTHROW_LIFT": 180,
+  "UPTHROW_PER_PERCENT": 0.003,
+  "UPTHROW_PERCENT_CAP": 200,
+  "UPTHROW_LIFT_FADE": 200,
+  "CROUCH_CANCEL_KB": 0.85,
+  "CROUCH_CANCEL_HITLAG": 0.67,
+  "HITLAG_BASE": 4,
+  "HITLAG_PER_DMG": 0.43,
+  "HITLAG_MAX": 20,
+  "HITLAG_HEAVY_FROM": 14,
+  "HITLAG_HEAVY_PER_DMG": 0.25,
+  "RAGE_MIN_PERCENT": 35,
+  "RAGE_MAX_PERCENT": 150,
+  "RAGE_MAX_MULT": 1.1,
+  "HITSTUN_AIRDODGE_CANCEL": 40,
+  "HITSTUN_AERIAL_CANCEL": 45,
+  "HITSTUN_CANCEL_SPEED": 1.3,
+  "GROUND_BOUNCE_SPEED": 1.2,
+  "GROUND_BOUNCE_MULT": 0.8,
+  "CLANK_RANGE": 9,
+  "HITBOX_MAX_PRIORITY_ID": 16,
+  "STALE_TABLE": [
+    0.09,
+    0.0815,
+    0.0715,
+    0.0615,
+    0.0515,
+    0.0415,
+    0.0315,
+    0.0215,
+    0.0115
+  ],
+  "FRESH_BONUS": 1.05,
+  "SHORT_HOP_AERIAL_DAMAGE": 0.85,
+  "SHIELD_MAX": 50,
+  "SHIELD_DEPLETE": 0.15,
+  "SHIELD_REGEN": 0.08,
+  "SHIELD_DAMAGE_MULT": 1.19,
+  "SHIELD_DROP_FRAMES": 11,
+  "PARRY_WINDOW": 5,
+  "PARRY_ATTACKER_EXTRA_HITLAG": 11,
+  "PARRY_DEFENDER_EXTRA_HITLAG": 8,
+  "SHIELD_STUN_LOCK": 4,
+  "SHIELDSTUN_MULT": 0.8,
+  "SHIELDSTUN_AERIAL_MULT": 0.33,
+  "SHIELDSTUN_PROJECTILE_MULT": 0.29,
+  "SHIELD_PUSH_MULT": 0.09,
+  "SHIELD_PUSH_BASE": 0.35,
+  "SHIELD_PUSH_MAX": 1.8,
+  "SHIELD_MIN_HOLD": 4,
+  "SHIELD_BREAK_VY": 4.81,
+  "SHIELD_BREAK_STUN_BASE": 300,
+  "SHIELD_BREAK_STUN_MIN": 300,
+  "SHIELD_RESET_AFTER_BREAK": 30,
+  "SPOTDODGE": {
+    "total": 26,
+    "intangible": [
+      3,
+      17
+    ],
+    "cancel": 5
+  },
+  "ROLL": {
+    "total": 30,
+    "intangible": [
+      4,
+      15
+    ],
+    "distance": 32
+  },
+  "ROLL_BACK": {
+    "total": 35,
+    "intangible": [
+      5,
+      16
+    ],
+    "distance": 32
+  },
+  "BLOCK_SLOTS": 12,
+  "BLOCK_MAX_PER_FIGHTER": 6,
+  "BODY_PUSH_WIDTH": 0.6,
+  "HITBOX_SWEEP_MAX": 40,
+  "HITBOX_ARC_MAX": 3,
+  "JOSTLE_RATE": 0.4,
+  "JOSTLE_MAX_OVERLAP": 0.3,
+  "JOSTLE_MAX_STEP": 3,
+  "GRAB_REACH": 0.07,
+  "JAB_REACH": 0.04,
+  "AIRDODGE_NEUTRAL": {
+    "total": 49,
+    "intangible": [
+      3,
+      29
+    ],
+    "landing": 11
+  },
+  "AIRDODGE_DIR": {
+    "total": 56,
+    "intangible": [
+      3,
+      19
+    ],
+    "landing": 10,
+    "speed": 2.8,
+    "decay": 0.9,
+    "gravityOff": 26
+  },
+  "DODGE_STALE_ADD": 2,
+  "DODGE_STALE_MAX": 5,
+  "DODGE_STALE_DECAY": 120,
+  "TECH_WINDOW": 11,
+  "TECH_LOCKOUT": 40,
+  "TECH_INPLACE": {
+    "total": 26,
+    "intangible": [
+      1,
+      20
+    ]
+  },
+  "TECH_ROLL": {
+    "total": 40,
+    "intangible": [
+      1,
+      20
+    ],
+    "distance": 30
+  },
+  "KNOCKDOWN_BOUNCE": 26,
+  "KNOCKDOWN_WAIT_MAX": 100,
+  "GETUP": {
+    "total": 30,
+    "intangible": [
+      1,
+      22
+    ]
+  },
+  "GETUP_ROLL": {
+    "total": 35,
+    "intangible": [
+      1,
+      24
+    ],
+    "distance": 26
+  },
+  "GETUP_ATTACK": {
+    "total": 50,
+    "intangible": [
+      1,
+      21
+    ]
+  },
+  "LEDGE_BOX_X": 11,
+  "LEDGE_BOX_Y0": 6,
+  "LEDGE_BOX_Y1": 24,
+  "LEDGE_INWARD_TOLERANCE": 3,
+  "LEDGE_CATCH_FRAMES": 6,
+  "LEDGE_INTANGIBLE_FIRST": 36,
+  "LEDGE_HANG_MAX": 300,
+  "LEDGE_REGRAB_LOCK": 30,
+  "LEDGE_TRUMP_FRAMES": 30,
+  "LEDGE_GETUP": {
+    "total": 33,
+    "intangible": [
+      1,
+      30
+    ],
+    "rise": 18
+  },
+  "LEDGE_ROLL": {
+    "total": 49,
+    "intangible": [
+      1,
+      26
+    ],
+    "rise": 12,
+    "distance": 30
+  },
+  "LEDGE_JUMP": {
+    "total": 10,
+    "intangible": [
+      1,
+      10
+    ]
+  },
+  "LEDGE_ATTACK": {
+    "total": 55,
+    "intangible": [
+      1,
+      22
+    ],
+    "rise": 14
+  },
+  "GRAB_HOLD_BASE": 90,
+  "GRAB_HOLD_PER_PERCENT": 1,
+  "GRAB_MASH_REDUCE": 4,
+  "GRAB_RELEASE_FRAMES": 26,
+  "GRAB_RELEASE_PUSH": 1.1,
+  "GRAB_ACTIONABLE": 4,
+  "KO_WAIT": 60,
+  "RESPAWN_MAX_WAIT": 300,
+  "RESPAWN_INVINCIBLE": 120,
+  "COUNTDOWN_FRAMES": 150,
+  "RESULT_FRAMES": 180,
+  "SURGE_FILL_SECONDS": 180,
+  "SURGE_PER_DAMAGE": 0.4,
+  "SURGE_READY_FRAMES": 1200,
+  "BREAKER_FRAMES": 240,
+  "BREAKER_DAMAGE": 60,
+  "BREAKER_BKB": 30,
+  "BREAKER_KBG": 25,
+  "BREAKER_ANGLE": 80,
+  "SUDDEN_DEATH_PERCENT": 300,
+  "BREAKER_CALL_FRAMES": 0,
+  "SLOWMO_SECONDS": 1,
+  "SLOWMO_RATE": 0.25,
+  "BREAKER_KILL_KB": 420,
+  "HITBOXES_IN_HITLAG": 0,
+  "MOVEMENT_PRESETS": [
+    {
+      "name": "CLASSIC"
+    },
+    {
+      "name": "HALFWAY",
+      "ground": 1.22,
+      "accel": 1.5,
+      "traction": 1.22,
+      "air": 1.2,
+      "airAccel": 1.5,
+      "gravity": 1.2,
+      "fall": 1.15,
+      "turnDashDelay": 3,
+      "fullHopHeight": 1.06,
+      "shortHopHeight": 1.1,
+      "doubleJumpHeight": 1.06,
+      "shortHopWindow": 4,
+      "mech": {
+        "HITLAG_BASE": 5,
+        "HITLAG_PER_DMG": 0.54,
+        "HITLAG_HEAVY_PER_DMG": 0.12,
+        "HITLAG_MAX": 25,
+        "HITBOXES_IN_HITLAG": 1
+      }
+    },
+    {
+      "name": "FAST",
+      "ground": 1.45,
+      "accel": 2.0,
+      "traction": 1.45,
+      "air": 1.4,
+      "airAccel": 2.0,
+      "gravity": 1.4,
+      "fall": 1.3,
+      "turnDashDelay": 3,
+      "fullHopHeight": 1.12,
+      "shortHopHeight": 1.2,
+      "doubleJumpHeight": 1.12,
+      "shortHopWindow": 4,
+      "mech": {
+        "HITLAG_BASE": 6,
+        "HITLAG_PER_DMG": 0.65,
+        "HITLAG_HEAVY_PER_DMG": 0,
+        "HITLAG_MAX": 30,
+        "HITBOXES_IN_HITLAG": 1
+      }
+    }
+  ]
+}

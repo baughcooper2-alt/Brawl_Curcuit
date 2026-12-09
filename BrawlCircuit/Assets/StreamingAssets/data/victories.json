@@ -1,0 +1,4 @@
+{
+  "_note": "Every fighter's victory sequence on the results screen (Runtime/View/VictoryData.cs documents the fields; VictorySequence plays them; clips: tools/fighters/author_victory_anims.py -> models/victory_anims.glb). Times in seconds: 0-0.5 the wipe, 0.5-1.5 entrance, 1.5-4.5 celebration, 4.5-6.0 the final pose, then the loop. Positions in the fighter's heights; yaw 90 faces the camera, 180 the defeated (screen left). Checklist: docs/VICTORY_SCREENS.md.",
+  "fighters": {}
+}

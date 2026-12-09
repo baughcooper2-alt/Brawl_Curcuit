@@ -1,0 +1,77 @@
+{
+  "id": "testfloor",
+  "name": "Test Floor",
+  "description": "A long walk-off floor for the sim checks and training: no edges anyone reaches by accident.",
+  "solids": [
+    {
+      "x1": -864,
+      "x2": 864,
+      "y1": -432,
+      "y2": 0,
+      "ledges": false
+    }
+  ],
+  "platforms": [],
+  "blast": {
+    "left": -403.2,
+    "right": 403.2,
+    "top": 316.8,
+    "bottom": -302.4
+  },
+  "camera": {
+    "left": -288,
+    "right": 288,
+    "top": 187.2,
+    "bottom": -57.6
+  },
+  "spawns": [
+    {
+      "x": -75.6,
+      "y": 0,
+      "facing": 1
+    },
+    {
+      "x": 75.6,
+      "y": 0,
+      "facing": -1
+    },
+    {
+      "x": -27.4,
+      "y": 0,
+      "facing": 1
+    },
+    {
+      "x": 27.4,
+      "y": 0,
+      "facing": -1
+    }
+  ],
+  "respawn": [
+    {
+      "x": -46.1,
+      "y": 144
+    },
+    {
+      "x": 46.1,
+      "y": 144
+    },
+    {
+      "x": -17.3,
+      "y": 152.6
+    },
+    {
+      "x": 17.3,
+      "y": 152.6
+    }
+  ],
+  "theme": {
+    "sky": 6179468,
+    "fog": 6179468,
+    "deck": 6975612,
+    "trim": 10212410,
+    "platform": 6975612,
+    "under": 4864614,
+    "style": "tiles"
+  },
+  "minCamDist": 468
+}

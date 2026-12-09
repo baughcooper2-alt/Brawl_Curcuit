@@ -1,0 +1,26 @@
+{
+  "characters": [
+    "vanta",
+    "brik",
+    "zeph",
+    "sable",
+    "talon",
+    "marrow",
+    "vesper",
+    "rattle",
+    "pip",
+    "rivet",
+    "nib"
+  ],
+  "extras": [],
+  "stages": [],
+  "extraStages": [
+    "circuit",
+    "finalline",
+    "twinspire",
+    "thecircuit",
+    "thefinalline",
+    "thetwinspire",
+    "testfloor"
+  ]
+}

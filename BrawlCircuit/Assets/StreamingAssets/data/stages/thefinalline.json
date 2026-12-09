@@ -1,0 +1,100 @@
+{
+  "id": "thefinalline",
+  "name": "Final Line",
+  "description": "One wide flat deck. No platforms, no excuses. The story's full-size copy of the Final Line (built at the game's scale; the old one stays for the parity tests).",
+  "solids": [
+    {
+      "x1": -231,
+      "x2": 231,
+      "y1": -79,
+      "y2": 0,
+      "ledges": true
+    }
+  ],
+  "platforms": [],
+  "blast": {
+    "left": -520,
+    "right": 520,
+    "top": 440,
+    "bottom": -420
+  },
+  "camera": {
+    "left": -330,
+    "right": 330,
+    "top": 260,
+    "bottom": -240
+  },
+  "spawns": [
+    {
+      "x": -118,
+      "y": 0,
+      "facing": 1
+    },
+    {
+      "x": 118,
+      "y": 0,
+      "facing": -1
+    },
+    {
+      "x": -39,
+      "y": 0,
+      "facing": 1
+    },
+    {
+      "x": 39,
+      "y": 0,
+      "facing": -1
+    }
+  ],
+  "respawn": [
+    {
+      "x": -66,
+      "y": 197
+    },
+    {
+      "x": 66,
+      "y": 197
+    },
+    {
+      "x": -26,
+      "y": 210
+    },
+    {
+      "x": 26,
+      "y": 210
+    }
+  ],
+  "theme": {
+    "sky": 1904678,
+    "fog": 1904678,
+    "deck": 4009807,
+    "trim": 16736210,
+    "platform": 7035520
+  },
+  "derived": {
+    "surfaces": [
+      {
+        "x1": -231,
+        "x2": 231,
+        "y": 0,
+        "solid": true,
+        "solidIndex": 0
+      }
+    ],
+    "ledges": [
+      {
+        "x": -231,
+        "y": 0,
+        "side": -1,
+        "solidIndex": 0
+      },
+      {
+        "x": 231,
+        "y": 0,
+        "side": 1,
+        "solidIndex": 0
+      }
+    ]
+  },
+  "backdropZoom": 0.8
+}

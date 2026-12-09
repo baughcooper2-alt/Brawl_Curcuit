@@ -1,0 +1,4 @@
+{
+  "_about": "Circuit Breaker cutscenes (tools/fighters/breaker_scenes.py writes this; Runtime/View/BreakerScene.cs plays it)",
+  "scenes": {}
+}

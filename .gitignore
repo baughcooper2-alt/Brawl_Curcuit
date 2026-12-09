@@ -1,0 +1,20 @@
+# .NET test runner
+SimTests/bin/
+SimTests/obj/
+
+# Unity
+BrawlCircuit/[Ll]ibrary/
+BrawlCircuit/[Tt]emp/
+BrawlCircuit/[Oo]bj/
+BrawlCircuit/[Bb]uild/
+BrawlCircuit/[Bb]uilds/
+BrawlCircuit/[Ll]ogs/
+BrawlCircuit/[Uu]ser[Ss]ettings/
+BrawlCircuit/*.csproj
+BrawlCircuit/*.sln
+*.pidb.meta
+*.pdb.meta
+crashlytics-build.properties
+
+# Steam
+steam_appid.txt

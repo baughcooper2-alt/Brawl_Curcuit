@@ -1,0 +1,60 @@
+{
+  "characters": {
+    "brik": {
+      "attack": {
+        "glint": "#ffb347"
+      }
+    },
+    "marrow": {
+      "attack": {
+        "glint": "#9ec9ff",
+        "trail": "#9cc8ff"
+      }
+    },
+    "nib": {
+      "attack": {
+        "glint": "#fff36b"
+      }
+    },
+    "pip": {
+      "attack": {
+        "glint": "#ff6b3d"
+      }
+    },
+    "rattle": {
+      "attack": {
+        "glint": "#ffee58"
+      }
+    },
+    "rivet": {
+      "attack": {
+        "glint": "#ff9a3c"
+      }
+    },
+    "sable": {
+      "attack": {
+        "glint": "#b48cff"
+      }
+    },
+    "talon": {
+      "attack": {
+        "glint": "#ffcf5c"
+      }
+    },
+    "vanta": {
+      "attack": {
+        "glint": "#7fb8ff"
+      }
+    },
+    "vesper": {
+      "attack": {
+        "glint": "#8a7dff"
+      }
+    },
+    "zeph": {
+      "attack": {
+        "glint": "#6bfff2"
+      }
+    }
+  }
+}

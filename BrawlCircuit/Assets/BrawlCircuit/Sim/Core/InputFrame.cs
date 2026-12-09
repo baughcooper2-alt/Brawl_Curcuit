@@ -1,0 +1,37 @@
+// =============================================================================
+// InputFrame.cs - the ONLY thing the simulation receives each tick: two
+// quantized sticks and a button mask (port of src/input/inputFrame.js).
+// =============================================================================
+namespace BrawlCircuit.Sim
+{
+    public static class Btn
+    {
+        public const int Attack = 1, Special = 2, Jump = 4, Shield = 8, Grab = 16, Taunt = 32;
+        // The d-pad's taunts (Taunt is up): pressed, a fighter on the ground does that taunt if he has one.
+        public const int TauntSide = 64, TauntDown = 128;
+        public static readonly int[] List = { Attack, Special, Jump, Shield, Grab, Taunt };
+    }
+
+    public struct InputFrame
+    {
+        public double lx, ly, cx, cy;
+        public int buttons;
+
+        public static double Quantize(double v)
+        {
+            if (v > 1) v = 1;
+            if (v < -1) v = -1;
+            return SimMath.JsRound(v * 100) / 100;
+        }
+
+        public static InputFrame Make(double lx = 0, double ly = 0, double cx = 0, double cy = 0, int buttons = 0)
+        {
+            return new InputFrame { lx = Quantize(lx), ly = Quantize(ly), cx = Quantize(cx), cy = Quantize(cy), buttons = buttons };
+        }
+
+        public static readonly InputFrame Neutral = new InputFrame();
+
+        public bool Equals(InputFrame o) => lx == o.lx && ly == o.ly && cx == o.cx && cy == o.cy && buttons == o.buttons;
+        public override string ToString() => $"({lx},{ly} c{cx},{cy} b{buttons})";
+    }
+}

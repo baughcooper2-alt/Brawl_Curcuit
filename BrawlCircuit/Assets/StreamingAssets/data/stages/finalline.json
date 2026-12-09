@@ -1,0 +1,106 @@
+{
+  "id": "finalline",
+  "name": "Final Line",
+  "description": "One wide flat deck. No platforms, no excuses.",
+  "solids": [
+    {
+      "x1": -88,
+      "x2": 88,
+      "y1": -30,
+      "y2": 0,
+      "ledges": true
+    }
+  ],
+  "platforms": [],
+  "blast": {
+    "left": -245,
+    "right": 245,
+    "top": 205,
+    "bottom": -203
+  },
+  "camera": {
+    "left": -180,
+    "right": 180,
+    "top": 140,
+    "bottom": -143
+  },
+  "spawns": [
+    {
+      "x": -45,
+      "y": 0,
+      "facing": 1
+    },
+    {
+      "x": 45,
+      "y": 0,
+      "facing": -1
+    },
+    {
+      "x": -15,
+      "y": 0,
+      "facing": 1
+    },
+    {
+      "x": 15,
+      "y": 0,
+      "facing": -1
+    }
+  ],
+  "respawn": [
+    {
+      "x": -25,
+      "y": 75
+    },
+    {
+      "x": 25,
+      "y": 75
+    },
+    {
+      "x": -10,
+      "y": 80
+    },
+    {
+      "x": 10,
+      "y": 80
+    }
+  ],
+  "theme": {
+    "sky": 1904678,
+    "fog": 1904678,
+    "deck": 4009807,
+    "trim": 16736210,
+    "platform": 7035520
+  },
+  "derived": {
+    "surfaces": [
+      {
+        "x1": -88,
+        "x2": 88,
+        "y": 0,
+        "solid": true,
+        "solidIndex": 0
+      }
+    ],
+    "ledges": [
+      {
+        "x": -88,
+        "y": 0,
+        "side": -1,
+        "solidIndex": 0
+      },
+      {
+        "x": 88,
+        "y": 0,
+        "side": 1,
+        "solidIndex": 0
+      }
+    ]
+  },
+  "backdropZoom": 0.8,
+  "grade": {
+    "saturation": 1.08,
+    "bloom": 0.65,
+    "bloomThreshold": 0.74,
+    "vignette": 0.12
+  }
+}

@@ -86,6 +86,44 @@ namespace BrawlCircuit.Tests
             return null;
         }
 
+        // DudDud's own Circuit Breaker (data/characters/duddud.json "breaker", breakers.json "duddud_jungle"): the claws grab a rival
+        // in front, the throw slows the match and cuts to the cutscene, the match holds while its hits land, then the rival's
+        // launched upward.
+        public static string DudDudBreakerCutscene()
+        {
+            var w = World(c => { c.surge = true; c.players[0].charId = "duddud"; });
+            var a = w.fighters[0];
+            var rival = w.fighters[1];
+            var spec = GameData.Character("duddud").breaker;
+            if (spec == null || spec.scene != "duddud_jungle") return "DudDud has no jungle breaker";
+            Run(w, 30);
+            rival.x = a.x + a.facing * 9;
+            a.surge = 100;
+            a.surgeLeft = 600;
+            bool scene = false;
+            var inp = new InputFrame[2];
+            for (int k = 0; k < 400 && !scene; k++)
+            {
+                inp[0] = k == 0 ? I(0, 0, Btn.Special) : InputFrame.Neutral;
+                inp[1] = InputFrame.Neutral;
+                w.Step(inp);
+                foreach (var e in w.events) if (e.type == "breakerScene") scene = true;
+            }
+            if (!scene) return "the cutscene never started (state " + rival.state + ", move " + a.move + ")";
+            if (w.breakerScene != "duddud_jungle" || w.breakerVictim != 1) return "wrong scene or victim: " + w.breakerScene;
+            double rx = rival.x, ry = rival.y;
+            Run(w, spec.sceneFrames - 1);
+            if (rival.x != rx || rival.y != ry) return "the match didn't hold still";
+            double want = 0;
+            foreach (var h in spec.sceneHits) want += h.dmg * Mech.ONE_V_ONE_DAMAGE_MULT;
+            if (Math.Abs(rival.percent - want) > 0.5) return "scene hits dealt " + rival.percent + ", expected about " + want;
+            Run(w, 40);
+            if (w.breakerBy >= 0) return "still playing after its end";
+            if (rival.state != FState.HITSTUN && rival.state != FState.KO) return "rival not launched after it: " + rival.state;
+            if (rival.y <= ry) return "rival not sent upward";
+            return null;
+        }
+
         // Neutral special with the meter full: the match holds BREAKER_FRAMES, then every rival takes the blast; the one who
         // used it and their teammates don't.
         public static string BreakerHitsRivals()
@@ -367,6 +405,7 @@ namespace BrawlCircuit.Tests
             yield return ("rules: Surge Meter fills slowly, faster with damage, x its speed; off: never", SurgeFills);
             yield return ("rules: a full Surge Meter is held 20 s, then lost", SurgeReadyThenLost);
             yield return ("rules: Circuit Breaker holds the match, then hits every rival (not the team)", BreakerHitsRivals);
+            yield return ("rules: DudDud's Circuit Breaker grabs, plays the jungle cutscene, then launches them", DudDudBreakerCutscene);
             yield return ("rules: Circuit Breaker launches from 0%, KOs from 100%", BreakerLaunch);
             yield return ("rules: launch rate scales knockback", LaunchRate);
             yield return ("rules: time battle scores KOs, costs no stock, most KOs wins", TimeBattle);

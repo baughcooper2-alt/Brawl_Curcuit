@@ -276,6 +276,37 @@ namespace BrawlCircuit
             }
         }
 
+        // --- The Move Lab from QUICK PLAY (GameUI.QuickPlay.cs) -------------------------------------------------------------
+        // The VFX arena opened in this scene (as the CombatVFX_TestArena scene would at boot), and closed again.
+        public bool labFromMenu;
+        GameObject labMarker;
+
+        public void OpenMoveLab()
+        {
+            if (arena != null || mode == Mode.Error) return;
+            labMarker = new GameObject("Move Lab");
+            labMarker.transform.SetParent(transform, false);
+            var scene = labMarker.AddComponent<VfxArenaScene>(); // (its fighter and dummy: Darwin and DudDud)
+            arena = new VfxArena(this, scene);
+            labFromMenu = true;
+            arena.Begin();
+        }
+
+        public void CloseMoveLab()
+        {
+            if (arena == null) return;
+            arena.End();
+            arena = null;
+            if (labMarker != null) Destroy(labMarker);
+            labMarker = null;
+            labFromMenu = false;
+            QuitToMenu();
+            SetFrameStep(false);
+            devSpeed = 1;
+            musicOn = PlayerPrefs.GetInt("bc.musicOn", 1) == 1; // (the arena turns the music off for its run)
+            ApplySound(false);
+        }
+
         void SetupScene()
         {
             var cam = Camera.main;
@@ -1175,6 +1206,11 @@ namespace BrawlCircuit
             else if (kb.digit3Key.wasPressedThisFrame) { slowmo = !slowmo; Toast("Slow motion " + (slowmo ? "ON" : "OFF")); }
             else if (kb.digit4Key.wasPressedThisFrame) { SetFrameStep(!stepMode); Toast(stepMode ? "Frame step: press 5 to advance" : "Frame step OFF"); }
             else if (kb.digit5Key.wasPressedThisFrame) StepFrame();
+            else if (kb.digit6Key.wasPressedThisFrame && world != null && world.surge && world.fighters.Count > 0)
+            {
+                world.fighters[0].surge = 99.999; // (full on the next tick: its surgeReady glow, then neutral special unleashes it)
+                Toast("P1's surge meter full: neutral special for the Circuit Breaker");
+            }
             else if (kb.digit0Key.wasPressedThisFrame && world != null)
             {
                 if (training) TrainingReset();

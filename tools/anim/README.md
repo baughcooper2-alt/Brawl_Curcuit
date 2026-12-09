@@ -39,7 +39,9 @@ Copy-Item darwin_anim.glb $M\models\darwin.glb
 unless the box gives its own `x` / `y`. It also maps the move to its clip in `models.json` (`rigs.<rig>.moves`). The
 impact fraction is the first active frame, so the game's time-warp lands the clip's hit on that frame.
 
-`darwin.py` and `duddud.py` are the specs. Each holds 15 moves: jab 1-3, dash attack, the tilts, smashes and aerials.
+`darwin.py` and `duddud.py` are the specs. Darwin's holds 15 moves: jab 1-3, dash attack, the tilts, smashes and aerials. DudDud's follows the owner's move list
+(2026-12-09): those 15 plus his specials (down special a claw counter, its strike `counterHit`), grabs, pummel, throws, get-up attacks and ledge attack,
+and 12 state clips, adding lying, lying down, getting up, holding and hanging.
 Their headers give the rig's measurements. The damage and knockback numbers are a first pass: tune them in the Move
 Lab or in the spec.
 Each also has 7 state clips: idle, walk, run (also used for the dash), jump squat, air, fall and landing. `loco.py`
@@ -58,5 +60,19 @@ clips, so do not copy it into the game.
 Limits of the rigs:
 
 - Darwin's fur opens up past about 110° of forward arm raise, 35° of sideways raise or 30° of upper-body twist.
+- DudDud's shoulders tear if the elbow points the wrong way. For a fist up high (an uppercut), point the pole down and
+  out, `(0, -1, -1)`. For a fist low (a wind-up or a punch down), point it back, `(-1, -0.3, -0.3)`. Keep the fist
+  under about 0.62 m, and add an arc key in front of the shoulder so the fist swings around it, not through it.
+- Moves can fire projectiles (`"events"` with `"t": "proj"`) defined in the spec's `PROJECTILES`; `apply.py` writes
+  them into the fighter's `projectiles`. A move with no hitboxes (a shot, a throw, a pummel) takes its clip's strike
+  frame from its first shot, its throw or pummel frame, or the spec's `"impact"`.
+- `duddud_breaker.py` writes DudDud's Circuit Breaker cutscene into `data/breakers.json` and its `breaker` entry (scene
+  length, the hits dealt in it) into `duddud.json`. Run it after `apply.py`. Its clips (`DudDud_BreakerCall`,
+  `DudDud_BreakerShot`) are in `duddud.py` with no move data: the cutscene plays them by name.
+- A spec's `ALIASES` (`{"pivotGrab": "grab"}`) gives a move another move's data and clip.
+- A throw's `"hold"` path (`[{"f", "x", "y", "vh"}]`, game units from his feet; `vh` -0.5 puts the opponent's middle
+  there) carries the opponent along with the claws or hands until the release.
+- Lying down DudDud is on his front, hands in a push-up. A move out of that pose must go through the push-up key
+  (hips about 50°, hands under the shoulders) before standing, or the shoulders tear on the way.
 - DudDud's tail is short, and the backpack covers his back. His up tilt bows forward so the tail can whip up behind
   the backpack instead of through it.

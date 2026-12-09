@@ -30,8 +30,8 @@ namespace BrawlCircuit
         GUIStyle title, h2, label, small, button, buttonOn, box, card, pct, banner, mono, tileName, chip, bigName, flat, soon, soonQ;
         bool stylesReady;
 
-        enum Screen { Title, Settings, Select, Controls, Sound, Stages, Rules, Graphics, Story, StoryMap, Hub, Lessons, Online }
-        Screen screen = Screen.Title; // the title screen, then the main menu, first (GameUI.Title.cs)
+        enum Screen { Title, Settings, Select, Controls, Sound, Stages, Rules, Graphics, Story, StoryMap, Hub, Lessons, Online, Quick }
+        Screen screen = Screen.Quick; // QUICK PLAY first (GameUI.QuickPlay.cs); F1 there opens the title screen and main menu
         int activePlayer;
 
         // Controls screen state.
@@ -399,6 +399,8 @@ namespace BrawlCircuit
                 return false;
             }
             var kb = Keyboard.current;
+            if (screen == Screen.Quick) return TickQuick();
+            if (screen == Screen.Title && kb != null && kb.f1Key.wasPressedThisFrame) { OpenQuick(); return false; } // (back to QUICK PLAY)
             if (screen == Screen.Controls)
             {
                 var (dir, confirm, back) = MenuInputAll();
@@ -552,7 +554,8 @@ namespace BrawlCircuit
             if (Cursor.visible == handCursor) Cursor.visible = !handCursor;
             if (game.mode == GameLoop.Mode.Menu)
             {
-                if (screen == Screen.Title) DrawTitle(w, h);
+                if (screen == Screen.Quick) { Backdrop(w, h); DrawQuick(w, h); }
+                else if (screen == Screen.Title) DrawTitle(w, h);
                 else if (screen == Screen.Settings) DrawSettings(w, h);
                 else if (screen == Screen.Rules) DrawRules(w, h);
                 else
@@ -566,7 +569,7 @@ namespace BrawlCircuit
                     else DrawControls(w, h);
                 }
             }
-            else DrawMatch(w, h);
+            else { DrawMatch(w, h); DrawQuickStrip(w, h); }
             if (!string.IsNullOrEmpty(game.toast) && Time.unscaledTime < game.toastUntil)
                 GUI.Label(new Rect(w - 420, 14, 400, 30), game.toast, toastStyle ?? (toastStyle = new GUIStyle(label) { alignment = TextAnchor.UpperRight }));
             if (game.musicOn) DrawNowPlaying(game.mode == GameLoop.Mode.Menu ? 66 : 16);

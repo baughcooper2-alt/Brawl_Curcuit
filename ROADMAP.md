@@ -68,8 +68,22 @@ Nothing comes over from the prototype unless we know it may be sold.
       impact frame. Darwin's fur has a dark undercoat so gaps between clumps do not show through.
 - [x] Their idle, walk, run (and dash), jump squat, air, fall and landing clips (2026-12-09, `tools/anim/loco.py`),
       with walk and run strides set from their speeds. DudDud's claws now close on his pistols' grips to take them.
-- [ ] Tune the attacks' damage and knockback in the Move Lab; still to make: grabs, throws, specials, shield, dodge,
-      crouch, ledge and hit clips
+- [x] DudDud's attacks redone to the owner's move list (2026-12-09): monkey-fist jabs and punches (the claws take the
+      pistols first), a burst of shots into a dropkick, a jumping dropkick, a thrown magazine, an overhead claw clap, a
+      claw spin, the claws flinging him into a kick, a claw slam front and back, a spinning shoot-out, a claw spike and
+      shots behind. His pistol rounds and the magazine are projectiles in `duddud.json`.
+- [x] DudDud's specials, grabs, pummel, throws, get-up and ledge attacks (2026-12-09): a pistol burst (neutral), a
+      flying claw punch (side), recoil shots straight down that carry him up (up), monkey-hand grabs and a claw dash grab,
+      a claw pummel, claw throws forward, back and down (the opponent rides the claws: the moves' `hold` paths) and an
+      upward heave with his arms; clips for lying, getting up, holding and hanging by his claws. His idle, walk, run,
+      jump squat, air and landing redone as an original hunched, bouncy monkey.
+- [x] DudDud's down special (2026-12-09): a counter, the claws crossed as a guard, then thrown open to stab with both
+- [x] DudDud's Circuit Breaker, Monkey Business (2026-12-09, `tools/anim/duddud_breaker.py`): the claws grab and fling the
+      rival up; cutscene: they drop into a jungle clearing, DudDud calls with his claws raised, monkeys pile on, then he
+      walks through the crowd and ends it with one cartoon pistol shot (a flash and stars, no blood). Launches upward after.
+- [ ] A real monkey model for the cutscene crowd (now small copies of DudDud); its sounds
+- [ ] Tune the attacks' damage and knockback in the Move Lab; still to make (Darwin: grabs, throws, specials, get-ups, ledge; both: shield,
+      dodge, crouch and hit clips)
 - [x] Rig cleanup (2026-12-09, `tools/rigfix`): bones renamed to the runtime's names (hips, upperarm.l, lowerleg.r...)
       so Move Lab reach, strikes, props and hit reactions find them; toes and handslot bones added; the stray
       icosphere and the baked test clip removed. Darwin re-skinned from a closed stand-in body, so the arms hold

@@ -30,7 +30,7 @@ namespace BrawlCircuit
         string labStatus = "";
         Vector2 labScroll;
         float labContentH = 600;
-        readonly HashSet<string> labFolded = new HashSet<string> { "6  ALL OTHER SETTINGS (EXPERT)", "5  TWIST ONE BODY PART (EXTRA)" };
+        readonly HashSet<string> labFolded = new HashSet<string> { "6  ALL OTHER SETTINGS (EXPERT)", "5  TWIST ONE BODY PART (EXTRA)", "1  PICK AN ANIMATION" }; // (the studio's library: QUICK START is the place to begin)
         readonly Dictionary<string, string> labTyping = new Dictionary<string, string>();
         int labPicking;      // a grid open over the 3D view: 1 the move, 2 the clip, 3 a pose bone (labPickIndex), 4 a setting to add
         int labPickIndex;

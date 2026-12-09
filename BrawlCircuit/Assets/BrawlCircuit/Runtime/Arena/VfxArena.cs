@@ -145,6 +145,20 @@ namespace BrawlCircuit.Arena
             VfxPresets.AssetsChanged += RecheckUnsaved;
         }
 
+        // Closed (the Move Lab opened from QUICK PLAY going back to it): what it made in the scene goes, the camera fills the
+        // screen again.
+        public void End()
+        {
+            VfxPresets.AssetsChanged -= RecheckUnsaved;
+            if (studio.Open) studio.Close();
+            if (markerGo != null) UnityEngine.Object.Destroy(markerGo);
+            if (backdrop != null) UnityEngine.Object.Destroy(backdrop.gameObject);
+            markerGo = null;
+            backdrop = null;
+            var cam = Camera.main;
+            if (cam != null) cam.rect = new Rect(0, 0, 1, 1);
+        }
+
         static string Known(string id, string fallback)
         {
             var ids = GameData.WithForms(); // (the roster and the forms: Ben 10's aliens)

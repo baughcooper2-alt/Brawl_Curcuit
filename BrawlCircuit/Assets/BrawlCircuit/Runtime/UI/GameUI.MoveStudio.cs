@@ -233,6 +233,7 @@ namespace BrawlCircuit
             float iw = area.width - 18;
             studioScroll = GUI.BeginScrollView(area, studioScroll, new Rect(0, 0, iw, studioContentH));
             float ry = 0;
+            StudioQuick(arena, st, doc, iw, ref ry); // (GameUI.MoveRecipes.cs: a whole move from a recipe)
             StudioPick(st, doc, iw, ref ry);
             if (st.edit != null)
             {
@@ -872,6 +873,25 @@ namespace BrawlCircuit
             ry += 4;
         }
 
+        // Puts the animation being made into the fighter's move (and saves both files in the editor); what it did, in words.
+        string StudioPutIn(MoveStudio st, MoveLabDoc doc, string move, bool matchLen, bool useHits)
+        {
+            var e = st.edit;
+            string reference = CustomAnims.Ref(st.fighter, e.name);
+            CustomAnims.Put(GameData.Dir, st.fighter, e);
+            string msg = CustomAnims.SaveToMove(doc, move, e, st.HitGame(), matchLen, useHits);
+            string key = "custom_" + e.name;
+            float impact = (float)e.Impact();
+            if (ModelLibrary.Profiles.TryGetValue(doc.profile, out var prof)) prof.moves[key] = (reference, impact);
+            LabViews(st.fighter, v => { v.ForgetClip(reference); v.SetMoveClip(key, reference, impact); });
+            if (Application.isEditor)
+            {
+                try { CustomAnims.Save(GameData.Dir, st.fighter); doc.Save(); msg += " Saved."; }
+                catch (Exception ex) { msg += " Couldn't save: " + ex.Message; }
+            }
+            return msg;
+        }
+
         // --- 5: save it, put it in a move ----------------------------------------------------------------------------------------
         void StudioSave(VfxArena arena, MoveStudio st, MoveLabDoc doc, float iw, ref float ry)
         {
@@ -914,18 +934,7 @@ namespace BrawlCircuit
             if (e.hits.Count == 0 && studioUseHits) { GUI.Label(new Rect(0, ry, iw, 20), "(No hit points yet: it keeps its own hit zones.)", arenaNote); ry += 22; }
             if (GUI.Button(new Rect(0, ry, iw, 30), new GUIContent("PUT IT IN " + studioMove.ToUpper(), "The move plays your animation from now on" + (Application.isEditor ? " (and it's saved into the fighter's files)." : ".")), buttonOn))
             {
-                CustomAnims.Put(GameData.Dir, st.fighter, e);
-                string msg = CustomAnims.SaveToMove(doc, studioMove, e, st.HitGame(), studioMatchLen, studioUseHits);
-                string key = "custom_" + e.name;
-                float impact = (float)e.Impact();
-                if (ModelLibrary.Profiles.TryGetValue(doc.profile, out var prof)) prof.moves[key] = (reference, impact);
-                LabViews(st.fighter, v => { v.ForgetClip(reference); v.SetMoveClip(key, reference, impact); });
-                if (Application.isEditor)
-                {
-                    try { CustomAnims.Save(GameData.Dir, st.fighter); doc.Save(); msg += " Saved."; }
-                    catch (Exception ex) { msg += " Couldn't save: " + ex.Message; }
-                }
-                studioStatus = msg;
+                studioStatus = StudioPutIn(st, doc, studioMove, studioMatchLen, studioUseHits);
             }
             ry += 34;
             bool doable = arena.Moves().Contains(studioMove);

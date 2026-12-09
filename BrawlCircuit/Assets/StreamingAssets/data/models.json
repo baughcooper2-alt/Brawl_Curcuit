@@ -134,7 +134,8 @@
         "walk": 1.421,
         "run": 1.788,
         "dash": 1.962
-      }
+      },
+      "moves": {}
     },
     "duddud": {
       "file": "assets/models/duddud.glb",
@@ -142,9 +143,9 @@
       "fit": 1,
       "credit": "Original Brawl Circuit fighter (owner-supplied model, rigged 2026-12)",
       "strides": {
-        "walk": 2.111,
-        "run": 2.516,
-        "dash": 2.581
+        "walk": 1.935,
+        "run": 2.359,
+        "dash": 2.419
       }
     }
   },
@@ -381,7 +382,6 @@
         "jumpSquat": "jump",
         "land": "jump"
       },
-      "moves": {},
       "limbs": {
         "armF": "arm-right",
         "armB": "arm-left",
@@ -477,68 +477,150 @@
         "jumpSquat": "DudDud_JumpSquat",
         "air": "DudDud_Air",
         "fall": "DudDud_Fall",
-        "land": "DudDud_Land"
+        "land": "DudDud_Land",
+        "lie": "DudDud_Lie",
+        "lieDown": "DudDud_LieDown",
+        "getUp": "DudDud_GetUp",
+        "grabHold": "DudDud_GrabHold",
+        "hang": "DudDud_Hang",
+        "ledgeWait": "DudDud_Hang"
       },
       "moves": {
         "jab1": [
           "DudDud_Jab1",
-          0.235
+          0.286
         ],
         "jab2": [
           "DudDud_Jab2",
-          0.235
+          0.286
         ],
         "jab3": [
           "DudDud_Jab3",
-          0.273
+          0.085
         ],
         "dashAttack": [
           "DudDud_DashAttack",
-          0.216
+          0.205
         ],
         "ftilt": [
           "DudDud_FTilt",
-          0.296
+          0.323
         ],
         "utilt": [
           "DudDud_UTilt",
-          0.222
+          0.276
         ],
         "dtilt": [
           "DudDud_DTilt",
-          0.261
+          0.222
         ],
         "fsmash": [
           "DudDud_FSmash",
-          0.34
+          0.364
         ],
         "usmash": [
           "DudDud_USmash",
-          0.289
+          0.298
         ],
         "dsmash": [
           "DudDud_DSmash",
-          0.191
+          0.286
         ],
         "nair": [
           "DudDud_NAir",
-          0.114
+          0.108
         ],
         "fair": [
           "DudDud_FAir",
-          0.143
+          0.308
         ],
         "bair": [
           "DudDud_BAir",
-          0.212
+          0.205
         ],
         "uair": [
           "DudDud_UAir",
-          0.194
+          0.242
         ],
         "dair": [
           "DudDud_DAir",
-          0.356
+          0.333
+        ],
+        "grab": [
+          "DudDud_Grab",
+          0.182
+        ],
+        "dashGrab": [
+          "DudDud_DashGrab",
+          0.22
+        ],
+        "pummel": [
+          "DudDud_Pummel",
+          0.231
+        ],
+        "fthrow": [
+          "DudDud_FThrow",
+          0.355
+        ],
+        "bthrow": [
+          "DudDud_BThrow",
+          0.351
+        ],
+        "uthrow": [
+          "DudDud_UThrow",
+          0.351
+        ],
+        "dthrow": [
+          "DudDud_DThrow",
+          0.436
+        ],
+        "getupAttack": [
+          "DudDud_GetupAttack",
+          0.388
+        ],
+        "getupAttackDown": [
+          "DudDud_GetupAttackDown",
+          0.388
+        ],
+        "getupAttackTrip": [
+          "DudDud_GetupAttackTrip",
+          0.267
+        ],
+        "ledgeAttack": [
+          "DudDud_LedgeAttack",
+          0.407
+        ],
+        "nspecial": [
+          "DudDud_NSpecial",
+          0.227
+        ],
+        "sspecial": [
+          "DudDud_SSpecial",
+          0.195
+        ],
+        "uspecial": [
+          "DudDud_USpecial",
+          0.077
+        ],
+        "pivotGrab": [
+          "DudDud_Grab",
+          0.182
+        ],
+        "dspecial": [
+          "DudDud_DSpecial",
+          0.105
+        ],
+        "counterHit": [
+          "DudDud_CounterHit",
+          0.143
+        ],
+        "breaker": [
+          "DudDud_Breaker",
+          0.204
+        ],
+        "breakerThrow": [
+          "DudDud_BreakerThrow",
+          0.372
         ]
       }
     }

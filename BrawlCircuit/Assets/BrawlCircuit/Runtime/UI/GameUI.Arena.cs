@@ -90,7 +90,14 @@ namespace BrawlCircuit
             }
             arena.typing = GUIUtility.keyboardControl != 0 || arenaRenameText != null;
             // the pages (GameUI.MoveStudio.cs): the home screen's two boxes, the VFX ARENA, the MOVE LAB (its STUDIO, or in a match)
-            if (arenaPage == 0) { if (arena.studio.Open) arena.studio.Close(); DrawArenaHome(arena, w, h); return; }
+            if (arenaPage == 0)
+            {
+                if (arena.studio.Open) arena.studio.Close();
+                DrawArenaHome(arena, w, h);
+                if (game.labFromMenu && GUI.Button(new Rect(16, 16, 170, 34), new GUIContent("◄ QUICK PLAY", "Back to QUICK PLAY (save first: unsaved changes are lost)."), arenaTabStyle))
+                    game.CloseMoveLab();
+                return;
+            }
             if (arenaPage == 2 && labPage == 0) { DrawStudio(arena, w, h); return; }
             if (arena.studio.Open) arena.studio.Close();
             if (arenaPicking >= 0) { DrawArenaPicker(arena, w, h); return; } // (the fighter select over everything: nothing under it takes a click)

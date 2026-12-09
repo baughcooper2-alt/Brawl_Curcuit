@@ -50,7 +50,13 @@ Nothing comes over from the prototype unless we know it may be sold.
 - [ ] New `CREDITS.md` with the license of every asset
 
 ### 2. Original content
-- [ ] Import the owner's two original fighters: rig check, clip mapping, frame data, hitbox fit
+- [x] Import the owner's two original fighters (2026-12-08): Darwin and DudDud on the roster with their own rigs as
+      delivered, bodies and movement stats (Darwin from Brik's, DudDud from Talon's with a third jump), no moves.
+      The other 11 stay loaded as extras for the sim checks.
+- [ ] Their moves, clips and hitbox fit: built by the owner in the Move Lab (needs the Unity runtime)
+- [ ] Skin weights: the starter rigs smear the arms on large rotations (seen when retargeting library clips onto
+      Darwin); needs weight cleanup in Blender before big swings look right. Darwin is about 96,000 triangles: a game
+      version around 30,000 is needed for 4 fighters on screen
 - [ ] One or two original stages
 - [ ] Original UI identity: logo, menus and fighter select (no Smash look-alikes)
 - [ ] Original music and SFX: commission, licensed library, or synthesized

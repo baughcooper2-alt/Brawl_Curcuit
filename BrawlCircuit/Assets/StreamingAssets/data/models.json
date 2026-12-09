@@ -124,6 +124,18 @@
       "rig": "kenney",
       "fit": 1,
       "credit": "Kenney - Starter Kit 3D Platformer character"
+    },
+    "darwin": {
+      "file": "assets/models/darwin.glb",
+      "rig": "darwin",
+      "fit": 1,
+      "credit": "Original Brawl Circuit fighter (owner-supplied model, rigged 2026-12)"
+    },
+    "duddud": {
+      "file": "assets/models/duddud.glb",
+      "rig": "duddud",
+      "fit": 1,
+      "credit": "Original Brawl Circuit fighter (owner-supplied model, rigged 2026-12)"
     }
   },
   "rigs": {
@@ -367,6 +379,18 @@
         "legB": "leg-left",
         "torso": "torso"
       }
+    },
+    "darwin": {
+      "anims": null,
+      "rootBone": "pelvis",
+      "states": {},
+      "moves": {}
+    },
+    "duddud": {
+      "anims": null,
+      "rootBone": "pelvis",
+      "states": {},
+      "moves": {}
     }
   }
 }

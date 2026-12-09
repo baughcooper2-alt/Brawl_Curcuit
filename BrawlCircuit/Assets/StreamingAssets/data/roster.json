@@ -1,5 +1,9 @@
 {
   "characters": [
+    "darwin",
+    "duddud"
+  ],
+  "extras": [
     "vanta",
     "brik",
     "zeph",
@@ -12,7 +16,6 @@
     "rivet",
     "nib"
   ],
-  "extras": [],
   "stages": [],
   "extraStages": [
     "circuit",

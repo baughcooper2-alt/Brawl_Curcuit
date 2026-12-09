@@ -14,8 +14,17 @@ asset does not go in.
 
 | What | Author | License |
 |---|---|---|
-| Fighter frame data for Vanta, Brik, Zeph, Sable, Talon, Marrow, Vesper, Rattle, Pip, Rivet and Nib (`StreamingAssets/data/characters`) | Brawl Circuit team | Proprietary |
+| Fighter data for Darwin and DudDud (bodies and movement; no moves yet) and frame data for Vanta, Brik, Zeph, Sable, Talon, Marrow, Vesper, Rattle, Pip, Rivet and Nib (`StreamingAssets/data/characters`) | Brawl Circuit team | Proprietary |
 | Stages: Circuit Arena, Final Line, Twin Spire and their full-size versions, Test Floor (`StreamingAssets/data/stages`) | Brawl Circuit team | Proprietary |
+
+## Fighter models
+
+| Fighter | File | Author | License | Notes |
+|---|---|---|---|---|
+| Darwin | `StreamingAssets/models/darwin.glb` | Brawl Circuit team (owner's original design; mesh generated with Tripo AI, rigged 2026-12) | Proprietary | AI-generated mesh: declare in Steam's content survey |
+| DudDud | `StreamingAssets/models/duddud.glb` | Brawl Circuit team (owner's original design; mesh generated with Tripo AI, rigged 2026-12) | Proprietary | AI-generated mesh: declare in Steam's content survey |
+
+Check Tripo's terms for the plan the meshes were made on: commercial use depends on it.
 
 ## Models referenced by the data (not committed yet)
 

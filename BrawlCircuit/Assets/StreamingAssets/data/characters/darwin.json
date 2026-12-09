@@ -1,0 +1,68 @@
+{
+  "id": "darwin",
+  "name": "Darwin",
+  "description": "Heavyweight gorilla brawler with his brain in a glass dome. Moves: to be built in the Move Lab.",
+  "weight": 128,
+  "walkSpeed": 0.9,
+  "walkAccel": 0.08,
+  "initialDash": 1.7,
+  "dashFrames": 13,
+  "runSpeed": 1.55,
+  "runAccel": 0.08,
+  "traction": 0.115,
+  "airSpeed": 1.05,
+  "airAccelBase": 0.01,
+  "airAccelAdd": 0.035,
+  "airFriction": 0.012,
+  "gravity": 0.1,
+  "maxFall": 1.75,
+  "fastFall": 2.8,
+  "fullHop": 2.4994897427831777,
+  "shortHop": 1.7233200530681512,
+  "doubleJump": 2.4994897427831777,
+  "doubleJumps": 1,
+  "jumpHSpeed": 0.9,
+  "jumpMomentum": 0.7,
+  "height": 20,
+  "ecb": {
+    "w": 5.6,
+    "h": 18.5
+  },
+  "hurtboxes": [
+    {
+      "x1": 0,
+      "y1": 3,
+      "x2": 0,
+      "y2": 7,
+      "r": 3.8
+    },
+    {
+      "x1": 0,
+      "y1": 9,
+      "x2": 0.5,
+      "y2": 14,
+      "r": 5.4
+    },
+    {
+      "x1": 1,
+      "y1": 18.5,
+      "x2": 1,
+      "y2": 19,
+      "r": 3.4
+    }
+  ],
+  "ledgeHang": {
+    "x": 6.5,
+    "y": 19.5
+  },
+  "shieldY": 10,
+  "shieldR": 11,
+  "model": {
+    "profile": "darwin",
+    "color": 9128491,
+    "accent": 15235724,
+    "scale": 1
+  },
+  "projectiles": {},
+  "moves": {}
+}

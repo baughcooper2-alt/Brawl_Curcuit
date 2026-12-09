@@ -16,6 +16,7 @@
     <Compile Include="../BrawlCircuit/Assets/BrawlCircuit/Tests/Editor/CombatAudit.cs" />
     <Compile Include="../BrawlCircuit/Assets/BrawlCircuit/Tests/Editor/TrainingChecks.cs" />
     <Compile Include="../BrawlCircuit/Assets/BrawlCircuit/Tests/Editor/OnlineChecks.cs" />
+    <Compile Include="../BrawlCircuit/Assets/BrawlCircuit/Tests/Editor/RosterChecks.cs" />
     <Compile Include="Program.cs" />
   </ItemGroup>
 </Project>

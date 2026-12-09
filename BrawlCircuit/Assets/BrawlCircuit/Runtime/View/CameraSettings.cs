@@ -26,7 +26,7 @@ namespace BrawlCircuit.View
 
         [Header("Bounding box and focus")]
         [Tooltip("Room added each side of the fighters' box (units).")]
-        public float paddingX = 30f;
+        public float paddingX = 22f;
         [Tooltip("Room added under the fighters' feet (units).")]
         public float paddingBottom = 16f;
         [Tooltip("Room added over the fighters' heads (units).")]
@@ -42,9 +42,9 @@ namespace BrawlCircuit.View
         [Tooltip("Vertical field of view (degrees). Stage art is sized for 38.")]
         public float fieldOfView = 38f;
         [Tooltip("Closest the camera comes (units from the fighters' plane): fighters at close and medium range all hold this " +
-                 "distance. 245 shows a view about 169 tall, Sassy (62 tall) a bit over a third of the screen's height; " +
+                 "distance. 165 shows a view about 114 tall: the roster (11-20 tall) a seventh of the screen's height or more; " +
                  "fighters further apart than that view still pull it out.")]
-        public float minDistance = 245f;
+        public float minDistance = 165f;
         [Tooltip("Furthest it goes (units): the stage never shrinks to nothing.")]
         public float maxDistance = 800f;
 

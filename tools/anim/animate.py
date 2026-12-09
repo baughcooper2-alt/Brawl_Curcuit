@@ -19,11 +19,16 @@
 #        two-bone IK: wrist / ankle to that point, the elbow / knee toward the pole; the hinge is lined up with the joint's
 #        own bend in the bind pose, so an elbow or knee never bends sideways or backwards. "hand" turns the hand on top of
 #        the forearm; "foot" is the foot's turn from flat (feet are always set in world space)
+#        "off": (f, u, l) in place of "to" puts the wrist / ankle that far from where the bind pose has it
 #   "leg.r": "plant"                                       the foot stays where the bind pose has it, flat
 #   "mech.r" / "mech.l": {"to": ..., "pole": ...}          DudDud's backpack arms, the same way (to: the claw's tip)
+#   "mech.r": {"grab": 1, "pole": ...}                     the claw's tip on the pistol's grip in his hand (0..1 blends)
 #   "gun.r" / "gun.l": "hand" | "claw" | 0..1              DudDud's pistols in his hand or in the backpack claw
 #   "tail": {"rot": (pitch, yaw, roll)}                    the same turn on every tail bone (a curl)
 #   a limb's "rel": 1 has its target (and pole) turn with the chest (arms, mech arms) or hips (legs): for spins
+#
+# A move with "loop": True is a cycle (idle, walk, run): its last frame is posed as its first. A move with "state": [keys]
+# is a state clip, not an attack: apply.py maps it to those state keys ("stride": body heights a walk / run loop covers).
 #
 # Loose pieces (fur clumps) under RIGID_BELOW vertices get one set of weights each, so they can't tear (see below).
 #
@@ -40,6 +45,7 @@ SHEETS = argv[4] if len(argv) > 4 else None
 
 STRETCH, SQUASH, BAD_EDGES, FOLD = 1.7, 0.4, 40, 165.0
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(SPEC)))  # (specs share loco.py)
 spec_mod = importlib.util.spec_from_file_location("spec", SPEC)
 spec = importlib.util.module_from_spec(spec_mod)
 spec_mod.loader.exec_module(spec)
@@ -214,7 +220,7 @@ def ik(pose, limb, to, pole):
 
 
 # --- DudDud's pistols: in the hand or in the backpack claw ---------------------------------------------------------------
-GUN_HAND, GUN_CLAW = {}, {}
+GUN_HAND, GUN_CLAW, GRIP = {}, {}, {}
 for side in ("l", "r"):
     g, h, m = "gun." + side, "hand." + side, "mech_forearm." + side
     if g in B and h in B and m in B:
@@ -222,14 +228,19 @@ for side in ("l", "r"):
         grip = REST[h] @ Vector((0, blen(h), 0))
         tip = REST[m] @ Vector((0, blen(m), 0))
         GUN_CLAW[side] = REST[m].inverted() @ Matrix.Translation(tip - grip) @ REST[g]
+        GRIP[side] = REST[g].inverted() @ grip  # the grip (where the fist closes) in the pistol's own frame
 
 
-def place_gun(pose, side, k):
+def place_gun(pose, side, k, grab=0.0):
     g = "gun." + side
     a = pose.world("hand." + side) @ GUN_HAND[side]
     b = pose.world("mech_forearm." + side) @ GUN_CLAW[side]
-    loc = a.to_translation().lerp(b.to_translation(), k)
-    q = a.to_quaternion().slerp(b.to_quaternion(), k)
+    qb = b.to_quaternion().slerp(a.to_quaternion(), grab)  # a claw on the grip holds the pistol as the hand did: no flip
+    m = "mech_forearm." + side
+    tip = pose.world(m) @ Vector((0, blen(m), 0))
+    lb = tip - qb.to_matrix() @ GRIP[side]  # turned that way, the grip still sits in the claw
+    loc = a.to_translation().lerp(lb, k)
+    q = a.to_quaternion().slerp(qb, k)
     pose.basis[g] = pose.world0(g).inverted() @ Matrix.Translation(loc) @ q.to_matrix().to_4x4()
     pose.cache = {}
 
@@ -266,11 +277,21 @@ def normalise(keys):
                 st[n + "/pole"] = rest_pole(n)
                 st[n + "/end"] = Z3
                 st[n + "/rel"] = 0.0
+            elif n.startswith("mech") and v.get("grab"):  # the claw's tip on the pistol's grip, wherever the hand is
+                st[n + "/to"] = rest_tip(n)
+                st[n + "/pole"] = tuple(v.get("pole", rest_pole(n)))
+                st[n + "/end"] = Z3
+                st[n + "/rel"] = 0.0
             else:
-                st[n + "/to"] = tuple(v["to"])
+                st[n + "/to"] = (tuple(v["to"]) if "to" in v
+                                 else tuple(a + b for a, b in zip(rest_tip(n), v["off"])))  # "off": from where the bind pose has it
                 st[n + "/pole"] = tuple(v.get("pole", rest_pole(n)))
                 st[n + "/end"] = tuple(v.get("hand" if n.startswith("arm") else "foot", Z3))
                 st[n + "/rel"] = float(v.get("rel", 0))
+        for n in used_limb:
+            if n.startswith("mech"):
+                v = cur.get(n)
+                st[n + "/grab"] = float(v.get("grab", 0)) if isinstance(v, dict) else 0.0
         for g in guns:
             v = cur.get(g, "hand")
             st[g] = {"hand": 0.0, "claw": 1.0}.get(v, v) if isinstance(v, str) else float(v)
@@ -322,6 +343,10 @@ def build(st):
             to = F(W(to).lerp(carry @ W(to), rel))
             pole = F(W(pole).lerp(carry.to_3x3() @ W(pole), rel))
             spin = Quaternion().slerp(carry.to_quaternion(), rel)  # the foot turns with the body too, or the ankle folds
+        if st.get(limb + "/grab", 0) > 0:  # reaching for the pistol in the hand (the hands are posed by now)
+            side = limb[-1]
+            grip = F(pose.world("hand." + side) @ Vector((0, blen("hand." + side), 0)))
+            to = tuple(a + (b - a) * st[limb + "/grab"] for a, b in zip(to, grip))
         ik(pose, limb, to, pole)
         if limb.startswith("leg"):
             ft = "foot." + side
@@ -330,13 +355,18 @@ def build(st):
             pose.turn("hand." + side, st[limb + "/end"])
     for side in GUN_HAND:
         k = st.get("gun." + side)
-        if k is not None: place_gun(pose, side, k)
+        if k is not None: place_gun(pose, side, k, st.get("mech.%s/grab" % side, 0.0))
     return pose
 
 
 def frames_of(mv):
     last = mv["frames"] - 1
-    keys = list(mv["keys"])
+    keys = []
+    for item in mv["keys"]:  # keys on the same frame are one key (a helper's key and the move's own)
+        if keys and keys[-1][0] == item[0]:
+            keys[-1] = (item[0], dict(keys[-1][1], **item[1])) + tuple(item[2:] or keys[-1][2:])
+        else:
+            keys.append(tuple(item))
     if keys[0][0] != 0: keys.insert(0, (0, {}))
     if keys[-1][0] < last:
         rest = {}
@@ -344,6 +374,11 @@ def frames_of(mv):
             for n in k:
                 rest[n] = "plant" if n in LIMBS else ("hand" if n.startswith("gun.") else {})
         keys.append((last, rest, mv.get("end_ease", "inout")))
+    if mv.get("loop"):  # a cycle: its last frame is its first, so it repeats without a jump
+        if keys[-1][0] < last: keys.append((last, {}, "linear"))
+        nk = normalise(keys)
+        nk[-1] = (last, nk[0][1], nk[-1][2])
+        return [build(state_at(nk, f)) for f in range(mv["frames"])], [k[0] for k in keys]
     nk = normalise(keys)
     return [build(state_at(nk, f)) for f in range(mv["frames"])], [k[0] for k in keys]
 
@@ -583,6 +618,9 @@ ISLAND_WEIGHTS = getattr(spec, "ISLAND_WEIGHTS", "average")
 JOINT_BAND = getattr(spec, "JOINT_BAND", 0.045)  # metres either side of a joint where a piece shares the two bones
 
 
+SOLO = set(getattr(spec, "SOLO_BONES", ("gun.l", "gun.r")))  # props: their pieces never take a body bone's weights
+
+
 def rigid_islands():
     """Every loose piece under RIGID_BELOW vertices gets one set of weights.
     "average": the piece's average weights. "bones": the bone with most of its weight (what the auto weights say it is
@@ -612,7 +650,9 @@ def rigid_islands():
             for g in body.data.vertices[i].groups:
                 tot[g.group] = tot.get(g.group, 0.0) + g.weight
         if not tot: continue
-        if ISLAND_WEIGHTS == "bones":
+        if names[max(tot, key=tot.get)] in SOLO:  # a prop's piece (a pistol's grip) stays all on the prop
+            top = [(max(tot, key=tot.get), 1.0)]
+        elif ISLAND_WEIGHTS == "bones":
             top = island_bones(verts, tot, names, index)
         else:
             top = sorted(tot.items(), key=lambda kv: -kv[1])[:MAX_INFLUENCES]
@@ -635,9 +675,15 @@ def rigid_islands():
     specks = 0
     for verts in groups.values():
         if len(verts) >= TINY: continue
-        c = sum((body.data.vertices[i].co for i in verts), Vector()) / len(verts)
-        _, j, _ = kd.find(c)
-        src = [(g.group, g.weight) for g in body.data.vertices[j].groups]
+        own = {}
+        for i in verts:
+            for g in body.data.vertices[i].groups: own[g.group] = own.get(g.group, 0.0) + g.weight
+        if own and names[max(own, key=own.get)] in SOLO:
+            src = [(max(own, key=own.get), 1.0)]
+        else:
+            c = sum((body.data.vertices[i].co for i in verts), Vector()) / len(verts)
+            _, j, _ = kd.find(c)
+            src = [(g.group, g.weight) for g in body.data.vertices[j].groups]
         for i in verts:
             for g in list(body.data.vertices[i].groups): vg[g.group].remove([i])
         for g, w in src: vg[g].add(verts, w, "REPLACE")
@@ -750,7 +796,8 @@ def render(path, view):
 # --- every move --------------------------------------------------------------------------------------------------------------
 report = {"units_per_m": UNITS, "height_m": H, "moves": {}}
 failed = []
-for mv in spec.MOVES:
+ONLY = os.environ.get("ANIM_ONLY")  # comma-separated moves, to iterate on a few (the GLB then holds only those)
+for mv in [m for m in spec.MOVES if not ONLY or m["move"] in ONLY.split(",")]:
     poses, keyframes = frames_of(mv)
     worst = {"bad": 0, "bad_frame": 0, "max_stretch": 1.0, "min_squash": 1.0, "fold": 0.0, "floor": 0.0}
     for f, pose in enumerate(poses):

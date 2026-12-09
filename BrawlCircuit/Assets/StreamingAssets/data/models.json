@@ -129,13 +129,23 @@
       "file": "assets/models/darwin.glb",
       "rig": "darwin",
       "fit": 1,
-      "credit": "Original Brawl Circuit fighter (owner-supplied model, rigged 2026-12)"
+      "credit": "Original Brawl Circuit fighter (owner-supplied model, rigged 2026-12)",
+      "strides": {
+        "walk": 1.421,
+        "run": 1.788,
+        "dash": 1.962
+      }
     },
     "duddud": {
       "file": "assets/models/duddud.glb",
       "rig": "duddud",
       "fit": 1,
-      "credit": "Original Brawl Circuit fighter (owner-supplied model, rigged 2026-12)"
+      "credit": "Original Brawl Circuit fighter (owner-supplied model, rigged 2026-12)",
+      "strides": {
+        "walk": 2.111,
+        "run": 2.516,
+        "dash": 2.581
+      }
     }
   },
   "rigs": {
@@ -383,7 +393,16 @@
     "darwin": {
       "anims": null,
       "rootBone": "hips",
-      "states": {},
+      "states": {
+        "idle": "Darwin_Idle",
+        "walk": "Darwin_Walk",
+        "run": "Darwin_Run",
+        "dash": "Darwin_Run",
+        "jumpSquat": "Darwin_JumpSquat",
+        "air": "Darwin_Air",
+        "fall": "Darwin_Fall",
+        "land": "Darwin_Land"
+      },
       "moves": {
         "jab1": [
           "Darwin_Jab1",
@@ -450,7 +469,16 @@
     "duddud": {
       "anims": null,
       "rootBone": "hips",
-      "states": {},
+      "states": {
+        "idle": "DudDud_Idle",
+        "walk": "DudDud_Walk",
+        "run": "DudDud_Run",
+        "dash": "DudDud_Run",
+        "jumpSquat": "DudDud_JumpSquat",
+        "air": "DudDud_Air",
+        "fall": "DudDud_Fall",
+        "land": "DudDud_Land"
+      },
       "moves": {
         "jab1": [
           "DudDud_Jab1",

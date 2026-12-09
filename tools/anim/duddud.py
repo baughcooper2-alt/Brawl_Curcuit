@@ -24,12 +24,22 @@ def box(hit, start, end, r, dmg, angle, bkb, kbg, **kw):
     return b
 
 
+GRAB_L = {"grab": 1, "pole": MECH_L}  # the claw's tip on the pistol's grip in his hand
+GRAB_R = {"grab": 1, "pole": MECH_R}
+
+
 def handover(f0, f1, keep=None):
-    """Keys for the backpack arms reaching down to his hands at f0 and lifting the pistols away by f1."""
-    k0 = {"mech.l": {"to": (0.14, 0.50, 0.30), "pole": MECH_L}, "mech.r": {"to": (0.10, 0.52, -0.24), "pole": MECH_R}}
+    """Keys for the backpack arms reaching down onto the pistols' grips by f0, taking them, and lifting them away by f1."""
     k1 = dict(CLAWS, **{"mech.l": {"to": REST_TIP_L, "pole": MECH_L}, "mech.r": {"to": REST_TIP_R, "pole": MECH_R}})
     if keep: k1.update(keep)
-    return (f0, k0), (f1, k1)
+    return ((f0, dict(HANDS, **{"mech.l": GRAB_L, "mech.r": GRAB_R}), "out"),
+            (f0 + 1, dict(CLAWS, **{"mech.l": GRAB_L, "mech.r": GRAB_R})),
+            (f1, k1))
+
+
+def giveback(f):
+    """The claws bring the pistols back onto his grips by f - 2 and let go at f (then the auto end key lifts them)."""
+    return (f - 2, dict(CLAWS, **{"mech.l": GRAB_L, "mech.r": GRAB_R}))
 
 
 MOVES = [
@@ -62,7 +72,8 @@ MOVES = [
          (9, {"chest": {"rot": (6, 18, 0)}, "spine": {"rot": (4, 0, 0)}, "hips": {"at": (0, -0.01, 0)},
               "arm.r": {"to": (0.27, 0.45, -0.05), "pole": ELBOW_R}}, "in"),
          (16, {"arm.r": {"to": (0.24, 0.45, -0.06), "pole": ELBOW_R}}),
-         (24, dict(HANDS, **{"mech.l": {"to": (0.14, 0.50, 0.30), "pole": MECH_L}, "mech.r": {"to": (0.10, 0.52, -0.24), "pole": MECH_R},
+         giveback(24),
+         (24, dict(HANDS, **{"mech.l": GRAB_L, "mech.r": GRAB_R,
                              "arm.r": {"to": (0.06, 0.48, -0.20), "pole": ELBOW_R}, "chest": {"rot": (0, 0, 0)}, "spine": {"rot": (0, 0, 0)}})),
      ],
      "hits": [{"frame": 9, "bone": "hand.r"}, {"frame": 9, "bone": "lowerarm.r", "t": 0.4}],
@@ -94,7 +105,8 @@ MOVES = [
               "leg.r": {"to": (0.30, 0.22, -0.07), "pole": (0, 1, -0.2), "foot": (-60, 0, 0)},
               "arm.r": {"to": (-0.04, 0.42, -0.18), "pole": ELBOW_R}, "arm.l": {"to": (0.06, 0.40, 0.30), "pole": ELBOW_L}}, "in"),
          (13, {"leg.r": {"to": (0.28, 0.21, -0.07), "pole": (0, 1, -0.2), "foot": (-55, 0, 0)}}),
-         (19, dict(HANDS, **{"mech.l": {"to": (0.14, 0.50, 0.30), "pole": MECH_L}, "mech.r": {"to": (0.10, 0.52, -0.24), "pole": MECH_R},
+         giveback(19),
+         (19, dict(HANDS, **{"mech.l": GRAB_L, "mech.r": GRAB_R,
                              "hips": {"rot": (0, 0, 0)}, "spine": {"rot": (0, 0, 0)}, "leg.r": P})),
      ],
      "hits": [{"frame": 8, "bone": "foot.r", "t": 0.8}, {"frame": 8, "bone": "lowerleg.r", "t": 0.4}],
@@ -138,7 +150,8 @@ MOVES = [
          (20, {"hips": {"at": (0, -0.02, 0), "rot": (20, 0, 0)}, "spine": {"rot": (8, 0, 0)},
                "mech.l": {"to": (0.50, 0.46, 0.20), "pole": (0, 1, 0.4)}, "mech.r": {"to": (0.50, 0.50, -0.12), "pole": (0, 1, -0.4)}}, "in"),
          (30, {"hips": {"at": (0, -0.018, 0), "rot": (16, 0, 0)}}),
-         (42, dict(HANDS, **{"mech.l": {"to": (0.14, 0.50, 0.30), "pole": MECH_L}, "mech.r": {"to": (0.10, 0.52, -0.24), "pole": MECH_R},
+         giveback(42),
+         (42, dict(HANDS, **{"mech.l": GRAB_L, "mech.r": GRAB_R,
                              "hips": {"at": (0, 0, 0), "rot": (0, 0, 0)}, "spine": {"rot": (0, 0, 0)}})),
      ],
      "hits": [{"frame": 20, "bone": "gun.l", "t": 0.0}, {"frame": 20, "bone": "gun.r", "t": 0.0}, {"frame": 18, "bone": "gun.l", "t": 0.0}],
@@ -156,7 +169,8 @@ MOVES = [
          (15, {"hips": {"at": (0, 0.0, 0), "rot": (-6, 0, 0)}, "mech.l": {"to": (0.10, 1.18, 0.20), "pole": (-1, 0.2, 0.4)},
                "mech.r": {"to": (0.10, 1.20, -0.14), "pole": (-1, 0.2, -0.4)}}, "in"),
          (24, {"hips": {"rot": (-4, 0, 0)}}),
-         (34, dict(HANDS, **{"mech.l": {"to": (0.14, 0.50, 0.30), "pole": MECH_L}, "mech.r": {"to": (0.10, 0.52, -0.24), "pole": MECH_R},
+         giveback(34),
+         (34, dict(HANDS, **{"mech.l": GRAB_L, "mech.r": GRAB_R,
                              "hips": {"at": (0, 0, 0), "rot": (0, 0, 0)}})),
      ],
      "hits": [{"frame": 15, "bone": "gun.l", "t": 0.0}, {"frame": 15, "bone": "gun.r", "t": 0.0}, {"frame": 13, "bone": "gun.l", "t": 0.0}],
@@ -246,7 +260,8 @@ MOVES = [
          (16, {"mech.l": {"to": (0.10, 0.10, 0.18), "pole": (1, 0.5, 0.6)}, "mech.r": {"to": (0.10, 0.12, -0.12), "pole": (1, 0.5, -0.6)},
                "hips": {"rot": (10, 0, 0)}}, "in"),
          (24, {}),
-         (34, dict(HANDS, **{"mech.l": {"to": (0.14, 0.50, 0.30), "pole": MECH_L}, "mech.r": {"to": (0.10, 0.52, -0.24), "pole": MECH_R},
+         giveback(34),
+         (34, dict(HANDS, **{"mech.l": GRAB_L, "mech.r": GRAB_R,
                              "hips": {"rot": (0, 0, 0)}})),
      ],
      "hits": [{"frame": 16, "bone": "gun.l", "t": 0.0}, {"frame": 16, "bone": "gun.r", "t": 0.0}, {"frame": 16, "bone": "mech_forearm.l", "t": 0.4}],
@@ -254,3 +269,49 @@ MOVES = [
               "boxes": [box(0, 16, 18, 4.2, 13, 270, 25, 80, hitlag=1.3), box(1, 16, 18, 4.2, 13, 270, 25, 80, hitlag=1.3),
                         box(2, 16, 19, 4.0, 9, 361, 30, 80)]}},
 ]
+
+# --- states: idle, walk, run (and dash), jump squat, air, fall, landing ----------------------------------------------------
+# "cadence" is loops a second at full walk / run speed: apply.py turns it into the clip's stride from DudDud's speeds.
+import math
+from loco import gait, idle, TAU
+
+
+def sway(amount):
+    """The tail and the backpack arms drifting along with a cycle."""
+    return lambda p: {"tail": {"rot": (0, amount * math.sin(TAU * p), 0)},
+                      "mech.l": {"off": (0, 0.012 * math.sin(TAU * p), 0)},
+                      "mech.r": {"off": (0, 0.012 * math.sin(TAU * p + 1.5), 0)}}
+
+
+STATES = [
+    {"move": "idle", "state": ["idle"], "clip": "DudDud_Idle", "frames": 73, "loop": True,
+     "keys": idle(72, breathe=0.005, sway=2, arm=0.01, extra=sway(4))},
+    {"move": "walk", "state": ["walk"], "clip": "DudDud_Walk", "frames": 33, "loop": True, "cadence": 2.2,
+     "keys": gait(32, stride=0.13, duty=0.6, lift=0.04, drop=0.012, bob=0.008, lean=4, yaw=7, arm_swing=0.025, extra=sway(6), foot_len=0.13)},
+    {"move": "run", "state": ["run", "dash"], "clip": "DudDud_Run", "frames": 21, "loop": True, "cadence": 3.0,
+     "keys": gait(20, stride=0.2, duty=0.38, lift=0.07, drop=0.035, bob=0.016, lean=14, yaw=9, arm_swing=0.04,
+                  arm_lift=0.02, low_at="stance", extra=sway(10), foot_len=0.13)},
+    {"move": "jumpSquat", "state": ["jumpSquat"], "clip": "DudDud_JumpSquat", "frames": 10,
+     "keys": [(4, dict(FEET, hips={"at": (0, -0.05, 0), "rot": (12, 0, 0)}, chest={"rot": (4, 0, 0)}, tail={"rot": (-6, 0, 0)},
+                       **{"arm.r": {"off": (0.01, -0.02, 0)}, "arm.l": {"off": (0.01, -0.02, 0)}}), "out"),
+              (5, {}),
+              (9, {"hips": {"at": (0, 0.012, 0), "rot": (-4, 0, 0)}, "chest": {"rot": (-3, 0, 0)}, "tail": {"rot": (8, 0, 0)},
+                   "leg.r": {"off": (0, 0.04, 0), "foot": (16, 0, 0)}, "leg.l": {"off": (0, 0.04, 0), "foot": (16, 0, 0)},
+                   "arm.r": {"off": (0.02, 0.05, 0)}, "arm.l": {"off": (0.02, 0.05, 0)}}, "in")]},
+    {"move": "air", "state": ["air"], "clip": "DudDud_Air", "frames": 49, "loop": True, "air": True,
+     "keys": [(0, {"hips": {"rot": (-4, 0, 0)}, "leg.r": {"off": (0.06, 0.10, 0)}, "leg.l": {"off": (-0.03, 0.05, 0)},
+                   "arm.r": {"off": (0.02, 0.03, 0)}, "arm.l": {"off": (0.02, 0.035, 0)}, "tail": {"rot": (6, 0, 0)}}),
+              (24, {"hips": {"rot": (-2, 0, 0)}, "leg.r": {"off": (0.065, 0.11, 0)}, "leg.l": {"off": (-0.025, 0.06, 0)},
+                    "arm.r": {"off": (0.02, 0.04, 0)}, "arm.l": {"off": (0.02, 0.045, 0)}, "tail": {"rot": (9, 0, 0)}})]},
+    {"move": "fall", "state": ["fall"], "clip": "DudDud_Fall", "frames": 37, "loop": True, "air": True,
+     "keys": [(0, {"hips": {"rot": (5, 0, 0)}, "leg.r": {"off": (0.02, 0.03, 0), "foot": (15, 0, 0)},
+                   "leg.l": {"off": (-0.03, 0.04, 0), "foot": (10, 0, 0)}, "tail": {"rot": (-8, 0, 0)},
+                   "arm.r": {"off": (0, 0.06, -0.02)}, "arm.l": {"off": (0, 0.06, 0.02)}}),
+              (18, {"hips": {"rot": (6, 0, 0)}, "tail": {"rot": (-10, 4, 0)},
+                    "arm.r": {"off": (0, 0.07, -0.03)}, "arm.l": {"off": (0, 0.07, 0.03)}})]},
+    {"move": "land", "state": ["land"], "clip": "DudDud_Land", "frames": 16,
+     "keys": [(0, dict(FEET, hips={"at": (0, -0.03, 0), "rot": (6, 0, 0)})),
+              (3, {"hips": {"at": (0, -0.06, 0), "rot": (14, 0, 0)}, "chest": {"rot": (4, 0, 0)}, "tail": {"rot": (-6, 0, 0)},
+                   "arm.r": {"off": (0.02, -0.03, 0)}, "arm.l": {"off": (0.02, -0.03, 0)}}, "out")]},
+]
+MOVES = MOVES + STATES

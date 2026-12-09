@@ -1,7 +1,7 @@
 # anim
 
-Blender 5.2 scripts that keyframe the launch fighters' attacks, check every frame for mesh damage, and write the clips
-and move data into the game.
+Blender 5.2 scripts that keyframe the launch fighters' attacks and their idle, walk, run and jump clips, check every frame
+for mesh damage, and write the clips and move data into the game.
 
 ```powershell
 & "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" -b --python animate.py -- <in.glb> <out.glb> <spec.py> <report.json> [<sheet_dir>]
@@ -42,6 +42,18 @@ impact fraction is the first active frame, so the game's time-warp lands the cli
 `darwin.py` and `duddud.py` are the specs. Each holds 15 moves: jab 1-3, dash attack, the tilts, smashes and aerials.
 Their headers give the rig's measurements. The damage and knockback numbers are a first pass: tune them in the Move
 Lab or in the spec.
+Each also has 7 state clips: idle, walk, run (also used for the dash), jump squat, air, fall and landing. `loco.py`
+generates the idle, walk and run cycles, sampling sines and the feet's stance and swing every few frames. Its feet land on
+the heel and push off from the toes, and each foot's ankle rises enough to keep a tipped foot out of the floor. A
+looping clip (`"loop": True`) ends on its first pose. `apply.py` puts a state clip under `rigs.<rig>.states`. It also
+turns a walk's or run's `cadence` (loops a second at full speed) into the profile's `strides`, from the fighter's speeds.
+
+DudDud's backpack arms take his pistols with `"grab"`. The claw's tip goes to the pistol's grip wherever his hand is,
+and the pistol keeps the hand's angle while the claw holds it there, so nothing jumps when it changes hands. Pieces
+weighted to the pistols (`SOLO_BONES`) stay all on them, so the grips leave his fists with the guns.
+
+To iterate on a few clips, set `ANIM_ONLY=walk,run` before running `animate.py`. The output GLB then holds only those
+clips, so do not copy it into the game.
 
 Limits of the rigs:
 

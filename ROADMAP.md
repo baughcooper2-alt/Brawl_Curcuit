@@ -66,8 +66,10 @@ Nothing comes over from the prototype unless we know it may be sold.
 - [x] Their attacks (2026-12-09, `tools/anim`): jab 1-3, dash attack, tilts, smashes and aerials for both, as keyframed
       clips in their GLBs, every frame checked for torn or squashed mesh. Hitboxes sit on the striking bone at the
       impact frame. Darwin's fur has a dark undercoat so gaps between clumps do not show through.
-- [ ] Tune the attacks' damage and knockback in the Move Lab; still to make: grabs, throws, specials, idle, walk,
-      run, jump and hit clips
+- [x] Their idle, walk, run (and dash), jump squat, air, fall and landing clips (2026-12-09, `tools/anim/loco.py`),
+      with walk and run strides set from their speeds. DudDud's claws now close on his pistols' grips to take them.
+- [ ] Tune the attacks' damage and knockback in the Move Lab; still to make: grabs, throws, specials, shield, dodge,
+      crouch, ledge and hit clips
 - [x] Rig cleanup (2026-12-09, `tools/rigfix`): bones renamed to the runtime's names (hips, upperarm.l, lowerleg.r...)
       so Move Lab reach, strikes, props and hit reactions find them; toes and handslot bones added; the stray
       icosphere and the baked test clip removed. Darwin re-skinned from a closed stand-in body, so the arms hold

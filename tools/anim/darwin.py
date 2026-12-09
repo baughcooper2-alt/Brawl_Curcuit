@@ -222,3 +222,39 @@ MOVES = [
      "data": {"kind": "air", "total": 50, "landingLag": 22, "autoCancel": [2, 40],
               "boxes": [box(0, 15, 18, 6.0, 15, 270, 30, 78, hitlag=1.3), box(1, 15, 18, 5.0, 11, 361, 30, 80)]}},
 ]
+
+# --- states: idle, walk, run (and dash), jump squat, air, fall, landing ----------------------------------------------------
+# "cadence" is loops a second at full walk / run speed: apply.py turns it into the clip's stride from Darwin's speeds.
+from loco import gait, idle
+
+STATES = [
+    {"move": "idle", "state": ["idle"], "clip": "Darwin_Idle", "frames": 91, "loop": True,
+     "keys": idle(90, breathe=0.006, sway=1.5, arm=0.012)},
+    {"move": "walk", "state": ["walk"], "clip": "Darwin_Walk", "frames": 41, "loop": True, "cadence": 1.9,
+     "keys": gait(40, stride=0.10, duty=0.6, lift=0.04, drop=0.012, bob=0.008, lean=5, yaw=6, arm_swing=0.05)},
+    {"move": "run", "state": ["run", "dash"], "clip": "Darwin_Run", "frames": 25, "loop": True, "cadence": 2.6,
+     "keys": gait(24, stride=0.15, duty=0.4, lift=0.06, drop=0.02, bob=0.014, lean=14, yaw=8, arm_swing=0.075,
+                  arm_lift=0.03, low_at="stance")},
+    {"move": "jumpSquat", "state": ["jumpSquat"], "clip": "Darwin_JumpSquat", "frames": 10,
+     "keys": [(4, dict(FEET, hips={"at": (0, -0.045, 0), "rot": (12, 0, 0)}, chest={"rot": (4, 0, 0)},
+                       **{"arm.r": {"off": (0.01, -0.02, 0)}, "arm.l": {"off": (0.01, -0.02, 0)}}), "out"),
+              (5, {}),
+              (9, {"hips": {"at": (0, 0.012, 0), "rot": (-4, 0, 0)}, "chest": {"rot": (-3, 0, 0)},
+                   "leg.r": {"off": (0, 0.012, 0), "foot": (22, 0, 0)}, "leg.l": {"off": (0, 0.012, 0), "foot": (22, 0, 0)},
+                   "arm.r": {"off": (0.03, 0.07, 0)}, "arm.l": {"off": (0.03, 0.07, 0)}}, "in")]},
+    {"move": "air", "state": ["air"], "clip": "Darwin_Air", "frames": 49, "loop": True, "air": True,
+     "keys": [(0, {"hips": {"rot": (-4, 0, 0)}, "leg.r": {"off": (0.05, 0.08, 0)}, "leg.l": {"off": (-0.03, 0.045, 0)},
+                   "arm.r": {"off": (0.03, 0.05, 0)}, "arm.l": {"off": (0.02, 0.06, 0)}}),
+              (24, {"hips": {"rot": (-2, 0, 0)}, "leg.r": {"off": (0.055, 0.09, 0)}, "leg.l": {"off": (-0.025, 0.055, 0)},
+                    "arm.r": {"off": (0.03, 0.065, 0)}, "arm.l": {"off": (0.02, 0.07, 0)}})]},
+    {"move": "fall", "state": ["fall"], "clip": "Darwin_Fall", "frames": 37, "loop": True, "air": True,
+     "keys": [(0, {"hips": {"rot": (5, 0, 0)}, "leg.r": {"off": (0.02, 0.025, 0), "foot": (15, 0, 0)},
+                   "leg.l": {"off": (-0.03, 0.035, 0), "foot": (10, 0, 0)},
+                   "arm.r": {"off": (0, 0.09, -0.02)}, "arm.l": {"off": (0, 0.09, 0.02)}}),
+              (18, {"hips": {"rot": (6, 0, 0)}, "arm.r": {"off": (0, 0.10, -0.03)}, "arm.l": {"off": (0, 0.10, 0.03)}})]},
+    {"move": "land", "state": ["land"], "clip": "Darwin_Land", "frames": 16,
+     "keys": [(0, dict(FEET, hips={"at": (0, -0.025, 0), "rot": (6, 0, 0)})),
+              (3, {"hips": {"at": (0, -0.05, 0), "rot": (14, 0, 0)}, "chest": {"rot": (4, 0, 0)},
+                   "arm.r": {"off": (0.02, -0.03, 0)}, "arm.l": {"off": (0.02, -0.03, 0)}}, "out")]},
+]
+MOVES = MOVES + STATES

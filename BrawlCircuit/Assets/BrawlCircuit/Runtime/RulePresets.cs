@@ -1,0 +1,146 @@
+// =============================================================================
+// RulePresets.cs - the GAME RULES (SETTINGS > GAME RULES, GameUI.Rules.cs): named rule sets, like Smash's rulesets. One is
+// in use; every match is played by it (GameLoop.StartMatch hands it to the sim: WorldConfig). Made, picked, renamed,
+// edited and deleted on the Game Rules screen; the fighter select's footer changes its stocks / time and shows it.
+// Stored in PlayerPrefs ("bc.rules", "bc.rule.<n>", "bc.rulesOn"), so they stay on this machine. The first run makes
+// three: STANDARD, SURGE BRAWL and TIME BATTLE.
+// =============================================================================
+using System.Collections.Generic;
+using BrawlCircuit.GameInput;
+using UnityEngine;
+
+namespace BrawlCircuit
+{
+    public class MatchRules
+    {
+        public string name = "STANDARD";
+        public bool timed;          // a TIME battle (most KOs when time's up wins), else a STOCK battle
+        public int stocks = 3;      // a stock battle's stocks
+        public int minutes;         // the time limit (a time battle: 1 and up; a stock battle: 0 = none)
+        public bool surge;          // the Surge Meter and its Circuit Breaker
+        public int surgeSpeed = 1;  // ...how fast it fills: SurgeSpeeds
+        public int launchTenths = 10; // every launch x this / 10 (LAUNCH RATE)
+        public int movement = DefaultMovement; // MOVEMENT: the movement / jump / hitlag preset (Sim MovementFeel; 0 CLASSIC)
+
+        // ULTIMATE (mechanics.json MOVEMENT_PRESETS' third): new rule sets, and ones saved before MOVEMENT, play it.
+        public const int DefaultMovement = 2;
+
+        public const int MaxStocks = 9, MaxMinutes = 10, MinLaunch = 5, MaxLaunch = 20;
+        public static readonly string[] SurgeSpeedNames = { "SLOW", "NORMAL", "FAST" };
+        static readonly double[] SurgeSpeeds = { 0.5, 1, 2 };
+
+        public double SurgeRate => SurgeSpeeds[Mathf.Clamp(surgeSpeed, 0, SurgeSpeeds.Length - 1)];
+        public double LaunchRate => launchTenths / 10.0;
+        public string MovementName => BrawlCircuit.Sim.MovementFeel.Presets[BrawlCircuit.Sim.MovementFeel.Clamp(movement)].name;
+        public int TimeLimitSeconds => timed ? Mathf.Max(1, minutes) * 60 : minutes * 60;
+
+        public MatchRules Copy() => (MatchRules)MemberwiseClone();
+
+        // In range (a hand-edited save, a time battle with no clock).
+        public void Clamp()
+        {
+            stocks = Mathf.Clamp(stocks, 1, MaxStocks);
+            minutes = Mathf.Clamp(minutes, timed ? 1 : 0, MaxMinutes);
+            surgeSpeed = Mathf.Clamp(surgeSpeed, 0, SurgeSpeeds.Length - 1);
+            launchTenths = Mathf.Clamp(launchTenths, MinLaunch, MaxLaunch);
+            movement = Mathf.Clamp(movement, 0, 9); // (the presets themselves may not be loaded yet: MovementName / the sim clamp to them)
+        }
+
+        public static string TimeText(int minutes) => minutes <= 0 ? "NONE" : minutes + ":00";
+
+        // One line for the fighter select's footer: "3 STOCK · SURGE ON".
+        public string Summary => (timed ? TimeText(minutes) + " TIME" : stocks + " STOCK" + (minutes > 0 ? " · " + TimeText(minutes) : ""))
+                                 + (surge ? " · SURGE" : "") + (launchTenths != 10 ? " · " + LaunchRate.ToString("0.0") + "x" : "") + (movement != DefaultMovement ? " · " + MovementName : "");
+
+        public string Serialize() => string.Join("\t", name, timed ? "1" : "0", stocks.ToString(), minutes.ToString(), surge ? "1" : "0",
+                                                 surgeSpeed.ToString(), launchTenths.ToString(), movement.ToString());
+
+        public static MatchRules Parse(string s)
+        {
+            var p = s.Split('\t');
+            if (p.Length < 7 || p[0].Length == 0) return null;
+            var r = new MatchRules { name = p[0], timed = p[1] == "1", surge = p[4] == "1" };
+            int.TryParse(p[2], out r.stocks);
+            int.TryParse(p[3], out r.minutes);
+            int.TryParse(p[5], out r.surgeSpeed);
+            if (!int.TryParse(p[6], out r.launchTenths)) r.launchTenths = 10;
+            if (p.Length > 7) int.TryParse(p[7], out r.movement); // (saved before MOVEMENT: the default)
+            r.Clamp();
+            return r;
+        }
+    }
+
+    public static class RulePresets
+    {
+        public static readonly List<MatchRules> All = new List<MatchRules>();
+        static int current;
+
+        public static MatchRules Current => All[Mathf.Clamp(current, 0, All.Count - 1)];
+        public static int CurrentIndex => Mathf.Clamp(current, 0, All.Count - 1);
+
+        // oldStocks: the stocks an older save had (before there were rule sets): the first STANDARD keeps them.
+        public static void Load(int oldStocks)
+        {
+            All.Clear();
+            int n = PlayerPrefs.GetInt("bc.rules", 0);
+            for (int i = 0; i < n; i++)
+            {
+                var r = MatchRules.Parse(PlayerPrefs.GetString("bc.rule." + i, ""));
+                if (r != null) All.Add(r);
+            }
+            if (All.Count == 0)
+            {
+                All.Add(new MatchRules { name = "STANDARD", stocks = Mathf.Clamp(oldStocks, 1, MatchRules.MaxStocks) });
+                All.Add(new MatchRules { name = "SURGE BRAWL", stocks = 3, surge = true });
+                All.Add(new MatchRules { name = "TIME BATTLE", timed = true, minutes = 3, surge = true });
+            }
+            current = Mathf.Clamp(PlayerPrefs.GetInt("bc.rulesOn", 0), 0, All.Count - 1);
+        }
+
+        public static void Save()
+        {
+            int old = PlayerPrefs.GetInt("bc.rules", 0);
+            for (int i = 0; i < old; i++) PlayerPrefs.DeleteKey("bc.rule." + i);
+            for (int i = 0; i < All.Count; i++) PlayerPrefs.SetString("bc.rule." + i, All[i].Serialize());
+            PlayerPrefs.SetInt("bc.rules", All.Count);
+            PlayerPrefs.SetInt("bc.rulesOn", CurrentIndex);
+            PlayerPrefs.Save();
+        }
+
+        public static void Pick(int i)
+        {
+            current = ((i % All.Count) + All.Count) % All.Count;
+            Save();
+        }
+
+        // A new rule set, a copy of the one in use under the next free "RULES <n>", now in use.
+        public static void AddCopy()
+        {
+            var r = Current.Copy();
+            int k = All.Count + 1;
+            while (All.Exists(x => x.name == "RULES " + k)) k++;
+            r.name = "RULES " + k;
+            All.Add(r);
+            Pick(All.Count - 1);
+        }
+
+        // The one in use deleted (never the last one): the one before it is in use.
+        public static void DeleteCurrent()
+        {
+            if (All.Count <= 1) return;
+            All.RemoveAt(CurrentIndex);
+            Pick(current - 1);
+        }
+
+        // A name typed for the one in use: cleaned (ControlPresets.Clean: short and plain), and kept apart from the others.
+        public static void Rename(string typed)
+        {
+            string clean = ControlPresets.Clean(typed).ToUpperInvariant();
+            if (clean.Length == 0 || clean == Current.name) return;
+            string name = clean;
+            for (int k = 2; All.Exists(x => x != Current && x.name == name); k++) name = clean + " " + k;
+            Current.name = name;
+            Save();
+        }
+    }
+}

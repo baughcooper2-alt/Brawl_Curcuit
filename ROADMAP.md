@@ -45,15 +45,25 @@ Nothing comes over from the prototype unless we know it may be sold.
 - [ ] Prune the dead per-character mechanics still in the engine (gear tiers, batteries, dumplings, hypnosis and so on)
       and the about 770 comments that name other companies' characters. Comments don't ship in builds, so this is
       cleanup, not a legal blocker.
-- [ ] Copy the Runtime core: GameLoop, input and controllers, camera, model view, clip library, generic effects, HUD.
-      Leave out the `EffectsView.<Character>` partials, Story, Terraria, Lessons and IP stages.
+- [x] Copy the Runtime core (2026-12-08): GameLoop, input, camera, fighter and stage views, generic effects, HUD,
+      menus, VFX arena and Move Lab, editor tools. Left out: about 90 character, entrance and stage files, Story,
+      Lessons, Crowd, the old lockstep online code (`Net/`) and their menu pages. Generic effect helpers that lived in
+      character files are in `EffectsView.Shared.cs`; the stage opening hooks are stubs in `LivingStage.Hooks.cs`.
+      Runtime and editor code compile against the Unity 6000.6.4f1 assemblies with 0 errors.
+- [ ] Open the project in the Unity editor and check it imports and plays. Blocked: the installed 6000.6.4f1 editor is
+      missing `Data/Resources/PackageManager/Server/UnityPackageManager.exe`, so it can't resolve packages. Reinstall
+      the editor from Unity Hub. The settings came from 6000.0.32f1, so Unity upgrades the project on first open.
+- [ ] Bring over assets whose license is confirmed: the CC0 models named in `models.json`, LUTs, the background bird
+      frames. Sounds, music, backdrops, portraits, sprites and UI art stay out until each file's source is known.
+- [ ] Prune the dead IP-named branches left in the runtime (projectile visuals, effect cases, entrance ids) along with
+      the engine comments above
 - [ ] New `CREDITS.md` with the license of every asset
 
 ### 2. Original content
 - [x] Import the owner's two original fighters (2026-12-08): Darwin and DudDud on the roster with their own rigs as
       delivered, bodies and movement stats (Darwin from Brik's, DudDud from Talon's with a third jump), no moves.
       The other 11 stay loaded as extras for the sim checks.
-- [ ] Their moves, clips and hitbox fit: built by the owner in the Move Lab (needs the Unity runtime)
+- [ ] Their moves, clips and hitbox fit: built by the owner in the Move Lab (`Scenes/CombatVFX_TestArena`, MOVE LAB)
 - [ ] Skin weights: the starter rigs smear the arms on large rotations (seen when retargeting library clips onto
       Darwin); needs weight cleanup in Blender before big swings look right. Darwin is about 96,000 triangles: a game
       version around 30,000 is needed for 4 fighters on screen

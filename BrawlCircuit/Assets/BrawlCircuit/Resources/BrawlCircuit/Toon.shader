@@ -1,0 +1,288 @@
+// Brawl Circuit toon shader (Built-in Render Pipeline).
+// Same look as the web build: saturated + posterized colours, 2-band lighting,
+// signature-colour rim light, hue shift for alt costumes, screen-space
+// inverted-hull outline, optional alpha cut-out (_Cutoff) for decals. Lives in
+// Resources so Shader.Find works in builds.
+// _TrueColour (the .glb models: fighters, their props, thrown things): the sun and sky
+// together light about 1.7x, which burned whites and light colours out flat (no
+// shading left on them); scaled so the sunlit side shows the model's own colours,
+// highlights rolling off toward white instead of clipping.
+// Looks (v2, models.json profile "look": FighterView.Stylize sets these; every default is the v1 look exactly):
+// _ShadeSoft widens the lit / shaded step into a soft transition (cartoon, metal), _Band2 adds a darker second cel tone
+// in the deepest shade (anime), _Spec / _Gloss a toon-stepped specular (plastic, lacquer, armour), _Metal a sheen of
+// the sky and ground ambient at grazing angles (armour, chrome), _OutlineMix tints the ink line toward the colour under
+// it (anime's softer lines). The speculars and sheen follow the REFLECTIONS setting (global _BC_Reflect).
+// _Dissolve (the entrances' set pieces: the Hollow Knight's bench, lamp and paving): broken up from the top down along a
+// speckled, glowing edge (DissolveEdge); 0 leaves the shader as it was.
+Shader "BrawlCircuit/Toon"
+{
+    Properties
+    {
+        _MainTex ("Texture", 2D) = "white" {}
+        _Color ("Color", Color) = (1,1,1,1)
+        _Rim ("Rim Colour", Color) = (0,0,0,1)
+        _Tint ("Tint", Color) = (1,1,1,1)
+        _TintAmt ("Tint Amount", Float) = 0
+        _Hue ("Hue Shift (turns)", Float) = 0
+        _Dim ("Dim", Float) = 1
+        _Posterize ("Posterize Levels", Float) = 7
+        _Emission ("Emission", Color) = (0,0,0,0)
+        _Outline ("Outline Width (screen)", Float) = 0.0035
+        _OutlineColor ("Outline Colour", Color) = (0.02,0.03,0.05,1)
+        _FurAmt ("Fur Sway (world units, 0 = off)", Float) = 0
+        _FurVel ("Fur Velocity (world units/frame)", Vector) = (0,0,0,0)
+        _FurUV ("Fur Stroke Ripple", Float) = 0
+        _Cutoff ("Alpha Cutoff (0 = opaque)", Float) = 0
+        _TrueColour ("Lit to show its own colours (models)", Float) = 0
+        _Dissolve ("Dissolve (0 = whole, 1 = gone)", Float) = 0
+        _DissolveBase ("Dissolve: bottom (world y)", Float) = 0
+        _DissolveSpan ("Dissolve: height (world)", Float) = 100
+        _DissolveGlow ("Dissolve: edge glow", Color) = (0.75,0.85,1,1)
+        _ShadeSoft ("Shade transition width (0 = hard cel)", Float) = 0
+        _Band2 ("Second shade tone (anime)", Float) = 0
+        _Spec ("Specular strength", Float) = 0
+        _Gloss ("Specular tightness", Float) = 32
+        _SpecCol ("Specular colour", Color) = (1,1,1,1)
+        _Metal ("Metal sheen", Float) = 0
+        _OutlineMix ("Outline tinted toward the surface", Float) = 0
+    }
+    SubShader
+    {
+        Tags { "RenderType"="Opaque" "Queue"="Geometry" }
+
+        CGINCLUDE
+        // Fur sway: the pelt trails behind the direction of travel and ripples
+        // in waves. A pure function of world position + normal, so vertices
+        // shared between materials (fur / chest / face) move together: no cracks.
+        float _FurAmt;
+        float4 _FurVel;
+        float3 FurOffset(float3 wp, float3 wn)
+        {
+            if (_FurAmt <= 0) return 0;
+            float t = _Time.y;
+            float strand = sin(dot(wp, float3(1.7, 2.3, 1.3))) * 0.5 + 0.5;          // per-tuft variation
+            float wave = sin(t * 6.0 + wp.y * 0.35 + wp.x * 0.2 + strand * 6.2831);
+            float wave2 = sin(t * 11.0 - wp.y * 0.6 + strand * 12.0);
+            float3 v = _FurVel.xyz;
+            float speed = length(v);
+            float3 dir = speed > 1e-4 ? v / speed : float3(0, 0, 0);
+            float trail = saturate(-dot(wn, dir)) * 0.7 + 0.3;                        // back side flows most
+            float3 drag = -dir * min(speed, 6.0) * 0.35 * trail * (0.4 + 0.6 * strand);
+            float3 ripple = wn * (wave * 0.6 + wave2 * 0.25) * (0.35 + min(speed, 6.0) * 0.12);
+            return (drag + ripple) * _FurAmt;
+        }
+
+        // Dissolve (the Hollow Knight's bench, its lamp and paving breaking up into motes, and forming out of them): a
+        // speckled edge of 3D value noise sweeping down from the top, everything above it cut away, a glow along it.
+        float _Dissolve, _DissolveBase, _DissolveSpan;
+        float Hash3(float3 p) { p = frac(p * 0.3183099 + 0.1); p *= 17.0; return frac(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+        float Noise3(float3 x)
+        {
+            float3 i = floor(x), f = frac(x);
+            f = f * f * (3.0 - 2.0 * f);
+            return lerp(lerp(lerp(Hash3(i), Hash3(i + float3(1, 0, 0)), f.x), lerp(Hash3(i + float3(0, 1, 0)), Hash3(i + float3(1, 1, 0)), f.x), f.y),
+                        lerp(lerp(Hash3(i + float3(0, 0, 1)), Hash3(i + float3(1, 0, 1)), f.x), lerp(Hash3(i + float3(0, 1, 1)), Hash3(i + float3(1, 1, 1)), f.x), f.y), f.z);
+        }
+        // how far past the edge this point is (< 0: dissolved away)
+        float DissolveEdge(float3 wp)
+        {
+            float h = saturate((wp.y - _DissolveBase) / max(_DissolveSpan, 0.001));
+            float n = Noise3(wp * 0.35) * 0.65 + Noise3(wp * 1.3) * 0.35;
+            return n * 0.6 + (1.0 - h) * 0.4 - (_Dissolve * 1.1 - 0.05);
+        }
+        ENDCG
+
+        Pass
+        {
+            Name "OUTLINE"
+            Cull Front
+            ZWrite On
+            CGPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #include "UnityCG.cginc"
+            float _Outline, _Cutoff, _OutlineMix;
+            fixed4 _OutlineColor, _Color;
+            struct v2f { float4 pos : SV_POSITION; float3 wp : TEXCOORD0; };
+            v2f vert (appdata_base v)
+            {
+                v2f o;
+                float3 wp = mul(unity_ObjectToWorld, v.vertex).xyz;
+                wp += FurOffset(wp, UnityObjectToWorldNormal(v.normal));
+                o.wp = wp;
+                o.pos = UnityWorldToClipPos(wp);
+                float3 n = mul((float3x3)UNITY_MATRIX_IT_MV, v.normal);
+                float2 d = mul((float2x2)UNITY_MATRIX_P, n.xy);
+                float l = length(d);
+                if (l > 1e-5) o.pos.xy += (d / l) * _Outline * o.pos.w;
+                return o;
+            }
+            fixed4 frag (v2f i) : SV_Target
+            {
+                // a cut-out (a decal card, Terraria Guy's flat double-sided pixel pieces and items) with no outline asked for:
+                // draw nothing. (This pass draws the back faces in the outline colour and never cuts out by alpha: on a flat
+                // piece with a face each way it painted the whole near side black.)
+                if (_Cutoff > 0) clip(_Outline - 1e-6);
+                if (_Dissolve > 0) clip(DissolveEdge(i.wp));
+                return lerp(_OutlineColor, fixed4(_Color.rgb * 0.32, 1), _OutlineMix);
+            }
+            ENDCG
+        }
+
+        Pass
+        {
+            Name "FORWARD"
+            Tags { "LightMode"="ForwardBase" }
+            CGPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma multi_compile_fwdbase
+            #include "UnityCG.cginc"
+            #include "Lighting.cginc"
+            #include "AutoLight.cginc"
+            sampler2D _MainTex;
+            float4 _MainTex_ST;
+            fixed4 _Color, _Rim, _Tint, _Emission;
+            float _TintAmt, _Hue, _Dim, _Posterize, _FurUV, _Cutoff, _TrueColour;
+            float _ShadeSoft, _Band2, _Spec, _Gloss, _Metal, _BC_Reflect;
+            // the stage's own rim light (StageLighting: its colour, a its strength; from behind on one side and above) and how
+            // far out the camera is (CameraRig: 0 close .. 1 far: more contrast and rim, so small fighters still read)
+            // cloud shadows drifting over everything (StageAtmosphere: _BC_Cloud x strength, y tile size, zw drift)
+            sampler2D _BC_CloudTex;
+            float4 _BC_Cloud;
+            float CloudShade(float3 wp) { return _BC_Cloud.y > 0 ? 1 - _BC_Cloud.x * smoothstep(0.42, 0.72, tex2D(_BC_CloudTex, wp.xz / _BC_Cloud.y + _BC_Cloud.zw).r) : 1; }
+            fixed4 _BC_StageRim;
+            float4 _BC_StageRimDir;
+            float _BC_Fill;
+            fixed4 _DissolveGlow, _SpecCol;
+            struct v2f
+            {
+                float4 pos : SV_POSITION;
+                float2 uv : TEXCOORD0;
+                float3 wn : TEXCOORD1;
+                float3 wp : TEXCOORD2;
+                SHADOW_COORDS(3)
+            };
+            v2f vert (appdata_base v)
+            {
+                v2f o;
+                o.wn = UnityObjectToWorldNormal(v.normal);
+                o.wp = mul(unity_ObjectToWorld, v.vertex).xyz;
+                o.wp += FurOffset(o.wp, o.wn);
+                o.pos = UnityWorldToClipPos(o.wp);
+                o.uv = TRANSFORM_TEX(v.texcoord, _MainTex);
+                // ink fur strokes shimmer along with the sway
+                o.uv += _FurUV * float2(sin(_Time.y * 5.0 + o.wp.y * 0.3), cos(_Time.y * 4.0 + o.wp.x * 0.3)) * 0.004 * (1 + min(length(_FurVel.xyz), 6.0));
+                TRANSFER_SHADOW(o);
+                return o;
+            }
+            float3 hueShift (float3 c, float h)
+            {
+                const float3 k = float3(0.57735, 0.57735, 0.57735);
+                float ca = cos(h * 6.2831853);
+                return c * ca + cross(k, c) * sin(h * 6.2831853) + k * dot(k, c) * (1 - ca);
+            }
+            // Highlights past 0.8 ease toward 1 instead of clipping (a white keeps its shading).
+            float3 shoulder (float3 x)
+            {
+                const float k = 0.8;
+                float3 over = max(x - k, 0);
+                return min(x, k) + (1 - k) * (1 - exp(-over / (1 - k)));
+            }
+            fixed4 frag (v2f i) : SV_Target
+            {
+                fixed4 t = tex2D(_MainTex, i.uv);
+                if (_Cutoff > 0) clip(t.a * _Color.a - _Cutoff); // cut-out decals (eyes, mouths)
+                float edge = 1;
+                if (_Dissolve > 0) { edge = DissolveEdge(i.wp); clip(edge); }
+                float3 c = t.rgb * _Color.rgb;
+                c = hueShift(c, _Hue);
+                float l = dot(c, float3(0.299, 0.587, 0.114));
+                c = lerp(float3(l, l, l), c, 1.3);
+                if (_Posterize > 0) c = floor(c * _Posterize + 0.5) / _Posterize; // (0: no steps, never a divide by 0)
+                c = lerp(c, c * _Tint.rgb * 1.7, _TintAmt);
+                c = saturate(c) * _Dim;
+                float3 n = normalize(i.wn);
+                float3 L = normalize(_WorldSpaceLightPos0.xyz);
+                float nl = saturate(dot(n, L));
+                float atten = SHADOW_ATTENUATION(i);
+                float k = nl * atten;
+                // the cel step (v1: hard at 0.3); _ShadeSoft widens it; _Band2 drops a darker tone in the deepest shade
+                float band = _ShadeSoft > 0 ? lerp(0.55, 1.0, smoothstep(0.3 - _ShadeSoft, 0.3 + _ShadeSoft, k)) : ((k > 0.3) ? 1.0 : 0.55);
+                if (_Band2 > 0) band *= lerp(1 - 0.22 * _Band2, 1, smoothstep(0.05, 0.12, nl));
+                float3 light = _LightColor0.rgb * band * lerp(1, CloudShade(i.wp), step(0.3, k)) + ShadeSH9(float4(n, 1));
+                if (_TrueColour > 0)
+                {
+                    float3 full = _LightColor0.rgb + ShadeSH9(float4(0, 1, 0, 1)); // the sunlit side's light
+                    light *= 1.1 / max(dot(full, float3(0.299, 0.587, 0.114)), 0.001);
+                }
+                float3 lit = c * light;
+                if (_TrueColour > 0) lit = shoulder(lit);
+                float3 v = normalize(_WorldSpaceCameraPos - i.wp);
+                float fres = 1 - saturate(dot(n, v));
+                float rim = pow(fres, 2.4);
+                float refl = _BC_Reflect;
+                if (_Metal > 0)
+                {
+                    // a sheen of the sky and ground (the ambient's gradient) at grazing angles, and a bright streak of the sun
+                    float3 env = lerp(unity_AmbientGround.rgb, unity_AmbientSky.rgb, n.y * 0.5 + 0.5) * 1.4;
+                    float3 r = reflect(-v, n);
+                    env += _LightColor0.rgb * pow(saturate(dot(r, L)), 10) * 0.8 * atten;
+                    float m = _Metal * refl;
+                    lit = lit * (1 - 0.3 * m) + env * c * m * (0.35 + 0.65 * fres);
+                }
+                if (_Spec > 0)
+                {
+                    // a toon specular: a stepped highlight where the sun bounces toward the eye, gone in the shade
+                    float3 h = normalize(L + v);
+                    float sp = pow(saturate(dot(n, h)), _Gloss);
+                    sp = smoothstep(0.45, 0.6 + _ShadeSoft, sp) * step(0.3, k + 0.05);
+                    lit += _SpecCol.rgb * _LightColor0.rgb * sp * _Spec * refl;
+                }
+                // the stage's rim: from its side and above, strongest on the edges facing it (Smash's directional rim)
+                float face = saturate(dot(n, _BC_StageRimDir.xyz) * 0.7 + 0.3);
+                lit += _BC_StageRim.rgb * _BC_StageRim.a * pow(fres, 2.0) * face * (1 + 0.8 * _BC_Fill) * atten * 0.5
+                     + _BC_StageRim.rgb * _BC_StageRim.a * pow(fres, 3.0) * face * 0.35;
+                lit += _Rim.rgb * rim * 1.1 * (1 + 0.5 * _BC_Fill) + _Emission.rgb;
+                // far out: a little more contrast round the middle tones
+                if (_BC_Fill > 0) lit = lerp(lit, saturate((lit - 0.42) * 1.16 + 0.42), _BC_Fill * 0.6);
+                if (_Dissolve > 0) lit += _DissolveGlow.rgb * (1 - saturate(edge / 0.05)) * 1.5; // the glowing edge
+                return fixed4(lit, 1);
+            }
+            ENDCG
+        }
+
+        // Shadows respect cut-outs too, so decal cards don't cast square shadows on the face.
+        Pass
+        {
+            Name "ShadowCaster"
+            Tags { "LightMode"="ShadowCaster" }
+            CGPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma multi_compile_shadowcaster
+            #include "UnityCG.cginc"
+            sampler2D _MainTex;
+            float4 _MainTex_ST;
+            fixed4 _Color;
+            float _Cutoff;
+            struct v2f { V2F_SHADOW_CASTER; float2 uv : TEXCOORD1; float3 wp : TEXCOORD2; };
+            v2f vert (appdata_base v)
+            {
+                v2f o;
+                TRANSFER_SHADOW_CASTER_NORMALOFFSET(o)
+                o.uv = TRANSFORM_TEX(v.texcoord, _MainTex);
+                o.wp = mul(unity_ObjectToWorld, v.vertex).xyz;
+                return o;
+            }
+            float4 frag (v2f i) : SV_Target
+            {
+                if (_Cutoff > 0) clip(tex2D(_MainTex, i.uv).a * _Color.a - _Cutoff);
+                if (_Dissolve > 0) clip(DissolveEdge(i.wp));
+                SHADOW_CASTER_FRAGMENT(i)
+            }
+            ENDCG
+        }
+    }
+    Fallback "Legacy Shaders/VertexLit"
+}

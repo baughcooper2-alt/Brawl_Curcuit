@@ -1,0 +1,258 @@
+// =============================================================================
+// GameUI.Nav.cs - one controller drives every menu.
+//
+//   * NavButton: a button the controller can reach. Each repaint registers where
+//     it is; the stick / d-pad (or the arrow keys) moves a focus frame to the
+//     nearest button in that direction and A / Enter presses it. The mouse still
+//     clicks as before (moving it hides the focus frame until a pad is used).
+//     Used by the pause and results screens and the Controls screen.
+//   * Fighter select: the d-pad snaps a player's hand straight onto the next
+//     fighter or button in that direction (the stick still glides it freely).
+//   * KO call-outs: a card at the edge a fighter flew out of ("P2  K.O.").
+// =============================================================================
+using System;
+using System.Collections.Generic;
+using BrawlCircuit.GameInput;
+using BrawlCircuit.Sim;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace BrawlCircuit
+{
+    public partial class GameUI
+    {
+        readonly List<Rect> navNow = new List<Rect>();  // buttons registered in this repaint
+        readonly List<Rect> navLast = new List<Rect>(); // ...in the last complete one (what input moves between)
+        Rect? navFocus;     // the focused button
+        Rect? navPress;     // a controller press waiting for its button's next draw
+        bool navShown;      // the focus frame is showing (a controller / the keys were used last)
+        Vector2 navMouse;
+
+        static bool SameRect(Rect a, Rect b) => Mathf.Abs(a.x - b.x) < 0.5f && Mathf.Abs(a.y - b.y) < 0.5f && Mathf.Abs(a.width - b.width) < 0.5f;
+
+        // Start / end of each Draw: the finished repaint's buttons become the ones input moves between.
+        void NavBeginDraw()
+        {
+            var e = Event.current;
+            if (e.type != EventType.Repaint) return;
+            navLast.Clear();
+            navLast.AddRange(navNow);
+            navNow.Clear();
+            if ((e.mousePosition - navMouse).sqrMagnitude > 4) { navShown = false; navMouse = e.mousePosition; }
+        }
+
+        void NavEndDraw()
+        {
+            if (Event.current.type == EventType.Repaint) navPress = null; // its button wasn't drawn: drop it
+        }
+
+        // Menu sounds (Kenney's UI Audio, CC0: StreamingAssets/sounds/sfx/UI): a click for every button pressed.
+        void UiClick() => game.PlayUi("sfx/UI/click" + (1 + (uiClicks++ % 2) * 2), 0.5f); // click1 / click3 in turn
+        int uiClicks;
+
+        // A button a controller can focus and press. Returns true when clicked or pressed with A.
+        bool NavButton(Rect r, string text, GUIStyle st)
+        {
+            if (Event.current.type == EventType.Repaint && GUI.enabled) navNow.Add(r);
+            bool focused = navShown && navFocus.HasValue && SameRect(navFocus.Value, r) && GUI.enabled;
+            if (focused)
+            {
+                if (!hoverStyles.TryGetValue(st, out var hs)) hoverStyles[st] = hs = new GUIStyle(st) { normal = st.hover };
+                st = hs;
+            }
+            bool clicked = GUI.Button(r, text, st);
+            if (focused) FocusFrame(FocusShown(r)); // (the frame glides from the last button to this one, like the menu's pointer)
+            if (navPress.HasValue && SameRect(navPress.Value, r) && GUI.enabled)
+            {
+                navPress = null;
+                clicked = true;
+            }
+            if (clicked) { navFocus = r; UiClick(); }
+            return clicked;
+        }
+
+        // Where the controller's frame is drawn: easing from where it was to the focused button (snapping when it's far, stale,
+        // or with reduced motion).
+        Rect focusShown; int focusShownFrame = -9;
+        Rect FocusShown(Rect target)
+        {
+            if (Event.current.type != EventType.Repaint) return focusShownFrame < 0 ? target : focusShown;
+            if (focusShownFrame == Time.frameCount) return focusShown;
+            bool snap = Time.frameCount - focusShownFrame > 2 || game.reducedMotion
+                        || (focusShown.center - target.center).sqrMagnitude > 900 * 900;
+            focusShownFrame = Time.frameCount;
+            if (snap) focusShown = target;
+            else
+            {
+                float k = 1 - Mathf.Exp(-Mathf.Min(Time.unscaledDeltaTime, 0.1f) / 0.04f);
+                focusShown = new Rect(Mathf.Lerp(focusShown.x, target.x, k), Mathf.Lerp(focusShown.y, target.y, k),
+                                      Mathf.Lerp(focusShown.width, target.width, k), Mathf.Lerp(focusShown.height, target.height, k));
+            }
+            return focusShown;
+        }
+
+        // The controller's cursor: a thick yellow cut-cornered frame that pulses.
+        static void FocusFrame(Rect r)
+        {
+            float p = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 6);
+            Frame(new Rect(r.x - 4, r.y - 4, r.width + 8, r.height + 8), new Color(Sun.r, Sun.g, Sun.b, 0.75f + 0.25f * p), 3);
+        }
+
+        // Every controller (and the keyboard): a direction step (with repeat), A / Enter, B / Esc.
+        (Vector2Int dir, bool confirm, bool back) MenuInputAll()
+        {
+            var kb = Keyboard.current;
+            bool confirm = kb != null && (kb.enterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame);
+            bool back = kb != null && kb.escapeKey.wasPressedThisFrame;
+            foreach (var d in Controllers.Pads())
+            {
+                var mi = Controllers.PollMenu(d);
+                confirm |= mi.confirm;
+                back |= mi.back;
+            }
+            return (MenuNav(), confirm, back);
+        }
+
+        // Moves the focus / presses the focused button. Call once a frame (Update) on a nav screen.
+        void NavTick(Vector2Int dir, bool confirm)
+        {
+            if (navLast.Count == 0) return;
+            if (dir == Vector2Int.zero && !confirm) return;
+            bool known = navFocus.HasValue && navLast.Exists(r => SameRect(r, navFocus.Value));
+            if (!known || !navShown)
+            {
+                // first use: show the cursor where it is (or on the first button) without moving it yet
+                if (!known) navFocus = FirstNav();
+                navShown = true;
+                if (confirm && known) navPress = navFocus;
+                return;
+            }
+            navShown = true;
+            if (dir != Vector2Int.zero)
+            {
+                var from = navFocus.Value.center;
+                var d = new Vector2(dir.x, -dir.y); // GUI y runs down
+                Rect? best = null;
+                float bestScore = float.MaxValue;
+                foreach (var r in navLast)
+                {
+                    var v = r.center - from;
+                    float along = Vector2.Dot(v, d);
+                    if (along < 6) continue;
+                    float score = along + 2.5f * Mathf.Abs(v.x * d.y - v.y * d.x);
+                    if (score < bestScore) { bestScore = score; best = r; }
+                }
+                if (best.HasValue) { navFocus = best; game.PlayUi("sfx/UI/rollover2", 0.35f); } // the controller's focus moves on
+            }
+            if (confirm) navPress = navFocus;
+        }
+
+        // Reading order: the topmost, then leftmost button.
+        Rect FirstNav()
+        {
+            var first = navLast[0];
+            foreach (var r in navLast)
+                if (r.y < first.y - 4 || (Mathf.Abs(r.y - first.y) <= 4 && r.x < first.x)) first = r;
+            return first;
+        }
+
+        // Puts the focus on a button by its rect (a screen's default: RESUME, REMATCH).
+        void NavDefault(Rect r)
+        {
+            if (!navFocus.HasValue || !navLast.Exists(x => SameRect(x, navFocus.Value))) navFocus = r;
+        }
+
+        // Pause / results, from GameLoop.Update while either is up: move and press with any controller.
+        public void MatchMenuTick()
+        {
+            var (dir, confirm, _) = MenuInputAll();
+            NavTick(dir, confirm);
+        }
+
+        // --- Fighter select: the d-pad snaps the hand ---------------------------------------------------------
+        // Moves hand h onto the nearest fighter square or button in that direction (the carried chip, if any,
+        // onto it). True if it moved.
+        bool SnapHand(int h, Vector2Int dir)
+        {
+            if (dir == Vector2Int.zero) return false;
+            if (!handPlaced[h]) return false;
+            var from = HotPoint(h);
+            var d = new Vector2(dir.x, -dir.y);
+            var targets = new List<Rect>();
+            int nFighters = GameData.CharacterOrder.Count;
+            for (int i = 0; i < tiles.Length; i++) if (i < nFighters || i == RandomSlot) targets.Add(tiles[i]);
+            foreach (var (r, _) in hotspots) targets.Add(r);
+            Rect? best = null;
+            float bestScore = float.MaxValue;
+            foreach (var r in targets)
+            {
+                if (r.Contains(from)) continue;
+                var v = r.center - from;
+                float along = Vector2.Dot(v, d);
+                if (along < 8) continue;
+                float score = along + 2.2f * Mathf.Abs(v.x * d.y - v.y * d.x);
+                if (score < bestScore) { bestScore = score; best = r; }
+            }
+            if (!best.HasValue) return false;
+            var c = best.Value.center;
+            handPos[h] = holding[h] >= 0 ? c - HeldChipOffset : c;
+            return true;
+        }
+
+        // --- KO call-outs ----------------------------------------------------------------------------------
+        // A card slides in at the edge a fighter was knocked out of: their portrait, "P2" in their colour and
+        // "K.O.", for about two seconds.
+        // (an M&M knocked out with the other still up: its own name and DOWN, no stock lost)
+        readonly List<(int port, string who, Vector2 at, float t, string name, bool down)> koCards = new List<(int, string, Vector2, float, string, bool)>();
+        GUIStyle koBig, koSmall;
+
+        public void OnEvents(SimWorld w)
+        {
+            foreach (var e in w.events)
+                if (e.type == "ko" && e.port >= 0 && e.port < w.fighters.Count)
+                {
+                    var f = w.fighters[e.port];
+                    var duo = GameData.Character(f.charId).duo;
+                    string name = duo != null ? DuoName(f, GameData.Character(f.charId)) : GameData.Character(f.baseChar ?? f.charId).name;
+                    koCards.Add((f.player, SkinPortraitId(f) ?? f.baseChar ?? f.charId, new Vector2((float)e.x, (float)e.y), Time.unscaledTime, name, e.id == "duoOut"));
+                }
+        }
+
+        void DrawKoCards(float w, float h)
+        {
+            koCards.RemoveAll(k => Time.unscaledTime - k.t > 2.2f);
+            var cam = Camera.main;
+            if (cam == null || koCards.Count == 0) return;
+            koBig ??= new GUIStyle(title) { fontSize = 34, alignment = TextAnchor.MiddleLeft, clipping = TextClipping.Overflow };
+            koSmall ??= new GUIStyle(h2) { fontSize = 15, alignment = TextAnchor.MiddleLeft, normal = { textColor = Muted } };
+            float s = UnityEngine.Screen.height / 720f;
+            for (int i = 0; i < koCards.Count; i++)
+            {
+                var (port, who, at, t0, name, down) = koCards[i];
+                float age = Time.unscaledTime - t0;
+                var sp = cam.WorldToScreenPoint(new Vector3(at.x, at.y, 0));
+                var p = new Vector2(sp.x / s, (UnityEngine.Screen.height - sp.y) / s);
+                const float cw = 250, ch = 72;
+                // inside the screen (above the HUD), on the side they flew out of
+                float x = Mathf.Clamp(p.x - cw / 2, 16, w - cw - 16), y = Mathf.Clamp(p.y - ch / 2, 70, h - 200) + i * 6;
+                float inK = Mathf.SmoothStep(0, 1, Mathf.Clamp01(age / 0.18f)), outK = Mathf.Clamp01((2.2f - age) / 0.35f);
+                float a = inK * outK;
+                var dirIn = new Vector2(p.x < w / 2 ? -1 : 1, 0) * (1 - inK) * 60;
+                var r = new Rect(x + dirIn.x, y, cw, ch);
+                var pc = PortColor(port);
+                var old = GUI.color;
+                GUI.color = new Color(1, 1, 1, a);
+                Fill(new Rect(r.x + 4, r.y + 5, r.width, r.height), new Color(0, 0, 0, 0.5f * a));
+                Fill(r, new Color(0.04f, 0.05f, 0.11f, 0.95f * a));
+                Fill(new Rect(r.x, r.y, 8, r.height), new Color(pc.r, pc.g, pc.b, a), false);
+                Frame(r, new Color(pc.r, pc.g, pc.b, a), 2);
+                var tex = Portrait(who);
+                if (tex != null) GUI.DrawTexture(new Rect(r.x + 12, r.y + 4, 64, 64), tex, ScaleMode.ScaleAndCrop);
+                OutlinedText(new Rect(r.x + 84, r.y + 2, 80, 42), "P" + (port + 1), koBig, pc, 1.5f);
+                OutlinedText(new Rect(r.x + 140, r.y + 2, 110, 42), down ? "DOWN" : "K.O.", koBig, Color.white, 1.5f);
+                GUI.Label(new Rect(r.x + 86, r.y + 42, 160, 22), name.ToUpper(), koSmall);
+                GUI.color = old;
+            }
+        }
+    }
+}

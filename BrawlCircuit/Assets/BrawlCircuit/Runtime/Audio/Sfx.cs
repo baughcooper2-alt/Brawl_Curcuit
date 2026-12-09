@@ -1,0 +1,514 @@
+// =============================================================================
+// Sfx.cs - fight sound effects. The generic ones are synthesized at startup
+// (a pitched-down body thump, a filtered noise "crack", a boom tail); they're
+// the stand-ins for CombatAudio's hit / swing library (sounds/combat), which
+// plays every impact, swing, shield hit, launch and knockdown.
+// Character sounds (Rick's portal gun, laser) are WAV files in
+// StreamingAssets/sounds/<id>.wav, played by "sfx" move events. The announcer
+// (sounds/announcer/*.wav) calls fighter names on the select screen, the
+// FIGHT! and GAME!. The fighters' own spoken lines are
+// VoiceLines' (sounds/lines/), on their own volume. The crowd is CrowdAudio's
+// (Sim/Crowd/CrowdBrain decides when; docs/CROWD.md).
+// Driven by sim events after each tick; never touches the simulation.
+// =============================================================================
+using System;
+using System.Collections.Generic;
+using System.IO;
+using BrawlCircuit.Sim;
+using UnityEngine;
+
+namespace BrawlCircuit.Audio
+{
+    public class Sfx
+    {
+        const int Rate = 44100;
+        readonly AudioSource[] voices;
+        readonly AudioSource announcer; // one line at a time: a new call cuts off the last
+        int next;
+        readonly AudioClip hitLight, hitMedium, hitHeavy, hitSmash, block, parry, clank, ko, whoosh, land, grab, shieldBreak;
+        readonly System.Random rng = new System.Random(3);
+
+        public const float BaseVolume = 0.9f;
+        public float volume = BaseVolume; // BaseVolume x the player's effects volume (GameLoop.ApplySound)
+
+        public Sfx(GameObject host)
+        {
+            voices = new AudioSource[12];
+            for (int i = 0; i < voices.Length; i++)
+            {
+                voices[i] = host.AddComponent<AudioSource>();
+                voices[i].playOnAwake = false;
+                voices[i].spatialBlend = 0;
+            }
+            announcer = host.AddComponent<AudioSource>();
+            announcer.playOnAwake = false;
+            announcer.spatialBlend = 0;
+            hitLight = Impact("hitLight", 0.16f, 190, 95, 0.07f, 0.55f, 0.035f, 0);
+            hitMedium = Impact("hitMedium", 0.24f, 150, 62, 0.11f, 0.7f, 0.05f, 0.1f);
+            hitHeavy = Impact("hitHeavy", 0.38f, 120, 45, 0.17f, 0.85f, 0.07f, 0.35f);
+            hitSmash = Impact("hitSmash", 0.75f, 105, 34, 0.26f, 1f, 0.09f, 0.8f);
+            block = Impact("block", 0.18f, 420, 300, 0.05f, 0.45f, 0.03f, 0, 0.35f);
+            parry = Tone("parry", 0.35f, 1320, 1760, 0.25f);
+            clank = Tone("clank", 0.25f, 900, 700, 0.18f, metallic: true);
+            ko = Impact("ko", 1.3f, 80, 28, 0.6f, 1f, 0.2f, 1f);
+            whoosh = Whoosh("whoosh", 0.16f);
+            land = Impact("land", 0.12f, 90, 60, 0.06f, 0.25f, 0.02f, 0, 0.2f);
+            grab = Impact("grab", 0.1f, 260, 200, 0.03f, 0.3f, 0.02f, 0, 0.25f);
+            shieldBreak = Tone("shieldBreak", 0.9f, 1400, 300, 0.7f, metallic: true);
+            // Load the character sounds now, so the first one doesn't hitch mid-match.
+            string dir = Path.Combine(Application.streamingAssetsPath, "sounds");
+            if (Directory.Exists(dir))
+                foreach (var f in Directory.GetFiles(dir, "*.wav", SearchOption.AllDirectories))
+                {
+                    string rel = f.Substring(dir.Length + 1).Replace('\\', '/');
+                    File(rel.Substring(0, rel.Length - 4)); // "announcer/rick", "rick_laser", ...
+                }
+        }
+
+        // --- Synthesis ---------------------------------------------------------------------------------
+        static float Env(float t, float attack, float decay) => t < attack ? t / attack : Mathf.Exp(-(t - attack) / decay);
+
+        // thump: sine sweeping f0 -> f1; crack: low-passed noise burst; boom: long dark noise tail.
+        AudioClip Impact(string name, float len, float f0, float f1, float bodyDecay, float crackAmt, float crackDecay, float boom, float gain = 1)
+        {
+            int n = (int)(len * Rate);
+            var d = new float[n];
+            double phase = 0;
+            float lp = 0, lp2 = 0;
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)Rate;
+                float f = f1 + (f0 - f1) * Mathf.Exp(-t / (bodyDecay * 0.35f));
+                phase += 2 * Math.PI * f / Rate;
+                float body = (float)Math.Sin(phase) * Env(t, 0.002f, bodyDecay);
+                float noise = (float)(rng.NextDouble() * 2 - 1);
+                lp += (noise - lp) * 0.35f;                  // crack: bright-ish noise
+                lp2 += (noise - lp2) * 0.04f;                // boom: dark noise
+                float crack = lp * Env(t, 0.0008f, crackDecay) * crackAmt;
+                float tail = lp2 * 4 * Env(t, 0.01f, len * 0.35f) * boom;
+                float click = t < 0.0015f ? (1 - t / 0.0015f) * 0.6f : 0;
+                float x = (body * 1.1f + crack + tail + click) * gain;
+                d[i] = (float)Math.Tanh(x * 1.6f) * 0.9f;   // soft clip = punchy
+            }
+            return Make(name, d);
+        }
+
+        AudioClip Tone(string name, float len, float f0, float f1, float decay, bool metallic = false)
+        {
+            int n = (int)(len * Rate);
+            var d = new float[n];
+            double p1 = 0, p2 = 0;
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)Rate;
+                float f = Mathf.Lerp(f0, f1, t / len);
+                p1 += 2 * Math.PI * f / Rate;
+                p2 += 2 * Math.PI * f * (metallic ? 2.76 : 2) / Rate;
+                d[i] = (float)(Math.Sin(p1) * 0.5 + Math.Sin(p2) * 0.25) * Env(t, 0.001f, decay) * 0.8f;
+            }
+            return Make(name, d);
+        }
+
+        AudioClip Whoosh(string name, float len)
+        {
+            int n = (int)(len * Rate);
+            var d = new float[n];
+            float lp = 0, bp = 0;
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)Rate, u = t / len;
+                float noise = (float)(rng.NextDouble() * 2 - 1);
+                float k = 0.02f + 0.25f * Mathf.Sin(u * Mathf.PI); // filter opens then closes
+                lp += (noise - lp) * k;
+                bp += (lp - bp) * 0.5f;
+                d[i] = (lp - bp) * 2.2f * Mathf.Sin(u * Mathf.PI);
+            }
+            return Make(name, d);
+        }
+
+        // --- Sound files ---------------------------------------------------------------------------------
+        readonly Dictionary<string, AudioClip> files = new Dictionary<string, AudioClip>();
+
+        // A sound or one of its variants: <id>.wav itself, or (with none) one of <id>_1.wav, <id>_2.wav... picked at random,
+        // never the same one twice running (Beast Boy's animal kits: beastboy/animals/gorilla/roar).
+        readonly Dictionary<string, List<string>> variants = new Dictionary<string, List<string>>();
+        readonly Dictionary<string, int> lastVariant = new Dictionary<string, int>();
+        readonly System.Random variantRng = new System.Random(5);
+
+        public AudioClip Variant(string id)
+        {
+            if (!variants.TryGetValue(id, out var list))
+            {
+                list = new List<string>();
+                string dir = Path.Combine(Application.streamingAssetsPath, "sounds");
+                if (System.IO.File.Exists(Path.Combine(dir, id + ".wav"))) list.Add(id);
+                else
+                    for (int n = 1; n <= 16 && System.IO.File.Exists(Path.Combine(dir, id + "_" + n + ".wav")); n++) list.Add(id + "_" + n);
+                variants[id] = list;
+            }
+            if (list.Count == 0) return File(id); // (warns once, plays nothing: a missing sound never breaks anything)
+            int pick = variantRng.Next(list.Count);
+            if (list.Count > 1 && lastVariant.TryGetValue(id, out int was) && pick == was) pick = (pick + 1) % list.Count;
+            lastVariant[id] = pick;
+            return File(list[pick]);
+        }
+
+        // ...or nothing at all, quietly, when there's no such sound (a voice that hasn't been recorded: the Meeseeks')
+        AudioClip VariantIfAny(string id)
+        {
+            string dir = Path.Combine(Application.streamingAssetsPath, "sounds");
+            bool any = System.IO.File.Exists(Path.Combine(dir, id + ".wav")) || System.IO.File.Exists(Path.Combine(dir, id + "_1.wav"));
+            return any ? Variant(id) : null;
+        }
+
+        AudioClip File(string id)
+        {
+            if (files.TryGetValue(id, out var c)) return c;
+            string path = Path.Combine(Application.streamingAssetsPath, "sounds", id + ".wav");
+            try { c = LoadWav(id, System.IO.File.ReadAllBytes(path)); }
+            catch (Exception e)
+            {
+                Debug.LogWarning("[BrawlCircuit] Sound failed to load: " + path + " - " + e.Message);
+                c = null;
+            }
+            files[id] = c;
+            return c;
+        }
+
+        // PCM WAV, 16 / 24 / 32-bit integer or 32-bit float (any rate / channel count).
+        static AudioClip LoadWav(string name, byte[] b)
+        {
+            int channels = 0, rate = 0, bits = 0, format = 1, pos = 12;
+            while (pos + 8 <= b.Length)
+            {
+                string chunk = System.Text.Encoding.ASCII.GetString(b, pos, 4);
+                int size = BitConverter.ToInt32(b, pos + 4);
+                if (chunk == "fmt ")
+                {
+                    format = BitConverter.ToInt16(b, pos + 8);
+                    if (format == -2 && size >= 40) format = BitConverter.ToInt16(b, pos + 32); // (WAVE_FORMAT_EXTENSIBLE: its sub-format)
+                    channels = BitConverter.ToInt16(b, pos + 10);
+                    rate = BitConverter.ToInt32(b, pos + 12);
+                    bits = BitConverter.ToInt16(b, pos + 22);
+                }
+                else if (chunk == "data")
+                {
+                    int bytes = bits / 8;
+                    bool flt = format == 3 && bits == 32;
+                    if (channels < 1 || (bits != 16 && bits != 24 && bits != 32) || (format != 1 && !flt)) throw new Exception("not 16 / 24 / 32-bit PCM or float");
+                    int n = Math.Min(size, b.Length - pos - 8) / bytes, at = pos + 8;
+                    var d = new float[n];
+                    for (int i = 0; i < n; i++, at += bytes)
+                        d[i] = bytes == 2 ? BitConverter.ToInt16(b, at) / 32768f
+                             : bytes == 3 ? ((b[at] | (b[at + 1] << 8) | ((sbyte)b[at + 2] << 16))) / 8388608f
+                             : flt ? BitConverter.ToSingle(b, at) : BitConverter.ToInt32(b, at) / 2147483648f;
+                    var clip = AudioClip.Create(name, n / channels, channels, rate, false);
+                    clip.SetData(d, 0);
+                    return clip;
+                }
+                pos += 8 + size + (size & 1);
+            }
+            throw new Exception("no data chunk");
+        }
+
+        static AudioClip Make(string name, float[] data)
+        {
+            var c = AudioClip.Create(name, data.Length, 1, Rate, false);
+            c.SetData(data, 0);
+            return c;
+        }
+
+        // Every loaded sound whose id starts with `prefix` ("combat/": CombatAudio's library).
+        public IEnumerable<(string id, AudioClip clip)> Loaded(string prefix)
+        {
+            foreach (var kv in files)
+                if (kv.Value != null && kv.Key.StartsWith(prefix, StringComparison.Ordinal)) yield return (kv.Key, kv.Value);
+        }
+
+        // The synthesized stand-in for a combat sound category with no files (CombatAudio never goes silent).
+        public AudioClip Fallback(string category)
+        {
+            switch (category)
+            {
+                case "hit_tap": return hitLight;
+                case "hit_smack": return hitMedium;
+                case "hit_whack": case "hit_meteor": return hitHeavy;
+                case "hit_kraack": case "hit_crit": return hitSmash;
+                case "shield_hit": case "shield_heavy": return block;
+                case "land_thud": return land;
+                case "launch_whoosh": case "tech": return whoosh;
+            }
+            return category.StartsWith("swing_", StringComparison.Ordinal) ? whoosh : null;
+        }
+
+        // --- Playback ------------------------------------------------------------------------------------
+        readonly Dictionary<string, AudioSource> held = new Dictionary<string, AudioSource>();
+
+        void Hold(string key, AudioClip clip)
+        {
+            if (clip == null) return;
+            if (!held.TryGetValue(key, out var src))
+            {
+                src = voices[0].gameObject.AddComponent<AudioSource>();
+                src.playOnAwake = false;
+                src.spatialBlend = 0;
+                held[key] = src;
+            }
+            src.clip = clip;
+            src.volume = 0.7f * volume;
+            src.Play();
+        }
+
+        // A loaded sound by id ("lines/baymax_hello": VoiceLines; "crowd/cheer": CrowdAudio), null if there's no such file.
+        public AudioClip Clip(string id) => File(id);
+
+        // The end of a match (or a restart): anything still holding (Freddy's music box) stops.
+        public void StopHeld()
+        {
+            foreach (var src in held.Values) src.Stop();
+        }
+
+        // A menu sound (StreamingAssets/sounds/<id>.wav: "ui/system_fixed_s"...).
+        public void PlayUi(string id, float vol = 0.8f) => Play(File(id), vol);
+
+        // Cuphead's meter: a bell when a hit fills a card, a run of them when it fills the fifth (his Super's ready).
+        void CardChime(SimWorld w, SimEvent e)
+        {
+            if (e.port < 0 || e.port >= w.fighters.Count) return;
+            var soul = GameData.Character(w.fighters[e.port].charId).soul;
+            if (soul == null || soul.cost <= 0) return;
+            if ((int)(e.level / soul.cost + 1e-6) <= (int)((e.level - e.dmg) / soul.cost + 1e-6)) return; // (no new card)
+            Play(File(e.level >= soul.max - 1e-6 ? "cuphead/card_full" : "cuphead/card"), 0.6f);
+        }
+
+        void Play(AudioClip clip, float vol, float pitch = 1)
+        {
+            if (clip == null) return;
+            var v = voices[next];
+            next = (next + 1) % voices.Length;
+            v.pitch = pitch * (0.95f + (float)rng.NextDouble() * 0.1f);
+            v.PlayOneShot(clip, vol * volume);
+        }
+
+        // The Lego man's studs: a pickup chime as he earns them, at most one every StudGap frames however many hits
+        // land (a multi-hit or a flurry: one chime, not a pile of them), brighter for a bigger haul.
+        const int StudGap = 18;
+        readonly Dictionary<int, int> studChimed = new Dictionary<int, int>();
+        SimWorld studWorld;
+
+        void StudChime(SimWorld w, SimEvent e)
+        {
+            if (w != studWorld) { studWorld = w; studChimed.Clear(); }
+            if (studChimed.TryGetValue(e.port, out int at) && w.frame - at < StudGap && w.frame >= at) return;
+            studChimed[e.port] = w.frame;
+            Play(File("lego_stud"), 0.55f, 1 + Mathf.Min(0.12f, (float)e.dmg / 150f));
+        }
+
+        // --- Announcer -----------------------------------------------------------------------------------
+        // Seconds until the announcer's current line is over (0: he's quiet): a fighter's line waits for it.
+        public float AnnouncerLeft => announcer.isPlaying && announcer.clip != null ? Mathf.Max(0, announcer.clip.length - announcer.time) : 0;
+
+        public void Announce(string line)
+        {
+            var clip = File("announcer/" + line);
+            if (clip == null) return;
+            announcer.Stop();
+            announcer.clip = clip;
+            announcer.volume = volume;
+            announcer.Play();
+        }
+
+        // FIGHT! as the match starts and GAME! at the end (TIME! when the clock ended it). The 3, 2, 1 is on screen only (no
+        // call): it runs under the last fighter's entry line, so FIGHT! is the first thing he says. Sudden Death's own 3, 2, 1
+        // gets FIGHT! again.
+        SimWorld calledWorld;
+        string called;
+        bool counted;
+
+        public void OnPhase(SimWorld w)
+        {
+            if (w != calledWorld) { calledWorld = w; called = null; counted = false; }
+            string line = null;
+            if (w.phase == "countdown")
+            {
+                counted = true;
+                called = null; // (Sudden Death's countdown: its own FIGHT!)
+            }
+            else if (w.phase == "playing" && counted && called == null) line = "fight";
+            else if (w.phase == "gameover") line = w.timeUp && !w.suddenDeath ? "time" : "game";
+            if (line != null && line != called)
+            {
+                called = line;
+                Announce(line);
+            }
+        }
+
+        int spikeSound; // (the earth spikes alternate their two crunches)
+
+        // Brotato's flamethrower: its roar held (looping) while flames keep coming, stopped a moment after the last
+        readonly Dictionary<int, float> flameLast = new Dictionary<int, float>();
+
+        void FlameRoar(int port, bool flame)
+        {
+            string key = port + ":brotato/flame_loop";
+            if (flame)
+            {
+                if (!held.TryGetValue(key, out var src) || !src.isPlaying) { Hold(key, File("brotato/flame_loop")); if (held.TryGetValue(key, out src)) src.loop = true; }
+                flameLast[port] = Time.time;
+            }
+            else if (flameLast.TryGetValue(port, out var t) && Time.time - t > 0.2f && held.TryGetValue(key, out var hs) && hs.isPlaying) hs.Stop();
+        }
+
+        public void OnEvents(SimWorld w)
+        {
+            // the clock's last 10 seconds, ticking away
+            if (w.phase == "playing" && w.breakerBy < 0 && w.timeLeft > 0 && w.timeLeft <= 600 && w.timeLeft % 60 == 0) Play(File("rules/tick"), 0.5f);
+            foreach (var port in new List<int>(flameLast.Keys)) FlameRoar(port, false);
+            foreach (var e in w.events)
+            {
+                switch (e.type)
+                {
+                    // Brotato: the flamethrower's roar, the mini turret firing (its heal shot a chime) and breaking, his turrets back
+                    case "projectile" when e.id == "brFlame": FlameRoar(e.port, true); break;
+                    case "turretShot": Play(File(e.id == "brShotHeal" ? "brotato/smg" : "brotato/pistol"), 0.45f, e.id == "brShotHeal" ? 1.3f : 1f); break;
+                    case "fragileBreak": Play(File("combat/hit_boom_1"), e.id == "brPlank" ? 0.9f : 0.5f, e.id == "brPlank" ? 1f : 1.4f); break;
+                    case "usesBack": if (w.fighters[e.port].charId == "brotato") Play(File("brotato/level_up"), 0.6f); break;
+                    case "landBurst" when e.id == "brPlank": Play(File("combat/hit_boom_1"), 0.9f); break;
+                    // hits, shield hits, swings, launches and knockdowns: CombatAudio
+                    case "parry": Play(parry, 0.6f); break;
+                    case "clank": Play(clank, 0.6f); break;
+                    case "counter": Play(parry, 0.5f, 0.8f); break;
+                    case "ko": Play(ko, 1f); break;
+                    // the GAME RULES (sounds/rules: tools/sounds/make_rules_sounds.py): the Surge Meter full / lost, a Circuit
+                    // Breaker (its cinematic's sound, the announcer calling it), time's up, Sudden Death
+                    case "surgeReady": Play(File("rules/surge_ready"), 0.7f); break;
+                    case "surgeLost": Play(File("rules/surge_lost"), 0.55f); break;
+                    // the placeholder's blast, or a fighter's own Circuit Breaker's call-out sting (its own sounds are its move's)
+                    case "breaker": Play(File(e.id != null ? "rules/breaker_call" : "rules/breaker"), 1f); Announce("circuit_breaker"); break;
+                    case "slowmo": Play(File("rules/slowmo"), 0.9f); break;           // a cutscene's catch: the match slowing...
+                    case "breakerScene": Play(File("rules/scene_cut"), 0.8f); break; // ...and the cut to its cutscene
+                    case "timeUp": Play(File("rules/time_up"), 0.8f); break;
+                    case "suddenDeath": Announce("sudden_death"); break;
+                    case "duoBurst": Play(File("combat/hit_boom_1"), 0.95f); Play(File("po_belly"), 0.7f, 0.8f); break; // (Yellow bursting: a boom and a wet thump)
+                    case "shieldBreak": if (File("combat/shield_break_1") == null) Play(shieldBreak, 0.8f); break; // (CombatAudio's shatter, when it's there)
+                    case "grab": Play(grab, 0.6f); break;
+                    // breakable glass (Titans Tower: Inside's windows): a slam cracks it, the last one smashes it
+                    case "glassCrack": Play(File("combat/hit_crack_" + (1 + (int)e.level % 3)), 0.9f); break;
+                    case "glassShatter": Play(File("jack/jar_shatter"), 1f); Play(File("combat/shield_break_1"), 0.75f); break;
+                    case "sugarCarWarning": Play(File("stage/car_horn"), 0.55f, 1.3f); break; // (a Sugar Rush kart coming: a higher, toy horn)
+                    case "sugarCarHit": Play(File("stage/car_pass"), 0.8f, 1.2f); Play(File("combat/hit_boom_1"), 0.6f); break;
+                    case "spCarHorn": Play(File("stage/car_horn"), 0.8f); break;   // (South Park Elementary's street car coming)
+                    case "spCarHit": Play(File("stage/car_pass"), 0.9f); Play(File("combat/hit_boom_1"), 0.7f); break;
+                    case "roofBreak": Play(File("stage/roof_break"), 1f); break; // (smashed through a closed box's roof)
+                    case "perryImpactKO": Play(File("combat/hit_boom_1"), 1f); Play(File("stage/vent_in"), 0.8f); break; // (Perry's Lair: a KO slam into its wall / roof)
+                    case "land": if (e.heavy) Play(land, 0.5f); break;
+                    case "quake": Play(hitHeavy, 0.8f, 0.7f); break;
+                    case "sfx": if (e.id != null) Play(Variant(e.id), 0.9f); break;
+                    // a Mr. Meeseeks popping out of Rick's box: one of their lines, if any are recorded (sounds/rick/meeseeks_<n>.wav;
+                    // none: silent, their speech bubbles carry it: ProjectilesView.Rick.cs)
+                    case "projectile" when e.id == "meeseeks": if (VariantIfAny("rick/meeseeks") is AudioClip mc) Play(mc, 0.75f); break;
+                    case "projectile" when e.id == "billLaser": Play(File("breaker/bill_laser"), 0.6f); break; // (Bill's final form's eye)
+                    // Cuphead's giant (Sim/Engine/Giant.cs): its lobbers, hits on it, its head off, its punches, beaten, him back
+                    case "projectile" when e.id == "giantLobber": Play(File("breaker/cup_lob"), 0.55f); break;
+                    case "giantHit": Play(File("breaker/cup_hit"), 0.7f); break;
+                    case "giantHead": Play(File("breaker/cup_head"), 0.9f); break;
+                    case "giantPunch": Play(File("breaker/cup_punch"), 1f); break;
+                    case "giantBeaten": Play(File("breaker/cup_beaten"), 1f); break;
+                    case "giantBack": Play(File("breaker/cup_blip"), 0.8f); break;
+                    case "swarmCrash": Play(File("breaker/bm_crash"), 1f); break; // Baymax's microbot swarm crashing down (Swarm.cs)
+                    case "projectile" when e.id == "billFire": if (UnityEngine.Random.value < 0.3f) Play(File("breaker/bill_fire"), 0.35f); break;
+                    case "itemBreak": if (e.id == "wrkart") Play(File("wreckitralph/kart_crash"), 0.9f); break; // Ralph's loose kart smashed
+                    case "studs": StudChime(w, e); break; // the Lego man earning studs
+                    case "studsSpent": Play(File("lego_brick"), 0.7f); break; // ...paying for a brick he's building (nothing if he can't)
+                    case "craft": Play(File("lego_build"), 0.85f); break;     // ...and a piece of gear built
+                    case "copied": Play(File("crew_task_complete"), 0.6f); break; // the crewmate has a new ability to replay
+                    case "burst": // Wreck-It Ralph's cola geyser going off; Jack's jar of dirt bursting into its dust cloud
+                        if (e.id == "geyser") Play(File("wreckitralph/geyser"), 0.9f);
+                        else if (e.id == "dustCloud") { Play(File("jack/jar_shatter"), 0.85f); Play(File("jack/dust"), 0.6f); }
+                        else if (e.id == "rocketBlast") Play(File("masterchief/rocket_boom"), 1f); // Master Chief's rocket going off
+                        else if (e.id == "plasmaStuck") Play(File("masterchief/plasma_stick"), 0.85f); // ...his plasma grenade stuck on someone
+                        else if (e.id == "plasmaBlast") Play(File("masterchief/plasma_blast"), 1f);    // ...and going off
+                        break;
+                    // Jack Sparrow: the pistol reloaded, the jar breaking on the floor, the kraken, people slipping on his sand / peel /
+                    // coconut, the curse
+                    case "reload": Play(File("jack/reload"), 0.8f); break;
+                    case "spill":
+                        if (e.id == "sand") Play(File("jack/jar_shatter"), 0.85f);
+                        else if (e.id == "water") Play(File("stage/splash"), 0.8f); // Club Penguin's water balloon
+                        break;
+                    // Club Penguin's elements on the people he hits: set on fire, soaked, a soaked landing splashing
+                    case "burning": Play(File("combat/mat_fire_1"), 0.7f); break;
+                    case "soaked": Play(File("stage/splash"), 0.6f); break;
+                    case "wetSplash": Play(File("stage/splash"), 0.75f); break;
+                    case "rareBurst": if (e.id == "kraken") Play(File("jack/kraken"), 0.95f); break;
+                    case "slip": if (e.id != null) Play(File("jack/slip"), 0.8f); break;
+                    case "trip": Play(File("jack/trip"), 0.8f); break;
+                    case "cursed": Play(File("jack/curse"), 0.7f); break;
+                    // Master Chief: his Overshield coming up (the four-beep recharge chime), a light hit rippling off it, it failing
+                    // (a crackle and the alarm); the bubble shield going up and something breaking on it
+                    case "overshieldOn": Play(File("masterchief/overshield_on"), 0.85f); break;
+                    case "overshieldOff": Play(File("masterchief/overshield_off"), 0.8f); break;
+                    case "armor": if (e.id == "overshield") Play(File("masterchief/overshield_hit"), 0.7f); break;
+                    case "domeLand": Play(File("masterchief/bubble_up"), 0.85f); break;
+                    case "domeBlock": Play(File("masterchief/dome_block"), 0.75f); break;
+                    // Jake: his Super Sneakers wearing off (a power-down whirr)
+                    case "sneakersOff": Play(File("jake/sneakers_off"), 0.7f); break;
+                    // Aang's Water Parry (the ring rising, a catch, the push back), earth spikes cracking up, the air thrust, the
+                    // fire kick's flame
+                    case "parryOn": Play(File("combat/mat_water_1"), 0.55f, 1.1f); break;
+                    case "waterBlob": Play(File("combat/mat_water_2"), 0.5f, 0.8f); break; // (Aang drawing the water up)
+                    case "parryCatch": Play(File("combat/mat_water_2"), 0.7f); break;
+                    case "parryRelease": Play(File("combat/mat_water_1"), 0.7f, 0.85f); break;
+                    case "parryMiss": Play(File("stage/splash"), 0.7f, 1.1f); break; // (Aang's water splashing out of his hands)
+                    case "parryFizzle": case "parryDrop": Play(File("combat/mat_water_2"), 0.4f, 1.25f); break;
+                    case "spikeRise": Play(File("combat/mat_rock_" + (1 + (spikeSound++ & 1))), 0.6f); break;
+                    case "airColumn": Play(File("combat/mat_wind_1"), 0.75f, 0.9f); break;
+                    case "fireArc": Play(File("combat/mat_fire_1"), 0.6f, 1.1f); break;
+                    case "cardGain": CardChime(w, e); break; // Cuphead winning a card (all five: a run of bells)
+                    case "cardSpend": Play(File("cuphead/card_spend"), 0.7f); break;
+                    // a sound that lasts as long as something does (Freddy's music box, until it opens)
+                    case "sfxHold": if (e.id != null) Hold(e.port + ":" + e.id, File(e.id)); break;
+                    case "sfxStop": if (e.id != null && held.TryGetValue(e.port + ":" + e.id, out var hs)) hs.Stop(); break;
+                    case "pop": Play(File("freddy_pop"), 0.8f); break;
+                    case "eat": Play(File("po_eat"), 0.8f); break;            // Po eating a dumpling
+                    case "passOut": Play(File("po_snore"), 0.7f); break;      // ...and passing out
+                    case "transform": Play(File("bb_morph"), 0.8f); break;
+                    case "rawCode": Play(File("story/raw_code"), 0.85f); break; // story: a compacted fighter dissolving
+                    // Terraria Guy's systems (Sim/Engine/Terraria.cs)
+                    case "tgOre": Play(File(e.level > 0 ? "terraria/ore" : "terraria/mine"), 0.6f); break;
+                    case "tgPlace": Play(File("terraria/place"), 0.6f); break;
+                    case "tgBlockHit": Play(File("terraria/mine"), 0.4f, 0.8f); break;
+                    case "tgBench": Play(File("terraria/place"), 0.6f, 0.8f); break;
+                    case "tgBenchHit": Play(File("terraria/hatchet"), 0.4f, 0.8f); break;
+                    case "tgBenchBreak": Play(File("terraria/bench_break"), 0.8f); break;
+                    case "tgCraft": Play(File("terraria/craft"), 0.7f); break;
+                    case "tgCraftNo": Play(File("terraria/place_bad"), 0.6f); break;
+                    case "tgCrafted": Play(File("terraria/crafted"), 0.8f); break;
+                    case "tgRepair": Play(File("terraria/repair"), 0.8f); break;
+                    case "tgArmor": Play(File("terraria/armor"), 0.9f); break;
+                    case "tgBreak": Play(File("terraria/tool_break"), 0.8f); break;
+                    case "tgChestEarned": Play(File("terraria/reward"), 0.7f); break;
+                    case "tgChestOpen": Play(File("terraria/reward"), 0.9f); break;
+                    case "tgExhaust": if (e.port >= 0 && (int)(e.x * 7) % 3 == 0) Play(File("terraria/rocket_loop"), 0.25f); break;
+                    case "tgRocketOff": Play(File("terraria/rocket_off"), 0.6f); break;
+                    case "tgHeal": Play(File("terraria/heal"), 0.5f); break;
+                    case "tgStick": case "tgPass": Play(File("terraria/grenade"), 0.6f, 1.2f); break;    // a dev character swap (Beast Boy's animals: GameLoop.MorphPuff)
+                    case "barrierOn": Play(File("buzz_shield"), 0.7f); break; // Buzz's shield gadget
+                    case "barrierBreak": Play(shieldBreak, 0.7f); break;
+                    case "unmask": case "partOff": Play(clank, 0.6f, 0.8f); Play(hitMedium, 0.5f, 0.7f); break; // a piece of Freddy's costume clattering off
+                    // Mr. Monopoly: his houses plop down (the hotel slams down on them), his tokens clink as they hop,
+                    // a Chance card rings up, and the Reading Railroad comes through
+                    case "houseDrop": Play(File("mm_plop"), 0.7f, 0.9f + 0.06f * (float)e.level); break;
+                    case "hotelDrop": Play(File("mm_hotel"), 0.85f); break;
+                    case "houseKick": Play(File("mm_plop"), 0.4f, 0.7f); break;
+                    case "tokenHop": Play(File("mm_token"), 0.35f); break;
+                    case "tokenPick": case "tokenReady": Play(File("mm_token"), 0.5f, 1.2f); break;
+                    case "chanceCard":
+                        Play(File("mm_kaching"), 0.8f);
+                        if (e.id == "railroad") Play(File("mm_choochoo"), 0.8f);
+                        break;
+                }
+            }
+        }
+    }
+}

@@ -17,6 +17,12 @@ asset does not go in.
 | Fighter data for Darwin and DudDud (bodies and movement; no moves yet) and frame data for Vanta, Brik, Zeph, Sable, Talon, Marrow, Vesper, Rattle, Pip, Rivet and Nib (`StreamingAssets/data/characters`) | Brawl Circuit team | Proprietary |
 | Stages: Circuit Arena, Final Line, Twin Spire and their full-size versions, Test Floor (`StreamingAssets/data/stages`) | Brawl Circuit team | Proprietary |
 
+## Fonts
+
+| Font | File | Author | License |
+|---|---|---|---|
+| Passion One Bold | `Resources/BrawlCircuit/Fonts/PassionOne-Bold.ttf` | Fontstage | SIL Open Font License 1.1 (`PassionOne-OFL.txt` alongside) |
+
 ## Fighter models
 
 | Fighter | File | Author | License | Notes |

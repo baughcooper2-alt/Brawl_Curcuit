@@ -1,0 +1,62 @@
+// A full Surge Meter (Sim/Engine/Surge.cs; FighterView's part): until they unleash their Circuit Breaker or lose it, the
+// fighter pulses and glows through the colours: their rim light and a glow over the body cycle the rainbow, and a light
+// in the same colour plays over the stage round them. The beat quickens in its last 3 seconds. (The HUD's ring round
+// their badge does the same: GameUI.Breaker.cs.) A fighter whose models.json profile has a breakerGlow shines that colour in
+// the same way all through their own Circuit Breaker (Aang's Avatar State). Presentation only.
+using BrawlCircuit.Sim;
+using UnityEngine;
+
+namespace BrawlCircuit.View
+{
+    public partial class FighterView
+    {
+        Light surgeLight;
+        Color[] rimWas; // each material's own rim light, put back when the glow ends (null: not glowing)
+
+        Color? breakerGlow; // (the models.json profile's: glowing through their own Circuit Breaker)
+
+        // In their own Circuit Breaker's move (a profile with a breakerGlow: Aang's Avatar State), they shine that colour.
+        bool InBreaker(Fighter f) => breakerGlow.HasValue && f.IsActive && def.breaker != null && f.move == def.breaker.move
+                                     && (f.state == FState.SPECIAL || f.state == FState.THROW);
+
+        // The glow to add to this frame's emission (black: none).
+        Color SurgeGlow(Fighter f, float time)
+        {
+            bool breaker = InBreaker(f);
+            if ((f.surgeLeft <= 0 && !breaker) || !f.IsActive)
+            {
+                if (rimWas != null)
+                {
+                    for (int i = 0; i < mats.Count && i < rimWas.Length; i++) if (mats[i] != null) mats[i].SetColor("_Rim", rimWas[i]);
+                    rimWas = null;
+                }
+                if (surgeLight != null) surgeLight.enabled = false;
+                return Color.black;
+            }
+            if (rimWas == null)
+            {
+                rimWas = new Color[mats.Count];
+                for (int i = 0; i < mats.Count; i++) rimWas[i] = mats[i] != null && mats[i].HasProperty("_Rim") ? mats[i].GetColor("_Rim") : Color.black;
+            }
+            float beat = breaker ? 4 : f.surgeLeft < 180 ? 14 : 6;
+            float p = 0.5f + 0.5f * Mathf.Sin(time * beat);
+            var c = breaker ? breakerGlow.Value : Color.HSVToRGB(Mathf.Repeat(time * 0.45f, 1), 0.85f, 1);
+            foreach (var m in mats) if (m != null) m.SetColor("_Rim", c * (1.1f + 0.9f * p));
+            if (surgeLight == null)
+            {
+                var go = new GameObject("Surge glow");
+                go.transform.SetParent(root.transform, false);
+                surgeLight = go.AddComponent<Light>();
+                surgeLight.type = LightType.Point;
+                surgeLight.shadows = LightShadows.None;
+            }
+            float h = (float)def.height;
+            surgeLight.enabled = true;
+            surgeLight.transform.localPosition = new Vector3(0, h * 0.55f, -h * 0.8f);
+            surgeLight.range = h * 3.2f;
+            surgeLight.color = c;
+            surgeLight.intensity = 1.6f + 1.6f * p;
+            return c * (0.16f + 0.28f * p);
+        }
+    }
+}

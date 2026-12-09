@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d74134ea8332405f82cd30ed50b1eae8, type: 3}
+  m_Name: Electric_Heavy
+  m_EditorClassIdentifier: 
+  style: electric
+  fixedStrength: 1
+  strength: 0.8
+  scale: 1
+  tint: 0
+  brightness: 1
+  opacity: 1
+  count: 1
+  size: 1
+  lifetime: 1
+  speed: 1
+  gravity: 0
+  delay: 0
+  duration: 1
+  fadeIn: 0
+  fadeOut: 0
+  shake: 1.15
+  zoom: 1
+  screenFlash: 0
+  flashColor: {r: 1, g: 1, b: 1, a: 1}
+  impactLayer: mat_electric
+  swingSound: swing_energy
+  volume: 1
+  pitch: 1
+  trailTint: 0
+  trailColor: {r: 0.8, g: 0.9, b: 1, a: 1}
+  trailWidth: 1
+  trailLength: 1
+  trailOpacity: 1
+  glintTint: 0
+  glintColor: {r: 1, g: 0.92, b: 0.6, a: 1}
+  burstColor: {r: 1, g: 0.93, b: 0.55, a: 1}
+  rimColor: {r: 1, g: 0.6, b: 0.2, a: 1}
+  tipColor: {r: 1, g: 0.6, b: 0.2, a: 1}
+  lineColor: {r: 1, g: 1, b: 1, a: 1}
+  starGlow: 1.3

@@ -1,0 +1,19 @@
+{
+    "name": "BrawlCircuit.Editor",
+    "rootNamespace": "BrawlCircuit.EditorTools",
+    "references": [
+        "BrawlCircuit.Runtime",
+        "BrawlCircuit.Sim"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

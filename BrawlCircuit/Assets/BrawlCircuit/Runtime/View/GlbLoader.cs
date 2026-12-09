@@ -1,0 +1,500 @@
+// =============================================================================
+// GlbLoader.cs - a small, dependency-free glTF 2.0 binary (.glb) loader for
+// the game's CC0 character models (no glTFast / package registry needed).
+// Supports: node hierarchy (TRS or matrix), meshes (positions, normals, UV0,
+// indices), skins (joints + inverse bind matrices), base-colour textures
+// (PNG/JPEG) and TRS animations (LINEAR / STEP / CUBICSPLINE).
+//
+// Coordinates: glTF is right-handed, Unity left-handed. We mirror the X axis:
+// position (x,y,z) -> (-x,y,z), rotation (x,y,z,w) -> (x,-y,-z,w), triangle
+// winding flipped, inverse bind matrices conjugated by diag(-1,1,1,1).
+//
+// Animations are kept as raw keyframes and sampled by GlbClip.Apply(), so the
+// view can scrub them by the sim's state frame (frame-exact, freezes in
+// hitlag, works in slow-mo / frame-step) and cross-fade between clips.
+// =============================================================================
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+using BrawlCircuit.Sim;
+using UnityEngine;
+
+namespace BrawlCircuit.View
+{
+    public class GlbChannel
+    {
+        public string node; // target node name (bound by name, like three.js)
+        public int path; // 0 translation, 1 rotation, 2 scale
+        public float[] times;
+        public float[] values; // 3 or 4 floats per key (cubic spline: value part only)
+        public bool step;
+    }
+
+    public class GlbClip
+    {
+        public string name;
+        public float duration;
+        public List<GlbChannel> channels = new List<GlbChannel>();
+
+        // Samples the clip at time t and writes TRS into the bound transforms.
+        public void Apply(Dictionary<string, Transform> bones, float t)
+        {
+            foreach (var c in channels)
+            {
+                if (!bones.TryGetValue(c.node, out var tr) || tr == null) continue;
+                int n = c.times.Length;
+                if (n == 0) continue;
+                int i1 = 0;
+                if (t <= c.times[0]) i1 = 0;
+                else if (t >= c.times[n - 1]) i1 = n - 1;
+                else
+                {
+                    int lo = 0, hi = n - 1;
+                    while (hi - lo > 1)
+                    {
+                        int mid = (lo + hi) >> 1;
+                        if (c.times[mid] <= t) lo = mid;
+                        else hi = mid;
+                    }
+                    i1 = hi;
+                    int i0 = lo;
+                    float span = c.times[i1] - c.times[i0];
+                    float u = c.step || span <= 0 ? 0 : (t - c.times[i0]) / span;
+                    ApplyKey(tr, c, i0, i1, u);
+                    continue;
+                }
+                ApplyKey(tr, c, i1, i1, 0);
+            }
+        }
+
+        static void ApplyKey(Transform tr, GlbChannel c, int i0, int i1, float u)
+        {
+            var v = c.values;
+            if (c.path == 1)
+            {
+                var a = new Quaternion(v[i0 * 4], v[i0 * 4 + 1], v[i0 * 4 + 2], v[i0 * 4 + 3]);
+                var b = new Quaternion(v[i1 * 4], v[i1 * 4 + 1], v[i1 * 4 + 2], v[i1 * 4 + 3]);
+                tr.localRotation = Quaternion.Slerp(a, b, u);
+            }
+            else
+            {
+                var a = new Vector3(v[i0 * 3], v[i0 * 3 + 1], v[i0 * 3 + 2]);
+                var b = new Vector3(v[i1 * 3], v[i1 * 3 + 1], v[i1 * 3 + 2]);
+                if (c.path == 0) tr.localPosition = Vector3.LerpUnclamped(a, b, u);
+                else tr.localScale = Vector3.LerpUnclamped(a, b, u);
+            }
+        }
+    }
+
+    // A parsed .glb: an inactive template hierarchy plus its clips.
+    public class GlbAsset
+    {
+        public string path;
+        public GameObject template;
+        public List<GlbClip> clips = new List<GlbClip>();
+
+        public GameObject Instantiate(Transform parent)
+        {
+            var go = UnityEngine.Object.Instantiate(template, parent, false);
+            go.name = template.name;
+            go.SetActive(true);
+            return go;
+        }
+
+        public GlbClip Clip(string name)
+        {
+            foreach (var c in clips) if (c.name == name) return c;
+            return null;
+        }
+    }
+
+    public static class GlbLoader
+    {
+        static Transform templateRoot;
+
+        // TEXTURE QUALITY (Gfx): models loaded from now on get their textures compressed (the ones already loaded keep theirs).
+        public static bool compressTextures;
+
+        public static GlbAsset Load(string path, Func<Texture2D, Color, Material> makeMaterial)
+        {
+            byte[] data = File.ReadAllBytes(path);
+            if (data.Length < 20 || BitConverter.ToUInt32(data, 0) != 0x46546C67) throw new Exception("Not a GLB: " + path);
+            int jsonLen = BitConverter.ToInt32(data, 12);
+            string jsonText = Encoding.UTF8.GetString(data, 20, jsonLen);
+            int binOffset = 20 + jsonLen + 8;
+            var gltf = (Dictionary<string, object>)Json.Parse(jsonText);
+            var ctx = new Ctx { gltf = gltf, data = data, binOffset = binOffset };
+
+            if (templateRoot == null)
+            {
+                var holder = new GameObject("[GLB templates]");
+                holder.SetActive(false);
+                UnityEngine.Object.DontDestroyOnLoad(holder);
+                templateRoot = holder.transform;
+            }
+
+            var asset = new GlbAsset { path = path };
+            var root = new GameObject(Path.GetFileNameWithoutExtension(path));
+            root.transform.SetParent(templateRoot, false);
+            asset.template = root;
+
+            // Textures & materials.
+            var images = Json.Arr(gltf, "images") ?? new List<object>();
+            var textures = Json.Arr(gltf, "textures") ?? new List<object>();
+            // pixel art (a texture whose sampler asks for nearest: Terraria Guy and what he holds): drawn point-sampled and
+            // without mipmaps (small mips average its pixels with the see-through ones round them: a thin sword went black)
+            var pixelArt = new HashSet<int>();
+            var samplerList = Json.Arr(gltf, "samplers");
+            foreach (var t in textures)
+            {
+                int si = Json.Int(t, "sampler", -1);
+                if (samplerList != null && si >= 0 && si < samplerList.Count && Json.Int(samplerList[si], "magFilter", 0) == 9728)
+                    pixelArt.Add(Json.Int(t, "source", -1));
+            }
+            var texList = new Texture2D[images.Count];
+            for (int i = 0; i < images.Count; i++)
+            {
+                var bytes = ctx.BufferViewBytes(Json.Int(images[i], "bufferView", -1));
+                if (bytes == null) continue;
+                bool pixels = pixelArt.Contains(i);
+                var tex = new Texture2D(2, 2, TextureFormat.RGBA32, !pixels);
+                tex.LoadImage(bytes);
+                tex.wrapMode = pixels ? TextureWrapMode.Clamp : TextureWrapMode.Repeat;
+                tex.filterMode = pixels ? FilterMode.Point : FilterMode.Bilinear;
+                if (!pixels)
+                {
+                    tex.anisoLevel = 4; // (decks and floors seen at a slant stay crisp)
+                    // TEXTURE QUALITY below the top: compressed to DXT (a quarter of the memory, faster to sample); pixel art
+                    // never is (the blocks would smear)
+                    if (compressTextures && tex.width >= 64 && tex.height >= 64 && tex.width % 4 == 0 && tex.height % 4 == 0) tex.Compress(true); // (DXT blocks are 4x4)
+                }
+                texList[i] = tex;
+            }
+            var mats = new List<Material>();
+            foreach (var m in Json.Arr(gltf, "materials") ?? new List<object>())
+            {
+                var pbr = Json.Obj(m, "pbrMetallicRoughness");
+                Color color = Color.white;
+                Texture2D tex = null;
+                if (pbr != null)
+                {
+                    var f = Json.Arr(pbr, "baseColorFactor");
+                    if (f != null) color = new Color((float)(double)f[0], (float)(double)f[1], (float)(double)f[2], (float)(double)f[3]);
+                    var bt = Json.Obj(pbr, "baseColorTexture");
+                    if (bt != null)
+                    {
+                        int ti = Json.Int(bt, "index");
+                        int src = ti < textures.Count ? Json.Int(textures[ti], "source", -1) : -1;
+                        if (src >= 0 && src < texList.Length) tex = texList[src];
+                    }
+                }
+                var made = makeMaterial(tex, color);
+                made.name = Json.Str(m, "name") ?? "material"; // e.g. "fur" (FighterView keys effects off it)
+                // Transparent materials (decal cards for eyes, mouths...) render as cut-outs.
+                string alphaMode = Json.Str(m, "alphaMode");
+                if ((alphaMode == "MASK" || alphaMode == "BLEND") && made.HasProperty("_Cutoff"))
+                {
+                    made.SetFloat("_Cutoff", (float)Json.Num(m, "alphaCutoff", alphaMode == "BLEND" ? 0.3 : 0.5)); // low for BLEND: thin lines survive mipmapping
+                    // the camera's depth + normals pass (ambient occlusion) cuts these out too, not whole cards
+                    made.SetOverrideTag("RenderType", "TransparentCutout");
+                }
+                mats.Add(made);
+            }
+            if (mats.Count == 0) mats.Add(makeMaterial(null, Color.white));
+
+            // Nodes.
+            var nodes = Json.Arr(gltf, "nodes") ?? new List<object>();
+            var nodeGo = new GameObject[nodes.Count];
+            for (int i = 0; i < nodes.Count; i++)
+            {
+                string name = Json.Str(nodes[i], "name") ?? ("node" + i);
+                nodeGo[i] = new GameObject(name);
+            }
+            var isChild = new bool[nodes.Count];
+            for (int i = 0; i < nodes.Count; i++)
+            {
+                var children = Json.Arr(nodes[i], "children");
+                if (children == null) continue;
+                foreach (var c in children)
+                {
+                    int ci = (int)(double)c;
+                    nodeGo[ci].transform.SetParent(nodeGo[i].transform, false);
+                    isChild[ci] = true;
+                }
+            }
+            for (int i = 0; i < nodes.Count; i++)
+            {
+                if (!isChild[i]) nodeGo[i].transform.SetParent(root.transform, false);
+                SetLocalTransform(nodeGo[i].transform, nodes[i]);
+            }
+
+            // Meshes (after the hierarchy exists so skins can reference bones).
+            var meshes = Json.Arr(gltf, "meshes") ?? new List<object>();
+            var skins = Json.Arr(gltf, "skins") ?? new List<object>();
+            for (int i = 0; i < nodes.Count; i++)
+            {
+                if (!Json.Has(nodes[i], "mesh")) continue;
+                var meshJ = meshes[Json.Int(nodes[i], "mesh")];
+                int skinIdx = Json.Int(nodes[i], "skin", -1);
+                int pi = 0;
+                foreach (var prim in Json.Arr(meshJ, "primitives"))
+                {
+                    var mesh = ctx.BuildMesh(prim, skinIdx >= 0);
+                    var matIdx = Json.Int(prim, "material", 0);
+                    var mat = mats[Mathf.Clamp(matIdx, 0, mats.Count - 1)];
+                    var pgo = new GameObject(nodeGo[i].name + "_p" + pi++);
+                    if (skinIdx >= 0)
+                    {
+                        // glTF ignores a skinned mesh node's own transform: put the
+                        // renderer at the model root so bind poses line up.
+                        pgo.transform.SetParent(root.transform, false);
+                        var skin = skins[skinIdx];
+                        var joints = Json.Arr(skin, "joints");
+                        var bones = new Transform[joints.Count];
+                        for (int j = 0; j < joints.Count; j++) bones[j] = nodeGo[(int)(double)joints[j]].transform;
+                        var ibm = ctx.ReadFloats(Json.Int(skin, "inverseBindMatrices", -1));
+                        var binds = new Matrix4x4[joints.Count];
+                        for (int j = 0; j < joints.Count; j++)
+                        {
+                            var mtx = Matrix4x4.identity;
+                            if (ibm != null)
+                                for (int k = 0; k < 16; k++) mtx[k % 4, k / 4] = ibm[j * 16 + k]; // column-major
+                            binds[j] = MirrorX(mtx);
+                        }
+                        mesh.bindposes = binds;
+                        var smr = pgo.AddComponent<SkinnedMeshRenderer>();
+                        smr.sharedMesh = mesh;
+                        smr.bones = bones;
+                        smr.rootBone = bones.Length > 0 ? bones[0] : null;
+                        smr.sharedMaterial = mat;
+                        smr.updateWhenOffscreen = true;
+                    }
+                    else
+                    {
+                        pgo.transform.SetParent(nodeGo[i].transform, false);
+                        pgo.AddComponent<MeshFilter>().sharedMesh = mesh;
+                        pgo.AddComponent<MeshRenderer>().sharedMaterial = mat;
+                    }
+                }
+            }
+
+            // Animations.
+            foreach (var anim in Json.Arr(gltf, "animations") ?? new List<object>())
+            {
+                var clip = new GlbClip { name = Json.Str(anim, "name") ?? "clip" };
+                var samplers = Json.Arr(anim, "samplers");
+                foreach (var ch in Json.Arr(anim, "channels"))
+                {
+                    var target = Json.Obj(ch, "target");
+                    if (!Json.Has(target, "node")) continue;
+                    string p = Json.Str(target, "path");
+                    int path2 = p == "translation" ? 0 : p == "rotation" ? 1 : p == "scale" ? 2 : -1;
+                    if (path2 < 0) continue; // morph weights not supported
+                    var s = samplers[Json.Int(ch, "sampler")];
+                    string interp = Json.Str(s, "interpolation") ?? "LINEAR";
+                    var times = ctx.ReadFloats(Json.Int(s, "input"));
+                    var vals = ctx.ReadFloats(Json.Int(s, "output"));
+                    int comps = path2 == 1 ? 4 : 3;
+                    if (interp == "CUBICSPLINE")
+                    {
+                        // keep only the value (middle) of in-tangent / value / out-tangent
+                        var v2 = new float[times.Length * comps];
+                        for (int k = 0; k < times.Length; k++)
+                            for (int cpt = 0; cpt < comps; cpt++) v2[k * comps + cpt] = vals[(k * 3 + 1) * comps + cpt];
+                        vals = v2;
+                    }
+                    for (int k = 0; k < times.Length; k++)
+                    {
+                        if (path2 == 0) vals[k * 3] = -vals[k * 3];
+                        else if (path2 == 1)
+                        {
+                            vals[k * 4 + 1] = -vals[k * 4 + 1];
+                            vals[k * 4 + 2] = -vals[k * 4 + 2];
+                        }
+                    }
+                    clip.channels.Add(new GlbChannel
+                    {
+                        node = nodeGo[Json.Int(target, "node")].name,
+                        path = path2,
+                        times = times,
+                        values = vals,
+                        step = interp == "STEP",
+                    });
+                    if (times.Length > 0) clip.duration = Mathf.Max(clip.duration, times[times.Length - 1]);
+                }
+                asset.clips.Add(clip);
+            }
+            return asset;
+        }
+
+        static Matrix4x4 MirrorX(Matrix4x4 m)
+        {
+            var s = Matrix4x4.Scale(new Vector3(-1, 1, 1));
+            return s * m * s;
+        }
+
+        static void SetLocalTransform(Transform t, object node)
+        {
+            var matrix = Json.Arr(node, "matrix");
+            if (matrix != null)
+            {
+                var m = Matrix4x4.identity;
+                for (int k = 0; k < 16; k++) m[k % 4, k / 4] = (float)(double)matrix[k];
+                m = MirrorX(m);
+                t.localPosition = m.GetColumn(3);
+                t.localRotation = m.rotation;
+                t.localScale = m.lossyScale;
+                return;
+            }
+            var tr = Json.Arr(node, "translation");
+            if (tr != null) t.localPosition = new Vector3(-(float)(double)tr[0], (float)(double)tr[1], (float)(double)tr[2]);
+            var r = Json.Arr(node, "rotation");
+            if (r != null) t.localRotation = new Quaternion((float)(double)r[0], -(float)(double)r[1], -(float)(double)r[2], (float)(double)r[3]);
+            var s = Json.Arr(node, "scale");
+            if (s != null) t.localScale = new Vector3((float)(double)s[0], (float)(double)s[1], (float)(double)s[2]);
+        }
+
+        // --- Accessor reading ----------------------------------------------------------------
+        class Ctx
+        {
+            public Dictionary<string, object> gltf;
+            public byte[] data;
+            public int binOffset;
+
+            public byte[] BufferViewBytes(int view)
+            {
+                if (view < 0) return null;
+                var bv = Json.Arr(gltf, "bufferViews")[view];
+                int off = binOffset + Json.Int(bv, "byteOffset");
+                int len = Json.Int(bv, "byteLength");
+                var o = new byte[len];
+                Buffer.BlockCopy(data, off, o, 0, len);
+                return o;
+            }
+
+            static int Components(string type)
+            {
+                switch (type)
+                {
+                    case "SCALAR": return 1;
+                    case "VEC2": return 2;
+                    case "VEC3": return 3;
+                    case "VEC4": return 4;
+                    case "MAT4": return 16;
+                    default: return 1;
+                }
+            }
+
+            static int ComponentSize(int ct) => ct == 5120 || ct == 5121 ? 1 : ct == 5122 || ct == 5123 ? 2 : 4;
+
+            // Reads any accessor as floats (normalized ints are converted).
+            public float[] ReadFloats(int accessor)
+            {
+                if (accessor < 0) return null;
+                var acc = Json.Arr(gltf, "accessors")[accessor];
+                int count = Json.Int(acc, "count");
+                int comps = Components(Json.Str(acc, "type"));
+                int ct = Json.Int(acc, "componentType");
+                bool norm = Json.Bool(acc, "normalized");
+                var result = new float[count * comps];
+                if (!Json.Has(acc, "bufferView")) return result;
+                var bv = Json.Arr(gltf, "bufferViews")[Json.Int(acc, "bufferView")];
+                int baseOff = binOffset + Json.Int(bv, "byteOffset") + Json.Int(acc, "byteOffset");
+                int csize = ComponentSize(ct);
+                int stride = Json.Int(bv, "byteStride", comps * csize);
+                if (stride == 0) stride = comps * csize;
+                for (int i = 0; i < count; i++)
+                {
+                    int o = baseOff + i * stride;
+                    for (int c = 0; c < comps; c++)
+                    {
+                        int p = o + c * csize;
+                        float v;
+                        switch (ct)
+                        {
+                            case 5126: v = BitConverter.ToSingle(data, p); break;
+                            case 5121: v = data[p]; if (norm) v /= 255f; break;
+                            case 5120: v = (sbyte)data[p]; if (norm) v = Mathf.Max(v / 127f, -1f); break;
+                            case 5123: v = BitConverter.ToUInt16(data, p); if (norm) v /= 65535f; break;
+                            case 5122: v = BitConverter.ToInt16(data, p); if (norm) v = Mathf.Max(v / 32767f, -1f); break;
+                            default: v = BitConverter.ToUInt32(data, p); break;
+                        }
+                        result[i * comps + c] = v;
+                    }
+                }
+                return result;
+            }
+
+            public int[] ReadInts(int accessor)
+            {
+                var f = ReadFloats(accessor);
+                if (f == null) return null;
+                var o = new int[f.Length];
+                for (int i = 0; i < f.Length; i++) o[i] = (int)f[i];
+                return o;
+            }
+
+            public Mesh BuildMesh(object prim, bool skinned)
+            {
+                var attrs = Json.Obj(prim, "attributes");
+                var pos = ReadFloats(Json.Int(attrs, "POSITION", -1));
+                int n = pos.Length / 3;
+                var verts = new Vector3[n];
+                for (int i = 0; i < n; i++) verts[i] = new Vector3(-pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]);
+                var mesh = new Mesh();
+                if (n > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+                mesh.vertices = verts;
+                var nrm = Json.Has(attrs, "NORMAL") ? ReadFloats(Json.Int(attrs, "NORMAL")) : null;
+                if (nrm != null)
+                {
+                    var ns = new Vector3[n];
+                    for (int i = 0; i < n; i++) ns[i] = new Vector3(-nrm[i * 3], nrm[i * 3 + 1], nrm[i * 3 + 2]);
+                    mesh.normals = ns;
+                }
+                var uv = Json.Has(attrs, "TEXCOORD_0") ? ReadFloats(Json.Int(attrs, "TEXCOORD_0")) : null;
+                if (uv != null)
+                {
+                    var us = new Vector2[n];
+                    for (int i = 0; i < n; i++) us[i] = new Vector2(uv[i * 2], 1 - uv[i * 2 + 1]);
+                    mesh.uv = us;
+                }
+                int[] idx = Json.Has(prim, "indices") ? ReadInts(Json.Int(prim, "indices")) : null;
+                if (idx == null)
+                {
+                    idx = new int[n];
+                    for (int i = 0; i < n; i++) idx[i] = i;
+                }
+                for (int i = 0; i + 2 < idx.Length; i += 3)
+                {
+                    int t = idx[i + 1];
+                    idx[i + 1] = idx[i + 2];
+                    idx[i + 2] = t;
+                }
+                mesh.triangles = idx;
+                if (skinned && Json.Has(attrs, "JOINTS_0") && Json.Has(attrs, "WEIGHTS_0"))
+                {
+                    var j = ReadFloats(Json.Int(attrs, "JOINTS_0"));
+                    var w = ReadFloats(Json.Int(attrs, "WEIGHTS_0"));
+                    var bw = new BoneWeight[n];
+                    for (int i = 0; i < n; i++)
+                    {
+                        float sum = w[i * 4] + w[i * 4 + 1] + w[i * 4 + 2] + w[i * 4 + 3];
+                        if (sum <= 0) sum = 1;
+                        bw[i] = new BoneWeight
+                        {
+                            boneIndex0 = (int)j[i * 4], weight0 = w[i * 4] / sum,
+                            boneIndex1 = (int)j[i * 4 + 1], weight1 = w[i * 4 + 1] / sum,
+                            boneIndex2 = (int)j[i * 4 + 2], weight2 = w[i * 4 + 2] / sum,
+                            boneIndex3 = (int)j[i * 4 + 3], weight3 = w[i * 4 + 3] / sum,
+                        };
+                    }
+                    mesh.boneWeights = bw;
+                }
+                if (nrm == null) mesh.RecalculateNormals();
+                mesh.RecalculateBounds();
+                return mesh;
+            }
+        }
+    }
+}

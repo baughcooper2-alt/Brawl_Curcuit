@@ -50,9 +50,9 @@ Nothing comes over from the prototype unless we know it may be sold.
       Lessons, Crowd, the old lockstep online code (`Net/`) and their menu pages. Generic effect helpers that lived in
       character files are in `EffectsView.Shared.cs`; the stage opening hooks are stubs in `LivingStage.Hooks.cs`.
       Runtime and editor code compile against the Unity 6000.6.4f1 assemblies with 0 errors.
-- [ ] Open the project in the Unity editor and check it imports and plays. Blocked: the installed 6000.6.4f1 editor is
-      missing `Data/Resources/PackageManager/Server/UnityPackageManager.exe`, so it can't resolve packages. Reinstall
-      the editor from Unity Hub. The settings came from 6000.0.32f1, so Unity upgrades the project on first open.
+- [x] Open the project in Unity 6000.0.32f1 (2026-12-09): it imports with 0 compile errors, Set Up Project made
+      `Scenes/Main.unity`, and all 60 sim checks pass in the Test Runner (`Tests/Editor/AllChecks.cs`).
+- [ ] Press Play in the editor: check the game boots, Darwin and DudDud load, and the Move Lab opens and saves.
 - [ ] Bring over assets whose license is confirmed: the CC0 models named in `models.json`, LUTs, the background bird
       frames. Sounds, music, backdrops, portraits, sprites and UI art stay out until each file's source is known.
 - [ ] Prune the dead IP-named branches left in the runtime (projectile visuals, effect cases, entrance ids) along with

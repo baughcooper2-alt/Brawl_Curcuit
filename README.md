@@ -31,7 +31,7 @@ The command prints `ALL PASSED` and exits with 0 when every check passes. Pass `
 
 ## Open in Unity
 
-Open `BrawlCircuit/` with Unity 6000.6.4f1 from Unity Hub, then run **Brawl Circuit > Set Up Project** once. That makes
+Open `BrawlCircuit/` with Unity 6000.0.32f1 (installed at `D:\Unity Editors\6000.0.32f1`) from Unity Hub, then run **Brawl Circuit > Set Up Project** once. That makes
 `Scenes/Main.unity`, an empty boot scene (GameLoop builds everything at runtime), and puts it in the build. Press Play in
 any scene to start the game. To build moves, open `Scenes/CombatVFX_TestArena`, press Play, and pick **MOVE LAB**. SAVE
 there writes the fighter's file in `StreamingAssets/data/characters`.

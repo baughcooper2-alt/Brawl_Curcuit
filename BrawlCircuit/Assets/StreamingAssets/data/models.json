@@ -384,13 +384,135 @@
       "anims": null,
       "rootBone": "hips",
       "states": {},
-      "moves": {}
+      "moves": {
+        "jab1": [
+          "Darwin_Jab1",
+          0.263
+        ],
+        "jab2": [
+          "Darwin_Jab2",
+          0.263
+        ],
+        "jab3": [
+          "Darwin_Jab3",
+          0.229
+        ],
+        "dashAttack": [
+          "Darwin_DashAttack",
+          0.186
+        ],
+        "ftilt": [
+          "Darwin_FTilt",
+          0.303
+        ],
+        "utilt": [
+          "Darwin_UTilt",
+          0.242
+        ],
+        "dtilt": [
+          "Darwin_DTilt",
+          0.24
+        ],
+        "fsmash": [
+          "Darwin_FSmash",
+          0.356
+        ],
+        "usmash": [
+          "Darwin_USmash",
+          0.224
+        ],
+        "dsmash": [
+          "Darwin_DSmash",
+          0.226
+        ],
+        "nair": [
+          "Darwin_NAir",
+          0.14
+        ],
+        "fair": [
+          "Darwin_FAir",
+          0.302
+        ],
+        "bair": [
+          "Darwin_BAir",
+          0.205
+        ],
+        "uair": [
+          "Darwin_UAir",
+          0.162
+        ],
+        "dair": [
+          "Darwin_DAir",
+          0.306
+        ]
+      }
     },
     "duddud": {
       "anims": null,
       "rootBone": "hips",
       "states": {},
-      "moves": {}
+      "moves": {
+        "jab1": [
+          "DudDud_Jab1",
+          0.235
+        ],
+        "jab2": [
+          "DudDud_Jab2",
+          0.235
+        ],
+        "jab3": [
+          "DudDud_Jab3",
+          0.273
+        ],
+        "dashAttack": [
+          "DudDud_DashAttack",
+          0.216
+        ],
+        "ftilt": [
+          "DudDud_FTilt",
+          0.296
+        ],
+        "utilt": [
+          "DudDud_UTilt",
+          0.222
+        ],
+        "dtilt": [
+          "DudDud_DTilt",
+          0.261
+        ],
+        "fsmash": [
+          "DudDud_FSmash",
+          0.34
+        ],
+        "usmash": [
+          "DudDud_USmash",
+          0.289
+        ],
+        "dsmash": [
+          "DudDud_DSmash",
+          0.191
+        ],
+        "nair": [
+          "DudDud_NAir",
+          0.114
+        ],
+        "fair": [
+          "DudDud_FAir",
+          0.143
+        ],
+        "bair": [
+          "DudDud_BAir",
+          0.212
+        ],
+        "uair": [
+          "DudDud_UAir",
+          0.194
+        ],
+        "dair": [
+          "DudDud_DAir",
+          0.356
+        ]
+      }
     }
   }
 }

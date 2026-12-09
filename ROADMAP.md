@@ -63,14 +63,17 @@ Nothing comes over from the prototype unless we know it may be sold.
 - [x] Import the owner's two original fighters (2026-12-08): Darwin and DudDud on the roster with their own rigs as
       delivered, bodies and movement stats (Darwin from Brik's, DudDud from Talon's with a third jump), no moves.
       The other 11 stay loaded as extras for the sim checks.
-- [ ] Their moves, clips and hitbox fit: built by the owner in the Move Lab (`Scenes/CombatVFX_TestArena`, MOVE LAB)
+- [x] Their attacks (2026-12-09, `tools/anim`): jab 1-3, dash attack, tilts, smashes and aerials for both, as keyframed
+      clips in their GLBs, every frame checked for torn or squashed mesh. Hitboxes sit on the striking bone at the
+      impact frame. Darwin's fur has a dark undercoat so gaps between clumps do not show through.
+- [ ] Tune the attacks' damage and knockback in the Move Lab; still to make: grabs, throws, specials, idle, walk,
+      run, jump and hit clips
 - [x] Rig cleanup (2026-12-09, `tools/rigfix`): bones renamed to the runtime's names (hips, upperarm.l, lowerleg.r...)
       so Move Lab reach, strikes, props and hit reactions find them; toes and handslot bones added; the stray
       icosphere and the baked test clip removed. Darwin re-skinned from a closed stand-in body, so the arms hold
       their shape when raised or out (the fur used to stretch from the chest). DudDud's pistols now follow his hands.
       Darwin 96,191 to 28,856 triangles, DudDud 101,228 to 32,921.
-- [ ] Rig follow-ups: light specks in Darwin's fur after decimation; DudDud's mech claws stay with the backpack
-      when the pistols move (pose them in the Move Lab); no finger bones.
+- [ ] Rig follow-ups: light specks in Darwin's fur after decimation; no finger bones. (DudDud's claws now take his pistols in the attacks that need them.)
 - [ ] One or two original stages
 - [ ] Original UI identity: logo, menus and fighter select (no Smash look-alikes)
 - [ ] Original music and SFX: commission, licensed library, or synthesized

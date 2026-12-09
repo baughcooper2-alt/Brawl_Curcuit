@@ -130,7 +130,7 @@ namespace BrawlCircuit.View
             {
                 var holder = new GameObject("[GLB templates]");
                 holder.SetActive(false);
-                UnityEngine.Object.DontDestroyOnLoad(holder);
+                if (Application.isPlaying) UnityEngine.Object.DontDestroyOnLoad(holder);  // (edit mode: editor tools load models too)
                 templateRoot = holder.transform;
             }
 

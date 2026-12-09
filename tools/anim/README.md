@@ -23,10 +23,12 @@ Copy-Item darwin_anim.glb $M\models\darwin.glb
 - It bakes one clip per move. The clips are named in the spec, for example `Darwin_FSmash`.
 - Loose mesh pieces (fur clumps, trim, gun parts) move as one, so they do not shred. Pieces of a few vertices follow
   the piece they sit on.
-- Darwin's fur is loose clumps with nothing under it. A dark "undercoat" skin is built from spheres along his
-  bones, so gaps between clumps show fur-coloured skin, not the background.
+- Darwin's fur is loose clumps with nothing under it. A fur-brown "undercoat" skin is built from spheres along his
+  bones, so gaps between clumps show fur-coloured skin, not the background. An undercoat already on the input model
+  (a model this script baked before) is taken off first, so they don't stack up; the clean rig is still the better input.
 - Every frame of every clip is checked for mesh damage:
-  - edges stretched over 1.7× or squashed under 0.4× (looser for the undercoat), allowing 40 bad edges
+  - edges stretched over 1.7× or squashed under 0.4× (looser for the undercoat), allowing 40 bad edges. Darwin's
+    loose clumps stretch past these on most poses without showing it, so for him render sheets of the big poses and look
   - an elbow or knee folded past 165°
   - a ground move sinking more than 2 cm through the floor (the report names the bone)
 
@@ -39,7 +41,8 @@ Copy-Item darwin_anim.glb $M\models\darwin.glb
 unless the box gives its own `x` / `y`. It also maps the move to its clip in `models.json` (`rigs.<rig>.moves`). The
 impact fraction is the first active frame, so the game's time-warp lands the clip's hit on that frame.
 
-`darwin.py` and `duddud.py` are the specs. Darwin's holds 15 moves: jab 1-3, dash attack, the tilts, smashes and aerials. DudDud's follows the owner's move list
+`darwin.py` and `duddud.py` are the specs. Darwin's follows the owner's move list (2026-12-09): so far its 15 attacks (jab 1-3, no rapid jab; dash attack, tilts,
+smashes, aerials), the psychic ones with the violet `magic` spark in `data/hitfx.json`. DudDud (shown as Koko) follows the owner's move list
 (2026-12-09): those 15 plus his specials (down special a claw counter, its strike `counterHit`), grabs, pummel, throws, get-up attacks and ledge attack,
 and 12 state clips, adding lying, lying down, getting up, holding and hanging.
 Their headers give the rig's measurements. The damage and knockback numbers are a first pass: tune them in the Move
@@ -49,6 +52,8 @@ generates the idle, walk and run cycles, sampling sines and the feet's stance an
 the heel and push off from the toes, and each foot's ankle rises enough to keep a tipped foot out of the floor. A
 looping clip (`"loop": True`) ends on its first pose. `apply.py` puts a state clip under `rigs.<rig>.states`. It also
 turns a walk's or run's `cadence` (loops a second at full speed) into the profile's `strides`, from the fighter's speeds.
+A walk or run that gives `"travel"` (metres the body moves in one loop, stride ÷ duty for `loco.py`'s gaits) sets its
+stride from that instead, so the game plays one loop per that much ground and the planted feet don't skate.
 
 DudDud's backpack arms take his pistols with `"grab"`. The claw's tip goes to the pistol's grip wherever his hand is,
 and the pistol keeps the hand's angle while the claw holds it there, so nothing jumps when it changes hands. Pieces
@@ -59,7 +64,11 @@ clips, so do not copy it into the game.
 
 Limits of the rigs:
 
-- Darwin's fur opens up past about 110° of forward arm raise, 35° of sideways raise or 30° of upper-body twist.
+- Darwin's fur opens up past about 110° of forward arm raise, 35° of sideways raise or 30° of upper-body twist. His
+  "palms up" moves (up smash, up air) push the hands forward and up to about face height, not overhead.
+- Darwin's legs are short (0.2 m, hips at 0.19 m), so a foot can't go much past hip height. His high kicks (up tilt,
+  forward air) lean the body back to lift the foot and reach the rest with a bigger hitbox. A foot target at floor
+  height sinks the shin: keep a planted or sweeping foot 3-8 cm up, and give the dash sweep a lift key on the way out.
 - DudDud's shoulders tear if the elbow points the wrong way. For a fist up high (an uppercut), point the pole down and
   out, `(0, -1, -1)`. For a fist low (a wind-up or a punch down), point it back, `(-1, -0.3, -0.3)`. Keep the fist
   under about 0.62 m, and add an arc key in front of the shoulder so the fist swings around it, not through it.
@@ -70,6 +79,12 @@ Limits of the rigs:
   length, the hits dealt in it) into `duddud.json`. Run it after `apply.py`. Its clips (`DudDud_BreakerCall`,
   `DudDud_BreakerShot`) are in `duddud.py` with no move data: the cutscene plays them by name.
 - A spec's `ALIASES` (`{"pivotGrab": "grab"}`) gives a move another move's data and clip.
+- Darwin's Circuit Breaker, Checkmate, is all in `darwin.py`: its clips (`breaker`, the strikes, `breakerFinish`) and
+  its `breaker` entry (in `CHAR`, with the `mate` numbers). The game moves him between rivals; the clips only pose him.
+- A spec's `CHAR` sets top-level fields of the fighter's JSON. Darwin's `gearMoves` swaps his throws for his Gravity
+  Slam's own (`gsFThrow` and so on) while the hold came from his neutral special (tag `grip:nspecial`).
+- Lying down Darwin is on his front, hands well out in front. His legs are too short for a squat, so his push-up
+  key kneels (feet behind him) before he stands.
 - A throw's `"hold"` path (`[{"f", "x", "y", "vh"}]`, game units from his feet; `vh` -0.5 puts the opponent's middle
   there) carries the opponent along with the claws or hands until the release.
 - Lying down DudDud is on his front, hands in a push-up. A move out of that pose must go through the push-up key

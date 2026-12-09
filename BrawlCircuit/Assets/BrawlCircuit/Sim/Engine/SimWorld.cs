@@ -181,6 +181,9 @@ namespace BrawlCircuit.Sim
         public int breakerVictim = -1;                // ...the one a cutscene has caught (port)
         public int slowTicks;                         // ticks of slow motion left (Mech.SLOWMO_RATE: GameLoop plays them slower)
         public List<Storm> storms = new List<Storm>(); // Circuit Breaker storms raining projectiles (Breaker.cs)
+        public int mateBy = -1, mateTimer, mateStep, mateAge;  // Darwin's Checkmate (Breaker.cs): whose, frames to the next dart, darts made
+        public double mateX, mateY;                           // ...where he cast it (he comes back there for the finish)
+        public bool mateGround; public int mateGroundId, mateFacing;
         public int outageBy = -1, outageLeft;         // Freddy's Power Outage: whose (port), frames of it left
         public List<Fighter> fighters = new List<Fighter>();
         public List<Projectile> projectiles = new List<Projectile>();
@@ -1923,7 +1926,7 @@ namespace BrawlCircuit.Sim
             PushFighters(stage);
             CheckSlips();
             TickPuddles();
-            if (live) { TickOutage(); TickStorms(); } // Circuit Breakers (Breaker.cs)
+            if (live) { TickOutage(); TickMate(); TickStorms(); } // Circuit Breakers (Breaker.cs)
             Projectiles.Step(this, stage);
             devContacts?.Clear();
             Combat.Resolve(this);

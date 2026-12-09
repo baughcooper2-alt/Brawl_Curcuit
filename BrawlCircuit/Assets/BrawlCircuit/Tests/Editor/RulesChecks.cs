@@ -89,6 +89,93 @@ namespace BrawlCircuit.Tests
         // DudDud's own Circuit Breaker (data/characters/duddud.json "breaker", breakers.json "duddud_jungle"): the claws grab a rival
         // in front, the throw slows the match and cuts to the cutscene, the match holds while its hits land, then the rival's
         // launched upward.
+        // Darwin's Gravity Slam: the psychic grip catches someone in front and holds them, and the stick then picks its own
+        // slams (gearMoves "grip:nspecial"), not his usual throws. His levitation shoots off along the stick.
+        public static string DarwinGravitySlamAndLevitation()
+        {
+            var w = World(c => { c.players[0].charId = "darwin"; });
+            var a = w.fighters[0];
+            var rival = w.fighters[1];
+            Run(w, 30);
+            rival.x = a.x + a.facing * 12;
+            var inp = new InputFrame[2];
+            bool held = false;
+            for (int k = 0; k < 40 && !held; k++)
+            {
+                inp[0] = k == 0 ? I(0, 0, Btn.Special) : InputFrame.Neutral;
+                inp[1] = InputFrame.Neutral;
+                w.Step(inp);
+                held = a.state == FState.GRAB_HOLD;
+            }
+            if (!held) return "the grip never caught them (state " + a.state + ", rival " + rival.state + ")";
+            for (int k = 0; k < 30 && a.state == FState.GRAB_HOLD; k++)
+            {
+                inp[0] = I(a.facing, 0, 0);
+                w.Step(inp);
+            }
+            if (a.move != "gsFThrow") return "forward from the grip played " + a.move + ", not gsFThrow";
+            Run(w, 120);
+
+            var w2 = World(c => { c.players[0].charId = "darwin"; });
+            var b = w2.fighters[0];
+            Run(w2, 30);
+            int f0 = b.facing;
+            double x0 = b.x, y0 = b.y;
+            var inp2 = new InputFrame[2];
+            for (int k = 0; k < 14; k++)
+            {
+                inp2[0] = k == 0 ? I(0, 1, Btn.Special) : I(-f0 * 0.7, 0.7, 0);
+                inp2[1] = InputFrame.Neutral;
+                w2.Step(inp2);
+            }
+            if (b.move != "uspecial") return "up special didn't start (" + b.move + ")";
+            if (b.y <= y0 + 5) return "levitation didn't rise: " + (b.y - y0);
+            if ((b.x - x0) * -f0 <= 3) return "levitation didn't follow the stick sideways: " + (b.x - x0);
+            return null;
+        }
+
+        // Darwin's Checkmate: the pulse freezes a rival across the stage where they stand, he darts to them for his three
+        // strikes, comes back to where he cast it and his finish launches them away from him.
+        public static string DarwinCheckmate()
+        {
+            var w = World(c => { c.surge = true; c.players[0].charId = "darwin"; });
+            var a = w.fighters[0];
+            var rival = w.fighters[1];
+            var m = GameData.Character("darwin").breaker?.mate;
+            if (m == null) return "Darwin has no Checkmate";
+            Run(w, 30);
+            rival.x = a.x + a.facing * 40;
+            double ox = a.x;
+            a.surge = 100;
+            a.surgeLeft = 600;
+            var inp = new InputFrame[2];
+            for (int k = 0; k < 120 && !rival.mateLock; k++)
+            {
+                inp[0] = k == 0 ? I(0, 0, Btn.Special) : InputFrame.Neutral;
+                inp[1] = InputFrame.Neutral;
+                w.Step(inp);
+            }
+            if (!rival.mateLock) return "the pulse never froze the rival (move " + a.move + ")";
+            double rx = rival.x, ry = rival.y, p0 = rival.percent;
+            int strikes = 0;
+            bool launched = false, away = false;
+            for (int k = 0; k < 400 && !launched; k++)
+            {
+                w.Step(new[] { InputFrame.Neutral, InputFrame.Neutral });
+                foreach (var e in w.events) if (e.type == "mateStrike") strikes++;
+                if (rival.mateLock && (rival.x != rx || rival.y != ry)) return "the frozen rival moved";
+                if (!rival.mateLock) { launched = true; away = Math.Abs(a.x - ox) < 0.5; }
+            }
+            if (strikes != m.hits) return strikes + " strikes, expected " + m.hits;
+            if (!launched) return "never launched";
+            if (!away) return "Darwin wasn't back where he cast it for the finish (" + (a.x - ox) + " off)";
+            if (rival.percent <= p0 + m.launchDmg) return "too little damage: " + (rival.percent - p0);
+            Run(w, 20);
+            if (rival.state != FState.HITSTUN && rival.state != FState.KO) return "not launched: " + rival.state;
+            if ((rival.x - rx) * a.facing <= 0) return "not sent away from him";
+            return null;
+        }
+
         public static string DudDudBreakerCutscene()
         {
             var w = World(c => { c.surge = true; c.players[0].charId = "duddud"; });
@@ -406,6 +493,8 @@ namespace BrawlCircuit.Tests
             yield return ("rules: a full Surge Meter is held 20 s, then lost", SurgeReadyThenLost);
             yield return ("rules: Circuit Breaker holds the match, then hits every rival (not the team)", BreakerHitsRivals);
             yield return ("rules: DudDud's Circuit Breaker grabs, plays the jungle cutscene, then launches them", DudDudBreakerCutscene);
+            yield return ("rules: Darwin's Gravity Slam throws by the stick; his levitation follows it", DarwinGravitySlamAndLevitation);
+            yield return ("rules: Darwin's Checkmate freezes them, strikes, then launches them all", DarwinCheckmate);
             yield return ("rules: Circuit Breaker launches from 0%, KOs from 100%", BreakerLaunch);
             yield return ("rules: launch rate scales knockback", LaunchRate);
             yield return ("rules: time battle scores KOs, costs no stock, most KOs wins", TimeBattle);

@@ -735,6 +735,24 @@ namespace BrawlCircuit.Sim
             });
         }
 
+        // Darwin's Checkmate finish on one it froze: dmg, then launched along its plotted line (angle), for a KO if kill.
+        public static void MateLaunch(SimWorld w, Fighter a, Fighter v, double dmg, double bkb, double kbg, double ang, bool kill)
+        {
+            var vdef = GameData.Character(v.charId);
+            bool wasGrounded = v.grounded;
+            v.percent = Math.Min(999, v.percent + dmg);
+            v.stats.damageTaken += dmg;
+            a.stats.damageDealt += dmg;
+            double kb = kill ? Mech.BREAKER_KILL_KB : ComputeKnockback(0, bkb, kbg, v.percent, dmg, vdef.weight) * w.launchRate;
+            int hl = HitlagFrames(dmg, 1);
+            StartLaunch(w, v, a.port, new PendingLaunch { kb = kb, angle = ang }, hl);
+            w.events.Add(new SimEvent
+            {
+                type = "hit", port = v.port, attacker = a.port, x = v.x, y = v.y + vdef.height * 0.5, dmg = dmg, kb = kb, angle = ang, hitlag = hl,
+                move = "breaker", moveChar = a.charId, grounded = wasGrounded, full = true, dir = SimMath.CosDeg(ang) >= 0 ? 1 : -1,
+            });
+        }
+
         // On fire (Club Penguin's fire mallet, his flame breath): a little damage every third of a second while it burns
         // (the longer of what's left and this); SimWorld.TickTimers.
         static void Burn(SimWorld w, Fighter a, Fighter v, CharacterDef vdef, int frames, double dps)
@@ -1007,6 +1025,7 @@ namespace BrawlCircuit.Sim
         {
             var adef = GameData.Character(a.charId);
             a.stats.grabs++;
+            a.grabMove = a.move;
             a.grabPartner = v.port;
             v.grabPartner = a.port;
             a.grabTimer = (int)Math.Floor(Mech.GRAB_HOLD_BASE + v.percent * Mech.GRAB_HOLD_PER_PERCENT);

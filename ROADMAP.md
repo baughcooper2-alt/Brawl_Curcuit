@@ -81,6 +81,22 @@ Nothing comes over from the prototype unless we know it may be sold.
 - [x] DudDud's Circuit Breaker, Monkey Business (2026-12-09, `tools/anim/duddud_breaker.py`): the claws grab and fling the
       rival up; cutscene: they drop into a jungle clearing, DudDud calls with his claws raised, monkeys pile on, then he
       walks through the crowd and ends it with one cartoon pistol shot (a flash and stars, no blood). Launches upward after.
+- [x] Movement feel (2026-12-09): walk and run clips locked to the ground they cover (`"travel"`), so the feet no longer
+      skate; slower walks and runs; lower jumps (full hop about 1.5 body heights for Darwin, 1.7 for DudDud, about 42
+      frames in the air on the default FAST preset). DudDud is shown as Koko (his id stays `duddud`).
+- [x] Darwin's attacks redone to the owner's move list (2026-12-09): palm, backhand and two-finger psychic jab chain;
+      sliding sweep; side kick, crescent kick, shin-tap trip; 1-Inch Psychic Knuckle, Telekinetic Pillar, Seismic
+      Meditation Stomp; psychic barrier, axe kick (spikes), back elbow, palms-up ripple, meditating stall-and-drop. The
+      psychic hits use the violet magic spark.
+- [x] Darwin's specials, grabs, throws, get-ups and ledge attack (2026-12-09): a telekinetic grab that reels them in and
+      holds them floating; psychic flick, aikido spin, lift-and-palm and floor-pin throws; Telekinetic Gravity Slam
+      (neutral: a psychic grip; the stick picks one of its own four slams), Psychic Wave Pulse (side: a pushing ripple,
+      reflecting shots while he pushes), Mind-Over-Matter Levitation (up: a burst along the stick), Neural Counter (down:
+      steps behind the attacker and a palm leaves them dazed). Engine: gearMoves tag `grip:<move>`, move event `stickVel`.
+- [x] Darwin's Circuit Breaker, Checkmate (2026-12-09): hands to his temples, a pulse over the whole stage freezes every
+      rival where they stand, glowing violet, each showing the line they'll fly along; slow motion; he darts to them for a
+      palm, a kick and a chop, then back where he started for a two-handed shockwave that launches them all along their
+      lines (a KO for anyone on 60% or more when it caught them). Engine: BreakerSpec "mate" (Breaker.cs).
 - [ ] A real monkey model for the cutscene crowd (now small copies of DudDud); its sounds
 - [ ] Tune the attacks' damage and knockback in the Move Lab; still to make (Darwin: grabs, throws, specials, get-ups, ledge; both: shield,
       dodge, crouch and hit clips)

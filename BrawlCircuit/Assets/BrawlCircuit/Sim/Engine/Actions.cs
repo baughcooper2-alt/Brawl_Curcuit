@@ -228,6 +228,7 @@ namespace BrawlCircuit.Sim
                 case "ninja": return f.ninjaTimer > 0; // Club Penguin with his black belt
                 case "air": return !f.grounded;
             }
+            if (tag.StartsWith("grip:")) return f.grabPartner >= 0 && f.grabMove == tag.Substring(5); // held by that move's grab (Darwin's Gravity Slam)
             if (tag.StartsWith("chest:")) return f.tgChest == tag.Substring(6); // Terraria Guy's chest weapon
             if (tag.StartsWith("out:")) // at least n of his shots of that id out (Terraria Guy's bananas: "out:tgBanana:3"; his glove: "out:tgGlove")
             {
@@ -1052,6 +1053,16 @@ namespace BrawlCircuit.Sim
                     case "overshield": // Master Chief checks his shields (his down taunt): his gauge fills by v
                         AddOvershield(w, f, def, e.v);
                         break;
+                    case "stickVel": // off along the stick at speed v (straight up if it's let go), turned the way it points
+                                     // (Darwin's levitation burst)
+                    {
+                        double sx = Lx(f), sy = Ly(f), len = SimMath.Hypot(sx, sy);
+                        if (len < Mech.STICK_TILT) { sx = 0; sy = 1; len = 1; }
+                        f.vx = sx / len * e.v;
+                        f.vy = sy / len * e.v;
+                        if (Math.Abs(sx) >= Mech.STICK_TILT) f.facing = SimMath.Sign(sx);
+                        break;
+                    }
                     case "stepBehind": // Jack's duck-step: round behind the nearest opponent, v past them, turned to face them
                         StepBehind(w, f, def, e.v);
                         break;
@@ -1111,6 +1122,12 @@ namespace BrawlCircuit.Sim
                         break;
                     case "outage":
                         w.StartOutage(f, def);
+                        break;
+                    case "checkmate": // Darwin's Checkmate: the pulse that freezes every rival (Breaker.cs)
+                        w.StartMate(f, def);
+                        break;
+                    case "mateLaunch": // ...and the finish that launches them all
+                        w.MateLaunch(f, def);
                         break;
                     case "intangible":
                         f.intangible = Math.Max(f.intangible, (int)e.v);

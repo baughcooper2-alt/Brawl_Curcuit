@@ -2365,8 +2365,12 @@ namespace BrawlCircuit.View
 
         // --- Per-frame update -------------------------------------------------------------------
         // partner: the fighter this one is grabbing or held by (null if none)
+        float mateFrozenAt = -1;
         public void Update(Fighter f, float alpha, float time, float dtFrames, Fighter partner = null)
         {
+            // frozen by Darwin's Checkmate: held on the pose it caught them in, nothing moving, until it launches them
+            if (f.mateLock) { if (mateFrozenAt < 0) mateFrozenAt = time; time = mateFrozenAt; dtFrames = 0; alpha = 0; }
+            else mateFrozenAt = -1;
             bool hidden = f.state == FState.KO || f.state == FState.ELIMINATED;
             // moves can hide the fighter for a while (Rick inside a portal); the name tag stays
             var hm = (f.state == FState.SPECIAL || f.state == FState.THROW) && f.move != null ? def.Move(f.move) : null;
@@ -2561,7 +2565,8 @@ namespace BrawlCircuit.View
             Color emission = Color.black;
             bool blink = Mathf.FloorToInt(time * 20) % 2 == 0;
             var mv = f.move != null ? def.Move(f.move) : null;
-            if (f.invincible > 0 && blink) emission = new Color(0.5f, 0.5f, 0.5f);
+            if (f.mateLock) emission = new Color(0.35f, 0.2f, 0.6f) * (0.7f + 0.3f * Mathf.Sin(Time.unscaledTime * 5)); // Checkmate: a violet hold
+            else if (f.invincible > 0 && blink) emission = new Color(0.5f, 0.5f, 0.5f);
             else if (f.intangible > 0 || f.iframe) emission = new Color(0.45f, 0.55f, 0.65f);
             else if (f.charging && blink) emission = new Color(0.7f, 0.55f, 0.1f);
             else if (f.state == FState.SPECIAL && mv != null && mv.armorFrom.HasValue && f.stateFrame >= mv.armorFrom && f.stateFrame <= mv.armorTo) emission = new Color(0.6f, 0.25f, 0.05f);

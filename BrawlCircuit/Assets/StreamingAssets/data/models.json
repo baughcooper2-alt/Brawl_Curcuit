@@ -131,9 +131,9 @@
       "fit": 1,
       "credit": "Original Brawl Circuit fighter (owner-supplied model, rigged 2026-12)",
       "strides": {
-        "walk": 1.421,
-        "run": 1.788,
-        "dash": 1.962
+        "walk": 0.564,
+        "run": 1.196,
+        "dash": 1.196
       },
       "moves": {}
     },
@@ -143,9 +143,9 @@
       "fit": 1,
       "credit": "Original Brawl Circuit fighter (owner-supplied model, rigged 2026-12)",
       "strides": {
-        "walk": 1.935,
-        "run": 2.359,
-        "dash": 2.419
+        "walk": 1.115,
+        "run": 2.044,
+        "dash": 2.044
       }
     }
   },
@@ -382,6 +382,7 @@
         "jumpSquat": "jump",
         "land": "jump"
       },
+      "moves": {},
       "limbs": {
         "armF": "arm-right",
         "armB": "arm-left",
@@ -401,7 +402,13 @@
         "jumpSquat": "Darwin_JumpSquat",
         "air": "Darwin_Air",
         "fall": "Darwin_Fall",
-        "land": "Darwin_Land"
+        "land": "Darwin_Land",
+        "lie": "Darwin_Lie",
+        "lieDown": "Darwin_LieDown",
+        "getUp": "Darwin_GetUp",
+        "grabHold": "Darwin_GrabHold",
+        "hang": "Darwin_Hang",
+        "ledgeWait": "Darwin_Hang"
       },
       "moves": {
         "jab1": [
@@ -418,11 +425,11 @@
         ],
         "dashAttack": [
           "Darwin_DashAttack",
-          0.186
+          0.205
         ],
         "ftilt": [
           "Darwin_FTilt",
-          0.303
+          0.29
         ],
         "utilt": [
           "Darwin_UTilt",
@@ -430,27 +437,27 @@
         ],
         "dtilt": [
           "Darwin_DTilt",
-          0.24
+          0.261
         ],
         "fsmash": [
           "Darwin_FSmash",
-          0.356
+          0.321
         ],
         "usmash": [
           "Darwin_USmash",
-          0.224
+          0.255
         ],
         "dsmash": [
           "Darwin_DSmash",
-          0.226
+          0.283
         ],
         "nair": [
           "Darwin_NAir",
-          0.14
+          0.114
         ],
         "fair": [
           "Darwin_FAir",
-          0.302
+          0.289
         ],
         "bair": [
           "Darwin_BAir",
@@ -458,11 +465,115 @@
         ],
         "uair": [
           "Darwin_UAir",
-          0.162
+          0.189
         ],
         "dair": [
           "Darwin_DAir",
-          0.306
+          0.204
+        ],
+        "grab": [
+          "Darwin_Grab",
+          0.2
+        ],
+        "dashGrab": [
+          "Darwin_DashGrab",
+          0.22
+        ],
+        "pummel": [
+          "Darwin_Pummel",
+          0.267
+        ],
+        "fthrow": [
+          "Darwin_FThrow",
+          0.212
+        ],
+        "bthrow": [
+          "Darwin_BThrow",
+          0.282
+        ],
+        "uthrow": [
+          "Darwin_UThrow",
+          0.333
+        ],
+        "dthrow": [
+          "Darwin_DThrow",
+          0.256
+        ],
+        "getupAttack": [
+          "Darwin_GetupAttack",
+          0.367
+        ],
+        "getupAttackDown": [
+          "Darwin_GetupAttackDown",
+          0.367
+        ],
+        "getupAttackTrip": [
+          "Darwin_GetupAttackTrip",
+          0.289
+        ],
+        "ledgeAttack": [
+          "Darwin_LedgeAttack",
+          0.389
+        ],
+        "nspecial": [
+          "Darwin_NSpecial",
+          0.244
+        ],
+        "gsFThrow": [
+          "Darwin_GSFThrow",
+          0.231
+        ],
+        "gsBThrow": [
+          "Darwin_GSBThrow",
+          0.268
+        ],
+        "gsUThrow": [
+          "Darwin_GSUThrow",
+          0.244
+        ],
+        "gsDThrow": [
+          "Darwin_GSDThrow",
+          0.256
+        ],
+        "sspecial": [
+          "Darwin_SSpecial",
+          0.256
+        ],
+        "uspecial": [
+          "Darwin_USpecial",
+          0.116
+        ],
+        "dspecial": [
+          "Darwin_DSpecial",
+          0.091
+        ],
+        "counterHit": [
+          "Darwin_CounterHit",
+          0.171
+        ],
+        "pivotGrab": [
+          "Darwin_Grab",
+          0.2
+        ],
+        "breaker": [
+          "Darwin_Breaker",
+          0.333
+        ],
+        "breakerPalm": [
+          "Darwin_BreakerPalm",
+          0.176
+        ],
+        "breakerKick": [
+          "Darwin_BreakerKick",
+          0.176
+        ],
+        "breakerChop": [
+          "Darwin_BreakerChop",
+          0.176
+        ],
+        "breakerFinish": [
+          "Darwin_BreakerFinish",
+          0.255
         ]
       }
     },

@@ -13,7 +13,8 @@ spec = importlib.util.module_from_spec(s)
 import os
 sys.path.insert(0, os.path.dirname(os.path.abspath(spec_path)))  # (specs share loco.py)
 s.loader.exec_module(spec)
-report = json.load(open(report_path))["moves"]
+full_report = json.load(open(report_path))
+report = full_report["moves"]
 char = json.load(open(char_path, encoding="utf-8"))
 models = json.load(open(models_path, encoding="utf-8"))
 rig = models["rigs"][models["profiles"][char["model"]["profile"]]["rig"]]
@@ -32,7 +33,9 @@ for mv in spec.MOVES:
         sys.exit("%s did not pass the deformation check: fix it before applying" % mv["clip"])
     for key in mv.get("state", []):  # a state clip (idle, walk, ...); a walk / run's stride from its cadence at full speed
         rig["states"][key] = mv["clip"]
-        if "cadence" in mv and key in SPEED:
+        if "travel" in mv and key in SPEED:  # the ground a loop covers, in body heights: the feet keep to the floor
+            profile.setdefault("strides", {})[key] = round(mv["travel"] * full_report["units_per_m"] / char["height"], 3)
+        elif "cadence" in mv and key in SPEED:
             per_sec = char[SPEED[key]] * 60 / char["height"]  # body heights a second
             profile.setdefault("strides", {})[key] = round(per_sec / mv["cadence"], 3)
     d = mv.get("data")
@@ -43,7 +46,7 @@ for mv in spec.MOVES:
         h = hits[b["hit"]]
         box = dict(DEFAULTS, id=i, x=h["x"], y=h["y"])
         box.update({k: v for k, v in b.items() if k != "hit"})
-        boxes.append({k: box[k] for k in ORDER})
+        boxes.append(dict({k: box[k] for k in ORDER}, **{k: v for k, v in box.items() if k not in ORDER}))  # (and any extra: "trip")
     move = {"kind": d["kind"], "anim": mv["move"]}
     move.update({k: v for k, v in d.items() if k not in ("kind", "boxes")})
     if boxes or "boxes" in d: move["hitboxes"] = boxes
@@ -66,6 +69,10 @@ for pid, pj in getattr(spec, "PROJECTILES", {}).items():
     pj = dict(pj)
     pj["hitbox"] = {k: dict(DEFAULTS, id=0, start=0, end=0, x=0, y=0, **pj["hitbox"])[k] for k in ORDER}
     char.setdefault("projectiles", {})[pid] = pj
+
+# top-level character fields the spec sets (its CHAR: Darwin's "gearMoves", his Gravity Slam's own throws)
+for k, v in getattr(spec, "CHAR", {}).items():
+    char[k] = v
 
 char["description"] = char["description"].replace(" Moves: to be built in the Move Lab.", "")
 for path, data in ((char_path, char), (models_path, models)):

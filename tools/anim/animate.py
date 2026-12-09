@@ -498,6 +498,15 @@ def undercoat(cfg):
     """One closed skin per body part (trunk, each arm, each leg), so none of them bridges a gap that opens when a limb
     moves (one skin round the whole body webs from the arm to the side). Each is built from that part's clumps only, pulled
     in under them, given their weights (smoothed, so it bends at a joint instead of parting) and joined to the body."""
+    # an undercoat already there (the input is a model this script made before): taken off first, so they don't stack up
+    old = [i for i, m in enumerate(body.data.materials) if m and m.name.startswith("Undercoat")]
+    if old:
+        bm = bmesh.new(); bm.from_mesh(body.data)
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.material_index in old], context="FACES")
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
+        bm.to_mesh(body.data); bm.free()
+        for i in sorted(old, reverse=True): body.data.materials.pop(index=i)
+        print("undercoat: took off the one already on the model")
     names = {g.index: g.name for g in body.vertex_groups}
     region = []
     for v in body.data.vertices:

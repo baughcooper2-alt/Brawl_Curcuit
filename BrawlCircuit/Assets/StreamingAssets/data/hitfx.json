@@ -55,6 +55,38 @@
       "attack": {
         "glint": "#6bfff2"
       }
+    },
+    "darwin": {
+      "attack": {
+        "glint": "#b48cff",
+        "spark": "energy"
+      },
+      "moves": {
+        "jab3": {
+          "spark": "magic"
+        },
+        "fsmash": {
+          "spark": "magic"
+        },
+        "usmash": {
+          "spark": "magic"
+        },
+        "dsmash": {
+          "spark": "magic"
+        },
+        "nair": {
+          "spark": "magic"
+        },
+        "bair": {
+          "spark": "magic"
+        },
+        "uair": {
+          "spark": "magic"
+        },
+        "dair": {
+          "spark": "magic"
+        }
+      }
     }
   }
 }

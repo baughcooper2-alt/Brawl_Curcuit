@@ -1326,6 +1326,7 @@ namespace BrawlCircuit.Sim
         public int sceneFrames;
         public List<ThrowHit> sceneHits = new List<ThrowHit>();
         public OutageSpec outage;
+        public MateSpec mate;
         public double reach;
 
         public static BreakerSpec From(object o)
@@ -1339,6 +1340,17 @@ namespace BrawlCircuit.Sim
             foreach (var h in Json.Arr(o, "sceneHits") ?? new List<object>()) b.sceneHits.Add(new ThrowHit { f = Json.Int(h, "f"), dmg = Json.Num(h, "dmg") });
             var ou = Json.Obj(o, "outage");
             if (ou != null) b.outage = new OutageSpec { frames = Json.Int(ou, "frames", 480), find = Json.Str(ou, "find") };
+            var ma = Json.Obj(o, "mate");
+            if (ma != null)
+            {
+                b.mate = new MateSpec
+                {
+                    finish = Json.Str(ma, "finish"), hits = Json.Int(ma, "hits", 3), every = Json.Int(ma, "every", 16), wait = Json.Int(ma, "wait", 30),
+                    gap = Json.Num(ma, "gap", 9), dmg = Json.Num(ma, "dmg", 4), launchDmg = Json.Num(ma, "launchDmg", 14), bkb = Json.Num(ma, "bkb", 60),
+                    kbg = Json.Num(ma, "kbg", 85), angle = Json.Num(ma, "angle", 40), killAt = Json.Num(ma, "killAt"), slowmo = Json.Num(ma, "slowmo"),
+                };
+                foreach (var s in Json.Arr(ma, "strikes") ?? new List<object>()) b.mate.strikes.Add((string)s);
+            }
             return b;
         }
     }
@@ -1346,6 +1358,20 @@ namespace BrawlCircuit.Sim
     // Freddy's Power Outage: for `frames` frames the lights are out and every opponent is frozen where they stand, unseen; walking
     // into one (his body touching theirs) catches them into the throw move `find` (SimWorld.TickOutage).
     public class OutageSpec { public int frames; public string find; }
+
+    // Darwin's Checkmate ("checkmate" event; SimWorld.StartMate): a pulse over the whole stage freezes every rival where they
+    // stand (out of reach, as Freddy's outage), each with the line they'll be launched along (angle degrees up and away from
+    // him). After `wait` frames he darts to them one after another, `hits` strikes in all (each `every` frames apart, `dmg`
+    // apiece; round the rivals in turn), `gap` units off their near side, playing the `strikes` moves in turn. Then he's back
+    // where he cast it and plays `finish`, whose "mateLaunch" event launches them all (launchDmg, bkb / kbg; a rival at killAt
+    // percent or more when it began goes for a KO, as Mech.BREAKER_KILL_KB). slowmo: seconds of slow motion as it freezes them.
+    public class MateSpec
+    {
+        public List<string> strikes = new List<string>();
+        public string finish;
+        public int hits, every, wait;
+        public double gap, dmg, launchDmg, bkb, kbg, angle, killAt, slowmo;
+    }
 
     public class CharacterDef
     {

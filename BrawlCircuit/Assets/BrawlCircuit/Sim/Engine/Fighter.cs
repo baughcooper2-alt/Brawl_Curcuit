@@ -278,6 +278,7 @@ namespace BrawlCircuit.Sim
         public bool ledgeFresh = true;
         // Grabs
         public int grabPartner = -1, grabTimer;
+        public string grabMove;          // the move whose grab caught the one he holds (gearMoves tag "grip:<move>": Darwin's Gravity Slam throws)
         // Platforms
         public int dropSurface = -1, dropTimer;
         // Match
@@ -286,6 +287,8 @@ namespace BrawlCircuit.Sim
         public double surge;             // 0-100
         public int surgeLeft;            // full: frames left to unleash the Circuit Breaker before it's lost (0: not full)
         public double breakerPct;        // their percent when the latest Circuit Breaker began (a breaker throw's killAt reads it)
+        public bool mateLock;            // caught in Darwin's Checkmate (frozen with blackout until his finish launches them)
+        public double mateAngle, matePct; // ...the line they'll go along, and their percent when it caught them
         public int blackout;             // frozen in the dark by Freddy's Power Outage: frames left (nothing about them moves meanwhile)
         // Input
         public bool tapJump;

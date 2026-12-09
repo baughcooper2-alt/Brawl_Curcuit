@@ -679,6 +679,7 @@ namespace BrawlCircuit.View
         }
 
         static readonly Color AirWhite = new Color(0.92f, 0.97f, 1f), Stone = new Color(0.55f, 0.47f, 0.38f);
+        static readonly Color Psy = new Color(0.62f, 0.42f, 1f), PsyPale = new Color(0.85f, 0.75f, 1f); // Darwin's psychic force
         static readonly string[] GateNames = { "GATE OF OPENING!", "GATE OF HEALING!", "GATE OF LIFE!", "GATE OF PAIN!" };
 
         // Aang's water geyser: a column of blue water shooting up and splashing out.
@@ -1746,6 +1747,76 @@ namespace BrawlCircuit.View
                 // burst of confetti, balloons popping, his face mask coming off, the jumpscare and its mask
                 // the Among Us crewmate: his vent, tractor beam, eye laser and megaphone blast
                 case "vent": Vent(x, y); break;
+                // Darwin's psychic force, violet. dx / dy place it (from his feet, forward = his facing), r sizes it.
+                // psyBurst: a burst at a point (a fist, a palm); psyRing: a barrier flaring out round a point;
+                // psyPillar: a column of force tearing up out of the floor, r high; psyWave: a stomp's shockwave
+                // running out along the floor both ways, r far.
+                // Darwin's Checkmate: the pulse over the whole stage; each frozen rival's line (they'll be launched along it,
+                // dotted out from them, a ring locked on them; sent again every few frames while it lasts); a strike as he
+                // darts in; his return for the finish.
+                case "checkmate":
+                    Flash(x, y + 10, Psy, 40, 14);
+                    for (int i = 1; i <= 4; i++) Ring(x, y + 10, i % 2 == 0 ? PsyPale : Psy, 60 * i, 16 + i * 5);
+                    Ring(x, y + 0.5f, Psy, 240, 30, true);
+                    shakeRequest = Mathf.Max(shakeRequest, 3);
+                    break;
+                case "mateGrid":
+                {
+                    float ca = Mathf.Cos((float)e.angle * Mathf.Deg2Rad), sa = Mathf.Sin((float)e.angle * Mathf.Deg2Rad);
+                    for (int i = 1; i <= 9; i++) Flash(x + ca * i * 8, y + sa * i * 8, i % 3 == 0 ? PsyPale : Psy, 2.2f - i * 0.12f, 12);
+                    Ring(x, y, Psy, 13, 12);
+                    Flash(x + ca * 76, y + sa * 76, PsyPale, 5, 12); // where the line runs out
+                    break;
+                }
+                case "mateStrike":
+                    Flash(x, y, PsyPale, 12, 8);
+                    Ring(x, y, Psy, 18, 12);
+                    Sparks(x, y, Psy, 14, 2.4f, 14);
+                    shakeRequest = Mathf.Max(shakeRequest, 1.5f);
+                    break;
+                case "mateReturn": Flash(x, y + 10, Psy, 16, 10); Ring(x, y + 10, PsyPale, 20, 12); break;
+                case "psyBurst":
+                {
+                    float px = x + (float)e.dx, py = y + (float)e.dy, s = e.r > 0 ? (float)e.r : 6;
+                    Flash(px, py, Psy, s * 1.4f, 10);
+                    Ring(px, py, Psy, s * 1.6f, 14);
+                    Sparks(px, py, Psy, 10, s * 0.3f, 16);
+                    break;
+                }
+                case "psyRing":
+                {
+                    float px = x + (float)e.dx, py = y + (float)e.dy, s = e.r > 0 ? (float)e.r : 12;
+                    Ring(px, py, Psy, s, 16);
+                    Ring(px, py, PsyPale, s * 0.7f, 12);
+                    Sparks(px, py, Psy, 12, s * 0.18f, 14);
+                    break;
+                }
+                case "psyPillar":
+                {
+                    float px = x + (float)e.dx, h = e.r > 0 ? (float)e.r : 24;
+                    for (int i = 0; i < 5; i++)
+                    {
+                        float py = y + h * (i + 0.5f) / 5f;
+                        Ring(px, py, i % 2 == 0 ? Psy : PsyPale, 7 - i * 0.6f, 14 + i * 2);
+                        Sparks(px, py, Psy, 4, 1.4f, 14 + i * 2);
+                    }
+                    Dust(px, y, 8, 6);
+                    Sparks(px, y + 2, Stone, 8, 1.8f, 18); // debris thrown up with it
+                    break;
+                }
+                case "psyWave":
+                {
+                    float reach = e.r > 0 ? (float)e.r : 12;
+                    Ring(x, y + 0.5f, Psy, reach * 1.6f, 18, true);
+                    for (int k = -1; k <= 1; k += 2)
+                        for (int i = 1; i <= 3; i++)
+                        {
+                            Dust(x + k * reach * i / 3f, y, 3, 3);
+                            Sparks(x + k * reach * i / 3f, y + 1, Psy, 3, 1.2f, 12 + i * 2);
+                        }
+                    shakeRequest = Mathf.Max(shakeRequest, 1.5f);
+                    break;
+                }
                 case "gravPulse": GravPulse(x + (float)e.dx, y + (float)e.dy, e.r > 0 ? (float)e.r : 24); break;
                 case "poisoned": Sparks(x, y, new Color(0.45f, 1f, 0.3f), 10, 1.4f, 18); Smoke(x, y, 4); break;
                 case "poisonTick": Sparks(x, y, new Color(0.45f, 1f, 0.3f), 3, 0.7f, 14); break; // bubbling green while it eats at them

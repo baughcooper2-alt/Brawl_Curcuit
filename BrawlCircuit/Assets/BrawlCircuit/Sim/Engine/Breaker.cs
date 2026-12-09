@@ -12,6 +12,8 @@
 //   * Freddy's Power Outage ("outage" event: OutageSpec): every opponent frozen in the dark where they stand, out of reach of
 //     anything, until he walks into them (a touch catches them into OutageSpec.find) or it runs out; once everyone's been
 //     found it's over.
+//   * Darwin's Checkmate ("checkmate" event: MateSpec): every rival frozen where they stand with the line they'll fly along;
+//     he darts to them for his strikes, comes back and his finish ("mateLaunch") launches them all.
 //   * Wind (ProjectileDef.push: Aang's gusts): blown along unhurt (Combat.Wind).
 // =============================================================================
 using System;
@@ -239,6 +241,109 @@ namespace BrawlCircuit.Sim
             x = a + (b - a) * (0.05 + 0.9 * rng.Next());
             y = pick.YAt(x);
             return true;
+        }
+
+        // --- Darwin's Checkmate (BreakerSpec.mate: MateSpec) --------------------------------------------------------------------
+        public void StartMate(Fighter f, CharacterDef def)
+        {
+            var m = def.breaker?.mate;
+            if (m == null || mateBy >= 0) return;
+            bool any = false;
+            foreach (var v in fighters)
+            {
+                if (v.team == f.team || v.player == f.player || !v.IsActive || v.state == FState.KO || v.state == FState.RESPAWN) continue;
+                if (v.grabPartner >= 0) continue;
+                if (v.ledgeId >= 0) Actions.ReleaseLedge(this, v);
+                int side = v.x > f.x ? 1 : v.x < f.x ? -1 : f.facing;
+                v.mateLock = true;
+                v.mateAngle = side > 0 ? m.angle : 180 - m.angle;
+                v.matePct = v.percent;
+                v.blackout = 100000;
+                v.pendingLaunch = null;
+                v.hitstun = 0;
+                v.kbx = v.kby = v.vx = v.vy = 0;
+                v.charging = false;
+                any = true;
+            }
+            events.Add(new SimEvent { type = "checkmate", port = f.port, x = f.x, y = f.y });
+            if (!any) return;
+            mateBy = f.port;
+            mateTimer = m.wait;
+            mateStep = 0;
+            mateAge = 0;
+            mateX = f.x; mateY = f.y; mateGround = f.grounded; mateGroundId = f.groundId; mateFacing = f.facing;
+            if (m.slowmo > 0) StartSlowmo(f, m.slowmo);
+        }
+
+        // A tick of it: he can't be touched; every so often the frozen rivals' lines glow again (view: "mateGrid"); on the
+        // timer, a dart to the next of them and a strike; the darts done, back where he started and into the finish.
+        void TickMate()
+        {
+            if (mateBy < 0) return;
+            var f = fighters[mateBy];
+            var def = GameData.Character(f.charId);
+            var m = def.breaker?.mate;
+            if (m == null || !f.IsActive || f.state == FState.KO || f.state == FState.RESPAWN) { EndMate(); return; }
+            f.intangible = Math.Max(f.intangible, 2);
+            var caught = fighters.FindAll(v => v.mateLock && v.IsActive);
+            if (caught.Count == 0) { EndMate(); return; }
+            if (mateAge++ % 10 == 0)
+                foreach (var v in caught)
+                    events.Add(new SimEvent { type = "mateGrid", port = v.port, attacker = f.port, x = v.x, y = v.y + GameData.Character(v.charId).height * 0.5, angle = v.mateAngle });
+            if (--mateTimer > 0) return;
+            if (mateStep < m.hits)
+            {
+                var v = caught[mateStep % caught.Count];
+                int side = mateStep % 2 == 0 ? (v.x >= mateX ? 1 : -1) : (v.x >= mateX ? -1 : 1); // (each other strike from the far side)
+                f.x = v.x - side * m.gap;
+                f.y = v.y;
+                f.vx = f.vy = 0;
+                f.grounded = v.grounded;
+                f.groundId = v.groundId;
+                f.facing = side;
+                if (m.strikes.Count > 0) f.EnterStateDeferred(FState.SPECIAL, m.strikes[mateStep % m.strikes.Count], true);
+                SceneHit(f, v, m.dmg);
+                events.Add(new SimEvent { type = "mateStrike", port = v.port, attacker = f.port, x = v.x, y = v.y + GameData.Character(v.charId).height * 0.5 });
+                mateStep++;
+                mateTimer = m.every;
+                return;
+            }
+            if (mateStep == m.hits)
+            {
+                f.x = mateX; f.y = mateY; f.vx = f.vy = 0;
+                f.grounded = mateGround; f.groundId = mateGroundId; f.facing = mateFacing;
+                if (m.finish != null && def.Move(m.finish) != null) f.EnterStateDeferred(FState.SPECIAL, m.finish, true);
+                events.Add(new SimEvent { type = "mateReturn", port = f.port, x = f.x, y = f.y });
+                mateStep++;
+                mateTimer = 120; // (its "mateLaunch" ends it; this is in case the finish never gets there)
+                return;
+            }
+            MateLaunch(f, def);
+        }
+
+        // The finish: every rival it froze launched along its line.
+        public void MateLaunch(Fighter f, CharacterDef def)
+        {
+            var m = def.breaker?.mate;
+            if (m == null || mateBy != f.port) return;
+            foreach (var v in fighters)
+            {
+                if (!v.mateLock) continue;
+                v.mateLock = false;
+                v.blackout = 0;
+                if (!v.IsActive) continue;
+                Combat.MateLaunch(this, f, v, m.launchDmg, m.bkb, m.kbg, v.mateAngle, m.killAt > 0 && v.matePct >= m.killAt);
+            }
+            EndMate();
+        }
+
+        void EndMate()
+        {
+            if (mateBy < 0) return;
+            int by = mateBy;
+            mateBy = -1;
+            foreach (var v in fighters) if (v.mateLock) { v.mateLock = false; v.blackout = 0; }
+            events.Add(new SimEvent { type = "mateEnd", port = by });
         }
 
         // --- Freddy's Power Outage ----------------------------------------------------------------------------------------

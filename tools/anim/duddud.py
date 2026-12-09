@@ -316,7 +316,7 @@ MOVES = [
 ]
 
 # --- states: idle, walk, run (and dash), jump squat, air, fall, landing ----------------------------------------------------
-# "cadence" is loops a second at full walk / run speed: apply.py turns it into the clip's stride from DudDud's speeds.
+# "travel" is the ground a walk / run loop covers (metres): apply.py makes it the clip's stride, so the feet keep to the floor.
 import math
 from loco import gait, idle, TAU
 
@@ -358,11 +358,13 @@ def monkey(tail_pitch, tail_swish):
 # His own lively little-monkey movement: hunched, bouncy, a low bounding run with the tail up, a deep spring into jumps.
 STATES = [
     {"move": "idle", "state": ["idle"], "clip": "DudDud_Idle", "frames": 73, "loop": True, "keys": monkey_idle(72)},
-    {"move": "walk", "state": ["walk"], "clip": "DudDud_Walk", "frames": 29, "loop": True, "cadence": 2.4,
-     "keys": gait(28, stride=0.13, duty=0.56, lift=0.05, drop=0.03, bob=0.02, lean=14, yaw=10, arm_swing=0.035,
-                  arm_lift=-0.02, extra=monkey(-4, 10), foot_len=0.13)},
-    {"move": "run", "state": ["run", "dash"], "clip": "DudDud_Run", "frames": 19, "loop": True, "cadence": 3.2,
-     "keys": gait(18, stride=0.22, duty=0.32, lift=0.09, drop=0.05, bob=0.03, lean=26, yaw=8, arm_swing=0.05,
+    # (a scampering skip, then a bounding gallop: each foot down only a short while, so a loop covers the ground the game
+    # moves him; "travel" is a loop's ground in metres, the game advancing the clip by the distance he goes: no skating)
+    {"move": "walk", "state": ["walk"], "clip": "DudDud_Walk", "frames": 25, "loop": True, "travel": 0.24 / 0.22,
+     "keys": gait(24, stride=0.24, duty=0.22, lift=0.07, drop=0.04, bob=0.03, lean=16, yaw=10, arm_swing=0.04,
+                  arm_lift=-0.02, low_at="stance", extra=monkey(-6, 10), foot_len=0.13)},
+    {"move": "run", "state": ["run", "dash"], "clip": "DudDud_Run", "frames": 17, "loop": True, "travel": 0.26 / 0.13,
+     "keys": gait(16, stride=0.26, duty=0.13, lift=0.10, drop=0.06, bob=0.045, lean=28, yaw=8, arm_swing=0.055,
                   arm_lift=0.0, low_at="stance", extra=monkey(-22, 8), foot_len=0.13)},
     {"move": "jumpSquat", "state": ["jumpSquat"], "clip": "DudDud_JumpSquat", "frames": 10,
      "keys": [(4, dict(FEET, hips={"at": (0, -0.07, 0), "rot": (20, 0, 0)}, chest={"rot": (8, 0, 0)}, tail={"rot": (-14, 0, 0)},

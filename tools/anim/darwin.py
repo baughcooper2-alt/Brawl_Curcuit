@@ -681,15 +681,15 @@ DATA_MOVES = [
     {"move": "uspecialAmp", "like": "uspecial",
      "data": {"kind": "special", "total": 44, "helpless": True, "landingLag": 18, "airDrift": 0, "ledgeGrabFrom": 8,
               "intangible": [4, 13], "hidden": [5, 12],
-              "events": [{"f": 1, "t": "vel", "x": 0, "y": 0}, {"f": 1, "t": "gravity", "v": 0}, fx(4, "psyBurst", 0, 10, 9),
-                         {"f": 5, "t": "stickVel", "v": 5.6}, {"f": 12, "t": "velMul", "x": 0.12, "y": 0.12}, fx(13, "psyRing", 0, 10, 13),
+              "events": [{"f": 1, "t": "vel", "x": 0, "y": 0}, {"f": 1, "t": "gravity", "v": 0}, fx(4, "blinkOut", 0, 10, 9),
+                         {"f": 5, "t": "stickVel", "v": 5.6}, {"f": 12, "t": "velMul", "x": 0.12, "y": 0.12}, fx(13, "blinkIn", 0, 10, 13),
                          {"f": 20, "t": "gravity", "v": 0.5}, {"f": 30, "t": "gravity", "v": 1}],
               "boxes": [box(0, 13, 17, 10.0, 9, 70, 60, 70, x=0, y=10)]}},
     # Total Recall: a shockwave out of his whole body that throws everyone off him; it can go off while he's held (it
     # breaks the grab: Meter.cs)
     {"move": "dspecialAmp", "like": "dspecial",
      "data": {"kind": "special", "total": 40, "airDrift": 0.4, "breaksGrab": True, "intangible": [1, 12],
-              "events": [{"f": 1, "t": "vel", "y": 0}, {"f": 1, "t": "fallCap", "v": 0.5}, fx(4, "psyBurst", 0, 11, 12), fx(6, "psyRing", 0, 11, 15)],
+              "events": [{"f": 1, "t": "vel", "y": 0}, {"f": 1, "t": "fallCap", "v": 0.5}, fx(4, "psyShock", 0, 11, 12), fx(6, "psyRing", 0, 11, 15)],
               "boxes": [box(0, 5, 10, 13.0, 10, 361, 75, 60, x=0, y=11)]}},
     # the break: a calm psychic dome. Whoever's close is held still in it a moment, then set down well away from him
     {"move": "burst", "like": "dspecial",

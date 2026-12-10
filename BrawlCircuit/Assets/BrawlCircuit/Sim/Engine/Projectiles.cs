@@ -98,7 +98,7 @@ namespace BrawlCircuit.Sim
                 blast.target = exclude >= 0 ? exclude : p.target; // what it goes after / rides on (Mr. Monopoly's cat, iron, missile)
                 if (b.latch != null) Latch(w, blast, b);
                 w.newProjectiles.Add(blast);
-                if (b.explode > 0) w.events.Add(new SimEvent { type = "explode", port = p.owner, x = p.x, y = y, r = b.explode });
+                if (b.explode > 0) w.events.Add(new SimEvent { type = "explode", port = p.owner, x = p.x, y = y, r = b.explode, id = id });
                 else w.events.Add(new SimEvent { type = "burst", port = p.owner, x = p.x, y = y, r = b.r, id = id });
             }
             // now and then something else comes up with it (Jack's jar of dirt: the kraken)
@@ -402,7 +402,7 @@ namespace BrawlCircuit.Sim
                     q.dead = true;
                     w.events.Add(new SimEvent { type = "domeBlock", port = p.owner, attacker = q.owner, x = q.x, y = q.y, id = q.id, projectile = true });
                     // (a rocket goes off on it, outside: its blast doesn't get in either)
-                    if (qd.explode > 0) w.events.Add(new SimEvent { type = "explode", port = q.owner, x = q.x, y = q.y, r = qd.explode });
+                    if (qd.explode > 0) w.events.Add(new SimEvent { type = "explode", port = q.owner, x = q.x, y = q.y, r = qd.explode, id = q.id });
                     Burst(w, q, qd);
                 }
             }
@@ -842,7 +842,8 @@ namespace BrawlCircuit.Sim
                             p.y = s.y2 + 0.1;
                             p.vy = -p.vy * def.bounceK;
                             p.vx *= 0.8;
-                            w.events.Add(new SimEvent { type = "bounce", port = p.owner, x = p.x, y = s.y2 });
+                            // (a projectile's bounce: id set and dx its way along, so the view tells it from a fighter bouncing)
+                            w.events.Add(new SimEvent { type = "bounce", port = p.owner, x = p.x, y = s.y2, id = p.id, dx = p.vx });
                             // the puffle: done bouncing, it hops back home, weaker now
                             if (def.runBack > 0 && p.bounced >= def.bounces)
                             {
@@ -855,7 +856,7 @@ namespace BrawlCircuit.Sim
                         }
                         p.dead = true;
                         w.events.Add(new SimEvent { type = "projectileHitWall", x = p.x, y = p.y, port = p.owner });
-                        if (def.explode > 0) w.events.Add(new SimEvent { type = "explode", port = p.owner, x = p.x, y = p.y, r = def.explode });
+                        if (def.explode > 0) w.events.Add(new SimEvent { type = "explode", port = p.owner, x = p.x, y = p.y, r = def.explode, id = p.id });
                         // hit the floor from above: the blast goes off on top of it
                         Burst(w, p, def, p.prevY >= s.y2 ? s.y2 + 0.5 : p.y);
                         break;

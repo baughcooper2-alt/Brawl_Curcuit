@@ -195,7 +195,28 @@ namespace BrawlCircuit.View
             // the cards, furthest first (drawn back to front among themselves; the opaque set and fighters hide them)
             var cards = new List<(float z, System.Action<int> make)>();
             var sky = Json.Obj(cfg, "sky");
-            if (sky != null)
+            if (sky != null && Json.Bool(sky, "cover"))
+            {
+                // a full-screen backdrop picture ("cover": the stage packs' far stadium / jungle valley): one card kept
+                // centred on the camera and sized to cover the whole view (UpdateCover), however far it pulls back
+                float z = (float)Json.Num(sky, "z", 2100);
+                coverParallax = (float)Json.Num(sky, "parallax", 0.02);
+                cards.Add((z, q =>
+                {
+                    var tex = Tex(Json.Str(sky, "file"), false);
+                    if (tex == null) return;
+                    coverAspect = tex.width / (float)tex.height;
+                    coverZ = z;
+                    var mesh = new Mesh { name = "Backdrop" };
+                    mesh.SetVertices(new List<Vector3> { new Vector3(-0.5f, -0.5f, 0), new Vector3(0.5f, -0.5f, 0), new Vector3(0.5f, 0.5f, 0), new Vector3(-0.5f, 0.5f, 0) });
+                    mesh.SetUVs(0, new List<Vector2> { new Vector2(0, 0), new Vector2(1, 0), new Vector2(1, 1), new Vector2(0, 1) });
+                    mesh.SetTriangles(new[] { 0, 2, 1, 0, 3, 2 }, 0);
+                    mesh.RecalculateBounds();
+                    mesh.bounds = new Bounds(Vector3.zero, Vector3.one * 100000); // (never culled: it moves with the camera)
+                    cover = Show("Backdrop", mesh, NewCardMat(tex, q)).transform;
+                }));
+            }
+            else if (sky != null)
             {
                 var r = Json.Arr(sky, "rect");
                 float z = (float)Json.Num(sky, "z", 2100);
@@ -728,9 +749,25 @@ namespace BrawlCircuit.View
             }
         }
 
+        // the cover backdrop (sky "cover"): centred on the view at its depth, the picture's aspect kept, covering the view
+        // with 10% over (a little drift with the camera, inside that margin)
+        Transform cover;
+        float coverAspect = 16 / 9f, coverZ, coverParallax;
+
+        void UpdateCover(Camera cam)
+        {
+            if (cover == null || cam == null) return;
+            var v = ViewAt(cam, coverZ);
+            float h = Mathf.Max(v.height, v.width / coverAspect) * 1.1f, w = h * coverAspect;
+            float drift = Mathf.Clamp(-cam.transform.position.x * coverParallax, -w * 0.04f, w * 0.04f);
+            cover.position = new Vector3(v.center.x + drift, v.center.y, coverZ);
+            cover.localScale = new Vector3(w, h, 1);
+        }
+
         public void Update(float time, Camera cam)
         {
             UpdateCrowd(time);
+            UpdateCover(cam);
             if (far > 0 && cam != null && cam.farClipPlane < far)
             {
                 if (farCam == null) { farCam = cam; farWas = cam.farClipPlane; }

@@ -162,6 +162,7 @@ namespace BrawlCircuit.Feel
                     case "launch":
                         foreach (var v in list) v.react.OnLaunch(e, f);
                         break;
+                    case "bounce" when e.id != null: break; // (a projectile's bounce, not its thrower's)
                     case "knockdown":
                     case "bounce":
                     case "wallBounce":

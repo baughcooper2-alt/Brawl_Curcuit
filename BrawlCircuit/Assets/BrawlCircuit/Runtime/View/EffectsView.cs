@@ -1560,6 +1560,7 @@ namespace BrawlCircuit.View
             NoteLanding(e); // (what sent them to the floor: a floor slam lands softly or hard, EffectsView.HitMark.cs)
             if (BreakerFx(w, e)) return; // the Circuit Breakers' (EffectsView.Breaker.cs)
             if (KnightFx(w, e)) return; // the Knight's own (EffectsView.Extra.cs)
+            if (OnMoveEvent(w, e)) return; // Darwin's and Koko's, the Surge Meter's (EffectsView.Moves.cs)
             float x = (float)e.x, y = (float)e.y;
             if (MotionEvent(e, x, y)) return; // grab releases, platform drops, leaving the respawn platform (EffectsView.Motion.cs)
             switch (e.type)
@@ -1880,23 +1881,9 @@ namespace BrawlCircuit.View
                 case "maskTick": Sparks(x, y, new Color(1f, 0.3f, 0.25f), 3, 0.8f, 10); break;
                 case "maskOff": Smoke(x, y, 6); break;
                 case "stun": Flash(x, y, new Color(1f, 0.95f, 0.5f), 10, 12); break;
-                // the Surge Meter (Sim/Engine/Meter.cs): a special amplified (a gold flare), a 2-bar break (a white shockwave)
-                case "amplify":
-                    Sheet("psy-ring", x, y, 26, new Color(1f, 0.82f, 0.3f));
-                    Flash(x, y, new Color(1f, 0.85f, 0.35f), 22, 12);
-                    shakeRequest = Mathf.Max(shakeRequest, 2);
-                    break;
-                case "meterBurst":
-                    ShockRing(x, y, 34, 18, new Color(0.75f, 0.95f, 1f), false);
-                    Flash(x, y, Color.white, 26, 12);
-                    shakeRequest = Mathf.Max(shakeRequest, 3);
-                    break;
+                // the Surge Meter's amplify / break and the psychic hold's lock: EffectsView.Moves.cs
                 case "burstHit": Sparks(x, y, new Color(0.75f, 0.95f, 1f), 8, 1.2f); break;
-                // a psychic hold (HitboxDef.hold: Darwin's Neural Lock, his dome): a violet grid ring on them, a flash as it lets go
-                case "psyLock":
-                    Sheet("psy-ring", x, y, 20, new Color(0.75f, 0.55f, 1f));
-                    Ring(x, y, new Color(0.7f, 0.5f, 1f), 16, 24);
-                    break;
+                // a psychic hold letting go (HitboxDef.hold: Darwin's Neural Lock, his dome)
                 case "psyRelease": Flash(x, y, new Color(0.75f, 0.55f, 1f), 16, 10); break;
                 case "strum": MusicBlast(e); break; // Sassy's guitar (his counter's strum)
                 case "jointDrag": JointDrag(e); break; // Sassy drawing on his joint
@@ -2244,8 +2231,7 @@ namespace BrawlCircuit.View
                             if (hand.HasValue) Glint(hand.Value.x, hand.Value.y, 6, AbilityAura, AbilityRay, AbilitySparkle, true);
                             else Glint(x, y, (6 + (float)pd.r) * 0.7f, AbilityAura, AbilityRay, AbilitySparkle, true);
                             // the art pack's: a psychic shot's ring, else a muzzle flash (EffectsView.Sheets.cs)
-                            if (e.id == "flashbang") { Flash(x, y, Color.white, 60, 14, 1); shakeRequest = Mathf.Max(shakeRequest, 3); } // (Koko's break: a blinding pop)
-                            else if (e.id.StartsWith("psy")) Sheet("psy-ring", x, y, (float)pd.r * 5, Color.white);
+                            if (e.id.StartsWith("psy")) Sheet("psy-ring", x, y, (float)pd.r * 5, Color.white);
                             else Sheet("muzzle-flash", x, y, 6 + (float)pd.r * 2.5f, Color.white);
                         }
                     }
@@ -2751,6 +2737,7 @@ namespace BrawlCircuit.View
 
         public void OnFighters(SimWorld w)
         {
+            UpdateMoveLoops(w); // the move pack's loops: the psychic cage, the dome, the armour's sheen (EffectsView.Moves.cs)
             UpdatePuddles(w);
             UpdateAfflictions(w);
             UpdateBodyFire(w);

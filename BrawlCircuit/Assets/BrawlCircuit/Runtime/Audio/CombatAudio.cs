@@ -317,6 +317,7 @@ namespace BrawlCircuit.Audio
                     }
                     case "knockdown": Play("land_thud", t.landings * 0.7f, 1, 2, tickInFrame); break;
                     case "shieldBreak": if (Has("shield_break")) Play("shield_break", t.launches, 1, 3, tickInFrame); break; // the shield shatters
+                    case "bounce" when Ricochet(e.id): break; // (Koko's bullets skipping off the floor: no thud)
                     case "bounce":
                         Play("land_thud", t.landings * 0.75f, 1.12f, 2, tickInFrame);
                         Play("hit_thump", t.landings * 0.25f, 1.2f, 1, tickInFrame);
@@ -681,5 +682,7 @@ namespace BrawlCircuit.Audio
             lastLaunch.Clear();
             StopAll();
         }
+
+        static bool Ricochet(string id) => id != null && (id.StartsWith("trickShot") || id.StartsWith("pinball"));
     }
 }

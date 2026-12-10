@@ -105,13 +105,8 @@
       0.25
     ],
     "sky": {
-      "file": "canopy_sky",
-      "rect": [
-        -1600,
-        -900,
-        1600,
-        1300
-      ],
+      "file": "canopy_backdrop",
+      "cover": true,
       "z": 1400
     }
   },

@@ -763,6 +763,7 @@ DATA_MOVES = [
     {"move": "dspecialAmp", "like": "dspecial",
      "data": {"kind": "special", "total": 40, "oncePerAir": True, "airDrift": 0.2, "landingLag": 12, "armor": {"from": 3, "to": 15},
               "events": [{"f": 1, "t": "vel", "x": 0, "y": 0}, {"f": 1, "t": "gravity", "v": 0}, {"f": 5, "t": "vel", "x": 3.2, "y": 0},
+                         {"f": 11, "t": "fx", "id": "doubleBarrel", "x": 4, "y": 7, "v": 0},
                          {"f": 16, "t": "velMul", "x": 0.3}, {"f": 16, "t": "gravity", "v": 0.6}, {"f": 26, "t": "gravity", "v": 1}],
               "boxes": [box(0, 11, 15, 5.2, 15, 40, 60, 95), box(1, 11, 15, 4.2, 13, 40, 60, 95)]}},
 ]

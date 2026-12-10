@@ -1338,7 +1338,7 @@ namespace BrawlCircuit.Sim
                         pullMove = pdef.pullMove == null || p.charId == owner.charId ? pdef.pullMove : "@" + p.charId + ":" + pdef.pullMove,
                         copy = p.root, charId = p.charId, charge = Math.Max(0, Math.Min(1, p.power - 1)),
                     });
-                    if (pdef.explode > 0) w.events.Add(new SimEvent { type = "explode", port = p.owner, x = p.x, y = p.y, r = pdef.explode });
+                    if (pdef.explode > 0) w.events.Add(new SimEvent { type = "explode", port = p.owner, x = p.x, y = p.y, r = pdef.explode, id = p.id });
                     if (pdef.pierce)
                     {
                         p.hitPorts.Add(v.port); // an explosion's blast: keeps hitting everyone else it touches

@@ -223,5 +223,518 @@
    0.5
   ],
   "source": "renders of the animated 3D effects (combat-effects-3d)"
+ },
+ "fx/psy-grid.png": {
+  "file": "fx/psy-grid.png",
+  "size": [
+   1024,
+   1024
+  ],
+  "transparent": true,
+  "frames": 16,
+  "columns": 4,
+  "rows": 4,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 24,
+  "loop": true,
+  "blend": "straight-alpha recommended; optional additive glow pass",
+  "pivot": [
+   0.5,
+   0.875
+  ],
+  "pivot_origin": "top-left",
+  "pivot_bottom_left": [
+   0.5,
+   0.125
+  ],
+  "moves": [
+   "Neural Lock",
+   "psy-dome freeze"
+  ],
+  "note": "Stable violet lattice cage; no dizzy stars.",
+  "individual_frames": "frames/psy-grid/{00..15}.png",
+  "additive": false
+ },
+ "fx/psy-dome.png": {
+  "file": "fx/psy-dome.png",
+  "size": [
+   1024,
+   1024
+  ],
+  "transparent": true,
+  "frames": 16,
+  "columns": 4,
+  "rows": 4,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 24,
+  "loop": true,
+  "blend": "straight-alpha recommended; optional additive glow pass",
+  "pivot": [
+   0.5,
+   0.7734375
+  ],
+  "pivot_origin": "top-left",
+  "pivot_bottom_left": [
+   0.5,
+   0.2265625
+  ],
+  "moves": [
+   "Darwin break"
+  ],
+  "note": "Calm hemisphere; set world diameter to about twice fighter width.",
+  "individual_frames": "frames/psy-dome/{00..15}.png",
+  "additive": false
+ },
+ "fx/blink-out.png": {
+  "file": "fx/blink-out.png",
+  "size": [
+   1024,
+   1024
+  ],
+  "transparent": true,
+  "frames": 16,
+  "columns": 4,
+  "rows": 4,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "blend": "additive or screen recommended; straight-alpha supported",
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "pivot_origin": "top-left",
+  "pivot_bottom_left": [
+   0.5,
+   0.5
+  ],
+  "moves": [
+   "Astral Blink departure"
+  ],
+  "note": "Overlay and hide fighter through game state; mirror with facing.",
+  "individual_frames": "frames/blink-out/{00..15}.png",
+  "additive": true
+ },
+ "fx/blink-in.png": {
+  "file": "fx/blink-in.png",
+  "size": [
+   1024,
+   1024
+  ],
+  "transparent": true,
+  "frames": 16,
+  "columns": 4,
+  "rows": 4,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "blend": "additive or screen recommended; straight-alpha supported",
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "pivot_origin": "top-left",
+  "pivot_bottom_left": [
+   0.5,
+   0.5
+  ],
+  "moves": [
+   "Astral Blink arrival"
+  ],
+  "note": "Show fighter through game state at reappearance.",
+  "individual_frames": "frames/blink-in/{00..15}.png",
+  "additive": true
+ },
+ "fx/psy-shockwave.png": {
+  "file": "fx/psy-shockwave.png",
+  "size": [
+   1024,
+   1024
+  ],
+  "transparent": true,
+  "frames": 16,
+  "columns": 4,
+  "rows": 4,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "blend": "additive or screen recommended; straight-alpha supported",
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "pivot_origin": "top-left",
+  "pivot_bottom_left": [
+   0.5,
+   0.5
+  ],
+  "moves": [
+   "Total Recall"
+  ],
+  "note": "Large body-centered outward pulse.",
+  "individual_frames": "frames/psy-shockwave/{00..15}.png",
+  "additive": true
+ },
+ "fx/psy-orb.png": {
+  "file": "fx/psy-orb.png",
+  "size": [
+   1024,
+   1024
+  ],
+  "transparent": true,
+  "frames": 16,
+  "columns": 4,
+  "rows": 4,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 24,
+  "loop": true,
+  "blend": "additive or screen recommended; straight-alpha supported",
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "pivot_origin": "top-left",
+  "pivot_bottom_left": [
+   0.5,
+   0.5
+  ],
+  "moves": [
+   "Mind-Split projectile flight"
+  ],
+  "note": "Reuse one looping effect for all three shots; small world scale.",
+  "individual_frames": "frames/psy-orb/{00..15}.png",
+  "additive": true
+ },
+ "fx/psy-orb-pop.png": {
+  "file": "fx/psy-orb-pop.png",
+  "size": [
+   1024,
+   1024
+  ],
+  "transparent": true,
+  "frames": 16,
+  "columns": 4,
+  "rows": 4,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "blend": "additive or screen recommended; straight-alpha supported",
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "pivot_origin": "top-left",
+  "pivot_bottom_left": [
+   0.5,
+   0.5
+  ],
+  "moves": [
+   "Mind-Split projectile impact"
+  ],
+  "note": "Small burst matching psy-orb color.",
+  "individual_frames": "frames/psy-orb-pop/{00..15}.png",
+  "additive": true
+ },
+ "fx/flashbang-burst.png": {
+  "file": "fx/flashbang-burst.png",
+  "size": [
+   1024,
+   1024
+  ],
+  "transparent": true,
+  "frames": 16,
+  "columns": 4,
+  "rows": 4,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "blend": "additive or screen recommended; straight-alpha supported",
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "pivot_origin": "top-left",
+  "pivot_bottom_left": [
+   0.5,
+   0.5
+  ],
+  "moves": [
+   "Flashbang detonation"
+  ],
+  "note": "Local white starburst, not a full-screen UI overlay.",
+  "individual_frames": "frames/flashbang-burst/{00..15}.png",
+  "additive": true
+ },
+ "fx/explosion-small.png": {
+  "file": "fx/explosion-small.png",
+  "size": [
+   1024,
+   1024
+  ],
+  "transparent": true,
+  "frames": 16,
+  "columns": 4,
+  "rows": 4,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "blend": "straight-alpha recommended; optional additive glow pass",
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "pivot_origin": "top-left",
+  "pivot_bottom_left": [
+   0.5,
+   0.5
+  ],
+  "moves": [
+   "Mag-Dump final round"
+  ],
+  "note": "Compact orange/yellow fireball and sparks.",
+  "individual_frames": "frames/explosion-small/{00..15}.png",
+  "additive": false
+ },
+ "fx/ricochet-spark.png": {
+  "file": "fx/ricochet-spark.png",
+  "size": [
+   1024,
+   1024
+  ],
+  "transparent": true,
+  "frames": 16,
+  "columns": 4,
+  "rows": 4,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "blend": "additive or screen recommended; straight-alpha supported",
+  "pivot": [
+   0.5,
+   0.8125
+  ],
+  "pivot_origin": "top-left",
+  "pivot_bottom_left": [
+   0.5,
+   0.1875
+  ],
+  "moves": [
+   "Trick-Shot bounce",
+   "Pinball bounce"
+  ],
+  "note": "Pivot on contact point. Local up is surface normal; mirror with bounce direction.",
+  "individual_frames": "frames/ricochet-spark/{00..15}.png",
+  "additive": true
+ },
+ "fx/double-barrel-blast.png": {
+  "file": "fx/double-barrel-blast.png",
+  "size": [
+   1024,
+   1024
+  ],
+  "transparent": true,
+  "frames": 16,
+  "columns": 4,
+  "rows": 4,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "blend": "additive or screen recommended; straight-alpha supported",
+  "pivot": [
+   0.1875,
+   0.5
+  ],
+  "pivot_origin": "top-left",
+  "pivot_bottom_left": [
+   0.1875,
+   0.5
+  ],
+  "moves": [
+   "Hydraulic Haymaker"
+  ],
+  "note": "Two muzzle jets point right (+X). Pivot at barrel attachment.",
+  "individual_frames": "frames/double-barrel-blast/{00..15}.png",
+  "additive": true
+ },
+ "fx/armor-shine.png": {
+  "file": "fx/armor-shine.png",
+  "size": [
+   1024,
+   1024
+  ],
+  "transparent": true,
+  "frames": 16,
+  "columns": 4,
+  "rows": 4,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 24,
+  "loop": true,
+  "blend": "additive or screen recommended; straight-alpha supported",
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "pivot_origin": "top-left",
+  "pivot_bottom_left": [
+   0.5,
+   0.5
+  ],
+  "moves": [
+   "Koko super armor"
+  ],
+  "note": "Apply fighter silhouette/stencil mask so sheen stays on the character.",
+  "individual_frames": "frames/armor-shine/{00..15}.png",
+  "requires_fighter_mask": true,
+  "additive": true
+ },
+ "fx/amplify-flare.png": {
+  "file": "fx/amplify-flare.png",
+  "size": [
+   1024,
+   1024
+  ],
+  "transparent": true,
+  "frames": 16,
+  "columns": 4,
+  "rows": 4,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "blend": "additive or screen recommended; straight-alpha supported",
+  "pivot": [
+   0.5,
+   0.56
+  ],
+  "pivot_origin": "top-left",
+  "pivot_bottom_left": [
+   0.5,
+   0.43999999999999995
+  ],
+  "moves": [
+   "Special amplified"
+  ],
+  "note": "Gold crown flare and diamonds; no reused psychic ring.",
+  "individual_frames": "frames/amplify-flare/{00..15}.png",
+  "additive": true
+ },
+ "fx/meter-burst.png": {
+  "file": "fx/meter-burst.png",
+  "size": [
+   1024,
+   1024
+  ],
+  "transparent": true,
+  "frames": 16,
+  "columns": 4,
+  "rows": 4,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "blend": "additive or screen recommended; straight-alpha supported",
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "pivot_origin": "top-left",
+  "pivot_bottom_left": [
+   0.5,
+   0.5
+  ],
+  "moves": [
+   "Generic 2-bar break"
+  ],
+  "note": "White/cyan segmented outward shockwave.",
+  "individual_frames": "frames/meter-burst/{00..15}.png",
+  "additive": true
+ },
+ "fx/bar-filled.png": {
+  "file": "fx/bar-filled.png",
+  "size": [
+   1024,
+   1024
+  ],
+  "transparent": true,
+  "frames": 16,
+  "columns": 4,
+  "rows": 4,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "blend": "additive or screen recommended; straight-alpha supported",
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "pivot_origin": "top-left",
+  "pivot_bottom_left": [
+   0.5,
+   0.5
+  ],
+  "moves": [
+   "Each Surge bar filled"
+  ],
+  "note": "Small cyan/white/gold HUD sting, triggered once per newly filled bar.",
+  "individual_frames": "frames/bar-filled/{00..15}.png",
+  "additive": true
  }
 }

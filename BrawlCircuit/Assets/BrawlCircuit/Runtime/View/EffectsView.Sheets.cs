@@ -19,6 +19,7 @@ namespace BrawlCircuit.View
             public int cols = 4, rows = 4, frames = 16;
             public float fps = 30, scale = 1;
             public bool additive = true;
+            public Vector2 pivot = new Vector2(0.5f, 0.5f); // the point placed at (x, y): 0..1 of the cell, from its top left
         }
 
         static readonly Dictionary<string, SheetDef> sheets = new Dictionary<string, SheetDef>();
@@ -51,6 +52,8 @@ namespace BrawlCircuit.View
                 d.fps = (float)Json.Num(o, "suggested_fps", 30);
                 d.scale = (float)Json.Num(o, "scale", 1); // the sheet's art against the size callers ask for
                 d.additive = !(o is Dictionary<string, object> od && od.TryGetValue("additive", out var ad) && ad is bool b && !b); // painted renders: alpha
+                var pv = Json.Arr(o, "pivot");
+                if (pv != null && pv.Count == 2) d.pivot = new Vector2(System.Convert.ToSingle(pv[0]), System.Convert.ToSingle(pv[1]));
             }
             sheets[name] = d;
             return d;
@@ -59,11 +62,22 @@ namespace BrawlCircuit.View
         // Plays sheet `name` once at (x, y): `size` world units across, turned `rot` degrees, mirrored if flip,
         // `speed` x its frame rate, faded over its last frames.
         void Sheet(string name, float x, float y, float size, Color tint, bool additive = true, float rot = 0, bool flip = false, float speed = 1, float z = -3.6f)
+            => SheetFx(name, x, y, size, tint, additive, rot, flip, speed, z, false);
+
+        // The quad's centre for a sheet whose pivot goes at (x, y), `size` across, turned rot, mirrored if flip.
+        static Vector2 PivotOffset(SheetDef d, float size, float rot, bool flip)
+        {
+            var o = new Vector2((0.5f - d.pivot.x) * size * (flip ? -1 : 1), (d.pivot.y - 0.5f) * size);
+            return (Vector2)(Quaternion.Euler(0, 0, rot) * o);
+        }
+
+        // One sheet card: played once (faded over its last frames), or looped (no end: whoever made it ends it).
+        Fx SheetFx(string name, float x, float y, float size, Color tint, bool additive, float rot, bool flip, float speed, float z, bool loop)
         {
             var d = LoadSheet(name);
-            if (d == null || root == null) return;
+            if (d == null || root == null) return null;
             if (sheetShader == null) sheetShader = Shader.Find("BrawlCircuit/FxSheet");
-            if (sheetShader == null) return;
+            if (sheetShader == null) return null;
             if (sheetQuad == null)
             {
                 var q = GameObject.CreatePrimitive(PrimitiveType.Quad);
@@ -75,7 +89,8 @@ namespace BrawlCircuit.View
             var go = new GameObject("fx " + name);
             go.layer = root.gameObject.layer;
             go.transform.SetParent(root, false);
-            go.transform.localPosition = new Vector3(x, y, z);
+            var off = PivotOffset(d, size, rot, flip);
+            go.transform.localPosition = new Vector3(x + off.x, y + off.y, z);
             go.transform.localRotation = Quaternion.Euler(0, 0, rot);
             go.transform.localScale = new Vector3(flip ? -size : size, size, 1);
             go.AddComponent<MeshFilter>().sharedMesh = sheetQuad;
@@ -88,8 +103,10 @@ namespace BrawlCircuit.View
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             mr.receiveShadows = false;
             float life = Mathf.Max(1, d.frames / Mathf.Max(1, d.fps * speed) * 60); // (sim frames: 60 a second)
-            var fx = new Fx { go = go, mat = mat, life = life };
-            fx.update = (f, t) =>
+            var fx = new Fx { go = go, mat = mat, life = loop ? float.MaxValue : life };
+            if (loop)
+                fx.update = (f, t) => f.mat.SetVector(FrameId, new Vector4(d.cols, d.rows, Mathf.Floor(f.age / 60f * d.fps * speed) % d.frames, 0));
+            else fx.update = (f, t) =>
             {
                 f.mat.SetVector(FrameId, new Vector4(d.cols, d.rows, Mathf.Min(d.frames - 1, Mathf.Floor(t * d.frames)), 0));
                 var c = tint;
@@ -97,6 +114,7 @@ namespace BrawlCircuit.View
                 f.mat.SetColor(ColorId, c);
             };
             live.Add(fx);
+            return fx;
         }
 
         // A hit's spark from the pack: light / medium / heavy by its power (0..1), turned along the launch.

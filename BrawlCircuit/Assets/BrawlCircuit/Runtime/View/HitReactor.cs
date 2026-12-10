@@ -246,6 +246,7 @@ namespace BrawlCircuit.View
                     if (speed > 0.25f) { bounceT = 0; bounceH = t.knockdownBounce * speed * height; }
                     rolling = false;
                     break;
+                case "bounce" when e.id != null: break; // (a projectile's bounce, not its thrower's)
                 case "bounce":
                     squash.Kick(t.landSquash * prof.squash, true, 1);
                     rollVel += spinSign * 9;

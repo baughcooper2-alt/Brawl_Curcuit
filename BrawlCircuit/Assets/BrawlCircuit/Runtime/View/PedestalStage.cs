@@ -1,0 +1,131 @@
+// =============================================================================
+// PedestalStage.cs - the menus' 3D fighters: each pedestal on the character select (and the CUSTOMIZE preview) shows a
+// fighter's own model standing in their idle, filmed by a camera of its own into a texture the menu draws on the
+// pedestal. Like the results screen's puppets (ResultsStage): a FighterView of a stand-in Fighter, far away from any
+// stage so nothing else is in shot. Menus run on unscaled time, so the idle plays even with the sim stopped.
+// =============================================================================
+using System.Collections.Generic;
+using BrawlCircuit.Sim;
+using UnityEngine;
+
+namespace BrawlCircuit.View
+{
+    public class PedestalStage
+    {
+        const float Fov = 30, Spacing = 60;
+        const int TexW = 480, TexH = 640;
+
+        class Spot
+        {
+            public string id;
+            public int facing;
+            public Fighter fake;
+            public FighterView view;
+            public Camera cam;
+            public RenderTexture rt;
+        }
+
+        readonly GameObject root;
+        readonly Dictionary<int, Spot> spots = new Dictionary<int, Spot>();
+
+        public PedestalStage(Transform parent)
+        {
+            root = new GameObject("Menu pedestals");
+            root.transform.SetParent(parent, false);
+            root.transform.position = new Vector3(0, -30000, 0); // far from the stage and the results' puppets
+        }
+
+        // The texture a pedestal shows (null until something stands on it).
+        public Texture Tex(int slot) => spots.TryGetValue(slot, out var s) && s.view != null ? s.rt : null;
+
+        // Puts `id` on pedestal `slot` facing right (1) or left (-1); null clears it. Same fighter: nothing changes.
+        public void Show(int slot, string id, int facing)
+        {
+            if (broken) return;
+            try { Place(slot, id, facing); }
+            catch (System.Exception e) { Broke(e); }
+        }
+
+        // A fighter that can't be built or animated here mustn't stop the menu: log it once, leave the pedestals empty.
+        bool broken;
+        void Broke(System.Exception e)
+        {
+            broken = true;
+            Debug.LogWarning("[BrawlCircuit] Menu pedestals turned off: " + e);
+            foreach (var s in spots.Values) { s.view?.Destroy(); s.view = null; }
+        }
+
+        void Place(int slot, string id, int facing)
+        {
+            if (!spots.TryGetValue(slot, out var s)) spots[slot] = s = new Spot();
+            if (s.id == id && s.facing == facing && (id == null || s.view != null)) return;
+            s.view?.Destroy();
+            s.view = null;
+            s.fake = null;
+            s.id = id;
+            s.facing = facing;
+            if (id == null || !GameData.Characters.ContainsKey(id)) return;
+            var def = GameData.Character(id);
+            float x = slot * Spacing;
+            s.fake = new Fighter(slot, def, new SpawnPoint { x = x, y = 0, facing = facing }, 1, false) { grounded = true };
+            s.view = new FighterView(root.transform, s.fake, def, 0) { puppet = true };
+            float h = Mathf.Max(0.5f, (float)def.height);
+            Aim(s, new Vector3(x, h * 0.5f, 0), h * 1.2f, facing);
+        }
+
+        // How far round the pedestal camera swings toward the fighter's front (degrees): the match camera films them side
+        // on, which on a pedestal showed Koko's backpack and the pistol across his face; a three-quarter view shows the face.
+        const float Turn = 35;
+
+        // The pedestal's camera: filming `centre` (in the root's space) `span` tall, from where the match camera looks,
+        // swung round toward the front of a fighter facing `facing`.
+        void Aim(Spot s, Vector3 centre, float span, int facing)
+        {
+            if (s.cam == null)
+            {
+                var go = new GameObject("Pedestal camera");
+                go.transform.SetParent(root.transform, false);
+                s.cam = go.AddComponent<Camera>();
+                s.cam.clearFlags = CameraClearFlags.SolidColor;
+                s.cam.backgroundColor = new Color(0, 0, 0, 0);
+                s.cam.fieldOfView = Fov;
+                s.rt = new RenderTexture(TexW, TexH, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4, name = "Pedestal" };
+                s.cam.targetTexture = s.rt;
+            }
+            var main = Camera.main;
+            var rot = main != null && main != s.cam ? main.transform.rotation : Quaternion.identity;
+            rot = Quaternion.AngleAxis(-facing * Turn, Vector3.up) * rot;
+            float d = span * 0.5f / Mathf.Tan(Fov * 0.5f * Mathf.Deg2Rad);
+            var world = root.transform.TransformPoint(centre);
+            s.cam.transform.rotation = rot;
+            s.cam.transform.position = world - (rot * Vector3.forward) * d;
+            s.cam.nearClipPlane = Mathf.Max(0.05f, d * 0.3f);
+            s.cam.farClipPlane = d * 2.5f;
+        }
+
+        // Once a frame (unscaled time): every fighter's idle moves on.
+        public void Update(float time, float dt)
+        {
+            if (broken) return;
+            float dtFrames = Mathf.Min(4, dt * 60);
+            try
+            {
+                foreach (var s in spots.Values)
+                    if (s.view != null) s.view.Update(s.fake, 1, time, dtFrames);
+            }
+            catch (System.Exception e) { Broke(e); }
+        }
+
+        public void Destroy()
+        {
+            foreach (var s in spots.Values)
+            {
+                s.view?.Destroy();
+                if (s.cam != null) Object.Destroy(s.cam.gameObject);
+                if (s.rt != null) { s.rt.Release(); Object.Destroy(s.rt); }
+            }
+            spots.Clear();
+            Object.Destroy(root);
+        }
+    }
+}

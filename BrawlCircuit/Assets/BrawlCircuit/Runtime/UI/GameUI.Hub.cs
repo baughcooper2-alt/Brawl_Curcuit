@@ -1,0 +1,467 @@
+// =============================================================================
+// GameUI.Hub.cs - the controller-first menus, built from the owner's UI kit (StreamingAssets/ui/kit, installed by
+// tools/ui/hub_assets.py): MAIN MENU and its pages PLAY, ONLINE, CUSTOMIZE, SETTINGS, STATS, TRAINING, and the
+// character select (GameUI.HubSelect.cs). The kit's sprites are stacked on its 1920 x 1080 canvas (fitted to the
+// screen, letterboxed), with every word drawn live in its Barlow Condensed fonts.
+//
+//   * Something is always focused. The stick / d-pad (or the arrow keys / WASD) moves the focus to the nearest box in
+//     that direction (Sim/UI/FocusNav.cs), A / Enter presses it, B / Esc goes back. There is no pointer: the mouse
+//     cursor only appears once the mouse itself moves (hovering then moves the focus, a click presses), and hides again
+//     as soon as a controller or a key is used.
+//   * Sounds (synthesised by tools/ui/hub_assets.py, StreamingAssets/sounds/ui): a glassy blip to move and a rising
+//     chime to select on the main menu and its pages; wooden pops on the character select.
+//   * F1 opens QUICK PLAY (the testing panel); F1 there comes back here.
+// The pages are GameUI.HubPages.cs; the match's broadcast HUD is GameUI.HubHud.cs; the stats are kept here.
+// =============================================================================
+using System;
+using System.Collections.Generic;
+using System.IO;
+using BrawlCircuit.GameInput;
+using BrawlCircuit.Sim;
+using BrawlCircuit.View;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace BrawlCircuit
+{
+    public partial class GameUI
+    {
+        const float HW = 1920, HH = 1080;
+        // the kit's colours (asset-manifest.json)
+        static readonly Color HNavy = Hex("#071B3B"), HSilver = Hex("#B4C7E9"), HCyan = Hex("#36EDFF"), HGold = Hex("#FFC52D"),
+                              HP1 = Hex("#FF334E"), HP2 = Hex("#23B9FF"), HReady = Hex("#67E533"), HMuted = Hex("#7D92B1"),
+                              HLime = Hex("#9AFF20"), HCoral = Hex("#FF686C"), HViolet = Hex("#BA76F4");
+
+        static Color Hex(string s) => ColorUtility.TryParseHtmlString(s, out var c) ? c : Color.magenta;
+        static bool IsHub(Screen s) => s >= Screen.HubMain;
+
+        // ---------------------------------------------------------------- the canvas, sprites, text
+
+        void HubCanvas()
+        {
+            float k = Mathf.Min(UnityEngine.Screen.width / HW, UnityEngine.Screen.height / HH);
+            var o = new Vector3((UnityEngine.Screen.width - HW * k) / 2, (UnityEngine.Screen.height - HH * k) / 2, 0);
+            GUI.matrix = Matrix4x4.TRS(o, Quaternion.identity, new Vector3(k, k, 1));
+        }
+
+        readonly Dictionary<string, Texture2D> kitTex = new Dictionary<string, Texture2D>();
+        readonly Dictionary<string, GUIStyle> kitSlices = new Dictionary<string, GUIStyle>();
+
+        // A kit picture by its path under ui/kit ("components/button-main-idle.png"); null (and a warning once) if missing.
+        Texture2D Kit(string rel)
+        {
+            if (kitTex.TryGetValue(rel, out var t)) return t;
+            string path = Path.Combine(Application.streamingAssetsPath, "ui", "kit", rel);
+            t = null;
+            try
+            {
+                if (File.Exists(path))
+                {
+                    t = new Texture2D(2, 2, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, anisoLevel = 2 };
+                    if (!t.LoadImage(File.ReadAllBytes(path))) t = null;
+                }
+            }
+            catch (Exception e) { Debug.LogWarning("[BrawlCircuit] UI kit picture failed to load: " + path + " - " + e.Message); }
+            if (t == null) Debug.LogWarning("[BrawlCircuit] Missing UI kit picture " + path + " (tools/ui/hub_assets.py installs the kit)");
+            kitTex[rel] = t;
+            return t;
+        }
+
+        Texture2D KitComp(string name) => Kit("components/" + name + ".png");
+        Texture2D KitIcon(string name, bool white = false) => Kit("icons/" + name + (white ? "-white" : "-color") + ".png");
+        // the kit names the monkey koko; his id is still duddud
+        static string KitId(string id) => id == "duddud" ? "koko" : id;
+        Texture2D HubPortrait(string id) => Kit("portraits/" + KitId(id) + ".png");
+
+        // A picture stretched to `r`, tinted.
+        static void HTex(Rect r, Texture t, Color c, ScaleMode mode = ScaleMode.StretchToFill)
+        {
+            if (t == null || Event.current.type != EventType.Repaint) return;
+            var o = GUI.color;
+            GUI.color = new Color(c.r * o.r, c.g * o.g, c.b * o.b, c.a * o.a);
+            GUI.DrawTexture(r, t, mode, true);
+            GUI.color = o;
+        }
+
+        void KitDraw(Rect r, string comp, Color? tint = null, ScaleMode mode = ScaleMode.StretchToFill) => HTex(r, KitComp(comp), tint ?? Color.white, mode);
+
+        // A nine-slice component (the kit's 48 px borders) stretched to `r`, its corners kept. `scale` shrinks the borders
+        // for small boxes (the canvas draws them 1:1).
+        void KitSlice(Rect r, string comp, float scale = 1, Color? tint = null)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            var t = KitComp(comp);
+            if (t == null) return;
+            if (!kitSlices.TryGetValue(comp, out var st)) kitSlices[comp] = st = new GUIStyle { normal = { background = t }, border = new RectOffset(48, 48, 48, 48) };
+            if (scale != 1)
+            {
+                // GUIStyle draws borders at their texture size: scale the GUI about r's corner instead
+                var m = GUI.matrix;
+                GUI.matrix = m * Matrix4x4.Translate(new Vector3(r.x, r.y, 0)) * Matrix4x4.Scale(new Vector3(scale, scale, 1));
+                var c0 = GUI.color;
+                if (tint.HasValue) GUI.color = tint.Value;
+                st.Draw(new Rect(0, 0, r.width / scale, r.height / scale), false, false, false, false);
+                GUI.color = c0;
+                GUI.matrix = m;
+                return;
+            }
+            var c = GUI.color;
+            if (tint.HasValue) GUI.color = tint.Value;
+            st.Draw(r, false, false, false, false);
+            GUI.color = c;
+        }
+
+        static Rect Grow(Rect r, float by) => new Rect(r.x - by, r.y - by, r.width + by * 2, r.height + by * 2);
+        static float Pulse => 0.75f + 0.25f * Mathf.Sin(Time.unscaledTime * 5);
+
+        static Font kitHead, kitBody;
+        readonly Dictionary<int, GUIStyle> hFonts = new Dictionary<int, GUIStyle>();
+
+        GUIStyle HFont(int size, TextAnchor a, bool body = false)
+        {
+            if (kitHead == null) kitHead = Resources.Load<Font>("BrawlCircuit/Fonts/BarlowCondensed-ExtraBoldItalic");
+            if (kitBody == null) kitBody = Resources.Load<Font>("BrawlCircuit/Fonts/BarlowCondensed-SemiBold");
+            int key = (size * 16 + (int)a) * 2 + (body ? 1 : 0);
+            if (!hFonts.TryGetValue(key, out var st))
+                hFonts[key] = st = new GUIStyle
+                {
+                    font = body ? kitBody ?? kitHead : kitHead, fontSize = size, alignment = a, clipping = TextClipping.Overflow,
+                    wordWrap = body, normal = { textColor = Color.white },
+                };
+            return st;
+        }
+
+        // Heading / label type (ExtraBoldItalic) with a soft drop shadow.
+        void HText(Rect r, string s, int size, Color c, TextAnchor a = TextAnchor.MiddleCenter, bool shadow = true)
+        {
+            if (Event.current.type != EventType.Repaint || string.IsNullOrEmpty(s)) return;
+            var st = HFont(size, a);
+            if (shadow)
+            {
+                float d = Mathf.Max(2, size * 0.05f);
+                TextColor(st, new Color(0, 0.02f, 0.08f, 0.6f * c.a));
+                GUI.Label(new Rect(r.x + d * 0.6f, r.y + d, r.width, r.height), s, st);
+            }
+            TextColor(st, c);
+            GUI.Label(r, s, st);
+            TextColor(st, Color.white);
+        }
+
+        // Body type (SemiBold), wrapping.
+        void HBody(Rect r, string s, int size, Color c, TextAnchor a = TextAnchor.MiddleCenter)
+        {
+            if (Event.current.type != EventType.Repaint || string.IsNullOrEmpty(s)) return;
+            var st = HFont(size, a, true);
+            TextColor(st, c);
+            GUI.Label(r, s, st);
+            TextColor(st, Color.white);
+        }
+
+        // ---------------------------------------------------------------- sounds
+
+        void HubSfx(string name, float vol = 0.8f) => game.PlayUi("ui/" + name, vol);
+        void HubMoveSfx() => HubSfx(screen == Screen.HubPick ? "pick_move" : "menu_move", 0.55f);
+
+        // ---------------------------------------------------------------- focus
+
+        struct HubSpot { public string id; public Rect r; public bool side; }
+        readonly List<HubSpot> hubSpots = new List<HubSpot>(); // the boxes the last repaint drew (input moves between them)
+        readonly Dictionary<Screen, string> hubMem = new Dictionary<Screen, string>();
+        string hubFocus, hubPress, hubHover, hubSideId, hubPressedId;
+        int hubSide, hubTickFrame = -10;
+        float hubPressedAt = -9;
+        bool hubMouse, hubMouseInit, hubLastKeys = true;
+        InputDevice hubLastPad; // the controller that pressed A last (hubLastKeys: the keyboard or mouse did)
+        Vector2 hubMousePx;
+
+        // A box the focus can land on. Returns true (once) when it's pressed. `side`: LEFT / RIGHT change its value
+        // (HubSideOf) instead of moving the focus.
+        bool HubItem(string id, Rect r, bool side = false)
+        {
+            var e = Event.current;
+            if (e.type != EventType.Repaint) return false;
+            hubSpots.Add(new HubSpot { id = id, r = r, side = side });
+            if (hubMouse && r.Contains(e.mousePosition))
+            {
+                hubHover = id;
+                if (hubFocus != id) { hubFocus = id; HubMoveSfx(); }
+            }
+            if (hubPress != id) return false;
+            hubPress = null;
+            hubPressedId = id;
+            hubPressedAt = Time.unscaledTime;
+            return true;
+        }
+
+        bool HubOn(string id) => hubFocus == id;
+
+        // The press feedback: a quick squeeze (1 = none).
+        float HubSquish(string id) => hubPressedId == id ? 1 - 0.07f * Mathf.Clamp01(1 - (Time.unscaledTime - hubPressedAt) / 0.16f) : 1;
+
+        // LEFT / RIGHT on a `side` box: -1 / +1 once, else 0.
+        int HubSideOf(string id)
+        {
+            if (hubSideId != id || Event.current.type != EventType.Repaint) return 0;
+            int s = hubSide;
+            hubSide = 0;
+            hubSideId = null;
+            return s;
+        }
+
+        void HubGo(Screen s)
+        {
+            hubMem[screen] = hubFocus;
+            screen = s;
+            hubFocus = hubMem.TryGetValue(s, out var f) ? f : null;
+            hubPress = hubSideId = null;
+            hubSide = 0;
+            hubSpots.Clear();
+        }
+
+        void HubBack()
+        {
+            switch (screen)
+            {
+                case Screen.HubMain: return; // (the main menu is the top)
+                case Screen.HubSettings when hubFocus == null || !hubFocus.StartsWith("tab"):
+                    hubFocus = "tab" + hubTab; // (B in the settings panel: back to its tab first)
+                    HubSfx("menu_back", 0.6f);
+                    return;
+                case Screen.HubPick: HubGo(pickBack); break;
+                default: HubGo(Screen.HubMain); break;
+            }
+            HubSfx(screen == Screen.HubPick ? "pick_back" : "menu_back", 0.6f);
+        }
+
+        // Each frame on a hub screen (from StartPressedOnPad). True: start the match.
+        bool TickHub()
+        {
+            if (Time.frameCount - hubTickFrame > 2) HubResume(); // (back from a match or another screen)
+            hubTickFrame = Time.frameCount;
+            var kb = Keyboard.current;
+            var mouse = Mouse.current;
+            if (mouse != null)
+            {
+                var p = mouse.position.ReadValue();
+                if (!hubMouseInit) { hubMousePx = p; hubMouseInit = true; }
+                else if ((p - hubMousePx).sqrMagnitude > 16) { hubMouse = true; hubMousePx = p; }
+            }
+            if (kb != null && kb.f1Key.wasPressedThisFrame) { HubLeave(); OpenQuick(); return false; }
+            HubPedestals();
+            if (screen == Screen.HubPick) return TickPick();
+
+            var (dir, confirm, back) = MenuInputAll();
+            if (dir != Vector2Int.zero || confirm || back) hubMouse = false;
+            // who pressed A last: they're player 1 on the character select
+            foreach (var d in Controllers.Pads()) if (Controllers.PollMenu(d).confirm) { hubLastPad = d; hubLastKeys = false; }
+            if (kb != null && (kb.enterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame)) hubLastKeys = true;
+            if (mouse != null && hubMouse)
+            {
+                if (mouse.leftButton.wasPressedThisFrame && hubHover != null) { hubFocus = hubHover; confirm = true; hubLastKeys = true; }
+                if (mouse.rightButton.wasPressedThisFrame) back = true;
+            }
+            if (back) { HubBack(); return false; }
+            int cur = hubSpots.FindIndex(s => s.id == hubFocus);
+            if (dir != Vector2Int.zero && cur >= 0)
+            {
+                if (hubSpots[cur].side && dir.x != 0 && dir.y == 0)
+                {
+                    hubSide = dir.x;
+                    hubSideId = hubFocus;
+                }
+                else
+                {
+                    var items = new List<FocusNav.Item>(hubSpots.Count);
+                    foreach (var s in hubSpots) items.Add(new FocusNav.Item(s.r.x, s.r.y, s.r.width, s.r.height));
+                    int to = FocusNav.Step(items, cur, dir.x, -dir.y);
+                    if (to >= 0) { hubFocus = hubSpots[to].id; HubMoveSfx(); }
+                }
+            }
+            if (confirm && hubFocus != null) hubPress = hubFocus;
+            return false;
+        }
+
+        // Coming back to a hub screen from elsewhere: nothing half-pressed, the character select's players unready.
+        void HubResume()
+        {
+            hubPress = hubSideId = null;
+            hubSide = 0;
+            if (pick != null) foreach (var s in pick.seats) s.ready = false;
+        }
+
+        // Leaving the hub screens (a match, QUICK PLAY): the 3D pedestals go.
+        void HubLeave()
+        {
+            pedestals?.Destroy();
+            pedestals = null;
+        }
+
+        PedestalStage pedestals;
+
+        // The 3D fighters on the character select's pedestals and CUSTOMIZE's preview, only while those screens are up.
+        void HubPedestals()
+        {
+            bool want = (screen == Screen.HubPick || screen == Screen.HubCustom) && game.StartingFor < 0;
+            if (!want) { HubLeave(); return; }
+            if (pedestals == null) pedestals = new PedestalStage(game.transform);
+            pedestals.Update(Time.unscaledTime, Time.unscaledDeltaTime);
+        }
+
+        // ---------------------------------------------------------------- drawing
+
+        void DrawHub()
+        {
+            var keep = GUI.matrix;
+            var e = Event.current;
+            if (e.type == EventType.Repaint) { hubSpots.Clear(); hubHover = null; }
+            GUI.matrix = Matrix4x4.identity;
+            // the stadium, covering the whole screen (the canvas inside it is letterboxed)
+            if (e.type == EventType.Repaint)
+            {
+                var bg = Kit("backgrounds/menu-stadium.png");
+                if (bg != null) GUI.DrawTexture(new Rect(0, 0, UnityEngine.Screen.width, UnityEngine.Screen.height), bg, ScaleMode.ScaleAndCrop, false);
+                else GUI.DrawTexture(new Rect(0, 0, UnityEngine.Screen.width, UnityEngine.Screen.height), Tex(HNavy));
+            }
+            HubCanvas();
+            switch (screen)
+            {
+                case Screen.HubMain: DrawHubMain(); break;
+                case Screen.HubPlay: DrawHubPlay(); break;
+                case Screen.HubOnline: DrawHubOnline(); break;
+                case Screen.HubCustom: DrawHubCustom(); break;
+                case Screen.HubSettings: DrawHubSettings(); break;
+                case Screen.HubStats: DrawHubStats(); break;
+                case Screen.HubTraining: DrawHubTraining(); break;
+                case Screen.HubPick: DrawPick(); break;
+            }
+            HubChrome();
+            if (e.type == EventType.Repaint && hubSpots.Count > 0 && !hubSpots.Exists(s => s.id == hubFocus))
+            {
+                // always something focused: where this screen last was, else its first box
+                string mem = hubMem.TryGetValue(screen, out var m) ? m : null;
+                hubFocus = mem != null && hubSpots.Exists(s => s.id == mem) ? mem : hubSpots[0].id;
+            }
+            GUI.matrix = keep;
+        }
+
+        static readonly Dictionary<Screen, string> HubTitles = new Dictionary<Screen, string>
+        {
+            { Screen.HubMain, "MAIN MENU" }, { Screen.HubPlay, "MAIN MENU / PLAY" }, { Screen.HubOnline, "MAIN MENU / ONLINE" },
+            { Screen.HubCustom, "MAIN MENU / CUSTOMIZE" }, { Screen.HubSettings, "MAIN MENU / SETTINGS" }, { Screen.HubStats, "MAIN MENU / STATS" },
+            { Screen.HubTraining, "MAIN MENU / TRAINING" }, { Screen.HubPick, "CHARACTER SELECT" },
+        };
+
+        // The header plate (where you are), the logo, the player chip, and the footer's button prompts.
+        void HubChrome()
+        {
+            string title = HubTitles.TryGetValue(screen, out var tt) ? tt : "";
+            var head = new Rect(0, 0, Mathf.Max(560, 200 + title.Length * 26), 112);
+            KitDraw(head, "header-left");
+            HText(new Rect(110, 6, head.width, 92), title, 50, Color.white, TextAnchor.MiddleLeft);
+
+            if (screen != Screen.HubMain) HTex(new Rect(810, 4, 300, 180), Kit("logos/brawl-circuit-logo.png"), Color.white, ScaleMode.ScaleToFit);
+            if (screen != Screen.HubPick)
+            {
+                var chip = new Rect(1500, 24, 380, 104);
+                KitSlice(chip, "button-small-idle", 0.75f);
+                HTex(new Rect(chip.x + 30, chip.y + 22, 60, 60), KitIcon("solo"), Color.white, ScaleMode.ScaleToFit);
+                HText(new Rect(chip.x + 112, chip.y, chip.width - 130, chip.height), "PLAYER 1", 44, Color.white, TextAnchor.MiddleLeft);
+            }
+
+            var foot = new Rect(0, HH - 100, 1024, 100);
+            KitDraw(foot, "footer-left");
+            bool pads = Controllers.Pads().Count > 0;
+            float x = 56, y = foot.y + 24;
+            bool onPick = screen == Screen.HubPick;
+            x = HubPrompt(x, y, "prompt-a", pads ? null : "ENTER", onPick ? "CONFIRM" : "SELECT");
+            if (screen != Screen.HubMain) x = HubPrompt(x + 30, y, "prompt-b", pads ? null : "ESC", onPick ? "CANCEL" : "BACK");
+            if (onPick || screen == Screen.HubSettings)
+            {
+                HTex(new Rect(x + 24, y + 2, 3, 52), Tex(Color.white), HMuted);
+                HTex(new Rect(x + 44, y + 6, 44, 44), KitIcon("arrow-left", true), Color.white, ScaleMode.ScaleToFit);
+                HTex(new Rect(x + 84, y + 6, 44, 44), KitIcon("arrow-right", true), Color.white, ScaleMode.ScaleToFit);
+                HText(new Rect(x + 140, y, 260, 56), onPick ? "NAVIGATE" : "CHANGE", 38, Color.white, TextAnchor.MiddleLeft);
+            }
+            HBody(new Rect(HW - 760, HH - 70, 380, 50), "F1  QUICK PLAY (TESTING)", 26, HMuted, TextAnchor.MiddleRight);
+            HTex(new Rect(HW - 340, HH - 110, 300, 96), Kit("logos/bcsn-logo.png"), Color.white, ScaleMode.ScaleToFit);
+        }
+
+        // A button prompt: the kit's A / B disc (a controller) or a key cap (the keyboard), then what it does.
+        float HubPrompt(float x, float y, string disc, string key, string what)
+        {
+            Rect r;
+            if (key == null) { r = new Rect(x, y, 56, 56); KitDraw(r, disc); }
+            else
+            {
+                r = new Rect(x, y + 4, 30 + key.Length * 18, 48);
+                KitSlice(r, "button-small-idle", 0.4f);
+                HText(r, key, 26, Color.white, TextAnchor.MiddleCenter, false);
+            }
+            HText(new Rect(r.xMax + 14, y - 4, 240, 64), what, 40, Color.white, TextAnchor.MiddleLeft);
+            return r.xMax + 24 + what.Length * 21;
+        }
+
+        // A main-menu style button: the kit's button frame (idle / focused / pressed / disabled), the icon and its word.
+        bool HubButton(string id, Rect r, string label, string icon, int size = 76, bool dim = false, bool primary = false, float sliceScale = 1)
+        {
+            bool press = HubItem(id, r);
+            bool on = HubOn(id);
+            float squish = HubSquish(id);
+            string state = squish < 0.995f ? "pressed" : dim ? "disabled" : primary && !on ? "primary" : on ? "focused" : "idle";
+            ScaledAbout(r.center, (on ? 1.03f : 1) * squish, () =>
+            {
+                KitSlice(r, (r.height < 130 ? "button-small-" : "button-main-") + state, sliceScale);
+                float iz = Mathf.Min(100, r.height * 0.58f);
+                float lx = r.x + 52;
+                if (icon != null)
+                {
+                    HTex(new Rect(lx, r.center.y - iz / 2, iz, iz), KitIcon(icon, dim), dim ? HMuted : Color.white, ScaleMode.ScaleToFit);
+                    lx += iz + 32;
+                }
+                HText(new Rect(lx, r.y, r.xMax - lx - 30, r.height), label, size, primary && !on ? HNavy : dim ? HMuted : Color.white, TextAnchor.MiddleLeft, !(primary && !on));
+            });
+            if (press) HubSfx("menu_select");
+            return press;
+        }
+
+        // ---------------------------------------------------------------- MAIN MENU (screen-layouts.json "main")
+
+        void DrawHubMain()
+        {
+            HTex(new Rect(675, 320, 570, 390), Kit("logos/brawl-circuit-logo.png"), Color.white, ScaleMode.ScaleToFit);
+            if (HubButton("play", new Rect(110, 250, 550, 160), "PLAY", "play")) HubGo(Screen.HubPlay);
+            if (HubButton("online", new Rect(1260, 250, 550, 160), "ONLINE", "online")) HubGo(Screen.HubOnline);
+            if (HubButton("custom", new Rect(110, 470, 550, 160), "CUSTOMIZE", "customize")) HubGo(Screen.HubCustom);
+            if (HubButton("settings", new Rect(1260, 470, 550, 160), "SETTINGS", "settings")) { hubTab = 0; HubGo(Screen.HubSettings); }
+            if (HubButton("stats", new Rect(110, 690, 550, 160), "STATS", "stats")) HubGo(Screen.HubStats);
+            if (HubButton("training", new Rect(1260, 690, 550, 160), "TRAINING", "training")) HubGo(Screen.HubTraining);
+        }
+
+        // ---------------------------------------------------------------- stats (kept between runs)
+
+        [Serializable] class HubMatch { public string mode, fighter; public bool win; public int kos; }
+        [Serializable] class HubStatsData { public List<HubMatch> matches = new List<HubMatch>(); }
+        HubStatsData hubStats;
+        const string StatsKey = "bc.hub.stats";
+
+        HubStatsData Stats()
+        {
+            if (hubStats != null) return hubStats;
+            try { hubStats = JsonUtility.FromJson<HubStatsData>(PlayerPrefs.GetString(StatsKey, "")); } catch { hubStats = null; }
+            return hubStats ??= new HubStatsData();
+        }
+
+        // As a match ends (the results come up): player 1's result goes into the stats.
+        public void RecordMatch(SimWorld w)
+        {
+            if (w == null || w.fighters.Count == 0 || game.players.Count == 0 || quickFrom) return; // (not QUICK PLAY's test matches)
+            var me = w.fighters[0];
+            bool win = w.winner == 0 || (w.winnerTeam >= 0 && game.teamBattle && game.players[0].team == w.winnerTeam);
+            var s = Stats();
+            s.matches.Add(new HubMatch { mode = game.training ? "TRAINING" : "BRAWL", fighter = me.baseChar ?? me.charId, win = win, kos = me.stats.kos });
+            if (s.matches.Count > 2000) s.matches.RemoveRange(0, s.matches.Count - 2000);
+            PlayerPrefs.SetString(StatsKey, JsonUtility.ToJson(s));
+            PlayerPrefs.Save();
+        }
+    }
+}

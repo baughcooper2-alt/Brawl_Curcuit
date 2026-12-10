@@ -129,6 +129,9 @@
       "file": "assets/models/darwin.glb",
       "rig": "darwin",
       "fit": 1,
+      "look": "painted",
+      "tintAmt": 0,
+      "rimAmt": 0.45,
       "credit": "Original Brawl Circuit fighter (owner-supplied model, rigged 2026-12)",
       "strides": {
         "walk": 0.564,
@@ -141,6 +144,9 @@
       "file": "assets/models/duddud.glb",
       "rig": "duddud",
       "fit": 1,
+      "look": "painted",
+      "tintAmt": 0,
+      "rimAmt": 0.45,
       "credit": "Original Brawl Circuit fighter (owner-supplied model, rigged 2026-12)",
       "strides": {
         "walk": 1.115,

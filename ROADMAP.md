@@ -107,7 +107,14 @@ Nothing comes over from the prototype unless we know it may be sold.
       Darwin 96,191 to 28,856 triangles, DudDud 101,228 to 32,921.
 - [ ] Rig follow-ups: light specks in Darwin's fur after decimation; no finger bones. (DudDud's claws now take his pistols in the attacks that need them.)
 - [ ] One or two original stages
-- [ ] Original UI identity: logo, menus and fighter select (no Smash look-alikes)
+- [x] Controller-first menus from the owner's mockups: main menu, PLAY, ONLINE, CUSTOMIZE, SETTINGS, STATS, TRAINING and the
+      4 x 3 character select with 3D idle fighters on the pedestals; synthesised menu sounds (tools/ui/hub_assets.py)
+- [x] The owner's full UI kit in the menus (stadium background, logo, buttons, cards, tiles, icons, Barlow Condensed)
+- [x] Broadcast match HUD (BCSN / CAGE / WAC / plain) from the broadcast UI pack, solo and 2v2 duos frames
+- [ ] Broadcast HUD: a ROUND counter (the pack shows ROUND 1; the game has no rounds yet, so the top right shows the rule)
+- [ ] STORY, ONLINE play, CUSTOMIZE options (appearance, outfits, colours) and HOME-RUN: the menus show them as coming soon.
+      HOME-RUN's sandbag-and-distance idea is close to another fighting series' mode: decide before building it.
+- [ ] Old screens still reached from the new menus (MORE OPTIONS graphics, BUTTON MAPPING) keep their old look and pointer
 - [ ] Original music and SFX: commission, licensed library, or synthesized
 
 ### 3. Steam integration

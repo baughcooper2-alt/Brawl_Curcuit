@@ -92,6 +92,13 @@ for o in meshes:
     r = next((v for k, v in CFG["ratio"].items() if o.name.startswith(k)), 1.0)
     if r >= 1: continue
     activate(o)
+    # a body: the import cuts it along its texture seams, so weld them first, or each side is simplified on its own and
+    # the two drift apart (dark cracks all over the fur and skin, like a jigsaw). (Not the gear: across its tight, hard
+    # edged islands the collapse then scrambles the texture.)
+    if o.name.endswith("_Body") or "_Body." in o.name:
+        bm = bmesh.new(); bm.from_mesh(o.data)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=max(o.dimensions) * 1e-5)
+        bm.to_mesh(o.data); bm.free(); o.data.update()
     m = o.modifiers.new("dec", "DECIMATE")
     m.ratio = r
     m.use_collapse_triangulate = True

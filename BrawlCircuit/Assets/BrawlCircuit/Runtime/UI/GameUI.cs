@@ -30,8 +30,9 @@ namespace BrawlCircuit
         GUIStyle title, h2, label, small, button, buttonOn, box, card, pct, banner, mono, tileName, chip, bigName, flat, soon, soonQ;
         bool stylesReady;
 
-        enum Screen { Title, Settings, Select, Controls, Sound, Stages, Rules, Graphics, Story, StoryMap, Hub, Lessons, Online, Quick }
-        Screen screen = Screen.Quick; // QUICK PLAY first (GameUI.QuickPlay.cs); F1 there opens the title screen and main menu
+        enum Screen { Title, Settings, Select, Controls, Sound, Stages, Rules, Graphics, Story, StoryMap, Hub, Lessons, Online, Quick,
+                      HubMain, HubPlay, HubOnline, HubCustom, HubSettings, HubStats, HubTraining, HubPick } // (the Hub* screens last: IsHub)
+        Screen screen = Screen.HubMain; // the controller-first main menu (GameUI.Hub.cs); F1 there opens QUICK PLAY, F1 there comes back
         int activePlayer;
 
         // Controls screen state.
@@ -398,6 +399,7 @@ namespace BrawlCircuit
                 TickRemap();
                 return false;
             }
+            if (IsHub(screen)) return game.StartingFor < 0 && TickHub(); // (nothing pressed while a match is starting)
             var kb = Keyboard.current;
             if (screen == Screen.Quick) return TickQuick();
             if (screen == Screen.Title && kb != null && kb.f1Key.wasPressedThisFrame) { OpenQuick(); return false; } // (back to QUICK PLAY)
@@ -550,11 +552,14 @@ namespace BrawlCircuit
                 return;
             }
             // On the fighter select the hand is the mouse pointer.
-            bool handCursor = game.mode == GameLoop.Mode.Menu && screen == Screen.Select;
+            // (the hub menus: no pointer unless the mouse itself is moving it)
+            // (in a match: no pointer either, until the mouse moves; a key or a button hides it again)
+            bool handCursor = game.mode == GameLoop.Mode.Menu ? screen == Screen.Select || (IsHub(screen) && !hubMouse) : !PointerMoved();
             if (Cursor.visible == handCursor) Cursor.visible = !handCursor;
             if (game.mode == GameLoop.Mode.Menu)
             {
-                if (screen == Screen.Quick) { Backdrop(w, h); DrawQuick(w, h); }
+                if (IsHub(screen)) DrawHub();
+                else if (screen == Screen.Quick) { Backdrop(w, h); DrawQuick(w, h); }
                 else if (screen == Screen.Title) DrawTitle(w, h);
                 else if (screen == Screen.Settings) DrawSettings(w, h);
                 else if (screen == Screen.Rules) DrawRules(w, h);
@@ -569,7 +574,7 @@ namespace BrawlCircuit
                     else DrawControls(w, h);
                 }
             }
-            else { DrawMatch(w, h); DrawQuickStrip(w, h); }
+            else { HubLeave(); DrawMatch(w, h); DrawQuickStrip(w, h); }
             if (!string.IsNullOrEmpty(game.toast) && Time.unscaledTime < game.toastUntil)
                 GUI.Label(new Rect(w - 420, 14, 400, 30), game.toast, toastStyle ?? (toastStyle = new GUIStyle(label) { alignment = TextAnchor.UpperRight }));
             if (game.musicOn) DrawNowPlaying(game.mode == GameLoop.Mode.Menu ? 66 : 16);
@@ -2739,9 +2744,13 @@ namespace BrawlCircuit
                 if (game.paused) DrawPause(w, h);
                 return;
             }
-            for (int i = 0; i < n; i++)
-                DrawFighterHud(new Rect(x0 + i * (cw + gap), arena ? 8 : h - 112, cw, 100), i, world.fighters[i]);
-            if (!arena) DrawClock(world, w); // the time limit, Sudden Death (GameUI.Breaker.cs)
+            if (arena)
+                for (int i = 0; i < n; i++)
+                    DrawFighterHud(new Rect(x0 + i * (cw + gap), 8, cw, 100), i, world.fighters[i]);
+            else
+            {
+                DrawBroadcastHud(world); // the broadcast frames, the network logo, the clock, SUDDEN DEATH (GameUI.HubHud.cs)
+            }
             DrawShotWheel(world, w, h);
             DrawBubbles(w, h);
             // a line an entrance has someone say with no recording of it (Beast Boy's "Thanks Mama."): a subtitle

@@ -111,6 +111,40 @@ namespace BrawlCircuit.View
 
     public static class GlbLoader
     {
+        // A detailed, textured model (one with a normal map: the owner's fighters) is cut along its texture seams, and its
+        // exporter gave the two sides of each cut different normals (10 degrees apart on average, over 30 in places): every
+        // texture island shaded as a separate piece, like a jigsaw. Vertices at the same spot share one averaged normal
+        // here, except across a real hard edge (more than 60 degrees).
+        static void WeldSeamNormals(Mesh mesh)
+        {
+            var pos = mesh.vertices;
+            var nrm = mesh.normals;
+            if (nrm == null || nrm.Length != pos.Length || pos.Length == 0) return;
+            float extent = Mathf.Max(mesh.bounds.size.x, Mathf.Max(mesh.bounds.size.y, mesh.bounds.size.z));
+            float cell = Mathf.Max(extent * 1e-5f, 1e-7f);
+            var groups = new Dictionary<Vector3Int, List<int>>();
+            for (int i = 0; i < pos.Length; i++)
+            {
+                var key = new Vector3Int(Mathf.RoundToInt(pos[i].x / cell), Mathf.RoundToInt(pos[i].y / cell), Mathf.RoundToInt(pos[i].z / cell));
+                if (!groups.TryGetValue(key, out var g)) groups[key] = g = new List<int>(2);
+                g.Add(i);
+            }
+            const float hard = 0.5f; // cos 60
+            var outN = (Vector3[])nrm.Clone();
+            bool changed = false;
+            foreach (var g in groups.Values)
+            {
+                if (g.Count < 2) continue;
+                foreach (int i in g)
+                {
+                    var sum = Vector3.zero;
+                    foreach (int k in g) if (Vector3.Dot(nrm[i], nrm[k]) > hard) sum += nrm[k];
+                    if (sum.sqrMagnitude > 1e-12f) { outN[i] = sum.normalized; changed = true; }
+                }
+            }
+            if (changed) mesh.normals = outN;
+        }
+
         static Transform templateRoot;
 
         // TEXTURE QUALITY (Gfx): models loaded from now on get their textures compressed (the ones already loaded keep theirs).
@@ -172,6 +206,7 @@ namespace BrawlCircuit.View
                 texList[i] = tex;
             }
             var mats = new List<Material>();
+            var bumped = new HashSet<int>(); // materials with a normal map: their meshes need tangents
             foreach (var m in Json.Arr(gltf, "materials") ?? new List<object>())
             {
                 var pbr = Json.Obj(m, "pbrMetallicRoughness");
@@ -191,6 +226,19 @@ namespace BrawlCircuit.View
                 }
                 var made = makeMaterial(tex, color);
                 made.name = Json.Str(m, "name") ?? "material"; // e.g. "fur" (FighterView keys effects off it)
+                // the normal map and the occlusion / roughness / metal map, for the Toon shader's "painted" look (Looks.cs turns
+                // them on; every other look leaves them off)
+                Texture2D TexOf(object info)
+                {
+                    if (info == null) return null;
+                    int ti = Json.Int(info, "index", -1);
+                    int src = ti >= 0 && ti < textures.Count ? Json.Int(textures[ti], "source", -1) : -1;
+                    return src >= 0 && src < texList.Length ? texList[src] : null;
+                }
+                var normalTex = TexOf(Json.Obj(m, "normalTexture"));
+                var ormTex = pbr != null ? TexOf(Json.Obj(pbr, "metallicRoughnessTexture")) : null;
+                if (normalTex != null && made.HasProperty("_BumpMap")) { made.SetTexture("_BumpMap", normalTex); bumped.Add(mats.Count); }
+                if (ormTex != null && made.HasProperty("_OrmMap")) made.SetTexture("_OrmMap", ormTex);
                 // Transparent materials (decal cards for eyes, mouths...) render as cut-outs.
                 string alphaMode = Json.Str(m, "alphaMode");
                 if ((alphaMode == "MASK" || alphaMode == "BLEND") && made.HasProperty("_Cutoff"))
@@ -243,6 +291,11 @@ namespace BrawlCircuit.View
                     var mesh = ctx.BuildMesh(prim, skinIdx >= 0);
                     var matIdx = Json.Int(prim, "material", 0);
                     var mat = mats[Mathf.Clamp(matIdx, 0, mats.Count - 1)];
+                    if (bumped.Contains(Mathf.Clamp(matIdx, 0, mats.Count - 1)))
+                    {
+                        WeldSeamNormals(mesh);
+                        if (mesh.tangents == null || mesh.tangents.Length == 0) mesh.RecalculateTangents();
+                    }
                     var pgo = new GameObject(nodeGo[i].name + "_p" + pi++);
                     if (skinIdx >= 0)
                     {

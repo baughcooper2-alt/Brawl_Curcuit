@@ -25,7 +25,7 @@ namespace BrawlCircuit
         readonly List<Rect> navLast = new List<Rect>(); // ...in the last complete one (what input moves between)
         Rect? navFocus;     // the focused button
         Rect? navPress;     // a controller press waiting for its button's next draw
-        bool navShown;      // the focus frame is showing (a controller / the keys were used last)
+        bool navShown = true; // the focus frame is showing (a controller / the keys were used last; a mouse move hides it)
         Vector2 navMouse;
 
         static bool SameRect(Rect a, Rect b) => Mathf.Abs(a.x - b.x) < 0.5f && Mathf.Abs(a.y - b.y) < 0.5f && Mathf.Abs(a.width - b.width) < 0.5f;
@@ -41,8 +41,34 @@ namespace BrawlCircuit
             if ((e.mousePosition - navMouse).sqrMagnitude > 4) { navShown = false; navMouse = e.mousePosition; }
         }
 
+        // The pointer in a match (pause, results): shown once the mouse moves, hidden by any key or controller button.
+        bool pointerMoved;
+        Vector2 pointerLast;
+        bool PointerMoved()
+        {
+            var m = Mouse.current;
+            if (m != null)
+            {
+                var p = m.position.ReadValue();
+                if ((p - pointerLast).sqrMagnitude > 16) { pointerMoved = pointerLast != Vector2.zero; pointerLast = p; }
+            }
+            if (Keyboard.current != null && Keyboard.current.anyKey.wasPressedThisFrame) pointerMoved = false;
+            foreach (var g in Gamepad.all)
+                if (g.buttonSouth.wasPressedThisFrame || g.buttonEast.wasPressedThisFrame || g.startButton.wasPressedThisFrame
+                    || g.leftStick.ReadValue().sqrMagnitude > 0.25f || g.dpad.ReadValue().sqrMagnitude > 0.25f) pointerMoved = false;
+            return pointerMoved;
+        }
+
         void NavEndDraw()
         {
+            // always something focused once buttons are up (a controller-first menu): the top-left one to start
+            if (Event.current.type == EventType.Repaint && navShown && !navFocus.HasValue && navNow.Count > 0)
+            {
+                var first = navNow[0];
+                foreach (var r in navNow)
+                    if (r.y < first.y - 4 || (Mathf.Abs(r.y - first.y) <= 4 && r.x < first.x)) first = r;
+                navFocus = first;
+            }
             if (Event.current.type == EventType.Repaint) navPress = null; // its button wasn't drawn: drop it
         }
 

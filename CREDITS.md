@@ -22,6 +22,7 @@ asset does not go in.
 | Font | File | Author | License |
 |---|---|---|---|
 | Passion One Bold | `Resources/BrawlCircuit/Fonts/PassionOne-Bold.ttf` | Fontstage | SIL Open Font License 1.1 (`PassionOne-OFL.txt` alongside) |
+| Barlow Condensed ExtraBold Italic, SemiBold | `Resources/BrawlCircuit/Fonts/BarlowCondensed-*.ttf` | The Barlow Project Authors (Jeremy Tribby), via the owner's UI kit | SIL Open Font License 1.1 (`BarlowCondensed-OFL.txt` alongside) |
 
 ## Fighter models
 

@@ -1344,7 +1344,11 @@ namespace BrawlCircuit
                 if (world.phase == "gameover")
                 {
                     goTimer += dt;
-                    if (goTimer > 2.0f) resultsShown = true; // (the GAME! call, then the wipe into the results)
+                    if (goTimer > 2.0f && !resultsShown)
+                    {
+                        resultsShown = true; // (the GAME! call, then the wipe into the results)
+                        ui.RecordMatch(world); // (player 1's result into the menus' STATS)
+                    }
                 }
             }
             gameTime += viewFrames / 60f;

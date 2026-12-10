@@ -12,6 +12,9 @@
 // in the deepest shade (anime), _Spec / _Gloss a toon-stepped specular (plastic, lacquer, armour), _Metal a sheen of
 // the sky and ground ambient at grazing angles (armour, chrome), _OutlineMix tints the ink line toward the colour under
 // it (anime's softer lines). The speculars and sheen follow the REFLECTIONS setting (global _BC_Reflect).
+// Painted models (look "painted": the owner's detailed, textured fighters): _Sat 1 keeps their colours as painted (the
+// v1 boost is 1.3), _BumpMap / _BumpAmt bring in their normal map, _OrmMap / _OrmAmt their glTF occlusion / roughness /
+// metal map (shade in the creases; the speculars only where it's glossy, the sheen only where it's metal).
 // _Dissolve (the entrances' set pieces: the Hollow Knight's bench, lamp and paving): broken up from the top down along a
 // speckled, glowing edge (DissolveEdge); 0 leaves the shader as it was.
 Shader "BrawlCircuit/Toon"
@@ -45,6 +48,12 @@ Shader "BrawlCircuit/Toon"
         _SpecCol ("Specular colour", Color) = (1,1,1,1)
         _Metal ("Metal sheen", Float) = 0
         _OutlineMix ("Outline tinted toward the surface", Float) = 0
+        _Sat ("Saturation boost", Float) = 1.3
+        _BumpMap ("Normal map (glTF, OpenGL)", 2D) = "bump" {}
+        _BumpAmt ("Normal map strength (0 = off)", Float) = 0
+        _OrmMap ("Occlusion / roughness / metal (glTF)", 2D) = "white" {}
+        _OrmAmt ("ORM map in use (0 = off)", Float) = 0
+        _Cull ("Cull (2 back, 0 off: the inside faces too, darkened)", Float) = 2
     }
     SubShader
     {
@@ -133,7 +142,9 @@ Shader "BrawlCircuit/Toon"
         {
             Name "FORWARD"
             Tags { "LightMode"="ForwardBase" }
+            Cull [_Cull]
             CGPROGRAM
+            #pragma target 3.0
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile_fwdbase
@@ -145,6 +156,8 @@ Shader "BrawlCircuit/Toon"
             fixed4 _Color, _Rim, _Tint, _Emission;
             float _TintAmt, _Hue, _Dim, _Posterize, _FurUV, _Cutoff, _TrueColour;
             float _ShadeSoft, _Band2, _Spec, _Gloss, _Metal, _BC_Reflect;
+            sampler2D _BumpMap, _OrmMap;
+            float _Sat, _BumpAmt, _OrmAmt;
             // the stage's own rim light (StageLighting: its colour, a its strength; from behind on one side and above) and how
             // far out the camera is (CameraRig: 0 close .. 1 far: more contrast and rim, so small fighters still read)
             // cloud shadows drifting over everything (StageAtmosphere: _BC_Cloud x strength, y tile size, zw drift)
@@ -162,11 +175,15 @@ Shader "BrawlCircuit/Toon"
                 float3 wn : TEXCOORD1;
                 float3 wp : TEXCOORD2;
                 SHADOW_COORDS(3)
+                float3 wt : TEXCOORD4;
+                float3 wb : TEXCOORD5;
             };
-            v2f vert (appdata_base v)
+            v2f vert (appdata_tan v)
             {
                 v2f o;
                 o.wn = UnityObjectToWorldNormal(v.normal);
+                o.wt = UnityObjectToWorldDir(v.tangent.xyz);
+                o.wb = cross(o.wn, o.wt) * v.tangent.w * unity_WorldTransformParams.w;
                 o.wp = mul(unity_ObjectToWorld, v.vertex).xyz;
                 o.wp += FurOffset(o.wp, o.wn);
                 o.pos = UnityWorldToClipPos(o.wp);
@@ -189,7 +206,7 @@ Shader "BrawlCircuit/Toon"
                 float3 over = max(x - k, 0);
                 return min(x, k) + (1 - k) * (1 - exp(-over / (1 - k)));
             }
-            fixed4 frag (v2f i) : SV_Target
+            fixed4 frag (v2f i, fixed facing : VFACE) : SV_Target
             {
                 fixed4 t = tex2D(_MainTex, i.uv);
                 if (_Cutoff > 0) clip(t.a * _Color.a - _Cutoff); // cut-out decals (eyes, mouths)
@@ -198,11 +215,29 @@ Shader "BrawlCircuit/Toon"
                 float3 c = t.rgb * _Color.rgb;
                 c = hueShift(c, _Hue);
                 float l = dot(c, float3(0.299, 0.587, 0.114));
-                c = lerp(float3(l, l, l), c, 1.3);
+                c = lerp(float3(l, l, l), c, _Sat);
                 if (_Posterize > 0) c = floor(c * _Posterize + 0.5) / _Posterize; // (0: no steps, never a divide by 0)
                 c = lerp(c, c * _Tint.rgb * 1.7, _TintAmt);
                 c = saturate(c) * _Dim;
-                float3 n = normalize(i.wn);
+                // an inside face (Cull Off: the painted fighters, whose fur is loose clumps): seen through a gap between
+                // them, drawn as the shade of a crevice rather than a hole to whatever is behind
+                if (facing < 0) c *= 0.4;
+                float3 n = normalize(i.wn) * (facing < 0 ? -1 : 1);
+                if (_BumpAmt > 0)
+                {
+                    // the model's normal map (plain RGB, OpenGL's green-up: not Unity's packed layout, so decoded here)
+                    float3 tn = tex2D(_BumpMap, i.uv).rgb * 2 - 1;
+                    tn.xy *= _BumpAmt;
+                    n = normalize(tn.x * normalize(i.wt) + tn.y * normalize(i.wb) + max(tn.z, 0.05) * n);
+                }
+                float ao = 1, gloss = 1, metalMap = 1;
+                if (_OrmAmt > 0)
+                {
+                    float3 orm = tex2D(_OrmMap, i.uv).rgb; // r occlusion, g roughness, b metal (glTF)
+                    ao = lerp(1, orm.r, _OrmAmt);
+                    gloss = lerp(1, saturate(1.15 - orm.g), _OrmAmt);
+                    metalMap = lerp(1, orm.b, _OrmAmt);
+                }
                 float3 L = normalize(_WorldSpaceLightPos0.xyz);
                 float nl = saturate(dot(n, L));
                 float atten = SHADOW_ATTENUATION(i);
@@ -216,7 +251,7 @@ Shader "BrawlCircuit/Toon"
                     float3 full = _LightColor0.rgb + ShadeSH9(float4(0, 1, 0, 1)); // the sunlit side's light
                     light *= 1.1 / max(dot(full, float3(0.299, 0.587, 0.114)), 0.001);
                 }
-                float3 lit = c * light;
+                float3 lit = c * light * ao;
                 if (_TrueColour > 0) lit = shoulder(lit);
                 float3 v = normalize(_WorldSpaceCameraPos - i.wp);
                 float fres = 1 - saturate(dot(n, v));
@@ -228,16 +263,16 @@ Shader "BrawlCircuit/Toon"
                     float3 env = lerp(unity_AmbientGround.rgb, unity_AmbientSky.rgb, n.y * 0.5 + 0.5) * 1.4;
                     float3 r = reflect(-v, n);
                     env += _LightColor0.rgb * pow(saturate(dot(r, L)), 10) * 0.8 * atten;
-                    float m = _Metal * refl;
+                    float m = _Metal * refl * metalMap;
                     lit = lit * (1 - 0.3 * m) + env * c * m * (0.35 + 0.65 * fres);
                 }
                 if (_Spec > 0)
                 {
                     // a toon specular: a stepped highlight where the sun bounces toward the eye, gone in the shade
                     float3 h = normalize(L + v);
-                    float sp = pow(saturate(dot(n, h)), _Gloss);
+                    float sp = pow(saturate(dot(n, h)), _Gloss * lerp(0.25, 1.5, gloss));
                     sp = smoothstep(0.45, 0.6 + _ShadeSoft, sp) * step(0.3, k + 0.05);
-                    lit += _SpecCol.rgb * _LightColor0.rgb * sp * _Spec * refl;
+                    lit += _SpecCol.rgb * _LightColor0.rgb * sp * _Spec * refl * gloss * gloss;
                 }
                 // the stage's rim: from its side and above, strongest on the edges facing it (Smash's directional rim)
                 float face = saturate(dot(n, _BC_StageRimDir.xyz) * 0.7 + 0.3);

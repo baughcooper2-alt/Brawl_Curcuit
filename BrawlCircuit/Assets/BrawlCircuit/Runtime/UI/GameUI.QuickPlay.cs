@@ -78,7 +78,7 @@ namespace BrawlCircuit
 
         void ToTitle()
         {
-            screen = Screen.Title;
+            screen = Screen.HubMain; // (the controller-first main menu: GameUI.Hub.cs)
             navFocus = null;
             quickFrom = false; // (a match from the full menu has no testing strip)
         }

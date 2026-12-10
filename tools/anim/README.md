@@ -13,7 +13,8 @@ For example, for Darwin (run from `tools/anim`, `M` = `..\..\BrawlCircuit\Assets
 ```powershell
 & "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" -b --python animate.py -- $M\models\darwin.glb darwin_anim.glb darwin.py darwin_report.json sheets
 python apply.py darwin.py darwin_report.json $M\data\characters\darwin.json $M\data\models.json
-Copy-Item darwin_anim.glb $M\models\darwin.glb
+python ..\rigfix\seams.py darwin_anim.glb darwin_final.glb   # keeps texture seams closed when he moves
+Copy-Item darwin_final.glb $M\models\darwin.glb
 ```
 
 `animate.py` reads the rigged GLB (bind pose, no clips) and does the following:

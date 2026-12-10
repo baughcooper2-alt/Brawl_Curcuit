@@ -9,6 +9,10 @@
 //   fantasy  the Hollow Knight, Po, Cuphead, Bill, Beast Boy, Diamondhead: a soft cel step, a faint second tone, a glossy touch
 //   plastic  Buzz, Lego, Brik: a cartoon step with a hard shiny highlight (moulded plastic)
 //   pixel    Terraria Guy: nothing added (his flat pixel-art pieces stay flat)
+//   painted  the owner's detailed, textured fighters (Darwin, Koko): their texture as painted (no colour steps, no
+//            saturation boost), a smooth wrap of light, their normal map and occlusion / roughness / metal map (gloss
+//            and chrome only where the map says), a thinner ink line tinted toward the surface, and their inside faces drawn dark (a gap
+//            between fur clumps reads as a crevice, not a hole)
 // The speculars and sheen follow the REFLECTIONS setting (Gfx: global _BC_Reflect). Presentation only.
 using UnityEngine;
 
@@ -16,10 +20,12 @@ namespace BrawlCircuit.Render
 {
     public static class Looks
     {
-        public static readonly string[] All = { "cartoon", "anime", "metal", "fantasy", "plastic", "pixel" };
+        public static readonly string[] All = { "cartoon", "anime", "metal", "fantasy", "plastic", "pixel", "painted" };
 
         static readonly int ShadeSoft = Shader.PropertyToID("_ShadeSoft"), Band2 = Shader.PropertyToID("_Band2"), Spec = Shader.PropertyToID("_Spec"),
-            Gloss = Shader.PropertyToID("_Gloss"), Cutoff = Shader.PropertyToID("_Cutoff"), Metal = Shader.PropertyToID("_Metal"), OutlineMix = Shader.PropertyToID("_OutlineMix"), Posterize = Shader.PropertyToID("_Posterize");
+            Gloss = Shader.PropertyToID("_Gloss"), Cutoff = Shader.PropertyToID("_Cutoff"), Metal = Shader.PropertyToID("_Metal"), OutlineMix = Shader.PropertyToID("_OutlineMix"), Posterize = Shader.PropertyToID("_Posterize"),
+            Sat = Shader.PropertyToID("_Sat"), BumpMap = Shader.PropertyToID("_BumpMap"), BumpAmt = Shader.PropertyToID("_BumpAmt"),
+            OrmMap = Shader.PropertyToID("_OrmMap"), OrmAmt = Shader.PropertyToID("_OrmAmt"), Outline = Shader.PropertyToID("_Outline"), CullId = Shader.PropertyToID("_Cull");
 
         public static bool Known(string look) => System.Array.IndexOf(All, look ?? "") >= 0;
 
@@ -35,6 +41,17 @@ namespace BrawlCircuit.Render
                 case "fantasy": soft = 0.14f; band2 = 0.35f; spec = 0.12f; gloss = 36; break;
                 case "plastic": soft = 0.08f; spec = 0.3f; gloss = 60; break;
                 case "pixel": soft = 0; spec = 0; break;
+                case "painted": soft = 0.42f; spec = 0.35f; gloss = 40; metal = 0.7f; outMix = 0.55f; break;
+            }
+            bool painted = look == "painted";
+            m.SetFloat(Sat, painted ? 1.05f : 1.3f);
+            m.SetFloat(BumpAmt, painted && m.GetTexture(BumpMap) != null ? 1 : 0);
+            m.SetFloat(OrmAmt, painted && m.GetTexture(OrmMap) != null ? 1 : 0);
+            m.SetFloat(CullId, painted ? 0 : 2); // painted: the inside faces too, so a gap between fur clumps shows a dark crevice
+            if (painted)
+            {
+                m.SetFloat(Posterize, 0); // (their texture already has its tones: no steps)
+                if (m.GetFloat(Outline) > 0) m.SetFloat(Outline, 0.002f);
             }
             m.SetFloat(ShadeSoft, soft);
             m.SetFloat(Band2, band2);

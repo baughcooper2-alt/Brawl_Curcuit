@@ -38,9 +38,33 @@ Open `BrawlCircuit/` with Unity 6000.0.32f1 (installed at `D:\Unity Editors\6000
 any scene to start the game. To build moves, open `Scenes/CombatVFX_TestArena`, press Play, and pick **MOVE LAB**. SAVE
 there writes the fighter's file in `StreamingAssets/data/characters`.
 
+### Main menu (controller first)
+
+The game opens on the **MAIN MENU** (`Runtime/UI/GameUI.Hub.cs`, `GameUI.HubPages.cs`, `GameUI.HubSelect.cs`). There is no pointer:
+something is always focused, the left stick, d-pad, arrow keys or WASD move the focus, A or Enter selects, B or Esc goes back. The
+mouse cursor only shows once the mouse itself moves, and hides again when a controller or key is used.
+
+- **PLAY**: BRAWL goes to the character select. STORY is coming soon.
+- **CHARACTER SELECT**: a 4 x 3 grid with Darwin and Koko; the other slots are blank and can't be focused. A picks, A again is
+  ready, B steps back. Each player's fighter stands on their pedestal in 3D, playing its idle. Player 2 is a CPU until a
+  second controller presses A (or Enter on the keyboard when player 1 has a controller); against a CPU, player 1 picks its
+  fighter once ready. With everyone ready, left and right pick the stage and A starts.
+- **TRAINING**: DUMMY MODE is the character select, then a match against a standing dummy. HOME-RUN is coming soon.
+- **SETTINGS**: graphics, audio volumes and button mapping. **STATS**: player 1's matches, kept between runs.
+  **CUSTOMIZE** shows the fighter in 3D; its appearance, outfit and colour options are greyed out until they exist.
+  **ONLINE** is laid out; FIND MATCH says online play is coming soon.
+
+Everything on these screens comes from the owner's UI kit, installed into `StreamingAssets/ui/kit` (and its Barlow
+Condensed fonts into `Resources/BrawlCircuit/Fonts`) by `python tools/ui/hub_assets.py <kit folder> <platforms folder>` (the platforms: the character select's P1 / P2 pedestals), which also
+synthesises the menu sounds. In matches, the HUD is a sports broadcast laid out by the owner's broadcast UI pack
+(`GameUI.HubHud.cs`): LIVE, the network's logo and the match rule along the top; player 1's frame, the clock and player
+2's frame along the bottom, with portrait, name, damage, stocks and Surge Meter as live text and sprites. A 2-vs-2 team
+battle uses the duos frames (both teammates in rows, a shared Surge strip, TAG READY). SETTINGS > GRAPHICS > MATCH HUD
+picks the network: BCSN, CAGE, WAC or plain.
+
 ### Quick Play (testing matches)
 
-The game opens on **QUICK PLAY**, one panel with plain buttons (`Runtime/UI/GameUI.QuickPlay.cs`). It needs no menu art. Pick:
+**F1** on the main menu opens **QUICK PLAY**, one panel with plain buttons (`Runtime/UI/GameUI.QuickPlay.cs`). Pick:
 
 - both fighters
 - who player 2 is: a CPU and its level, a dummy that stands still, or a second player
@@ -70,7 +94,7 @@ In a match, a strip at the top lists the test keys:
 - Player 2: the arrow keys to move, `,` attack, `.` special, `/` jump, `'` shield, `;` grab.
 - Controllers take over when they are plugged in.
 
-F1 opens the full title menu, and F1 on the title screen comes back to Quick Play.
+F1 on Quick Play goes back to the main menu.
 
 ### Make your own moves (Move Lab)
 

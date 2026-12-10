@@ -24,7 +24,7 @@ namespace BrawlCircuit.View
             public Camera cam;
             public RenderTexture rt;
             public GameObject platform; // the owner's 3D pedestal under the fighter (null if its model is missing)
-            public float size;          // the pedestal's scale (fighter height * PlatformSpan)
+            public float size, height, x;          // the pedestal's scale (fighter height * PlatformSpan)
             public int settle;          // frames shown so far; at SettleFrames the pedestal is moved up to the feet
         }
 
@@ -102,17 +102,26 @@ namespace BrawlCircuit.View
             float h = Mathf.Max(0.5f, (float)def.height);
             // the fighter in the middle of the pedestal's top, the pedestal sized to them
             if (s.platform == null) s.platform = MakePlatform(root.transform, slot);
-            float d = h * PlatformSpan, bottom = 0;
+            float d = h * PlatformSpan;
             if (s.platform != null)
             {
                 s.platform.transform.localScale = Vector3.one * d;
                 s.size = d;
                 s.settle = 0;
                 s.platform.transform.localPosition = new Vector3(x, -PlatformHalfH * d, 0);
-                bottom = -2 * PlatformHalfH * d - 0.12f * d; // (its front edge, seen from a little above, sits lower still)
             }
-            float top = h * 1.05f;
-            Aim(s, new Vector3(x, (top + bottom) * 0.5f, 0), (top - bottom) * 1.08f, facing);
+            s.height = h;
+            s.x = x;
+            Frame(s, 0);
+        }
+
+        // The shot: the fighter's head to the pedestal's whole base (its front rim, seen from a little above, sits below
+        // its bottom face), with a margin. `platTop`: where the pedestal's top is (moved up to the feet by Ground).
+        void Frame(Spot s, float platTop)
+        {
+            float top = s.height * 1.05f, bottom = 0;
+            if (s.platform != null) bottom = platTop - 2 * PlatformHalfH * s.size - 0.3f * s.size;
+            Aim(s, new Vector3(s.x, (top + bottom) * 0.5f, 0), (top - bottom) * 1.1f, s.facing);
         }
 
         // How far round the pedestal camera swings toward the fighter's front (degrees): the match camera films them side
@@ -189,6 +198,7 @@ namespace BrawlCircuit.View
             if (low == float.MaxValue || Mathf.Abs(low) > s.size * 0.5f) return; // (nothing measured, or something odd: leave it)
             var p = s.platform.transform.localPosition;
             s.platform.transform.localPosition = new Vector3(p.x, low - PlatformHalfH * s.size, p.z);
+            Frame(s, low);
         }
 
         public void Destroy()

@@ -32,6 +32,9 @@ asset does not go in.
 | DudDud | `StreamingAssets/models/duddud.glb` | Brawl Circuit team (owner's original design; mesh generated with Tripo AI, rigged 2026-12) | Proprietary | AI-generated mesh: declare in Steam's content survey |
 | Character-select pedestals | `StreamingAssets/models/props/platform-p*.glb` | Brawl Circuit team (owner's design; meshes generated with Runway image-to-3D) | Proprietary | AI-generated mesh: declare in Steam's content survey |
 | Stages: Brawl Circuit Arena, Canopy Outpost | `StreamingAssets/models/stages/*.glb`, `backdrops/` | Brawl Circuit team (owner's design; meshes generated with Runway image-to-3D, assembled in Blender) | Proprietary | AI-generated mesh: declare in Steam's content survey |
+| Victory set and trophy | `StreamingAssets/models/stages/victory.glb`, `models/props/trophy.glb` | Brawl Circuit team (owner's design; meshes generated with Runway image-to-3D, normalized in Blender) | Proprietary | AI-generated mesh: declare in Steam's content survey |
+| Fighter victory / defeat / VS poses, title, loading and results backgrounds | `StreamingAssets/ui/kit/characters`, `ui/kit/backgrounds`, `ui/kit/results/background.png`, `store/steam` | Brawl Circuit team (generated with an image generator, composed by the owner) | Proprietary | AI-generated art: declare in Steam's content survey |
+| Results, pause, callouts, glyphs, effects | `StreamingAssets/ui/kit/{results,pause,callouts,prompts,fx}` | Brawl Circuit team (native SVG, rasterized) | Proprietary | Callout lettering set in Barlow Condensed (SIL OFL 1.1) |
 
 Check Tripo's terms for the plan the meshes were made on: commercial use depends on it.
 

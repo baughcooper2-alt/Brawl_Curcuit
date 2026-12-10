@@ -96,7 +96,7 @@ namespace BrawlCircuit
         // 1st, 2nd...: the winner (or winning team) first, then by stocks left, then who lasted longer (lost their last
         // stock later), then KOs. A time battle: by KOs (fewer falls ahead on the same: SimWorld.Score). In a team battle a
         // team shares its placing.
-        static int[] Placings(SimWorld w)
+        internal static int[] Placings(SimWorld w)
         {
             int n = w.fighters.Count;
             double Key(Fighter f)
@@ -359,7 +359,12 @@ namespace BrawlCircuit
             resRank = new GUIStyle(selHead) { fontSize = 96, alignment = TextAnchor.MiddleCenter };
             resInfo = new GUIStyle(selName) { fontSize = 17, alignment = TextAnchor.MiddleCenter };
             resOk = new GUIStyle(selName) { fontSize = 17, alignment = TextAnchor.MiddleCenter };
+            resArtNum = new GUIStyle(selHead) { fontSize = 58, alignment = TextAnchor.MiddleCenter };
+            resArtName = new GUIStyle(selName) { fontSize = 30, alignment = TextAnchor.MiddleCenter };
+            resArtPill = new GUIStyle(selName) { fontSize = 20, alignment = TextAnchor.MiddleCenter };
+            resBanner = new GUIStyle(selHead) { fontSize = 92, alignment = TextAnchor.MiddleCenter };
         }
+        GUIStyle resArtNum, resArtName, resArtPill, resBanner;
 
         Color WinnerColor(SimWorld w) =>
             w.winnerTeam >= 0 ? TeamColor(w.winnerTeam) : w.winner >= 0 ? PortColor(w.winner) : Muted;
@@ -482,7 +487,13 @@ namespace BrawlCircuit
         void DrawShowcase(SimWorld world, float w, float h, float t)
         {
             var stage = game.resultsStage;
-            if (stage != null && stage.winnerTex != null) GUI.DrawTexture(new Rect(0, 0, w, h), stage.winnerTex, ScaleMode.ScaleAndCrop, false);
+            if (stage != null && stage.winnerTex != null)
+            {
+                // the victory set has no sky: the results background (the stadium at night) under it
+                var bg = stage.HasSet ? Kit("results/background.png") : null;
+                if (bg != null) GUI.DrawTexture(new Rect(0, 0, w, h), bg, ScaleMode.ScaleAndCrop);
+                GUI.DrawTexture(new Rect(0, 0, w, h), stage.winnerTex, ScaleMode.ScaleAndCrop, bg != null);
+            }
             else ResultsBackdrop(world, w, h, t);
             var vd = stage?.Victory;
             var wc = WinnerColor(world);
@@ -509,7 +520,9 @@ namespace BrawlCircuit
             {
                 float since = stage == null ? t - 0.3f : stage.Skipped ? 9 : stage.SeqTime - stage.WinsAt;
                 float k = calm ? 1 : Mathf.SmoothStep(0, 1, Mathf.Clamp01(since / 0.22f));
-                WinnerBadge(world, new Vector2(40 - (1 - k) * 80, 80), calm ? 1 : Mathf.Lerp(1.25f, 1, k), k);
+                var banner = stage != null && stage.HasSet ? Kit("results/winner-banner.png") : null;
+                if (banner != null) WinnerBanner(world, banner, w, h, k, calm);
+                else WinnerBadge(world, new Vector2(40 - (1 - k) * 80, 80), calm ? 1 : Mathf.Lerp(1.25f, 1, k), k);
                 if (vd != null && !string.IsNullOrEmpty(vd.title))
                     LeanText(new Rect(40, 312, w * 0.5f, 40), "\u201C" + vd.title.ToUpper() + "\u201D", vicTitle, Color.Lerp(accent, Color.white, 0.25f), 2f);
             }
@@ -564,7 +577,9 @@ namespace BrawlCircuit
         int resPhase, resPrev;
         float resPhaseAt, holdSince = -1;
         int resScroll, resVisible = 5; // (the stats' rows: the first shown, how many fit)
-        const float CardW = 240, CardH0 = 404, CardH1 = 480, CardGap = 22;
+        const float CardW = 240, CardH1 = 480, CardGap = 22;
+        // the placements card's height: the place-card art's shape (420 x 620) when it's there, else the drawn card's
+        float CardH0 => Kit("results/place-card-1.png") != null ? CardW * 620f / 420f : 404;
 
         // The players in placing order (a winning team first), an M&M as one.
         List<Fighter> ByPlace(SimWorld world, int[] places)
@@ -598,7 +613,9 @@ namespace BrawlCircuit
             float km = calm ? 1 : Mathf.SmoothStep(0, 1, Mathf.Clamp01(since / 0.45f));
             float stat = Mathf.Lerp(from, target, km);
             bool dealing = resPhase == 2 && resPrev == 0;
-            SelectBackdrop(w, h); // (the fighter select's own background, its blooms behind the cards: RenderResultsBackdrop)
+            var resBg = Kit("results/background.png");
+            if (resBg != null) GUI.DrawTexture(new Rect(0, 0, w, h), resBg, ScaleMode.ScaleAndCrop);
+            else SelectBackdrop(w, h); // (the fighter select's own background, its blooms behind the cards: RenderResultsBackdrop)
             ResultsTitle(world, w, h, dealing ? Mathf.Clamp01(since / 0.35f) : 1);
             // the cards: one design, scaled to fit the row (and the screen's height) and centred
             float cardH = Mathf.Lerp(CardH0, CardH1, stat);
@@ -664,16 +681,33 @@ namespace BrawlCircuit
         {
             var pc = world.teams ? TeamColor(f.team) : PortColor(f.port);
             var old = GUI.color;
+            // the owner's place-card art (results/place-card-<n>.png) for the placements, fading into the stats card
+            var cardArt = Kit("results/place-card-" + Mathf.Clamp(place, 1, 4) + ".png");
+            if (cardArt != null)
+            {
+                if (stat < 0.99f) ResultCardArt(o, f, place, img, alpha * (1 - stat), pop, cardArt, world);
+                if (stat <= 0.01f) { GUI.color = old; return; }
+                alpha *= stat;
+            }
             GUI.color = new Color(1, 1, 1, alpha);
             float H = Mathf.Lerp(CardH0, CardH1, stat);
             Rect R(float x, float y, float ww, float hh) => new Rect(o.x + x, o.y + y, ww, hh);
             bool cpu = PortTag(f.port) == "CPU", first = place == 1;
+            bool okNow = f.port < ready.Length && ready[f.port];
+            // their OK: a glow in their colour round the card (results/place-card-glow-p1 / -p2: P1 red, the rest blue)
+            var glow = okNow && stat > 0.5f ? Kit(f.port == 0 ? "results/place-card-glow-p1.png" : "results/place-card-glow-p2.png") : null;
+            if (glow != null) GUI.DrawTexture(R(-CardW * 20f / 420f, -H * 20f / 620f, CardW * 460f / 420f, H * 660f / 620f), glow);
             // the card: a shadow, the body, a glowing edge in their colour (gold, pulsing gently, round the winner's)
             Fill(R(8, 10, CardW, H), new Color(0, 0, 0, 0.4f), false);
-            Fill(R(0, 0, CardW, H), new Color(0.05f, 0.06f, 0.12f, 0.97f), false);
+            var panel = Kit("results/stats-panel.png");
+            if (panel != null) Slice9(R(0, 0, CardW, H), panel, 48, 24);
+            else Fill(R(0, 0, CardW, H), new Color(0.05f, 0.06f, 0.12f, 0.97f), false);
             var edge = first ? Color.Lerp(PlaceColor(1), Color.white, game.reducedMotion ? 0.2f : 0.2f + 0.2f * Mathf.Sin(Time.unscaledTime * 3)) : Color.Lerp(pc, Color.white, 0.25f);
-            Frame(R(-3, -3, CardW + 6, H + 6), new Color(edge.r, edge.g, edge.b, 0.3f), 3);
-            Frame(R(0, 0, CardW, H), edge, 2);
+            if (panel == null)
+            {
+                Frame(R(-3, -3, CardW + 6, H + 6), new Color(edge.r, edge.g, edge.b, 0.3f), 3);
+                Frame(R(0, 0, CardW, H), edge, 2);
+            }
             // the header: their port tag on a slanted chip, a stripe of their colour
             Fill(R(0, 0, CardW, 30), new Color(0.02f, 0.02f, 0.05f, 1), false);
             Fill(R(0, 28, CardW, 3), pc, false);
@@ -717,8 +751,10 @@ namespace BrawlCircuit
                 var fa = GUI.color;
                 GUI.color = new Color(1, 1, 1, alpha * stat);
                 Fill(foot, new Color(pc.r * 0.8f, pc.g * 0.8f, pc.b * 0.8f, 1), false);
-                bool ok = f.port < ready.Length && ready[f.port];
+                bool ok = okNow;
                 var okR = R(CardW - 92, H - 50, 80, 34);
+                var stamp = ok ? Kit("results/ready-stamp.png") : null;
+                if (stamp != null) GUI.DrawTexture(R(CardW - 112, H - 62, 104, 52), stamp, ScaleMode.ScaleToFit);
                 Plate(okR, ok ? Color.white : new Color(0, 0, 0, 0.35f), Color.clear, 0, 0.3f);
                 LeanText(okR, ok ? "OK!" : "OK  Ⓐ", resOk, ok ? pc : Color.white, ok ? 0.5f : 1.2f);
                 GUI.color = fa;
@@ -924,6 +960,72 @@ namespace BrawlCircuit
                 LeanText(new Rect(bar.x + 14 + embW, bar.y, bar.width - embW, bar.height), name, resBig, Color.white, 3);
             });
             GUI.color = old;
+        }
+
+        // A placements card in the owner's art (results/place-card-<n>.png, 420 x 620, drawn CardW wide): the picture of them
+        // in its portrait window, the placing in its number circle, their name and PLAYER n / CPU n in the bar under it
+        // (the manifest's rects: portrait [48, 160, 324, 320], number circle (210, 85) r 45, stats [48, 488, 324, 88]).
+        void ResultCardArt(Vector2 o, Fighter f, int place, Texture img, float alpha, float pop, Texture2D card, SimWorld world)
+        {
+            float u = CardW / 420f;
+            Rect A(float x, float y, float ww, float hh) => new Rect(o.x + x * u, o.y + y * u, ww * u, hh * u);
+            var pc = world.teams ? TeamColor(f.team) : PortColor(f.port);
+            bool cpu = PortTag(f.port) == "CPU";
+            var old = GUI.color;
+            GUI.color = new Color(1, 1, 1, alpha);
+            GUI.DrawTexture(A(0, 0, 420, 620), card);
+            var pr = A(48, 160, 324, 320);
+            Fill(pr, new Color(pc.r * 0.35f, pc.g * 0.35f, pc.b * 0.35f, 0.85f), false);
+            if (img != null)
+            {
+                GUI.BeginGroup(pr);
+                float ih = pr.width * img.height / Mathf.Max(1f, img.width);
+                GUI.DrawTexture(new Rect(0, (pr.height - ih) * 0.55f, pr.width, ih), img, ScaleMode.StretchToFill, true);
+                GUI.EndGroup();
+            }
+            var tagR = A(58, 170, 96, 40);
+            Plate(tagR, pc, Color.white, 1, 0.3f);
+            LeanText(tagR, PortTag(f.port), resHeadTag, Color.white, 1.2f);
+            var nr = A(48, 488, 324, 50);
+            LeanText(nr, Name(f), resArtName, Color.white, 1.5f);
+            LeanText(A(48, 534, 324, 36), cpu ? "CPU " + (f.port + 1) : "PLAYER " + (f.port + 1), resArtPill, Color.Lerp(pc, Color.white, 0.45f), 1.2f);
+            if (pop > 0)
+            {
+                var c = new Vector2(o.x + 210 * u, o.y + 85 * u);
+                GUI.color = new Color(1, 1, 1, alpha * Mathf.Clamp01(pop * 2));
+                ScaledAbout(c, 1 + 0.9f * (1 - EaseOutBack(pop)), () =>
+                    LeanText(new Rect(c.x - 45 * u, c.y - 45 * u, 90 * u, 90 * u), place.ToString(), resArtNum, Color.white, 2.5f));
+            }
+            GUI.color = old;
+        }
+
+        // The winner's call over the podium shot: the owner's banner plate (results/winner-banner.png, 1600 x 300) low in the
+        // middle, "<NAME> WINS!" on it, sliding up as it lands.
+        void WinnerBanner(SimWorld world, Texture2D banner, float w, float h, float k, bool calm)
+        {
+            string name = world.winnerTeam >= 0 ? FighterView.TeamNames[world.winnerTeam % 4].ToUpper() + " TEAM" : world.winner >= 0 ? Name(world.fighters[world.winner]) : "NO CONTEST";
+            float bw = Mathf.Min(w * 0.62f, 1200), bh = bw * 300f / 1600f;
+            float ease = calm ? 1 : Mathf.SmoothStep(0, 1, k);
+            var r = new Rect((w - bw) / 2, h - bh - 70 + (1 - ease) * 60, bw, bh);
+            var old = GUI.color;
+            GUI.color = new Color(1, 1, 1, k);
+            GUI.DrawTexture(r, banner, ScaleMode.StretchToFill);
+            resBanner.fontSize = Mathf.RoundToInt(bh * 0.4f);
+            LeanText(new Rect(r.x + bw * 0.08f, r.y, bw * 0.84f, bh), world.winner >= 0 || world.winnerTeam >= 0 ? name + " WINS!" : name, resBanner, Color.white, 3);
+            GUI.color = old;
+        }
+
+        // A nine-slice panel: the texture's `border` pixels kept at `screen` size round the edge, the middle stretched.
+        static void Slice9(Rect r, Texture2D t, float border, float screen)
+        {
+            if (Event.current.type != EventType.Repaint || t == null) return;
+            float bu = border / t.width, bv = border / t.height, s = Mathf.Min(screen, r.width / 2, r.height / 2);
+            float[] xs = { r.x, r.x + s, r.xMax - s, r.xMax }, ys = { r.y, r.y + s, r.yMax - s, r.yMax };
+            float[] us = { 0, bu, 1 - bu, 1 }, vs = { 1, 1 - bv, bv, 0 }; // (v from the top down: GUI's y runs down)
+            for (int i = 0; i < 3; i++)
+                for (int j = 0; j < 3; j++)
+                    GUI.DrawTextureWithTexCoords(new Rect(xs[i], ys[j], xs[i + 1] - xs[i], ys[j + 1] - ys[j]), t,
+                        new Rect(us[i], vs[j + 1], us[i + 1] - us[i], vs[j] - vs[j + 1]));
         }
 
         const int StatRowCount = 16;

@@ -150,6 +150,7 @@ namespace BrawlCircuit
         {
             gameWord ??= new GUIStyle(banner) { fontSize = 250, clipping = TextClipping.Overflow, wordWrap = false };
             float k = Mathf.SmoothStep(0, 1, Mathf.Clamp01(since / 0.14f)), cy = h * 0.4f;
+            if (Callout(word == "TIME!" ? "time" : "game", w / 2, cy, w * 0.7f, Mathf.Lerp(1.4f, 1f, k))) return;
             ScaledAbout(new Vector2(w / 2, cy), Mathf.Lerp(1.4f, 1f, k), () => Leaning(cy, 0.2f, () =>
                 GradientText(new Rect(-w * 0.1f, cy - 160, w * 1.2f, 320), word, gameWord, new Color(1f, 0.98f, 0.42f),
                              new Color(0.3f, 0.74f, 0.12f), Color.white, 17f, Ink, 10f)));

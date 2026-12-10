@@ -337,7 +337,7 @@ namespace BrawlCircuit
             if (u < 1) GUI.matrix = canvas * Matrix4x4.Translate(new Vector3(hubGoDir * HubSlideX * (1 - ease), 0, 0));
             switch (screen)
             {
-                case Screen.HubMain: DrawHubMain(); break;
+                case Screen.HubMain: if (hubTitle) DrawHubTitle(); else DrawHubMain(); break;
                 case Screen.HubPlay: DrawHubPlay(); break;
                 case Screen.HubOnline: DrawHubOnline(); break;
                 case Screen.HubCustom: DrawHubCustom(); break;
@@ -359,7 +359,7 @@ namespace BrawlCircuit
                 GUI.color = c0;
                 GUI.matrix = canvas;
             }
-            HubChrome();
+            if (!(hubTitle && screen == Screen.HubMain)) HubChrome();
             if (e.type == EventType.Repaint && hubSpots.Count > 0 && !hubSpots.Exists(s => s.id == hubFocus))
             {
                 // always something focused: where this screen last was, else its first box
@@ -450,6 +450,31 @@ namespace BrawlCircuit
         }
 
         // ---------------------------------------------------------------- MAIN MENU (screen-layouts.json "main")
+
+        // The title screen, once when the game starts: the owner's key art (backgrounds/title.png, both fighters facing off),
+        // the logo in the space it leaves at the top middle ([600, 30, 720, 330]), PRESS A; anything that presses goes on to
+        // the main menu. Without the art: straight to the main menu.
+        bool hubTitle = true;
+
+        void DrawHubTitle()
+        {
+            var bg = Kit("backgrounds/title.png");
+            if (bg == null) { hubTitle = false; DrawHubMain(); return; }
+            HTex(new Rect(0, 0, 1920, 1080), bg, Color.white, ScaleMode.ScaleAndCrop);
+            HTex(new Rect(600, 30, 720, 330), Kit("logos/brawl-circuit-logo.png"), Color.white, ScaleMode.ScaleToFit);
+            float blink = game.reducedMotion ? 1 : 0.55f + 0.45f * Mathf.Cos(Time.unscaledTime * 3.2f);
+            bool pads = Controllers.Pads().Count > 0;
+            HText(new Rect(0, 940, 1920, 80), pads ? "PRESS A TO START" : "PRESS ENTER TO START", 56, new Color(1, 1, 1, blink), TextAnchor.MiddleCenter);
+            hubFocus = "start";
+            if (HubItem("start", new Rect(0, 0, 1920, 1080)))
+            {
+                hubTitle = false;
+                hubFocus = null;
+                hubGoT = Time.unscaledTime;
+                hubGoDir = 1;
+                HubSfx("menu_select");
+            }
+        }
 
         void DrawHubMain()
         {

@@ -1,0 +1,196 @@
+{
+  "fx/hit-light.png": {
+    "file": "fx/hit-light.png",
+    "size": [
+      1024,
+      1024
+    ],
+    "transparent": true,
+    "frames": 16,
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      256,
+      256
+    ],
+    "frame_order": "row-major",
+    "suggested_fps": 30,
+    "blend": "additive recommended; straight-alpha also supported",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "loop": false
+  },
+  "fx/hit-medium.png": {
+    "file": "fx/hit-medium.png",
+    "size": [
+      1024,
+      1024
+    ],
+    "transparent": true,
+    "frames": 16,
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      256,
+      256
+    ],
+    "frame_order": "row-major",
+    "suggested_fps": 30,
+    "blend": "additive recommended; straight-alpha also supported",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "loop": false
+  },
+  "fx/hit-heavy.png": {
+    "file": "fx/hit-heavy.png",
+    "size": [
+      1024,
+      1024
+    ],
+    "transparent": true,
+    "frames": 16,
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      256,
+      256
+    ],
+    "frame_order": "row-major",
+    "suggested_fps": 30,
+    "blend": "additive recommended; straight-alpha also supported",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "loop": false
+  },
+  "fx/ko-blast.png": {
+    "file": "fx/ko-blast.png",
+    "size": [
+      1024,
+      1024
+    ],
+    "transparent": true,
+    "frames": 16,
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      256,
+      256
+    ],
+    "frame_order": "row-major",
+    "suggested_fps": 30,
+    "blend": "additive recommended; straight-alpha also supported",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "loop": false
+  },
+  "fx/psy-ring.png": {
+    "file": "fx/psy-ring.png",
+    "size": [
+      1024,
+      1024
+    ],
+    "transparent": true,
+    "frames": 16,
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      256,
+      256
+    ],
+    "frame_order": "row-major",
+    "suggested_fps": 24,
+    "blend": "additive recommended; straight-alpha also supported",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "loop": false
+  },
+  "fx/muzzle-flash.png": {
+    "file": "fx/muzzle-flash.png",
+    "size": [
+      1024,
+      1024
+    ],
+    "transparent": true,
+    "frames": 16,
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      256,
+      256
+    ],
+    "frame_order": "row-major",
+    "suggested_fps": 30,
+    "blend": "additive recommended; straight-alpha also supported",
+    "pivot": [
+      0.25,
+      0.5
+    ],
+    "loop": false
+  },
+  "fx/dust-puff.png": {
+    "file": "fx/dust-puff.png",
+    "size": [
+      1024,
+      1024
+    ],
+    "transparent": true,
+    "frames": 16,
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      256,
+      256
+    ],
+    "frame_order": "row-major",
+    "suggested_fps": 24,
+    "blend": "additive recommended; straight-alpha also supported",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "loop": false
+  },
+  "fx/landing-ring.png": {
+    "file": "fx/landing-ring.png",
+    "size": [
+      1024,
+      1024
+    ],
+    "transparent": true,
+    "frames": 16,
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      256,
+      256
+    ],
+    "frame_order": "row-major",
+    "suggested_fps": 24,
+    "blend": "additive recommended; straight-alpha also supported",
+    "pivot": [
+      0.5,
+      0.59375
+    ],
+    "loop": false
+  },
+  "fx/shield-bubble.png": {
+    "file": "fx/shield-bubble.png",
+    "size": [
+      512,
+      512
+    ],
+    "transparent": true,
+    "frames": 1,
+    "tintable": true
+  }
+}

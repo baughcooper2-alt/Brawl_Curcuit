@@ -2338,6 +2338,20 @@ namespace BrawlCircuit
         }
 
         // A call-out across the middle of the screen: pops in, with a red-hot speed streak behind it.
+        // One of the owner's call-out pictures (ui/kit/callouts/<name>.png: READY, GO!, GAME!, TIME!, SUDDEN DEATH, KO,
+        // CIRCUIT BREAKER), `width` wide, centred on (cx, cy), scaled about its centre. False: the picture is missing.
+        bool Callout(string name, float cx, float cy, float width, float scale = 1, float alpha = 1)
+        {
+            var t = Kit("callouts/" + name + ".png");
+            if (t == null) return false;
+            float hh = width * t.height / t.width;
+            var old = GUI.color;
+            GUI.color = new Color(old.r, old.g, old.b, old.a * alpha);
+            ScaledAbout(new Vector2(cx, cy), scale, () => GUI.DrawTexture(new Rect(cx - width / 2, cy - hh / 2, width, hh), t));
+            GUI.color = old;
+            return true;
+        }
+
         void Banner(string text, Color top, Color bottom, bool streak, float w, float h, int ageFrames)
         {
             bannerBig ??= new GUIStyle(banner) { fontSize = 138, clipping = TextClipping.Overflow };
@@ -2767,8 +2781,13 @@ namespace BrawlCircuit
             {
                 double left = Mech.COUNTDOWN_FRAMES - world.phaseFrame;
                 if (world.suddenDeath) DrawSuddenDeathTitle(w, h, world.phaseFrame); // (over a new 3-2-1)
-                Banner(left > 100 ? "3" : left > 50 ? "2" : "1", Color.white, new Color(0.72f, 0.78f, 0.9f), false, w, h, world.phaseFrame % 50);
+                // the owner's READY call-out (callouts/ready.png) over the whole countdown, else the 3-2-1
+                if (!Callout("ready", w / 2, h * 0.42f, w * 0.62f, Mathf.Lerp(1.3f, 1f, Mathf.SmoothStep(0, 1, Mathf.Clamp01(world.phaseFrame / 8f)))))
+                    Banner(left > 100 ? "3" : left > 50 ? "2" : "1", Color.white, new Color(0.72f, 0.78f, 0.9f), false, w, h, world.phaseFrame % 50);
             }
+            else if (world.phase == "playing" && world.phaseFrame < 50 && !arena && Kit("callouts/go.png") != null)
+                Callout("go", w / 2, h * 0.42f, w * 0.62f, Mathf.Lerp(1.4f, 1f, Mathf.SmoothStep(0, 1, Mathf.Clamp01(world.phaseFrame / 8f))),
+                        Mathf.Clamp01((50 - world.phaseFrame) / 10f));
             else if (world.phase == "playing" && world.phaseFrame < 50 && !arena)
                 Banner("FIGHT!", new Color(1f, 0.95f, 0.45f), new Color(1f, 0.45f, 0.08f), true, w, h, world.phaseFrame);
             else if (world.phase == "gameover" && !game.resultsShown)
@@ -2890,14 +2909,24 @@ namespace BrawlCircuit
             Fill(new Rect(0, 0, w, h), new Color(0.01f, 0.02f, 0.05f, 0.55f), false);
             float extra = 0;
             var r = new Rect(w / 2 - 270, 120, 540, 456 + extra);
-            GUI.Box(r, GUIContent.none, box);
+            // the owner's pause panel (ui/kit/pause: a nine-slice panel, its header plate across the top), else the box
+            var pausePanel = Kit("pause/panel.png");
+            if (pausePanel != null) Slice9(r, pausePanel, 48, 28);
+            else GUI.Box(r, GUIContent.none, box);
             if (pauseSongs)
             {
                 DrawPauseSongs(r);
                 Hints(r.yMax + 14, w / 2, ("A", "Play / switch"), ("D-PAD", "Move"), ("B", "Back"));
                 return;
             }
-            Title(new Vector2(r.x + 28, r.y + 14), "PAUSED");
+            var pauseHead = Kit("pause/header.png");
+            if (pauseHead != null)
+            {
+                var hr = new Rect(r.x, r.y - 22, r.width, r.width * 140f / 900f);
+                GUI.DrawTexture(hr, pauseHead);
+                HText(hr, "PAUSED", 46, Color.white, TextAnchor.MiddleCenter, false);
+            }
+            else Title(new Vector2(r.x + 28, r.y + 14), "PAUSED");
             float by = r.y + 96, bw = r.width - 56;
             var resume = new Rect(r.x + 28, by, bw, 52);
             NavDefault(resume);

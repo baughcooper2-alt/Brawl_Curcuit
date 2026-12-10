@@ -97,6 +97,7 @@ namespace BrawlCircuit
         {
             sdBig ??= new GUIStyle(banner) { fontSize = 84, clipping = TextClipping.Overflow, wordWrap = false };
             float k = Mathf.SmoothStep(0, 1, Mathf.Clamp01(age / 10f));
+            if (Callout("sudden-death", w / 2, h * 0.2f, w * 0.5f, Mathf.Lerp(1.5f, 1f, k))) return;
             ScaledAbout(new Vector2(w / 2, h * 0.2f), Mathf.Lerp(1.5f, 1f, k), () =>
                 GradientText(new Rect(0, h * 0.2f - 60, w, 120), "SUDDEN DEATH", sdBig, new Color(1f, 0.6f, 0.5f), new Color(0.75f, 0.06f, 0.08f), Color.white, 7f, Ink, 4f));
         }
@@ -351,6 +352,8 @@ namespace BrawlCircuit
             float room = w - tx - 40, wide = breakerCall.CalcSize(new GUIContent(big)).x, fit = wide > room ? room / wide : 1;
             if (own != null)
                 OutlinedText(new Rect(tx + 6, cy + 58, w, 40), "CIRCUIT BREAKER", breakerName, Rainbow(t * 1.5f, 0.35f), 2);
+            // (the owner's CIRCUIT BREAKER call-out picture for the shared call; a fighter's own name stays lettered)
+            if (own == null && Callout("circuit-breaker", tx + Mathf.Min(room, 900) / 2, cy + 12, Mathf.Min(room, 900), pulse)) return;
             ScaledAbout(new Vector2(tx, cy + 12), pulse * fit, () =>
                 GradientText(new Rect(tx, cy - 46, w / Mathf.Max(0.2f, fit), 116), big, breakerCall, Rainbow(t * 1.5f, 0.35f), Rainbow(t * 1.5f + 0.15f), Color.white, 6f, Ink, 3f));
         }

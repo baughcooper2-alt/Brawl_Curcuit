@@ -275,7 +275,9 @@ namespace BrawlCircuit
                 var tex = Portrait(who);
                 if (tex != null) GUI.DrawTexture(new Rect(r.x + 12, r.y + 4, 64, 64), tex, ScaleMode.ScaleAndCrop);
                 OutlinedText(new Rect(r.x + 84, r.y + 2, 80, 42), "P" + (port + 1), koBig, pc, 1.5f);
-                OutlinedText(new Rect(r.x + 140, r.y + 2, 110, 42), down ? "DOWN" : "K.O.", koBig, Color.white, 1.5f);
+                var koPic = down ? null : Kit("callouts/ko.png");
+                if (koPic != null) GUI.DrawTexture(new Rect(r.x + 136, r.y + 4, 110, 40), koPic, ScaleMode.ScaleToFit);
+                else OutlinedText(new Rect(r.x + 140, r.y + 2, 110, 42), down ? "DOWN" : "K.O.", koBig, Color.white, 1.5f);
                 GUI.Label(new Rect(r.x + 86, r.y + 42, 160, 22), name.ToUpper(), koSmall);
                 GUI.color = old;
             }

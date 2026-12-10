@@ -179,9 +179,18 @@ namespace BrawlCircuit.View
 
         void Ground(Spot s)
         {
+            float low = LowestPoint(s.view.root, root.transform);
+            if (low == float.MaxValue || Mathf.Abs(low) > s.size * 0.5f) return; // (nothing measured, or something odd: leave it)
+            var p = s.platform.transform.localPosition;
+            s.platform.transform.localPosition = new Vector3(p.x, low - PlatformHalfH * s.size, p.z);
+            Frame(s, low);
+        }
+
+        // The lowest point of a posed fighter (its skinned meshes as posed now), as a height in `space`. float.MaxValue: none.
+        public static float LowestPoint(GameObject fighter, Transform space)
+        {
             float low = float.MaxValue;
-            var space = root.transform;
-            foreach (var r in s.view.root.GetComponentsInChildren<Renderer>())
+            foreach (var r in fighter.GetComponentsInChildren<Renderer>())
             {
                 if (!r.enabled || !r.gameObject.activeInHierarchy) continue;
                 if (r is SkinnedMeshRenderer smr && smr.sharedMesh != null)
@@ -195,10 +204,7 @@ namespace BrawlCircuit.View
                 else if (r is MeshRenderer && r.GetComponent<MeshFilter>()?.sharedMesh is Mesh mesh)
                     foreach (var v in mesh.vertices) low = Mathf.Min(low, space.InverseTransformPoint(r.transform.TransformPoint(v)).y);
             }
-            if (low == float.MaxValue || Mathf.Abs(low) > s.size * 0.5f) return; // (nothing measured, or something odd: leave it)
-            var p = s.platform.transform.localPosition;
-            s.platform.transform.localPosition = new Vector3(p.x, low - PlatformHalfH * s.size, p.z);
-            Frame(s, low);
+            return low;
         }
 
         public void Destroy()

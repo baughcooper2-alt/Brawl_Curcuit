@@ -192,10 +192,13 @@ namespace BrawlCircuit
                 HText(new Rect(stocks.x, stocks.y - 8 * k, stocks.width, stocks.height + 16 * k), "KOs  " + f.stats.kos, Mathf.RoundToInt(stocks.height * 1.3f), Color.white, TextAnchor.MiddleLeft);
             else
             {
-                var stock = KitIcon("stock", true);
-                float d = stocks.height, gap = d * 0.45f;
+                // the fighter's own head (icons/stock-<fighter>.png, untinted), else the kit's stock pip in their colour
+                string sid = f.baseChar ?? f.charId;
+                var head = Kit("icons/stock-" + (sid == "duddud" ? "koko" : sid) + ".png");
+                var stock = head ?? KitIcon("stock", true);
+                float d = stocks.height * (head != null ? 1.5f : 1), gap = d * (head != null ? 0.1f : 0.45f), sy = stocks.y - (d - stocks.height) / 2;
                 int shown = Mathf.Min(f.stocks, 6);
-                for (int s = 0; s < shown; s++) HTex(new Rect(stocks.x + s * (d + gap), stocks.y, d, d), stock, pc, ScaleMode.ScaleToFit);
+                for (int s = 0; s < shown; s++) HTex(new Rect(stocks.x + s * (d + gap), sy, d, d), stock, head != null ? Color.white : pc, ScaleMode.ScaleToFit);
                 if (f.stocks > 6) HText(new Rect(stocks.x + 6 * (d + gap), stocks.y - 6 * k, 80 * k, d + 12 * k), "x" + f.stocks, Mathf.RoundToInt(d * 1.2f), Color.white, TextAnchor.MiddleLeft);
             }
 

@@ -11,7 +11,7 @@
 //   pixel    Terraria Guy: nothing added (his flat pixel-art pieces stay flat)
 //   painted  the owner's detailed, textured fighters (Darwin, Koko): their texture as painted (no colour steps, no
 //            saturation boost), a smooth wrap of light, their normal map and occlusion / roughness / metal map (gloss
-//            and chrome only where the map says), a thinner ink line tinted toward the surface, and their inside faces drawn dark (a gap
+//            and chrome only where the map says), no ink line (it traced every loose fur clump), and their inside faces drawn dark (a gap
 //            between fur clumps reads as a crevice, not a hole)
 // The speculars and sheen follow the REFLECTIONS setting (Gfx: global _BC_Reflect). Presentation only.
 using UnityEngine;
@@ -51,7 +51,9 @@ namespace BrawlCircuit.Render
             if (painted)
             {
                 m.SetFloat(Posterize, 0); // (their texture already has its tones: no steps)
-                if (m.GetFloat(Outline) > 0) m.SetFloat(Outline, 0.002f);
+                // no ink line: their fur is hundreds of loose clumps, each traced on its own, so the line ran along every
+                // clump's edge inside the body and read as cracks
+                m.SetFloat(Outline, 0);
             }
             m.SetFloat(ShadeSoft, soft);
             m.SetFloat(Band2, band2);

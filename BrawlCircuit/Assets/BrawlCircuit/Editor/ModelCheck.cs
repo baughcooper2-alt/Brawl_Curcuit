@@ -18,7 +18,7 @@ namespace BrawlCircuit.EditorTools
             "upperarm.l", "lowerarm.l", "hand.l", "handslot.l", "upperarm.r", "lowerarm.r", "hand.r", "handslot.r",
             "upperleg.l", "lowerleg.l", "foot.l", "toes.l", "upperleg.r", "lowerleg.r", "foot.r", "toes.r",
         };
-        const int TriangleBudget = 35000;
+        const int TriangleBudget = 55000; // (bodies kept at half: lower, their loose fur clumps cracked apart)
 
         [MenuItem("Brawl Circuit/Check Fighter Models")]
         public static void Menu() => Check();

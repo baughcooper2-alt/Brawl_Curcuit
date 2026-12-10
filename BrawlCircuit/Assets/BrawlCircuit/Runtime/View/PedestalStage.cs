@@ -13,7 +13,7 @@ namespace BrawlCircuit.View
     public class PedestalStage
     {
         const float Fov = 30, Spacing = 60;
-        const int TexW = 480, TexH = 640;
+        const int TexW = 960, TexH = 1280; // (sharp on a 4K screen: thin gaps between fur clumps don't flicker)
 
         class Spot
         {

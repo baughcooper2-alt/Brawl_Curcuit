@@ -17,6 +17,9 @@ python ..\rigfix\seams.py darwin_anim.glb darwin_final.glb   # keeps texture sea
 Copy-Item darwin_final.glb $M\models\darwin.glb
 ```
 
+The GLB carries Blender's own tangents (`export_tangents`): the game's loader uses them for the normal map, which
+lit every texture seam as a thin line on tangents it guessed itself.
+
 `animate.py` reads the rigged GLB (bind pose, no clips) and does the following:
 
 - It poses the rig from the spec's key poses, with its own forward kinematics and two-bone IK for the arms, the legs

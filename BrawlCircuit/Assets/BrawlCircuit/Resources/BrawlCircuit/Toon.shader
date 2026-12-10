@@ -221,7 +221,7 @@ Shader "BrawlCircuit/Toon"
                 c = saturate(c) * _Dim;
                 // an inside face (Cull Off: the painted fighters, whose fur is loose clumps): seen through a gap between
                 // them, drawn as the shade of a crevice rather than a hole to whatever is behind
-                if (facing < 0) c *= 0.4;
+                if (facing < 0) c *= 0.8; // (a touch darker than the outside: blends in, no dark line)
                 float3 n = normalize(i.wn) * (facing < 0 ? -1 : 1);
                 if (_BumpAmt > 0)
                 {

@@ -853,7 +853,7 @@ for t in arm.animation_data.nla_tracks:
     t.mute = False
 bpy.ops.export_scene.gltf(filepath=DST, export_format="GLB", export_animations=True, export_animation_mode="ACTIONS",
                           export_skins=True, export_morph=False, export_apply=False, export_yup=True, export_texcoords=True,
-                          export_normals=True, export_materials="EXPORT", export_all_influences=False,
+                          export_normals=True, export_tangents=True, export_materials="EXPORT", export_all_influences=False,
                           export_force_sampling=True, export_frame_step=1, export_reset_pose_bones=True,
                           export_optimize_animation_size=False)
 print("FAILED " + json.dumps(failed))

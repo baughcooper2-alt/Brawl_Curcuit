@@ -505,7 +505,17 @@ namespace BrawlCircuit.View
                     for (int i = 0; i < n; i++) ns[i] = new Vector3(-nrm[i * 3], nrm[i * 3 + 1], nrm[i * 3 + 2]);
                     mesh.normals = ns;
                 }
-                var uv = Json.Has(attrs, "TEXCOORD_0") ? ReadFloats(Json.Int(attrs, "TEXCOORD_0")) : null;
+                // The exporter's own (MikkTSpace) tangents: the space the normal map was baked in. Guessed tangents differ
+                // on the two sides of every texture seam, and the normal map then lit each seam as a thin line. Mirrored
+                // in x like the positions, which flips the bitangent's handedness.
+                var tan = Json.Has(attrs, "TANGENT") ? ReadFloats(Json.Int(attrs, "TANGENT")) : null;
+                if (tan != null && tan.Length == n * 4)
+                {
+                    var ts = new Vector4[n];
+                    for (int i = 0; i < n; i++) ts[i] = new Vector4(-tan[i * 4], tan[i * 4 + 1], tan[i * 4 + 2], -tan[i * 4 + 3]);
+                    mesh.tangents = ts;
+                }
+                var uv =Json.Has(attrs, "TEXCOORD_0") ? ReadFloats(Json.Int(attrs, "TEXCOORD_0")) : null;
                 if (uv != null)
                 {
                     var us = new Vector2[n];

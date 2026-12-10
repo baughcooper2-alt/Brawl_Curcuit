@@ -104,7 +104,8 @@ Nothing comes over from the prototype unless we know it may be sold.
       so Move Lab reach, strikes, props and hit reactions find them; toes and handslot bones added; the stray
       icosphere and the baked test clip removed. Darwin re-skinned from a closed stand-in body, so the arms hold
       their shape when raised or out (the fur used to stretch from the chest). DudDud's pistols now follow his hands.
-      Darwin 96,191 to 28,856 triangles, DudDud 101,228 to 32,921.
+      Darwin 96,191 to 49,319 triangles (with his undercoat), DudDud 101,228 to 45,552: the bodies are kept at half,
+      their texture seams welded first (lower, the loose fur clumps cracked apart).
 - [ ] Rig follow-ups: light specks in Darwin's fur after decimation; no finger bones. (DudDud's claws now take his pistols in the attacks that need them.)
 - [ ] One or two original stages
 - [x] Controller-first menus from the owner's mockups: main menu, PLAY, ONLINE, CUSTOMIZE, SETTINGS, STATS, TRAINING and the

@@ -26,9 +26,9 @@ RENAME = {
 
 CFG = {
     # decimate ratio per mesh name prefix (1 = keep); reweight: meshes re-skinned with heat weights
-    "darwin": {"ratio": {"Darwin_Body": 0.30, "Darwin_brain_dome": 0.30}, "reweight": ["Darwin_Body"],
+    "darwin": {"ratio": {"Darwin_Body": 0.50, "Darwin_brain_dome": 0.30}, "reweight": ["Darwin_Body"],
                "rigid": {"Darwin_brain_dome": None}, "guns_to_hands": False},
-    "duddud": {"ratio": {"Duddud_Body": 0.28, "Duddud_backpack": 0.22, "Duddud_gun": 0.3, "Duddud_mech": 0.3},
+    "duddud": {"ratio": {"Duddud_Body": 0.50, "Duddud_backpack": 0.22, "Duddud_gun": 0.3, "Duddud_mech": 0.3},
                "reweight": [], "rigid": {}, "guns_to_hands": True},
 }[who]
 

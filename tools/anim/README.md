@@ -41,6 +41,16 @@ lit every texture seam as a thin line on tangents it guessed itself.
   units, at a named frame.
 - With a sheet folder, it renders each key pose from the side and the front, for review.
 
+A spec's `SMOOTH` (Darwin's: `{"freq": 0.6, "damp": 0.6, "lead": 2}`) runs every non-looping clip's spine, chest, neck,
+head and arms through a damped spring that chases the keyed poses. Moves ease out of the stance instead of popping on frame 1,
+carry a little past a strike and settle instead of freezing, and nothing flips in one frame. The legs are left as keyed, so
+planted feet don't slide and the hips don't tear. On each hit frame the pose is pinned to the keyed one, so hitboxes keep their
+reach and timing. A move that tears when smoothed is baked as keyed (the report's `"smooth": false`); a move's own
+`"smooth": False` turns it off.
+
+A spec's `DESIGN_HEIGHT` is the height its box sizes were written for. After `scale_fighter.py` changes `HEIGHT`, `apply.py`
+scales the spec's radii, events, holds, reflectors, throw points and shots by `HEIGHT / DESIGN_HEIGHT`.
+
 `apply.py` writes each spec move's `data` into the fighter's JSON. Every hitbox sits on its hit point from the report,
 unless the box gives its own `x` / `y`. It also maps the move to its clip in `models.json` (`rigs.<rig>.moves`). The
 impact fraction is the first active frame, so the game's time-warp lands the clip's hit on that frame.

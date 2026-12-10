@@ -420,6 +420,74 @@ def frames_of(mv):
     return [build(state_at(nk, f)) for f in range(mv["frames"])], [k[0] for k in keys]
 
 
+# --- smoothing: follow-through and settle ---------------------------------------------------------------------------------
+# A spec's SMOOTH = {"freq": w, "damp": z, "lead": d} runs every non-looping clip's body and arm bones (not the legs: a
+# lagging thigh tears the fur at the hip, and planted feet would slide) through a damped spring that chases the keyed pose: each bone eases out of the stance
+# instead of popping on frame 1, carries a little past a strike and settles back instead of freezing in the held pose,
+# and never turns further in a frame than the spring can (no one-frame flips). On the move's hit frames the pose is the
+# keyed one exactly (eased in over two frames), so every hitbox keeps its reach and timing. "lead" chases the pose that many frames
+# ahead, so the spring's lag doesn't make the strikes late. The last SMOOTH_LAND frames ease back onto the keyed pose so
+# the clip still ends where it was keyed. The check, the hit points and the clip all use the smoothed poses.
+SMOOTH_UPPER = ("spine", "chest", "neck", "head", "shoulder", "upperarm", "lowerarm", "hand")
+SMOOTH_LAND = 4
+SMOOTH_SUB = 4  # spring sub-steps a frame (stable at these stiffnesses)
+
+
+def _qlog(q):
+    """A turn as a rotation vector (radians): the shortest way round."""
+    if q.w < 0: q = -q
+    ax, ang = q.to_axis_angle()
+    return Vector(ax) * ang
+
+
+def _qexp(v):
+    ang = v.length
+    return Quaternion() if ang < 1e-9 else Quaternion(v / ang, ang)
+
+
+NO_SMOOTH = False  # (set while a move is tried again as keyed: its smoothed version tore)
+
+
+def smooth(mv, poses):
+    cfg = getattr(spec, "SMOOTH", None)
+    if not cfg or mv.get("loop") or mv.get("smooth") is False or len(poses) < 4 or os.environ.get("ANIM_NOSMOOTH") or NO_SMOOTH: return poses
+    w0, z, lead = float(cfg.get("freq", 0.6)), float(cfg.get("damp", 0.6)), int(cfg.get("lead", 2))
+    names = [n for n in ORDER if n.split(".")[0] in SMOOTH_UPPER]
+    n = len(poses)
+    out = []
+    for p in poses:
+        q = Pose()
+        q.basis = {k: m.copy() for k, m in p.basis.items()}
+        out.append(q)
+    dt = 1.0 / SMOOTH_SUB
+    hit_frames = sorted({h["frame"] for h in mv.get("hits", [])})
+    for name in names:
+        keyed = [p.basis[name].to_quaternion() for p in poses]
+        cur, vel = keyed[0].copy(), Vector((0, 0, 0))
+        got = []
+        for f in range(n):
+            target = keyed[min(n - 1, f + lead)]
+            for _ in range(SMOOTH_SUB):
+                err = _qlog(target @ cur.inverted())
+                vel += (err * (w0 * w0) - vel * (2 * z * w0)) * dt
+                cur = _qexp(vel * dt) @ cur
+                cur.normalize()
+            got.append(cur.copy())
+        got[0] = keyed[0]
+        for f in hit_frames:  # on the hit frames, exactly as keyed (the hitboxes' reach and timing), eased in and out
+            for d, k in ((-2, 0.35), (-1, 0.7), (0, 1.0), (1, 0.6), (2, 0.25)):
+                g = f + d
+                if 0 < g < n: got[g] = got[g].slerp(keyed[g], k)  # (a frame already on the keyed pose stays there)
+        for i in range(1, SMOOTH_LAND + 1):  # back onto the keyed ending
+            f = n - 1 - SMOOTH_LAND + i
+            if f > 0: got[f] = got[f].slerp(keyed[f], i / SMOOTH_LAND)
+        for f in range(n):
+            loc = poses[f].basis[name].to_translation()
+            out[f].basis[name] = Matrix.Translation(loc) @ got[f].to_matrix().to_4x4()
+    for q in out: q.cache = {}
+    return out
+
+
 # --- writing a clip ------------------------------------------------------------------------------------------------------
 def write_action(name, poses):
     act = bpy.data.actions.new(name)
@@ -882,19 +950,36 @@ STEPS = ((1.0, 1.0), (1.0, 0.5), (1.0, 0.0), (0.7, 0.7), (0.7, 0.0), (0.45, 0.45
          (0.0, 0.0))
 BODY = ("rot", "at")
 FULL = AMP
-for mv in [m for m in spec.MOVES if not ONLY or m["move"] in ONLY.split(",")]:
+def attempt(mv):
+    """The move at the most exaggeration its body holds together under (see STEPS): its poses, key frames and check."""
+    global AMP
     base = None
     for tb, tl in (STEPS if FULL and mv.get("exaggerate") is not False and (mv.get("hits") or mv.get("data")) else ((0.0, 0.0),)):
         AMP = {k: 1 + (v - 1) * (tb if k in BODY else tl) for k, v in FULL.items()} if FULL and (tb or tl) else None
         poses, keyframes = frames_of(mv)
+        poses = smooth(mv, poses)
         worst = measure(mv, poses)
         if not (tb or tl): break
         if passes(worst): break
         if base is None:
             AMP = None
-            base = measure(mv, frames_of(mv)[0])
+            base = measure(mv, smooth(mv, frames_of(mv)[0]))
         if not passes(base) and no_worse(worst, base): break
     worst["amp"] = [tb, tl]
+    return poses, keyframes, worst
+
+
+for mv in [m for m in spec.MOVES if not ONLY or m["move"] in ONLY.split(",")]:
+    NO_SMOOTH = False
+    poses, keyframes, worst = attempt(mv)
+    worst["smooth"] = bool(getattr(spec, "SMOOTH", None)) and not mv.get("loop")
+    if worst["smooth"] and not passes(worst):  # smoothed, it tore: as keyed instead, if that holds together better
+        NO_SMOOTH = True
+        p2, k2, w2 = attempt(mv)
+        if passes(w2) or w2["bad"] < worst["bad"]:
+            poses, keyframes, worst = p2, k2, w2
+            worst["smooth"] = False
+        NO_SMOOTH = False
     hits = []
     for h in mv.get("hits", []):
         p = poses[h["frame"]]

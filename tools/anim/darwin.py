@@ -3,6 +3,7 @@
 # Each move's "data" is its game data (apply.py writes it into characters/darwin.json): every box's "hit" is the index of
 # the hit point it sits on (its place comes from the animation), the rest is its own numbers.
 HEIGHT = 24
+DESIGN_HEIGHT = 20  # (the boxes below were sized when he was 20 tall: apply.py scales them to HEIGHT)
 ISLAND_WEIGHTS = "bones"  # (animate.py: each fur clump follows one bone, shared only near a joint)
 SHRUG = 0.3  # (animate.py: the collarbone takes part of every arm swing, so blended shoulder clumps fold less)
 UNDERCOAT = {"faces": 3000, "inset": 0.008, "color": (0.34, 0.16, 0.08)}  # (animate.py: a solid skin under the fur clumps)
@@ -32,6 +33,9 @@ PALM_R = (-70, 0, 0)   # the right hand turned palm forward
 # Attacks pushed past their keyed poses so they read from the match camera (animate.py's exaggeration): bigger turns and
 # wind-ups, a deeper crouch, longer reach (the hitboxes follow the new hit points).
 EXAGGERATE = {"rot": 1.7, "at": 1.8, "reach": 1.3, "end": 1.3}
+# Follow-through and settle on every non-looping clip (animate.py's smooth): a damped spring chasing the keyed poses,
+# about 10 frames a swing, a small overshoot, chasing 2 frames ahead so the strikes stay on time.
+SMOOTH = {"freq": 0.6, "damp": 0.6, "lead": 2}
 
 MOVES = [
     # --- jab: open palm to the chest, backhand chop, two-finger thrust with a psychic pop -----------------------------------

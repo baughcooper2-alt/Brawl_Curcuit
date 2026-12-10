@@ -22,6 +22,29 @@ models = json.load(open(models_path, encoding="utf-8"))
 rig = models["rigs"][models["profiles"][char["model"]["profile"]]["rig"]]
 rig.setdefault("moves", {})
 
+# The spec's own lengths (box radii, a box's own x / y, events', holds', reflectors' and throws' points, shots' sizes)
+# were written for a fighter DESIGN_HEIGHT tall; the hit points come from the bake at HEIGHT. Grown or shrunk since
+# (scale_fighter.py), they're scaled by HEIGHT / DESIGN_HEIGHT so they keep to the body.
+K = spec.HEIGHT / getattr(spec, "DESIGN_HEIGHT", spec.HEIGHT)
+
+
+def _sc(o, keys):
+    if isinstance(o, dict):
+        for k in keys:
+            if isinstance(o.get(k), (int, float)) and not isinstance(o.get(k), bool): o[k] = round(o[k] * K, 3)
+
+
+def scaled(d):
+    d = json.loads(json.dumps(d))
+    if K == 1: return d
+    for b in d.get("boxes", []): _sc(b, ("r", "x", "y"))
+    for e in d.get("events", []): _sc(e, ("x", "y"))
+    for h in (d["hold"] if isinstance(d.get("hold"), list) else [d.get("hold")]): _sc(h, ("x", "y"))
+    _sc(d.get("reflect"), ("x", "y", "r"))
+    _sc(d.get("throw"), ("releaseX", "releaseY"))
+    return d
+
+
 DEFAULTS = {"fkb": 0, "hitlag": 1, "sdi": 1, "shieldDmg": 0, "group": 0, "rehit": 0, "type": "hit"}
 ORDER = ("id", "start", "end", "x", "y", "r", "dmg", "angle", "bkb", "kbg", "fkb", "hitlag", "sdi", "shieldDmg", "group",
          "rehit", "type")
@@ -42,6 +65,7 @@ for mv in spec.MOVES:
             profile.setdefault("strides", {})[key] = round(per_sec / mv["cadence"], 3)
     d = mv.get("data")
     if not d: continue
+    d = scaled(d)
     hits = rep["hits"]
     boxes = []
     for i, b in enumerate(d.get("boxes", [])):
@@ -68,7 +92,9 @@ for alias, src in getattr(spec, "ALIASES", {}).items():
 
 # shots and thrown things the moves fire (the spec's PROJECTILES), each with its hitbox filled out like a move's
 for pid, pj in getattr(spec, "PROJECTILES", {}).items():
-    pj = dict(pj)
+    pj = json.loads(json.dumps(pj))
+    _sc(pj, ("r",))
+    _sc(pj["hitbox"], ("r", "x", "y"))
     pj["hitbox"] = {k: dict(DEFAULTS, id=0, start=0, end=0, x=0, y=0, **pj["hitbox"])[k] for k in ORDER}
     char.setdefault("projectiles", {})[pid] = pj
 

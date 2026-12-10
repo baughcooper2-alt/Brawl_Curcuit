@@ -407,8 +407,8 @@ namespace BrawlCircuit
                 HTex(new Rect(x + 84, y + 6, 44, 44), KitIcon("arrow-right", true), Color.white, ScaleMode.ScaleToFit);
                 HText(new Rect(x + 140, y, 260, 56), onPick ? "NAVIGATE" : "CHANGE", 38, Color.white, TextAnchor.MiddleLeft);
             }
-            HBody(new Rect(HW - 760, HH - 70, 380, 50), "F1  QUICK PLAY (TESTING)", 26, HMuted, TextAnchor.MiddleRight);
-            HTex(new Rect(HW - 340, HH - 110, 300, 96), Kit("logos/bcsn-logo.png"), Color.white, ScaleMode.ScaleToFit);
+            // (no BCSN logo in the menus: the network's mark is on the fight HUD only)
+            HBody(new Rect(HW - 460, HH - 70, 400, 50), "F1  QUICK PLAY (TESTING)", 26, HMuted, TextAnchor.MiddleRight);
         }
 
         // A button prompt: the kit's A / B disc (a controller) or a key cap (the keyboard), then what it does.

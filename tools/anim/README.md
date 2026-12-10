@@ -57,7 +57,8 @@ impact fraction is the first active frame, so the game's time-warp lands the cli
 
 `darwin.py` and `duddud.py` are the specs. Darwin's follows the owner's move list (2026-12-09): so far its 15 attacks (jab 1-3, no rapid jab; dash attack, tilts,
 smashes, aerials), the psychic ones with the violet `magic` spark in `data/hitfx.json`. DudDud (shown as Koko) follows the owner's move list
-(2026-12-09): those 15 plus his specials (down special a claw counter, its strike `counterHit`), grabs, pummel, throws, get-up attacks and ledge attack,
+(2026-12-09): those 15 plus his specials (side special a ricochet trick-shot and down special a servo-dash pistol whip since
+2026-12-10; `counterHit` is his old counter's strike, no longer used), grabs, pummel, throws, get-up attacks and ledge attack,
 and 12 state clips, adding lying, lying down, getting up, holding and hanging.
 Their headers give the rig's measurements. The damage and knockback numbers are a first pass: tune them in the Move
 Lab or in the spec.
@@ -93,6 +94,12 @@ Limits of the rigs:
   length, the hits dealt in it) into `duddud.json`. Run it after `apply.py`. Its clips (`DudDud_BreakerCall`,
   `DudDud_BreakerShot`) are in `duddud.py` with no move data: the cutscene plays them by name.
 - A spec's `ALIASES` (`{"pivotGrab": "grab"}`) gives a move another move's data and clip.
+- A spec's `DATA_MOVES` are moves with no clip of their own: each names the move whose clip it plays (`"like"`) and gives
+  its own `data`; its boxes sit on that move's hit points unless they give `x` / `y`. Both specs use them for the Surge
+  Meter's amplified specials (`nspecialAmp`...) and Darwin's break (`burst`, his psychic dome on his down special's clip).
+- Koko's break (`burst`) backflips with the move's `viewFlip` (`{"from", "to", "turns"}`): the game turns the whole model
+  over in the screen plane, since a keyed hip flip crushes the legs (their IK targets stay below him). A key that turns
+  the hips past 180° also comes back the long way on the clip's automatic end key: give a last key that holds the turn.
 - Darwin's Circuit Breaker, Checkmate, is all in `darwin.py`: its clips (`breaker`, the strikes, `breakerFinish`) and
   its `breaker` entry (in `CHAR`, with the `mate` numbers). The game moves him between rivals; the clips only pose him.
 - A spec's `CHAR` sets top-level fields of the fighter's JSON. Darwin's `gearMoves` swaps his throws for his Gravity

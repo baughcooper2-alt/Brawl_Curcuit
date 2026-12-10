@@ -18,7 +18,7 @@ namespace BrawlCircuit.GameInput
         public string name;
         public PadMap map;
         public bool tapJump = true;
-        public int rightStick;       // right stick: Move (like the left stick), or a C-stick doing Smash attacks / Tilt attacks
+        public int rightStick = Smash; // right stick: Move (like the left stick), or a C-stick doing Smash attacks / Tilt attacks
         public const int Move = 0, Smash = 1, Tilt = 2;
         public bool CStick => rightStick != Move;    // the right stick is a C-stick (aerials in the air either way)
         public bool CStickTilt => rightStick == Tilt; // ...doing tilts on the ground instead of smashes
@@ -39,6 +39,7 @@ namespace BrawlCircuit.GameInput
         {
             All.Clear();
             loaded = true;
+            bool migrate = !PlayerPrefs.HasKey("bc.presets.v2"); // (before the new default layout: see the end)
             int n = PlayerPrefs.GetInt("bc.presets", 0);
             for (int i = 0; i < n; i++)
             {
@@ -53,6 +54,15 @@ namespace BrawlCircuit.GameInput
                     map = PadMap.Deserialize(parts[4], Controllers.Standard),
                     stickSense = parts.Length > 5 && int.TryParse(parts[5], out int ss) ? Mathf.Clamp(ss, 0, 2) : ControlPreset.SenseNormal,
                 });
+            }
+            // Presets saved with the old default layout (A attack / B special, right stick moving) move to the new default
+            // (A special / B attack, right stick smash attacks) once. A preset laid out differently keeps its buttons.
+            if (migrate)
+            {
+                foreach (var p in All)
+                    if (Controllers.MigrateOldDefault(p.map) && p.rightStick == ControlPreset.Move) p.rightStick = ControlPreset.Smash;
+                PlayerPrefs.SetInt("bc.presets.v2", 1);
+                Save();
             }
         }
 
@@ -99,7 +109,7 @@ namespace BrawlCircuit.GameInput
         public static ControlPreset Create(PadMap template)
         {
             if (!loaded) Load();
-            var p = new ControlPreset { name = UniqueName("PLAYER " + (All.Count + 1)), map = (template ?? Controllers.Standard).Clone() };
+            var p = new ControlPreset { name = UniqueName("PLAYER " + (All.Count + 1)), map = (template ?? Controllers.Standard).Clone(), rightStick = ControlPreset.Smash };
             p.map.name = "Preset";
             All.Add(p);
             Save();

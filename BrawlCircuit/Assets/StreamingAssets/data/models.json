@@ -620,6 +620,26 @@
         "tauntUp": [
           "Darwin_TauntUp",
           0.261
+        ],
+        "nspecialAmp": [
+          "Darwin_NSpecial",
+          0.244
+        ],
+        "sspecialAmp": [
+          "Darwin_SSpecial",
+          0.256
+        ],
+        "uspecialAmp": [
+          "Darwin_USpecial",
+          0.116
+        ],
+        "dspecialAmp": [
+          "Darwin_DSpecial",
+          0.091
+        ],
+        "burst": [
+          "Darwin_DSpecial",
+          0.091
         ]
       }
     },
@@ -789,7 +809,7 @@
         ],
         "sspecial": [
           "DudDud_SSpecial",
-          0.195
+          0.243
         ],
         "uspecial": [
           "DudDud_USpecial",
@@ -801,7 +821,7 @@
         ],
         "dspecial": [
           "DudDud_DSpecial",
-          0.105
+          0.282
         ],
         "counterHit": [
           "DudDud_CounterHit",
@@ -818,6 +838,26 @@
         "tauntUp": [
           "DudDud_TauntUp",
           0.237
+        ],
+        "burst": [
+          "DudDud_Burst",
+          0.051
+        ],
+        "nspecialAmp": [
+          "DudDud_NSpecial",
+          0.227
+        ],
+        "sspecialAmp": [
+          "DudDud_SSpecial",
+          0.243
+        ],
+        "uspecialAmp": [
+          "DudDud_USpecial",
+          0.077
+        ],
+        "dspecialAmp": [
+          "DudDud_DSpecial",
+          0.282
         ]
       }
     }

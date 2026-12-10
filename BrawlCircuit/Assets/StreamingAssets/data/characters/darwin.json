@@ -90,6 +90,121 @@
         "rehit": 0,
         "type": "hit"
       }
+    },
+    "psyRingHi": {
+      "speed": 1.9,
+      "vy": 0.55,
+      "life": 34,
+      "gravity": 0,
+      "r": 4.8,
+      "visual": "smokering",
+      "color": 11832575,
+      "burst": "psyPop",
+      "hitbox": {
+        "id": 0,
+        "start": 0,
+        "end": 0,
+        "x": 0,
+        "y": 0,
+        "r": 4.8,
+        "dmg": 5,
+        "angle": 85,
+        "bkb": 55,
+        "kbg": 35,
+        "fkb": 0,
+        "hitlag": 0.8,
+        "sdi": 1,
+        "shieldDmg": 0,
+        "group": 0,
+        "rehit": 0,
+        "type": "hit"
+      }
+    },
+    "psyRingMid": {
+      "speed": 2.1,
+      "life": 34,
+      "gravity": 0,
+      "r": 4.8,
+      "visual": "smokering",
+      "color": 11832575,
+      "burst": "psyPop",
+      "hitbox": {
+        "id": 0,
+        "start": 0,
+        "end": 0,
+        "x": 0,
+        "y": 0,
+        "r": 4.8,
+        "dmg": 5,
+        "angle": 85,
+        "bkb": 55,
+        "kbg": 35,
+        "fkb": 0,
+        "hitlag": 0.8,
+        "sdi": 1,
+        "shieldDmg": 0,
+        "group": 0,
+        "rehit": 0,
+        "type": "hit"
+      }
+    },
+    "psyRingLo": {
+      "speed": 1.9,
+      "vy": -0.45,
+      "life": 34,
+      "gravity": 0,
+      "r": 4.8,
+      "visual": "smokering",
+      "color": 11832575,
+      "burst": "psyPop",
+      "hitbox": {
+        "id": 0,
+        "start": 0,
+        "end": 0,
+        "x": 0,
+        "y": 0,
+        "r": 4.8,
+        "dmg": 5,
+        "angle": 85,
+        "bkb": 55,
+        "kbg": 35,
+        "fkb": 0,
+        "hitlag": 0.8,
+        "sdi": 1,
+        "shieldDmg": 0,
+        "group": 0,
+        "rehit": 0,
+        "type": "hit"
+      }
+    },
+    "psyPop": {
+      "speed": 0,
+      "life": 6,
+      "gravity": 0,
+      "r": 7.2,
+      "visual": "none",
+      "explode": 6,
+      "pierce": true,
+      "reflect": false,
+      "hitbox": {
+        "id": 0,
+        "start": 0,
+        "end": 0,
+        "x": 0,
+        "y": 0,
+        "r": 7.2,
+        "dmg": 3,
+        "angle": 85,
+        "bkb": 45,
+        "kbg": 30,
+        "fkb": 0,
+        "hitlag": 1,
+        "sdi": 1,
+        "shieldDmg": 0,
+        "group": 0,
+        "rehit": 0,
+        "type": "hit"
+      }
     }
   },
   "moves": {
@@ -2278,6 +2393,357 @@
         }
       ],
       "hitboxes": []
+    },
+    "nspecialAmp": {
+      "kind": "special",
+      "anim": "nspecialAmp",
+      "total": 46,
+      "airDrift": 0.4,
+      "landingLag": 12,
+      "events": [
+        {
+          "f": 1,
+          "t": "fallCap",
+          "v": 0.4
+        },
+        {
+          "f": 11,
+          "t": "fx",
+          "id": "psyRing",
+          "x": 15.6,
+          "y": 12.0,
+          "v": 10
+        },
+        {
+          "f": 14,
+          "t": "fx",
+          "id": "psyRing",
+          "x": 15.6,
+          "y": 12.0,
+          "v": 13
+        },
+        {
+          "f": 18,
+          "t": "fx",
+          "id": "psyBurst",
+          "x": 15.6,
+          "y": 12.0,
+          "v": 8
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 11,
+          "end": 16,
+          "x": 15.6,
+          "y": 12.0,
+          "r": 9.0,
+          "dmg": 9,
+          "angle": 80,
+          "bkb": 70,
+          "kbg": 60,
+          "fkb": 0,
+          "hitlag": 1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit",
+          "hold": 90
+        },
+        {
+          "id": 1,
+          "start": 11,
+          "end": 16,
+          "x": 11.5,
+          "y": 16.19,
+          "r": 6.0,
+          "dmg": 9,
+          "angle": 80,
+          "bkb": 70,
+          "kbg": 60,
+          "fkb": 0,
+          "hitlag": 1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit",
+          "hold": 90
+        }
+      ]
+    },
+    "sspecialAmp": {
+      "kind": "special",
+      "anim": "sspecialAmp",
+      "total": 44,
+      "airDrift": 0.5,
+      "landingLag": 10,
+      "reflect": {
+        "from": 9,
+        "to": 18,
+        "x": 10.8,
+        "y": 12.0,
+        "r": 13.2
+      },
+      "events": [
+        {
+          "f": 1,
+          "t": "fallCap",
+          "v": 0.5
+        },
+        {
+          "f": 11,
+          "t": "fx",
+          "id": "psyBurst",
+          "x": 12.0,
+          "y": 12.0,
+          "v": 8
+        },
+        {
+          "f": 11,
+          "t": "proj",
+          "id": "psyRingHi",
+          "x": 10.8,
+          "y": 16.8
+        },
+        {
+          "f": 11,
+          "t": "proj",
+          "id": "psyRingMid",
+          "x": 10.8,
+          "y": 12.0
+        },
+        {
+          "f": 11,
+          "t": "proj",
+          "id": "psyRingLo",
+          "x": 10.8,
+          "y": 7.2
+        }
+      ]
+    },
+    "uspecialAmp": {
+      "kind": "special",
+      "anim": "uspecialAmp",
+      "total": 44,
+      "helpless": true,
+      "landingLag": 18,
+      "airDrift": 0,
+      "ledgeGrabFrom": 8,
+      "intangible": [
+        4,
+        13
+      ],
+      "hidden": [
+        5,
+        12
+      ],
+      "events": [
+        {
+          "f": 1,
+          "t": "vel",
+          "x": 0.0,
+          "y": 0.0
+        },
+        {
+          "f": 1,
+          "t": "gravity",
+          "v": 0
+        },
+        {
+          "f": 4,
+          "t": "fx",
+          "id": "psyBurst",
+          "x": 0.0,
+          "y": 12.0,
+          "v": 9
+        },
+        {
+          "f": 5,
+          "t": "stickVel",
+          "v": 5.6
+        },
+        {
+          "f": 12,
+          "t": "velMul",
+          "x": 0.144,
+          "y": 0.144
+        },
+        {
+          "f": 13,
+          "t": "fx",
+          "id": "psyRing",
+          "x": 0.0,
+          "y": 12.0,
+          "v": 13
+        },
+        {
+          "f": 20,
+          "t": "gravity",
+          "v": 0.5
+        },
+        {
+          "f": 30,
+          "t": "gravity",
+          "v": 1
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 13,
+          "end": 17,
+          "x": 0.0,
+          "y": 12.0,
+          "r": 12.0,
+          "dmg": 9,
+          "angle": 70,
+          "bkb": 60,
+          "kbg": 70,
+          "fkb": 0,
+          "hitlag": 1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ]
+    },
+    "dspecialAmp": {
+      "kind": "special",
+      "anim": "dspecialAmp",
+      "total": 40,
+      "airDrift": 0.4,
+      "breaksGrab": true,
+      "intangible": [
+        1,
+        12
+      ],
+      "events": [
+        {
+          "f": 1,
+          "t": "vel",
+          "y": 0.0
+        },
+        {
+          "f": 1,
+          "t": "fallCap",
+          "v": 0.5
+        },
+        {
+          "f": 4,
+          "t": "fx",
+          "id": "psyBurst",
+          "x": 0.0,
+          "y": 13.2,
+          "v": 12
+        },
+        {
+          "f": 6,
+          "t": "fx",
+          "id": "psyRing",
+          "x": 0.0,
+          "y": 13.2,
+          "v": 15
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 5,
+          "end": 10,
+          "x": 0.0,
+          "y": 13.2,
+          "r": 15.6,
+          "dmg": 10,
+          "angle": 361,
+          "bkb": 75,
+          "kbg": 60,
+          "fkb": 0,
+          "hitlag": 1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ]
+    },
+    "burst": {
+      "kind": "special",
+      "anim": "burst",
+      "total": 40,
+      "intangible": [
+        1,
+        30
+      ],
+      "events": [
+        {
+          "f": 1,
+          "t": "vel",
+          "x": 0.0,
+          "y": 0.0
+        },
+        {
+          "f": 1,
+          "t": "gravity",
+          "v": 0
+        },
+        {
+          "f": 2,
+          "t": "fx",
+          "id": "psyRing",
+          "x": 0.0,
+          "y": 13.2,
+          "v": 16
+        },
+        {
+          "f": 10,
+          "t": "fx",
+          "id": "psyRing",
+          "x": 0.0,
+          "y": 13.2,
+          "v": 20
+        },
+        {
+          "f": 20,
+          "t": "fx",
+          "id": "psyRing",
+          "x": 0.0,
+          "y": 13.2,
+          "v": 18
+        },
+        {
+          "f": 30,
+          "t": "gravity",
+          "v": 1
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 2,
+          "end": 8,
+          "x": 0.0,
+          "y": 13.2,
+          "r": 20.4,
+          "dmg": 1,
+          "angle": 361,
+          "bkb": 75,
+          "kbg": 0,
+          "fkb": 0,
+          "hitlag": 1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit",
+          "hold": 45
+        }
+      ]
     }
   },
   "gearMoves": {

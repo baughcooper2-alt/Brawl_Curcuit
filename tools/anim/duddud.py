@@ -579,21 +579,19 @@ MORE_MOVES = [
               (36, {"arm.r": None, "arm.l": None, "chest": {"rot": (0, 0, 0)}})],
      "hits": [], "data": {"kind": "special", "total": 45, "airDrift": 0.6,
                           "events": [{"f": 1, "t": "fallCap", "v": 0.6}] + shots([10, 12, 14, 16, 18, 20], x=7, y=7)}},
-    # side: a flying "superman" punch, the right claw thrust out in front
-    {"move": "sspecial", "clip": "DudDud_SSpecial", "frames": 42, "air": True,
-     "keys": [(0, HANDS), (5, {"hips": {"rot": (-6, 0, 0)}, "mech.r": {"to": (-0.20, 0.90, -0.24), "pole": (-0.3, 1, -0.6)}}, "out"),
-              (8, {"hips": {"rot": (40, 0, 0)}, "spine": {"rot": (6, 0, 0)}, "tail": {"rot": (30, 0, 0)},
-                   "mech.r": {"to": (0.62, 0.56, -0.12), "pole": (-0.3, 1, -0.5)},
-                   "leg.r": {"to": (-0.14, 0.14, -0.08), "pole": (1, 0, 0)}, "leg.l": {"to": (-0.16, 0.16, 0.14), "pole": (1, 0, 0)},
-                   "arm.r": {"to": (0.08, 0.40, -0.16), "pole": ELBOW_R, "rel": 1}, "arm.l": {"to": (0.08, 0.40, 0.24), "pole": ELBOW_L, "rel": 1}}, "in"),
-              (20, {"hips": {"rot": (38, 0, 0)}}),
-              (32, {"hips": {"rot": (0, 0, 0)}, "spine": {"rot": (0, 0, 0)}, "tail": {"rot": (0, 0, 0)}, "mech.r": {"to": REST_TIP_R, "pole": MECH_R},
-                    "leg.r": None, "leg.l": None, "arm.r": None, "arm.l": None})],
-     "hits": [{"frame": 8, "bone": "mech_forearm.r", "t": 1.0}, {"frame": 8, "bone": "mech_forearm.r", "t": 0.4}],
-     "data": {"kind": "special", "total": 42, "turn": True, "oncePerAir": True, "airDrift": 0, "landingLag": 14,
-              "events": [{"f": 1, "t": "vel", "x": 0, "y": 0}, {"f": 1, "t": "gravity", "v": 0}, {"f": 7, "t": "vel", "x": 2.6, "y": 0},
-                         {"f": 21, "t": "velMul", "x": 0.35}, {"f": 21, "t": "gravity", "v": 0.6}, {"f": 30, "t": "gravity", "v": 1}],
-              "boxes": [box(0, 8, 20, 5.0, 11, 40, 50, 80), box(1, 8, 20, 4.0, 9, 40, 50, 80)]}},
+    # side: Ricochet Trick-Shot. Both pistols angled down at the floor ahead, one shot each: they bounce once off it and
+    # come up into whoever's there
+    {"move": "sspecial", "clip": "DudDud_SSpecial", "frames": 38, "air": True,
+     "keys": [(0, HANDS), (5, {"hips": {"at": (0, -0.03, 0), "rot": (8, 0, 0)}, "chest": {"rot": (6, 0, 0)},
+                               "arm.r": {"to": (0.26, 0.30, -0.08), "pole": ELBOW_R}, "arm.l": {"to": (0.24, 0.32, 0.16), "pole": ELBOW_L}}, "out"),
+              (9, {"arm.r": {"to": (0.22, 0.35, -0.08), "pole": ELBOW_R}, "chest": {"rot": (2, 0, 0)}}),
+              (11, {"arm.r": {"to": (0.26, 0.30, -0.08), "pole": ELBOW_R}, "arm.l": {"to": (0.20, 0.37, 0.16), "pole": ELBOW_L}}),
+              (14, {"arm.l": {"to": (0.24, 0.32, 0.16), "pole": ELBOW_L}, "chest": {"rot": (4, 0, 0)}}),
+              (28, {"hips": {"at": (0, 0, 0), "rot": (0, 0, 0)}, "chest": {"rot": (0, 0, 0)}, "arm.r": None, "arm.l": None})],
+     "hits": [],
+     "data": {"kind": "special", "total": 38, "airDrift": 0.5, "landingLag": 10,
+              "events": [{"f": 1, "t": "fallCap", "v": 0.5}, {"f": 9, "t": "proj", "id": "trickShot", "x": 6, "y": 6},
+                         {"f": 11, "t": "proj", "id": "trickShotLow", "x": 6, "y": 5}]}},
     # up: both pistols pointed straight down, firing, the recoil carrying him up
     {"move": "uspecial", "clip": "DudDud_USpecial", "frames": 40, "air": True,
      "keys": [(0, HANDS), (3, {"hips": {"rot": (-4, 0, 0)}, "arm.r": {"to": (0.14, 0.30, -0.14), "pole": (-1, -0.3, -0.3)},
@@ -606,17 +604,22 @@ MORE_MOVES = [
               "events": [{"f": 1, "t": "vel", "x": 0, "y": 0}, {"f": 3, "t": "vel", "y": 3.4}, {"f": 3, "t": "gravity", "v": 0.45},
                          {"f": 18, "t": "gravity", "v": 1}]
                         + [{"f": f, "t": "proj", "id": "bulletDown", "x": 3, "y": 3} for f in (3, 5, 7, 9, 11, 13, 15)]}},
-    # down: a counter. The claws cross in front of him as a guard; struck while they're crossed (frames 6-24), he throws
-    # them open and stabs forward with both (counterHit, the blow's damage times 1.25, at least 8)
-    {"move": "dspecial", "clip": "DudDud_DSpecial", "frames": 58, "air": True,
-     "keys": [(0, HANDS), (5, {"hips": {"rot": (4, 0, 0)}, "chest": {"rot": (6, 0, 0)},
-                               "mech.l": {"to": (0.30, 0.62, -0.02), "pole": (-1, 0.6, 0.6)}, "mech.r": {"to": (0.30, 0.66, 0.22), "pole": (-1, 0.6, -0.6)}}, "in"),
-              (24, {"mech.l": {"to": (0.29, 0.61, -0.02), "pole": (-1, 0.6, 0.6)}, "mech.r": {"to": (0.29, 0.65, 0.22), "pole": (-1, 0.6, -0.6)}}),
-              lift_claws(44, hips={"rot": (0, 0, 0)}, chest={"rot": (0, 0, 0)})],
-     "hits": [],
-     "data": {"kind": "special", "total": 58, "airDrift": 0.4, "animAt": 6,
-              "events": [{"f": 1, "t": "vel", "y": 0}, {"f": 1, "t": "fallCap", "v": 0.5}],
-              "counter": {"from": 6, "to": 24, "move": "counterHit", "mult": 1.25, "min": 8}}},
+    # down: Servo-Dash & Pistol Whip. The backpack's servos fire him forward low, and the right pistol cracks across
+    # whoever's in front
+    {"move": "dspecial", "clip": "DudDud_DSpecial", "frames": 40, "air": True,
+     "keys": [(0, HANDS), (4, {"hips": {"at": (0, -0.03, 0), "rot": (10, 0, 0)}, "tail": {"rot": (20, 0, 0)},
+                               "arm.r": {"to": (0.02, 0.50, -0.24), "pole": (0, -1, -0.6)}, "arm.l": {"to": (0.16, 0.38, 0.20), "pole": ELBOW_L},
+                               "mech.l": {"to": (-0.26, 0.86, 0.30), "pole": (-1, 0.3, 0.4)}, "mech.r": {"to": (-0.26, 0.90, -0.12), "pole": (-1, 0.3, -0.4)}}, "out"),
+              (9, {"hips": {"at": (0, -0.03, 0), "rot": (16, 0, 0)}, "tail": {"rot": (28, 0, 0)}}),
+              (12, {"chest": {"rot": (0, 12, 0)}, "arm.r": {"to": (0.46, 0.50, -0.08), "pole": ELBOW_R}}, "in"),
+              (18, {"chest": {"rot": (0, 10, 0)}, "arm.r": {"to": (0.44, 0.48, -0.08), "pole": ELBOW_R}}),
+              (30, {"hips": {"at": (0, 0, 0), "rot": (0, 0, 0)}, "tail": {"rot": (0, 0, 0)}, "chest": {"rot": (0, 0, 0)}, "arm.r": None, "arm.l": None,
+                    "mech.l": {"to": REST_TIP_L, "pole": MECH_L}, "mech.r": {"to": REST_TIP_R, "pole": MECH_R}})],
+     "hits": [{"frame": 12, "bone": "hand.r"}, {"frame": 12, "bone": "lowerarm.r"}],
+     "data": {"kind": "special", "total": 40, "oncePerAir": True, "airDrift": 0.2, "landingLag": 12,
+              "events": [{"f": 1, "t": "vel", "x": 0, "y": 0}, {"f": 1, "t": "gravity", "v": 0}, {"f": 5, "t": "vel", "x": 2.8, "y": 0},
+                         {"f": 16, "t": "velMul", "x": 0.3}, {"f": 16, "t": "gravity", "v": 0.6}, {"f": 26, "t": "gravity", "v": 1}],
+              "boxes": [box(0, 11, 15, 4.6, 9, 45, 45, 75), box(1, 11, 15, 3.6, 8, 45, 45, 75)]}},
     {"move": "counterHit", "clip": "DudDud_CounterHit", "frames": 36, "air": True,
      "keys": [(0, {"hips": {"rot": (4, 0, 0)}, "chest": {"rot": (6, 0, 0)},
                    "mech.l": {"to": (0.30, 0.62, -0.02), "pole": (-1, 0.6, 0.6)}, "mech.r": {"to": (0.30, 0.66, 0.22), "pole": (-1, 0.6, -0.6)}}),
@@ -711,3 +714,81 @@ MOVES = MOVES + [
                     "arm.r": None, "arm.l": None}, "inout")],
      "data": {"kind": "ground", "total": 60, "boxes": []}},
 ]
+
+
+# --- the Surge Meter (Sim/Engine/Meter.cs) -------------------------------------------------------------------------------
+# His break: a flashbang canister down at his feet that leaves whoever's close dazed, and a backflip away firing down.
+MOVES = MOVES + [
+    {"move": "burst", "clip": "DudDud_Burst", "frames": 40, "air": True,
+     "keys": [(0, HANDS), (3, {"hips": {"at": (0, -0.04, 0), "rot": (10, 0, 0)}, "arm.l": {"to": (0.12, 0.16, 0.18), "pole": ELBOW_L},
+                               "leg.r": {"off": (0.03, 0.06, 0)}, "leg.l": {"off": (0.02, 0.05, 0)}}, "out"),
+              (7, {"hips": {"at": (0, 0.02, 0), "rot": (-14, 0, 0)}, "chest": {"rot": (-8, 0, 0)}, "tail": {"rot": (30, 0, 0)},
+                   "arm.r": {"to": (0.14, 0.30, -0.14), "pole": (-1, -0.3, -0.3)}, "arm.l": {"to": (0.14, 0.30, 0.22), "pole": (-1, -0.3, 0.3)},
+                   "leg.r": {"off": (0.05, 0.12, 0)}, "leg.l": {"off": (0.04, 0.11, 0)}}),
+              (22, {"tail": {"rot": (10, 0, 0)}}, "in"),
+              (32, {"hips": {"at": (0, 0, 0), "rot": (0, 0, 0)}, "chest": {"rot": (0, 0, 0)}, "tail": {"rot": (0, 0, 0)},
+                    "arm.r": None, "arm.l": None, "leg.r": None, "leg.l": None})],
+     "hits": [],
+     "data": {"kind": "special", "total": 40, "intangible": [1, 18], "airDrift": 0.3, "viewFlip": {"from": 5, "to": 22, "turns": 1},
+              "events": [{"f": 1, "t": "vel", "x": 0, "y": 0}, {"f": 1, "t": "gravity", "v": 0},
+                         {"f": 2, "t": "proj", "id": "flashbang", "x": 1, "y": 1},
+                         {"f": 5, "t": "vel", "x": -1.6, "y": 2.6}, {"f": 5, "t": "gravity", "v": 0.7},
+                         {"f": 9, "t": "proj", "id": "bulletDown", "x": 0, "y": 6}, {"f": 12, "t": "proj", "id": "bulletDown", "x": 0, "y": 8},
+                         {"f": 15, "t": "proj", "id": "bulletDown", "x": 0, "y": 6}, {"f": 24, "t": "gravity", "v": 1}]}},
+]
+
+# Amplified specials (both bumpers early in a special, 1 bar): no clips of their own, each plays the special it grows out
+# of (apply.py's DATA_MOVES).
+DATA_MOVES = [
+    # Overclocked Mag-Dump: eight rounds as fast as the pistols cycle, then an explosive one
+    {"move": "nspecialAmp", "like": "nspecial",
+     "data": {"kind": "special", "total": 45, "airDrift": 0.6,
+              "events": [{"f": 1, "t": "fallCap", "v": 0.6}] + shots([10, 11, 12, 13, 14, 15, 16, 17], x=7, y=7)
+                        + [{"f": 21, "t": "proj", "id": "slug", "x": 7, "y": 7}]}},
+    # Pinball Crossfire: four rounds off the floor, each bouncing up to three times and turning after whoever's nearest
+    {"move": "sspecialAmp", "like": "sspecial",
+     "data": {"kind": "special", "total": 38, "airDrift": 0.5, "landingLag": 10,
+              "events": [{"f": 1, "t": "fallCap", "v": 0.5}, {"f": 9, "t": "proj", "id": "pinball", "x": 6, "y": 6},
+                         {"f": 10, "t": "proj", "id": "pinballLow", "x": 6, "y": 5}, {"f": 11, "t": "proj", "id": "pinball", "x": 6, "y": 7},
+                         {"f": 12, "t": "proj", "id": "pinballLow", "x": 6, "y": 6}]}},
+    # Gun-Kata Spiral: a ring of rounds every way at once, and a higher climb
+    {"move": "uspecialAmp", "like": "uspecial",
+     "data": {"kind": "special", "total": 40, "helpless": True, "landingLag": 22, "turn": True, "airDrift": 0, "ledgeGrabFrom": 18,
+              "steer": {"from": 3, "to": 16, "speed": 0.9},
+              "events": [{"f": 1, "t": "vel", "x": 0, "y": 0}, {"f": 3, "t": "vel", "y": 4.3}, {"f": 3, "t": "gravity", "v": 0.4},
+                         {"f": 18, "t": "gravity", "v": 1}]
+                        + [{"f": 4, "t": "proj", "id": "ring%d" % k, "x": 0, "y": 7} for k in range(8)]
+                        + [{"f": 10, "t": "proj", "id": "ring%d" % k, "x": 0, "y": 7} for k in range(8)]}},
+    # Hydraulic Haymaker: armoured through the dash, then both barrels point-blank
+    {"move": "dspecialAmp", "like": "dspecial",
+     "data": {"kind": "special", "total": 40, "oncePerAir": True, "airDrift": 0.2, "landingLag": 12, "armor": {"from": 3, "to": 15},
+              "events": [{"f": 1, "t": "vel", "x": 0, "y": 0}, {"f": 1, "t": "gravity", "v": 0}, {"f": 5, "t": "vel", "x": 3.2, "y": 0},
+                         {"f": 16, "t": "velMul", "x": 0.3}, {"f": 16, "t": "gravity", "v": 0.6}, {"f": 26, "t": "gravity", "v": 1}],
+              "boxes": [box(0, 11, 15, 5.2, 15, 40, 60, 95), box(1, 11, 15, 4.2, 13, 40, 60, 95)]}},
+]
+
+PROJECTILES.update({
+    # the trick shots: angled down at the floor, one bounce back up (the second one steeper)
+    "trickShot": {"speed": 2.8, "vy": -1.5, "life": 40, "gravity": 0, "r": 1.6, "visual": "beam", "color": 0xFFD84A, "bounces": 1, "bounceK": 1.0,
+                  "hitbox": {"r": 1.6, "dmg": 5, "angle": 70, "bkb": 35, "kbg": 45, "hitlag": 0.8}},
+    "trickShotLow": {"speed": 2.4, "vy": -2.1, "life": 40, "gravity": 0, "r": 1.6, "visual": "beam", "color": 0xFFD84A, "bounces": 1, "bounceK": 1.0,
+                     "hitbox": {"r": 1.6, "dmg": 5, "angle": 70, "bkb": 35, "kbg": 45, "hitlag": 0.8}},
+    "pinball": {"speed": 2.8, "vy": -1.5, "life": 80, "gravity": 0, "r": 1.6, "visual": "beam", "color": 0xFF9A3A, "bounces": 3, "bounceK": 1.0,
+                "homing": 2.5, "hitbox": {"r": 1.6, "dmg": 4, "angle": 70, "bkb": 30, "kbg": 40, "hitlag": 0.7}},
+    "pinballLow": {"speed": 2.4, "vy": -2.2, "life": 80, "gravity": 0, "r": 1.6, "visual": "beam", "color": 0xFF9A3A, "bounces": 3, "bounceK": 1.0,
+                   "homing": 2.5, "hitbox": {"r": 1.6, "dmg": 4, "angle": 70, "bkb": 30, "kbg": 40, "hitlag": 0.7}},
+    # the Mag-Dump's last round: it bursts where it lands
+    "slug": {"speed": 3.0, "life": 26, "gravity": 0, "r": 2.0, "visual": "beam", "color": 0xFF6A2A, "burst": "slugBlast",
+             "hitbox": {"r": 2.0, "dmg": 4, "angle": 45, "bkb": 30, "kbg": 30, "hitlag": 0.8}},
+    "slugBlast": {"speed": 0, "life": 6, "gravity": 0, "r": 6, "visual": "none", "explode": 6, "pierce": True, "reflect": False,
+                  "hitbox": {"r": 6, "dmg": 8, "angle": 45, "bkb": 55, "kbg": 75}},
+    # the flashbang: a blinding pop at his feet that leaves whoever's close dazed
+    "flashbang": {"speed": 0, "life": 6, "gravity": 0, "r": 9, "visual": "none", "explode": 9, "pierce": True, "reflect": False,
+                  "hitbox": {"r": 9, "dmg": 3, "angle": 90, "bkb": 0, "kbg": 0, "stun": 50}},
+})
+# the Gun-Kata ring: eight rounds, one every 45 degrees
+for _k in range(8):
+    _a = math.radians(_k * 45)
+    PROJECTILES["ring%d" % _k] = {"speed": round(3.0 * math.cos(_a), 3), "vy": round(3.0 * math.sin(_a), 3), "life": 16, "gravity": 0, "r": 1.5,
+                                  "visual": "beam", "color": 0xFFD84A,
+                                  "hitbox": {"r": 1.5, "dmg": 2, "angle": 361, "bkb": 25, "kbg": 30, "hitlag": 0.6}}

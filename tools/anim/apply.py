@@ -52,8 +52,15 @@ ORDER = ("id", "start", "end", "x", "y", "r", "dmg", "angle", "bkb", "kbg", "fkb
 profile = models["profiles"][char["model"]["profile"]]
 rig.setdefault("states", {})
 SPEED = {"walk": "walkSpeed", "run": "runSpeed", "dash": "initialDash"}
-for mv in spec.MOVES:
-    rep = report[mv["move"]]
+# DATA_MOVES: moves with no clip of their own that play another move's ("like": the amplified specials, a break): their
+# boxes sit on that move's hit points ("hit" indexes them) unless they give "x" / "y".
+LIKE = {}
+for mv in getattr(spec, "DATA_MOVES", []):
+    LIKE[mv["move"]] = mv["like"]
+for mv in spec.MOVES + getattr(spec, "DATA_MOVES", []):
+    like = mv.get("like")
+    rep = report[like or mv["move"]]
+    if like: mv = dict(mv, clip=next(m["clip"] for m in spec.MOVES if m["move"] == like), frames=next(m["frames"] for m in spec.MOVES if m["move"] == like))
     if not rep["ok"] and mv["clip"] not in ALLOW:
         sys.exit("%s did not pass the deformation check: fix it before applying" % mv["clip"])
     for key in mv.get("state", []):  # a state clip (idle, walk, ...); a walk / run's stride from its cadence at full speed
@@ -69,7 +76,7 @@ for mv in spec.MOVES:
     hits = rep["hits"]
     boxes = []
     for i, b in enumerate(d.get("boxes", [])):
-        h = hits[b["hit"]]
+        h = hits[b["hit"]] if b.get("hit") is not None and b["hit"] < len(hits) else {"x": 0, "y": 0}
         box = dict(DEFAULTS, id=i, x=h["x"], y=h["y"])
         box.update({k: v for k, v in b.items() if k != "hit"})
         boxes.append(dict({k: box[k] for k in ORDER}, **{k: v for k, v in box.items() if k not in ORDER}))  # (and any extra: "trip")
@@ -83,6 +90,9 @@ for mv in spec.MOVES:
     if "throw" in d: starts = [d["throw"]["frame"] - 3]
     if "pummel" in d: starts = [d["pummel"]["frame"]]
     first = d.get("animAt", mv.get("impact", min(starts) if starts else int(d["total"] * 0.3)))
+    if like and like in rig["moves"]:
+        rig["moves"][mv["move"]] = list(rig["moves"][like])  # (the clip timed as the move it plays)
+        continue
     rig["moves"][mv["move"]] = [mv["clip"], round(first / (mv["frames"] - 1), 3)]
 
 # moves that are another move's copy (the spec's ALIASES: DudDud's pivot grab is his standing grab), its clip and all
@@ -95,7 +105,8 @@ for pid, pj in getattr(spec, "PROJECTILES", {}).items():
     pj = json.loads(json.dumps(pj))
     _sc(pj, ("r",))
     _sc(pj["hitbox"], ("r", "x", "y"))
-    pj["hitbox"] = {k: dict(DEFAULTS, id=0, start=0, end=0, x=0, y=0, **pj["hitbox"])[k] for k in ORDER}
+    full = dict(DEFAULTS, id=0, start=0, end=0, x=0, y=0, **pj["hitbox"])
+    pj["hitbox"] = dict({k: full[k] for k in ORDER}, **{k: v for k, v in full.items() if k not in ORDER})  # (and any extra: "stun")
     char.setdefault("projectiles", {})[pid] = pj
 
 # top-level character fields the spec sets (its CHAR: Darwin's "gearMoves", his Gravity Slam's own throws)

@@ -1,6 +1,6 @@
 {
   "_about": "Online play (ONLINE in the main menu): where session codes are looked up, how the two games find each other, and the short names in codes. Runtime/Net/OnlineSession.cs reads it; docs/ONLINE.md.",
-  "version": 3,
+  "version": 4,
   "server": "",
   "key": "",
   "stun": [

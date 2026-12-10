@@ -318,7 +318,6 @@ namespace BrawlCircuit.Sim
             if (y >= Mech.STICK_TILT && Math.Abs(y) >= Math.Abs(x)) id = "uspecial";
             else if (y <= -Mech.STICK_TILT && Math.Abs(y) >= Math.Abs(x)) id = "dspecial";
             else if (Math.Abs(x) >= Mech.STICK_TILT) id = "sspecial";
-            if (id == "nspecial" && w.TryBreaker(f)) return true; // the Surge Meter full: the Circuit Breaker instead (Surge.cs)
             bool side = id == "sspecial", up = id == "uspecial", reversible = side || id == "nspecial";
             // the Knight's Focus: special with the shield held, on the ground (not up: that's still his up special out of shield)
             if (def.focus != null && f.grounded && f.Held(Btn.Shield) && y < Mech.STICK_TILT && def.Move(def.focus) != null) id = def.focus;
@@ -3156,6 +3155,7 @@ namespace BrawlCircuit.Sim
 
         public static void RunStateMachine(SimWorld w, Fighter f, CharacterDef def)
         {
+            Meter.Use(w, f, def); // both bumpers: the Surge Meter's bars (Meter.cs)
             for (int i = 0; i < 4; i++)
             {
                 f.restart = false;

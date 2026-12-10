@@ -92,6 +92,13 @@ namespace BrawlCircuit
             public bool right;
             public Rect R(string key) => f.TryGetValue(key, out var v) && v is List<object> ? Map(JRect(v)) : default;
             public Rect Map(Rect r) => new Rect(at.x + r.x * k, at.y + r.y * k, r.width * k, r.height * k);
+            // A text field less its text_inset either side (the design's interior padding).
+            public Rect Text(string key)
+            {
+                var r = R(key);
+                float i = (f.TryGetValue("text_inset", out var v) && v is double d ? (float)d : f.TryGetValue("text_inset", out v) && v is long l ? l : 0) * k;
+                return new Rect(r.x + i, r.y, Mathf.Max(1, r.width - 2 * i), r.height);
+            }
         }
 
         static readonly Color BoardRed = new Color(1f, 0.51f, 0.6f), BoardBlue = new Color(0.5f, 0.84f, 1f);
@@ -117,14 +124,14 @@ namespace BrawlCircuit
             var solo = new List<int>();
             for (int i = 0; i < fs.Count; i++) if (!fs[i].duoSecond) solo.Add(i);
 
-            DrawBoardHeader(net, world);
+            DrawBoardHeader(net);
 
             bool duos = teams != null || solo.Count > 2;
             var lay = JObj(nw, duos ? "duos" : "solo");
             var comps = JObj(nw, "components");
             var slots = new List<BoardSlot>();
             var surges = new List<Rect>(); // the two teams' Surge tracks (duos)
-            Rect clock;
+            Rect clock, board;
             if (lay.TryGetValue("file", out var file))
             {
                 // one full-width scorebug, its fighters' places at their offsets
@@ -132,6 +139,7 @@ namespace BrawlCircuit
                 var full = Kit("broadcast/" + file);
                 float k = full != null ? scr.width / full.width : scr.width / 1856f;
                 HTex(scr, full, Color.white);
+                board = scr;
                 foreach (var o in JList(lay, "fighter_slots"))
                 {
                     var sl = (Dictionary<string, object>)o;
@@ -148,6 +156,7 @@ namespace BrawlCircuit
                 // separate cards either side of the network's own clock
                 clock = Top(JRect(lay["clock"]));
                 HTex(clock, Board(net, duos ? "clock-duos" : "clock-solo"), Color.white);
+                board = Rect.MinMaxRect(JRect(lay["left"]).x, clock.y, JRect(lay["right"]).xMax, clock.yMax);
                 for (int side = 0; side < 2; side++)
                 {
                     var r = Top(JRect(lay[side == 0 ? "left" : "right"]));
@@ -165,6 +174,7 @@ namespace BrawlCircuit
             }
 
             DrawBoardClock(clock, teams != null ? "DUOS" : duos ? "FREE FOR ALL" : "SOLO", world);
+            DrawBoardLive(net, board, world);
 
             // who goes where
             var who = new int[slots.Count];
@@ -197,7 +207,7 @@ namespace BrawlCircuit
 
         static Rect Top(Rect r) => r; // (the pack's own placement)
 
-        void DrawBoardHeader(string net, SimWorld world)
+        void DrawBoardHeader(string net)
         {
             // the network's name plate (PLAIN has no network: just its plate, with BRAWL CIRCUIT on it)
             var h = NameplateRect;
@@ -206,12 +216,19 @@ namespace BrawlCircuit
             var inner = new Rect(h.x + h.width * 0.055f, h.y + h.height * 0.0625f, h.width * 0.89f, h.height * 0.8125f);
             if (logo != null) HTex(inner, logo, Color.white, ScaleMode.ScaleToFit);
             else FitText(Inset(h, 0.12f, 0.25f), "BRAWL CIRCUIT", h.height * 0.4f, Color.white, TextAnchor.MiddleCenter);
+        }
 
-            // bottom right, over the scoreboard's end: the match rule, then LIVE
-            var live = new Rect(HW - 40 - 200, 872 - 8 - 72, 180, 72);
+        // LIVE and the match rule, bottom right: in the corner beside a compact (solo) board, else just above the board's
+        // right end.
+        void DrawBoardLive(string net, Rect board, SimWorld world)
+        {
+            const float lw = 180, lh = 72, rw = 250;
+            bool beside = HW - board.xMax >= lw + 60;
+            var live = beside ? new Rect(HW - 40 - lw, board.yMax - 24 - lh, lw, lh) : new Rect(HW - 40 - 200, board.y - 8 - lh, lw, lh);
             HTex(live, Board(net, "live-plate"), Color.white);
             FitText(Inset(live, 0.15f, 0.22f), "LIVE", live.height * 0.42f, Color.white, TextAnchor.MiddleCenter);
-            var rule = new Rect(live.x - 12 - 250, live.y - 2, 250, 76);
+            var rule = beside ? new Rect(HW - 40 - rw, live.y - 10 - 76, rw, 76) : new Rect(live.x - 12 - rw, live.y - 2, rw, 76);
+            if (beside && rule.x < board.xMax + 12) { rule.x = board.xMax + 12; rule.width = HW - 20 - rule.x; } // (clear of a wide board)
             HTex(rule, Board(net, "rule-plate"), Color.white);
             string text = world.suddenDeath ? "SUDDEN DEATH" : world.endless ? "ENDLESS" : world.timeBattle ? "TIMED" : world.stocks + " STOCK";
             FitText(Inset(rule, 0.15f, 0.22f), text, rule.height * 0.42f, world.suddenDeath ? HCoral : Color.white, TextAnchor.MiddleCenter);
@@ -265,7 +282,9 @@ namespace BrawlCircuit
             float fill = Mathf.Clamp01((float)owner.surge / 100f);
             bool full = ready || fill >= 0.999f;
             HTex(r, Board(net, "surge-track"), Color.white);
-            if (fill <= 0 || Event.current.type != EventType.Repaint) return;
+            if (Event.current.type != EventType.Repaint) return;
+            DrawBarTicks(r);
+            if (fill <= 0) return;
             var fr = new Rect(r.x, r.y, r.width * fill, r.height);
             if (full)
             {
@@ -276,6 +295,16 @@ namespace BrawlCircuit
                 GUI.color = o;
             }
             else HTex(fr, Tex(Color.white), blue ? BoardBlue : BoardRed);
+            DrawBarTicks(r);
+        }
+
+        // The dividers between the Surge Meter's bars (Mech.SURGE_BARS).
+        void DrawBarTicks(Rect r)
+        {
+            int n = Mathf.Max(1, (int)Mech.SURGE_BARS);
+            float w = Mathf.Max(2, r.height * 0.35f);
+            for (int b = 1; b < n; b++)
+                HTex(new Rect(r.x + r.width * b / n - w / 2, r.y - r.height * 0.3f, w, r.height * 1.6f), Tex(Color.white), new Color(0.05f, 0.06f, 0.1f, 0.85f));
         }
 
         // One fighter's live layers in their place: portrait, chip and name, damage (or OUT), stocks or KOs, their own
@@ -291,7 +320,7 @@ namespace BrawlCircuit
             HTex(s.R("portrait"), ShapeCut(tex, s.f.TryGetValue("portrait_shape", out var shp) ? shp as string : null), Color.white, ScaleMode.ScaleToFit);
 
             // the name box: the player's chip (P1 / CPU / name tag) on its outer end, the fighter's name in the rest
-            var nb = s.R("name_box");
+            var nb = s.Text("name_box");
             bool nameRight = s.f.TryGetValue("name_align", out var na) && na as string == "right";
             var setup = i < game.players.Count ? game.players[i] : null;
             bool cpu = setup != null && setup.control == "cpu";
@@ -325,7 +354,7 @@ namespace BrawlCircuit
                 else for (int k = 0; k < n; k++) HTex(new Rect(sb.x + k * (d + gap), sb.center.y - d / 2, d, d), pip, Color.white, ScaleMode.ScaleToFit);
             }
 
-            var db = s.R("damage_box");
+            var db = s.Text("damage_box");
             var dAnchor = s.f.TryGetValue("damage_align", out var da) && da as string == "left" ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight;
             float dMax = JNum(s.f, "damage_font_size", 56) * s.k;
             if (gone) FitText(db, "OUT", dMax * 0.8f, HMuted, dAnchor);
@@ -340,6 +369,18 @@ namespace BrawlCircuit
                 var col = DamageColor(p, 1);
                 if (shake > 0.5f) col = Color.Lerp(col, Color.white, 0.5f);
                 FitText(new Rect(db.x + jolt.x, db.y + jolt.y, db.width, db.height), Mathf.FloorToInt(p) + "%", dMax, col, dAnchor);
+            }
+
+            // the icon slot: how many Surge bars they have to spend (the Surge Meter on)
+            var ib = s.R("icon_box");
+            if (world.surge && !gone && ib.width > 0)
+            {
+                int bars = world.SurgeBars(f);
+                var ic = Kit("broadcast/surge-icon.png");
+                HTex(ib, ic, new Color(1, 1, 1, bars > 0 ? 1 : 0.35f), ScaleMode.ScaleToFit);
+                if (bars > 0)
+                    FitText(new Rect(ib.x + ib.width * 0.45f, ib.y + ib.height * 0.35f, ib.width * 0.8f, ib.height * 0.8f), bars.ToString(), ib.height * 0.8f,
+                        world.SurgeReady(f) ? new Color(1, 0.85f, 0.3f) : Color.white, TextAnchor.MiddleCenter);
             }
 
             // a solo place has its own Surge track
@@ -372,6 +413,7 @@ namespace BrawlCircuit
                         // signed distance inside the shape, in pixels (positive: inside)
                         float dx = Mathf.Abs(x - cx), dy = Mathf.Abs(y - cy), inside;
                         if (shape == "circle") inside = half - Mathf.Sqrt(dx * dx + dy * dy);
+                        else if (shape == "hexagon") inside = Mathf.Min(half * 0.866f - dy, half * 0.866f - (dx * 0.866f + dy * 0.5f)); // flat top and bottom, points left and right
                         else if (shape == "octagon") inside = Mathf.Min(half - dx, half - dy, (half * 1.76f - dx - dy) * 0.7071f); // corners cut at 12%
                         else
                         {

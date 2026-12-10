@@ -46,6 +46,8 @@ namespace BrawlCircuit.Sim
         public bool airOnly;        // only hits someone off the ground (Master Chief's Grappleshot: it latches onto airborne opponents)
         public int slow;            // >0: the target is slowed this many frames (Jake's spray paint: held on them, they wade through it)
         public bool sneaker;        // a kick his Super Sneakers power up (Jake: x sneakers.kbMult knockback while they're on)
+        public int hold;            // >0: the target is held still where it is (mid-air too) this many frames, then launched by this
+                                    // box's angle and knockback (Darwin's Neural Lock, his psychic dome: Fighter.psyHold)
 
         // The same box on a body k times the size (another fighter's move done by the crewmate).
         public HitboxDef Scaled(double k)
@@ -90,6 +92,7 @@ namespace BrawlCircuit.Sim
                 airOnly = Json.Bool(o, "airOnly"),
                 slow = Json.Int(o, "slow"),
                 sneaker = Json.Bool(o, "sneaker"),
+                hold = Json.Int(o, "hold"),
                 id = Json.Int(o, "id"),
                 start = Json.Int(o, "start"),
                 end = Json.Int(o, "end"),
@@ -517,6 +520,8 @@ namespace BrawlCircuit.Sim
         public int? landingLag, ledgeGrabFrom, armorFrom, armorTo;
         public double? traction, airDrift;
         public bool slide, crouch, turn, oncePerAir, helpless, useCounterDamage;
+        public int flipFrom, flipTo; public double flipTurns; // view only: the whole body somersaults (MoveDef viewFlip: Koko's break's backflip; + is backwards)
+        public bool breaksGrab; // an amplified special that can be set off while held (Meter.cs: Darwin's Total Recall breaks the grab)
         public CounterSpec counter;
         public AssistSpec duo;            // M&M's: what the partner adds to this move when it can (SimWorld duo, Duo.cs)
         public ThrowSpec throwData;
@@ -700,6 +705,7 @@ namespace BrawlCircuit.Sim
                 oncePerAir = Json.Bool(o, "oncePerAir"),
                 helpless = Json.Bool(o, "helpless"),
                 useCounterDamage = Json.Bool(o, "useCounterDamage"),
+                breaksGrab = Json.Bool(o, "breaksGrab"),
             };
             var hbs = Json.Arr(o, "hitboxes");
             if (hbs != null) foreach (var h in hbs) m.hitboxes.Add(HitboxDef.From(h));
@@ -728,6 +734,8 @@ namespace BrawlCircuit.Sim
             m.maxOut = Json.Int(o, "maxOut", 1);
             var vr = Json.Obj(o, "viewRoll");
             if (vr != null) { m.rollFrom = Json.Int(vr, "from"); m.rollTo = Json.Int(vr, "to"); m.rollTurns = Json.Num(vr, "turns"); }
+            var vfl = Json.Obj(o, "viewFlip");
+            if (vfl != null) { m.flipFrom = Json.Int(vfl, "from"); m.flipTo = Json.Int(vfl, "to"); m.flipTurns = Json.Num(vfl, "turns"); }
             var vf = Json.Obj(o, "viewFace");
             if (vf != null) { m.faceFrom = Json.Int(vf, "from"); m.faceTo = Json.Int(vf, "to"); }
             var rd = Json.Obj(o, "ready");

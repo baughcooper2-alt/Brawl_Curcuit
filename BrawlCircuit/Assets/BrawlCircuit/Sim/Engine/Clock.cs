@@ -66,7 +66,7 @@ namespace BrawlCircuit.Sim
             foreach (var f in fighters)
             {
                 f.surge = 0; // (a fresh start: no Circuit Breaker waiting)
-                f.surgeLeft = 0;
+                f.surgeFull = 0;
                 if (tied.Contains(f.team))
                 {
                     ResetToSpawn(f);

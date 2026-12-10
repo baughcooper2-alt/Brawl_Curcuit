@@ -23,7 +23,7 @@ namespace BrawlCircuit.View
         Color SurgeGlow(Fighter f, float time)
         {
             bool breaker = InBreaker(f);
-            if ((f.surgeLeft <= 0 && !breaker) || !f.IsActive)
+            if ((f.surge < 100 - 1e-6 && !breaker) || !f.IsActive)
             {
                 if (rimWas != null)
                 {
@@ -38,7 +38,7 @@ namespace BrawlCircuit.View
                 rimWas = new Color[mats.Count];
                 for (int i = 0; i < mats.Count; i++) rimWas[i] = mats[i] != null && mats[i].HasProperty("_Rim") ? mats[i].GetColor("_Rim") : Color.black;
             }
-            float beat = breaker ? 4 : f.surgeLeft < 180 ? 14 : 6;
+            float beat = breaker ? 4 : 6;
             float p = 0.5f + 0.5f * Mathf.Sin(time * beat);
             var c = breaker ? breakerGlow.Value : Color.HSVToRGB(Mathf.Repeat(time * 0.45f, 1), 0.85f, 1);
             foreach (var m in mats) if (m != null) m.SetColor("_Rim", c * (1.1f + 0.9f * p));

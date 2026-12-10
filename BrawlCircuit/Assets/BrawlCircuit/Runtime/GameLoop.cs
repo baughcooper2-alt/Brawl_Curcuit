@@ -1147,8 +1147,12 @@ namespace BrawlCircuit
 
         // --- Starting from the menu: the confirm sound, the screen fades to black, the match starts, it fades back in ---
         // (the fighter select's READY TO FIGHT! banner swipes out and a blue streak bursts in first: GameUI.Ready.cs)
-        const float StartFadeOut = 0.7f, StartFadeIn = 0.35f;
+        const float StartFadeOut = 0.7f, StartFadeIn = 0.35f, LoadingHold = 0.35f;
         float startFadeAt = -1, fadeInAt = -1;
+        // From the VS screen: the fade goes to a loading card (GameUI.DrawLoadingCard) that holds a moment while the match
+        // is built, and fades out with the fade in. Set by GameUI.TickVs.
+        public bool loadingCard;
+        float StartFadeTotal => StartFadeOut + (loadingCard ? LoadingHold : 0);
 
         // Seconds since the start was pressed (the fade out running), -1 if it wasn't.
         public float StartingFor => startFadeAt < 0 ? -1 : Time.unscaledTime - startFadeAt;
@@ -1167,7 +1171,7 @@ namespace BrawlCircuit
 
         void TickStartFade()
         {
-            if (startFadeAt < 0 || Time.unscaledTime - startFadeAt < StartFadeOut) return;
+            if (startFadeAt < 0 || Time.unscaledTime - startFadeAt < StartFadeTotal) return;
             startFadeAt = -1;
             StartMatch();
             fadeInAt = Time.unscaledTime;
@@ -1182,9 +1186,10 @@ namespace BrawlCircuit
             else if (fadeInAt >= 0)
             {
                 a = 1 - Mathf.Clamp01((Time.unscaledTime - fadeInAt) / StartFadeIn);
-                if (a <= 0) fadeInAt = -1;
+                if (a <= 0) { fadeInAt = -1; loadingCard = false; }
             }
             if (a <= 0 || Event.current.type != EventType.Repaint) return;
+            if (loadingCard) { ui.DrawLoadingCard(a * a * (3 - 2 * a)); return; }
             GUI.matrix = Matrix4x4.identity; // (whatever scaling the menus drew with)
             if (black == null) { black = new Texture2D(1, 1); black.SetPixel(0, 0, Color.black); black.Apply(); }
             GUI.color = new Color(1, 1, 1, a * a * (3 - 2 * a));

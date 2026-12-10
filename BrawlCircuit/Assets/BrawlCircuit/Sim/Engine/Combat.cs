@@ -356,6 +356,7 @@ namespace BrawlCircuit.Sim
             var vdef = GameData.Character(v.charId);
             var adef = GameData.Character(a.charId);
             if (hb.mist && v.state == FState.FROZEN) return; // mist doesn't touch someone already frozen
+            v.psyHold = 0; // (a new hit ends a hold)
             double dmg = src.dmgOverride ?? hb.dmg;
             dmg *= StaleMult(a, src.staleKey);
             if (MoveCharges(a) && !src.projectile) dmg *= ChargeMult(a);
@@ -489,7 +490,7 @@ namespace BrawlCircuit.Sim
             bool armorHit = v.armorFrames == 0 && v.armorHits > 0 && !src.throwing && a.port != v.port;
             bool baymaxArmor = armorHit;
             armorHit |= shieldArmor; // Master Chief's Overshield: a light hit doesn't flinch him
-            if ((fullStun || hb.stun > 0) && v.armorFrames == 0 && !armorHit && v.grabPartner < 0 && v.state != FState.FROZEN)
+            if ((fullStun || hb.stun > 0 || hb.hold > 0) && v.armorFrames == 0 && !armorHit && v.grabPartner < 0 && v.state != FState.FROZEN)
             {
                 if (v.ledgeId >= 0) Actions.ReleaseLedge(w, v);
                 v.pendingLaunch = null;
@@ -501,9 +502,22 @@ namespace BrawlCircuit.Sim
                 v.hitlag = HitlagFrames(dmg, hb.hitlag);
                 if (!src.projectile) a.hitlag = v.hitlag; // (a trap or a shot doesn't freeze whoever left it)
                 v.EnterStateDeferred(FState.DIZZY);
-                v.subState = hb.stun > 0 ? hb.stun : hb.stunFull;
+                v.subState = hb.hold > 0 ? hb.hold + 10 : hb.stun > 0 ? hb.stun : hb.stunFull;
                 v.loveStun = hb.love;
                 if (!v.grounded) v.vy = Math.Min(v.vy, 0); // in the air: they drop, still dazed
+                if (hb.hold > 0)
+                {
+                    // held still where they are, then launched (PsyRelease) along the box's angle, away from the attacker
+                    v.vy = 0;
+                    v.psyHold = hb.hold;
+                    v.psyHoldBy = a.port;
+                    int hd = v.x > a.x ? 1 : v.x < a.x ? -1 : a.facing;
+                    v.psyHoldAngle = hb.angle == 361 ? (hd > 0 ? 45 : 135) : hd > 0 ? hb.angle : 180 - hb.angle;
+                    v.psyHoldKb = ComputeKnockback(hb.fkb, hb.bkb, hb.kbg, v.percent, dmg, vdef.weight) * w.launchRate;
+                    w.events.Add(Describe(new SimEvent { type = "hit", port = v.port, attacker = a.port, x = src.hx, y = src.hy, dmg = dmg, kb = 0, angle = 0, hitlag = v.hitlag }, src, wasGrounded));
+                    w.events.Add(new SimEvent { type = "psyLock", port = v.port, attacker = a.port, x = v.x, y = v.y + vdef.height * 0.5, stun = hb.hold });
+                    return;
+                }
                 w.events.Add(Describe(new SimEvent { type = "hit", port = v.port, attacker = a.port, x = src.hx, y = src.hy, dmg = dmg, kb = 0, angle = 0, hitlag = v.hitlag }, src, wasGrounded));
                 w.events.Add(new SimEvent { type = hb.love ? "love" : "stun", port = v.port, attacker = a.port, x = v.x, y = v.y + vdef.height });
                 return;
@@ -733,6 +747,33 @@ namespace BrawlCircuit.Sim
                 type = "hit", port = v.port, attacker = a.port, x = v.x, y = v.y + vdef.height * 0.5, dmg = dmg, kb = kb, angle = ang, hitlag = hl,
                 move = "breaker", moveChar = a.charId, grounded = wasGrounded, full = true, dir = dir,
             });
+        }
+
+        // A psychic hold (HitboxDef.hold) running out: launched the way the hit set.
+        public static void PsyRelease(SimWorld w, Fighter v)
+        {
+            var vdef = GameData.Character(v.charId);
+            StartLaunch(w, v, v.psyHoldBy, new PendingLaunch { kb = v.psyHoldKb, angle = v.psyHoldAngle }, 2);
+            w.events.Add(new SimEvent { type = "psyRelease", port = v.port, attacker = v.psyHoldBy, x = v.x, y = v.y + vdef.height * 0.5, kb = v.psyHoldKb, angle = v.psyHoldAngle });
+        }
+
+        // The Surge Meter's 2-bar break (Meter.cs): every rival within Mech.BURST_RADIUS of f is pushed straight off (no
+        // damage, a fixed Mech.BURST_KB launch up and away), whatever they're doing.
+        public static void MeterBurst(SimWorld w, Fighter f)
+        {
+            var fdef = GameData.Character(f.charId);
+            double cy = f.y + fdef.height * 0.5;
+            foreach (var v in w.fighters)
+            {
+                if (v == f || !v.IsActive || v.team == f.team || v.state == FState.RESPAWN || IsIntangible(v)) continue;
+                var vdef = GameData.Character(v.charId);
+                double dx = v.x - f.x, dy = v.y + vdef.height * 0.5 - cy;
+                if (dx * dx + dy * dy > Mech.BURST_RADIUS * Mech.BURST_RADIUS) continue;
+                int dir = dx > 0 ? 1 : dx < 0 ? -1 : -f.facing;
+                double ang = dir > 0 ? 40 : 140;
+                StartLaunch(w, v, f.port, new PendingLaunch { kb = Mech.BURST_KB, angle = ang }, 4);
+                w.events.Add(new SimEvent { type = "burstHit", port = v.port, attacker = f.port, x = v.x, y = v.y + vdef.height * 0.5, kb = Mech.BURST_KB, angle = ang, dir = dir });
+            }
         }
 
         // Darwin's Checkmate finish on one it froze: dmg, then launched along its plotted line (angle), for a KO if kill.

@@ -1,2367 +1,3743 @@
 {
- "version": 4,
- "reference_resolution": [
-  1920,
-  1080
- ],
- "team_colors": {
-  "p1": "red",
-  "p2": "blue"
- },
- "networks": {
-  "bcsn": {
-   "components": {
-    "solo-player-p1": {
-     "file": "bcsn/solo-player-p1.png",
-     "size": [
-      808,
-      184
-     ],
-     "fields": {
-      "portrait": [
-       36,
-       40.0,
-       104,
-       104
-      ],
-      "portrait_shape": "octagon",
-      "name_box": [
-       172,
-       28,
-       602,
-       32
-      ],
-      "damage_box": [
-       618,
-       69,
-       156,
-       62
-      ],
-      "stocks": [
-       172,
-       78,
-       120,
-       22
-      ],
-      "name_align": "left",
-      "damage_align": "right",
-      "name_font_size": 34,
-      "damage_font_size": 62,
-      "surge": [
-       172,
-       150,
-       602,
-       12
-      ]
-     }
-    },
-    "duos-fighter-p1": {
-     "file": "bcsn/duos-fighter-p1.png",
-     "size": [
-      404,
-      184
-     ],
-     "fields": {
-      "portrait": [
-       36,
-       57.0,
-       70,
-       70
-      ],
-      "portrait_shape": "octagon",
-      "name_box": [
-       132,
-       25,
-       244,
-       29
-      ],
-      "damage_box": [
-       132,
-       63,
-       244,
-       56
-      ],
-      "stocks": [
-       132,
-       128,
-       105,
-       18
-      ],
-      "name_align": "left",
-      "damage_align": "right",
-      "name_font_size": 30,
-      "damage_font_size": 56,
-      "surge": null
-     }
-    },
-    "duos-team-p1": {
-     "file": "bcsn/duos-team-p1.png",
-     "size": [
-      808,
-      184
-     ],
-     "fighters": [
-      {
-       "portrait": [
-        36,
-        57.0,
-        70,
-        70
-       ],
-       "portrait_shape": "octagon",
-       "name_box": [
-        132,
-        25,
-        244,
-        29
-       ],
-       "damage_box": [
-        132,
-        63,
-        244,
-        56
-       ],
-       "stocks": [
-        132,
-        128,
-        105,
-        18
-       ],
-       "name_align": "left",
-       "damage_align": "right",
-       "name_font_size": 30,
-       "damage_font_size": 56,
-       "surge": null
+  "version": 5,
+  "reference_resolution": [
+    1920,
+    1080
+  ],
+  "team_colors": {
+    "p1": "red",
+    "p2": "blue"
+  },
+  "networks": {
+    "bcsn": {
+      "components": {
+        "solo-player-p1": {
+          "file": "bcsn/solo-player-p1.png",
+          "size": [
+            540,
+            184
+          ],
+          "fields": {
+            "portrait": [
+              36,
+              40.0,
+              104,
+              104
+            ],
+            "portrait_shape": "octagon",
+            "name_box": [
+              172,
+              28,
+              294,
+              32
+            ],
+            "damage_box": [
+              350,
+              69,
+              156,
+              62
+            ],
+            "icon_box": [
+              478,
+              31,
+              26,
+              26
+            ],
+            "stocks": [
+              172,
+              78,
+              120,
+              22
+            ],
+            "name_align": "left",
+            "damage_align": "right",
+            "name_font_size": 34,
+            "damage_font_size": 62,
+            "text_inset": 8,
+            "surge": [
+              172,
+              150,
+              334,
+              12
+            ]
+          }
+        },
+        "duos-fighter-p1": {
+          "file": "bcsn/duos-fighter-p1.png",
+          "size": [
+            404,
+            184
+          ],
+          "fields": {
+            "portrait": [
+              36,
+              57.0,
+              70,
+              70
+            ],
+            "portrait_shape": "octagon",
+            "name_box": [
+              132,
+              25,
+              204,
+              29
+            ],
+            "damage_box": [
+              132,
+              63,
+              244,
+              56
+            ],
+            "icon_box": [
+              348,
+              28,
+              26,
+              26
+            ],
+            "stocks": [
+              132,
+              128,
+              105,
+              18
+            ],
+            "name_align": "left",
+            "damage_align": "right",
+            "name_font_size": 30,
+            "damage_font_size": 54,
+            "text_inset": 8,
+            "surge": null
+          }
+        },
+        "duos-team-p1": {
+          "file": "bcsn/duos-team-p1.png",
+          "size": [
+            808,
+            184
+          ],
+          "fighters": [
+            {
+              "portrait": [
+                36,
+                57.0,
+                70,
+                70
+              ],
+              "portrait_shape": "octagon",
+              "name_box": [
+                132,
+                25,
+                204,
+                29
+              ],
+              "damage_box": [
+                132,
+                63,
+                244,
+                56
+              ],
+              "icon_box": [
+                348,
+                28,
+                26,
+                26
+              ],
+              "stocks": [
+                132,
+                128,
+                105,
+                18
+              ],
+              "name_align": "left",
+              "damage_align": "right",
+              "name_font_size": 30,
+              "damage_font_size": 54,
+              "text_inset": 8,
+              "surge": null
+            },
+            {
+              "portrait": [
+                440,
+                57.0,
+                70,
+                70
+              ],
+              "portrait_shape": "octagon",
+              "name_box": [
+                536,
+                25,
+                204,
+                29
+              ],
+              "damage_box": [
+                536,
+                63,
+                244,
+                56
+              ],
+              "icon_box": [
+                752,
+                28,
+                26,
+                26
+              ],
+              "stocks": [
+                536,
+                128,
+                105,
+                18
+              ],
+              "name_align": "left",
+              "damage_align": "right",
+              "name_font_size": 30,
+              "damage_font_size": 54,
+              "text_inset": 8,
+              "surge": null
+            }
+          ]
+        },
+        "solo-player-p2": {
+          "file": "bcsn/solo-player-p2.png",
+          "size": [
+            540,
+            184
+          ],
+          "fields": {
+            "portrait": [
+              400,
+              40.0,
+              104,
+              104
+            ],
+            "portrait_shape": "octagon",
+            "name_box": [
+              34,
+              28,
+              294,
+              32
+            ],
+            "damage_box": [
+              34,
+              69,
+              156,
+              62
+            ],
+            "icon_box": [
+              340,
+              31,
+              26,
+              26
+            ],
+            "stocks": [
+              250,
+              78,
+              120,
+              22
+            ],
+            "name_align": "right",
+            "damage_align": "left",
+            "name_font_size": 34,
+            "damage_font_size": 62,
+            "text_inset": 8,
+            "surge": [
+              34,
+              150,
+              334,
+              12
+            ]
+          }
+        },
+        "duos-fighter-p2": {
+          "file": "bcsn/duos-fighter-p2.png",
+          "size": [
+            404,
+            184
+          ],
+          "fields": {
+            "portrait": [
+              298,
+              57.0,
+              70,
+              70
+            ],
+            "portrait_shape": "octagon",
+            "name_box": [
+              28,
+              25,
+              204,
+              29
+            ],
+            "damage_box": [
+              28,
+              63,
+              244,
+              56
+            ],
+            "icon_box": [
+              244,
+              28,
+              26,
+              26
+            ],
+            "stocks": [
+              167,
+              128,
+              105,
+              18
+            ],
+            "name_align": "right",
+            "damage_align": "left",
+            "name_font_size": 30,
+            "damage_font_size": 54,
+            "text_inset": 8,
+            "surge": null
+          }
+        },
+        "duos-team-p2": {
+          "file": "bcsn/duos-team-p2.png",
+          "size": [
+            808,
+            184
+          ],
+          "fighters": [
+            {
+              "portrait": [
+                298,
+                57.0,
+                70,
+                70
+              ],
+              "portrait_shape": "octagon",
+              "name_box": [
+                28,
+                25,
+                204,
+                29
+              ],
+              "damage_box": [
+                28,
+                63,
+                244,
+                56
+              ],
+              "icon_box": [
+                244,
+                28,
+                26,
+                26
+              ],
+              "stocks": [
+                167,
+                128,
+                105,
+                18
+              ],
+              "name_align": "right",
+              "damage_align": "left",
+              "name_font_size": 30,
+              "damage_font_size": 54,
+              "text_inset": 8,
+              "surge": null
+            },
+            {
+              "portrait": [
+                702,
+                57.0,
+                70,
+                70
+              ],
+              "portrait_shape": "octagon",
+              "name_box": [
+                432,
+                25,
+                204,
+                29
+              ],
+              "damage_box": [
+                432,
+                63,
+                244,
+                56
+              ],
+              "icon_box": [
+                648,
+                28,
+                26,
+                26
+              ],
+              "stocks": [
+                571,
+                128,
+                105,
+                18
+              ],
+              "name_align": "right",
+              "damage_align": "left",
+              "name_font_size": 30,
+              "damage_font_size": 54,
+              "text_inset": 8,
+              "surge": null
+            }
+          ]
+        }
       },
-      {
-       "portrait": [
-        440,
-        57.0,
-        70,
-        70
-       ],
-       "portrait_shape": "octagon",
-       "name_box": [
-        536,
-        25,
-        244,
-        29
-       ],
-       "damage_box": [
-        536,
-        63,
-        244,
-        56
-       ],
-       "stocks": [
-        536,
-        128,
-        105,
-        18
-       ],
-       "name_align": "left",
-       "damage_align": "right",
-       "name_font_size": 30,
-       "damage_font_size": 56,
-       "surge": null
-      }
-     ]
-    },
-    "solo-player-p2": {
-     "file": "bcsn/solo-player-p2.png",
-     "size": [
-      808,
-      184
-     ],
-     "fields": {
-      "portrait": [
-       668,
-       40.0,
-       104,
-       104
-      ],
-      "portrait_shape": "octagon",
-      "name_box": [
-       34,
-       28,
-       602,
-       32
-      ],
-      "damage_box": [
-       34,
-       69,
-       156,
-       62
-      ],
-      "stocks": [
-       518,
-       78,
-       120,
-       22
-      ],
-      "name_align": "right",
-      "damage_align": "left",
-      "name_font_size": 34,
-      "damage_font_size": 62,
-      "surge": [
-       34,
-       150,
-       602,
-       12
-      ]
-     }
-    },
-    "duos-fighter-p2": {
-     "file": "bcsn/duos-fighter-p2.png",
-     "size": [
-      404,
-      184
-     ],
-     "fields": {
-      "portrait": [
-       298,
-       57.0,
-       70,
-       70
-      ],
-      "portrait_shape": "octagon",
-      "name_box": [
-       28,
-       25,
-       244,
-       29
-      ],
-      "damage_box": [
-       28,
-       63,
-       244,
-       56
-      ],
-      "stocks": [
-       167,
-       128,
-       105,
-       18
-      ],
-      "name_align": "right",
-      "damage_align": "left",
-      "name_font_size": 30,
-      "damage_font_size": 56,
-      "surge": null
-     }
-    },
-    "duos-team-p2": {
-     "file": "bcsn/duos-team-p2.png",
-     "size": [
-      808,
-      184
-     ],
-     "fighters": [
-      {
-       "portrait": [
-        298,
-        57.0,
-        70,
-        70
-       ],
-       "portrait_shape": "octagon",
-       "name_box": [
-        28,
-        25,
-        244,
-        29
-       ],
-       "damage_box": [
-        28,
-        63,
-        244,
-        56
-       ],
-       "stocks": [
-        167,
-        128,
-        105,
-        18
-       ],
-       "name_align": "right",
-       "damage_align": "left",
-       "name_font_size": 30,
-       "damage_font_size": 56,
-       "surge": null
+      "continuous_bottom": true,
+      "solo": {
+        "file": "bcsn/scorebug-solo-full-width.png",
+        "screen": [
+          300.0,
+          872,
+          1320,
+          184
+        ],
+        "fighter_slots": [
+          {
+            "role": "p1",
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              540.0,
+              184
+            ],
+            "fields": {
+              "portrait": [
+                36,
+                40.0,
+                104,
+                104
+              ],
+              "portrait_shape": "octagon",
+              "name_box": [
+                172,
+                28,
+                294.0,
+                32
+              ],
+              "damage_box": [
+                350.0,
+                69,
+                156,
+                62
+              ],
+              "icon_box": [
+                478.0,
+                31,
+                26,
+                26
+              ],
+              "stocks": [
+                172,
+                78,
+                120,
+                22
+              ],
+              "name_align": "left",
+              "damage_align": "right",
+              "name_font_size": 34,
+              "damage_font_size": 62,
+              "text_inset": 8,
+              "surge": [
+                172,
+                150,
+                334.0,
+                12
+              ]
+            }
+          },
+          {
+            "role": "p2",
+            "offset": [
+              780.0,
+              0
+            ],
+            "size": [
+              540.0,
+              184
+            ],
+            "fields": {
+              "portrait": [
+                400.0,
+                40.0,
+                104,
+                104
+              ],
+              "portrait_shape": "octagon",
+              "name_box": [
+                34,
+                28,
+                294.0,
+                32
+              ],
+              "damage_box": [
+                34,
+                69,
+                156,
+                62
+              ],
+              "icon_box": [
+                340.0,
+                31,
+                26,
+                26
+              ],
+              "stocks": [
+                250.0,
+                78,
+                120,
+                22
+              ],
+              "name_align": "right",
+              "damage_align": "left",
+              "name_font_size": 34,
+              "damage_font_size": 62,
+              "text_inset": 8,
+              "surge": [
+                34,
+                150,
+                334.0,
+                12
+              ]
+            }
+          }
+        ],
+        "clock": [
+          540.0,
+          0,
+          240,
+          184
+        ],
+        "team_surges": []
       },
-      {
-       "portrait": [
-        702,
-        57.0,
-        70,
-        70
-       ],
-       "portrait_shape": "octagon",
-       "name_box": [
-        432,
-        25,
-        244,
-        29
-       ],
-       "damage_box": [
-        432,
-        63,
-        244,
-        56
-       ],
-       "stocks": [
-        571,
-        128,
-        105,
-        18
-       ],
-       "name_align": "right",
-       "damage_align": "left",
-       "name_font_size": 30,
-       "damage_font_size": 56,
-       "surge": null
+      "duos": {
+        "file": "bcsn/scorebug-duos-full-width.png",
+        "screen": [
+          32.0,
+          872,
+          1856,
+          184
+        ],
+        "fighter_slots": [
+          {
+            "role": "p1",
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              404,
+              184
+            ],
+            "fields": {
+              "portrait": [
+                36,
+                57.0,
+                70,
+                70
+              ],
+              "portrait_shape": "octagon",
+              "name_box": [
+                132,
+                25,
+                204,
+                29
+              ],
+              "damage_box": [
+                132,
+                63,
+                244,
+                56
+              ],
+              "icon_box": [
+                348,
+                28,
+                26,
+                26
+              ],
+              "stocks": [
+                132,
+                128,
+                105,
+                18
+              ],
+              "name_align": "left",
+              "damage_align": "right",
+              "name_font_size": 30,
+              "damage_font_size": 54,
+              "text_inset": 8,
+              "surge": null
+            }
+          },
+          {
+            "role": "p1",
+            "offset": [
+              404,
+              0
+            ],
+            "size": [
+              404,
+              184
+            ],
+            "fields": {
+              "portrait": [
+                36,
+                57.0,
+                70,
+                70
+              ],
+              "portrait_shape": "octagon",
+              "name_box": [
+                132,
+                25,
+                204,
+                29
+              ],
+              "damage_box": [
+                132,
+                63,
+                244,
+                56
+              ],
+              "icon_box": [
+                348,
+                28,
+                26,
+                26
+              ],
+              "stocks": [
+                132,
+                128,
+                105,
+                18
+              ],
+              "name_align": "left",
+              "damage_align": "right",
+              "name_font_size": 30,
+              "damage_font_size": 54,
+              "text_inset": 8,
+              "surge": null
+            }
+          },
+          {
+            "role": "p2",
+            "offset": [
+              1048.0,
+              0
+            ],
+            "size": [
+              404,
+              184
+            ],
+            "fields": {
+              "portrait": [
+                298,
+                57.0,
+                70,
+                70
+              ],
+              "portrait_shape": "octagon",
+              "name_box": [
+                28,
+                25,
+                204,
+                29
+              ],
+              "damage_box": [
+                28,
+                63,
+                244,
+                56
+              ],
+              "icon_box": [
+                244,
+                28,
+                26,
+                26
+              ],
+              "stocks": [
+                167,
+                128,
+                105,
+                18
+              ],
+              "name_align": "right",
+              "damage_align": "left",
+              "name_font_size": 30,
+              "damage_font_size": 54,
+              "text_inset": 8,
+              "surge": null
+            }
+          },
+          {
+            "role": "p2",
+            "offset": [
+              1452.0,
+              0
+            ],
+            "size": [
+              404,
+              184
+            ],
+            "fields": {
+              "portrait": [
+                298,
+                57.0,
+                70,
+                70
+              ],
+              "portrait_shape": "octagon",
+              "name_box": [
+                28,
+                25,
+                204,
+                29
+              ],
+              "damage_box": [
+                28,
+                63,
+                244,
+                56
+              ],
+              "icon_box": [
+                244,
+                28,
+                26,
+                26
+              ],
+              "stocks": [
+                167,
+                128,
+                105,
+                18
+              ],
+              "name_align": "right",
+              "damage_align": "left",
+              "name_font_size": 30,
+              "damage_font_size": 54,
+              "text_inset": 8,
+              "surge": null
+            }
+          }
+        ],
+        "clock": [
+          808.0,
+          0,
+          240,
+          184
+        ],
+        "team_surges": [
+          [
+            152,
+            156,
+            600,
+            6
+          ],
+          [
+            1200,
+            156,
+            600,
+            6
+          ]
+        ]
       }
-     ]
+    },
+    "cage": {
+      "components": {
+        "solo-player-p1": {
+          "file": "cage/solo-player-p1.png",
+          "size": [
+            580,
+            184
+          ],
+          "fields": {
+            "portrait": [
+              440,
+              40.0,
+              104,
+              104
+            ],
+            "portrait_shape": "hexagon",
+            "name_box": [
+              60,
+              26,
+              310,
+              30
+            ],
+            "damage_box": [
+              60,
+              72,
+              160,
+              62
+            ],
+            "icon_box": [
+              382,
+              28,
+              24,
+              24
+            ],
+            "stocks": [
+              246,
+              96,
+              120,
+              20
+            ],
+            "name_align": "left",
+            "damage_align": "left",
+            "name_font_size": 34,
+            "damage_font_size": 62,
+            "text_inset": 8,
+            "surge": [
+              60,
+              150,
+              348,
+              12
+            ]
+          }
+        },
+        "duos-fighter-p1": {
+          "file": "cage/duos-fighter-p1.png",
+          "size": [
+            404,
+            184
+          ],
+          "fields": {
+            "portrait": [
+              298,
+              57.0,
+              70,
+              70
+            ],
+            "portrait_shape": "hexagon",
+            "name_box": [
+              60,
+              26,
+              168,
+              30
+            ],
+            "damage_box": [
+              60,
+              68,
+              206,
+              54
+            ],
+            "icon_box": [
+              240,
+              28,
+              24,
+              24
+            ],
+            "stocks": [
+              60,
+              130,
+              104,
+              18
+            ],
+            "name_align": "left",
+            "damage_align": "left",
+            "name_font_size": 30,
+            "damage_font_size": 54,
+            "text_inset": 8,
+            "surge": null
+          }
+        },
+        "duos-team-p1": {
+          "file": "cage/duos-team-p1.png",
+          "size": [
+            808,
+            184
+          ],
+          "fighters": [
+            {
+              "portrait": [
+                298,
+                57.0,
+                70,
+                70
+              ],
+              "portrait_shape": "hexagon",
+              "name_box": [
+                60,
+                26,
+                168,
+                30
+              ],
+              "damage_box": [
+                60,
+                68,
+                206,
+                54
+              ],
+              "icon_box": [
+                240,
+                28,
+                24,
+                24
+              ],
+              "stocks": [
+                60,
+                130,
+                104,
+                18
+              ],
+              "name_align": "left",
+              "damage_align": "left",
+              "name_font_size": 30,
+              "damage_font_size": 54,
+              "text_inset": 8,
+              "surge": null
+            },
+            {
+              "portrait": [
+                702,
+                57.0,
+                70,
+                70
+              ],
+              "portrait_shape": "hexagon",
+              "name_box": [
+                464,
+                26,
+                168,
+                30
+              ],
+              "damage_box": [
+                464,
+                68,
+                206,
+                54
+              ],
+              "icon_box": [
+                644,
+                28,
+                24,
+                24
+              ],
+              "stocks": [
+                464,
+                130,
+                104,
+                18
+              ],
+              "name_align": "left",
+              "damage_align": "left",
+              "name_font_size": 30,
+              "damage_font_size": 54,
+              "text_inset": 8,
+              "surge": null
+            }
+          ]
+        },
+        "solo-player-p2": {
+          "file": "cage/solo-player-p2.png",
+          "size": [
+            580,
+            184
+          ],
+          "fields": {
+            "portrait": [
+              36,
+              40.0,
+              104,
+              104
+            ],
+            "portrait_shape": "hexagon",
+            "name_box": [
+              172,
+              26,
+              310,
+              30
+            ],
+            "damage_box": [
+              360,
+              72,
+              160,
+              62
+            ],
+            "icon_box": [
+              494,
+              28,
+              24,
+              24
+            ],
+            "stocks": [
+              172,
+              96,
+              120,
+              20
+            ],
+            "name_align": "right",
+            "damage_align": "right",
+            "name_font_size": 34,
+            "damage_font_size": 62,
+            "text_inset": 8,
+            "surge": [
+              172,
+              150,
+              348,
+              12
+            ]
+          }
+        },
+        "duos-fighter-p2": {
+          "file": "cage/duos-fighter-p2.png",
+          "size": [
+            404,
+            184
+          ],
+          "fields": {
+            "portrait": [
+              36,
+              57.0,
+              70,
+              70
+            ],
+            "portrait_shape": "hexagon",
+            "name_box": [
+              138,
+              26,
+              168,
+              30
+            ],
+            "damage_box": [
+              138,
+              68,
+              206,
+              54
+            ],
+            "icon_box": [
+              318,
+              28,
+              24,
+              24
+            ],
+            "stocks": [
+              240,
+              130,
+              104,
+              18
+            ],
+            "name_align": "right",
+            "damage_align": "right",
+            "name_font_size": 30,
+            "damage_font_size": 54,
+            "text_inset": 8,
+            "surge": null
+          }
+        },
+        "duos-team-p2": {
+          "file": "cage/duos-team-p2.png",
+          "size": [
+            808,
+            184
+          ],
+          "fighters": [
+            {
+              "portrait": [
+                36,
+                57.0,
+                70,
+                70
+              ],
+              "portrait_shape": "hexagon",
+              "name_box": [
+                138,
+                26,
+                168,
+                30
+              ],
+              "damage_box": [
+                138,
+                68,
+                206,
+                54
+              ],
+              "icon_box": [
+                318,
+                28,
+                24,
+                24
+              ],
+              "stocks": [
+                240,
+                130,
+                104,
+                18
+              ],
+              "name_align": "right",
+              "damage_align": "right",
+              "name_font_size": 30,
+              "damage_font_size": 54,
+              "text_inset": 8,
+              "surge": null
+            },
+            {
+              "portrait": [
+                440,
+                57.0,
+                70,
+                70
+              ],
+              "portrait_shape": "hexagon",
+              "name_box": [
+                542,
+                26,
+                168,
+                30
+              ],
+              "damage_box": [
+                542,
+                68,
+                206,
+                54
+              ],
+              "icon_box": [
+                722,
+                28,
+                24,
+                24
+              ],
+              "stocks": [
+                644,
+                130,
+                104,
+                18
+              ],
+              "name_align": "right",
+              "damage_align": "right",
+              "name_font_size": 30,
+              "damage_font_size": 54,
+              "text_inset": 8,
+              "surge": null
+            }
+          ]
+        }
+      },
+      "continuous_bottom": true,
+      "solo": {
+        "file": "cage/scorebug-solo-full-width.png",
+        "screen": [
+          260.0,
+          872,
+          1400,
+          184
+        ],
+        "fighter_slots": [
+          {
+            "role": "p1",
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              580.0,
+              184
+            ],
+            "fields": {
+              "portrait": [
+                440.0,
+                40.0,
+                104,
+                104
+              ],
+              "portrait_shape": "hexagon",
+              "name_box": [
+                60,
+                26,
+                310.0,
+                30
+              ],
+              "damage_box": [
+                60,
+                72,
+                160,
+                62
+              ],
+              "icon_box": [
+                382.0,
+                28,
+                24,
+                24
+              ],
+              "stocks": [
+                246,
+                96,
+                120,
+                20
+              ],
+              "name_align": "left",
+              "damage_align": "left",
+              "name_font_size": 34,
+              "damage_font_size": 62,
+              "text_inset": 8,
+              "surge": [
+                60,
+                150,
+                348.0,
+                12
+              ]
+            }
+          },
+          {
+            "role": "p2",
+            "offset": [
+              820.0,
+              0
+            ],
+            "size": [
+              580.0,
+              184
+            ],
+            "fields": {
+              "portrait": [
+                36,
+                40.0,
+                104,
+                104
+              ],
+              "portrait_shape": "hexagon",
+              "name_box": [
+                172,
+                26,
+                310.0,
+                30
+              ],
+              "damage_box": [
+                360.0,
+                72,
+                160,
+                62
+              ],
+              "icon_box": [
+                494.0,
+                28,
+                24,
+                24
+              ],
+              "stocks": [
+                172,
+                96,
+                120,
+                20
+              ],
+              "name_align": "right",
+              "damage_align": "right",
+              "name_font_size": 34,
+              "damage_font_size": 62,
+              "text_inset": 8,
+              "surge": [
+                172,
+                150,
+                348.0,
+                12
+              ]
+            }
+          }
+        ],
+        "clock": [
+          580.0,
+          0,
+          240,
+          184
+        ],
+        "team_surges": []
+      },
+      "duos": {
+        "file": "cage/scorebug-duos-full-width.png",
+        "screen": [
+          32.0,
+          872,
+          1856,
+          184
+        ],
+        "fighter_slots": [
+          {
+            "role": "p1",
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              404,
+              184
+            ],
+            "fields": {
+              "portrait": [
+                298,
+                57.0,
+                70,
+                70
+              ],
+              "portrait_shape": "hexagon",
+              "name_box": [
+                60,
+                26,
+                168,
+                30
+              ],
+              "damage_box": [
+                60,
+                68,
+                206,
+                54
+              ],
+              "icon_box": [
+                240,
+                28,
+                24,
+                24
+              ],
+              "stocks": [
+                60,
+                130,
+                104,
+                18
+              ],
+              "name_align": "left",
+              "damage_align": "left",
+              "name_font_size": 30,
+              "damage_font_size": 54,
+              "text_inset": 8,
+              "surge": null
+            }
+          },
+          {
+            "role": "p1",
+            "offset": [
+              404,
+              0
+            ],
+            "size": [
+              404,
+              184
+            ],
+            "fields": {
+              "portrait": [
+                298,
+                57.0,
+                70,
+                70
+              ],
+              "portrait_shape": "hexagon",
+              "name_box": [
+                60,
+                26,
+                168,
+                30
+              ],
+              "damage_box": [
+                60,
+                68,
+                206,
+                54
+              ],
+              "icon_box": [
+                240,
+                28,
+                24,
+                24
+              ],
+              "stocks": [
+                60,
+                130,
+                104,
+                18
+              ],
+              "name_align": "left",
+              "damage_align": "left",
+              "name_font_size": 30,
+              "damage_font_size": 54,
+              "text_inset": 8,
+              "surge": null
+            }
+          },
+          {
+            "role": "p2",
+            "offset": [
+              1048.0,
+              0
+            ],
+            "size": [
+              404,
+              184
+            ],
+            "fields": {
+              "portrait": [
+                36,
+                57.0,
+                70,
+                70
+              ],
+              "portrait_shape": "hexagon",
+              "name_box": [
+                138,
+                26,
+                168,
+                30
+              ],
+              "damage_box": [
+                138,
+                68,
+                206,
+                54
+              ],
+              "icon_box": [
+                318,
+                28,
+                24,
+                24
+              ],
+              "stocks": [
+                240,
+                130,
+                104,
+                18
+              ],
+              "name_align": "right",
+              "damage_align": "right",
+              "name_font_size": 30,
+              "damage_font_size": 54,
+              "text_inset": 8,
+              "surge": null
+            }
+          },
+          {
+            "role": "p2",
+            "offset": [
+              1452.0,
+              0
+            ],
+            "size": [
+              404,
+              184
+            ],
+            "fields": {
+              "portrait": [
+                36,
+                57.0,
+                70,
+                70
+              ],
+              "portrait_shape": "hexagon",
+              "name_box": [
+                138,
+                26,
+                168,
+                30
+              ],
+              "damage_box": [
+                138,
+                68,
+                206,
+                54
+              ],
+              "icon_box": [
+                318,
+                28,
+                24,
+                24
+              ],
+              "stocks": [
+                240,
+                130,
+                104,
+                18
+              ],
+              "name_align": "right",
+              "damage_align": "right",
+              "name_font_size": 30,
+              "damage_font_size": 54,
+              "text_inset": 8,
+              "surge": null
+            }
+          }
+        ],
+        "clock": [
+          808.0,
+          0,
+          240,
+          184
+        ],
+        "team_surges": [
+          [
+            152,
+            156,
+            600,
+            6
+          ],
+          [
+            1200,
+            156,
+            600,
+            6
+          ]
+        ]
+      }
+    },
+    "wac": {
+      "components": {
+        "solo-player-p1": {
+          "file": "wac/solo-player-p1.png",
+          "size": [
+            480,
+            184
+          ],
+          "fields": {
+            "portrait": [
+              192.0,
+              44,
+              96,
+              96
+            ],
+            "portrait_shape": "circle",
+            "name_box": [
+              32,
+              29,
+              132.0,
+              30
+            ],
+            "damage_box": [
+              308,
+              76,
+              140,
+              60
+            ],
+            "icon_box": [
+              32,
+              76,
+              26,
+              26
+            ],
+            "stocks": [
+              68,
+              79,
+              98,
+              20
+            ],
+            "name_align": "left",
+            "damage_align": "right",
+            "name_font_size": 28,
+            "damage_font_size": 62,
+            "text_inset": 12,
+            "surge": [
+              72,
+              151,
+              336,
+              10
+            ]
+          }
+        },
+        "duos-fighter-p1": {
+          "file": "wac/duos-fighter-p1.png",
+          "size": [
+            404,
+            184
+          ],
+          "fields": {
+            "portrait": [
+              170.0,
+              72,
+              64,
+              64
+            ],
+            "portrait_shape": "circle",
+            "name_box": [
+              42,
+              24,
+              278,
+              28
+            ],
+            "damage_box": [
+              252,
+              78,
+              120,
+              54
+            ],
+            "icon_box": [
+              334,
+              26,
+              24,
+              24
+            ],
+            "stocks": [
+              32,
+              96,
+              104,
+              18
+            ],
+            "name_align": "center",
+            "damage_align": "right",
+            "name_font_size": 28,
+            "damage_font_size": 54,
+            "text_inset": 12,
+            "surge": null
+          }
+        },
+        "duos-team-p1": {
+          "file": "wac/duos-team-p1.png",
+          "size": [
+            808,
+            184
+          ],
+          "fighters": [
+            {
+              "portrait": [
+                170.0,
+                72,
+                64,
+                64
+              ],
+              "portrait_shape": "circle",
+              "name_box": [
+                42,
+                24,
+                278,
+                28
+              ],
+              "damage_box": [
+                252,
+                78,
+                120,
+                54
+              ],
+              "icon_box": [
+                334,
+                26,
+                24,
+                24
+              ],
+              "stocks": [
+                32,
+                96,
+                104,
+                18
+              ],
+              "name_align": "center",
+              "damage_align": "right",
+              "name_font_size": 28,
+              "damage_font_size": 54,
+              "text_inset": 12,
+              "surge": null
+            },
+            {
+              "portrait": [
+                574.0,
+                72,
+                64,
+                64
+              ],
+              "portrait_shape": "circle",
+              "name_box": [
+                446,
+                24,
+                278,
+                28
+              ],
+              "damage_box": [
+                656,
+                78,
+                120,
+                54
+              ],
+              "icon_box": [
+                738,
+                26,
+                24,
+                24
+              ],
+              "stocks": [
+                436,
+                96,
+                104,
+                18
+              ],
+              "name_align": "center",
+              "damage_align": "right",
+              "name_font_size": 28,
+              "damage_font_size": 54,
+              "text_inset": 12,
+              "surge": null
+            }
+          ]
+        },
+        "solo-player-p2": {
+          "file": "wac/solo-player-p2.png",
+          "size": [
+            480,
+            184
+          ],
+          "fields": {
+            "portrait": [
+              192.0,
+              44,
+              96,
+              96
+            ],
+            "portrait_shape": "circle",
+            "name_box": [
+              316.0,
+              29,
+              132.0,
+              30
+            ],
+            "damage_box": [
+              32,
+              76,
+              140,
+              60
+            ],
+            "icon_box": [
+              418,
+              76,
+              26,
+              26
+            ],
+            "stocks": [
+              310,
+              79,
+              98,
+              20
+            ],
+            "name_align": "right",
+            "damage_align": "left",
+            "name_font_size": 28,
+            "damage_font_size": 62,
+            "text_inset": 12,
+            "surge": [
+              72,
+              151,
+              336,
+              10
+            ]
+          }
+        },
+        "duos-fighter-p2": {
+          "file": "wac/duos-fighter-p2.png",
+          "size": [
+            404,
+            184
+          ],
+          "fields": {
+            "portrait": [
+              170.0,
+              72,
+              64,
+              64
+            ],
+            "portrait_shape": "circle",
+            "name_box": [
+              42,
+              24,
+              278,
+              28
+            ],
+            "damage_box": [
+              32,
+              78,
+              120,
+              54
+            ],
+            "icon_box": [
+              334,
+              26,
+              24,
+              24
+            ],
+            "stocks": [
+              260,
+              96,
+              104,
+              18
+            ],
+            "name_align": "center",
+            "damage_align": "left",
+            "name_font_size": 28,
+            "damage_font_size": 54,
+            "text_inset": 12,
+            "surge": null
+          }
+        },
+        "duos-team-p2": {
+          "file": "wac/duos-team-p2.png",
+          "size": [
+            808,
+            184
+          ],
+          "fighters": [
+            {
+              "portrait": [
+                170.0,
+                72,
+                64,
+                64
+              ],
+              "portrait_shape": "circle",
+              "name_box": [
+                42,
+                24,
+                278,
+                28
+              ],
+              "damage_box": [
+                32,
+                78,
+                120,
+                54
+              ],
+              "icon_box": [
+                334,
+                26,
+                24,
+                24
+              ],
+              "stocks": [
+                260,
+                96,
+                104,
+                18
+              ],
+              "name_align": "center",
+              "damage_align": "left",
+              "name_font_size": 28,
+              "damage_font_size": 54,
+              "text_inset": 12,
+              "surge": null
+            },
+            {
+              "portrait": [
+                574.0,
+                72,
+                64,
+                64
+              ],
+              "portrait_shape": "circle",
+              "name_box": [
+                446,
+                24,
+                278,
+                28
+              ],
+              "damage_box": [
+                436,
+                78,
+                120,
+                54
+              ],
+              "icon_box": [
+                738,
+                26,
+                24,
+                24
+              ],
+              "stocks": [
+                664,
+                96,
+                104,
+                18
+              ],
+              "name_align": "center",
+              "damage_align": "left",
+              "name_font_size": 28,
+              "damage_font_size": 54,
+              "text_inset": 12,
+              "surge": null
+            }
+          ]
+        }
+      },
+      "continuous_bottom": true,
+      "solo": {
+        "file": "wac/scorebug-solo-full-width.png",
+        "screen": [
+          360.0,
+          872,
+          1200,
+          184
+        ],
+        "fighter_slots": [
+          {
+            "role": "p1",
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              480.0,
+              184
+            ],
+            "fields": {
+              "portrait": [
+                192.0,
+                44,
+                96,
+                96
+              ],
+              "portrait_shape": "circle",
+              "name_box": [
+                32,
+                29,
+                132.0,
+                30
+              ],
+              "damage_box": [
+                308.0,
+                76,
+                140,
+                60
+              ],
+              "icon_box": [
+                32,
+                76,
+                26,
+                26
+              ],
+              "stocks": [
+                68,
+                79,
+                98,
+                20
+              ],
+              "name_align": "left",
+              "damage_align": "right",
+              "name_font_size": 28,
+              "damage_font_size": 62,
+              "text_inset": 12,
+              "surge": [
+                72,
+                151,
+                336.0,
+                10
+              ]
+            }
+          },
+          {
+            "role": "p2",
+            "offset": [
+              720.0,
+              0
+            ],
+            "size": [
+              480.0,
+              184
+            ],
+            "fields": {
+              "portrait": [
+                192.0,
+                44,
+                96,
+                96
+              ],
+              "portrait_shape": "circle",
+              "name_box": [
+                316.0,
+                29,
+                132.0,
+                30
+              ],
+              "damage_box": [
+                32,
+                76,
+                140,
+                60
+              ],
+              "icon_box": [
+                418.0,
+                76,
+                26,
+                26
+              ],
+              "stocks": [
+                310.0,
+                79,
+                98,
+                20
+              ],
+              "name_align": "right",
+              "damage_align": "left",
+              "name_font_size": 28,
+              "damage_font_size": 62,
+              "text_inset": 12,
+              "surge": [
+                72,
+                151,
+                336.0,
+                10
+              ]
+            }
+          }
+        ],
+        "clock": [
+          480.0,
+          28,
+          240,
+          128
+        ],
+        "team_surges": []
+      },
+      "duos": {
+        "file": "wac/scorebug-duos-full-width.png",
+        "screen": [
+          32.0,
+          872,
+          1856,
+          184
+        ],
+        "fighter_slots": [
+          {
+            "role": "p1",
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              404,
+              184
+            ],
+            "fields": {
+              "portrait": [
+                170.0,
+                72,
+                64,
+                64
+              ],
+              "portrait_shape": "circle",
+              "name_box": [
+                42,
+                24,
+                278,
+                28
+              ],
+              "damage_box": [
+                252,
+                78,
+                120,
+                54
+              ],
+              "icon_box": [
+                334,
+                26,
+                24,
+                24
+              ],
+              "stocks": [
+                32,
+                96,
+                104,
+                18
+              ],
+              "name_align": "center",
+              "damage_align": "right",
+              "name_font_size": 28,
+              "damage_font_size": 54,
+              "text_inset": 12,
+              "surge": null
+            }
+          },
+          {
+            "role": "p1",
+            "offset": [
+              404,
+              0
+            ],
+            "size": [
+              404,
+              184
+            ],
+            "fields": {
+              "portrait": [
+                170.0,
+                72,
+                64,
+                64
+              ],
+              "portrait_shape": "circle",
+              "name_box": [
+                42,
+                24,
+                278,
+                28
+              ],
+              "damage_box": [
+                252,
+                78,
+                120,
+                54
+              ],
+              "icon_box": [
+                334,
+                26,
+                24,
+                24
+              ],
+              "stocks": [
+                32,
+                96,
+                104,
+                18
+              ],
+              "name_align": "center",
+              "damage_align": "right",
+              "name_font_size": 28,
+              "damage_font_size": 54,
+              "text_inset": 12,
+              "surge": null
+            }
+          },
+          {
+            "role": "p2",
+            "offset": [
+              1048.0,
+              0
+            ],
+            "size": [
+              404,
+              184
+            ],
+            "fields": {
+              "portrait": [
+                170.0,
+                72,
+                64,
+                64
+              ],
+              "portrait_shape": "circle",
+              "name_box": [
+                42,
+                24,
+                278,
+                28
+              ],
+              "damage_box": [
+                32,
+                78,
+                120,
+                54
+              ],
+              "icon_box": [
+                334,
+                26,
+                24,
+                24
+              ],
+              "stocks": [
+                260,
+                96,
+                104,
+                18
+              ],
+              "name_align": "center",
+              "damage_align": "left",
+              "name_font_size": 28,
+              "damage_font_size": 54,
+              "text_inset": 12,
+              "surge": null
+            }
+          },
+          {
+            "role": "p2",
+            "offset": [
+              1452.0,
+              0
+            ],
+            "size": [
+              404,
+              184
+            ],
+            "fields": {
+              "portrait": [
+                170.0,
+                72,
+                64,
+                64
+              ],
+              "portrait_shape": "circle",
+              "name_box": [
+                42,
+                24,
+                278,
+                28
+              ],
+              "damage_box": [
+                32,
+                78,
+                120,
+                54
+              ],
+              "icon_box": [
+                334,
+                26,
+                24,
+                24
+              ],
+              "stocks": [
+                260,
+                96,
+                104,
+                18
+              ],
+              "name_align": "center",
+              "damage_align": "left",
+              "name_font_size": 28,
+              "damage_font_size": 54,
+              "text_inset": 12,
+              "surge": null
+            }
+          }
+        ],
+        "clock": [
+          808.0,
+          28,
+          240,
+          128
+        ],
+        "team_surges": [
+          [
+            152,
+            156,
+            600,
+            6
+          ],
+          [
+            1200,
+            156,
+            600,
+            6
+          ]
+        ]
+      }
+    },
+    "plain": {
+      "components": {
+        "solo-player-p1": {
+          "file": "plain/solo-player-p1.png",
+          "size": [
+            540,
+            184
+          ],
+          "fields": {
+            "portrait": [
+              36,
+              40.0,
+              104,
+              104
+            ],
+            "portrait_shape": "roundrect",
+            "name_box": [
+              172,
+              28,
+              294,
+              32
+            ],
+            "damage_box": [
+              350,
+              69,
+              156,
+              62
+            ],
+            "icon_box": [
+              478,
+              31,
+              26,
+              26
+            ],
+            "stocks": [
+              172,
+              78,
+              120,
+              22
+            ],
+            "name_align": "left",
+            "damage_align": "right",
+            "name_font_size": 34,
+            "damage_font_size": 62,
+            "text_inset": 8,
+            "surge": [
+              172,
+              150,
+              334,
+              12
+            ]
+          }
+        },
+        "duos-fighter-p1": {
+          "file": "plain/duos-fighter-p1.png",
+          "size": [
+            404,
+            184
+          ],
+          "fields": {
+            "portrait": [
+              36,
+              57.0,
+              70,
+              70
+            ],
+            "portrait_shape": "roundrect",
+            "name_box": [
+              132,
+              25,
+              204,
+              29
+            ],
+            "damage_box": [
+              132,
+              63,
+              244,
+              56
+            ],
+            "icon_box": [
+              348,
+              28,
+              26,
+              26
+            ],
+            "stocks": [
+              132,
+              128,
+              105,
+              18
+            ],
+            "name_align": "left",
+            "damage_align": "right",
+            "name_font_size": 30,
+            "damage_font_size": 54,
+            "text_inset": 8,
+            "surge": null
+          }
+        },
+        "duos-team-p1": {
+          "file": "plain/duos-team-p1.png",
+          "size": [
+            808,
+            184
+          ],
+          "fighters": [
+            {
+              "portrait": [
+                36,
+                57.0,
+                70,
+                70
+              ],
+              "portrait_shape": "roundrect",
+              "name_box": [
+                132,
+                25,
+                204,
+                29
+              ],
+              "damage_box": [
+                132,
+                63,
+                244,
+                56
+              ],
+              "icon_box": [
+                348,
+                28,
+                26,
+                26
+              ],
+              "stocks": [
+                132,
+                128,
+                105,
+                18
+              ],
+              "name_align": "left",
+              "damage_align": "right",
+              "name_font_size": 30,
+              "damage_font_size": 54,
+              "text_inset": 8,
+              "surge": null
+            },
+            {
+              "portrait": [
+                440,
+                57.0,
+                70,
+                70
+              ],
+              "portrait_shape": "roundrect",
+              "name_box": [
+                536,
+                25,
+                204,
+                29
+              ],
+              "damage_box": [
+                536,
+                63,
+                244,
+                56
+              ],
+              "icon_box": [
+                752,
+                28,
+                26,
+                26
+              ],
+              "stocks": [
+                536,
+                128,
+                105,
+                18
+              ],
+              "name_align": "left",
+              "damage_align": "right",
+              "name_font_size": 30,
+              "damage_font_size": 54,
+              "text_inset": 8,
+              "surge": null
+            }
+          ]
+        },
+        "solo-player-p2": {
+          "file": "plain/solo-player-p2.png",
+          "size": [
+            540,
+            184
+          ],
+          "fields": {
+            "portrait": [
+              400,
+              40.0,
+              104,
+              104
+            ],
+            "portrait_shape": "roundrect",
+            "name_box": [
+              34,
+              28,
+              294,
+              32
+            ],
+            "damage_box": [
+              34,
+              69,
+              156,
+              62
+            ],
+            "icon_box": [
+              340,
+              31,
+              26,
+              26
+            ],
+            "stocks": [
+              250,
+              78,
+              120,
+              22
+            ],
+            "name_align": "right",
+            "damage_align": "left",
+            "name_font_size": 34,
+            "damage_font_size": 62,
+            "text_inset": 8,
+            "surge": [
+              34,
+              150,
+              334,
+              12
+            ]
+          }
+        },
+        "duos-fighter-p2": {
+          "file": "plain/duos-fighter-p2.png",
+          "size": [
+            404,
+            184
+          ],
+          "fields": {
+            "portrait": [
+              298,
+              57.0,
+              70,
+              70
+            ],
+            "portrait_shape": "roundrect",
+            "name_box": [
+              28,
+              25,
+              204,
+              29
+            ],
+            "damage_box": [
+              28,
+              63,
+              244,
+              56
+            ],
+            "icon_box": [
+              244,
+              28,
+              26,
+              26
+            ],
+            "stocks": [
+              167,
+              128,
+              105,
+              18
+            ],
+            "name_align": "right",
+            "damage_align": "left",
+            "name_font_size": 30,
+            "damage_font_size": 54,
+            "text_inset": 8,
+            "surge": null
+          }
+        },
+        "duos-team-p2": {
+          "file": "plain/duos-team-p2.png",
+          "size": [
+            808,
+            184
+          ],
+          "fighters": [
+            {
+              "portrait": [
+                298,
+                57.0,
+                70,
+                70
+              ],
+              "portrait_shape": "roundrect",
+              "name_box": [
+                28,
+                25,
+                204,
+                29
+              ],
+              "damage_box": [
+                28,
+                63,
+                244,
+                56
+              ],
+              "icon_box": [
+                244,
+                28,
+                26,
+                26
+              ],
+              "stocks": [
+                167,
+                128,
+                105,
+                18
+              ],
+              "name_align": "right",
+              "damage_align": "left",
+              "name_font_size": 30,
+              "damage_font_size": 54,
+              "text_inset": 8,
+              "surge": null
+            },
+            {
+              "portrait": [
+                702,
+                57.0,
+                70,
+                70
+              ],
+              "portrait_shape": "roundrect",
+              "name_box": [
+                432,
+                25,
+                204,
+                29
+              ],
+              "damage_box": [
+                432,
+                63,
+                244,
+                56
+              ],
+              "icon_box": [
+                648,
+                28,
+                26,
+                26
+              ],
+              "stocks": [
+                571,
+                128,
+                105,
+                18
+              ],
+              "name_align": "right",
+              "damage_align": "left",
+              "name_font_size": 30,
+              "damage_font_size": 54,
+              "text_inset": 8,
+              "surge": null
+            }
+          ]
+        }
+      },
+      "continuous_bottom": false,
+      "solo": {
+        "left": [
+          300,
+          872,
+          540,
+          184
+        ],
+        "right": [
+          1080,
+          872,
+          540,
+          184
+        ],
+        "clock": [
+          840,
+          872,
+          240,
+          184
+        ]
+      },
+      "duos": {
+        "left": [
+          32,
+          872,
+          808,
+          184
+        ],
+        "right": [
+          1080,
+          872,
+          808,
+          184
+        ],
+        "clock": [
+          840,
+          872,
+          240,
+          184
+        ]
+      }
     }
-   },
-   "continuous_bottom": true,
-   "solo": {
-    "file": "bcsn/scorebug-solo-full-width.png",
-    "screen": [
-     32,
-     872,
-     1856,
-     184
-    ],
-    "fighter_slots": [
-     {
-      "role": "p1",
-      "offset": [
-       0,
-       0
-      ],
-      "size": [
-       808,
-       184
-      ],
-      "fields": {
-       "portrait": [
-        36,
-        40.0,
-        104,
-        104
-       ],
-       "portrait_shape": "octagon",
-       "name_box": [
-        172,
-        28,
-        602,
-        32
-       ],
-       "damage_box": [
-        618,
-        69,
-        156,
-        62
-       ],
-       "stocks": [
-        172,
-        78,
-        120,
-        22
-       ],
-       "name_align": "left",
-       "damage_align": "right",
-       "name_font_size": 34,
-       "damage_font_size": 62,
-       "surge": [
-        172,
-        150,
-        602,
-        12
-       ]
-      }
-     },
-     {
-      "role": "p2",
-      "offset": [
-       1048,
-       0
-      ],
-      "size": [
-       808,
-       184
-      ],
-      "fields": {
-       "portrait": [
-        668,
-        40.0,
-        104,
-        104
-       ],
-       "portrait_shape": "octagon",
-       "name_box": [
-        34,
-        28,
-        602,
-        32
-       ],
-       "damage_box": [
-        34,
-        69,
-        156,
-        62
-       ],
-       "stocks": [
-        518,
-        78,
-        120,
-        22
-       ],
-       "name_align": "right",
-       "damage_align": "left",
-       "name_font_size": 34,
-       "damage_font_size": 62,
-       "surge": [
-        34,
-        150,
-        602,
-        12
-       ]
-      }
-     }
-    ],
-    "clock": [
-     808,
-     0,
-     240,
-     184
-    ],
-    "team_surges": []
-   },
-   "duos": {
-    "file": "bcsn/scorebug-duos-full-width.png",
-    "screen": [
-     32,
-     872,
-     1856,
-     184
-    ],
-    "fighter_slots": [
-     {
-      "role": "p1",
-      "offset": [
-       0,
-       0
-      ],
-      "size": [
-       404,
-       184
-      ],
-      "fields": {
-       "portrait": [
-        36,
-        57.0,
-        70,
-        70
-       ],
-       "portrait_shape": "octagon",
-       "name_box": [
-        132,
-        25,
-        244,
-        29
-       ],
-       "damage_box": [
-        132,
-        63,
-        244,
-        56
-       ],
-       "stocks": [
-        132,
-        128,
-        105,
-        18
-       ],
-       "name_align": "left",
-       "damage_align": "right",
-       "name_font_size": 30,
-       "damage_font_size": 56,
-       "surge": null
-      }
-     },
-     {
-      "role": "p1",
-      "offset": [
-       404,
-       0
-      ],
-      "size": [
-       404,
-       184
-      ],
-      "fields": {
-       "portrait": [
-        36,
-        57.0,
-        70,
-        70
-       ],
-       "portrait_shape": "octagon",
-       "name_box": [
-        132,
-        25,
-        244,
-        29
-       ],
-       "damage_box": [
-        132,
-        63,
-        244,
-        56
-       ],
-       "stocks": [
-        132,
-        128,
-        105,
-        18
-       ],
-       "name_align": "left",
-       "damage_align": "right",
-       "name_font_size": 30,
-       "damage_font_size": 56,
-       "surge": null
-      }
-     },
-     {
-      "role": "p2",
-      "offset": [
-       1048,
-       0
-      ],
-      "size": [
-       404,
-       184
-      ],
-      "fields": {
-       "portrait": [
-        298,
-        57.0,
-        70,
-        70
-       ],
-       "portrait_shape": "octagon",
-       "name_box": [
-        28,
-        25,
-        244,
-        29
-       ],
-       "damage_box": [
-        28,
-        63,
-        244,
-        56
-       ],
-       "stocks": [
-        167,
-        128,
-        105,
-        18
-       ],
-       "name_align": "right",
-       "damage_align": "left",
-       "name_font_size": 30,
-       "damage_font_size": 56,
-       "surge": null
-      }
-     },
-     {
-      "role": "p2",
-      "offset": [
-       1452,
-       0
-      ],
-      "size": [
-       404,
-       184
-      ],
-      "fields": {
-       "portrait": [
-        298,
-        57.0,
-        70,
-        70
-       ],
-       "portrait_shape": "octagon",
-       "name_box": [
-        28,
-        25,
-        244,
-        29
-       ],
-       "damage_box": [
-        28,
-        63,
-        244,
-        56
-       ],
-       "stocks": [
-        167,
-        128,
-        105,
-        18
-       ],
-       "name_align": "right",
-       "damage_align": "left",
-       "name_font_size": 30,
-       "damage_font_size": 56,
-       "surge": null
-      }
-     }
-    ],
-    "clock": [
-     808,
-     0,
-     240,
-     184
-    ],
-    "team_surges": [
-     [
-      34,
-      166,
-      740,
-      6
-     ],
-     [
-      1082,
-      166,
-      740,
-      6
-     ]
-    ]
-   }
   },
-  "cage": {
-   "components": {
-    "solo-player-p1": {
-     "file": "cage/solo-player-p1.png",
-     "size": [
-      808,
-      184
-     ],
-     "fields": {
-      "portrait": [
-       36,
-       40.0,
-       104,
-       104
+  "slot_assets": {
+    "slots/bcsn/nameplate-solo-p1.png": {
+      "size": [
+        310,
+        44
       ],
-      "portrait_shape": "octagon",
-      "name_box": [
-       172,
-       28,
-       602,
-       32
+      "content_box": [
+        8,
+        6,
+        294,
+        32
       ],
-      "damage_box": [
-       618,
-       69,
-       156,
-       62
-      ],
-      "stocks": [
-       172,
-       78,
-       120,
-       22
-      ],
-      "name_align": "left",
-      "damage_align": "right",
-      "name_font_size": 34,
-      "damage_font_size": 62,
-      "surge": [
-       172,
-       150,
-       602,
-       12
+      "place_relative_to_player": [
+        164,
+        22
       ]
-     }
     },
-    "duos-fighter-p1": {
-     "file": "cage/duos-fighter-p1.png",
-     "size": [
-      404,
-      184
-     ],
-     "fields": {
-      "portrait": [
-       36,
-       57.0,
-       70,
-       70
+    "slots/bcsn/damage-panel-solo-p1.png": {
+      "size": [
+        172,
+        74
       ],
-      "portrait_shape": "octagon",
-      "name_box": [
-       132,
-       25,
-       244,
-       29
+      "content_box": [
+        8,
+        6,
+        156,
+        62
       ],
-      "damage_box": [
-       132,
-       63,
-       244,
-       56
-      ],
-      "stocks": [
-       132,
-       128,
-       105,
-       18
-      ],
-      "name_align": "left",
-      "damage_align": "right",
-      "name_font_size": 30,
-      "damage_font_size": 56,
-      "surge": null
-     }
-    },
-    "duos-team-p1": {
-     "file": "cage/duos-team-p1.png",
-     "size": [
-      808,
-      184
-     ],
-     "fighters": [
-      {
-       "portrait": [
-        36,
-        57.0,
-        70,
-        70
-       ],
-       "portrait_shape": "octagon",
-       "name_box": [
-        132,
-        25,
-        244,
-        29
-       ],
-       "damage_box": [
-        132,
-        63,
-        244,
-        56
-       ],
-       "stocks": [
-        132,
-        128,
-        105,
-        18
-       ],
-       "name_align": "left",
-       "damage_align": "right",
-       "name_font_size": 30,
-       "damage_font_size": 56,
-       "surge": null
-      },
-      {
-       "portrait": [
-        440,
-        57.0,
-        70,
-        70
-       ],
-       "portrait_shape": "octagon",
-       "name_box": [
-        536,
-        25,
-        244,
-        29
-       ],
-       "damage_box": [
-        536,
-        63,
-        244,
-        56
-       ],
-       "stocks": [
-        536,
-        128,
-        105,
-        18
-       ],
-       "name_align": "left",
-       "damage_align": "right",
-       "name_font_size": 30,
-       "damage_font_size": 56,
-       "surge": null
-      }
-     ]
-    },
-    "solo-player-p2": {
-     "file": "cage/solo-player-p2.png",
-     "size": [
-      808,
-      184
-     ],
-     "fields": {
-      "portrait": [
-       668,
-       40.0,
-       104,
-       104
-      ],
-      "portrait_shape": "octagon",
-      "name_box": [
-       34,
-       28,
-       602,
-       32
-      ],
-      "damage_box": [
-       34,
-       69,
-       156,
-       62
-      ],
-      "stocks": [
-       518,
-       78,
-       120,
-       22
-      ],
-      "name_align": "right",
-      "damage_align": "left",
-      "name_font_size": 34,
-      "damage_font_size": 62,
-      "surge": [
-       34,
-       150,
-       602,
-       12
+      "place_relative_to_player": [
+        342,
+        63
       ]
-     }
     },
-    "duos-fighter-p2": {
-     "file": "cage/duos-fighter-p2.png",
-     "size": [
-      404,
-      184
-     ],
-     "fields": {
-      "portrait": [
-       298,
-       57.0,
-       70,
-       70
+    "slots/bcsn/icon-slot-solo-p1.png": {
+      "size": [
+        42,
+        38
       ],
-      "portrait_shape": "octagon",
-      "name_box": [
-       28,
-       25,
-       244,
-       29
+      "content_box": [
+        8,
+        6,
+        26,
+        26
       ],
-      "damage_box": [
-       28,
-       63,
-       244,
-       56
-      ],
-      "stocks": [
-       167,
-       128,
-       105,
-       18
-      ],
-      "name_align": "right",
-      "damage_align": "left",
-      "name_font_size": 30,
-      "damage_font_size": 56,
-      "surge": null
-     }
+      "place_relative_to_player": [
+        470,
+        25
+      ]
     },
-    "duos-team-p2": {
-     "file": "cage/duos-team-p2.png",
-     "size": [
-      808,
-      184
-     ],
-     "fighters": [
-      {
-       "portrait": [
-        298,
-        57.0,
-        70,
-        70
-       ],
-       "portrait_shape": "octagon",
-       "name_box": [
-        28,
-        25,
-        244,
+    "slots/bcsn/stocks-tray-solo-p1.png": {
+      "size": [
+        136,
+        34
+      ],
+      "content_box": [
+        8,
+        6,
+        120,
+        22
+      ],
+      "place_relative_to_player": [
+        164,
+        72
+      ]
+    },
+    "slots/bcsn/nameplate-duos-p1.png": {
+      "size": [
+        220,
+        41
+      ],
+      "content_box": [
+        8,
+        6,
+        204,
         29
-       ],
-       "damage_box": [
-        28,
-        63,
+      ],
+      "place_relative_to_player": [
+        124,
+        19
+      ]
+    },
+    "slots/bcsn/damage-panel-duos-p1.png": {
+      "size": [
+        260,
+        68
+      ],
+      "content_box": [
+        8,
+        6,
         244,
         56
-       ],
-       "stocks": [
-        167,
-        128,
+      ],
+      "place_relative_to_player": [
+        124,
+        57
+      ]
+    },
+    "slots/bcsn/icon-slot-duos-p1.png": {
+      "size": [
+        42,
+        38
+      ],
+      "content_box": [
+        8,
+        6,
+        26,
+        26
+      ],
+      "place_relative_to_player": [
+        340,
+        22
+      ]
+    },
+    "slots/bcsn/stocks-tray-duos-p1.png": {
+      "size": [
+        121,
+        30
+      ],
+      "content_box": [
+        8,
+        6,
         105,
         18
-       ],
-       "name_align": "right",
-       "damage_align": "left",
-       "name_font_size": 30,
-       "damage_font_size": 56,
-       "surge": null
-      },
-      {
-       "portrait": [
-        702,
-        57.0,
-        70,
-        70
-       ],
-       "portrait_shape": "octagon",
-       "name_box": [
-        432,
-        25,
-        244,
+      ],
+      "place_relative_to_player": [
+        124,
+        122
+      ]
+    },
+    "slots/bcsn/nameplate-solo-p2.png": {
+      "size": [
+        310,
+        44
+      ],
+      "content_box": [
+        8,
+        6,
+        294,
+        32
+      ],
+      "place_relative_to_player": [
+        26,
+        22
+      ]
+    },
+    "slots/bcsn/damage-panel-solo-p2.png": {
+      "size": [
+        172,
+        74
+      ],
+      "content_box": [
+        8,
+        6,
+        156,
+        62
+      ],
+      "place_relative_to_player": [
+        26,
+        63
+      ]
+    },
+    "slots/bcsn/icon-slot-solo-p2.png": {
+      "size": [
+        42,
+        38
+      ],
+      "content_box": [
+        8,
+        6,
+        26,
+        26
+      ],
+      "place_relative_to_player": [
+        332,
+        25
+      ]
+    },
+    "slots/bcsn/stocks-tray-solo-p2.png": {
+      "size": [
+        136,
+        34
+      ],
+      "content_box": [
+        8,
+        6,
+        120,
+        22
+      ],
+      "place_relative_to_player": [
+        242,
+        72
+      ]
+    },
+    "slots/bcsn/nameplate-duos-p2.png": {
+      "size": [
+        220,
+        41
+      ],
+      "content_box": [
+        8,
+        6,
+        204,
         29
-       ],
-       "damage_box": [
-        432,
-        63,
+      ],
+      "place_relative_to_player": [
+        20,
+        19
+      ]
+    },
+    "slots/bcsn/damage-panel-duos-p2.png": {
+      "size": [
+        260,
+        68
+      ],
+      "content_box": [
+        8,
+        6,
         244,
         56
-       ],
-       "stocks": [
-        571,
-        128,
+      ],
+      "place_relative_to_player": [
+        20,
+        57
+      ]
+    },
+    "slots/bcsn/icon-slot-duos-p2.png": {
+      "size": [
+        42,
+        38
+      ],
+      "content_box": [
+        8,
+        6,
+        26,
+        26
+      ],
+      "place_relative_to_player": [
+        236,
+        22
+      ]
+    },
+    "slots/bcsn/stocks-tray-duos-p2.png": {
+      "size": [
+        121,
+        30
+      ],
+      "content_box": [
+        8,
+        6,
         105,
         18
-       ],
-       "name_align": "right",
-       "damage_align": "left",
-       "name_font_size": 30,
-       "damage_font_size": 56,
-       "surge": null
-      }
-     ]
+      ],
+      "place_relative_to_player": [
+        159,
+        122
+      ]
+    },
+    "slots/cage/nameplate-solo-p1.png": {
+      "size": [
+        326,
+        42
+      ],
+      "content_box": [
+        8,
+        6,
+        310,
+        30
+      ],
+      "place_relative_to_player": [
+        52,
+        20
+      ]
+    },
+    "slots/cage/damage-panel-solo-p1.png": {
+      "size": [
+        176,
+        74
+      ],
+      "content_box": [
+        8,
+        6,
+        160,
+        62
+      ],
+      "place_relative_to_player": [
+        52,
+        66
+      ]
+    },
+    "slots/cage/icon-slot-solo-p1.png": {
+      "size": [
+        40,
+        36
+      ],
+      "content_box": [
+        8,
+        6,
+        24,
+        24
+      ],
+      "place_relative_to_player": [
+        374,
+        22
+      ]
+    },
+    "slots/cage/stocks-tray-solo-p1.png": {
+      "size": [
+        136,
+        32
+      ],
+      "content_box": [
+        8,
+        6,
+        120,
+        20
+      ],
+      "place_relative_to_player": [
+        238,
+        90
+      ]
+    },
+    "slots/cage/nameplate-duos-p1.png": {
+      "size": [
+        184,
+        42
+      ],
+      "content_box": [
+        8,
+        6,
+        168,
+        30
+      ],
+      "place_relative_to_player": [
+        52,
+        20
+      ]
+    },
+    "slots/cage/damage-panel-duos-p1.png": {
+      "size": [
+        222,
+        66
+      ],
+      "content_box": [
+        8,
+        6,
+        206,
+        54
+      ],
+      "place_relative_to_player": [
+        52,
+        62
+      ]
+    },
+    "slots/cage/icon-slot-duos-p1.png": {
+      "size": [
+        40,
+        36
+      ],
+      "content_box": [
+        8,
+        6,
+        24,
+        24
+      ],
+      "place_relative_to_player": [
+        232,
+        22
+      ]
+    },
+    "slots/cage/stocks-tray-duos-p1.png": {
+      "size": [
+        120,
+        30
+      ],
+      "content_box": [
+        8,
+        6,
+        104,
+        18
+      ],
+      "place_relative_to_player": [
+        52,
+        124
+      ]
+    },
+    "slots/cage/nameplate-solo-p2.png": {
+      "size": [
+        326,
+        42
+      ],
+      "content_box": [
+        8,
+        6,
+        310,
+        30
+      ],
+      "place_relative_to_player": [
+        164,
+        20
+      ]
+    },
+    "slots/cage/damage-panel-solo-p2.png": {
+      "size": [
+        176,
+        74
+      ],
+      "content_box": [
+        8,
+        6,
+        160,
+        62
+      ],
+      "place_relative_to_player": [
+        352,
+        66
+      ]
+    },
+    "slots/cage/icon-slot-solo-p2.png": {
+      "size": [
+        40,
+        36
+      ],
+      "content_box": [
+        8,
+        6,
+        24,
+        24
+      ],
+      "place_relative_to_player": [
+        486,
+        22
+      ]
+    },
+    "slots/cage/stocks-tray-solo-p2.png": {
+      "size": [
+        136,
+        32
+      ],
+      "content_box": [
+        8,
+        6,
+        120,
+        20
+      ],
+      "place_relative_to_player": [
+        164,
+        90
+      ]
+    },
+    "slots/cage/nameplate-duos-p2.png": {
+      "size": [
+        184,
+        42
+      ],
+      "content_box": [
+        8,
+        6,
+        168,
+        30
+      ],
+      "place_relative_to_player": [
+        130,
+        20
+      ]
+    },
+    "slots/cage/damage-panel-duos-p2.png": {
+      "size": [
+        222,
+        66
+      ],
+      "content_box": [
+        8,
+        6,
+        206,
+        54
+      ],
+      "place_relative_to_player": [
+        130,
+        62
+      ]
+    },
+    "slots/cage/icon-slot-duos-p2.png": {
+      "size": [
+        40,
+        36
+      ],
+      "content_box": [
+        8,
+        6,
+        24,
+        24
+      ],
+      "place_relative_to_player": [
+        310,
+        22
+      ]
+    },
+    "slots/cage/stocks-tray-duos-p2.png": {
+      "size": [
+        120,
+        30
+      ],
+      "content_box": [
+        8,
+        6,
+        104,
+        18
+      ],
+      "place_relative_to_player": [
+        232,
+        124
+      ]
+    },
+    "slots/wac/nameplate-solo-p1.png": {
+      "size": [
+        148.0,
+        42
+      ],
+      "content_box": [
+        8,
+        6,
+        132.0,
+        30
+      ],
+      "place_relative_to_player": [
+        24,
+        23
+      ]
+    },
+    "slots/wac/damage-panel-solo-p1.png": {
+      "size": [
+        156,
+        72
+      ],
+      "content_box": [
+        8,
+        6,
+        140,
+        60
+      ],
+      "place_relative_to_player": [
+        300,
+        70
+      ]
+    },
+    "slots/wac/icon-slot-solo-p1.png": {
+      "size": [
+        42,
+        38
+      ],
+      "content_box": [
+        8,
+        6,
+        26,
+        26
+      ],
+      "place_relative_to_player": [
+        24,
+        70
+      ]
+    },
+    "slots/wac/stocks-tray-solo-p1.png": {
+      "size": [
+        114,
+        32
+      ],
+      "content_box": [
+        8,
+        6,
+        98,
+        20
+      ],
+      "place_relative_to_player": [
+        60,
+        73
+      ]
+    },
+    "slots/wac/nameplate-duos-p1.png": {
+      "size": [
+        294,
+        40
+      ],
+      "content_box": [
+        8,
+        6,
+        278,
+        28
+      ],
+      "place_relative_to_player": [
+        34,
+        18
+      ]
+    },
+    "slots/wac/damage-panel-duos-p1.png": {
+      "size": [
+        136,
+        66
+      ],
+      "content_box": [
+        8,
+        6,
+        120,
+        54
+      ],
+      "place_relative_to_player": [
+        244,
+        72
+      ]
+    },
+    "slots/wac/icon-slot-duos-p1.png": {
+      "size": [
+        40,
+        36
+      ],
+      "content_box": [
+        8,
+        6,
+        24,
+        24
+      ],
+      "place_relative_to_player": [
+        326,
+        20
+      ]
+    },
+    "slots/wac/stocks-tray-duos-p1.png": {
+      "size": [
+        120,
+        30
+      ],
+      "content_box": [
+        8,
+        6,
+        104,
+        18
+      ],
+      "place_relative_to_player": [
+        24,
+        90
+      ]
+    },
+    "slots/wac/nameplate-solo-p2.png": {
+      "size": [
+        148.0,
+        42
+      ],
+      "content_box": [
+        8,
+        6,
+        132.0,
+        30
+      ],
+      "place_relative_to_player": [
+        308.0,
+        23
+      ]
+    },
+    "slots/wac/damage-panel-solo-p2.png": {
+      "size": [
+        156,
+        72
+      ],
+      "content_box": [
+        8,
+        6,
+        140,
+        60
+      ],
+      "place_relative_to_player": [
+        24,
+        70
+      ]
+    },
+    "slots/wac/icon-slot-solo-p2.png": {
+      "size": [
+        42,
+        38
+      ],
+      "content_box": [
+        8,
+        6,
+        26,
+        26
+      ],
+      "place_relative_to_player": [
+        410,
+        70
+      ]
+    },
+    "slots/wac/stocks-tray-solo-p2.png": {
+      "size": [
+        114,
+        32
+      ],
+      "content_box": [
+        8,
+        6,
+        98,
+        20
+      ],
+      "place_relative_to_player": [
+        302,
+        73
+      ]
+    },
+    "slots/wac/nameplate-duos-p2.png": {
+      "size": [
+        294,
+        40
+      ],
+      "content_box": [
+        8,
+        6,
+        278,
+        28
+      ],
+      "place_relative_to_player": [
+        34,
+        18
+      ]
+    },
+    "slots/wac/damage-panel-duos-p2.png": {
+      "size": [
+        136,
+        66
+      ],
+      "content_box": [
+        8,
+        6,
+        120,
+        54
+      ],
+      "place_relative_to_player": [
+        24,
+        72
+      ]
+    },
+    "slots/wac/icon-slot-duos-p2.png": {
+      "size": [
+        40,
+        36
+      ],
+      "content_box": [
+        8,
+        6,
+        24,
+        24
+      ],
+      "place_relative_to_player": [
+        326,
+        20
+      ]
+    },
+    "slots/wac/stocks-tray-duos-p2.png": {
+      "size": [
+        120,
+        30
+      ],
+      "content_box": [
+        8,
+        6,
+        104,
+        18
+      ],
+      "place_relative_to_player": [
+        252,
+        90
+      ]
+    },
+    "slots/plain/nameplate-solo-p1.png": {
+      "size": [
+        310,
+        44
+      ],
+      "content_box": [
+        8,
+        6,
+        294,
+        32
+      ],
+      "place_relative_to_player": [
+        164,
+        22
+      ]
+    },
+    "slots/plain/damage-panel-solo-p1.png": {
+      "size": [
+        172,
+        74
+      ],
+      "content_box": [
+        8,
+        6,
+        156,
+        62
+      ],
+      "place_relative_to_player": [
+        342,
+        63
+      ]
+    },
+    "slots/plain/icon-slot-solo-p1.png": {
+      "size": [
+        42,
+        38
+      ],
+      "content_box": [
+        8,
+        6,
+        26,
+        26
+      ],
+      "place_relative_to_player": [
+        470,
+        25
+      ]
+    },
+    "slots/plain/stocks-tray-solo-p1.png": {
+      "size": [
+        136,
+        34
+      ],
+      "content_box": [
+        8,
+        6,
+        120,
+        22
+      ],
+      "place_relative_to_player": [
+        164,
+        72
+      ]
+    },
+    "slots/plain/nameplate-duos-p1.png": {
+      "size": [
+        220,
+        41
+      ],
+      "content_box": [
+        8,
+        6,
+        204,
+        29
+      ],
+      "place_relative_to_player": [
+        124,
+        19
+      ]
+    },
+    "slots/plain/damage-panel-duos-p1.png": {
+      "size": [
+        260,
+        68
+      ],
+      "content_box": [
+        8,
+        6,
+        244,
+        56
+      ],
+      "place_relative_to_player": [
+        124,
+        57
+      ]
+    },
+    "slots/plain/icon-slot-duos-p1.png": {
+      "size": [
+        42,
+        38
+      ],
+      "content_box": [
+        8,
+        6,
+        26,
+        26
+      ],
+      "place_relative_to_player": [
+        340,
+        22
+      ]
+    },
+    "slots/plain/stocks-tray-duos-p1.png": {
+      "size": [
+        121,
+        30
+      ],
+      "content_box": [
+        8,
+        6,
+        105,
+        18
+      ],
+      "place_relative_to_player": [
+        124,
+        122
+      ]
+    },
+    "slots/plain/nameplate-solo-p2.png": {
+      "size": [
+        310,
+        44
+      ],
+      "content_box": [
+        8,
+        6,
+        294,
+        32
+      ],
+      "place_relative_to_player": [
+        26,
+        22
+      ]
+    },
+    "slots/plain/damage-panel-solo-p2.png": {
+      "size": [
+        172,
+        74
+      ],
+      "content_box": [
+        8,
+        6,
+        156,
+        62
+      ],
+      "place_relative_to_player": [
+        26,
+        63
+      ]
+    },
+    "slots/plain/icon-slot-solo-p2.png": {
+      "size": [
+        42,
+        38
+      ],
+      "content_box": [
+        8,
+        6,
+        26,
+        26
+      ],
+      "place_relative_to_player": [
+        332,
+        25
+      ]
+    },
+    "slots/plain/stocks-tray-solo-p2.png": {
+      "size": [
+        136,
+        34
+      ],
+      "content_box": [
+        8,
+        6,
+        120,
+        22
+      ],
+      "place_relative_to_player": [
+        242,
+        72
+      ]
+    },
+    "slots/plain/nameplate-duos-p2.png": {
+      "size": [
+        220,
+        41
+      ],
+      "content_box": [
+        8,
+        6,
+        204,
+        29
+      ],
+      "place_relative_to_player": [
+        20,
+        19
+      ]
+    },
+    "slots/plain/damage-panel-duos-p2.png": {
+      "size": [
+        260,
+        68
+      ],
+      "content_box": [
+        8,
+        6,
+        244,
+        56
+      ],
+      "place_relative_to_player": [
+        20,
+        57
+      ]
+    },
+    "slots/plain/icon-slot-duos-p2.png": {
+      "size": [
+        42,
+        38
+      ],
+      "content_box": [
+        8,
+        6,
+        26,
+        26
+      ],
+      "place_relative_to_player": [
+        236,
+        22
+      ]
+    },
+    "slots/plain/stocks-tray-duos-p2.png": {
+      "size": [
+        121,
+        30
+      ],
+      "content_box": [
+        8,
+        6,
+        105,
+        18
+      ],
+      "place_relative_to_player": [
+        159,
+        122
+      ]
     }
-   },
-   "continuous_bottom": true,
-   "solo": {
-    "file": "cage/scorebug-solo-full-width.png",
-    "screen": [
-     32,
-     872,
-     1856,
-     184
-    ],
-    "fighter_slots": [
-     {
-      "role": "p1",
-      "offset": [
-       0,
-       0
-      ],
-      "size": [
-       808,
-       184
-      ],
-      "fields": {
-       "portrait": [
-        36,
-        40.0,
-        104,
-        104
-       ],
-       "portrait_shape": "octagon",
-       "name_box": [
-        172,
-        28,
-        602,
-        32
-       ],
-       "damage_box": [
-        618,
-        69,
-        156,
-        62
-       ],
-       "stocks": [
-        172,
-        78,
-        120,
-        22
-       ],
-       "name_align": "left",
-       "damage_align": "right",
-       "name_font_size": 34,
-       "damage_font_size": 62,
-       "surge": [
-        172,
-        150,
-        602,
-        12
-       ]
-      }
-     },
-     {
-      "role": "p2",
-      "offset": [
-       1048,
-       0
-      ],
-      "size": [
-       808,
-       184
-      ],
-      "fields": {
-       "portrait": [
-        668,
-        40.0,
-        104,
-        104
-       ],
-       "portrait_shape": "octagon",
-       "name_box": [
-        34,
-        28,
-        602,
-        32
-       ],
-       "damage_box": [
-        34,
-        69,
-        156,
-        62
-       ],
-       "stocks": [
-        518,
-        78,
-        120,
-        22
-       ],
-       "name_align": "right",
-       "damage_align": "left",
-       "name_font_size": 34,
-       "damage_font_size": 62,
-       "surge": [
-        34,
-        150,
-        602,
-        12
-       ]
-      }
-     }
-    ],
-    "clock": [
-     808,
-     0,
-     240,
-     184
-    ],
-    "team_surges": []
-   },
-   "duos": {
-    "file": "cage/scorebug-duos-full-width.png",
-    "screen": [
-     32,
-     872,
-     1856,
-     184
-    ],
-    "fighter_slots": [
-     {
-      "role": "p1",
-      "offset": [
-       0,
-       0
-      ],
-      "size": [
-       404,
-       184
-      ],
-      "fields": {
-       "portrait": [
-        36,
-        57.0,
-        70,
-        70
-       ],
-       "portrait_shape": "octagon",
-       "name_box": [
-        132,
-        25,
-        244,
-        29
-       ],
-       "damage_box": [
-        132,
-        63,
-        244,
-        56
-       ],
-       "stocks": [
-        132,
-        128,
-        105,
-        18
-       ],
-       "name_align": "left",
-       "damage_align": "right",
-       "name_font_size": 30,
-       "damage_font_size": 56,
-       "surge": null
-      }
-     },
-     {
-      "role": "p1",
-      "offset": [
-       404,
-       0
-      ],
-      "size": [
-       404,
-       184
-      ],
-      "fields": {
-       "portrait": [
-        36,
-        57.0,
-        70,
-        70
-       ],
-       "portrait_shape": "octagon",
-       "name_box": [
-        132,
-        25,
-        244,
-        29
-       ],
-       "damage_box": [
-        132,
-        63,
-        244,
-        56
-       ],
-       "stocks": [
-        132,
-        128,
-        105,
-        18
-       ],
-       "name_align": "left",
-       "damage_align": "right",
-       "name_font_size": 30,
-       "damage_font_size": 56,
-       "surge": null
-      }
-     },
-     {
-      "role": "p2",
-      "offset": [
-       1048,
-       0
-      ],
-      "size": [
-       404,
-       184
-      ],
-      "fields": {
-       "portrait": [
-        298,
-        57.0,
-        70,
-        70
-       ],
-       "portrait_shape": "octagon",
-       "name_box": [
-        28,
-        25,
-        244,
-        29
-       ],
-       "damage_box": [
-        28,
-        63,
-        244,
-        56
-       ],
-       "stocks": [
-        167,
-        128,
-        105,
-        18
-       ],
-       "name_align": "right",
-       "damage_align": "left",
-       "name_font_size": 30,
-       "damage_font_size": 56,
-       "surge": null
-      }
-     },
-     {
-      "role": "p2",
-      "offset": [
-       1452,
-       0
-      ],
-      "size": [
-       404,
-       184
-      ],
-      "fields": {
-       "portrait": [
-        298,
-        57.0,
-        70,
-        70
-       ],
-       "portrait_shape": "octagon",
-       "name_box": [
-        28,
-        25,
-        244,
-        29
-       ],
-       "damage_box": [
-        28,
-        63,
-        244,
-        56
-       ],
-       "stocks": [
-        167,
-        128,
-        105,
-        18
-       ],
-       "name_align": "right",
-       "damage_align": "left",
-       "name_font_size": 30,
-       "damage_font_size": 56,
-       "surge": null
-      }
-     }
-    ],
-    "clock": [
-     808,
-     0,
-     240,
-     184
-    ],
-    "team_surges": [
-     [
-      34,
-      166,
-      740,
-      6
-     ],
-     [
-      1082,
-      166,
-      740,
-      6
-     ]
-    ]
-   }
   },
-  "wac": {
-   "components": {
-    "solo-player-p1": {
-     "file": "wac/solo-player-p1.png",
-     "size": [
-      808,
-      184
-     ],
-     "fields": {
-      "portrait": [
-       36,
-       40.0,
-       104,
-       104
+  "headers": {
+    "bcsn": {
+      "center": [
+        640,
+        12,
+        640,
+        160
       ],
-      "portrait_shape": "circle",
-      "name_box": [
-       172,
-       28,
-       602,
-       32
+      "logo": [
+        675,
+        22,
+        570,
+        130
       ],
-      "damage_box": [
-       618,
-       69,
-       156,
-       62
+      "live": [
+        370,
+        45,
+        240,
+        96
       ],
-      "stocks": [
-       172,
-       78,
-       120,
-       22
-      ],
-      "name_align": "left",
-      "damage_align": "right",
-      "name_font_size": 34,
-      "damage_font_size": 62,
-      "surge": [
-       172,
-       150,
-       602,
-       12
+      "rule": [
+        1310,
+        45,
+        320,
+        96
       ]
-     }
     },
-    "duos-fighter-p1": {
-     "file": "wac/duos-fighter-p1.png",
-     "size": [
-      404,
-      184
-     ],
-     "fields": {
-      "portrait": [
-       36,
-       57.0,
-       70,
-       70
+    "cage": {
+      "center": [
+        40,
+        18,
+        520,
+        130
       ],
-      "portrait_shape": "circle",
-      "name_box": [
-       132,
-       25,
-       244,
-       29
-      ],
-      "damage_box": [
-       132,
-       63,
-       244,
-       56
-      ],
-      "stocks": [
-       132,
-       128,
-       105,
-       18
-      ],
-      "name_align": "left",
-      "damage_align": "right",
-      "name_font_size": 30,
-      "damage_font_size": 56,
-      "surge": null
-     }
-    },
-    "duos-team-p1": {
-     "file": "wac/duos-team-p1.png",
-     "size": [
-      808,
-      184
-     ],
-     "fighters": [
-      {
-       "portrait": [
-        36,
-        57.0,
+      "logo": [
         70,
-        70
-       ],
-       "portrait_shape": "circle",
-       "name_box": [
-        132,
         25,
-        244,
-        29
-       ],
-       "damage_box": [
-        132,
-        63,
-        244,
-        56
-       ],
-       "stocks": [
-        132,
-        128,
-        105,
-        18
-       ],
-       "name_align": "left",
-       "damage_align": "right",
-       "name_font_size": 30,
-       "damage_font_size": 56,
-       "surge": null
-      },
-      {
-       "portrait": [
-        440,
-        57.0,
-        70,
-        70
-       ],
-       "portrait_shape": "circle",
-       "name_box": [
-        536,
-        25,
-        244,
-        29
-       ],
-       "damage_box": [
-        536,
-        63,
-        244,
-        56
-       ],
-       "stocks": [
-        536,
-        128,
-        105,
-        18
-       ],
-       "name_align": "left",
-       "damage_align": "right",
-       "name_font_size": 30,
-       "damage_font_size": 56,
-       "surge": null
-      }
-     ]
-    },
-    "solo-player-p2": {
-     "file": "wac/solo-player-p2.png",
-     "size": [
-      808,
-      184
-     ],
-     "fields": {
-      "portrait": [
-       668,
-       40.0,
-       104,
-       104
+        460,
+        116
       ],
-      "portrait_shape": "circle",
-      "name_box": [
-       34,
-       28,
-       602,
-       32
+      "rule": [
+        585,
+        28,
+        300,
+        90
       ],
-      "damage_box": [
-       34,
-       69,
-       156,
-       62
-      ],
-      "stocks": [
-       518,
-       78,
-       120,
-       22
-      ],
-      "name_align": "right",
-      "damage_align": "left",
-      "name_font_size": 34,
-      "damage_font_size": 62,
-      "surge": [
-       34,
-       150,
-       602,
-       12
+      "live": [
+        585,
+        130,
+        200,
+        80
       ]
-     }
     },
-    "duos-fighter-p2": {
-     "file": "wac/duos-fighter-p2.png",
-     "size": [
-      404,
-      184
-     ],
-     "fields": {
-      "portrait": [
-       298,
-       57.0,
-       70,
-       70
+    "wac": {
+      "center": [
+        1280,
+        18,
+        600,
+        150
       ],
-      "portrait_shape": "circle",
-      "name_box": [
-       28,
-       25,
-       244,
-       29
+      "logo": [
+        1320,
+        28,
+        520,
+        130
       ],
-      "damage_box": [
-       28,
-       63,
-       244,
-       56
+      "rule": [
+        1030,
+        43,
+        220,
+        66
       ],
-      "stocks": [
-       167,
-       128,
-       105,
-       18
-      ],
-      "name_align": "right",
-      "damage_align": "left",
-      "name_font_size": 30,
-      "damage_font_size": 56,
-      "surge": null
-     }
+      "live": [
+        850,
+        43,
+        160,
+        64
+      ]
     },
-    "duos-team-p2": {
-     "file": "wac/duos-team-p2.png",
-     "size": [
-      808,
-      184
-     ],
-     "fighters": [
-      {
-       "portrait": [
-        298,
-        57.0,
-        70,
-        70
-       ],
-       "portrait_shape": "circle",
-       "name_box": [
-        28,
-        25,
-        244,
-        29
-       ],
-       "damage_box": [
-        28,
-        63,
-        244,
-        56
-       ],
-       "stocks": [
-        167,
-        128,
-        105,
-        18
-       ],
-       "name_align": "right",
-       "damage_align": "left",
-       "name_font_size": 30,
-       "damage_font_size": 56,
-       "surge": null
-      },
-      {
-       "portrait": [
-        702,
-        57.0,
-        70,
-        70
-       ],
-       "portrait_shape": "circle",
-       "name_box": [
-        432,
-        25,
-        244,
-        29
-       ],
-       "damage_box": [
-        432,
-        63,
-        244,
-        56
-       ],
-       "stocks": [
-        571,
-        128,
-        105,
-        18
-       ],
-       "name_align": "right",
-       "damage_align": "left",
-       "name_font_size": 30,
-       "damage_font_size": 56,
-       "surge": null
-      }
-     ]
+    "plain": {
+      "live": [
+        48,
+        20,
+        150,
+        60
+      ],
+      "rule": [
+        1642,
+        20,
+        230,
+        69
+      ]
     }
-   },
-   "continuous_bottom": true,
-   "solo": {
-    "file": "wac/scorebug-solo-full-width.png",
-    "screen": [
-     32,
-     872,
-     1856,
-     184
-    ],
-    "fighter_slots": [
-     {
-      "role": "p1",
-      "offset": [
-       0,
-       0
-      ],
-      "size": [
-       808,
-       184
-      ],
-      "fields": {
-       "portrait": [
-        36,
-        40.0,
-        104,
-        104
-       ],
-       "portrait_shape": "circle",
-       "name_box": [
-        172,
-        28,
-        602,
-        32
-       ],
-       "damage_box": [
-        618,
-        69,
-        156,
-        62
-       ],
-       "stocks": [
-        172,
-        78,
-        120,
-        22
-       ],
-       "name_align": "left",
-       "damage_align": "right",
-       "name_font_size": 34,
-       "damage_font_size": 62,
-       "surge": [
-        172,
-        150,
-        602,
-        12
-       ]
-      }
-     },
-     {
-      "role": "p2",
-      "offset": [
-       1048,
-       0
-      ],
-      "size": [
-       808,
-       184
-      ],
-      "fields": {
-       "portrait": [
-        668,
-        40.0,
-        104,
-        104
-       ],
-       "portrait_shape": "circle",
-       "name_box": [
-        34,
-        28,
-        602,
-        32
-       ],
-       "damage_box": [
-        34,
-        69,
-        156,
-        62
-       ],
-       "stocks": [
-        518,
-        78,
-        120,
-        22
-       ],
-       "name_align": "right",
-       "damage_align": "left",
-       "name_font_size": 34,
-       "damage_font_size": 62,
-       "surge": [
-        34,
-        150,
-        602,
-        12
-       ]
-      }
-     }
-    ],
-    "clock": [
-     808,
-     0,
-     240,
-     184
-    ],
-    "team_surges": []
-   },
-   "duos": {
-    "file": "wac/scorebug-duos-full-width.png",
-    "screen": [
-     32,
-     872,
-     1856,
-     184
-    ],
-    "fighter_slots": [
-     {
-      "role": "p1",
-      "offset": [
-       0,
-       0
-      ],
-      "size": [
-       404,
-       184
-      ],
-      "fields": {
-       "portrait": [
-        36,
-        57.0,
-        70,
-        70
-       ],
-       "portrait_shape": "circle",
-       "name_box": [
-        132,
-        25,
-        244,
-        29
-       ],
-       "damage_box": [
-        132,
-        63,
-        244,
-        56
-       ],
-       "stocks": [
-        132,
-        128,
-        105,
-        18
-       ],
-       "name_align": "left",
-       "damage_align": "right",
-       "name_font_size": 30,
-       "damage_font_size": 56,
-       "surge": null
-      }
-     },
-     {
-      "role": "p1",
-      "offset": [
-       404,
-       0
-      ],
-      "size": [
-       404,
-       184
-      ],
-      "fields": {
-       "portrait": [
-        36,
-        57.0,
-        70,
-        70
-       ],
-       "portrait_shape": "circle",
-       "name_box": [
-        132,
-        25,
-        244,
-        29
-       ],
-       "damage_box": [
-        132,
-        63,
-        244,
-        56
-       ],
-       "stocks": [
-        132,
-        128,
-        105,
-        18
-       ],
-       "name_align": "left",
-       "damage_align": "right",
-       "name_font_size": 30,
-       "damage_font_size": 56,
-       "surge": null
-      }
-     },
-     {
-      "role": "p2",
-      "offset": [
-       1048,
-       0
-      ],
-      "size": [
-       404,
-       184
-      ],
-      "fields": {
-       "portrait": [
-        298,
-        57.0,
-        70,
-        70
-       ],
-       "portrait_shape": "circle",
-       "name_box": [
-        28,
-        25,
-        244,
-        29
-       ],
-       "damage_box": [
-        28,
-        63,
-        244,
-        56
-       ],
-       "stocks": [
-        167,
-        128,
-        105,
-        18
-       ],
-       "name_align": "right",
-       "damage_align": "left",
-       "name_font_size": 30,
-       "damage_font_size": 56,
-       "surge": null
-      }
-     },
-     {
-      "role": "p2",
-      "offset": [
-       1452,
-       0
-      ],
-      "size": [
-       404,
-       184
-      ],
-      "fields": {
-       "portrait": [
-        298,
-        57.0,
-        70,
-        70
-       ],
-       "portrait_shape": "circle",
-       "name_box": [
-        28,
-        25,
-        244,
-        29
-       ],
-       "damage_box": [
-        28,
-        63,
-        244,
-        56
-       ],
-       "stocks": [
-        167,
-        128,
-        105,
-        18
-       ],
-       "name_align": "right",
-       "damage_align": "left",
-       "name_font_size": 30,
-       "damage_font_size": 56,
-       "surge": null
-      }
-     }
-    ],
-    "clock": [
-     808,
-     0,
-     240,
-     184
-    ],
-    "team_surges": [
-     [
-      34,
-      166,
-      740,
-      6
-     ],
-     [
-      1082,
-      166,
-      740,
-      6
-     ]
-    ]
-   }
   },
-  "plain": {
-   "components": {
-    "solo-player-p1": {
-     "file": "plain/solo-player-p1.png",
-     "size": [
-      808,
-      184
-     ],
-     "fields": {
-      "portrait": [
-       36,
-       40.0,
-       104,
-       104
-      ],
-      "portrait_shape": "roundrect",
-      "name_box": [
-       172,
-       28,
-       602,
-       32
-      ],
-      "damage_box": [
-       618,
-       69,
-       156,
-       62
-      ],
-      "stocks": [
-       172,
-       78,
-       120,
-       22
-      ],
-      "name_align": "left",
-      "damage_align": "right",
-      "name_font_size": 34,
-      "damage_font_size": 62,
-      "surge": [
-       172,
-       150,
-       602,
-       12
-      ]
-     }
-    },
-    "duos-fighter-p1": {
-     "file": "plain/duos-fighter-p1.png",
-     "size": [
-      404,
-      184
-     ],
-     "fields": {
-      "portrait": [
-       36,
-       57.0,
-       70,
-       70
-      ],
-      "portrait_shape": "roundrect",
-      "name_box": [
-       132,
-       25,
-       244,
-       29
-      ],
-      "damage_box": [
-       132,
-       63,
-       244,
-       56
-      ],
-      "stocks": [
-       132,
-       128,
-       105,
-       18
-      ],
-      "name_align": "left",
-      "damage_align": "right",
-      "name_font_size": 30,
-      "damage_font_size": 56,
-      "surge": null
-     }
-    },
-    "duos-team-p1": {
-     "file": "plain/duos-team-p1.png",
-     "size": [
-      808,
-      184
-     ],
-     "fighters": [
-      {
-       "portrait": [
-        36,
-        57.0,
-        70,
-        70
-       ],
-       "portrait_shape": "roundrect",
-       "name_box": [
-        132,
-        25,
-        244,
-        29
-       ],
-       "damage_box": [
-        132,
-        63,
-        244,
-        56
-       ],
-       "stocks": [
-        132,
-        128,
-        105,
-        18
-       ],
-       "name_align": "left",
-       "damage_align": "right",
-       "name_font_size": 30,
-       "damage_font_size": 56,
-       "surge": null
-      },
-      {
-       "portrait": [
-        440,
-        57.0,
-        70,
-        70
-       ],
-       "portrait_shape": "roundrect",
-       "name_box": [
-        536,
-        25,
-        244,
-        29
-       ],
-       "damage_box": [
-        536,
-        63,
-        244,
-        56
-       ],
-       "stocks": [
-        536,
-        128,
-        105,
-        18
-       ],
-       "name_align": "left",
-       "damage_align": "right",
-       "name_font_size": 30,
-       "damage_font_size": 56,
-       "surge": null
-      }
-     ]
-    },
-    "solo-player-p2": {
-     "file": "plain/solo-player-p2.png",
-     "size": [
-      808,
-      184
-     ],
-     "fields": {
-      "portrait": [
-       668,
-       40.0,
-       104,
-       104
-      ],
-      "portrait_shape": "roundrect",
-      "name_box": [
-       34,
-       28,
-       602,
-       32
-      ],
-      "damage_box": [
-       34,
-       69,
-       156,
-       62
-      ],
-      "stocks": [
-       518,
-       78,
-       120,
-       22
-      ],
-      "name_align": "right",
-      "damage_align": "left",
-      "name_font_size": 34,
-      "damage_font_size": 62,
-      "surge": [
-       34,
-       150,
-       602,
-       12
-      ]
-     }
-    },
-    "duos-fighter-p2": {
-     "file": "plain/duos-fighter-p2.png",
-     "size": [
-      404,
-      184
-     ],
-     "fields": {
-      "portrait": [
-       298,
-       57.0,
-       70,
-       70
-      ],
-      "portrait_shape": "roundrect",
-      "name_box": [
-       28,
-       25,
-       244,
-       29
-      ],
-      "damage_box": [
-       28,
-       63,
-       244,
-       56
-      ],
-      "stocks": [
-       167,
-       128,
-       105,
-       18
-      ],
-      "name_align": "right",
-      "damage_align": "left",
-      "name_font_size": 30,
-      "damage_font_size": 56,
-      "surge": null
-     }
-    },
-    "duos-team-p2": {
-     "file": "plain/duos-team-p2.png",
-     "size": [
-      808,
-      184
-     ],
-     "fighters": [
-      {
-       "portrait": [
-        298,
-        57.0,
-        70,
-        70
-       ],
-       "portrait_shape": "roundrect",
-       "name_box": [
-        28,
-        25,
-        244,
-        29
-       ],
-       "damage_box": [
-        28,
-        63,
-        244,
-        56
-       ],
-       "stocks": [
-        167,
-        128,
-        105,
-        18
-       ],
-       "name_align": "right",
-       "damage_align": "left",
-       "name_font_size": 30,
-       "damage_font_size": 56,
-       "surge": null
-      },
-      {
-       "portrait": [
-        702,
-        57.0,
-        70,
-        70
-       ],
-       "portrait_shape": "roundrect",
-       "name_box": [
-        432,
-        25,
-        244,
-        29
-       ],
-       "damage_box": [
-        432,
-        63,
-        244,
-        56
-       ],
-       "stocks": [
-        571,
-        128,
-        105,
-        18
-       ],
-       "name_align": "right",
-       "damage_align": "left",
-       "name_font_size": 30,
-       "damage_font_size": 56,
-       "surge": null
-      }
-     ]
-    }
-   },
-   "continuous_bottom": false,
-   "solo": {
-    "left": [
-     32,
-     872,
-     808,
-     184
-    ],
-    "right": [
-     1080,
-     872,
-     808,
-     184
-    ],
-    "clock": [
-     840,
-     872,
-     240,
-     184
-    ]
-   },
-   "duos": {
-    "left": [
-     32,
-     872,
-     808,
-     184
-    ],
-    "right": [
-     1080,
-     872,
-     808,
-     184
-    ],
-    "clock": [
-     840,
-     872,
-     240,
-     184
-    ]
-   }
-  }
- },
- "headers": {
-  "bcsn": {
-   "center": [
-    640,
-    12,
-    640,
-    160
-   ],
-   "logo": [
-    675,
-    22,
-    570,
-    130
-   ],
-   "live": [
-    370,
-    45,
-    240,
-    96
-   ],
-   "rule": [
-    1310,
-    45,
-    320,
-    96
-   ]
-  },
-  "cage": {
-   "center": [
-    40,
-    18,
-    520,
-    130
-   ],
-   "logo": [
-    70,
-    25,
-    460,
-    116
-   ],
-   "rule": [
-    585,
-    28,
-    300,
-    90
-   ],
-   "live": [
-    585,
-    130,
-    200,
-    80
-   ]
-  },
-  "wac": {
-   "center": [
-    1280,
-    18,
-    600,
-    150
-   ],
-   "logo": [
-    1320,
-    28,
-    520,
-    130
-   ],
-   "rule": [
-    1030,
-    43,
-    220,
-    66
-   ],
-   "live": [
-    850,
-    43,
-    160,
-    64
-   ]
-  },
-  "plain": {
-   "live": [
-    48,
-    20,
-    150,
-    60
-   ],
-   "rule": [
-    1642,
-    20,
-    230,
-    69
-   ]
-  }
- },
- "headers_note": "Header placements (LIVE, rule plate, network header and logo) carried over from design version 3; version 4 keeps them."
+  "headers_note": "Header placements (LIVE, rule plate, network header and logo) carried over from design version 3; versions 4 and 5 keep them."
 }

@@ -25,7 +25,7 @@ namespace BrawlCircuit.Sim
 
     public static class BI
     {
-        public const int Attack = 0, Special = 1, Jump = 2, Shield = 3, Grab = 4, Taunt = 5;
+        public const int Attack = 0, Special = 1, Jump = 2, Shield = 3, Grab = 4, Taunt = 5, Amp = 6;
     }
 
     public class PendingLaunch
@@ -285,7 +285,9 @@ namespace BrawlCircuit.Sim
         public int koTimer;
         // The Surge Meter (Surge.cs; a player's own: an M&M's partner's is its leader's)
         public double surge;             // 0-100
-        public int surgeLeft;            // full: frames left to unleash the Circuit Breaker before it's lost (0: not full)
+        public int psyHold, psyHoldBy = -1; // held still by a `hold` hit (HitboxDef.hold): frames left, and by whom
+        public double psyHoldKb, psyHoldAngle; // ...then launched this hard, this way
+        public int surgeFull;            // frames the meter has been full (the CPU waits a moment before its Circuit Breaker)
         public double breakerPct;        // their percent when the latest Circuit Breaker began (a breaker throw's killAt reads it)
         public bool mateLock;            // caught in Darwin's Checkmate (frozen with blackout until his finish launches them)
         public double mateAngle, matePct; // ...the line they'll go along, and their percent when it caught them
@@ -294,8 +296,8 @@ namespace BrawlCircuit.Sim
         public bool tapJump;
         public bool cStickTilt;          // the right stick does tilts on the ground (Smash's "Right Stick: Tilt Attack")
         public InputFrame input, prevInput;
-        public int[] buf = { NEVER, NEVER, NEVER, NEVER, NEVER, NEVER };
-        public int[] bufSmashX = new int[6], bufSmashY = new int[6];
+        public int[] buf = { NEVER, NEVER, NEVER, NEVER, NEVER, NEVER, NEVER };
+        public int[] bufSmashX = new int[7], bufSmashY = new int[7];
         public int xSinceNeutral, ySinceNeutral, smashXAge = NEVER, smashXDir, smashYAge = NEVER, smashYDir, downCrossAge = NEVER,
             cAge = NEVER, cDirX, cDirY, shieldPressAge = NEVER;
         public bool techEligible = true;

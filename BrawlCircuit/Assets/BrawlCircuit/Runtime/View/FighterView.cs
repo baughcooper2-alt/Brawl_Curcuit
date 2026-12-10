@@ -2541,6 +2541,13 @@ namespace BrawlCircuit.View
                 float u = (f.stateFrame - mvRoll.rollFrom + Mathf.Clamp01(alpha)) / (float)(mvRoll.rollTo - mvRoll.rollFrom);
                 pivot.localRotation *= Quaternion.AngleAxis((float)mvRoll.rollTurns * 360 * u, Vector3.right);
             }
+            // a move that somersaults the whole body in the screen plane about its middle (MoveDef viewFlip: + backwards)
+            if (mvRoll != null && mvRoll.flipTo > mvRoll.flipFrom && f.stateFrame >= mvRoll.flipFrom && f.stateFrame <= mvRoll.flipTo)
+            {
+                float u = Mathf.Clamp01((f.stateFrame - mvRoll.flipFrom + Mathf.Clamp01(alpha)) / (float)(mvRoll.flipTo - mvRoll.flipFrom));
+                u = u * u * (3 - 2 * u);
+                pivot.localRotation = Quaternion.Inverse(yaw) * Quaternion.AngleAxis(-(float)mvRoll.flipTurns * 360 * u * f.facing, Vector3.back) * yaw * pivot.localRotation;
+            }
             holder.localScale = react.Squash;
             // held upside down by the feet (Freddy's down throw)
             if ((f.state == FState.THROWN || f.state == FState.GRABBED) && f.heldPose == "upsideDown") pivot.localRotation *= Quaternion.Euler(0, 0, 180);

@@ -55,6 +55,7 @@ namespace BrawlCircuit.Sim
         static void ApplyGravity(Fighter f, CharacterDef def)
         {
             if (f.hovering) return; // Bill hanging in the air (SimWorld.Hover)
+            if (f.psyHold > 0 && f.state == FState.DIZZY) { f.vx = f.vy = 0; return; } // held still by a psychic hold (Combat.ApplyDamage)
             if (f.gravityMult <= 0 && !f.fastFalling) return;
             if (f.fastFalling)
             {

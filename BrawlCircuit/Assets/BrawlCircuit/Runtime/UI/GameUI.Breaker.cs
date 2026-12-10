@@ -32,11 +32,10 @@ namespace BrawlCircuit
         void DrawSurgeRing(Vector2 c, Fighter f)
         {
             float t = Time.unscaledTime;
-            bool ready = f.surgeLeft > 0;
+            bool ready = f.surge >= 100 - 1e-6;
             if (ready)
             {
-                // the last 3 seconds: a quicker beat (use it or lose it)
-                float beat = f.surgeLeft < 180 ? 12 : 5;
+                float beat = 5;
                 float p = 0.5f + 0.5f * Mathf.Sin(t * beat);
                 var glow = Rainbow(t * 0.5f);
                 Circle(c, 58 + 4 * p, new Color(glow.r, glow.g, glow.b, 0.18f + 0.18f * p));

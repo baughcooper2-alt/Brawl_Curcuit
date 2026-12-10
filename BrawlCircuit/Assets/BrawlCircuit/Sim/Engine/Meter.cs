@@ -1,0 +1,116 @@
+// =============================================================================
+// Meter.cs - spending the Surge Meter's bars with both bumpers (Btn.Amp: both grab buttons held together), Mortal Kombat
+// style (WorldConfig.surge on; the bars fill in Surge.cs):
+//   * 1 bar, an amplified special: both bumpers within Mech.AMP_WINDOW frames of a special starting turn it into its
+//     amplified move (the special's id + "Amp", when the fighter has one: "nspecialAmp"...), carrying on from the same frame.
+//   * 2 bars, a break: both bumpers while being hit (hitstun or tumbling) end it on the spot: the fighter's own "burst" move
+//     if they have one, else they're simply free; untouchable for Mech.BURST_INTANGIBLE frames, every rival close by pushed
+//     off (Combat.MeterBurst).
+//   * All the bars, the Circuit Breaker (Surge.cs TryBreaker), from anything a fighter's free to act out of (or the first
+//     frames of a grab: the first bumper down a frame early starts one).
+// Both bumpers also press grab (the first of them down a frame early starts one): a press that spends the meter eats it.
+// =============================================================================
+namespace BrawlCircuit.Sim
+{
+    public static class Meter
+    {
+        static readonly string[] Specials = { "nspecial", "sspecial", "uspecial", "dspecial" };
+
+        public static void Use(SimWorld w, Fighter f, CharacterDef def)
+        {
+            if (!w.surge || w.phase != "playing" || w.breakerBy >= 0 || !f.IsActive || !f.Buffered(BI.Amp)) return;
+            if (f.duoSecond || f.possessedBy >= 0) return;
+            int bars = w.SurgeBars(f);
+
+            // 2 bars: break out of a combo
+            if ((f.state == FState.HITSTUN || f.state == FState.TUMBLE) && bars >= 2)
+            {
+                Spent(f);
+                w.SpendBars(f, 2);
+                f.hitstun = 0;
+                f.hitlag = 0;
+                f.kbx = f.kby = 0;
+                f.vx = 0;
+                f.vy = System.Math.Max(0, f.vy);
+                f.tumble = false;
+                f.intangible = System.Math.Max(f.intangible, (int)Mech.BURST_INTANGIBLE);
+                // their own break move does its own pushing (Darwin's dome, Koko's flashbang); else the plain push off
+                if (def.Move("burst") != null) f.EnterState(FState.SPECIAL, "burst");
+                else { Actions.ToIdleOrAir(f); Combat.MeterBurst(w, f); }
+                w.events.Add(new SimEvent { type = "meterBurst", port = f.port, x = f.x, y = f.y + def.height * 0.5 });
+                return;
+            }
+
+            // 1 bar, held: an amplified special that breaks the grab (Darwin's Total Recall)
+            if (f.state == FState.GRABBED && f.grabPartner >= 0 && bars >= 1 && def.Move("dspecialAmp") is MoveDef br && br.breaksGrab)
+            {
+                Spent(f);
+                w.SpendBars(f, 1);
+                Actions.ReleaseGrab(w, w.fighters[f.grabPartner], f, false);
+                f.EnterState(FState.SPECIAL, "dspecialAmp");
+                w.events.Add(new SimEvent { type = "amplify", port = f.port, x = f.x, y = f.y + def.height * 0.5, id = "dspecialAmp" });
+                return;
+            }
+
+            // 1 bar: amplify the special just started
+            if (f.state == FState.SPECIAL && f.move != null && f.stateFrame <= Mech.AMP_WINDOW && bars >= 1)
+            {
+                string amp = AmpOf(f.move);
+                if (amp != null && def.Move(amp) != null)
+                {
+                    Spent(f);
+                    w.SpendBars(f, 1);
+                    // carries on from the same frame, but never past the amplified move's first shot or hitbox (pressed late,
+                    // it winds back to just before them, so none of its own are skipped)
+                    int at = System.Math.Min(f.stateFrame, FirstActive(def.Move(amp)) - 1);
+                    f.EnterState(FState.SPECIAL, amp, true);
+                    f.stateFrame = System.Math.Max(1, at);
+                    w.events.Add(new SimEvent { type = "amplify", port = f.port, x = f.x, y = f.y + def.height * 0.5, id = amp });
+                    return;
+                }
+            }
+
+            // all of them: the Circuit Breaker
+            if (w.SurgeReady(f) && (Free(f) || (f.state == FState.GRAB && f.stateFrame <= 3)))
+            {
+                if (f.state == FState.GRAB) Actions.ToIdleOrAir(f);
+                if (w.TryBreaker(f)) Spent(f);
+            }
+        }
+
+        // The press is used: nothing else (a grab) comes of it.
+        static void Spent(Fighter f)
+        {
+            f.Consume(BI.Amp);
+            f.Consume(BI.Grab);
+        }
+
+        // A special's amplified move: "nspecial" -> "nspecialAmp" (a gear or air version keeps its own name: "airNspecialAmp").
+        static string AmpOf(string move)
+        {
+            if (move.EndsWith("Amp")) return null; // (already amplified)
+            foreach (var s in Specials)
+                if (move.IndexOf(s, System.StringComparison.OrdinalIgnoreCase) >= 0) return move + "Amp";
+            return null;
+        }
+
+        static int FirstActive(MoveDef m)
+        {
+            int first = int.MaxValue;
+            foreach (var h in m.hitboxes) first = System.Math.Min(first, h.start);
+            foreach (var e in m.events) if (e.t == "proj") first = System.Math.Min(first, e.f);
+            return first == int.MaxValue ? (int)Mech.AMP_WINDOW + 1 : first;
+        }
+
+        static bool Free(Fighter f)
+        {
+            switch (f.state)
+            {
+                case FState.IDLE: case FState.WALK: case FState.DASH: case FState.RUN: case FState.RUN_TURN: case FState.SKID:
+                case FState.TURN: case FState.CROUCH: case FState.JUMP_SQUAT: case FState.LANDING: case FState.AIR:
+                    return true;
+            }
+            return false;
+        }
+    }
+}

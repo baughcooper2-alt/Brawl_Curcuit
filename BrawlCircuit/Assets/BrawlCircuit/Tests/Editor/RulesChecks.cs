@@ -72,17 +72,143 @@ namespace BrawlCircuit.Tests
             return null;
         }
 
+        // n ticks with both players' inputs by tick (k)
+        static void Drive(SimWorld w, int n, Func<int, InputFrame> p0, Func<int, InputFrame> p1 = null)
+        {
+            var inp = new InputFrame[w.PlayerCount];
+            for (int k = 0; k < n; k++)
+            {
+                for (int i = 0; i < inp.Length; i++) inp[i] = InputFrame.Neutral;
+                inp[0] = p0(k);
+                if (p1 != null) inp[1] = p1(k);
+                w.Step(inp);
+            }
+        }
+
+        // Darwin's Neural Lock (nspecialAmp, 1 bar): both bumpers early in his neutral special amplify it; whoever it catches
+        // in the air is held still there, then launched.
+        public static string DarwinNeuralLock()
+        {
+            var w = World(c => { c.surge = true; c.players[0].charId = "darwin"; });
+            var a = w.fighters[0];
+            var rival = w.fighters[1];
+            Run(w, 30);
+            a.surge = SimWorld.SurgeBar * 1.5;
+            rival.x = a.x + a.facing * 15;
+            rival.y = a.y + 6;
+            rival.grounded = false;
+            rival.EnterState(FState.AIR);
+            Drive(w, 2, k => k == 0 ? I(0, 0, Btn.Special) : I(0, 0, Btn.Amp | Btn.Grab));
+            if (a.move != "nspecialAmp") return "both bumpers didn't amplify the special (move " + a.move + ")";
+            if (w.SurgeBars(a) != 0) return "the amplify didn't spend a bar: " + a.surge;
+            for (int k = 0; k < 30 && rival.psyHold <= 0; k++) Run(w, 1);
+            if (rival.psyHold <= 0) return "the lock never held the rival (state " + rival.state + ")";
+            double y0 = rival.y;
+            Run(w, 40);
+            if (Math.Abs(rival.y - y0) > 0.01 || rival.state != FState.DIZZY) return "the rival wasn't held still: " + rival.state + " dy " + (rival.y - y0);
+            Run(w, 60);
+            if (rival.psyHold > 0 || rival.state == FState.DIZZY) return "the hold never let go";
+            if (rival.y <= y0) return "not launched up when the hold let go";
+            return null;
+        }
+
+        // Darwin's Total Recall (dspecialAmp) goes off while he's held, breaking the grab.
+        public static string DarwinTotalRecallBreaksGrab()
+        {
+            var w = World(c => { c.surge = true; c.players[0].charId = "darwin"; c.players[1].charId = "duddud"; });
+            var a = w.fighters[0];
+            var b = w.fighters[1];
+            Run(w, 30);
+            a.surge = SimWorld.SurgeBar * 1.2;
+            b.x = a.x + 6;
+            b.facing = -1;
+            Drive(w, 30, k => InputFrame.Neutral, k => k == 0 ? I(0, 0, Btn.Grab) : InputFrame.Neutral);
+            if (a.state != FState.GRABBED) return "the grab didn't take (Darwin " + a.state + ")";
+            Drive(w, 1, k => I(0, 0, Btn.Amp | Btn.Grab));
+            if (a.state != FState.SPECIAL || a.move != "dspecialAmp" || a.grabPartner >= 0) return "Total Recall didn't break the grab: " + a.state + " " + a.move;
+            return null;
+        }
+
+        // Koko's break (2 bars): out of hitstun into his flashbang backflip; a rival close by is left dazed.
+        public static string KokoFlashbangBreak()
+        {
+            var w = World(c => { c.surge = true; c.players[0].charId = "duddud"; });
+            var a = w.fighters[0];
+            var b = w.fighters[1];
+            Run(w, 30);
+            b.x = a.x + 5;
+            a.surge = SimWorld.SurgeBar * 2.1;
+            a.EnterState(FState.HITSTUN);
+            a.hitstun = 40;
+            Drive(w, 1, k => I(0, 0, Btn.Amp | Btn.Grab));
+            if (a.state != FState.SPECIAL || a.move != "burst") return "no break into his own burst move: " + a.state + " " + a.move;
+            Run(w, 6);
+            if (b.state != FState.DIZZY) return "the flashbang didn't daze the rival: " + b.state;
+            return null;
+        }
+
+        // Koko's amplified up special rings bullets every way: more shots than the plain one.
+        public static string KokoAmplifiedShots()
+        {
+            int Shots(bool amp)
+            {
+                var w = World(c => { c.surge = true; c.players[0].charId = "duddud"; });
+                var a = w.fighters[0];
+                Run(w, 30);
+                a.surge = SimWorld.SurgeBar * 1.2;
+                int n = 0;
+                var inp = new InputFrame[2];
+                for (int k = 0; k < 30; k++)
+                {
+                    inp[0] = k == 0 ? I(0, 1, Btn.Special) : k == 1 && amp ? I(0, 0, Btn.Amp | Btn.Grab) : InputFrame.Neutral;
+                    inp[1] = InputFrame.Neutral;
+                    w.Step(inp);
+                    foreach (var e in w.events) if (e.type == "projectile" && e.port == 0) n++;
+                }
+                return n;
+            }
+            int plain = Shots(false), amped = Shots(true);
+            if (amped < plain + 8) return "the Gun-Kata Spiral fired " + amped + " to the plain " + plain;
+            return null;
+        }
+
         public static string SurgeReadyThenLost()
         {
             var w = World(c => c.surge = true);
             var f = w.fighters[0];
             f.surge = 99.999;
             if (!Run(w, 1, "surgeReady", 0)) return "no surgeReady at full";
-            if (!w.SurgeReady(f) || f.surgeLeft != (int)Mech.SURGE_READY_FRAMES) return "not ready for " + Mech.SURGE_READY_FRAMES + " frames: " + f.surgeLeft;
-            f.percent += 30; // (damage taken while it's full doesn't overfill or extend it)
-            if (Run(w, (int)Mech.SURGE_READY_FRAMES - 1, "surgeLost", 0)) return "lost early";
-            if (!Run(w, 1, "surgeLost", 0)) return "not lost after " + Mech.SURGE_READY_FRAMES + " frames";
-            if (f.surge != 0 || w.SurgeReady(f)) return "the meter didn't empty when lost";
+            if (!w.SurgeReady(f) || w.SurgeBars(f) != (int)Mech.SURGE_BARS) return "not ready with every bar: " + w.SurgeBars(f);
+            f.percent += 30; // (damage taken while it's full doesn't overfill it)
+            Run(w, 1500);
+            if (!w.SurgeReady(f) || f.surge > 100) return "the full meter didn't keep: " + f.surge;
+            // a neutral special no longer sets it off; both bumpers do
+            if (Run(w, 1, "breaker", 0, I(0, 0, Btn.Special))) return "a neutral special set the Circuit Breaker off";
+            return null;
+        }
+
+        // Both bumpers spend the bars: 2 break out of being hit (free at once, untouchable, the attacker pushed off); 1
+        // amplifies a special just started that has an amplified move; with too few bars nothing happens (the press grabs).
+        public static string SurgeBarsSpent()
+        {
+            var w = World(c => c.surge = true);
+            var a = w.fighters[0];
+            var b = w.fighters[1];
+            Run(w, 30);
+            b.x = a.x + 10;
+            a.surge = SimWorld.SurgeBar * 2 + 1;
+            a.EnterState(FState.HITSTUN);
+            a.hitstun = 40;
+            if (!Run(w, 1, "meterBurst", 0, I(0, 0, Btn.Amp | Btn.Grab))) return "no break out of hitstun with 2 bars";
+            if (a.state == FState.HITSTUN || a.intangible <= 0) return "not free and untouchable after the break: " + a.state;
+            if (w.SurgeBars(a) != 0) return "the break didn't spend 2 bars: " + a.surge;
+            var w2 = World(c => c.surge = true);
+            var c2 = w2.fighters[0];
+            Run(w2, 30);
+            c2.surge = SimWorld.SurgeBar * 0.5;
+            c2.EnterState(FState.HITSTUN);
+            c2.hitstun = 40;
+            if (Run(w2, 1, "meterBurst", 0, I(0, 0, Btn.Amp | Btn.Grab))) return "a break with half a bar";
             return null;
         }
 
@@ -147,11 +273,11 @@ namespace BrawlCircuit.Tests
             rival.x = a.x + a.facing * 40;
             double ox = a.x;
             a.surge = 100;
-            a.surgeLeft = 600;
+            a.surge = 100;
             var inp = new InputFrame[2];
             for (int k = 0; k < 120 && !rival.mateLock; k++)
             {
-                inp[0] = k == 0 ? I(0, 0, Btn.Special) : InputFrame.Neutral;
+                inp[0] = k == 0 ? I(0, 0, Btn.Amp | Btn.Grab) : InputFrame.Neutral;
                 inp[1] = InputFrame.Neutral;
                 w.Step(inp);
             }
@@ -186,12 +312,12 @@ namespace BrawlCircuit.Tests
             Run(w, 30);
             rival.x = a.x + a.facing * 9;
             a.surge = 100;
-            a.surgeLeft = 600;
+            a.surge = 100;
             bool scene = false;
             var inp = new InputFrame[2];
             for (int k = 0; k < 400 && !scene; k++)
             {
-                inp[0] = k == 0 ? I(0, 0, Btn.Special) : InputFrame.Neutral;
+                inp[0] = k == 0 ? I(0, 0, Btn.Amp | Btn.Grab) : InputFrame.Neutral;
                 inp[1] = InputFrame.Neutral;
                 w.Step(inp);
                 foreach (var e in w.events) if (e.type == "breakerScene") scene = true;
@@ -220,11 +346,11 @@ namespace BrawlCircuit.Tests
             var rival = w.fighters[1];
             var mate = w.fighters[2];
             a.surge = 100;
-            a.surgeLeft = 600;
+            a.surge = 100;
             rival.shieldHP = Mech.SHIELD_MAX;
             double rx = rival.x;
-            if (!Run(w, 1, "breaker", 0, I(0, 0, Btn.Special))) return "neutral special didn't start the Circuit Breaker";
-            if (w.breakerBy != 0 || a.surge != 0 || a.surgeLeft != 0) return "the meter wasn't spent";
+            if (!Run(w, 1, "breaker", 0, I(0, 0, Btn.Amp | Btn.Grab))) return "both bumpers didn't start the Circuit Breaker";
+            if (w.breakerBy != 0 || a.surge != 0) return "the meter wasn't spent";
             if (Run(w, (int)Mech.BREAKER_FRAMES - 1, "hit")) return "someone was hit before its cinematic was over";
             if (rival.x != rx || rival.percent != 0) return "the match didn't hold still";
             if (!Run(w, 1, "hit", 1)) return "the rival wasn't hit at its end";
@@ -234,12 +360,12 @@ namespace BrawlCircuit.Tests
             if (mate.percent != 0 || a.percent != 0) return "the user or their teammate was hit";
             // the meter off: neutral special is the fighter's own
             var off = World(null);
-            off.fighters[0].surgeLeft = 600; // (even with a full meter left over)
-            if (Run(off, 1, "breaker", 0, I(0, 0, Btn.Special))) return "a Circuit Breaker with the rule off";
-            if (off.fighters[0].state != FState.SPECIAL) return "no neutral special with the rule off: " + off.fighters[0].state;
+            off.fighters[0].surge = 100; // (even with a full meter left over)
+            if (Run(off, 1, "breaker", 0, I(0, 0, Btn.Amp | Btn.Grab))) return "a Circuit Breaker with the rule off";
+            if (off.fighters[0].state != FState.GRAB) return "both bumpers didn't just grab with the rule off: " + off.fighters[0].state;
             // a side special isn't it
             var side = World(c => c.surge = true);
-            side.fighters[0].surgeLeft = 600;
+            side.fighters[0].surge = 100;
             if (Run(side, 1, "breaker", 0, I(1, 0, Btn.Special))) return "a side special set it off";
             return null;
         }
@@ -251,8 +377,8 @@ namespace BrawlCircuit.Tests
             {
                 var w = World(c => c.surge = true);
                 w.fighters[1].percent = pct;
-                w.fighters[0].surgeLeft = 600;
-                Run(w, 1, null, -2, I(0, 0, Btn.Special));
+                w.fighters[0].surge = 100;
+                Run(w, 1, null, -2, I(0, 0, Btn.Amp | Btn.Grab));
                 bool out_ = Run(w, (int)Mech.BREAKER_FRAMES + 300, "ko", 1);
                 if (out_ != ko) return $"from {pct}% {(ko ? "not KO'd" : "KO'd")}";
             }
@@ -264,8 +390,8 @@ namespace BrawlCircuit.Tests
             double Kb(double rate)
             {
                 var w = World(c => { c.surge = true; c.launchRate = rate; });
-                w.fighters[0].surgeLeft = 600;
-                Run(w, 1, null, -2, I(0, 0, Btn.Special));
+                w.fighters[0].surge = 100;
+                Run(w, 1, null, -2, I(0, 0, Btn.Amp | Btn.Grab));
                 Run(w, (int)Mech.BREAKER_FRAMES);
                 return w.fighters[1].pendingLaunch?.kb ?? 0;
             }
@@ -297,8 +423,8 @@ namespace BrawlCircuit.Tests
         {
             var w = World(c => { c.timeBattle = true; c.timeLimit = 60; c.surge = true; });
             Run(w, 10);
-            w.fighters[0].surgeLeft = 600;
-            Run(w, 1, null, -2, I(0, 0, Btn.Special));
+            w.fighters[0].surge = 100;
+            Run(w, 1, null, -2, I(0, 0, Btn.Amp | Btn.Grab));
             int left = w.timeLeft;
             Run(w, 100);
             if (w.timeLeft != left) return $"the clock ran during the Circuit Breaker: {left} -> {w.timeLeft}";
@@ -490,7 +616,12 @@ namespace BrawlCircuit.Tests
         public static IEnumerable<(string, Func<string>)> All()
         {
             yield return ("rules: Surge Meter fills slowly, faster with damage, x its speed; off: never", SurgeFills);
-            yield return ("rules: a full Surge Meter is held 20 s, then lost", SurgeReadyThenLost);
+            yield return ("rules: a full Surge Meter keeps until it's spent; neutral special no longer spends it", SurgeReadyThenLost);
+            yield return ("rules: both bumpers spend 2 bars to break out of being hit (not with too few)", SurgeBarsSpent);
+            yield return ("meter: Darwin's Neural Lock holds them mid-air, then launches them", DarwinNeuralLock);
+            yield return ("meter: Darwin's Total Recall breaks a grab", DarwinTotalRecallBreaksGrab);
+            yield return ("meter: Koko's flashbang break dazes whoever's close", KokoFlashbangBreak);
+            yield return ("meter: Koko's amplified up special rings out more shots", KokoAmplifiedShots);
             yield return ("rules: Circuit Breaker holds the match, then hits every rival (not the team)", BreakerHitsRivals);
             yield return ("rules: DudDud's Circuit Breaker grabs, plays the jungle cutscene, then launches them", DudDudBreakerCutscene);
             yield return ("rules: Darwin's Gravity Slam throws by the stick; his levitation follows it", DarwinGravitySlamAndLevitation);

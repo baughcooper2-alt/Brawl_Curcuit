@@ -9,7 +9,10 @@ namespace BrawlCircuit.Sim
         public const int Attack = 1, Special = 2, Jump = 4, Shield = 8, Grab = 16, Taunt = 32;
         // The d-pad's taunts (Taunt is up): pressed, a fighter on the ground does that taunt if he has one.
         public const int TauntSide = 64, TauntDown = 128;
-        public static readonly int[] List = { Attack, Special, Jump, Shield, Grab, Taunt };
+        // Both bumpers (both grab buttons) held together: the Surge Meter's button (Engine/Meter.cs): amplify a special, the
+        // 2-bar break while being hit, the Circuit Breaker when it's full.
+        public const int Amp = 256;
+        public static readonly int[] List = { Attack, Special, Jump, Shield, Grab, Taunt, Amp };
     }
 
     public struct InputFrame

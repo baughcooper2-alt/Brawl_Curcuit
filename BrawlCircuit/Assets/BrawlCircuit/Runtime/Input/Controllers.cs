@@ -4,8 +4,10 @@
 //
 //   * Keyboard A / B layouts (same keys as the web build), last-pressed-wins
 //     for opposite directions, walk/tilt modifier, taps latched between ticks.
-//   * Gamepads are mapped by LABEL like a platform fighter:
-//       Xbox / PlayStation : A/Cross (bottom) = attack, B/Circle (right) = special
+//   * Gamepads, by position: bottom (Xbox A / Cross / Switch B) = special, right (Xbox B / Circle / Switch A) = attack,
+//     top and left = jump, triggers = shield / dodge, bumpers = grab, right stick = smash attacks (a C-stick), and
+//     both bumpers together = the Surge Meter (Btn.Amp, Sim/Engine/Meter.cs)
+//       Xbox / PlayStation : A/Cross (bottom) = special, B/Circle (right) = attack
 //       Switch Pro (Unity's SwitchProControllerHID, Win/Mac) and other
 //       Nintendo pads: A (right) = attack, B (bottom) = special, X/Y = jump,
 //       L/R = grab, ZL/ZR = shield, + = pause
@@ -111,7 +113,7 @@ namespace BrawlCircuit.GameInput
         }
 
         public static readonly PadMap Standard = Make("Standard (Xbox / PlayStation)",
-            new[] { "buttonSouth" }, new[] { "buttonEast" }, new[] { "buttonNorth", "buttonWest" },
+            new[] { "buttonEast" }, new[] { "buttonSouth" }, new[] { "buttonNorth", "buttonWest" },
             new[] { "leftTrigger", "rightTrigger" }, new[] { "leftShoulder", "rightShoulder" }, new[] { "start" });
 
         public static readonly PadMap Nintendo = Make("Nintendo Switch (Pro Controller)",
@@ -165,8 +167,29 @@ namespace BrawlCircuit.GameInput
 
         public static PadMap MapFor(InputDevice d)
         {
-            string saved = PlayerPrefs.GetString("bc.padmap." + DeviceKey(d), "");
-            return saved.Length > 0 ? PadMap.Deserialize(saved, DefaultMap(d)) : DefaultMap(d);
+            string key = "bc.padmap." + DeviceKey(d);
+            string saved = PlayerPrefs.GetString(key, "");
+            if (saved.Length == 0) return DefaultMap(d);
+            var m = PadMap.Deserialize(saved, DefaultMap(d));
+            // A map saved before the new default layout (A special / B attack) that only kept the old default's A attack /
+            // B special: moved to the new default once. A map the player laid out differently is left alone.
+            if (d is Gamepad && !IsNintendo(d) && !PlayerPrefs.HasKey(key + ".v2"))
+            {
+                PlayerPrefs.SetInt(key + ".v2", 1);
+                if (MigrateOldDefault(m)) PlayerPrefs.SetString(key, m.Serialize());
+                PlayerPrefs.Save();
+            }
+            return m;
+        }
+
+        // The old default's attack / special (A attack, B special) swapped to the new default's (A special, B attack).
+        public static bool MigrateOldDefault(PadMap m)
+        {
+            bool Is(string[] a, string p) => a != null && a.Length == 1 && a[0] == p;
+            if (!Is(m.buttons[(int)ActionId.Attack], "buttonSouth") || !Is(m.buttons[(int)ActionId.Special], "buttonEast")) return false;
+            m.buttons[(int)ActionId.Attack] = new[] { "buttonEast" };
+            m.buttons[(int)ActionId.Special] = new[] { "buttonSouth" };
+            return true;
         }
 
         public static bool HasCustomMap(InputDevice d) => PlayerPrefs.HasKey("bc.padmap." + DeviceKey(d));
@@ -382,7 +405,8 @@ namespace BrawlCircuit.GameInput
             // A preset's button layout is laid out for gamepads (other controllers keep their
             // own buttons); its right-stick setting works on everything.
             var map = preset != null && d is Gamepad ? preset.map : MapFor(d);
-            bool cstick = preset != null && preset.CStick;
+            // the right stick: a preset's setting, else smash attacks on a gamepad (the default layout)
+            bool cstick = preset != null ? preset.CStick : d is Gamepad;
             // Both sticks move: whichever is pushed further wins.
             // The second stick is no longer a C-stick, so smash attacks come from
             // direction + attack (or attack + special).
@@ -411,7 +435,20 @@ namespace BrawlCircuit.GameInput
             if (Pressed(d, map.buttons[(int)ActionId.Jump], firstTickOfFrame)) b |= Btn.Jump;
             if (Pressed(d, map.buttons[(int)ActionId.Shield], firstTickOfFrame)) b |= Btn.Shield;
             if (Pressed(d, map.buttons[(int)ActionId.Grab], firstTickOfFrame)) b |= Btn.Grab;
+            if (BumpersHeld(d, map)) b |= Btn.Amp;
             return InputFrame.Make(s.x, s.y, c.x, c.y, b);
+        }
+
+        // Both bumpers held (a gamepad's L and R shoulders; another controller's first two grab buttons, or its shield and
+        // grab buttons): the Surge Meter's button (Btn.Amp).
+        static bool BumpersHeld(InputDevice d, PadMap map)
+        {
+            if (d is Gamepad) return IsHeld(d, "leftShoulder") && IsHeld(d, "rightShoulder");
+            var gr = map.buttons[(int)ActionId.Grab];
+            var sh = map.buttons[(int)ActionId.Shield];
+            string l = gr != null && gr.Length > 1 ? gr[0] : sh != null && sh.Length > 0 ? sh[0] : null;
+            string r = gr != null && gr.Length > 1 ? gr[1] : gr != null && gr.Length > 0 ? gr[0] : null;
+            return l != null && r != null && l != r && IsHeld(d, l) && IsHeld(d, r);
         }
 
         // --- Joy-Con pair (L + R held together, vertically) ------------------------------------
@@ -516,6 +553,7 @@ namespace BrawlCircuit.GameInput
             if (Pressed(r, new[] { "button2", "button4" }, t)) b |= Btn.Jump;
             if (Pressed(r, new[] { "button16" }, t) || Pressed(l, new[] { "button16" }, t)) b |= Btn.Shield;
             if (Pressed(r, new[] { "button15" }, t) || Pressed(l, new[] { "button15" }, t)) b |= Btn.Grab;
+            if (IsHeld(r, "button15") && IsHeld(l, "button15")) b |= Btn.Amp; // (L + R: the Surge Meter)
             return InputFrame.Make(s.x, s.y, c.x, c.y, b);
         }
 
@@ -550,13 +588,14 @@ namespace BrawlCircuit.GameInput
         public class KeyLayout
         {
             public Key[] left, right, up, down, attack, special, jump, shield, grab, walk, cLeft, cRight, cUp, cDown;
+            public Key[] amp = new Key[0]; // the Surge Meter (a pad's both bumpers)
         }
 
         public static readonly KeyLayout LayoutA = new KeyLayout
         {
             left = new[] { Key.A }, right = new[] { Key.D }, up = new[] { Key.W }, down = new[] { Key.S },
             attack = new[] { Key.J }, special = new[] { Key.K }, jump = new[] { Key.Space, Key.I }, shield = new[] { Key.L },
-            grab = new[] { Key.U }, walk = new[] { Key.LeftShift },
+            grab = new[] { Key.U }, walk = new[] { Key.LeftShift }, amp = new[] { Key.O },
             cLeft = new[] { Key.LeftArrow }, cRight = new[] { Key.RightArrow }, cUp = new[] { Key.UpArrow }, cDown = new[] { Key.DownArrow },
         };
 
@@ -565,6 +604,7 @@ namespace BrawlCircuit.GameInput
             left = new[] { Key.LeftArrow }, right = new[] { Key.RightArrow }, up = new[] { Key.UpArrow }, down = new[] { Key.DownArrow },
             attack = new[] { Key.Comma, Key.Numpad1 }, special = new[] { Key.Period, Key.Numpad2 }, jump = new[] { Key.Slash, Key.Numpad0 },
             shield = new[] { Key.Quote, Key.Numpad3 }, grab = new[] { Key.Semicolon, Key.Numpad5 }, walk = new[] { Key.RightShift },
+            amp = new[] { Key.Backslash, Key.Numpad6 },
             cLeft = new Key[0], cRight = new Key[0], cUp = new Key[0], cDown = new Key[0],
         };
 
@@ -635,6 +675,7 @@ namespace BrawlCircuit.GameInput
             if (KeyDown(kb, L.jump, tap)) b |= Btn.Jump;
             if (KeyDown(kb, L.shield, tap)) b |= Btn.Shield;
             if (KeyDown(kb, L.grab, tap)) b |= Btn.Grab;
+            if (KeyDown(kb, L.amp, tap)) b |= Btn.Amp | Btn.Grab; // (as both bumpers: a grab too, unless the meter takes it)
             return InputFrame.Make(x, y, cx, cy, b);
         }
 

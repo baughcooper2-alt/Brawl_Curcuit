@@ -2,6 +2,8 @@
 // GameUI.HubVs.cs - the fighter select's READY TO FIGHT banner (components/fight-banner.png) and the VS screen between
 // it and the match: the loading background, each fighter's VS art sliding in from their side (characters/<id>-vs.png,
 // turned to face the other), their names and name tags, VS in the middle, the stage below. A skips it after a moment.
+// When it's done it stays up while the screen fades to black, then a loading card (the stage, both fighters, LOADING) holds
+// while the match is built, and the match fades in: the fighter select never shows again in between.
 // =============================================================================
 using BrawlCircuit.GameInput;
 using UnityEngine;
@@ -12,7 +14,7 @@ namespace BrawlCircuit
     public partial class GameUI
     {
         float vsAt = -1, pickReadyAt;
-        bool pickWasReady;
+        bool pickWasReady, vsLeaving;
         const float VsHold = 2.8f, VsSkipAfter = 0.6f, VsSlide = 0.35f;
 
         // Which way each fighter's VS art faces (+1 right, -1 left): turned so P1 faces right and P2 left.
@@ -36,7 +38,8 @@ namespace BrawlCircuit
             var mouse = Mouse.current;
             skip |= mouse != null && mouse.leftButton.wasPressedThisFrame;
             if (t < VsHold && !(skip && t > VsSkipAfter)) return false;
-            vsAt = -1;
+            vsLeaving = true; // (drawn on under the fade to black: GameLoop's loading card takes over)
+            game.loadingCard = true;
             return true; // (the match starts: its fade, then StartMatch)
         }
 
@@ -57,6 +60,7 @@ namespace BrawlCircuit
 
         void DrawVs()
         {
+            if (vsLeaving && game.StartingFor < 0) { vsAt = -1; vsLeaving = false; } // (the match has started)
             if (vsAt < 0 || Event.current.type != EventType.Repaint) return;
             float t = Time.unscaledTime - vsAt;
             HTex(new Rect(0, 0, 1920, 1080), Kit("backgrounds/loading.png"), Color.white, ScaleMode.ScaleAndCrop);
@@ -90,6 +94,47 @@ namespace BrawlCircuit
             var st = QuickStages();
             if (st.Count > 0)
                 HText(new Rect(0, 20, 1920, 70), StageName(game.stageId).ToUpperInvariant() + (game.stageFlat ? "  ·  FLAT" : "  ·  BATTLEFIELD"), 44, Color.white, TextAnchor.MiddleCenter);
+        }
+
+        // The loading card under the start fade (GameLoop.DrawFade): black, the stage's card faint behind, both fighters'
+        // names either side of VS, LOADING with a turning ring of dots. `a`: how far it's shown (0..1).
+        public void DrawLoadingCard(float a)
+        {
+            if (a <= 0 || Event.current.type != EventType.Repaint) return;
+            var keep = GUI.matrix;
+            HubCanvas();
+            float sw = UnityEngine.Screen.width, sh = UnityEngine.Screen.height;
+            var o = GUI.color;
+            GUI.color = new Color(1, 1, 1, a);
+            // the whole window black (the canvas may be letterboxed)
+            GUI.matrix = Matrix4x4.identity;
+            GUI.DrawTexture(new Rect(0, 0, sw, sh), Tex(Color.black));
+            HubCanvas();
+            var card = (game.stageId == "random" ? null : TryStagePreview(game.stageId) ?? TryStageThumb(game.stageId)) ?? Kit("backgrounds/loading.png");
+            HTex(new Rect(0, 0, 1920, 1080), card, new Color(1, 1, 1, 0.22f), ScaleMode.ScaleAndCrop);
+            HTex(new Rect(0, 0, 1920, 1080), Tex(Color.white), new Color(0, 0, 0, 0.45f));
+            if (game.players.Count >= 2)
+            {
+                HText(new Rect(160, 420, 700, 120), FighterName(game.players[0].charId).ToUpperInvariant(), 88, Color.white, TextAnchor.MiddleRight);
+                HText(new Rect(1060, 420, 700, 120), FighterName(game.players[1].charId).ToUpperInvariant(), 88, Color.white, TextAnchor.MiddleLeft);
+                HText(new Rect(860, 410, 200, 140), "VS", 110, new Color(1, 0.85f, 0.3f), TextAnchor.MiddleCenter);
+                HTex(new Rect(160, 540, 700, 6), Tex(Color.white), HP1);
+                HTex(new Rect(1060, 540, 700, 6), Tex(Color.white), HP2);
+            }
+            HText(new Rect(0, 600, 1920, 60), StageName(game.stageId).ToUpperInvariant(), 44, new Color(1, 1, 1, 0.8f), TextAnchor.MiddleCenter);
+            // LOADING and a ring of dots chasing round
+            HText(new Rect(1440, 940, 330, 80), "LOADING", 56, Color.white, TextAnchor.MiddleRight);
+            var c = new Vector2(1820, 980);
+            float spin = Time.unscaledTime * 8;
+            for (int i = 0; i < 8; i++)
+            {
+                float ang = i / 8f * Mathf.PI * 2;
+                float lit = Mathf.Repeat(spin - i, 8) / 8;
+                var p = c + new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * 26;
+                HTex(new Rect(p.x - 6, p.y - 6, 12, 12), Tex(Color.white), new Color(1, 0.85f, 0.3f, 0.25f + 0.75f * (1 - lit)));
+            }
+            GUI.color = o;
+            GUI.matrix = keep;
         }
     }
 }

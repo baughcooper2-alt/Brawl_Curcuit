@@ -1947,7 +1947,7 @@ namespace BrawlCircuit
         static (string action, int color, Key[] keys)[] KeyRows(Controllers.KeyLayout k) => new[]
         {
             ("MOVE", -1, Concat(k.up, k.left, k.down, k.right)), ("ATTACK", 0, k.attack), ("SPECIAL", 1, k.special),
-            ("JUMP", 2, k.jump), ("SHIELD", 3, k.shield), ("GRAB", 4, k.grab), ("WALK", -1, k.walk),
+            ("JUMP", 2, k.jump), ("SHIELD", 3, k.shield), ("GRAB", 4, k.grab), ("SURGE", -1, k.amp), ("WALK", -1, k.walk),
         };
 
         static Key[] Concat(params Key[][] keys)

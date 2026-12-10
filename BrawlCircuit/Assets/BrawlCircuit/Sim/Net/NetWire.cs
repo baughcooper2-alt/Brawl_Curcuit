@@ -16,7 +16,7 @@ namespace BrawlCircuit.Sim
 {
     public static class NetMsg
     {
-        public const byte Version = 3; // (a game whose packets differ: bump it, and data/online.json's version with it)
+        public const byte Version = 4; // (a game whose packets differ: bump it, and data/online.json's version with it)
         public const byte Hello = 1, HelloAck = 2, Lobby = 10, Ping = 11, Pong = 12, Start = 20, StartAck = 21, Input = 30,
                           LeaveMatch = 40, Bye = 50;
 

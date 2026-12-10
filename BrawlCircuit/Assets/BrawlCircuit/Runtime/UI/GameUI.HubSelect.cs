@@ -106,7 +106,8 @@ namespace BrawlCircuit
         bool TickPick()
         {
             if (pick == null) { HubGo(Screen.HubMain); return false; }
-            if (vsAt >= 0) return TickVs();
+            if (vsLeaving && game.StartingFor < 0) { vsAt = -1; vsLeaving = false; } // (back from the match)
+            if (vsAt >= 0) return !vsLeaving && TickVs(); // (leaving: it stays up under the fade to black)
             // a second player joins: another controller, or the keyboard when P1 is on a controller
             if (hands[1] == null)
             {

@@ -659,3 +659,54 @@ MOVES = MOVES + [
               (60, {"hips": {"at": (0, 0, 0), "rot": (0, 0, 0)}, "chest": {"rot": (0, 0, 0)}, "arm.r": None, "arm.l": None}, "inout")],
      "data": {"kind": "ground", "total": 70, "events": [fx(18, "psyRing", 0, 22, 8), fx(30, "psyRing", 0, 24, 10)], "boxes": []}},
 ]
+
+# --- the Surge Meter (Sim/Engine/Meter.cs) -------------------------------------------------------------------------------
+# Amplified specials (both bumpers early in a special, 1 bar) and his 2-bar break: no clips of their own, each plays the
+# special it grows out of (apply.py's DATA_MOVES).
+DATA_MOVES = [
+    # Neural Lock & Launch: the grip becomes a psychic grid that holds them still where they are, mid-air too, for 1.5 s,
+    # then flings them up and away
+    {"move": "nspecialAmp", "like": "nspecial",
+     "data": {"kind": "special", "total": 46, "airDrift": 0.4, "landingLag": 12,
+              "events": [{"f": 1, "t": "fallCap", "v": 0.4}, fx(11, "psyRing", 13, 10, 10), fx(14, "psyRing", 13, 10, 13), fx(18, "psyBurst", 13, 10, 8)],
+              "boxes": [box(0, 11, 16, 7.5, 9, 80, 70, 60, x=13, y=10, hold=90), box(0, 11, 16, 5.0, 9, 80, 70, 60, hold=90)]}},
+    # Mind-Split Ricochet: three rings, high, middle and low, each bursting to pop whoever it meets up into the air
+    {"move": "sspecialAmp", "like": "sspecial",
+     "data": {"kind": "special", "total": 44, "airDrift": 0.5, "landingLag": 10,
+              "reflect": {"from": 9, "to": 18, "x": 9, "y": 10, "r": 11},
+              "events": [{"f": 1, "t": "fallCap", "v": 0.5}, fx(11, "psyBurst", 10, 10, 8),
+                         {"f": 11, "t": "proj", "id": "psyRingHi", "x": 9, "y": 14}, {"f": 11, "t": "proj", "id": "psyRingMid", "x": 9, "y": 10},
+                         {"f": 11, "t": "proj", "id": "psyRingLo", "x": 9, "y": 6}]}},
+    # Astral Blink: gone in a flash along the stick, a shockwave where he reappears
+    {"move": "uspecialAmp", "like": "uspecial",
+     "data": {"kind": "special", "total": 44, "helpless": True, "landingLag": 18, "airDrift": 0, "ledgeGrabFrom": 8,
+              "intangible": [4, 13], "hidden": [5, 12],
+              "events": [{"f": 1, "t": "vel", "x": 0, "y": 0}, {"f": 1, "t": "gravity", "v": 0}, fx(4, "psyBurst", 0, 10, 9),
+                         {"f": 5, "t": "stickVel", "v": 5.6}, {"f": 12, "t": "velMul", "x": 0.12, "y": 0.12}, fx(13, "psyRing", 0, 10, 13),
+                         {"f": 20, "t": "gravity", "v": 0.5}, {"f": 30, "t": "gravity", "v": 1}],
+              "boxes": [box(0, 13, 17, 10.0, 9, 70, 60, 70, x=0, y=10)]}},
+    # Total Recall: a shockwave out of his whole body that throws everyone off him; it can go off while he's held (it
+    # breaks the grab: Meter.cs)
+    {"move": "dspecialAmp", "like": "dspecial",
+     "data": {"kind": "special", "total": 40, "airDrift": 0.4, "breaksGrab": True, "intangible": [1, 12],
+              "events": [{"f": 1, "t": "vel", "y": 0}, {"f": 1, "t": "fallCap", "v": 0.5}, fx(4, "psyBurst", 0, 11, 12), fx(6, "psyRing", 0, 11, 15)],
+              "boxes": [box(0, 5, 10, 13.0, 10, 361, 75, 60, x=0, y=11)]}},
+    # the break: a calm psychic dome. Whoever's close is held still in it a moment, then set down well away from him
+    {"move": "burst", "like": "dspecial",
+     "data": {"kind": "special", "total": 40, "intangible": [1, 30],
+              "events": [{"f": 1, "t": "vel", "x": 0, "y": 0}, {"f": 1, "t": "gravity", "v": 0}, fx(2, "psyRing", 0, 11, 16),
+                         fx(10, "psyRing", 0, 11, 20), fx(20, "psyRing", 0, 11, 18), {"f": 30, "t": "gravity", "v": 1}],
+              "boxes": [box(0, 2, 8, 17.0, 1, 361, 75, 0, x=0, y=11, hold=45)]}},
+]
+
+PROJECTILES.update({
+    # Mind-Split Ricochet's rings: high (rising), middle, low (dipping); each pops whoever it meets up and bursts
+    "psyRingHi": {"speed": 1.9, "vy": 0.55, "life": 34, "gravity": 0, "r": 4, "visual": "smokering", "color": 0xB48CFF, "burst": "psyPop",
+                  "hitbox": {"r": 4, "dmg": 5, "angle": 85, "bkb": 55, "kbg": 35, "hitlag": 0.8}},
+    "psyRingMid": {"speed": 2.1, "life": 34, "gravity": 0, "r": 4, "visual": "smokering", "color": 0xB48CFF, "burst": "psyPop",
+                   "hitbox": {"r": 4, "dmg": 5, "angle": 85, "bkb": 55, "kbg": 35, "hitlag": 0.8}},
+    "psyRingLo": {"speed": 1.9, "vy": -0.45, "life": 34, "gravity": 0, "r": 4, "visual": "smokering", "color": 0xB48CFF, "burst": "psyPop",
+                  "hitbox": {"r": 4, "dmg": 5, "angle": 85, "bkb": 55, "kbg": 35, "hitlag": 0.8}},
+    "psyPop": {"speed": 0, "life": 6, "gravity": 0, "r": 6, "visual": "none", "explode": 6, "pierce": True, "reflect": False,
+               "hitbox": {"r": 6, "dmg": 3, "angle": 85, "bkb": 45, "kbg": 30}},
+})

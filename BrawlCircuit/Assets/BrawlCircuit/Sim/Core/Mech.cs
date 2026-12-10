@@ -98,10 +98,13 @@ namespace BrawlCircuit.Sim
             LEDGE_REGRAB_LOCK, LEDGE_TRUMP_FRAMES, GRAB_HOLD_BASE, GRAB_HOLD_PER_PERCENT, GRAB_MASH_REDUCE, GRAB_RELEASE_FRAMES,
             GRAB_RELEASE_PUSH, GRAB_ACTIONABLE, KO_WAIT, RESPAWN_MAX_WAIT, RESPAWN_INVINCIBLE, COUNTDOWN_FRAMES;
         // The Surge Meter (the GAME RULES' SURGE METER on, Engine/Surge.cs): it fills by itself over SURGE_FILL_SECONDS of play,
-        // and SURGE_PER_DAMAGE more for each percent of damage taken (both x the rules' SURGE SPEED). Full, it's held
-        // SURGE_READY_FRAMES for a neutral special to unleash the Circuit Breaker, then it's lost. The Circuit Breaker holds the
+        // and SURGE_PER_DAMAGE more for each percent of damage taken (both x the rules' SURGE SPEED), in SURGE_BARS bars that
+        // stay until they're spent (Engine/Meter.cs): one amplifies a special pressed into within AMP_WINDOW frames of its
+        // start, two break out of a combo (BURST_*: rivals within BURST_RADIUS pushed off, BURST_INTANGIBLE frames untouchable),
+        // all of them the Circuit Breaker. (SURGE_READY_FRAMES: no longer used, kept for old mechanics files.) The Circuit Breaker holds the
         // match BREAKER_FRAMES (its cinematic), then deals every rival BREAKER_DAMAGE and launches them (BREAKER_BKB / BREAKER_KBG,
         // BREAKER_ANGLE degrees up and away from whoever unleashed it).
+        public static double SURGE_BARS = 3, AMP_WINDOW = 14, BURST_RADIUS = 34, BURST_KB = 75, BURST_INTANGIBLE = 40;
         public static double SURGE_FILL_SECONDS = 180, SURGE_PER_DAMAGE = 0.4, SURGE_READY_FRAMES = 1200,
             BREAKER_FRAMES = 240, BREAKER_DAMAGE = 60, BREAKER_BKB = 30, BREAKER_KBG = 25, BREAKER_ANGLE = 80;
         // A fighter's own Circuit Breaker (Engine/Breaker.cs): the match holds BREAKER_CALL_FRAMES first (0: none, straight in). A

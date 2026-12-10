@@ -1434,6 +1434,7 @@ namespace BrawlCircuit.Sim
         void TickTimers(Fighter f)
         {
             var cd = GameData.Character(f.charId);
+            if (f.psyHold > 0 && --f.psyHold == 0 && f.state == FState.DIZZY) Combat.PsyRelease(this, f); // the hold lets go: launched
             // Buzz: the gadget shield wears off; the jetpack refuels a moment after its last burn
             // (quickly on the ground, slowly in the air); gadgets recharge on their own.
             if (f.barrier > 0 && --f.barrier == 0) events.Add(new SimEvent { type = "barrierOff", port = f.port, x = f.x, y = f.y + cd.height * 0.5 });

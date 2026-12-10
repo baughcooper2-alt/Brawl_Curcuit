@@ -17,7 +17,8 @@ namespace BrawlCircuit.View
         {
             public Texture2D tex;
             public int cols = 4, rows = 4, frames = 16;
-            public float fps = 30;
+            public float fps = 30, scale = 1;
+            public bool additive = true;
         }
 
         static readonly Dictionary<string, SheetDef> sheets = new Dictionary<string, SheetDef>();
@@ -48,6 +49,8 @@ namespace BrawlCircuit.View
                 d.rows = (int)Json.Num(o, "rows", 4);
                 d.frames = (int)Json.Num(o, "frames", d.cols * d.rows);
                 d.fps = (float)Json.Num(o, "suggested_fps", 30);
+                d.scale = (float)Json.Num(o, "scale", 1); // the sheet's art against the size callers ask for
+                d.additive = !(o is Dictionary<string, object> od && od.TryGetValue("additive", out var ad) && ad is bool b && !b); // painted renders: alpha
             }
             sheets[name] = d;
             return d;
@@ -67,6 +70,8 @@ namespace BrawlCircuit.View
                 sheetQuad = q.GetComponent<MeshFilter>().sharedMesh;
                 Object.Destroy(q);
             }
+            size *= d.scale;
+            additive &= d.additive;
             var go = new GameObject("fx " + name);
             go.layer = root.gameObject.layer;
             go.transform.SetParent(root, false);

@@ -254,40 +254,48 @@ MOVES = [
 
 # --- states: idle, walk, run (and dash), jump squat, air, fall, landing ----------------------------------------------------
 # "travel" is the ground a walk / run loop covers (metres): apply.py makes it the clip's stride, so the feet keep to the floor.
-from loco import gait, idle
+import math
+from loco import gait, idle, TAU
 
 STATES = [
     {"move": "idle", "state": ["idle"], "clip": "Darwin_Idle", "frames": 91, "loop": True,
-     "keys": idle(90, breathe=0.006, sway=1.5, arm=0.012)},
+     "keys": idle(90, breathe=0.006, sway=1.5, arm=0.03, extra=lambda p: {
+         # the raised fists never stop: they bob with his breath and roll forward and back out of step
+         "arm.r": {"off": (0.02 * math.sin(TAU * p), 0.03 * (0.5 - 0.5 * math.cos(TAU * p)), 0)},
+         "arm.l": {"off": (0.02 * math.sin(TAU * p + 2.2), 0.03 * (0.5 - 0.5 * math.cos(TAU * p + 2.2)), 0)}})},
     # (a light, springy walk and a low bounding run: "travel" is a loop's ground in metres, the game advancing the clip by
     # the distance he goes, so the feet keep to the floor)
     {"move": "walk", "state": ["walk"], "clip": "Darwin_Walk", "frames": 29, "loop": True, "travel": 0.14 / 0.26,
-     "keys": gait(28, stride=0.14, duty=0.26, lift=0.045, drop=0.012, bob=0.012, lean=7, yaw=7, arm_swing=0.06,
+     "keys": gait(28, stride=0.14, duty=0.26, lift=0.045, drop=0.012, bob=0.012, lean=7, yaw=7, arm_swing=0.12,
                   low_at="stance")},
     {"move": "run", "state": ["run", "dash"], "clip": "Darwin_Run", "frames": 19, "loop": True, "travel": 0.16 / 0.14,
-     "keys": gait(18, stride=0.16, duty=0.14, lift=0.06, drop=0.015, bob=0.025, lean=16, yaw=8, arm_swing=0.08,
-                  arm_lift=0.03, low_at="stance")},
+     "keys": gait(18, stride=0.16, duty=0.14, lift=0.06, drop=0.015, bob=0.025, lean=16, yaw=10, arm_swing=0.2,
+                  arm_lift=-0.05, low_at="stance")},  # (the fists pump well forward and back, a little lower than his guard)
     {"move": "jumpSquat", "state": ["jumpSquat"], "clip": "Darwin_JumpSquat", "frames": 10,
      "keys": [(4, dict(FEET, hips={"at": (0, -0.045, 0), "rot": (12, 0, 0)}, chest={"rot": (4, 0, 0)},
-                       **{"arm.r": {"off": (0.01, -0.02, 0)}, "arm.l": {"off": (0.01, -0.02, 0)}}), "out"),
+                       **{"arm.r": {"off": (-0.08, -0.10, -0.02)}, "arm.l": {"off": (-0.08, -0.10, 0.02)}}), "out"),
               (5, {}),
               (9, {"hips": {"at": (0, 0.012, 0), "rot": (-4, 0, 0)}, "chest": {"rot": (-3, 0, 0)},
                    "leg.r": {"off": (0, 0.012, 0), "foot": (22, 0, 0)}, "leg.l": {"off": (0, 0.012, 0), "foot": (22, 0, 0)},
-                   "arm.r": {"off": (0.03, 0.07, 0)}, "arm.l": {"off": (0.03, 0.07, 0)}}, "in")]},
+                   "arm.r": {"off": (0.06, 0.15, -0.03)}, "arm.l": {"off": (0.06, 0.15, 0.03)}}, "in")]},
     {"move": "air", "state": ["air"], "clip": "Darwin_Air", "frames": 49, "loop": True, "air": True,
      "keys": [(0, {"hips": {"rot": (-4, 0, 0)}, "leg.r": {"off": (0.05, 0.08, 0)}, "leg.l": {"off": (-0.03, 0.045, 0)},
-                   "arm.r": {"off": (0.03, 0.05, 0)}, "arm.l": {"off": (0.02, 0.06, 0)}}),
+                   "arm.r": {"off": (0.05, 0.13, -0.03)}, "arm.l": {"off": (0.02, 0.09, 0.05)}}, "inout"),
+              (12, {"arm.r": {"off": (0.02, 0.09, -0.06)}, "arm.l": {"off": (0.05, 0.13, 0.02)}}, "inout"),
               (24, {"hips": {"rot": (-2, 0, 0)}, "leg.r": {"off": (0.055, 0.09, 0)}, "leg.l": {"off": (-0.025, 0.055, 0)},
-                    "arm.r": {"off": (0.03, 0.065, 0)}, "arm.l": {"off": (0.02, 0.07, 0)}})]},
+                    "arm.r": {"off": (0.04, 0.12, -0.02)}, "arm.l": {"off": (0.01, 0.08, 0.06)}}, "inout"),
+              (36, {"arm.r": {"off": (0.01, 0.08, -0.06)}, "arm.l": {"off": (0.04, 0.12, 0.03)}}, "inout")]},
     {"move": "fall", "state": ["fall"], "clip": "Darwin_Fall", "frames": 37, "loop": True, "air": True,
      "keys": [(0, {"hips": {"rot": (5, 0, 0)}, "leg.r": {"off": (0.02, 0.025, 0), "foot": (15, 0, 0)},
                    "leg.l": {"off": (-0.03, 0.035, 0), "foot": (10, 0, 0)},
-                   "arm.r": {"off": (0, 0.09, -0.02)}, "arm.l": {"off": (0, 0.09, 0.02)}}),
-              (18, {"hips": {"rot": (6, 0, 0)}, "arm.r": {"off": (0, 0.10, -0.03)}, "arm.l": {"off": (0, 0.10, 0.03)}})]},
+                   "arm.r": {"off": (0.02, 0.15, -0.05)}, "arm.l": {"off": (-0.03, 0.10, 0.03)}}, "inout"),
+              (9, {"arm.r": {"off": (-0.02, 0.11, -0.07)}, "arm.l": {"off": (0.02, 0.15, 0.05)}}, "inout"),
+              (18, {"hips": {"rot": (6, 0, 0)}, "arm.r": {"off": (-0.03, 0.10, -0.03)}, "arm.l": {"off": (0.02, 0.15, 0.05)}}, "inout"),
+              (27, {"arm.r": {"off": (0.02, 0.15, -0.05)}, "arm.l": {"off": (-0.02, 0.11, 0.07)}}, "inout")]},
     {"move": "land", "state": ["land"], "clip": "Darwin_Land", "frames": 16,
      "keys": [(0, dict(FEET, hips={"at": (0, -0.025, 0), "rot": (6, 0, 0)})),
               (3, {"hips": {"at": (0, -0.05, 0), "rot": (14, 0, 0)}, "chest": {"rot": (4, 0, 0)},
-                   "arm.r": {"off": (0.02, -0.03, 0)}, "arm.l": {"off": (0.02, -0.03, 0)}}, "out")]},
+                   "arm.r": {"off": (0.05, -0.09, -0.02)}, "arm.l": {"off": (0.05, -0.09, 0.02)}}, "out")]},
 ]
 # --- grabs, holds, throws, getting up, the ledge, specials (Phase B) --------------------------------------------------
 # Darwin grabs with one hand and his mind: the open palm out, the other hand at his temple, the opponent pulled in

@@ -1,0 +1,10 @@
+{
+  "volume": 0.45,
+  "tracks": [
+    { "file": "jungle_combat.ogg", "title": "Jungle Combat" },
+    { "file": "shinobi_overdrive.ogg", "title": "Shinobi Overdrive" },
+    { "file": "neon_grid.ogg", "title": "Neon Grid" },
+    { "file": "gold_rush.ogg", "title": "Gold Rush" },
+    { "file": "glorious.ogg", "title": "Glorious" }
+  ]
+}

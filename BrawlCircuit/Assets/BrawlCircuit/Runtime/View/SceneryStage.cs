@@ -156,10 +156,9 @@ namespace BrawlCircuit.View
             if (OwnPlatforms && stage.platforms.Count == 0 && setGo != null)
                 foreach (var tr in setGo.GetComponentsInChildren<Transform>(true))
                     if (tr.name.StartsWith("Platform", System.StringComparison.Ordinal)) tr.gameObject.SetActive(false);
-            // the crowd's cards (Crowd_*: painted rows of fans): each bobs a little, out of step with the others (Update)
-            if (setGo != null)
-                foreach (var tr in setGo.GetComponentsInChildren<Transform>(true))
-                    if (tr.name.StartsWith("Crowd_", System.StringComparison.Ordinal)) crowd.Add((tr, tr.localPosition, crowd.Count * 1.7f));
+            // the crowd's cards (Crowd_*: painted rows of fans, material CrowdRow_a / _b / _c): each plays its row's cheering
+            // loop (backdrops/crowd/crowd-row-<a|b|c>-cheering.png, a 4 x 4 sheet), out of step with the others (Update)
+            if (setGo != null) SetUpCrowd();
             SetLight();
             // "cameos": four-frame flipbook cameos in the stage's world units (StageCameos: Quagmire, the Choomahs)
             StageCameos.Spawn(root, Json.Arr(cfg, "cameos"));
@@ -663,17 +662,75 @@ namespace BrawlCircuit.View
         }
 
         // --- Every frame: the birds (the fog and the pines move in their shaders) ----------------------------------------
-        readonly List<(Transform tr, Vector3 rest, float phase)> crowd = new List<(Transform, Vector3, float)>();
-        const float CrowdBob = 0.8f; // (stage units: a card is about 16 tall, so a small hop)
+        // --- the cheering crowd -----------------------------------------------------------------------------------------------
+        readonly List<(Material mat, Vector2 scale, float phase)> crowd = new List<(Material, Vector2, float)>();
+        static readonly Dictionary<string, Texture2D> crowdSheets = new Dictionary<string, Texture2D>();
+        int crowdCols = 4, crowdRows = 4, crowdFrames = 16;
+        float crowdFps = 12;
+        Rect crowdContent = new Rect(0, 0, 1, 1); // the row art inside each cell (top-left, 0..1 of the cell)
+
+        static Texture2D CrowdSheet(string v)
+        {
+            if (crowdSheets.TryGetValue(v, out var t) && t != null) return t;
+            string f = Path.Combine(Application.streamingAssetsPath, "backdrops", "crowd", "crowd-row-" + v + "-cheering.png");
+            t = null;
+            if (File.Exists(f))
+            {
+                t = new Texture2D(2, 2, TextureFormat.RGBA32, true) { name = "crowd " + v, wrapMode = TextureWrapMode.Clamp, anisoLevel = 2 };
+                if (!t.LoadImage(File.ReadAllBytes(f))) t = null;
+            }
+            crowdSheets[v] = t;
+            return t;
+        }
+
+        void SetUpCrowd()
+        {
+            string spec = Path.Combine(Application.streamingAssetsPath, "backdrops", "crowd", "animation.json");
+            if (File.Exists(spec))
+            {
+                var j = Json.Parse(File.ReadAllText(spec));
+                crowdCols = (int)Json.Num(j, "columns", 4);
+                crowdRows = (int)Json.Num(j, "rows", 4);
+                crowdFrames = (int)Json.Num(j, "frames", 16);
+                crowdFps = (float)Json.Num(j, "fps", 12);
+                if (Json.Arr(j, "content") is List<object> c && c.Count == 4)
+                    crowdContent = new Rect((float)(double)c[0], (float)(double)c[1], (float)(double)c[2], (float)(double)c[3]);
+            }
+            int n = 0;
+            foreach (var r in setGo.GetComponentsInChildren<Renderer>(true))
+            {
+                if (!r.gameObject.name.StartsWith("Crowd_", System.StringComparison.Ordinal)) continue;
+                var mat = r.material;
+                string mn = mat.name.Replace(" (Instance)", "");
+                string v = mn.Length > 0 ? mn.Substring(mn.Length - 1) : "a";
+                var sheet = CrowdSheet(v);
+                if (sheet == null) continue;
+                mat.mainTexture = sheet;
+                var scale = new Vector2(crowdContent.width / crowdCols, crowdContent.height / crowdRows);
+                crowd.Add((mat, scale, (n * 0.61f) % 1.3f));
+                n++;
+            }
+        }
+
+        // Each card on its frame: floor((time + its phase) * fps) mod frames, the cell's row art (its UVs keep the card's
+        // own crop and mirror).
+        void UpdateCrowd(float time)
+        {
+            foreach (var (mat, scale, ph) in crowd)
+            {
+                if (mat == null) continue;
+                int f = ((Mathf.FloorToInt((time + ph) * crowdFps) % crowdFrames) + crowdFrames) % crowdFrames;
+                int col = f % crowdCols, row = f / crowdCols;
+                float left = (col + crowdContent.x) / crowdCols;
+                float bottom = 1 - (row + crowdContent.y + crowdContent.height) / crowdRows;
+                mat.mainTextureScale = scale;
+                mat.mainTextureOffset = new Vector2(left, bottom);
+            }
+        }
 
         public void Update(float time, Camera cam)
         {
-            foreach (var (tr, rest, ph) in crowd)
-            {
-                if (tr == null) continue;
-                float hop = Mathf.Max(0, Mathf.Sin(time * 5.2f + ph)) * (0.6f + 0.4f * Mathf.Sin(time * 0.7f + ph * 0.3f));
-                tr.localPosition = rest + Vector3.up * CrowdBob * hop;
-            }
+            UpdateCrowd(time);
             if (far > 0 && cam != null && cam.farClipPlane < far)
             {
                 if (farCam == null) { farCam = cam; farWas = cam.farClipPlane; }

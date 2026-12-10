@@ -83,6 +83,7 @@ namespace BrawlCircuit.View
             }
             foreach (var p in stage.platforms)
             {
+                if (scenery != null && scenery.OwnPlatforms) break; // (the set's own modelled platforms)
                 float w = (float)(p.x2 - p.x1), cx = (float)(p.x1 + p.x2) / 2;
                 var plat = Mats.Primitive(PrimitiveType.Cube, root.transform, platMat);
                 plat.transform.localPosition = new Vector3(cx, (float)p.y - 0.8f, 0);

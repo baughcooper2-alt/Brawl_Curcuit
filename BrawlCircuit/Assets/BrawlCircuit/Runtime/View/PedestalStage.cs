@@ -24,6 +24,8 @@ namespace BrawlCircuit.View
             public Camera cam;
             public RenderTexture rt;
             public GameObject platform; // the owner's 3D pedestal under the fighter (null if its model is missing)
+            public float size;          // the pedestal's scale (fighter height * PlatformSpan)
+            public int settle;          // frames shown so far; at SettleFrames the pedestal is moved up to the feet
         }
 
         // The owner's 3D pedestals (models/props: about 1 unit across, Y up, centred on the origin): P1 red, P2 blue.
@@ -104,6 +106,8 @@ namespace BrawlCircuit.View
             if (s.platform != null)
             {
                 s.platform.transform.localScale = Vector3.one * d;
+                s.size = d;
+                s.settle = 0;
                 s.platform.transform.localPosition = new Vector3(x, -PlatformHalfH * d, 0);
                 bottom = -2 * PlatformHalfH * d - 0.12f * d; // (its front edge, seen from a little above, sits lower still)
             }
@@ -149,9 +153,42 @@ namespace BrawlCircuit.View
             try
             {
                 foreach (var s in spots.Values)
-                    if (s.view != null) s.view.Update(s.fake, 1, time, dtFrames);
+                {
+                    if (s.view == null) continue;
+                    s.view.Update(s.fake, 1, time, dtFrames);
+                    if (s.platform != null && ++s.settle == SettleFrames) Ground(s);
+                }
             }
             catch (System.Exception e) { Broke(e); }
+        }
+
+        // The fighter's posed feet aren't at y 0 (the model is grounded on its bind pose's lowest point, and the idle
+        // pose stands differently), so on a pedestal they hovered over its top. Once the idle has settled, the pedestal's top
+        // is put at the lowest point of the posed mesh.
+        const int SettleFrames = 12;
+        static Mesh bakeMesh;
+
+        void Ground(Spot s)
+        {
+            float low = float.MaxValue;
+            var space = root.transform;
+            foreach (var r in s.view.root.GetComponentsInChildren<Renderer>())
+            {
+                if (!r.enabled || !r.gameObject.activeInHierarchy) continue;
+                if (r is SkinnedMeshRenderer smr && smr.sharedMesh != null)
+                {
+                    if (bakeMesh == null) bakeMesh = new Mesh();
+                    smr.BakeMesh(bakeMesh, true);
+                    // (BakeMesh with useScale bakes the renderer's scale in: only its position and rotation are left)
+                    var m = Matrix4x4.TRS(smr.transform.position, smr.transform.rotation, Vector3.one);
+                    foreach (var v in bakeMesh.vertices) low = Mathf.Min(low, space.InverseTransformPoint(m.MultiplyPoint3x4(v)).y);
+                }
+                else if (r is MeshRenderer && r.GetComponent<MeshFilter>()?.sharedMesh is Mesh mesh)
+                    foreach (var v in mesh.vertices) low = Mathf.Min(low, space.InverseTransformPoint(r.transform.TransformPoint(v)).y);
+            }
+            if (low == float.MaxValue || Mathf.Abs(low) > s.size * 0.5f) return; // (nothing measured, or something odd: leave it)
+            var p = s.platform.transform.localPosition;
+            s.platform.transform.localPosition = new Vector3(p.x, low - PlatformHalfH * s.size, p.z);
         }
 
         public void Destroy()

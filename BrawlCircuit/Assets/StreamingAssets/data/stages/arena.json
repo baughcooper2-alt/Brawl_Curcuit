@@ -1,0 +1,124 @@
+{
+  "id": "arena",
+  "name": "Brawl Circuit Arena",
+  "description": "The league's home floor: a main deck and three soft platforms under the jumbotron.",
+  "thumb": "arena",
+  "solids": [
+    {
+      "x1": -78,
+      "x2": 78,
+      "y1": -15,
+      "y2": 0,
+      "ledges": true
+    }
+  ],
+  "platforms": [
+    {
+      "x1": -60,
+      "x2": -24.5,
+      "y": 27
+    },
+    {
+      "x1": 24.5,
+      "x2": 60,
+      "y": 27
+    },
+    {
+      "x1": -17.8,
+      "x2": 17.8,
+      "y": 54
+    }
+  ],
+  "blast": {
+    "left": -235,
+    "right": 235,
+    "top": 200,
+    "bottom": -196
+  },
+  "camera": {
+    "left": -170,
+    "right": 170,
+    "top": 140,
+    "bottom": -141
+  },
+  "spawns": [
+    {
+      "x": -40,
+      "y": 0,
+      "facing": 1
+    },
+    {
+      "x": 40,
+      "y": 0,
+      "facing": -1
+    },
+    {
+      "x": -15,
+      "y": 0,
+      "facing": 1
+    },
+    {
+      "x": 15,
+      "y": 0,
+      "facing": -1
+    }
+  ],
+  "respawn": [
+    {
+      "x": -25,
+      "y": 75
+    },
+    {
+      "x": 25,
+      "y": 75
+    },
+    {
+      "x": -10,
+      "y": 80
+    },
+    {
+      "x": 10,
+      "y": 80
+    }
+  ],
+  "theme": {
+    "sky": 658466,
+    "fog": 1316926,
+    "deck": 3820170,
+    "trim": 3594480,
+    "platform": 6977728
+  },
+  "scenery": {
+    "model": "arena",
+    "ownPlatforms": true,
+    "far": 3000,
+    "toon": 0,
+    "shade": 0.55,
+    "mist": "#1c1f48",
+    "mistY": [
+      -200,
+      -420
+    ],
+    "haze": [
+      260,
+      1800,
+      0.25
+    ],
+    "sky": {
+      "file": "arena_sky",
+      "rect": [
+        -1600,
+        -900,
+        1600,
+        1300
+      ],
+      "z": 1400
+    }
+  },
+  "grade": {
+    "saturation": 1.06,
+    "bloom": 0.7,
+    "bloomThreshold": 0.72,
+    "vignette": 0.14
+  }
+}

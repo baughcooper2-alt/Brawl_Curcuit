@@ -16,6 +16,6 @@
     "rivet",
     "nib"
   ],
-  "stages": ["circuit", "finalline", "twinspire"],
-  "extraStages": ["thecircuit", "thefinalline", "thetwinspire", "testfloor"]
+  "stages": ["arena", "canopy"],
+  "extraStages": ["circuit", "finalline", "twinspire", "thecircuit", "thefinalline", "thetwinspire", "testfloor"]
 }

@@ -31,6 +31,7 @@ asset does not go in.
 | Darwin | `StreamingAssets/models/darwin.glb` | Brawl Circuit team (owner's original design; mesh generated with Tripo AI, rigged 2026-12) | Proprietary | AI-generated mesh: declare in Steam's content survey |
 | DudDud | `StreamingAssets/models/duddud.glb` | Brawl Circuit team (owner's original design; mesh generated with Tripo AI, rigged 2026-12) | Proprietary | AI-generated mesh: declare in Steam's content survey |
 | Character-select pedestals | `StreamingAssets/models/props/platform-p*.glb` | Brawl Circuit team (owner's design; meshes generated with Runway image-to-3D) | Proprietary | AI-generated mesh: declare in Steam's content survey |
+| Stages: Brawl Circuit Arena, Canopy Outpost | `StreamingAssets/models/stages/*.glb`, `backdrops/` | Brawl Circuit team (owner's design; meshes generated with Runway image-to-3D, assembled in Blender) | Proprietary | AI-generated mesh: declare in Steam's content survey |
 
 Check Tripo's terms for the plan the meshes were made on: commercial use depends on it.
 

@@ -91,6 +91,7 @@ namespace BrawlCircuit.View
         float windT = 2;
         readonly float birdZ;
         public bool KeepDeck { get; private set; } // StageView builds the stage's own floor (a background set has none of its own)
+        public readonly bool OwnPlatforms;  // "ownPlatforms": the set has its soft platforms modelled (StageView builds none)
         public readonly bool OverBackdrop;  // drawn over the stage's painted backdrop (effects only: rain, leaves, birds)
         readonly bool bfForm;           // a walk-off's / closed stage's Battlefield form: the set's floor and walls hidden,
                                         // its "bfdeck" node shown (else StageView builds a plain platform)
@@ -130,6 +131,7 @@ namespace BrawlCircuit.View
             mistY = my != null ? new Vector4((float)(double)my[0], (float)(double)my[1], 0, 0) : new Vector4(-110, -330, 0, 0);
             wind = Json.Obj(cfg, "wind") != null ? 0.6f : (float)Json.Num(cfg, "wind", 0.6);
             KeepDeck = Json.Bool(cfg, "keepDeck");
+            OwnPlatforms = Json.Bool(cfg, "ownPlatforms") && !stage.battlefieldForm;
             OverBackdrop = Json.Bool(cfg, "overBackdrop");
             if (OverBackdrop) KeepDeck = true;
             bfForm = stage.battlefieldForm && !stage.bfOwnScenery; // (a Battlefield form with a set of its own: that set's deck is the floor)

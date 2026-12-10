@@ -185,9 +185,17 @@ namespace BrawlCircuit
             float since = Time.unscaledTime - resPhaseAt;
             var oks = new List<int>();
             var backs = new List<int>();
+            // (one human: any controller, the keyboard or a click answers for them, whatever control the select gave them;
+            // the placements go on for anyone's A)
+            bool solo = humans.Count == 1;
+            if (resPhase == 2 && !noHumans && !solo)
+            {
+                var (c0, _, _) = PlayerInput(0, true);
+                if (c0) go = true;
+            }
             foreach (int i in noHumans ? new List<int> { 0 } : humans)
             {
-                var (c, b, d) = PlayerInput(i, noHumans);
+                var (c, b, d) = PlayerInput(i, noHumans || solo);
                 if (c) { go = true; oks.Add(i); }
                 if (b) { back = true; backs.Add(i); }
                 if (d != 0) dir = d;
@@ -252,6 +260,8 @@ namespace BrawlCircuit
             if (anyone)
             {
                 foreach (var d in Controllers.Pads()) Pad(d);
+                var mouse = Mouse.current;
+                if (mouse != null) confirm |= mouse.leftButton.wasPressedThisFrame;
                 if (kb != null)
                 {
                     confirm |= kb.enterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame || kb.jKey.wasPressedThisFrame;

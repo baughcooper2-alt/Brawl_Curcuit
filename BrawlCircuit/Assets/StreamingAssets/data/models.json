@@ -414,7 +414,43 @@
         "getUp": "Darwin_GetUp",
         "grabHold": "Darwin_GrabHold",
         "hang": "Darwin_Hang",
-        "ledgeWait": "Darwin_Hang"
+        "ledgeWait": "Darwin_Hang",
+        "shield": "Darwin_Shield",
+        "shieldHit": "Darwin_ShieldHit",
+        "shieldOff": "Darwin_ShieldOff",
+        "shieldBreak": "Darwin_ShieldBreak",
+        "dizzy": "Darwin_Dizzy",
+        "spotDodge": "Darwin_SpotDodge",
+        "roll": "Darwin_Roll",
+        "rollBack": "Darwin_RollBack",
+        "airDodge": "Darwin_AirDodge",
+        "parry": "Darwin_Parry",
+        "hit": "Darwin_Hit",
+        "hitHeavy": "Darwin_HitHeavy",
+        "tumble": "Darwin_Tumble",
+        "thrown": "Darwin_Thrown",
+        "ledgeTrumped": "Darwin_LedgeTrumped",
+        "tech": "Darwin_Tech",
+        "techRoll": "Darwin_TechRoll",
+        "techRollBack": "Darwin_TechRollBack",
+        "turn": "Darwin_Turn",
+        "runTurn": "Darwin_RunTurn",
+        "skid": "Darwin_Skid",
+        "runStart": "Darwin_RunStart",
+        "crouchDown": "Darwin_CrouchDown",
+        "crouch": "Darwin_Crouch",
+        "djump": "Darwin_Djump",
+        "fallSpecial": "Darwin_FallSpecial",
+        "landFallSpecial": "Darwin_LandFallSpecial",
+        "respawn": "Darwin_Respawn",
+        "captured": "Darwin_Captured",
+        "capturedHit": "Darwin_CapturedHit",
+        "stuck": "Darwin_Stuck",
+        "ledgeCatch": "Darwin_LedgeCatch",
+        "ledgeGetup": "Darwin_LedgeGetup",
+        "ledgeRoll": "Darwin_LedgeRoll",
+        "ledgeJump": "Darwin_LedgeJump",
+        "idleFidget": "Darwin_IdleFidget"
       },
       "moves": {
         "jab1": [
@@ -580,6 +616,10 @@
         "breakerFinish": [
           "Darwin_BreakerFinish",
           0.255
+        ],
+        "tauntUp": [
+          "Darwin_TauntUp",
+          0.261
         ]
       }
     },
@@ -600,7 +640,43 @@
         "getUp": "DudDud_GetUp",
         "grabHold": "DudDud_GrabHold",
         "hang": "DudDud_Hang",
-        "ledgeWait": "DudDud_Hang"
+        "ledgeWait": "DudDud_Hang",
+        "shield": "DudDud_Shield",
+        "shieldHit": "DudDud_ShieldHit",
+        "shieldOff": "DudDud_ShieldOff",
+        "shieldBreak": "DudDud_ShieldBreak",
+        "dizzy": "DudDud_Dizzy",
+        "spotDodge": "DudDud_SpotDodge",
+        "roll": "DudDud_Roll",
+        "rollBack": "DudDud_RollBack",
+        "airDodge": "DudDud_AirDodge",
+        "parry": "DudDud_Parry",
+        "hit": "DudDud_Hit",
+        "hitHeavy": "DudDud_HitHeavy",
+        "tumble": "DudDud_Tumble",
+        "thrown": "DudDud_Thrown",
+        "ledgeTrumped": "DudDud_LedgeTrumped",
+        "tech": "DudDud_Tech",
+        "techRoll": "DudDud_TechRoll",
+        "techRollBack": "DudDud_TechRollBack",
+        "turn": "DudDud_Turn",
+        "runTurn": "DudDud_RunTurn",
+        "skid": "DudDud_Skid",
+        "runStart": "DudDud_RunStart",
+        "crouchDown": "DudDud_CrouchDown",
+        "crouch": "DudDud_Crouch",
+        "djump": "DudDud_Djump",
+        "fallSpecial": "DudDud_FallSpecial",
+        "landFallSpecial": "DudDud_LandFallSpecial",
+        "respawn": "DudDud_Respawn",
+        "captured": "DudDud_Captured",
+        "capturedHit": "DudDud_CapturedHit",
+        "stuck": "DudDud_Stuck",
+        "ledgeCatch": "DudDud_LedgeCatch",
+        "ledgeGetup": "DudDud_LedgeGetup",
+        "ledgeRoll": "DudDud_LedgeRoll",
+        "ledgeJump": "DudDud_LedgeJump",
+        "idleFidget": "DudDud_IdleFidget"
       },
       "moves": {
         "jab1": [
@@ -738,6 +814,10 @@
         "breakerThrow": [
           "DudDud_BreakerThrow",
           0.372
+        ],
+        "tauntUp": [
+          "DudDud_TauntUp",
+          0.237
         ]
       }
     }

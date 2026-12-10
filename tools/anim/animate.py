@@ -359,6 +359,43 @@ def build(st):
     return pose
 
 
+# --- exaggeration: attacks read from the match camera ---------------------------------------------------------------------
+# A spec's EXAGGERATE = {"rot": k, "at": k, "reach": k, "end": k} scales every attack key's distance from the bind pose
+# (a move with "hits" or "data"; a move's own "exaggerate": False leaves it as keyed): turns by "rot" (a turn already past
+# ROT_CAP degrees, a flip or a spin, is left as it is; the rest stop at ROT_CAP), the hips' shift by "at", each hand / foot
+# / claw's target's distance from where the bind pose has it by "reach" (the IK still stops at a straight limb), and the
+# wrist / ankle turns by "end". The wind-up is a key away from rest too, so it grows with the strike: more anticipation.
+ROT_CAP = 100.0
+
+
+def _amp_rot(v, k):
+    out = []
+    for x in v:
+        if abs(x) > ROT_CAP: out.append(x)
+        else: out.append(max(-ROT_CAP, min(ROT_CAP, x * k)))
+    return tuple(out)
+
+
+def exaggerate(nk, mv, spec_amp):
+    if not spec_amp or mv.get("exaggerate") is False or not (mv.get("hits") or mv.get("data")): return nk
+    kr, ka, kt, ke = (spec_amp.get(n, 1.0) for n in ("rot", "at", "reach", "end"))
+    out = []
+    for f, st, how in nk:
+        s = dict(st)
+        for n, v in st.items():
+            if n.endswith("/rot"): s[n] = _amp_rot(v, kr)
+            elif n == "hips/at": s[n] = tuple(x * ka for x in v)
+            elif n.endswith("/to"):
+                r = rest_tip(n[:-3])
+                s[n] = tuple(a + (b - a) * kt for a, b in zip(r, v))
+            elif n.endswith("/end"): s[n] = _amp_rot(v, ke)
+        out.append((f, s, how))
+    return out
+
+
+AMP = None  # the spec's EXAGGERATE, set once the spec is loaded
+
+
 def frames_of(mv):
     last = mv["frames"] - 1
     keys = []
@@ -376,10 +413,10 @@ def frames_of(mv):
         keys.append((last, rest, mv.get("end_ease", "inout")))
     if mv.get("loop"):  # a cycle: its last frame is its first, so it repeats without a jump
         if keys[-1][0] < last: keys.append((last, {}, "linear"))
-        nk = normalise(keys)
+        nk = exaggerate(normalise(keys), mv, AMP)
         nk[-1] = (last, nk[0][1], nk[-1][2])
         return [build(state_at(nk, f)) for f in range(mv["frames"])], [k[0] for k in keys]
-    nk = normalise(keys)
+    nk = exaggerate(normalise(keys), mv, AMP)
     return [build(state_at(nk, f)) for f in range(mv["frames"])], [k[0] for k in keys]
 
 
@@ -806,8 +843,9 @@ def render(path, view):
 report = {"units_per_m": UNITS, "height_m": H, "moves": {}}
 failed = []
 ONLY = os.environ.get("ANIM_ONLY")  # comma-separated moves, to iterate on a few (the GLB then holds only those)
-for mv in [m for m in spec.MOVES if not ONLY or m["move"] in ONLY.split(",")]:
-    poses, keyframes = frames_of(mv)
+AMP = getattr(spec, "EXAGGERATE", None)
+def measure(mv, poses):
+    """The clip's worst frame: torn edges, the most folded elbow / knee, the lowest point under the floor."""
     worst = {"bad": 0, "bad_frame": 0, "max_stretch": 1.0, "min_squash": 1.0, "fold": 0.0, "floor": 0.0}
     for f, pose in enumerate(poses):
         apply(pose)
@@ -826,6 +864,37 @@ for mv in [m for m in spec.MOVES if not ONLY or m["move"] in ONLY.split(",")]:
             worst["floor"] = float(co[i, 2])
             vgs = body.data.vertices[i].groups  # which bone pushed through the floor, to know what to fix
             worst["floor_at"] = [f, body.vertex_groups[max(vgs, key=lambda g: g.weight).group].name if len(vgs) else "?"]
+    return worst
+
+
+def passes(w): return w["bad"] <= BAD_EDGES and w["fold"] <= FOLD and w["floor"] > -0.02
+
+
+def no_worse(w, base):  # (a move that fails as keyed may be exaggerated as long as it fails no worse)
+    return (w["bad"] <= max(BAD_EDGES, base["bad"] * 1.1 + 5) and w["fold"] <= max(FOLD, base["fold"] + 0.5)
+            and w["floor"] > min(-0.02, base["floor"] - 0.005))
+
+
+# Each attack is tried at the spec's full exaggeration, then less (STEPS: the share kept of the body's turns and shift,
+# and of the limbs' reach) until its body holds together: no more torn edges, folded joints or floor sink than the check
+# allows (or than the move as keyed has). The body's motion reads best from afar, so it gives way after the reach does.
+STEPS = ((1.0, 1.0), (1.0, 0.5), (1.0, 0.0), (0.7, 0.7), (0.7, 0.0), (0.45, 0.45), (0.45, 0.0), (0.2, 0.2), (0.2, 0.0),
+         (0.0, 0.0))
+BODY = ("rot", "at")
+FULL = AMP
+for mv in [m for m in spec.MOVES if not ONLY or m["move"] in ONLY.split(",")]:
+    base = None
+    for tb, tl in (STEPS if FULL and mv.get("exaggerate") is not False and (mv.get("hits") or mv.get("data")) else ((0.0, 0.0),)):
+        AMP = {k: 1 + (v - 1) * (tb if k in BODY else tl) for k, v in FULL.items()} if FULL and (tb or tl) else None
+        poses, keyframes = frames_of(mv)
+        worst = measure(mv, poses)
+        if not (tb or tl): break
+        if passes(worst): break
+        if base is None:
+            AMP = None
+            base = measure(mv, frames_of(mv)[0])
+        if not passes(base) and no_worse(worst, base): break
+    worst["amp"] = [tb, tl]
     hits = []
     for h in mv.get("hits", []):
         p = poses[h["frame"]]

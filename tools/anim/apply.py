@@ -8,6 +8,8 @@
 import sys, json, importlib.util
 
 spec_path, report_path, char_path, models_path = sys.argv[1:5]
+# "--allow <clip>,<clip>": clips that fail the deformation check and go in anyway (a known, accepted fault)
+ALLOW = set(sys.argv[sys.argv.index("--allow") + 1].split(",")) if "--allow" in sys.argv else set()
 s = importlib.util.spec_from_file_location("spec", spec_path)
 spec = importlib.util.module_from_spec(s)
 import os
@@ -29,7 +31,7 @@ rig.setdefault("states", {})
 SPEED = {"walk": "walkSpeed", "run": "runSpeed", "dash": "initialDash"}
 for mv in spec.MOVES:
     rep = report[mv["move"]]
-    if not rep["ok"]:
+    if not rep["ok"] and mv["clip"] not in ALLOW:
         sys.exit("%s did not pass the deformation check: fix it before applying" % mv["clip"])
     for key in mv.get("state", []):  # a state clip (idle, walk, ...); a walk / run's stride from its cadence at full speed
         rig["states"][key] = mv["clip"]

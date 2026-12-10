@@ -23,7 +23,35 @@ namespace BrawlCircuit.View
             public FighterView view;
             public Camera cam;
             public RenderTexture rt;
+            public GameObject platform; // the owner's 3D pedestal under the fighter (null if its model is missing)
         }
+
+        // The owner's 3D pedestals (models/props: about 1 unit across, Y up, centred on the origin): P1 red, P2 blue.
+        static readonly Dictionary<string, GlbAsset> platformAssets = new Dictionary<string, GlbAsset>();
+        const float PlatformHalfH = 0.059f; // the models' half thickness (their own units): their top at this height
+
+        // How wide the pedestal is against the fighter standing on it (fighter heights).
+        const float PlatformSpan = 1.25f;
+
+        static GameObject MakePlatform(Transform parent, int slot)
+        {
+            string file = slot == 1 ? "platform-p2-blue.glb" : "platform-p1-red.glb";
+            string path = System.IO.Path.Combine(Application.streamingAssetsPath, "models", "props", file);
+            if (!System.IO.File.Exists(path)) return null;
+            if (!platformAssets.TryGetValue(path, out var asset))
+            {
+                platformAssets[path] = asset = GlbLoader.Load(path, (tex, col) => Mats.Model(col, tex));
+                foreach (var r in asset.template.GetComponentsInChildren<Renderer>(true))
+                    foreach (var m in r.sharedMaterials)
+                        if (m != null) { BrawlCircuit.Render.Looks.Apply(m, "painted"); m.SetFloat("_Outline", 0); }
+            }
+            var go = asset.Instantiate(parent);
+            go.name = "Pedestal " + slot;
+            return go;
+        }
+
+        // Whether pedestal `slot` stands its fighter on the 3D pedestal (the menu then draws no pedestal picture).
+        public bool HasPlatform(int slot) => spots.TryGetValue(slot, out var s) && s.view != null && s.platform != null;
 
         readonly GameObject root;
         readonly Dictionary<int, Spot> spots = new Dictionary<int, Spot>();
@@ -70,7 +98,17 @@ namespace BrawlCircuit.View
             s.fake = new Fighter(slot, def, new SpawnPoint { x = x, y = 0, facing = facing }, 1, false) { grounded = true };
             s.view = new FighterView(root.transform, s.fake, def, 0) { puppet = true };
             float h = Mathf.Max(0.5f, (float)def.height);
-            Aim(s, new Vector3(x, h * 0.5f, 0), h * 1.2f, facing);
+            // the fighter in the middle of the pedestal's top, the pedestal sized to them
+            if (s.platform == null) s.platform = MakePlatform(root.transform, slot);
+            float d = h * PlatformSpan, bottom = 0;
+            if (s.platform != null)
+            {
+                s.platform.transform.localScale = Vector3.one * d;
+                s.platform.transform.localPosition = new Vector3(x, -PlatformHalfH * d, 0);
+                bottom = -2 * PlatformHalfH * d - 0.12f * d; // (its front edge, seen from a little above, sits lower still)
+            }
+            float top = h * 1.05f;
+            Aim(s, new Vector3(x, (top + bottom) * 0.5f, 0), (top - bottom) * 1.08f, facing);
         }
 
         // How far round the pedestal camera swings toward the fighter's front (degrees): the match camera films them side
@@ -121,6 +159,7 @@ namespace BrawlCircuit.View
             foreach (var s in spots.Values)
             {
                 s.view?.Destroy();
+                if (s.platform != null) Object.Destroy(s.platform);
                 if (s.cam != null) Object.Destroy(s.cam.gameObject);
                 if (s.rt != null) { s.rt.Release(); Object.Destroy(s.rt); }
             }

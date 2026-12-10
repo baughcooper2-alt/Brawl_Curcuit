@@ -98,8 +98,11 @@ Nothing comes over from the prototype unless we know it may be sold.
       palm, a kick and a chop, then back where he started for a two-handed shockwave that launches them all along their
       lines (a KO for anyone on 60% or more when it caught them). Engine: BreakerSpec "mate" (Breaker.cs).
 - [ ] A real monkey model for the cutscene crowd (now small copies of DudDud); its sounds
-- [ ] Tune the attacks' damage and knockback in the Move Lab; still to make (Darwin: grabs, throws, specials, get-ups, ledge; both: shield,
-      dodge, crouch and hit clips)
+- [ ] Tune the attacks' damage and knockback in the Move Lab (both fighters' attacks are exaggerated now, their reach and
+      hitboxes larger with them)
+- [x] Both fighters' state clips (2026-12-09, `tools/anim/states_more.py`): shield, dodges, rolls, parry, hit, tumble,
+      tech, crouch, turn, skid, double jump, the ledge, respawn, an idle fidget, and an up taunt (their victory pose)
+- [ ] Darwin's back air and get-up attacks stay at their keyed size: exaggerated, his fur shoulders tear
 - [x] Rig cleanup (2026-12-09, `tools/rigfix`): bones renamed to the runtime's names (hips, upperarm.l, lowerleg.r...)
       so Move Lab reach, strikes, props and hit reactions find them; toes and handslot bones added; the stray
       icosphere and the baked test clip removed. Darwin re-skinned from a closed stand-in body, so the arms hold

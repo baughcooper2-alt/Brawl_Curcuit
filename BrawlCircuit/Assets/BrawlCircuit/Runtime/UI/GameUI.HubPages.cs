@@ -156,12 +156,20 @@ namespace BrawlCircuit
             HBody(new Rect(1370, 690, 470, 80), "Appearance, outfits and colours are coming soon.", 30, HMuted, TextAnchor.UpperLeft);
         }
 
-        // A pedestal: the owner's platform sprite (ui/kit/platforms: P1 red, P2 blue, 3:1, the feet's spot on its standing
+        // A pedestal: the owner's 3D pedestal with the fighter on it (PedestalStage), else the owner's platform sprite (ui/kit/platforms: P1 red, P2 blue, 3:1, the feet's spot on its standing
         // surface at 37% of its height) and, standing on it, `id`'s model in its idle (PedestalStage, a texture of its own).
         // If the 3D can't be shown, the kit's full-body picture stands there instead.
         void HubPedestal(int slot, string id, int facing, Rect area, int player)
         {
             pedestals?.Show(slot, id, facing);
+            var tex3 = pedestals?.Tex(slot);
+            if (tex3 != null && pedestals.HasPlatform(slot))
+            {
+                // the fighter on the owner's 3D pedestal, both in the texture: it fills the area, standing on its floor
+                float th = area.height, tw = th * 0.75f;
+                HTex(new Rect(area.center.x - tw / 2, area.yMax - th, tw, th), tex3, Color.white);
+                return;
+            }
             float pw = area.width, ph = pw / 3f;
             var ped = new Rect(area.center.x - pw / 2, area.yMax - ph, pw, ph);
             HTex(ped, Kit(player == 0 ? "platforms/platform-p1-red.png" : "platforms/platform-p2-blue.png"), Color.white);

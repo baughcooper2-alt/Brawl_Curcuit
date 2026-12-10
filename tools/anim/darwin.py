@@ -29,6 +29,10 @@ def GUARDS():
 # 0.19): a foot can't go much past hip height, so his high kicks (up tilt, forward air) lean the body back to lift the foot
 # and reach the rest with a bigger hitbox, not a longer leg.
 PALM_R = (-70, 0, 0)   # the right hand turned palm forward
+# Attacks pushed past their keyed poses so they read from the match camera (animate.py's exaggeration): bigger turns and
+# wind-ups, a deeper crouch, longer reach (the hitboxes follow the new hit points).
+EXAGGERATE = {"rot": 1.7, "at": 1.8, "reach": 1.3, "end": 1.3}
+
 MOVES = [
     # --- jab: open palm to the chest, backhand chop, two-finger thrust with a psychic pop -----------------------------------
     {"move": "jab1", "clip": "Darwin_Jab1", "frames": 20,
@@ -618,3 +622,28 @@ CHAR["breaker"] = {"name": "CHECKMATE", "move": "breaker", "reach": 0,
 MOVES = MOVES + BREAKER_MOVES
 
 MOVES = MOVES + STATES
+
+# --- the rest of his states (states_more.py): shield, dodges, getting hit, tech, crouch, the ledge, a fidget ------------------
+from states_more import more_states
+ARMS = {"CROSS_R": {"to": (0.22, 0.42, -0.02), "pole": ELBOW_R}, "CROSS_L": {"to": (0.24, 0.48, 0.05), "pole": ELBOW_L},
+        "UP_R": {"to": (0.04, 0.82, -0.28), "pole": (0, -1, -0.6)}, "UP_L": {"to": (0.04, 0.82, 0.28), "pole": (0, -1, 0.6)},
+        "OUT_R": {"to": (-0.06, 0.56, -0.46), "pole": (0, -1, -0.4)}, "OUT_L": {"to": (-0.06, 0.56, 0.46), "pole": (0, -1, 0.4)},
+        "DOWN_R": {"to": (0.10, 0.20, -0.26), "pole": ELBOW_R}, "DOWN_L": {"to": (0.10, 0.20, 0.26), "pole": ELBOW_L},
+        "TUCK_R": {"to": (0.20, 0.36, -0.10), "pole": ELBOW_R}, "TUCK_L": {"to": (0.20, 0.38, 0.10), "pole": ELBOW_L},
+        "PUSH_R": {"to": (0.46, 0.48, -0.12), "pole": ELBOW_R, "hand": PALM_R}, "PUSH_L": {"to": (0.46, 0.48, 0.12), "pole": ELBOW_L, "hand": PALM_L},
+        "FLOOR_R": {"to": (0.32, 0.18, -0.22), "pole": (-1, 0, -1)}, "FLOOR_L": {"to": (0.32, 0.18, 0.22), "pole": (-1, 0, 1)}}
+FIDGET = (91, [(20, {"arm.l": FOCUS_L, "chest": {"rot": (0, 12, 0)}}, "out"),
+               (55, {"arm.l": FOCUS_L, "spine": {"rot": (-8, 0, 0)}, "chest": {"rot": (0, 8, 0)}}),
+               (90, {"arm.l": None, "spine": {"rot": (0, 0, 0)}, "chest": {"rot": (0, 0, 0)}}, "inout")])
+MOVES = MOVES + more_states("Darwin", ARMS, 1.0, hang=HANG, fidget=FIDGET)
+
+# --- up taunt (and his victory pose on the results screen): fingers to his temples, the brain flares, a confident grin ------
+MOVES = MOVES + [
+    {"move": "tauntUp", "clip": "Darwin_TauntUp", "frames": 70, "impact": 18,
+     "keys": [(0, dict(FEET)),
+              (12, dict(FEET, hips={"at": (0, -0.02, 0), "rot": (-6, 0, 0)}, chest={"rot": (-8, 0, 0)},
+                        **{"arm.r": FOCUS_R, "arm.l": FOCUS_L}), "out"),
+              (40, {"hips": {"at": (0, -0.025, 0), "rot": (-10, 0, 0)}, "chest": {"rot": (-12, 0, 0)}}),
+              (60, {"hips": {"at": (0, 0, 0), "rot": (0, 0, 0)}, "chest": {"rot": (0, 0, 0)}, "arm.r": None, "arm.l": None}, "inout")],
+     "data": {"kind": "ground", "total": 70, "events": [fx(18, "psyRing", 0, 22, 8), fx(30, "psyRing", 0, 24, 10)], "boxes": []}},
+]

@@ -95,3 +95,14 @@ Limits of the rigs:
   (hips about 50°, hands under the shoulders) before standing, or the shoulders tear on the way.
 - DudDud's tail is short, and the backpack covers his back. His up tilt bows forward so the tail can whip up behind
   the backpack instead of through it.
+
+## Exaggeration and the shared states
+
+- A spec's `EXAGGERATE` scales every attack's keys away from the bind pose (turns, the hips' shift, the hands' and feet's
+  reach, the wrists and ankles), so the moves read from the match camera. Each attack is baked at full strength, then
+  with less reach, then less of both, until its mesh passes the check: the report's `check.amp` gives the shares kept
+  (body, reach). The hit points move with the reach, so run `apply.py` after every bake.
+- `states_more.py` builds the states both fighters share (shield, dodges, hits, tech, crouch, ledge, respawn...) from
+  each fighter's own arm positions (`ARMS` in its spec). In a spin or a flip, hands and feet use `"rel": 1` so they turn
+  with the body instead of staying behind.
+- `apply.py ... --allow <clip>` lets a clip that fails the check go in anyway (Darwin's get-up attack, a known fault).

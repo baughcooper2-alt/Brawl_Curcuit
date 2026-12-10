@@ -208,8 +208,15 @@ namespace BrawlCircuit
             return s;
         }
 
-        void HubGo(Screen s)
+        // The screen change's start (unscaled seconds) and way (1 deeper, -1 back): the new screen slides in from that side
+        // and fades up out of the stadium (DrawHub).
+        float hubGoT = -10;
+        int hubGoDir = 1;
+        const float HubSlide = 0.32f, HubSlideX = 90;
+
+        void HubGo(Screen s, int dir = 1)
         {
+            if (s != screen) { hubGoT = Time.unscaledTime; hubGoDir = dir; }
             hubMem[screen] = hubFocus;
             screen = s;
             hubFocus = hubMem.TryGetValue(s, out var f) ? f : null;
@@ -227,8 +234,8 @@ namespace BrawlCircuit
                     hubFocus = "tab" + hubTab; // (B in the settings panel: back to its tab first)
                     HubSfx("menu_back", 0.6f);
                     return;
-                case Screen.HubPick: HubGo(pickBack); break;
-                default: HubGo(Screen.HubMain); break;
+                case Screen.HubPick: HubGo(pickBack, -1); break;
+                default: HubGo(Screen.HubMain, -1); break;
             }
             HubSfx(screen == Screen.HubPick ? "pick_back" : "menu_back", 0.6f);
         }
@@ -323,6 +330,11 @@ namespace BrawlCircuit
                 else GUI.DrawTexture(new Rect(0, 0, UnityEngine.Screen.width, UnityEngine.Screen.height), Tex(HNavy));
             }
             HubCanvas();
+            // the screen change: the page slides the last HubSlideX px in (eased out) while the stadium over it fades away
+            float u = Mathf.Clamp01((Time.unscaledTime - hubGoT) / HubSlide);
+            float ease = 1 - (1 - u) * (1 - u) * (1 - u);
+            var canvas = GUI.matrix;
+            if (u < 1) GUI.matrix = canvas * Matrix4x4.Translate(new Vector3(hubGoDir * HubSlideX * (1 - ease), 0, 0));
             switch (screen)
             {
                 case Screen.HubMain: DrawHubMain(); break;
@@ -333,6 +345,19 @@ namespace BrawlCircuit
                 case Screen.HubStats: DrawHubStats(); break;
                 case Screen.HubTraining: DrawHubTraining(); break;
                 case Screen.HubPick: DrawPick(); break;
+            }
+            GUI.matrix = canvas;
+            if (u < 1 && e.type == EventType.Repaint)
+            {
+                GUI.matrix = Matrix4x4.identity;
+                var bg = Kit("backgrounds/menu-stadium.png");
+                var full = new Rect(0, 0, UnityEngine.Screen.width, UnityEngine.Screen.height);
+                var c0 = GUI.color;
+                GUI.color = new Color(1, 1, 1, 1 - ease);
+                if (bg != null) GUI.DrawTexture(full, bg, ScaleMode.ScaleAndCrop, true);
+                else GUI.DrawTexture(full, Tex(HNavy));
+                GUI.color = c0;
+                GUI.matrix = canvas;
             }
             HubChrome();
             if (e.type == EventType.Repaint && hubSpots.Count > 0 && !hubSpots.Exists(s => s.id == hubFocus))

@@ -68,6 +68,10 @@ PROJECTILES = {
                  "hitbox": {"r": 2.0, "dmg": 7, "angle": 45, "bkb": 30, "kbg": 70}},
 }
 
+# Attacks pushed past their keyed poses so they read from the match camera (animate.py's exaggeration): bigger turns and
+# wind-ups, a deeper crouch, longer reach (the hitboxes follow the new hit points).
+EXAGGERATE = {"rot": 1.7, "at": 1.8, "reach": 1.3, "end": 1.3}
+
 MOVES = [
     # --- jab: left punch, right punch (the backpack takes the pistols first), then a burst of shots and a dropkick ----------
     {"move": "jab1", "clip": "DudDud_Jab1", "frames": 22,
@@ -679,3 +683,31 @@ ALIASES = {"pivotGrab": "grab"}
 MOVES = MOVES + MORE_MOVES
 
 MOVES = MOVES + STATES
+
+# --- the rest of his states (states_more.py): shield, dodges, getting hit, tech, crouch, the ledge, a fidget ------------------
+from states_more import more_states
+# (offsets from where his bind pose holds the pistols: placed anywhere else, his hands and guns pressed into his body)
+ARMS = {"CROSS_R": {"off": (0.05, 0.02, 0.07), "pole": ELBOW_R}, "CROSS_L": {"off": (0.05, 0.03, -0.07), "pole": ELBOW_L},
+        "UP_R": {"off": (0.0, 0.15, -0.02), "pole": (0, -1, -0.6)}, "UP_L": {"off": (0.0, 0.15, 0.02), "pole": (0, -1, 0.6)},
+        "OUT_R": {"off": (-0.05, 0.06, -0.07), "pole": (0, -1, -0.4)}, "OUT_L": {"off": (-0.05, 0.06, 0.07), "pole": (0, -1, 0.4)},
+        "DOWN_R": {"off": (0.0, -0.04, 0.0), "pole": ELBOW_R}, "DOWN_L": {"off": (0.0, -0.04, 0.0), "pole": ELBOW_L},
+        "TUCK_R": {"off": (0.02, -0.01, 0.03), "pole": ELBOW_R}, "TUCK_L": {"off": (0.02, -0.01, -0.03), "pole": ELBOW_L},
+        "PUSH_R": {"off": (0.09, 0.04, 0.0), "pole": ELBOW_R}, "PUSH_L": {"off": (0.09, 0.04, 0.0), "pole": ELBOW_L},
+        "FLOOR_R": {"off": (0.07, -0.12, 0.0), "pole": (-1, 0, -1)}, "FLOOR_L": {"off": (0.07, -0.12, 0.0), "pole": (-1, 0, 1)}}
+FIDGET = (91, [(20, {"chest": {"rot": (0, 24, 0)}, "arm.r": {"to": (0.16, 0.60, -0.10), "pole": ELBOW_R}}, "out"),
+               (50, {"chest": {"rot": (0, -22, 0)}, "arm.r": {"to": (0.16, 0.60, -0.10), "pole": ELBOW_R}}),
+               (90, {"chest": {"rot": (0, 0, 0)}, "arm.r": None}, "inout")])
+MOVES = MOVES + more_states("DudDud", ARMS, 0.8, base=dict(HANDS, **MECH_REL), hang=HANG, fidget=FIDGET)
+
+# --- up taunt (and his victory pose on the results screen): both pistols thrown up, a hop, the backpack arms flexing --------
+MOVES = MOVES + [
+    {"move": "tauntUp", "clip": "DudDud_TauntUp", "frames": 60, "impact": 14,
+     "keys": [(0, dict(FEET, **HANDS, **MECH_REL)),
+              (6, dict(FEET, hips={"at": (0, -0.04, 0), "rot": (10, 0, 0)}, **{"arm.r": ARMS["TUCK_R"], "arm.l": ARMS["TUCK_L"]}), "out"),
+              (14, {"hips": {"at": (0, 0.0, 0), "rot": (-8, 0, 0)}, "chest": {"rot": (-6, 0, 0)}, "tail": {"rot": (20, 0, 0)},
+                    "arm.r": ARMS["UP_R"], "arm.l": ARMS["UP_L"]}, "in"),
+              (40, {"chest": {"rot": (-6, 12, 0)}}),
+              (52, {"hips": {"at": (0, 0, 0), "rot": (0, 0, 0)}, "chest": {"rot": (0, 0, 0)}, "tail": {"rot": (0, 0, 0)},
+                    "arm.r": None, "arm.l": None}, "inout")],
+     "data": {"kind": "ground", "total": 60, "boxes": []}},
+]

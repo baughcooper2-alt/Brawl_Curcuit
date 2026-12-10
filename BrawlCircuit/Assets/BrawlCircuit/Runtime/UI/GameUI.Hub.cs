@@ -415,11 +415,20 @@ namespace BrawlCircuit
         float HubPrompt(float x, float y, string disc, string key, string what)
         {
             Rect r;
-            if (key == null) { r = new Rect(x, y, 56, 56); KitDraw(r, disc); }
+            if (key == null)
+            {
+                // the controller's own glyph (Xbox / PlayStation / Nintendo, by the pad used last), else the kit's disc
+                r = new Rect(x, y, 56, 56);
+                var g = Glyph(disc.Replace("prompt-", ""));
+                if (g != null) HTex(r, g, Color.white, ScaleMode.ScaleToFit);
+                else KitDraw(r, disc);
+            }
             else
             {
                 r = new Rect(x, y + 4, 30 + key.Length * 18, 48);
-                KitSlice(r, "button-small-idle", 0.4f);
+                var cap = Kit(key.Length > 2 ? "prompts/keyboard-wide.png" : "prompts/keyboard-blank.png");
+                if (cap != null) HTex(r, cap, Color.white, ScaleMode.StretchToFill);
+                else KitSlice(r, "button-small-idle", 0.4f);
                 HText(r, key, 26, Color.white, TextAnchor.MiddleCenter, false);
             }
             HText(new Rect(r.xMax + 14, y - 4, 240, 64), what, 40, Color.white, TextAnchor.MiddleLeft);

@@ -843,17 +843,75 @@ namespace BrawlCircuit
             hintText ??= new GUIStyle(small) { fontSize = 12, wordWrap = false, alignment = TextAnchor.MiddleLeft, normal = { textColor = new Color(0.86f, 0.9f, 1f) } };
         }
 
+        // The glyph family the prompts show: the controller used last (else the first one plugged in) as PlayStation,
+        // Nintendo or Xbox (the default for any other pad). Null: no controller, the keyboard's own keys are shown.
+        string GlyphFamily()
+        {
+            var pads = Controllers.Pads();
+            var d = hubLastPad != null && pads.Contains(hubLastPad) ? hubLastPad : pads.Count > 0 ? pads[0] : null;
+            if (d == null) return null;
+            return Controllers.IsPlayStation(d) ? "ps" : Controllers.IsNintendo(d) ? "nintendo" : "xbox";
+        }
+
+        // A button's glyph (ui/kit/prompts/<family>-<button>.png) by what it does in the game's own (Xbox) names: a b x y,
+        // lb rb lt rt, start select, ls rs, dpad-up / -down / -left / -right. Null: no controller or no picture.
+        // (Nintendo pads confirm with A on the right: the game maps it there, so A / B are A / B on every family.)
+        Texture2D Glyph(string button)
+        {
+            string fam = GlyphFamily();
+            if (fam == null) return null;
+            string n = button.ToLowerInvariant();
+            if (fam == "ps")
+                n = n switch
+                {
+                    "a" => "cross", "b" => "circle", "x" => "square", "y" => "triangle", "lb" => "l1", "rb" => "r1", "lt" => "l2", "rt" => "r2",
+                    "start" => "options", "select" => "share", "ls" => "l3", "rs" => "r3", _ => n,
+                };
+            else if (fam == "nintendo")
+                n = n switch { "lb" => "l", "rb" => "r", "lt" => "zl", "rt" => "zr", "start" => "plus", "select" => "minus", _ => n };
+            return Kit("prompts/" + fam + "-" + n + ".png");
+        }
+
+        // A hint's key as glyphs ("A", "X/Y", "L / R", "START", "D-PAD"), or null to letter it.
+        List<Texture2D> HintGlyphs(string key)
+        {
+            if (GlyphFamily() == null) return null;
+            var list = new List<Texture2D>();
+            foreach (var part in key.Split('/'))
+            {
+                string p = part.Trim().ToUpperInvariant();
+                string b = p switch { "L" => "lb", "R" => "rb", "D-PAD" => "dpad-up", _ => p };
+                var g = b.Length > 0 ? Glyph(b) : null;
+                if (g == null) return null;
+                list.Add(g);
+            }
+            return list;
+        }
+
+        const float HintGlyph = 24;
+
         float HintWidth(string key, string what)
         {
             HintStyles();
-            return Mathf.Max(22, hintKey.CalcSize(new GUIContent(key)).x + 10) + 5 + hintText.CalcSize(new GUIContent(what)).x;
+            var gl = HintGlyphs(key);
+            float kw = gl != null ? gl.Count * (HintGlyph + 2) - 2 : Mathf.Max(22, hintKey.CalcSize(new GUIContent(key)).x + 10);
+            return kw + 5 + hintText.CalcSize(new GUIContent(what)).x;
         }
 
         // One prompt at (x, y); returns where it ends.
         float HintAt(float x, float y, string key, string what)
         {
             HintStyles();
-            float kw = Mathf.Max(22, hintKey.CalcSize(new GUIContent(key)).x + 10), tw = hintText.CalcSize(new GUIContent(what)).x;
+            float tw = hintText.CalcSize(new GUIContent(what)).x;
+            var gl = HintGlyphs(key);
+            if (gl != null)
+            {
+                for (int i = 0; i < gl.Count; i++) GUI.DrawTexture(new Rect(x + i * (HintGlyph + 2), y - 2, HintGlyph, HintGlyph), gl[i], ScaleMode.ScaleToFit);
+                float gx = x + gl.Count * (HintGlyph + 2) - 2;
+                GUI.Label(new Rect(gx + 5, y - 2, tw + 4, 24), what, hintText);
+                return gx + 5 + tw;
+            }
+            float kw = Mathf.Max(22, hintKey.CalcSize(new GUIContent(key)).x + 10);
             var kr = new Rect(x, y, kw, 20);
             Fill(kr, new Color(0.88f, 0.93f, 1f));
             GUI.Label(kr, key, hintKey);

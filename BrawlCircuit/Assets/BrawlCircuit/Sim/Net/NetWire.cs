@@ -16,7 +16,7 @@ namespace BrawlCircuit.Sim
 {
     public static class NetMsg
     {
-        public const byte Version = 2; // (a game whose packets differ: bump it, and data/online.json's version with it)
+        public const byte Version = 3; // (a game whose packets differ: bump it, and data/online.json's version with it)
         public const byte Hello = 1, HelloAck = 2, Lobby = 10, Ping = 11, Pong = 12, Start = 20, StartAck = 21, Input = 30,
                           LeaveMatch = 40, Bye = 50;
 
@@ -216,7 +216,7 @@ namespace BrawlCircuit.Sim
         public int delay;    // input delay in ticks (Lockstep)
         public uint seed;
         public string stageId = "";
-        public bool battlefield, platforms;
+        public bool battlefield, platforms, flat;
         public int stocks = 3, timeLimit;
         public bool timeBattle, surge;
         public double surgeRate = 1, launchRate = 1;
@@ -238,6 +238,7 @@ namespace BrawlCircuit.Sim
             w.Str(stageId);
             w.Bool(battlefield);
             w.Bool(platforms);
+            w.Bool(flat);
             w.U8(stocks);
             w.Bool(timeBattle);
             w.I32(timeLimit);
@@ -260,7 +261,7 @@ namespace BrawlCircuit.Sim
         {
             var s = new NetSetup
             {
-                match = r.U16(), delay = r.U8(), seed = r.U32(), stageId = r.Str(), battlefield = r.Bool(), platforms = r.Bool(),
+                match = r.U16(), delay = r.U8(), seed = r.U32(), stageId = r.Str(), battlefield = r.Bool(), platforms = r.Bool(), flat = r.Bool(),
                 stocks = r.U8(), timeBattle = r.Bool(), timeLimit = r.I32(), surge = r.Bool(), surgeRate = r.F64(), launchRate = r.F64(),
                 movement = r.U8(),
             };
@@ -275,7 +276,7 @@ namespace BrawlCircuit.Sim
         {
             var cfg = new WorldConfig
             {
-                stageId = stageId, seed = seed, stocks = stocks, platforms = platforms, battlefield = battlefield,
+                stageId = stageId, seed = seed, stocks = stocks, platforms = platforms, battlefield = battlefield, flat = flat,
                 timeBattle = timeBattle, timeLimit = timeLimit, surge = surge, surgeRate = surgeRate, launchRate = launchRate,
                 movement = movement,
             };

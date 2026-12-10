@@ -152,6 +152,14 @@ namespace BrawlCircuit.View
             shootZ = sh != null ? (float)Json.Num(sh, "z", 1900) : 0;
             shootEvery = Pair(sh, "every", new Vector2(6, 14));
             BuildSet();
+            // the Flat form (StageDef.WithoutPlatforms): a set with its platforms modelled hides them (its Platform* nodes)
+            if (OwnPlatforms && stage.platforms.Count == 0 && setGo != null)
+                foreach (var tr in setGo.GetComponentsInChildren<Transform>(true))
+                    if (tr.name.StartsWith("Platform", System.StringComparison.Ordinal)) tr.gameObject.SetActive(false);
+            // the crowd's cards (Crowd_*: painted rows of fans): each bobs a little, out of step with the others (Update)
+            if (setGo != null)
+                foreach (var tr in setGo.GetComponentsInChildren<Transform>(true))
+                    if (tr.name.StartsWith("Crowd_", System.StringComparison.Ordinal)) crowd.Add((tr, tr.localPosition, crowd.Count * 1.7f));
             SetLight();
             // "cameos": four-frame flipbook cameos in the stage's world units (StageCameos: Quagmire, the Choomahs)
             StageCameos.Spawn(root, Json.Arr(cfg, "cameos"));
@@ -655,8 +663,17 @@ namespace BrawlCircuit.View
         }
 
         // --- Every frame: the birds (the fog and the pines move in their shaders) ----------------------------------------
+        readonly List<(Transform tr, Vector3 rest, float phase)> crowd = new List<(Transform, Vector3, float)>();
+        const float CrowdBob = 0.8f; // (stage units: a card is about 16 tall, so a small hop)
+
         public void Update(float time, Camera cam)
         {
+            foreach (var (tr, rest, ph) in crowd)
+            {
+                if (tr == null) continue;
+                float hop = Mathf.Max(0, Mathf.Sin(time * 5.2f + ph)) * (0.6f + 0.4f * Mathf.Sin(time * 0.7f + ph * 0.3f));
+                tr.localPosition = rest + Vector3.up * CrowdBob * hop;
+            }
             if (far > 0 && cam != null && cam.farClipPlane < far)
             {
                 if (farCam == null) { farCam = cam; farWas = cam.farClipPlane; }

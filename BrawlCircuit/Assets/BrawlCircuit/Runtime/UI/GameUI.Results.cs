@@ -148,7 +148,7 @@ namespace BrawlCircuit
             {
                 // the victory: A skips the cinematic to the final pose, then (holding there) goes on to the rankings
                 bool any = false;
-                for (int i = 0; i < page.Length; i++) any |= PlayerInput(i, humans.Count == 0).confirm;
+                for (int i = 0; i < page.Length; i++) any |= PlayerInput(i, humans.Count <= 1).confirm; // (one human: any controller)
                 var st = game.resultsStage;
                 bool holding = st == null || st.Holding;
                 if (any && t > WipeIn + 0.2f && !holding)
@@ -159,7 +159,8 @@ namespace BrawlCircuit
                 else
                 {
                     if (holding && holdSince < 0) holdSince = Time.unscaledTime;
-                    bool settled = holding && Time.unscaledTime - holdSince > (st == null ? 3.2f : 1.4f); // (the pose held a beat: pan out)
+                    // the podium stays up until someone presses A; only a match of CPUs alone goes on by itself
+                    bool settled = humans.Count == 0 && holding && Time.unscaledTime - holdSince > (st == null ? 3.2f : 1.4f);
                     if (sweepAt >= 0)
                     {
                         // the sweep covering the screen: the placements come up under it, half way
@@ -476,7 +477,10 @@ namespace BrawlCircuit
         }
 
         string Name(Fighter f) => GameData.Character(f.baseChar ?? f.charId).name.ToUpper();
-        string PortTag(int port) => port < game.players.Count && game.players[port].control == "cpu" ? "CPU" : "P" + (port + 1);
+        bool PortCpu(int port) => port < game.players.Count && game.players[port].control == "cpu";
+        // the label on a player's chip: CPU, their name tag, else P1 / P2...
+        string PortTag(int port) => PortCpu(port) ? "CPU" : port < game.players.Count && !string.IsNullOrEmpty(game.players[port].tag) ? game.players[port].tag : "P" + (port + 1);
+        static float TagWidth(string tag, float min, float perChar) => Mathf.Max(min, min * 0.4f + tag.Length * perChar);
 
         GUIStyle vicWins, vicTitle, vicBanner;
         static Texture2D grainTex;
@@ -541,6 +545,7 @@ namespace BrawlCircuit
                     GUI.color = old;
                 }
             if (t > 0.6f && stage != null && !stage.Holding) Hints(h - 22, w - 160, ("A", "Skip"));
+            else if (t > 0.6f && sweepAt < 0) Hints(h - 22, w - 160, ("A", "Continue"));
         }
 
         // A film-grain pass over part of the screen (Cuphead's victory): speckled noise, jittering each frame (still with
@@ -692,7 +697,7 @@ namespace BrawlCircuit
             GUI.color = new Color(1, 1, 1, alpha);
             float H = Mathf.Lerp(CardH0, CardH1, stat);
             Rect R(float x, float y, float ww, float hh) => new Rect(o.x + x, o.y + y, ww, hh);
-            bool cpu = PortTag(f.port) == "CPU", first = place == 1;
+            bool cpu = PortCpu(f.port), first = place == 1;
             bool okNow = f.port < ready.Length && ready[f.port];
             // their OK: a glow in their colour round the card (results/place-card-glow-p1 / -p2: P1 red, the rest blue)
             var glow = okNow && stat > 0.5f ? Kit(f.port == 0 ? "results/place-card-glow-p1.png" : "results/place-card-glow-p2.png") : null;
@@ -711,7 +716,7 @@ namespace BrawlCircuit
             // the header: their port tag on a slanted chip, a stripe of their colour
             Fill(R(0, 0, CardW, 30), new Color(0.02f, 0.02f, 0.05f, 1), false);
             Fill(R(0, 28, CardW, 3), pc, false);
-            var tagR = R(6, 4, 64, 22);
+            var tagR = R(6, 4, TagWidth(PortTag(f.port), 64, 12), 22);
             Plate(tagR, pc, Color.white, 1, 0.3f);
             LeanText(tagR, PortTag(f.port), resHeadTag, Color.white, 1.2f);
             // the picture: their colour behind them (lighter at the top), streaks across it, them
@@ -970,7 +975,7 @@ namespace BrawlCircuit
             float u = CardW / 420f;
             Rect A(float x, float y, float ww, float hh) => new Rect(o.x + x * u, o.y + y * u, ww * u, hh * u);
             var pc = world.teams ? TeamColor(f.team) : PortColor(f.port);
-            bool cpu = PortTag(f.port) == "CPU";
+            bool cpu = PortCpu(f.port);
             var old = GUI.color;
             GUI.color = new Color(1, 1, 1, alpha);
             GUI.DrawTexture(A(0, 0, 420, 620), card);
@@ -983,7 +988,7 @@ namespace BrawlCircuit
                 GUI.DrawTexture(new Rect(0, (pr.height - ih) * 0.55f, pr.width, ih), img, ScaleMode.StretchToFill, true);
                 GUI.EndGroup();
             }
-            var tagR = A(58, 170, 96, 40);
+            var tagR = A(58, 170, TagWidth(PortTag(f.port), 96, 20), 40);
             Plate(tagR, pc, Color.white, 1, 0.3f);
             LeanText(tagR, PortTag(f.port), resHeadTag, Color.white, 1.2f);
             var nr = A(48, 488, 324, 50);

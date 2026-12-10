@@ -61,7 +61,7 @@ for o in objs:
 # 3. the background grown so it fills the view behind the stage
 bg = mathutils.Matrix.Scale(bg_scale, 4)
 for o in objs:
-    if o.name.startswith(("BackgroundScenery", "BrawlCircuitLogo", "JumbotronDisplay")):
+    if o.name.startswith(("BackgroundScenery", "BrawlCircuitLogo", "JumbotronDisplay", "Crowd")):
         o.data.transform(bg)
 
 # 4. deck top to 0, scale to stage units, turn round

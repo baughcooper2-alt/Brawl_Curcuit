@@ -32,6 +32,7 @@ namespace BrawlCircuit
         public int team;           // team battle: 0 red, 1 blue, 2 green, 3 yellow (the team icon on their panel)
         public string charm = "";  // the Knight's charm (CharacterDef.charms id; "" = none), picked on their panel
         public int skin;           // the colour picked for a fighter that comes in several (ModelProfile.skins; 0: its own)
+        public string tag = "";    // the player's name tag (NameTags; "" none): shown instead of "P1" on the HUD and results
         public int skin2;          // ...and for a duo's partner (the M&M's: which M&M follows; its partnerProfile's skins)
         public const int SkinRandom = 99; // skin / skin2: a random one each match (the swatch's RANDOM)
     }
@@ -60,6 +61,7 @@ namespace BrawlCircuit
         public string matchStageId;       // the stage actually being played
         public MatchRules Rules => RulePresets.Current; // the GAME RULES in use (stocks, time, the Surge Meter...: RulePresets.cs)
         public bool platforms;            // the stage select's PLATFORMS switch: standard platforms on every stage
+        public bool stageFlat;            // the stage select's BATTLEFIELD / FLAT switch: the stage's platforms taken away
         // Every form of every stage is a choice of its own on the stage select: each stage as it is, and each walk-off or
         // closed stage again in its Battlefield form (StageDef.AsBattlefield). stageId is the stage, stageBf its form.
         public bool stageBf;              // the picked stage in its Battlefield form
@@ -369,6 +371,7 @@ namespace BrawlCircuit
             crowdVolume = PlayerPrefs.GetFloat("bc.crowdVolume", 1);
             music.OffList = PlayerPrefs.GetString("bc.musicOff", "");
             platforms = PlayerPrefs.GetInt("bc.platforms", 0) == 1;
+            stageFlat = PlayerPrefs.GetInt("bc.stageFlat", 0) == 1;
             stageBf = PlayerPrefs.GetInt("bc.stageBf", 0) == 1 && HasForms(stageId);
             stageFilter = PlayerPrefs.GetInt("bc.stageFilter", -1);
             if (Array.IndexOf(StageFilters, stageFilter) < 0) stageFilter = -1;
@@ -460,6 +463,7 @@ namespace BrawlCircuit
             PlayerPrefs.SetString("bc.setup", string.Join("|", parts));
             PlayerPrefs.SetString("bc.mode", devMode ? "dev" : teamBattle ? "team" : "solo");
             PlayerPrefs.SetInt("bc.platforms", platforms ? 1 : 0);
+            PlayerPrefs.SetInt("bc.stageFlat", stageFlat ? 1 : 0);
             PlayerPrefs.SetInt("bc.stageBf", stageBf ? 1 : 0);
             PlayerPrefs.SetInt("bc.stageFilter", stageFilter);
             PlayerPrefs.SetString("bc.randomOff", string.Join(",", randomOff));
@@ -493,7 +497,7 @@ namespace BrawlCircuit
             }
             else { matchStageId = stageId; matchBf = stageBf && HasForms(stageId); }
             var rules = arena != null ? new MatchRules() : Rules; // (the VFX arena: plain rules)
-            var cfg = new WorldConfig { stageId = matchStageId, seed = (uint)Environment.TickCount, stocks = rules.stocks, platforms = platforms, battlefield = matchBf, endless = devMode || training,
+            var cfg = new WorldConfig { stageId = matchStageId, seed = (uint)Environment.TickCount, stocks = rules.stocks, platforms = platforms, battlefield = matchBf, flat = stageFlat, endless = devMode || training,
                                         skipCountdown = arena != null, timeBattle = rules.timed, timeLimit = rules.TimeLimitSeconds, surge = rules.surge,
                                         surgeRate = rules.SurgeRate, launchRate = rules.LaunchRate, movement = rules.movement };
             // RANDOM rolls from the fighters left in its pool (everyone, if they've all been taken out)

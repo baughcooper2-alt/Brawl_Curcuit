@@ -941,9 +941,10 @@ namespace BrawlCircuit
             float fadeIn = StagesK(0, 0.22f);
             Title(new Vector2(28 - (1 - EaseOutCubic(StagesK(0, 0.3f))) * 60, 10), "CHOOSE A STAGE");
             if (NavButton(new Rect(w - 210, 14, 184, 40), "◄  BACK (Esc · B)", button)) LeaveStages();
-            if (NavButton(new Rect(w - 480, 14, 256, 40), "PLATFORMS:  " + (game.platforms ? "ON" : "OFF"), game.platforms ? buttonOn : button))
+            // the stage's form: BATTLEFIELD (its platforms) or FLAT (the main deck alone)
+            if (NavButton(new Rect(w - 480, 14, 256, 40), "FORM:  " + (game.stageFlat ? "FLAT" : "BATTLEFIELD"), game.stageFlat ? button : buttonOn))
             {
-                game.platforms = !game.platforms;
+                game.stageFlat = !game.stageFlat;
                 game.SaveSetup();
             }
             // SHOW: every stage and form, or one kind only (Battlefield, Walk-Off, Closed, Open): the button, or Y / F

@@ -106,6 +106,7 @@ namespace BrawlCircuit
         bool TickPick()
         {
             if (pick == null) { HubGo(Screen.HubMain); return false; }
+            if (vsAt >= 0) return TickVs();
             // a second player joins: another controller, or the keyboard when P1 is on a controller
             if (hands[1] == null)
             {
@@ -115,12 +116,16 @@ namespace BrawlCircuit
                 if (hands[1] == null && hands[0].pad != null && kb != null && (kb.enterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame)) JoinP2(new PickHand());
                 if (hands[1] != null) return false;
             }
+            if (TagClaimPad()) return false;
             for (int h = 0; h < 2; h++)
             {
                 var hand = hands[h];
                 if (hand == null) continue;
                 var (dir, a, b) = HandInput(hand);
                 if (dir != Vector2Int.zero || a || b) hubMouse = false;
+                // the NAME menu: open, it takes the hand's input; Y / TAB opens it (a player, not the CPU)
+                if (TagMenuOpen(h)) { TagStep(h, hand, dir, a, b); continue; }
+                if (TagOpenPressed(hand) && !(h == 1 && pick.seats[1].cpu)) { OpenTagMenu(h); continue; }
                 if (h == 0)
                 {
                     var mouse = Mouse.current;
@@ -153,12 +158,28 @@ namespace BrawlCircuit
                 if (st.Count > 0) { pickStage = (pickStage + dir.x + st.Count) % st.Count; HubSfx("pick_move", 0.5f); }
                 dir = Vector2Int.zero;
             }
+            else if (pick.AllReady && dir.y != 0 && dir.x == 0)
+            {
+                // UP / DOWN: the stage's form, BATTLEFIELD (its three platforms) or FLAT (the main deck alone)
+                game.stageFlat = !game.stageFlat;
+                game.SaveSetup();
+                HubSfx("pick_move", 0.5f);
+                dir = Vector2Int.zero;
+            }
             if (dir != Vector2Int.zero && pick.Move(seat, dir.x, -dir.y) == PickFlow.Out.Moved) HubSfx("pick_move", 0.55f);
             if (a)
             {
                 int f = pick.seats[seat].focus;
                 var o = pick.Confirm(seat);
-                if (o == PickFlow.Out.Start) { PickStart(); return true; }
+                if (o == PickFlow.Out.Start)
+                {
+                    PickStart();
+                    // the VS screen first (not for training, nor without its art): the match starts when it's done
+                    if (pickTraining || Kit("backgrounds/loading.png") == null) return true;
+                    vsAt = Time.unscaledTime;
+                    HubSfx("menu_select");
+                    return false;
+                }
                 if (o == PickFlow.Out.Picked) { HubSfx("pick_select"); if (f >= 0) pickPressAt[f] = Time.unscaledTime; }
                 else if (o == PickFlow.Out.Readied) { HubSfx("pick_ready"); if (f >= 0) pickPressAt[f] = Time.unscaledTime; }
             }
@@ -182,10 +203,10 @@ namespace BrawlCircuit
             if (st.Count == 0) { game.Toast("No stages loaded"); return; }
             string Control(PickHand h) => h == null ? "cpu" : h.pad != null ? "pad:" + h.pad.deviceId : "kbA";
             game.players.Clear();
-            game.players.Add(new PlayerSetup { charId = pick.seats[0].pick, control = Control(hands[0]), team = 0 });
+            game.players.Add(new PlayerSetup { charId = pick.seats[0].pick, control = Control(hands[0]), team = 0, tag = PickTag(0), preset = PickTag(0) });
             bool cpu = pick.seats[1].cpu;
             game.players.Add(new PlayerSetup { charId = pick.seats[1].pick, control = cpu ? "cpu" : Control(hands[1]), team = 1,
-                                               cpuLevel = pickTraining ? 0 : 5 });
+                                               cpuLevel = pickTraining ? 0 : 5, tag = cpu ? "" : PickTag(1), preset = cpu ? "" : PickTag(1) });
             game.stageId = st[pickStage % st.Count];
             game.stageBf = false;
             game.teamBattle = false;
@@ -226,7 +247,7 @@ namespace BrawlCircuit
                 HTex(new Rect(strip.x + 22, strip.center.y - 20, 40, 40), KitIcon("arrow-left", true), HNavy, ScaleMode.ScaleToFit);
                 HTex(new Rect(strip.xMax - 62, strip.center.y - 20, 40, 40), KitIcon("arrow-right", true), HNavy, ScaleMode.ScaleToFit);
                 HText(new Rect(strip.x + 60, strip.y, strip.width - 120, 56), st.Count > 0 ? StageName(st[pickStage % st.Count]).ToUpperInvariant() : "NO STAGES", 40, HNavy, TextAnchor.MiddleCenter, false);
-                HText(new Rect(strip.x, strip.y + 46, strip.width, 46), "A: FIGHT!", 34, HNavy, TextAnchor.MiddleCenter, false);
+                HText(new Rect(strip.x, strip.y + 46, strip.width, 46), (game.stageFlat ? "▲▼ FLAT" : "▲▼ BATTLEFIELD") + "      A: FIGHT!", 30, HNavy, TextAnchor.MiddleCenter, false);
             }
             else
             {
@@ -237,6 +258,14 @@ namespace BrawlCircuit
 
             DrawPickPanel(0, new Rect(60, 814, 600, 138));
             DrawPickPanel(1, new Rect(1260, 814, 600, 138));
+            for (int s = 0; s < 2; s++)
+            {
+                var pr = new Rect(s == 0 ? 60 : 1260, 814, 600, 138);
+                DrawTagPlate(s, pr);
+                DrawTagMenu(s, pr);
+            }
+            DrawFightBanner();
+            DrawVs();
 
             // the mode chip
             var chip = new Rect(1560, 24, 320, 104);
@@ -308,7 +337,11 @@ namespace BrawlCircuit
                 if (!focusBy[s] || pickBy[s]) continue;
                 var tag = new Rect(tx, r.y - 34, 56, 30);
                 HTex(tag, Tex(Color.white), s == 0 ? HP1 : HP2);
-                HText(tag, s == 1 && pick.seats[1].cpu ? "CPU" : "P" + (s + 1), 26, Color.white, TextAnchor.MiddleCenter, false);
+                bool cpuSeat = s == 1 && pick.seats[1].cpu;
+                HText(tag, cpuSeat ? "CPU" : "P" + (s + 1), 26, Color.white, TextAnchor.MiddleCenter, false);
+                // the pack's pointer on the tile, in the seat's colour (cursor-p1 / -p2 / -cpu), one beside the other
+                var cur = Kit("components/cursor-" + (cpuSeat ? "cpu" : "p" + (s + 1)) + ".png");
+                if (cur != null) HTex(new Rect(r.xMax - 78 - (tx - r.x), r.yMax - 82, 64, 64), cur, Color.white, ScaleMode.ScaleToFit);
                 tx += 62;
             }
         }

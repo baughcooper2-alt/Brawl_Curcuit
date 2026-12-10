@@ -139,6 +139,7 @@ namespace BrawlCircuit.Sim
         public bool skipCountdown;
         public bool platforms; // add the standard platforms to a stage without its own (StageDef.WithPlatforms)
         public bool battlefield; // walk-off and closed stages in their Battlefield form (StageDef.AsBattlefield)
+        public bool flat;        // the stage's Flat form: its pass-through platforms taken away, the main deck only (StageDef.WithoutPlatforms)
         public bool endless;   // dev mode: a KO never costs a stock (the match goes on until it's quit)
         // The GAME RULES (Clock.cs, Surge.cs):
         public bool timeBattle;        // a TIME battle: falls cost no stock, the most KOs when time's up wins (needs a timeLimit)
@@ -161,6 +162,7 @@ namespace BrawlCircuit.Sim
         public string stageId;
         public bool platforms; // standard platforms added (WorldConfig.platforms)
         public bool battlefield; // walk-offs / closed stages in their Battlefield form (WorldConfig.battlefield)
+        public bool flat;        // the Flat form: no platforms (WorldConfig.flat)
         public int stocks;
         public string phase;
         public int phaseFrame;
@@ -214,10 +216,11 @@ namespace BrawlCircuit.Sim
 
         // The stage as played: its own geometry, with the standard platforms if they're switched on, a walk-off or closed stage in its
         // Battlefield form if that's switched on.
-        public StageDef BaseStage => StageAsPlayed(GameData.Stage(stageId), platforms, battlefield);
-        public static StageDef StageAsPlayed(StageDef st, bool platforms, bool battlefield)
+        public StageDef BaseStage => StageAsPlayed(GameData.Stage(stageId), platforms, battlefield, flat);
+        public static StageDef StageAsPlayed(StageDef st, bool platforms, bool battlefield, bool flat = false)
         {
             if (battlefield && (st.WalkOff || st.Closed)) st = st.AsBattlefield(); // (bare: platforms only with PLATFORMS on)
+            if (flat) return st.WithoutPlatforms(); // (the Flat form: the deck alone, whatever PLATFORMS says)
             return platforms ? st.WithPlatforms() : st;
         }
 
@@ -1206,7 +1209,7 @@ namespace BrawlCircuit.Sim
         public static SimWorld Create(WorldConfig cfg)
         {
             MovementFeel.Use(cfg.movement); // (every fighter's movement numbers for this match: the GAME RULES' MOVEMENT)
-            var stage = StageAsPlayed(GameData.Stage(cfg.stageId), cfg.platforms, cfg.battlefield);
+            var stage = StageAsPlayed(GameData.Stage(cfg.stageId), cfg.platforms, cfg.battlefield, cfg.flat);
             var w = new SimWorld
             {
                 seed = cfg.seed,
@@ -1214,6 +1217,7 @@ namespace BrawlCircuit.Sim
                 stageId = cfg.stageId,
                 platforms = cfg.platforms,
                 battlefield = cfg.battlefield,
+                flat = cfg.flat,
                 stocks = cfg.stocks,
                 endless = cfg.endless,
                 phase = cfg.skipCountdown ? "playing" : "countdown",

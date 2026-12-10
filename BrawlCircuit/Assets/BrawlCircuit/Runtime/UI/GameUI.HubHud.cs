@@ -182,9 +182,10 @@ namespace BrawlCircuit
             var setup = i < game.players.Count ? game.players[i] : null;
             bool cpu = setup != null && setup.control == "cpu";
             var pc = PortColor(i);
-            var tag = new Rect(name.x, name.y + (name.height - 30 * k) / 2, 62 * k, 30 * k);
+            string label = cpu ? "CPU" : setup != null && !string.IsNullOrEmpty(setup.tag) ? setup.tag : "P" + (i + 1);
+            var tag = new Rect(name.x, name.y + (name.height - 30 * k) / 2, Mathf.Max(62, 18 + label.Length * 15) * k, 30 * k);
             HTex(tag, Tex(Color.white), pc);
-            HText(tag, cpu ? "CPU" : "P" + (i + 1), Mathf.RoundToInt(26 * k), Color.white, TextAnchor.MiddleCenter, false);
+            HText(tag, label, Mathf.RoundToInt(26 * k), Color.white, TextAnchor.MiddleCenter, false);
             HText(new Rect(tag.xMax + 10 * k, name.y - 6 * k, name.width - tag.width - 10 * k, name.height + 12 * k), FighterName(baseDef.id).ToUpperInvariant(),
                   Mathf.RoundToInt(name.height * 1.15f), Color.white, TextAnchor.MiddleLeft);
 

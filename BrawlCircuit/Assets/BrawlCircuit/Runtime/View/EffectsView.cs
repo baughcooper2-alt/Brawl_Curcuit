@@ -1568,7 +1568,9 @@ namespace BrawlCircuit.View
                 {
                     // at the point of contact, in the attack's style, as big as the hit was hard (CombatFeel measured it)
                     if (!CombatFeel.Info(e, out var info)) info = new AttackInfo { power = Mathf.Clamp01((float)e.kb / 200f), fx = HitFx.Empty };
-                    ShowHit(e, info, CombatFeel.ContactPoint(w, e));
+                    var contact = CombatFeel.ContactPoint(w, e);
+                    ShowHit(e, info, contact);
+                    SheetHit(e, (float)info.power, contact); // (the art pack's spark over it: EffectsView.Sheets.cs)
                     break;
                 }
                 case "wallBounce":
@@ -1650,7 +1652,11 @@ namespace BrawlCircuit.View
                 case "counter": ShieldImpact(x + (float)e.dx, y + (float)e.dy, e); break;
                 case "armor": Ring(x, y, new Color(1f, 0.44f, 0.12f), 10, 14); break;
                 case "ko": KoBlast(w, e); break;
-                case "land": LandPuffs(x, y, e.port, e.heavy); break;
+                case "land":
+                    LandPuffs(x, y, e.port, e.heavy);
+                    if (e.heavy) Sheet("landing-ring", x, y + 1, MoveSize(e.port) * 9, Color.white, true, 0, false, 1.2f);
+                    else Sheet("dust-puff", x, y + 2, MoveSize(e.port) * 6, new Color(1, 1, 1, 0.8f), false, 0, false, 1.4f);
+                    break;
                 case "pickup": Glint(x, y, 7, PickupAura, PickupRay, PickupSparkle); break;
                 case "dash": // dust kicked back off the feet
                 {
@@ -2219,6 +2225,9 @@ namespace BrawlCircuit.View
                             var hand = holder != null && holder.item != null ? bonePos?.Invoke(e.port, "handslot.r") : null;
                             if (hand.HasValue) Glint(hand.Value.x, hand.Value.y, 6, AbilityAura, AbilityRay, AbilitySparkle, true);
                             else Glint(x, y, (6 + (float)pd.r) * 0.7f, AbilityAura, AbilityRay, AbilitySparkle, true);
+                            // the art pack's: a psychic shot's ring, else a muzzle flash (EffectsView.Sheets.cs)
+                            if (e.id == "psyWave") Sheet("psy-ring", x, y, (float)pd.r * 5, Color.white);
+                            else Sheet("muzzle-flash", x, y, 6 + (float)pd.r * 2.5f, Color.white);
                         }
                     }
                     break;
@@ -2473,6 +2482,7 @@ namespace BrawlCircuit.View
 
             // Impact: a hot white pop fading out through the player's colour (stacked
             // discs make a soft-edged glow), then shock rings.
+            Sheet("ko-blast", view.center.x + at.x * h, view.center.y + at.y * h, h * 0.9f, Color.white, true, ang, false, 1, -3.8f);
             KoFlash(at, col, 0.75f, 24, false, 0.3f);
             KoFlash(at, Color.Lerp(col, Color.white, 0.3f), 0.5f, 20, false, 0.55f);
             KoFlash(at, Color.white, 0.34f, 14, true, 0.6f);

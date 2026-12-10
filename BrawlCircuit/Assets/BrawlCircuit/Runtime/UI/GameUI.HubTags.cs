@@ -1,0 +1,273 @@
+// =============================================================================
+// GameUI.HubTags.cs - the NAME plate on each player's panel of the fighter select, and its menu (NameTags.cs).
+//   Y (X on a PlayStation pad, the Jump button) or TAB (the keyboard) or a click on the plate opens it: NO NAME, the
+//   saved names, + NEW NAME. UP / DOWN choose, A wears it, B closes, SELECT / DELETE removes a saved name.
+//   + NEW NAME opens the on-screen keyboard: the stick moves over the keys, A types one (DEL, SPACE, DONE on the last
+//   row), START or DONE saves, B rubs out a letter and, with none left, closes. On the keyboard, type the name, ENTER
+//   saves, BACKSPACE rubs out, ESC closes.
+// =============================================================================
+using System.Collections.Generic;
+using BrawlCircuit.GameInput;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace BrawlCircuit
+{
+    public partial class GameUI
+    {
+        sealed class TagMenu
+        {
+            public bool open, typing;
+            public int idx;      // the list's focus: 0 NO NAME, 1.. the names, last + NEW NAME
+            public int key;      // the on-screen keyboard's focus (KeyRows)
+            public string text = "";
+        }
+
+        readonly TagMenu[] tagMenus = { new TagMenu(), new TagMenu() };
+        string[] pickTags; // the name each seat wears ("" none)
+
+        // the on-screen keyboard: four rows of ten letters, then DEL / SPACE / DONE
+        const int KeyCols = 10;
+        static readonly string[] KeyActions = { "DEL", "SPACE", "DONE" };
+        static int KeyCount => NameTags.Keys.Length + KeyActions.Length;
+
+        string PickTag(int seat)
+        {
+            if (pickTags == null) pickTags = new[] { NameTags.Seat(0), NameTags.Seat(1) };
+            if (seat >= pickTags.Length) return "";
+            if (pickTags[seat].Length > 0 && !NameTags.All.Contains(pickTags[seat])) pickTags[seat] = ""; // (deleted on the Controls screen)
+            return pickTags[seat];
+        }
+
+        void SetPickTag(int seat, string tag)
+        {
+            PickTag(seat);
+            pickTags[seat] = tag ?? "";
+            NameTags.SetSeat(seat, pickTags[seat]);
+        }
+
+        bool TagMenuOpen(int seat) => tagMenus[seat].open;
+
+        void OpenTagMenu(int seat)
+        {
+            var m = tagMenus[seat];
+            m.open = true;
+            m.typing = false;
+            int at = NameTags.All.IndexOf(PickTag(seat));
+            m.idx = at >= 0 ? at + 1 : 0;
+            HubSfx("pick_select", 0.6f);
+        }
+
+        // The Y / TAB press that opens a hand's menu this frame.
+        static bool TagOpenPressed(PickHand h)
+        {
+            if (h.pad != null) return PadY(h.pad) || Controllers.PollMenu(h.pad).add;
+            var kb = Keyboard.current;
+            return kb != null && kb.tabKey.wasPressedThisFrame;
+        }
+
+        // Y (or X) on a controller as laid out, whatever its button map says
+        static bool PadY(InputDevice d) =>
+            d is Gamepad g ? g.buttonNorth.wasPressedThisFrame || g.buttonWest.wasPressedThisFrame : Controllers.PollMenu(d).add;
+
+        // P1 on the keyboard (they got here with the mouse or keys) and a free controller presses Y: P1 takes that
+        // controller and their NAME menu opens. True: it did.
+        bool TagClaimPad()
+        {
+            if (hands[0] == null || hands[0].pad != null) return false;
+            foreach (var d in Controllers.Pads())
+            {
+                if (hands[1] != null && hands[1].pad == d) continue;
+                if (!PadY(d)) continue;
+                hands[0].pad = d;
+                hubLastPad = d;
+                if (!TagMenuOpen(0)) OpenTagMenu(0);
+                return true;
+            }
+            return false;
+        }
+
+        // One hand's input while its menu is open (the hand's own seat: a player names themself).
+        void TagStep(int seat, PickHand h, Vector2Int dir, bool a, bool b)
+        {
+            var m = tagMenus[seat];
+            var kb = Keyboard.current;
+            bool keys = h.pad == null;
+            var mi = h.pad != null ? Controllers.PollMenu(h.pad) : default;
+            if (!m.typing)
+            {
+                int n = NameTags.All.Count + 2;
+                if (dir.y != 0) { m.idx = (m.idx - dir.y + n) % n; HubSfx("pick_move", 0.5f); }
+                bool del = keys ? kb != null && kb.deleteKey.wasPressedThisFrame : mi.remove;
+                if (del && m.idx >= 1 && m.idx <= NameTags.All.Count)
+                {
+                    string gone = NameTags.All[m.idx - 1];
+                    NameTags.Remove(gone);
+                    for (int s = 0; s < 2; s++) if (PickTag(s) == gone) SetPickTag(s, "");
+                    m.idx = Mathf.Min(m.idx, NameTags.All.Count + 1);
+                    HubSfx("menu_back", 0.6f);
+                }
+                else if (a)
+                {
+                    if (m.idx == n - 1) { m.typing = true; m.text = ""; m.key = 0; HubSfx("pick_select", 0.6f); }
+                    else
+                    {
+                        SetPickTag(seat, m.idx == 0 ? "" : NameTags.All[m.idx - 1]);
+                        m.open = false;
+                        HubSfx("pick_select");
+                    }
+                }
+                else if (b || TagOpenPressed(h)) { m.open = false; HubSfx("menu_back", 0.6f); }
+                return;
+            }
+
+            // typing a new name
+            bool save = false;
+            if (keys)
+            {
+                if (kb == null) return;
+                for (Key k = Key.A; k <= Key.Z; k++) if (kb[k].wasPressedThisFrame) TagType(m, (char)('A' + (k - Key.A)));
+                for (int d = 0; d <= 9; d++)
+                    if (kb[d == 0 ? Key.Digit0 : Key.Digit1 + (d - 1)].wasPressedThisFrame) TagType(m, (char)('0' + d));
+                if (kb.spaceKey.wasPressedThisFrame) TagType(m, ' ');
+                if (kb.minusKey.wasPressedThisFrame) TagType(m, '-');
+                if (kb.periodKey.wasPressedThisFrame) TagType(m, '.');
+                if (kb.backspaceKey.wasPressedThisFrame && m.text.Length > 0) m.text = m.text.Substring(0, m.text.Length - 1);
+                if (kb.escapeKey.wasPressedThisFrame) { m.typing = false; HubSfx("menu_back", 0.6f); return; }
+                save = kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame;
+            }
+            else
+            {
+                if (dir != Vector2Int.zero) { m.key = KeyMove(m.key, dir); HubSfx("pick_move", 0.4f); }
+                if (a)
+                {
+                    int letters = NameTags.Keys.Length;
+                    if (m.key < letters) TagType(m, NameTags.Keys[m.key]);
+                    else if (m.key == letters) { if (m.text.Length > 0) m.text = m.text.Substring(0, m.text.Length - 1); }
+                    else if (m.key == letters + 1) TagType(m, ' ');
+                    else save = true;
+                }
+                if (b)
+                {
+                    if (m.text.Length > 0) m.text = m.text.Substring(0, m.text.Length - 1);
+                    else { m.typing = false; HubSfx("menu_back", 0.6f); return; }
+                }
+                save |= mi.start;
+            }
+            if (!save) return;
+            string tag = NameTags.Add(m.text);
+            if (tag == null) { HubSfx("menu_back", 0.6f); if (NameTags.Clean(m.text).Length == 0) m.typing = false; return; }
+            SetPickTag(seat, tag);
+            m.typing = m.open = false;
+            HubSfx("pick_select");
+        }
+
+        static void TagType(TagMenu m, char c)
+        {
+            if (m.text.Length >= NameTags.MaxLen) return;
+            if (c == ' ' && (m.text.Length == 0 || m.text[m.text.Length - 1] == ' ')) return; // (no leading or double spaces)
+            m.text += c;
+        }
+
+        // The keyboard focus moved one key (rows wrap; the action row has three wide keys).
+        static int KeyMove(int key, Vector2Int dir)
+        {
+            int letters = NameTags.Keys.Length, rows = (letters + KeyCols - 1) / KeyCols;
+            int row = key < letters ? key / KeyCols : rows, col = key < letters ? key % KeyCols : (key - letters) * KeyCols / KeyActions.Length + 1;
+            if (dir.x != 0)
+            {
+                if (row == rows) return letters + (key - letters + dir.x + KeyActions.Length) % KeyActions.Length;
+                int width = Mathf.Min(KeyCols, letters - row * KeyCols);
+                return row * KeyCols + (col + dir.x + width) % width;
+            }
+            row = (row - dir.y + rows + 1) % (rows + 1);
+            if (row == rows) return letters + Mathf.Clamp(col * KeyActions.Length / KeyCols, 0, KeyActions.Length - 1);
+            return Mathf.Min(row * KeyCols + Mathf.Min(col, KeyCols - 1), letters - 1);
+        }
+
+        // The NAME plate above a player's panel: their name (or + NAME) and the button that opens the menu.
+        void DrawTagPlate(int seat, Rect panel)
+        {
+            var hand = hands[seat];
+            if (hand == null || (seat == 1 && pick.seats[1].cpu)) return;
+            var r = new Rect(panel.x + 20, panel.y - 58, 380, 50);
+            string tag = PickTag(seat);
+            KitSlice(r, tagMenus[seat].open ? "button-small-focused" : "button-small-idle", 0.4f);
+            var g = hand.pad != null ? Glyph("y") : null;
+            var key = new Rect(r.x + 10, r.y + 7, 36, 36);
+            if (g != null) HTex(key, g, Color.white, ScaleMode.ScaleToFit);
+            else HText(new Rect(r.x + 6, r.y, 64, r.height), "TAB", 22, HSilver, TextAnchor.MiddleCenter, false);
+            float tx = g != null ? key.xMax + 12 : r.x + 76;
+            HText(new Rect(tx, r.y, r.xMax - tx - 10, r.height), tag.Length > 0 ? tag : "+ NAME", 32, tag.Length > 0 ? Color.white : HSilver, TextAnchor.MiddleLeft, false);
+            var e = Event.current;
+            if (seat == 0 && e.type == EventType.MouseDown && e.button == 0 && r.Contains(e.mousePosition) && !tagMenus[0].open)
+            {
+                OpenTagMenu(0);
+                e.Use();
+            }
+        }
+
+        // The open menu over a player's pedestal: the list of names, or the keyboard.
+        void DrawTagMenu(int seat, Rect panel)
+        {
+            var m = tagMenus[seat];
+            if (!m.open) return;
+            var box = new Rect(panel.x, panel.y - 520, panel.width, 450);
+            Fill(box, new Color(0.03f, 0.04f, 0.09f, 0.94f));
+            KitSlice(box, "button-small-idle", 0.5f, new Color(1, 1, 1, 0.35f));
+            bool pad = hands[seat]?.pad != null;
+            if (!m.typing)
+            {
+                HText(new Rect(box.x, box.y + 10, box.width, 50), "P" + (seat + 1) + " NAME", 40, Color.white, TextAnchor.MiddleCenter);
+                var items = new List<string> { "NO NAME" };
+                items.AddRange(NameTags.All);
+                items.Add("+ NEW NAME");
+                const int shown = 6;
+                int first = Mathf.Clamp(m.idx - shown / 2, 0, Mathf.Max(0, items.Count - shown));
+                for (int i = first; i < Mathf.Min(items.Count, first + shown); i++)
+                {
+                    var row = new Rect(box.x + 30, box.y + 70 + (i - first) * 52, box.width - 60, 46);
+                    bool on = i == m.idx;
+                    KitSlice(row, on ? "button-small-focused" : "button-small-idle", 0.4f);
+                    bool worn = i > 0 && i < items.Count - 1 && items[i] == PickTag(seat) || i == 0 && PickTag(seat).Length == 0;
+                    HText(row, items[i] + (worn ? "  ✓" : ""), 30, on ? Color.white : HSilver, TextAnchor.MiddleCenter, false);
+                }
+                HBody(new Rect(box.x, box.yMax - 44, box.width, 36),
+                      pad ? "A  WEAR     B  CLOSE     SELECT  DELETE" : "ENTER  WEAR     ESC  CLOSE     DEL  DELETE", 22, HSilver);
+                return;
+            }
+            HText(new Rect(box.x, box.y + 10, box.width, 46), "NEW NAME", 36, Color.white, TextAnchor.MiddleCenter);
+            var field = new Rect(box.x + 60, box.y + 60, box.width - 120, 56);
+            Fill(field, new Color(1, 1, 1, 0.1f));
+            bool caret = Mathf.Repeat(Time.unscaledTime, 1) < 0.6f;
+            HText(field, m.text + (caret && m.text.Length < NameTags.MaxLen ? "_" : " "), 40, Color.white, TextAnchor.MiddleCenter, false);
+            if (pad)
+            {
+                int letters = NameTags.Keys.Length;
+                float kw = (box.width - 60) / KeyCols, kh = 44;
+                for (int i = 0; i < KeyCount; i++)
+                {
+                    Rect kr;
+                    string label;
+                    if (i < letters)
+                    {
+                        kr = new Rect(box.x + 30 + (i % KeyCols) * kw, box.y + 130 + (i / KeyCols) * (kh + 6), kw - 6, kh);
+                        label = NameTags.Keys[i] == ' ' ? "␣" : NameTags.Keys[i].ToString();
+                    }
+                    else
+                    {
+                        int a = i - letters;
+                        float aw = (box.width - 60) / KeyActions.Length;
+                        kr = new Rect(box.x + 30 + a * aw, box.y + 130 + ((letters + KeyCols - 1) / KeyCols) * (kh + 6), aw - 6, kh);
+                        label = KeyActions[a];
+                    }
+                    bool on = i == m.key;
+                    Fill(kr, on ? HCyan : new Color(1, 1, 1, 0.08f));
+                    HText(kr, label, 26, on ? HNavy : Color.white, TextAnchor.MiddleCenter, false);
+                }
+                HBody(new Rect(box.x, box.yMax - 44, box.width, 36), "A  TYPE     B  RUB OUT     START  SAVE", 22, HSilver);
+            }
+            else HBody(new Rect(box.x, box.yMax - 60, box.width, 50), "TYPE A NAME     ENTER  SAVE     ESC  BACK", 24, HSilver);
+        }
+    }
+}

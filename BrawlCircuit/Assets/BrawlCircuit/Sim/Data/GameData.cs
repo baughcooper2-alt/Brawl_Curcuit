@@ -1941,6 +1941,17 @@ namespace BrawlCircuit.Sim
             foreach (var p in s.platforms) s.surfaces.Add(new Surface { x1 = p.x1, x2 = p.x2, y = p.y, solid = false, solidIndex = -1 });
             return s;
         }
+        // The stage's Flat form (the stage select's BATTLEFIELD / FLAT switch): its pass-through platforms taken away, every
+        // solid and wall kept. StageView hides a scenery set's own platform meshes to match.
+        public StageDef WithoutPlatforms()
+        {
+            if (platforms.Count == 0) return this;
+            var s = ShallowCopy();
+            s.platforms = new List<Surface>();
+            s.surfaces = surfaces.FindAll(x => x.solid || x.solidIndex >= 0);
+            return s;
+        }
+
         // A walk-off or closed stage's Battlefield form (the stage select's BATTLEFIELD FORMS switch): its floor cut down to a
         // 410-wide platform with a ledge at each end (y -80 .. its top, open air off both ends; a closed stage's walls gone),
         // no platforms over it (the PLATFORMS switch beside it adds the standard three). The stage's scenery stays; StageView builds the platform (a scenery set's

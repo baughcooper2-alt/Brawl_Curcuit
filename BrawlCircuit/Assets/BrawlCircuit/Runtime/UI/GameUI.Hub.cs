@@ -308,7 +308,7 @@ namespace BrawlCircuit
         // The 3D fighters on the character select's pedestals and CUSTOMIZE's preview, only while those screens are up.
         void HubPedestals()
         {
-            bool want = (screen == Screen.HubPick || screen == Screen.HubCustom) && game.StartingFor < 0;
+            bool want = (screen == Screen.HubPick || screen == Screen.HubCustom) && game.StartingFor < 0 && vsAt < 0; // (not under the VS screen)
             if (!want) { HubLeave(); return; }
             if (pedestals == null) pedestals = new PedestalStage(game.transform);
             pedestals.Update(Time.unscaledTime, Time.unscaledDeltaTime);

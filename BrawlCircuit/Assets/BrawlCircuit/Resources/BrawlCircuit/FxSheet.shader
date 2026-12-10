@@ -1,0 +1,51 @@
+// One frame of a sprite-sheet effect (ui/kit/fx: hit sparks, dust, rings, the KO blast; EffectsView.Sheets.cs): the cell
+// _Frame.z of a _Frame.x by _Frame.y grid (row-major from the top left), tinted by _Color, faded by _Color.a.
+// _Additive 1 adds it as light, 0 lays it over with its alpha (one premultiplied blend does both).
+Shader "BrawlCircuit/FxSheet"
+{
+    Properties
+    {
+        _MainTex ("Sheet", 2D) = "white" {}
+        _Color ("Tint", Color) = (1, 1, 1, 1)
+        _Frame ("Columns, rows, frame", Vector) = (4, 4, 0, 0)
+        _Additive ("Additive", Float) = 1
+    }
+    SubShader
+    {
+        Tags { "Queue"="Transparent+20" "RenderType"="Transparent" "IgnoreProjector"="True" }
+        Cull Off
+        ZWrite Off
+        ZTest LEqual
+        Blend One OneMinusSrcAlpha
+        Pass
+        {
+            CGPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #include "UnityCG.cginc"
+            sampler2D _MainTex;
+            fixed4 _Color;
+            float4 _Frame;
+            float _Additive;
+            struct appdata { float4 vertex : POSITION; float2 uv : TEXCOORD0; };
+            struct v2f { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; };
+            v2f vert (appdata v)
+            {
+                v2f o;
+                o.pos = UnityObjectToClipPos(v.vertex);
+                float cols = max(1, _Frame.x), rows = max(1, _Frame.y), f = floor(_Frame.z);
+                float col = fmod(f, cols), row = floor(f / cols);
+                o.uv = float2((col + v.uv.x) / cols, 1 - (row + 1 - v.uv.y) / rows);
+                return o;
+            }
+            fixed4 frag (v2f i) : SV_Target
+            {
+                fixed4 c = tex2D(_MainTex, i.uv) * _Color;
+                c.rgb *= c.a;
+                c.a *= 1 - _Additive;
+                return c;
+            }
+            ENDCG
+        }
+    }
+}

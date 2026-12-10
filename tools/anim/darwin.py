@@ -2,7 +2,7 @@
 # Bind pose: shoulders at u 0.55, l +-0.235; wrists hang at f 0.15; hips at u 0.19; arm reach about 0.45, legs 0.2.
 # Each move's "data" is its game data (apply.py writes it into characters/darwin.json): every box's "hit" is the index of
 # the hit point it sits on (its place comes from the animation), the rest is its own numbers.
-HEIGHT = 20
+HEIGHT = 24
 ISLAND_WEIGHTS = "bones"  # (animate.py: each fur clump follows one bone, shared only near a joint)
 SHRUG = 0.3  # (animate.py: the collarbone takes part of every arm swing, so blended shoulder clumps fold less)
 UNDERCOAT = {"faces": 3000, "inset": 0.008, "color": (0.34, 0.16, 0.08)}  # (animate.py: a solid skin under the fur clumps)

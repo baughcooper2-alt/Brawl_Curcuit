@@ -1,0 +1,106 @@
+// =============================================================================
+// EffectsView.Sheets.cs - the art pack's sprite-sheet effects (StreamingAssets/ui/kit/fx/*.png and their animation.json:
+// a grid of frames, a frame rate), played as flat cards in the fight: hit sparks by how hard the hit was, a landing ring
+// and dust, the KO blast, a psychic ring and a muzzle flash on shots. Over the game's own effects; a sheet that is
+// missing just doesn't play.
+// =============================================================================
+using System.Collections.Generic;
+using System.IO;
+using BrawlCircuit.Sim;
+using UnityEngine;
+
+namespace BrawlCircuit.View
+{
+    public partial class EffectsView
+    {
+        sealed class SheetDef
+        {
+            public Texture2D tex;
+            public int cols = 4, rows = 4, frames = 16;
+            public float fps = 30;
+        }
+
+        static readonly Dictionary<string, SheetDef> sheets = new Dictionary<string, SheetDef>();
+        static Dictionary<string, object> sheetSpec;
+        static Shader sheetShader;
+        static Mesh sheetQuad;
+        static readonly int FrameId = Shader.PropertyToID("_Frame"), ColorId = Shader.PropertyToID("_Color"), AdditiveId = Shader.PropertyToID("_Additive");
+
+        static SheetDef LoadSheet(string name)
+        {
+            if (sheets.TryGetValue(name, out var d)) return d;
+            sheets[name] = null;
+            string dir = Path.Combine(Application.streamingAssetsPath, "ui", "kit", "fx");
+            string file = Path.Combine(dir, name + ".png");
+            if (!File.Exists(file)) return null;
+            if (sheetSpec == null)
+            {
+                string specPath = Path.Combine(dir, "animation.json");
+                sheetSpec = File.Exists(specPath) ? Json.Parse(File.ReadAllText(specPath)) as Dictionary<string, object> : null;
+                sheetSpec = sheetSpec ?? new Dictionary<string, object>();
+            }
+            var tex = new Texture2D(2, 2, TextureFormat.RGBA32, true) { name = "fx " + name, wrapMode = TextureWrapMode.Clamp };
+            if (!tex.LoadImage(File.ReadAllBytes(file))) return null;
+            d = new SheetDef { tex = tex };
+            if (sheetSpec.TryGetValue("fx/" + name + ".png", out var o))
+            {
+                d.cols = (int)Json.Num(o, "columns", 4);
+                d.rows = (int)Json.Num(o, "rows", 4);
+                d.frames = (int)Json.Num(o, "frames", d.cols * d.rows);
+                d.fps = (float)Json.Num(o, "suggested_fps", 30);
+            }
+            sheets[name] = d;
+            return d;
+        }
+
+        // Plays sheet `name` once at (x, y): `size` world units across, turned `rot` degrees, mirrored if flip,
+        // `speed` x its frame rate, faded over its last frames.
+        void Sheet(string name, float x, float y, float size, Color tint, bool additive = true, float rot = 0, bool flip = false, float speed = 1, float z = -3.6f)
+        {
+            var d = LoadSheet(name);
+            if (d == null || root == null) return;
+            if (sheetShader == null) sheetShader = Shader.Find("BrawlCircuit/FxSheet");
+            if (sheetShader == null) return;
+            if (sheetQuad == null)
+            {
+                var q = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                sheetQuad = q.GetComponent<MeshFilter>().sharedMesh;
+                Object.Destroy(q);
+            }
+            var go = new GameObject("fx " + name);
+            go.layer = root.gameObject.layer;
+            go.transform.SetParent(root, false);
+            go.transform.localPosition = new Vector3(x, y, z);
+            go.transform.localRotation = Quaternion.Euler(0, 0, rot);
+            go.transform.localScale = new Vector3(flip ? -size : size, size, 1);
+            go.AddComponent<MeshFilter>().sharedMesh = sheetQuad;
+            var mat = new Material(sheetShader) { mainTexture = d.tex };
+            mat.SetFloat(AdditiveId, additive ? 1 : 0);
+            mat.SetColor(ColorId, tint);
+            mat.SetVector(FrameId, new Vector4(d.cols, d.rows, 0, 0));
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = mat;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            mr.receiveShadows = false;
+            float life = Mathf.Max(1, d.frames / Mathf.Max(1, d.fps * speed) * 60); // (sim frames: 60 a second)
+            var fx = new Fx { go = go, mat = mat, life = life };
+            fx.update = (f, t) =>
+            {
+                f.mat.SetVector(FrameId, new Vector4(d.cols, d.rows, Mathf.Min(d.frames - 1, Mathf.Floor(t * d.frames)), 0));
+                var c = tint;
+                c.a *= 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.75f, 1, t));
+                f.mat.SetColor(ColorId, c);
+            };
+            live.Add(fx);
+        }
+
+        // A hit's spark from the pack: light / medium / heavy by its power (0..1), turned along the launch.
+        void SheetHit(SimEvent e, float power, Vector2 at)
+        {
+            string name = power < 0.3f ? "hit-light" : power < 0.65f ? "hit-medium" : "hit-heavy";
+            float ang = (float)e.angle;
+            bool left = e.dx < 0;
+            Sheet(name, at.x, at.y, 16 + 26 * power, Color.white, true, left ? 180 - ang : ang, left, 1, -3.7f);
+        }
+    }
+}

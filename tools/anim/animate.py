@@ -396,6 +396,35 @@ def exaggerate(nk, mv, spec_amp):
 AMP = None  # the spec's EXAGGERATE, set once the spec is loaded
 
 
+# --- recoveries: attacks start from and settle back into the fighter's stance ----------------------------------------------
+# A ground attack (data kind "ground") starts from the idle clip's first pose and recovers into it, an aerial (kind "air")
+# from and into the air clip's: so the game's blend into the move and back out of it has nothing to cover (no dropping to
+# the bind pose between a strike and the guard). Where the recovery is long enough, it dips a little past the stance and
+# settles back up into it (weight landing back on the feet). A move's "recover": False keeps the old rest-pose ending.
+# Specials do the same into the stance (a helpless up special into the helpless fall, the break into the air pose).
+def stance_of(name):
+    for m in spec.MOVES:
+        if m["move"] == name and m.get("keys"):
+            k = m["keys"][0]
+            return dict(k[1]) if k[0] == 0 else None
+    return None
+
+
+STANCES = {}
+def recovery_base(mv):
+    if mv.get("loop") or "state" in mv or mv.get("recover") is False: return None
+    data = mv.get("data") or {}
+    kind = data.get("kind")
+    src = {"ground": "idle", "air": "air"}.get(kind)
+    # specials: into the stance, a helpless one (an up special) into the helpless fall, the break (a flip away) into the
+    # air; a Circuit Breaker's cutscene clips chain into each other and are left alone
+    if kind == "special" and not mv["move"].startswith("breaker"):
+        src = "fallSpecial" if data.get("helpless") else "air" if mv["move"] == "burst" else "idle"
+    if src is None: return None
+    if src not in STANCES: STANCES[src] = stance_of(src)
+    return STANCES[src]
+
+
 def frames_of(mv):
     last = mv["frames"] - 1
     keys = []
@@ -404,6 +433,25 @@ def frames_of(mv):
             keys[-1] = (item[0], dict(keys[-1][1], **item[1])) + tuple(item[2:] or keys[-1][2:])
         else:
             keys.append(tuple(item))
+    base = recovery_base(mv)
+    if base is not None:
+        # from the stance: frame 0 is it (under the move's own frame-0 values); a key's None ("back to neutral") is it too
+        keys = [(f, {n: (base[n] if v is None and n in base else v) for n, v in k.items()}) + tuple(rest)
+                for f, k, *rest in keys]
+        # (a get-up or ledge attack starts lying down or hanging: it only recovers into the stance)
+        if mv.get("from_stance", not mv["move"].startswith(("getup", "ledge"))):
+            if keys[0][0] != 0: keys.insert(0, (0, dict(base)))
+            else: keys[0] = (0, dict(base, **keys[0][1])) + tuple(keys[0][2:])
+        if keys[-1][0] < last:
+            gap = last - keys[-1][0]
+            if gap >= 8 and "hips" in base:  # the settle: a touch low and forward, then up into the stance
+                h = dict(base["hips"]) if isinstance(base["hips"], dict) else {}
+                at = tuple(h.get("at", Z3))
+                h["at"] = (at[0], at[1] - 0.012, at[2])
+                rot = tuple(h.get("rot", Z3))
+                h["rot"] = (rot[0] + 3, rot[1], rot[2])
+                keys.append((last - max(3, gap // 3), dict(base, hips=h), "out"))
+            keys.append((last, dict(base), mv.get("end_ease", "inout")))
     if keys[0][0] != 0: keys.insert(0, (0, {}))
     if keys[-1][0] < last:
         rest = {}

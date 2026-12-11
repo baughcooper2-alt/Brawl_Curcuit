@@ -47,6 +47,9 @@ namespace BrawlCircuit.Sim
         public static double BUFFER_FRAMES, STICK_DEADZONE, STICK_WALK_MIN, WALK_CREEP, WALK_CURVE_TO, STICK_TILT, STICK_SMASH, STICK_FLICK_FROM, SMASH_WINDOW,
             CROUCH_Y, PLATFORM_DROP_Y, FASTFALL_Y, TAPJUMP_Y, CSTICK_THRESHOLD;
         // Ground / air
+        // MOVEMENT_PACE: every fighter's movement on every MOVEMENT preset played this much slower (MovementFeel.Use):
+        // speeds times it, accelerations and gravity times its square, so jumps keep their height and take longer
+        public static double MOVEMENT_PACE = 1;
         public static double JUMP_SQUAT, LANDING_LAG_NORMAL, TURN_FRAMES, DASH_TURN_MIN_FRAME, SKID_FRAMES, RUN_TURN_FRAMES,
             FASTFALL_MIN_VY, PLATFORM_DROP_FRAMES;
         // Knockback. A tumble launch plays out LAUNCH_BURST_MAX times faster at LAUNCH_BURST_FULL knockback (from 1 at the

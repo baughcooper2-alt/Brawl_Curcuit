@@ -46,10 +46,10 @@ namespace BrawlCircuit
         public float hoverInTime = 0.1f;
         public float hoverOutTime = 0.14f;
         [Tooltip("How much white is laid over a hovered box's picture (0..1).")]
-        [Range(0, 0.5f)] public float hoverBrighten = 0.1f;
+        [Range(0, 0.5f)] public float hoverBrighten = 0.22f;
         [Tooltip("How much a hovered box and its word grow (1 = not at all).")]
-        public float hoverScale = 1.012f;
-        public float hoverLabelScale = 1.04f;
+        public float hoverScale = 1.06f;
+        public float hoverLabelScale = 1.1f;
         [Tooltip("A clicked box's squeeze; its action goes when it ends.")]
         public float pressTime = 0.16f;
         public float pressScale = 0.965f;

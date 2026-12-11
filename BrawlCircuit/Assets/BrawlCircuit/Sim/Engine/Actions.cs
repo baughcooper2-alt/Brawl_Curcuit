@@ -2401,7 +2401,8 @@ namespace BrawlCircuit.Sim
             f.shieldHP = 0;
             f.grounded = false;
             f.groundId = -1;
-            f.vy = Mech.SHIELD_BREAK_VY;
+            // (times MOVEMENT_PACE squared: under the slower gravity it stays up as long as ever, so the 5 s stun keeps its dizzy part)
+            f.vy = Mech.SHIELD_BREAK_VY * Mech.MOVEMENT_PACE * Mech.MOVEMENT_PACE;
             f.vx = 0;
             f.EnterStateDeferred(FState.SHIELD_BREAK);
             w.Emit("shieldBreak", f);

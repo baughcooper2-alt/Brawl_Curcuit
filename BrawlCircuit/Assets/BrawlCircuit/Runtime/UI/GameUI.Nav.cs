@@ -86,7 +86,27 @@ namespace BrawlCircuit
                 if (!hoverStyles.TryGetValue(st, out var hs)) hoverStyles[st] = hs = new GUIStyle(st) { normal = st.hover };
                 st = hs;
             }
+            // lit (pointed at or the controller's): it pops up a little and glows (a soft bloom and a bright edge), eased
+            // in and out; a text button only (a tile drawn by its caller, with an empty label, lights itself)
+            bool lit = GUI.enabled && (focused || r.Contains(Event.current.mousePosition));
+            float he = string.IsNullOrEmpty(text) ? 0 : SelEase(SelHover("nav" + text + "@" + Mathf.Round(r.x / 40) + "," + Mathf.Round(r.y / 40), lit));
+            var m0 = GUI.matrix;
+            if (he > 0.001f)
+            {
+                if (Event.current.type == EventType.Repaint)
+                {
+                    float pulse = SelCalm ? 1 : 0.8f + 0.2f * Mathf.Sin(Time.unscaledTime * 6);
+                    Glow(r.center, Mathf.Max(r.width * 0.62f, r.height * 1.4f), new Color(Neon.r, Neon.g, Neon.b, 0.35f * he * pulse));
+                }
+                if (!SelCalm) GUIUtility.ScaleAroundPivot(Vector2.one * (1 + 0.06f * he), r.center);
+            }
             bool clicked = GUI.Button(r, text, st);
+            if (he > 0.001f && Event.current.type == EventType.Repaint)
+            {
+                Fill(r, new Color(1, 1, 1, 0.1f * he), false);
+                Frame(new Rect(r.x - 2, r.y - 2, r.width + 4, r.height + 4), new Color(Neon.r, Neon.g, Neon.b, 0.9f * he), 2);
+            }
+            GUI.matrix = m0;
             if (focused) FocusFrame(FocusShown(r)); // (the frame glides from the last button to this one, like the menu's pointer)
             if (navPress.HasValue && SameRect(navPress.Value, r) && GUI.enabled)
             {

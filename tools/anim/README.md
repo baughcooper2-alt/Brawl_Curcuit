@@ -48,6 +48,13 @@ planted feet don't slide and the hips don't tear. On each hit frame the pose is 
 reach and timing. A move that tears when smoothed is baked as keyed (the report's `"smooth": false`); a move's own
 `"smooth": False` turns it off.
 
+Attacks start from and recover into the fighter's stance. A ground attack (data kind `ground`) starts on the idle clip's
+first pose and ends on it; an aerial (kind `air`) uses the air clip's first pose. A key's `None` ("back to neutral") means
+that stance, not the bind pose. When the recovery after the last key is 8 frames or more, the hips dip a little low and
+forward, then settle up into the stance. Get-up and ledge attacks only recover into it (they start lying down or hanging).
+Specials do the same into the stance; a helpless one (an up special) recovers into the helpless fall's first pose and
+the break (`burst`) into the air pose. Circuit Breaker clips are left as they are. `"from_stance": False` skips the start, `"recover": False` the whole thing.
+
 A spec's `DESIGN_HEIGHT` is the height its box sizes were written for. After `scale_fighter.py` changes `HEIGHT`, `apply.py`
 scales the spec's radii, events, holds, reflectors, throw points and shots by `HEIGHT / DESIGN_HEIGHT`.
 

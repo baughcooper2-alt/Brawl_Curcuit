@@ -62,7 +62,8 @@ namespace BrawlCircuit.Sim
                 f.vy = -def.fastFall;
                 return;
             }
-            double cap = def.maxFall * f.fallCapMult, g = def.gravity * f.gravityMult;
+            bool unpaced = Unpaced(f);
+            double cap = (unpaced ? def.hitMaxFall : def.maxFall) * f.fallCapMult, g = (unpaced ? def.hitGravity : def.gravity) * f.gravityMult;
             // a sped-up launch (Combat.LaunchScale) falls on its faster clock while the hitstun lasts: gravity s² times, and
             // s times the speed they'd fall at on the plain one (which see-saws just under the cap, about cap - g on average),
             // so the arc keeps its shape and just plays out sooner
@@ -406,10 +407,15 @@ namespace BrawlCircuit.Sim
         // Whether a launch (kbx / kby as it was this tick, f.vy after this tick's gravity) carries someone at
         // `fromY` (their feet) up to `toY`: their flight played forward, the launch dying away at its decay (s² faster for a sped-up
         // launch) and gravity pulling, as the sim moves them (and the crowd's danger reading, CrowdBrain.DangerOf, plays it).
+        // Launched or in a special: falls by the unpaced gravity (CharacterDef.hitGravity: MOVEMENT_PACE slows movement only).
+        static bool Unpaced(Fighter f) => f.state == FState.HITSTUN || f.state == FState.TUMBLE || f.state == FState.SPECIAL;
+
         public static bool WouldReach(Fighter f, CharacterDef def, double kbx, double kby, double fromY, double toY)
         {
             double s = Math.Max(1, f.launchScale), y = fromY, vy = f.vy;
-            double decay = Math.Max(1e-3, Mech.LAUNCH_DECAY) * s * s, g = def.gravity * f.gravityMult, cap = def.maxFall * f.fallCapMult;
+            bool unpaced = Unpaced(f);
+            double decay = Math.Max(1e-3, Mech.LAUNCH_DECAY) * s * s, g = (unpaced ? def.hitGravity : def.gravity) * f.gravityMult,
+                cap = (unpaced ? def.hitMaxFall : def.maxFall) * f.fallCapMult;
             bool hit = f.state == FState.HITSTUN || f.state == FState.TUMBLE;
             for (int i = 0; i < 600; i++)
             {

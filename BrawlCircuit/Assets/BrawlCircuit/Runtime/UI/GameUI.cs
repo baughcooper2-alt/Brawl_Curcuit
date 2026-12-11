@@ -931,6 +931,7 @@ namespace BrawlCircuit
         // last, the current one framed; pick one to go back with it. The PLATFORMS switch adds the standard
         // platforms to every stage without its own. Mouse or controller (B / Esc: back).
         GUIStyle stageGridHint;
+        GUIStyle stageTileName;
         void DrawStages(float w, float h)
         {
             var e = Event.current;
@@ -956,13 +957,22 @@ namespace BrawlCircuit
             // the grid of pictures on the left (like Smash: pictures only, the type emblem in a corner), the close-up panel on the right
             float panelW = Mathf.Clamp(w * 0.31f, 300, 520), y0 = 84, bottom = h - 96;
             float gx0 = 28, gx1 = w - panelW - 52;
-            int cols = 4, rows;
-            float gap = 10, tw, th;
+            // each tile: the stage's picture (16:9) over a band with its name; as big as fits, up to 400 across
+            int cols = Mathf.Clamp(l.Count <= 4 ? 2 : 3, 1, 14), rows;
+            float gap = 14, tw, th, band;
             while (true)
             {
                 rows = (l.Count + cols - 1) / cols;
-                tw = Mathf.Min(230, (gx1 - gx0 - (cols - 1) * gap) / cols);
-                th = tw * 0.56f;
+                tw = Mathf.Min(400, (gx1 - gx0 - (cols - 1) * gap) / cols);
+                band = Mathf.Round(Mathf.Clamp(tw * 0.12f, 22, 44));
+                th = tw * 0.5625f + band;
+                if (rows * (th + gap) > bottom - y0 && cols < 14)
+                {
+                    // too tall: the same columns, smaller tiles, before another column
+                    float fitH = (bottom - y0) / rows - gap;
+                    float fitW = (fitH - 22) / 0.5625f;
+                    if (fitW >= 200 && fitW < tw) { tw = fitW; band = Mathf.Round(Mathf.Clamp(tw * 0.12f, 22, 44)); th = tw * 0.5625f + band; }
+                }
                 if (rows * (th + gap) <= bottom - y0 || cols >= 14) break;
                 cols++;
             }
@@ -991,7 +1001,17 @@ namespace BrawlCircuit
                 float grow = (SelCalm ? 1 : 1 + 0.035f * he) * SelSqueeze(hk);
                 if (grow != 1) GUIUtility.ScaleAroundPivot(Vector2.one * grow, r.center);
                 Fill(r, new Color(0.04f, 0.06f, 0.12f, 0.95f));
-                var pic = new Rect(r.x + 2, r.y + 2, r.width - 4, r.height - 4);
+                var pic = new Rect(r.x + 2, r.y + 2, r.width - 4, r.height - band - 2);
+                // the name band under the picture: the stage's name, sized to fit, lit with the tile
+                var nb = new Rect(r.x + 2, pic.yMax, r.width - 4, band - 2);
+                Fill(nb, Color.Lerp(new Color(0.06f, 0.09f, 0.2f, 0.98f), new Color(0.1f, 0.22f, 0.48f, 1f), he), false);
+                Fill(new Rect(nb.x, nb.y, nb.width, 2), Color.Lerp(new Color(SelEdge.r, SelEdge.g, SelEdge.b, 0.5f), Neon, he), false);
+                string nm = id == "random" ? "RANDOM" : (GameData.Stage(id)?.name ?? id).ToUpperInvariant();
+                stageTileName ??= new GUIStyle(title) { alignment = TextAnchor.MiddleCenter, clipping = TextClipping.Clip, wordWrap = false };
+                int fs = Mathf.RoundToInt(band * 0.56f);
+                stageTileName.fontSize = fs;
+                while (fs > 10 && stageTileName.CalcSize(new GUIContent(nm)).x > nb.width - 12) stageTileName.fontSize = --fs;
+                OutlinedText(nb, nm, stageTileName, Color.Lerp(new Color(0.88f, 0.92f, 1f), Color.white, he), 1.5f);
                 var thumb = id == "random" ? null : TryStageThumb(id);
                 if (thumb != null)
                 {

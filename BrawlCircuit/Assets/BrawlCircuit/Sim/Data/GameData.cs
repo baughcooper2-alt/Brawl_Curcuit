@@ -1391,6 +1391,9 @@ namespace BrawlCircuit.Sim
         public int modelColor, modelAccent;
         public double weight, walkSpeed, walkAccel, initialDash, runSpeed, runAccel, traction, airSpeed, airAccelBase, airAccelAdd,
             airFriction, gravity, maxFall, fastFall, fullHop, shortHop, doubleJump, jumpHSpeed, jumpMomentum, height;
+        // gravity and fall cap without Mech.MOVEMENT_PACE (MovementFeel.Use): what launches and specials fall by, so a
+        // slower movement pace never changes how far a hit sends someone or how high a special rises
+        public double hitGravity, hitMaxFall;
         public double dodgeScale = 1, dodgeSpeed = 1; // roll distances / air dodge speed vs a ~23-unit fighter
         public int dashFrames, doubleJumps;
         public double ecbW, ecbH, ledgeHangX, ledgeHangY, shieldY, shieldR;
@@ -1499,6 +1502,8 @@ namespace BrawlCircuit.Sim
                 height = Json.Num(o, "height"), shieldY = Json.Num(o, "shieldY"), shieldR = Json.Num(o, "shieldR"),
                 dodgeScale = Json.Num(o, "dodgeScale", 1), dodgeSpeed = Json.Num(o, "dodgeSpeed", 1),
             };
+            c.hitGravity = c.gravity; // (until MovementFeel.Use sets the match's)
+            c.hitMaxFall = c.maxFall;
             var ecb = Json.Obj(o, "ecb");
             c.ecbW = Json.Num(ecb, "w");
             c.ecbH = Json.Num(ecb, "h");

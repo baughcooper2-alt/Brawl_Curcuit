@@ -21,6 +21,9 @@
 //     0: the classic rule, letting go any time on the way up cuts the jump short (Actions.CutJump).
 //   * mech: Mech constants this preset sets (hitlag, HITBOXES_IN_HITLAG...), every other preset putting them back to
 //     mechanics.json's own values.
+//   * Mech.MOVEMENT_PACE (mechanics.json) slows every preset alike: speeds times it, accelerations, traction, air friction
+//     and gravity times its square (the same motion played slower; jumps the same height). Launches and specials fall by
+//     hitGravity / hitMaxFall, the preset's numbers without the pace, so hits and recoveries reach as far as before.
 //   * SimWorld.Create calls Use(cfg.movement) for every match, so both machines of an online match (NetSetup.movement)
 //     play the same numbers. Nothing else writes these CharacterDef fields.
 // =============================================================================
@@ -53,7 +56,7 @@ namespace BrawlCircuit.Sim
         sealed class Base
         {
             public double walkSpeed, walkAccel, initialDash, runSpeed, runAccel, traction, airSpeed, airAccelBase, airAccelAdd,
-                gravity, maxFall, fastFall, fullHop, shortHop, doubleJump, jumpHSpeed;
+                gravity, maxFall, fastFall, fullHop, shortHop, doubleJump, jumpHSpeed, airFriction;
         }
         static readonly Dictionary<CharacterDef, Base> bases = new Dictionary<CharacterDef, Base>();
 
@@ -102,7 +105,8 @@ namespace BrawlCircuit.Sim
         {
             Current = Clamp(i);
             var p = presets[Current];
-            double jump = Math.Sqrt(p.gravity);
+            double pace = Mech.MOVEMENT_PACE > 0 ? Mech.MOVEMENT_PACE : 1, pace2 = pace * pace;
+            double jump = Math.Sqrt(p.gravity * pace2);
             foreach (var kv in mechBase)
                 MechField(kv.Key)?.SetValue(null, p.mech.TryGetValue(kv.Key, out var v) ? v : kv.Value);
             foreach (var d in GameData.Characters.Values)
@@ -115,22 +119,26 @@ namespace BrawlCircuit.Sim
                         runAccel = d.runAccel, traction = d.traction, airSpeed = d.airSpeed, airAccelBase = d.airAccelBase,
                         airAccelAdd = d.airAccelAdd, gravity = d.gravity, maxFall = d.maxFall, fastFall = d.fastFall,
                         fullHop = d.fullHop, shortHop = d.shortHop, doubleJump = d.doubleJump, jumpHSpeed = d.jumpHSpeed,
+                        airFriction = d.airFriction,
                     };
                     bases[d] = b;
                 }
-                d.walkSpeed = b.walkSpeed * p.ground;
-                d.initialDash = b.initialDash * p.ground;
-                d.runSpeed = b.runSpeed * p.ground;
-                d.walkAccel = b.walkAccel * p.accel;
-                d.runAccel = b.runAccel * p.accel;
-                d.traction = b.traction * p.traction;
-                d.airSpeed = b.airSpeed * p.air;
-                d.jumpHSpeed = b.jumpHSpeed * p.air;
-                d.airAccelBase = b.airAccelBase * p.airAccel;
-                d.airAccelAdd = b.airAccelAdd * p.airAccel;
-                d.gravity = b.gravity * p.gravity;
-                d.maxFall = b.maxFall * p.fall;
-                d.fastFall = b.fastFall * p.fall;
+                d.walkSpeed = b.walkSpeed * p.ground * pace;
+                d.initialDash = b.initialDash * p.ground * pace;
+                d.runSpeed = b.runSpeed * p.ground * pace;
+                d.walkAccel = b.walkAccel * p.accel * pace2;
+                d.runAccel = b.runAccel * p.accel * pace2;
+                d.traction = b.traction * p.traction * pace2;
+                d.airSpeed = b.airSpeed * p.air * pace;
+                d.jumpHSpeed = b.jumpHSpeed * p.air * pace;
+                d.airAccelBase = b.airAccelBase * p.airAccel * pace2;
+                d.airAccelAdd = b.airAccelAdd * p.airAccel * pace2;
+                d.airFriction = b.airFriction * pace2;
+                d.gravity = b.gravity * p.gravity * pace2;
+                d.maxFall = b.maxFall * p.fall * pace;
+                d.hitGravity = b.gravity * p.gravity;
+                d.hitMaxFall = b.maxFall * p.fall;
+                d.fastFall = b.fastFall * p.fall * pace;
                 d.fullHop = b.fullHop * jump * Math.Sqrt(p.fullHopHeight);
                 d.shortHop = b.shortHop * jump * Math.Sqrt(p.shortHopHeight);
                 d.doubleJump = b.doubleJump * jump * Math.Sqrt(p.doubleJumpHeight);

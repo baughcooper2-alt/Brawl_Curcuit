@@ -157,6 +157,8 @@ namespace BrawlCircuit.View
         HashSet<string> fistsOpen = new HashSet<string>();  // ModelProfile.fistsOpen
         readonly List<List<ViewBone>> fistCurl = new List<List<ViewBone>>(); // ModelProfile.fistCurl: each hand's finger turns
         Renderer[] fistMesh, openHands;
+        bool squatJump;     // left the ground out of a jump squat: the squat clip's push-off plays out over the first air frames
+        const float TakeoffFrames = 7;
         bool crouchLow;     // crouchPlay: already down (back from a down tilt), so the squat doesn't replay
         float tuck;         // crouchTuck: 0 standing .. 1 folded up
         readonly Dictionary<string, float> strides = new Dictionary<string, float>(); // this fighter's own walk / run clip strides
@@ -2038,6 +2040,8 @@ namespace BrawlCircuit.View
             // Frame counters only tick at 60 Hz; add the render interpolation so
             // clips advance smoothly on faster displays.
             float fr = f.stateFrame + subFrame;
+            if (f.state == FState.JUMP_SQUAT) squatJump = true;
+            else if (f.state != FState.AIR || f.stateFrame > TakeoffFrames || f.vy <= 0 || f.jumpsUsed > 1) squatJump = false;
             if (showClip != null)
             {
                 if (!showOnce) return new Sel { key = "show:" + showClip, clip = showClip, loop = true, value = showClipTime };
@@ -2154,7 +2158,11 @@ namespace BrawlCircuit.View
                     return State("crouch", false, u);
                 }
                 case FState.CROUCH: return State("crouch", false, 0.3f);
-                case FState.JUMP_SQUAT: return State("jumpSquat", false, Mathf.Min(1, fr / 3f) * 0.45f);
+                // the jump: down into the squat over its frames (knees bent, arms back), then up off the floor, the squat clip's
+                // push-off (legs driving straight, arms thrown up) played out over the first air frames before the air pose
+                case FState.JUMP_SQUAT: return State("jumpSquat", false, Mathf.Min(1, fr / Mathf.Max(1f, (float)Mech.JUMP_SQUAT)) * 0.42f);
+                case FState.AIR when squatJump && HasState("jumpSquat"):
+                    return State("jumpSquat", false, 0.42f + 0.58f * Mathf.Min(1, fr / TakeoffFrames));
                 case FState.LANDING: return State("land", false, Mathf.Min(1, fr / (float)Mathf.Max(2, f.landLag)));
                 case FState.AIR when f.hovering && rig.states.ContainsKey("hover"): return State("hover", true, time); // Bill hanging in the air
                 case FState.AIR when f.jumpsUsed > 1 && f.stateFrame < DjumpLen() && rig.states.ContainsKey("djump"): return State("djump", false, fr / DjumpLen()); // own double jump (a flipper flap), at its own length
@@ -2710,19 +2718,19 @@ namespace BrawlCircuit.View
             {
                 case "jumpSquat": return 2;                                // the take-off shows at once
                 case "land": return fr.StartsWith("move:") ? 2 : 3;        // touching down (out of an aerial: its landing)
-                case "airArc": case "air": case "fall":                    // off the ground, out of an air jump or an aerial
-                    return fr == "jumpSquat" ? 2 : fr == "djump" ? 6 : fr.StartsWith("move:") ? 5 : 4;
+                case "airArc": case "air": case "fall":                    // off the ground (after the push-off), out of an air jump or an aerial
+                    return fr == "jumpSquat" ? 6 : fr == "djump" ? 8 : fr.StartsWith("move:") ? 6 : 6;
                 case "djump": return 2;
-                case "runStart": return 3;
-                case "turn": return 2;
-                case "skid": return 4;
-                case "runTurn": return 3;
+                case "runStart": return 4;
+                case "turn": return 3;
+                case "skid": return 5;
+                case "runTurn": return 4;
                 case "walk": case "run": case "dash":                      // held movement flowing on out of a landing / turn / stop
-                    return fr == "land" || fr == "runStart" || fr == "turn" ? 4 : fr == "skid" ? 5 : 6;
-                case "idle": return fr == "skid" ? 8 : fr == "turn" ? 5 : fr == "land" ? 6 : fr.StartsWith("move:") ? 8 : 7;
+                    return fr == "land" || fr == "runStart" || fr == "turn" ? 6 : fr == "skid" || fr == "runTurn" ? 7 : 8;
+                case "idle": return fr == "skid" ? 11 : fr == "turn" ? 7 : fr == "land" ? 8 : fr.StartsWith("move:") ? 10 : 9;
             }
-            if (fr.StartsWith("move:")) return 9;
-            return 7;
+            if (fr.StartsWith("move:")) return 11;
+            return 9;
         }
 
         // --- Footsteps -------------------------------------------------------------------------------------

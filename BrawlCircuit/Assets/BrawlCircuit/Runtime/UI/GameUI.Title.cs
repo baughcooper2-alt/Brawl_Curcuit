@@ -401,6 +401,15 @@ namespace BrawlCircuit
                 GUI.matrix = m * Matrix4x4.Translate(c + (Vector3)off) * Matrix4x4.Scale(new Vector3(scale, scale, 1)) * Matrix4x4.Translate(-c);
                 var acc = TileAccent[page][i];
                 float flash = p;
+                // lit: a wide soft bloom behind it, a pulsing outer halo, then its own glow
+                if (g > 0.01f)
+                {
+                    float pulse = still ? 1 : 0.8f + 0.2f * Mathf.Sin(time * 5.5f);
+                    Glow(r.center, Mathf.Max(r.width, r.height) * 0.75f, new Color(acc.r, acc.g, acc.b, 0.45f * g * pulse * enter));
+                    float grow = 0.07f * g;
+                    var halo = new Rect(r.x - r.width * grow / 2, r.y - r.height * grow / 2, r.width * (1 + grow), r.height * (1 + grow));
+                    Tinted(halo, art.glow, new Color(acc.r, acc.g, acc.b, 0.75f * g * pulse * enter));
+                }
                 Tinted(r, art.glow, new Color(acc.r, acc.g, acc.b, Mathf.Clamp01(g + flash) * enter));
                 Tinted(r, art.art, wip ? new Color(0.5f, 0.5f, 0.56f, enter) : new Color(1, 1, 1, enter));
                 Tinted(r, art.mask, new Color(1, 1, 1, (menuSet.hoverBrighten * g + 0.45f * flash) * enter));

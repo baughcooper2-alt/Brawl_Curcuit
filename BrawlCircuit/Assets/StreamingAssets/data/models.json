@@ -138,7 +138,12 @@
         "run": 1.196,
         "dash": 1.196
       },
-      "moves": {}
+      "moves": {
+        "custom_my_jab": [
+          "custom::darwin/my_jab",
+          0.2963
+        ]
+      }
     },
     "duddud": {
       "file": "assets/models/duddud.glb",

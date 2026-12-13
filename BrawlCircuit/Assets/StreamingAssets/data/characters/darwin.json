@@ -2376,6 +2376,11 @@
       "total": 70,
       "events": [
         {
+          "f": 12,
+          "t": "voice",
+          "id": "darwin_laugh"
+        },
+        {
           "f": 18,
           "t": "fx",
           "id": "psyRing",

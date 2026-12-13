@@ -1132,7 +1132,15 @@ namespace BrawlCircuit
 
         const float EntranceDropFrac = 1.6f; // (the flash: about where they appear, above their spot)
 
-        public void Announce(string line) => sfx?.Announce(line);
+        public void Announce(string line, string fallback = null) => sfx?.Announce(line, fallback);
+
+        // The results' jingle (sounds/ui/results_jingle: the looks-and-feel pack's), once, the playlist ducked under it.
+        float jingleUntil = -1;
+        public void ResultsJingle()
+        {
+            float len = sfx != null ? sfx.PlayJingle("ui/results_jingle", 0.9f) : 0;
+            if (len > 0) jingleUntil = Time.unscaledTime + len;
+        }
 
         // The name of the look a fighter is in (its skin's, or its own colour's): a duo's partner by its partnerProfile.
         public static string SkinNameOf(Fighter f, int alt)
@@ -1270,6 +1278,7 @@ namespace BrawlCircuit
             float dt = Mathf.Min(Time.unscaledDeltaTime, 0.25f);
             float dtFrames = Mathf.Min(4, dt * 60);
             viewTime += dt;
+            music.jingleDuck = Mathf.MoveTowards(music.jingleDuck, Time.unscaledTime < jingleUntil ? 0.2f : 1, dt * (Time.unscaledTime < jingleUntil ? 4 : 1));
             music.Update();
 
             if (mode == Mode.Menu && ui.StartPressedOnPad()) RequestStart();

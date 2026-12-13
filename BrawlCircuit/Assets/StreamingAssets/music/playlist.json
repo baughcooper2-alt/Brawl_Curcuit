@@ -5,6 +5,9 @@
     { "file": "shinobi_overdrive.ogg", "title": "Shinobi Overdrive" },
     { "file": "neon_grid.ogg", "title": "Neon Grid" },
     { "file": "gold_rush.ogg", "title": "Gold Rush" },
-    { "file": "glorious.ogg", "title": "Glorious" }
+    { "file": "glorious.ogg", "title": "Glorious" },
+    { "file": "circuit_theme.ogg", "title": "Circuit Theme" },
+    { "file": "arena_lights.ogg", "title": "Arena Lights" },
+    { "file": "canopy_drums.ogg", "title": "Canopy Drums" }
   ]
 }

@@ -271,6 +271,18 @@ namespace BrawlCircuit.Audio
         // A menu sound (StreamingAssets/sounds/<id>.wav: "ui/system_fixed_s"...).
         public void PlayUi(string id, float vol = 0.8f) => Play(File(id), vol);
 
+        // A short piece of music (the results jingle: ui/results_jingle) at its own pitch; its length in seconds (0: none).
+        public float PlayJingle(string id, float vol = 0.9f)
+        {
+            var clip = File(id);
+            if (clip == null) return 0;
+            var v = voices[next];
+            next = (next + 1) % voices.Length;
+            v.pitch = 1;
+            v.PlayOneShot(clip, vol * volume);
+            return clip.length;
+        }
+
         // Cuphead's meter: a bell when a hit fills a card, a run of them when it fills the fifth (his Super's ready).
         void CardChime(SimWorld w, SimEvent e)
         {
@@ -308,9 +320,9 @@ namespace BrawlCircuit.Audio
         // Seconds until the announcer's current line is over (0: he's quiet): a fighter's line waits for it.
         public float AnnouncerLeft => announcer.isPlaying && announcer.clip != null ? Mathf.Max(0, announcer.clip.length - announcer.time) : 0;
 
-        public void Announce(string line)
+        public void Announce(string line, string fallback = null)
         {
-            var clip = File("announcer/" + line);
+            var clip = File("announcer/" + line) ?? (fallback != null ? File("announcer/" + fallback) : null);
             if (clip == null) return;
             announcer.Stop();
             announcer.clip = clip;
@@ -320,10 +332,12 @@ namespace BrawlCircuit.Audio
 
         // FIGHT! as the match starts and GAME! at the end (TIME! when the clock ended it). The 3, 2, 1 is on screen only (no
         // call): it runs under the last fighter's entry line, so FIGHT! is the first thing he says. Sudden Death's own 3, 2, 1
-        // gets FIGHT! again.
+        // gets FIGHT! again. With the announcer's "Ready... FIGHT!" (announcer/ready_fight) it starts near the countdown's end,
+        // timed so its FIGHT! lands on the first frame of play (the animated READY / FIGHT!: GameUI.MatchIntro.cs).
         SimWorld calledWorld;
         string called;
         bool counted;
+        const int ReadyFightLead = 61; // frames from the cue's start to its FIGHT! (1.02 s: tools/sounds/install_looks_audio.py)
 
         public void OnPhase(SimWorld w)
         {
@@ -332,14 +346,16 @@ namespace BrawlCircuit.Audio
             if (w.phase == "countdown")
             {
                 counted = true;
-                called = null; // (Sudden Death's countdown: its own FIGHT!)
+                if (called != "ready_fight") called = null; // (Sudden Death's countdown: its own FIGHT!)
+                if (called == null && Mech.COUNTDOWN_FRAMES - w.phaseFrame <= ReadyFightLead && File("announcer/ready_fight") != null) line = "ready_fight";
             }
+            else if (w.phase == "playing" && counted && called == "ready_fight") called = "fight"; // (said as part of it)
             else if (w.phase == "playing" && counted && called == null) line = "fight";
             else if (w.phase == "gameover") line = w.timeUp && !w.suddenDeath ? "time" : "game";
             if (line != null && line != called)
             {
                 called = line;
-                Announce(line);
+                Announce(line, line == "time" ? "game" : null); // (no TIME! recorded: GAME!)
             }
         }
 
@@ -362,7 +378,11 @@ namespace BrawlCircuit.Audio
         public void OnEvents(SimWorld w)
         {
             // the clock's last 10 seconds, ticking away
-            if (w.phase == "playing" && w.breakerBy < 0 && w.timeLeft > 0 && w.timeLeft <= 600 && w.timeLeft % 60 == 0) Play(File("rules/tick"), 0.5f);
+            if (w.phase == "playing" && w.breakerBy < 0 && w.timeLeft > 0 && w.timeLeft <= 600 && w.timeLeft % 60 == 0)
+            {
+                Play(File("rules/tick"), 0.5f);
+                if (w.timeLeft <= 300) Announce("count_" + w.timeLeft / 60); // ...and the announcer counting the last five down
+            }
             foreach (var port in new List<int>(flameLast.Keys)) FlameRoar(port, false);
             foreach (var e in w.events)
             {

@@ -58,6 +58,7 @@ namespace BrawlCircuit.Audio
         public bool on = true;
         public float userVolume = 1;
         public float duck = 1; // (a cutscene's silence: GameLoop)
+        public float jingleDuck = 1; // (under the results jingle: GameLoop.ResultsJingle)
         float baseVolume = 0.45f;
         bool held;
 
@@ -209,7 +210,7 @@ namespace BrawlCircuit.Audio
                 int next = NextAfter(current);
                 if (next >= 0) Load(next);
             }
-            src.volume = baseVolume * userVolume * duck;
+            src.volume = baseVolume * userVolume * duck * jingleDuck;
             if (!on)
             {
                 if (src.isPlaying) { src.Pause(); held = true; }

@@ -791,7 +791,7 @@ MOVES = MOVES + [
               (40, {"chest": {"rot": (-6, 12, 0)}}),
               (52, {"hips": {"at": (0, 0, 0), "rot": (0, 0, 0)}, "chest": {"rot": (0, 0, 0)}, "tail": {"rot": (0, 0, 0)},
                     "arm.r": None, "arm.l": None}, "inout")],
-     "data": {"kind": "ground", "total": 60, "boxes": []}},
+     "data": {"kind": "ground", "total": 60, "events": [{"f": 10, "t": "voice", "id": "duddud_taunt_1"}], "boxes": []}},
 ]
 
 

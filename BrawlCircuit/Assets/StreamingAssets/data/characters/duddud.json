@@ -2365,7 +2365,14 @@
       "kind": "ground",
       "anim": "tauntUp",
       "total": 60,
-      "hitboxes": []
+      "hitboxes": [],
+      "events": [
+        {
+          "f": 10,
+          "t": "voice",
+          "id": "duddud_taunt_1"
+        }
+      ]
     },
     "burst": {
       "kind": "special",

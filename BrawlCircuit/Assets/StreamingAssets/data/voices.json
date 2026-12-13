@@ -2,9 +2,20 @@
   "volume": 1.0,
   "defaultCooldown": 1.5,
   "cooldowns": {},
-  "entry": {},
-  "victory": {},
-  "counter": {},
+  "entry": {
+    "darwin": "darwin_spawn",
+    "duddud": "duddud_spawn"
+  },
+  "victory": {
+    "darwin": "darwin_victory",
+    "duddud": "duddud_victory"
+  },
+  "counter": {
+    "darwin": [
+      "darwin_taunt_1",
+      "darwin_taunt_2"
+    ]
+  },
   "elimination": {},
   "events": {}
 }

@@ -697,7 +697,8 @@ MOVES = MOVES + [
                         **{"arm.r": FOCUS_R, "arm.l": FOCUS_L}), "out"),
               (40, {"hips": {"at": (0, -0.025, 0), "rot": (-10, 0, 0)}, "chest": {"rot": (-12, 0, 0)}}),
               (60, {"hips": {"at": (0, 0, 0), "rot": (0, 0, 0)}, "chest": {"rot": (0, 0, 0)}, "arm.r": None, "arm.l": None}, "inout")],
-     "data": {"kind": "ground", "total": 70, "events": [fx(18, "psyRing", 0, 22, 8), fx(30, "psyRing", 0, 24, 10)], "boxes": []}},
+     "data": {"kind": "ground", "total": 70, "events": [{"f": 12, "t": "voice", "id": "darwin_laugh"},  # (sounds/lines)
+                                                        fx(18, "psyRing", 0, 22, 8), fx(30, "psyRing", 0, 24, 10)], "boxes": []}},
 ]
 
 # --- the Surge Meter (Sim/Engine/Meter.cs) -------------------------------------------------------------------------------

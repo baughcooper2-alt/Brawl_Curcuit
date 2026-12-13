@@ -679,7 +679,7 @@ namespace BrawlCircuit.View
         }
 
         static readonly Color AirWhite = new Color(0.92f, 0.97f, 1f), Stone = new Color(0.55f, 0.47f, 0.38f);
-        static readonly Color Psy = new Color(0.62f, 0.42f, 1f), PsyPale = new Color(0.85f, 0.75f, 1f); // Darwin's psychic force
+        static readonly Color Psy = new Color(0xB6 / 255f, 0x5C / 255f, 1f), PsyPale = new Color(0xF0 / 255f, 0xD5 / 255f, 1f); // Darwin's psychic force (his palette: bright particles #B65CFF, impact core #F0D5FF)
         static readonly string[] GateNames = { "GATE OF OPENING!", "GATE OF HEALING!", "GATE OF LIFE!", "GATE OF PAIN!" };
 
         // Aang's water geyser: a column of blue water shooting up and splashing out.
@@ -1571,7 +1571,7 @@ namespace BrawlCircuit.View
                     if (!CombatFeel.Info(e, out var info)) info = new AttackInfo { power = Mathf.Clamp01((float)e.kb / 200f), fx = HitFx.Empty };
                     var contact = CombatFeel.ContactPoint(w, e);
                     ShowHit(e, info, contact);
-                    SheetHit(e, (float)info.power, contact); // (the art pack's spark over it: EffectsView.Sheets.cs)
+                    SheetHit(e, info, contact); // (the art pack's spark over it: EffectsView.Sheets.cs)
                     break;
                 }
                 case "wallBounce":
@@ -1647,7 +1647,7 @@ namespace BrawlCircuit.View
                 // a parry catching a blow: the blue parry star flashes in front of them and the blow lands as if on their
                 // shield (just letting go of the shield shows nothing). A counter move flashes the same star the moment it's
                 // pressed (counterReady); a blow it catches lands as if on a shield (EffectsView.Catch.cs).
-                case "parry": ShieldImpact(x, y, e); CounterFlash(e.port); break;
+                case "parry": ShieldImpact(x, y, e); CounterFlash(e.port); Sheet("parry-flash", x, y + HeightOf(e.port) * 0.5f, HeightOf(e.port) * 1.6f, Color.white); break;
                 case "clank": Sparks(x, y, Color.white, 10, 1.8f); Ring(x, y, Color.white, 8, 10); break;
                 case "counterReady": CounterFlash(e.port); break;
                 case "counter": ShieldImpact(x + (float)e.dx, y + (float)e.dy, e); break;
@@ -1655,23 +1655,42 @@ namespace BrawlCircuit.View
                 case "ko": KoBlast(w, e); break;
                 case "land":
                     LandPuffs(x, y, e.port, e.heavy);
-                    if (e.heavy) Sheet("landing-ring", x, y + 1, MoveSize(e.port) * 9, Color.white, true, 0, false, 1.2f);
-                    else Sheet("dust-puff", x, y + 2, MoveSize(e.port) * 6, new Color(1, 1, 1, 0.8f), false, 0, false, 1.4f);
+                    if (e.heavy)
+                    {
+                        Sheet("landing-ring", x, y + 1, MoveSize(e.port) * 9, Color.white, true, 0, false, 1.2f);
+                        Sheet("dust-puff-big", x, y, MoveSize(e.port) * 9, new Color(1, 1, 1, 0.85f), false, 0, false, 1.3f);
+                    }
+                    else Sheet("dust-puff-small", x, y, MoveSize(e.port) * 6, new Color(1, 1, 1, 0.8f), false, 0, false, 1.4f);
                     break;
                 case "pickup": Glint(x, y, 7, PickupAura, PickupRay, PickupSparkle); break;
                 case "dash": // dust kicked back off the feet
                 {
                     float size = MoveSize(e.port), back = FxFighter(e.port)?.facing ?? 1;
                     FootPuffs(x - back * size * 0.6f, y, -back * 0.45f * size, SizedCount(3, size), size * MoveDust, size * 0.8f);
+                    Sheet("skid-dust", x - back * size * 2.5f, y, size * 7, new Color(1, 1, 1, 0.8f), false, 0, back > 0, 1.3f);
                     break;
                 }
-                case "djump": Ring(x, y + 1, Color.white, 6, 14, true); if (VoidBody(FxFighter(e.port))) MonarchWings(e.port, 0.75f, 20); break; // the Knight: Monarch Wings flash
+                case "djump" when FxFighter(e.port)?.charId == "duddud": // Koko: both pistols fired straight down, the recoil his lift
+                {
+                    float gx = 2.2f;
+                    MuzzleBurst(x - gx, y - 1, Vector2.down, 7, false);
+                    MuzzleBurst(x + gx, y - 1, Vector2.down, 7, false);
+                    Flash(x, y - 2, new Color(1f, 0.94f, 0.64f), 6, 8);              // #FFF0A3
+                    Sparks(x, y - 2, new Color(1f, 0.42f, 0.09f), 10, 1.6f, 14);     // #FF6B18
+                    Smoke(x, y - 3, 4);
+                    Sheet("muzzle-flash-side", x - gx, y - 1, 9, Color.white, true, -90, false, 1.3f);
+                    Sheet("muzzle-flash-side", x + gx, y - 1, 9, Color.white, true, -90, false, 1.3f);
+                    Sheet("barrel-smoke", x, y - 4, 10, new Color(1, 1, 1, 0.7f), false, 0, false, 1.2f);
+                    break;
+                }
+                case "djump": Ring(x, y + 1, Color.white, 6, 14, true); Sheet("air-jump-ring", x, y + 1, MoveSize(e.port) * 8, Color.white, true, 0, false, 1.3f); if (VoidBody(FxFighter(e.port))) MonarchWings(e.port, 0.75f, 20); break; // the Knight: Monarch Wings flash
                 case "jump": case "shorthop": // a little dust out from under the feet
                 {
                     float size = MoveSize(e.port);
                     int n = SizedCount(2, size);
                     FootPuffs(x - size * 0.4f, y, -0.3f * size, n, size * MoveDust * 0.85f, size * 0.4f);
                     FootPuffs(x + size * 0.4f, y, 0.3f * size, n, size * MoveDust * 0.85f, size * 0.4f);
+                    if (e.type == "jump") Sheet("jump-ring", x, y, size * 7, Color.white, true, 0, false, 1.4f);
                     break;
                 }
                 case "tech": Flash(x, y + 4, Color.white, 5, 10); Ring(x, y + 0.5f, Color.white, 10, 14, true); break;
@@ -1685,7 +1704,7 @@ namespace BrawlCircuit.View
                 case "knockdown": if (slammed.Contains(e.port)) break; Dust(x, y, 8, 8); Ring(x, y + 0.5f, new Color(0.9f, 0.86f, 0.78f), 9, 14, true); break;
                 case "bounce": if (slammed.Contains(e.port)) break; Dust(x, y, 10, 10); Ring(x, y + 0.5f, Color.white, 12, 14, true); shakeRequest = Mathf.Max(shakeRequest, 1.5f); break;
                 case "ledge": Flash(x, y + 14, Color.white, 2, 8); break;
-                case "shieldBreak": ShieldShatter(x, y, e.port); break;
+                case "shieldBreak": ShieldShatter(x, y, e.port); Sheet("shield-break-shards", x, y + HeightOf(e.port) * 0.5f, HeightOf(e.port) * 2.2f, Color.white); break;
                 case "grab": GrabFlash(e.port); break; // (EffectsView.Catch.cs)
                 case "quake": Ring(x, y + 0.5f, new Color(1f, 0.67f, 0.33f), 28, 20, true); Dust(x, y, 14, 20); shakeRequest = Mathf.Max(shakeRequest, 2); break;
                 case "airdodge": Ring(x, y + 7, new Color(0.75f, 0.9f, 1f), 7, 12); break;
@@ -1785,6 +1804,11 @@ namespace BrawlCircuit.View
                 case "psyBurst":
                 {
                     float px = x + (float)e.dx, py = y + (float)e.dy, s = e.r > 0 ? (float)e.r : 6;
+                    // the polished pack's: a strong burst is the telekinetic fist's impact, a light one a curved psychic slash
+                    bool pback = (FxFighter(e.port)?.facing ?? 1) < 0;
+                    if (FxFighter(e.port)?.move == "fsmash") PsyFist(e.port, px, py); // Mindbreaker Fist: the giant fist itself
+                    if (s >= 5) Sheet("psy-fist-impact", px, py, s * 5.5f, Color.white, true, 0, pback);
+                    else Sheet("psy-slash", px, py, s * 5f, Color.white, true, 0, pback, 1.2f);
                     Flash(px, py, Psy, s * 1.4f, 10);
                     Ring(px, py, Psy, s * 1.6f, 14);
                     Sparks(px, py, Psy, 10, s * 0.3f, 16);
@@ -2232,7 +2256,12 @@ namespace BrawlCircuit.View
                             else Glint(x, y, (6 + (float)pd.r) * 0.7f, AbilityAura, AbilityRay, AbilitySparkle, true);
                             // the art pack's: a psychic shot's ring, else a muzzle flash (EffectsView.Sheets.cs)
                             if (e.id.StartsWith("psy")) Sheet("psy-ring", x, y, (float)pd.r * 5, Color.white);
-                            else Sheet("muzzle-flash", x, y, 6 + (float)pd.r * 2.5f, Color.white);
+                            else
+                            {
+                                bool back = (FxFighter(e.port)?.facing ?? 1) < 0;
+                                Sheet("muzzle-flash-side", x, y, 8 + (float)pd.r * 3f, Color.white, true, 0, back);
+                                if (FxFighter(e.port)?.charId == "duddud") Sheet("barrel-smoke", x, y + 1, 7 + (float)pd.r * 2f, new Color(1, 1, 1, 0.55f), false, 0, back, 1.1f);
+                            }
                         }
                     }
                     break;
@@ -2488,6 +2517,8 @@ namespace BrawlCircuit.View
             // Impact: a hot white pop fading out through the player's colour (stacked
             // discs make a soft-edged glow), then shock rings.
             Sheet("ko-blast", view.center.x + at.x * h, view.center.y + at.y * h, h * 0.9f, Color.white, true, ang, false, 1, -3.8f);
+            // the polished pack's blast column, shooting back toward the stage in the player's colour (its art points up)
+            Sheet("ko-blast-column", view.center.x + at.x * h, view.center.y + at.y * h, h * 0.55f, Color.Lerp(col, Color.white, 0.35f), true, ang - 90, false, 1, -3.79f);
             KoFlash(at, col, 0.75f, 24, false, 0.3f);
             KoFlash(at, Color.Lerp(col, Color.white, 0.3f), 0.5f, 20, false, 0.55f);
             KoFlash(at, Color.white, 0.34f, 14, true, 0.6f);

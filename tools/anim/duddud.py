@@ -73,29 +73,34 @@ PROJECTILES = {
 EXAGGERATE = {"rot": 1.7, "at": 1.8, "reach": 1.3, "end": 1.3}
 
 MOVES = [
-    # --- jab: left punch, right punch (the backpack takes the pistols first), then a burst of shots and a dropkick ----------
+    # --- jab: a pistol-whip, a backhand with the other pistol, then both pistols firing together and a dropkick --------------
     {"move": "jab1", "clip": "DudDud_Jab1", "frames": 22,
      "keys": [
          (0, dict(FEET, **HANDS)),
-         *handover(1, 3),
-         (3, {"arm.l": {"to": (0.06, 0.48, 0.24), "pole": (-0.3, -0.5, 1)}}, "out"),
-         (6, {"chest": {"rot": (6, -14, 0)}, "arm.l": {"to": (0.25, 0.43, 0.10), "pole": ELBOW_L}}, "in"),
-         (10, {"arm.l": {"to": (0.23, 0.43, 0.11), "pole": ELBOW_L}}),
-         *finish(19, "arm.l", chest={"rot": (0, 0, 0)}),
+         # the leading pistol pulled in to the shoulder, its backpack arm folding back; then its side swung into them
+         (3, {"arm.l": {"to": (0.06, 0.50, 0.12), "pole": (-0.3, -0.5, 1), "hand": (0, 0, 40)}, "chest": {"rot": (0, 8, 0)},
+              "mech.l": {"to": (-0.10, 0.74, 0.36), "pole": MECH_L}, "tail": {"rot": (-4, 10, 0)}}, "out"),
+         (6, {"chest": {"rot": (6, -16, 0)}, "arm.l": {"to": (0.26, 0.44, 0.06), "pole": ELBOW_L, "hand": (0, 0, -35)},
+              "mech.l": {"to": (0.20, 0.68, 0.36), "pole": MECH_L}, "tail": {"rot": (-4, -12, 0)}}, "in"),
+         (10, {"arm.l": {"to": (0.23, 0.44, 0.08), "pole": ELBOW_L, "hand": (0, 0, -25)}, "mech.l": {"to": REST_TIP_L, "pole": MECH_L}}),
      ],
      "hits": [{"frame": 6, "bone": "hand.l"}, {"frame": 6, "bone": "lowerarm.l", "t": 0.5}],
      "data": {"kind": "ground", "total": 22, "next": "jab2", "window": [7, 13],
               "boxes": [box(0, 6, 7, 2.8, 2.5, 361, 18, 25), box(1, 6, 7, 2.4, 2.5, 361, 18, 25)]}},
 
-    # (jab2 and jab3 start with the pistols already in the claws: they're cancelled into from jab1 / jab2, whose window
-    # closes before the claws start handing the pistols back; jab3's shots go round while Attack is held, then the dropkick)
+    # (the pistols stay in his hands through all three; jab3's shots go round while Attack is held, then the dropkick)
     {"move": "jab2", "clip": "DudDud_Jab2", "frames": 22,
      "keys": [
-         (0, dict(FEET, **CLAWS_UP)),
-         (3, {"arm.r": {"to": (0.04, 0.48, -0.18), "pole": (-0.3, -0.5, -1)}}, "out"),
-         (6, {"chest": {"rot": (6, 14, 0)}, "arm.r": {"to": (0.24, 0.43, -0.06), "pole": ELBOW_R}}, "in"),
-         (10, {"arm.r": {"to": (0.22, 0.43, -0.07), "pole": ELBOW_R}}),
-         *finish(19, "arm.r", chest={"rot": (0, 0, 0)}),
+         (0, dict(FEET, **HANDS)),
+         # carried on from the first: the other shoulder comes round and that pistol backhands across, the tail the other way
+         (3, {"arm.r": {"to": (0.02, 0.48, -0.18), "pole": (-0.3, -0.5, -1), "hand": (0, 0, -40)}, "chest": {"rot": (0, -8, 0)},
+              "mech.r": {"to": (-0.04, 0.80, -0.34), "pole": MECH_R}}, "out"),
+         (6, {"chest": {"rot": (6, 16, 0)}, "arm.r": {"to": (0.24, 0.44, 0.04), "pole": ELBOW_R, "hand": (0, 0, 35)},
+              "mech.r": {"to": (0.16, 0.76, -0.28), "pole": MECH_R}, "tail": {"rot": (-4, 14, 0)}}, "in"),
+         (10, {"arm.r": {"to": (0.22, 0.44, 0.02), "pole": ELBOW_R, "hand": (0, 0, 25)}}),
+         # both pistols drawn in to the chest, ready for the third
+         (15, {"chest": {"rot": (2, 0, 0)}, "arm.r": {"to": (0.14, 0.44, -0.02), "pole": ELBOW_R}, "arm.l": {"to": (0.14, 0.44, 0.10), "pole": ELBOW_L},
+               "mech.r": {"to": REST_TIP_R, "pole": MECH_R}, "tail": {"rot": (-4, 0, 0)}}, "inout"),
      ],
      "hits": [{"frame": 6, "bone": "hand.r"}, {"frame": 6, "bone": "lowerarm.r", "t": 0.5}],
      "data": {"kind": "ground", "total": 22, "next": "jab3", "window": [7, 13],
@@ -103,37 +108,73 @@ MOVES = [
 
     {"move": "jab3", "clip": "DudDud_Jab3", "frames": 48,
      "keys": [
-         (0, dict(FEET, **CLAWS_UP)),
-         (3, {"mech.l": AIM_L, "mech.r": AIM_R, "chest": {"rot": (4, 0, 0)}}, "out"),
-         (15, {"mech.l": AIM_L, "mech.r": AIM_R}),
+         (0, dict(FEET, **HANDS, **{"arm.r": {"to": (0.14, 0.44, -0.02), "pole": ELBOW_R}, "arm.l": {"to": (0.14, 0.44, 0.10), "pole": ELBOW_L}})),
+         (3, {"mech.l": AIM_L, "mech.r": AIM_R, "chest": {"rot": (4, 0, 0)},
+              "arm.r": {"to": (0.26, 0.44, -0.04), "pole": ELBOW_R}, "arm.l": {"to": (0.26, 0.44, 0.12), "pole": ELBOW_L}}, "in"),
+         (4, {"arm.r": {"to": (0.21, 0.45, -0.03), "pole": ELBOW_R, "hand": (-14, 0, 0)}, "arm.l": {"to": (0.21, 0.45, 0.11), "pole": ELBOW_L, "hand": (-14, 0, 0)},
+               "chest": {"rot": (-3, 0, 0)}}, "out"),
+         (5, {"arm.r": {"to": (0.26, 0.44, -0.04), "pole": ELBOW_R, "hand": (0, 0, 0)}, "arm.l": {"to": (0.26, 0.44, 0.12), "pole": ELBOW_L, "hand": (0, 0, 0)},
+               "chest": {"rot": (3, 0, 0)}}, "in"),
+         (6, {"arm.r": {"to": (0.21, 0.45, -0.03), "pole": ELBOW_R, "hand": (-14, 0, 0)}, "arm.l": {"to": (0.21, 0.45, 0.11), "pole": ELBOW_L, "hand": (-14, 0, 0)},
+               "chest": {"rot": (-3, 0, 0)}}, "out"),
+         (7, {"arm.r": {"to": (0.26, 0.44, -0.04), "pole": ELBOW_R, "hand": (0, 0, 0)}, "arm.l": {"to": (0.26, 0.44, 0.12), "pole": ELBOW_L, "hand": (0, 0, 0)},
+               "chest": {"rot": (3, 0, 0)}}, "in"),
+         (8, {"arm.r": {"to": (0.21, 0.45, -0.03), "pole": ELBOW_R, "hand": (-14, 0, 0)}, "arm.l": {"to": (0.21, 0.45, 0.11), "pole": ELBOW_L, "hand": (-14, 0, 0)},
+               "chest": {"rot": (-3, 0, 0)}}, "out"),
+         (9, {"arm.r": {"to": (0.26, 0.44, -0.04), "pole": ELBOW_R, "hand": (0, 0, 0)}, "arm.l": {"to": (0.26, 0.44, 0.12), "pole": ELBOW_L, "hand": (0, 0, 0)},
+               "chest": {"rot": (3, 0, 0)}}, "in"),
+         (10, {"arm.r": {"to": (0.21, 0.45, -0.03), "pole": ELBOW_R, "hand": (-14, 0, 0)}, "arm.l": {"to": (0.21, 0.45, 0.11), "pole": ELBOW_L, "hand": (-14, 0, 0)},
+               "chest": {"rot": (-3, 0, 0)}}, "out"),
+         (11, {"arm.r": {"to": (0.26, 0.44, -0.04), "pole": ELBOW_R, "hand": (0, 0, 0)}, "arm.l": {"to": (0.26, 0.44, 0.12), "pole": ELBOW_L, "hand": (0, 0, 0)},
+               "chest": {"rot": (3, 0, 0)}}, "in"),
+         (12, {"arm.r": {"to": (0.21, 0.45, -0.03), "pole": ELBOW_R, "hand": (-14, 0, 0)}, "arm.l": {"to": (0.21, 0.45, 0.11), "pole": ELBOW_L, "hand": (-14, 0, 0)},
+               "chest": {"rot": (-3, 0, 0)}}, "out"),
+         (13, {"arm.r": {"to": (0.26, 0.44, -0.04), "pole": ELBOW_R, "hand": (0, 0, 0)}, "arm.l": {"to": (0.26, 0.44, 0.12), "pole": ELBOW_L, "hand": (0, 0, 0)},
+               "chest": {"rot": (3, 0, 0)}}, "in"),
+         (14, {"arm.r": {"to": (0.21, 0.45, -0.03), "pole": ELBOW_R, "hand": (-14, 0, 0)}, "arm.l": {"to": (0.21, 0.45, 0.11), "pole": ELBOW_L, "hand": (-14, 0, 0)},
+               "chest": {"rot": (-3, 0, 0)}}, "out"),
+         (15, {"arm.r": {"to": (0.26, 0.44, -0.04), "pole": ELBOW_R, "hand": (0, 0, 0)}, "arm.l": {"to": (0.26, 0.44, 0.12), "pole": ELBOW_L, "hand": (0, 0, 0)},
+               "chest": {"rot": (3, 0, 0)}}, "in"),
+         (16, {"mech.l": AIM_L, "mech.r": AIM_R}),
          (18, {"hips": {"at": (0, -0.04, 0), "rot": (8, 0, 0)}, "chest": {"rot": (0, 0, 0)},
                "mech.l": {"to": REST_TIP_L, "pole": MECH_L}, "mech.r": {"to": REST_TIP_R, "pole": MECH_R}}, "out"),
          (22, {"hips": {"at": (0, 0.09, 0), "rot": (-40, 0, 0)}, "spine": {"rot": (10, 0, 0)},
                "leg.r": {"to": (0.22, 0.24, -0.07), "pole": (0.3, 1, -0.2), "foot": (-50, 0, 0)},
                "leg.l": {"to": (0.22, 0.22, 0.15), "pole": (0.3, 1, 0.2), "foot": (-50, 0, 0)},
-               "arm.r": {"to": (-0.06, 0.36, -0.20), "pole": (1, 0, -0.5)}, "arm.l": {"to": (-0.04, 0.36, 0.28), "pole": (1, 0, 0.5)}}, "in"),
+               "arm.r": {"off": (-0.05, 0.06, -0.07), "pole": (0, -1, -0.4)}, "arm.l": {"off": (-0.05, 0.06, 0.07), "pole": (0, -1, 0.4)}}, "in"),
          (27, {"hips": {"at": (0, 0.08, 0), "rot": (-38, 0, 0)}}),
          (33, {"hips": {"at": (0, -0.02, 0), "rot": (6, 0, 0)}, "spine": {"rot": (0, 0, 0)}, "leg.r": P, "leg.l": P}, "in"),
-         *finish(42, "arm.r", "arm.l", hips={"at": (0, 0, 0), "rot": (0, 0, 0)}),
+         (42, {"hips": {"at": (0, 0, 0), "rot": (0, 0, 0)}, "arm.r": None, "arm.l": None}, "inout"),
      ],
      "hits": [{"frame": 22, "bone": "foot.r", "t": 0.9}, {"frame": 22, "bone": "foot.l", "t": 0.9}],
      "data": {"kind": "ground", "total": 48, "events": shots([4, 6, 8, 10, 12, 14]), "holdLoop": {"from": 4, "to": 16, "max": 60},
               "boxes": [box(0, 22, 25, 4.0, 6, 45, 50, 105), box(1, 22, 25, 3.8, 6, 45, 50, 105)]}},
 
-    # --- dash attack: jumping dropkick ------------------------------------------------------------------------------------------
+    # --- dash attack: a knee slide, both pistols thrust out in front, each one kicking as it goes off ---------------------------
     {"move": "dashAttack", "clip": "DudDud_DashAttack", "frames": 40,
      "keys": [
-         (0, FEET),
-         (3, {"hips": {"at": (0, -0.04, 0), "rot": (10, 0, 0)}}, "out"),
-         (8, {"hips": {"at": (0, 0.10, 0), "rot": (-42, 0, 0)}, "spine": {"rot": (10, 0, 0)}, "tail": {"rot": (20, 0, 0)},
-              "leg.r": {"to": (0.24, 0.26, -0.07), "pole": (0.3, 1, -0.2), "foot": (-50, 0, 0)},
-              "leg.l": {"to": (0.24, 0.24, 0.15), "pole": (0.3, 1, 0.2), "foot": (-50, 0, 0)},
-              "arm.r": {"to": (-0.08, 0.36, -0.20), "pole": (1, 0, -0.5)}, "arm.l": {"to": (-0.06, 0.36, 0.28), "pole": (1, 0, 0.5)}}, "in"),
-         (20, {"hips": {"at": (0, 0.07, 0), "rot": (-38, 0, 0)}}),
-         (28, {"hips": {"at": (0, -0.03, 0), "rot": (8, 0, 0)}, "spine": {"rot": (0, 0, 0)}, "tail": {"rot": (0, 0, 0)},
-               "leg.r": P, "leg.l": P, "arm.r": None, "arm.l": None}, "in"),
+         (0, dict(FEET, **HANDS)),
+         # out of the run he drops into a knee slide, pistols thrust out in front, the backpack arms locked behind them
+         (3, {"hips": {"at": (0, -0.05, 0), "rot": (12, 0, 0)}, "tail": {"rot": (10, 0, 0)},
+              "arm.r": {"to": (0.14, 0.40, -0.04), "pole": ELBOW_R}, "arm.l": {"to": (0.14, 0.40, 0.12), "pole": ELBOW_L}}, "out"),
+         (8, {"hips": {"at": (0, -0.045, 0), "rot": (-10, 0, 0)}, "chest": {"rot": (4, 0, 0)}, "tail": {"rot": (24, 0, 0)},
+              "leg.r": {"to": (-0.14, 0.10, -0.08), "pole": (1, -0.6, -0.1), "foot": (-20, 0, 0)},
+              "leg.l": {"to": (0.18, 0.10, 0.12), "pole": (0.5, 1, 0.2), "foot": (-10, 0, 0)},
+              "arm.r": {"to": (0.28, 0.36, -0.04), "pole": ELBOW_R}, "arm.l": {"to": (0.28, 0.36, 0.12), "pole": ELBOW_L},
+              "mech.l": {"to": (0.36, 0.48, 0.30), "pole": (-0.3, 1, 0.5)}, "mech.r": {"to": (0.36, 0.52, -0.16), "pole": (-0.3, 1, -0.5)}}, "in"),
+         # (each pistol kicking as it goes off through the slide)
+         (12, {"arm.r": {"to": (0.24, 0.37, -0.04), "pole": ELBOW_R, "hand": (-12, 0, 0)}}, "out"),
+         (14, {"arm.r": {"to": (0.28, 0.36, -0.04), "pole": ELBOW_R, "hand": (0, 0, 0)}, "arm.l": {"to": (0.24, 0.37, 0.12), "pole": ELBOW_L, "hand": (-12, 0, 0)}}, "out"),
+         (16, {"arm.l": {"to": (0.28, 0.36, 0.12), "pole": ELBOW_L, "hand": (0, 0, 0)}}, "out"),
+         (20, {"hips": {"at": (0, -0.045, 0), "rot": (-8, 0, 0)}}),
+         # (the back knee comes up off the floor before the foot plants again)
+         (24, {"hips": {"at": (0, -0.05, 0), "rot": (0, 0, 0)}, "leg.r": {"to": (-0.03, 0.07, -0.08), "pole": (1, -0.3, -0.1), "foot": (-10, 0, 0)},
+               "leg.l": {"to": (0.08, 0.08, 0.12), "pole": (0.5, 1, 0.2), "foot": (0, 0, 0)}}, "inout"),
+         (28, {"hips": {"at": (0, -0.03, 0), "rot": (6, 0, 0)}, "chest": {"rot": (0, 0, 0)}, "tail": {"rot": (0, 0, 0)},
+               "leg.r": P, "leg.l": P, "arm.r": None, "arm.l": None,
+               "mech.l": {"to": REST_TIP_L, "pole": MECH_L}, "mech.r": {"to": REST_TIP_R, "pole": MECH_R}}, "in"),
      ],
-     "hits": [{"frame": 8, "bone": "foot.r", "t": 0.9}, {"frame": 8, "bone": "foot.l", "t": 0.9}],
+     "hits": [{"frame": 8, "bone": "hand.r"}, {"frame": 8, "bone": "hand.l"}],
      "data": {"kind": "ground", "total": 40, "slide": True, "traction": 0.35,
               "boxes": [box(0, 8, 12, 4.0, 10, 45, 55, 70), box(1, 8, 12, 3.8, 10, 45, 55, 70),
                         box(0, 13, 20, 3.4, 6, 60, 45, 55)]}},
@@ -185,25 +226,32 @@ MOVES = [
      "data": {"kind": "ground", "total": 28,
               "boxes": [box(0, 6, 8, 4.4, 7, 150, 40, 70), box(1, 11, 13, 4.4, 7, 30, 40, 70)]}},  # (claw behind him on 6, in front on 11)
 
-    # --- forward smash: the claws grab the floor ahead and fling him forward into a one-legged kick ------------------------------
+    # --- forward smash: both pistols drawn back by the shoulders, then slammed forward together, the recoil throwing him back -
     {"move": "fsmash", "clip": "DudDud_FSmash", "frames": 56,
      "keys": [
          (0, dict(FEET, **HANDS)),
-         (6, {"hips": {"at": (0, -0.04, 0), "rot": (18, 0, 0)}, "spine": {"rot": (8, 0, 0)},
-              "mech.l": {"to": (0.42, 0.04, 0.32), "pole": (0, 1, 0.6)}, "mech.r": {"to": (0.42, 0.04, -0.18), "pole": (0, 1, -0.6)}}, "out"),
-         (12, {"hips": {"at": (0, -0.05, 0), "rot": (20, 0, 0)}}),
-         (17, {"hips": {"at": (0, 0.02, 0), "rot": (-10, 0, 0)}, "spine": {"rot": (0, 0, 0)},
-               "mech.l": {"to": (-0.05, 0.10, 0.36), "pole": (0, 1, 0.6)}, "mech.r": {"to": (-0.05, 0.12, -0.20), "pole": (0, 1, -0.6)}}, "in"),
-         (20, {"hips": {"at": (0, 0.06, 0), "rot": (-30, 0, 0)},
-               "leg.r": {"to": (0.30, 0.30, -0.07), "pole": (0, 1, -0.2), "foot": (-60, 0, 0)},
-               "leg.l": {"to": (0.0, 0.14, 0.15), "pole": (1, 0.3, 0.2)},
-               "mech.l": {"to": (-0.20, 0.40, 0.36), "pole": (-0.3, 1, 0.6)}, "mech.r": {"to": (-0.20, 0.44, -0.20), "pole": (-0.3, 1, -0.6)},
-               "arm.r": {"to": (-0.06, 0.38, -0.20), "pole": (1, 0, -0.5)}, "arm.l": {"to": (0.10, 0.42, 0.28), "pole": ELBOW_L}}, "in"),
-         (28, {"hips": {"at": (0, 0.05, 0), "rot": (-28, 0, 0)}}),
-         (38, {"hips": {"at": (0, 0, 0), "rot": (0, 0, 0)}, "leg.r": P, "leg.l": P, "arm.r": None, "arm.l": None,
-               "mech.l": {"to": REST_TIP_L, "pole": MECH_L}, "mech.r": {"to": REST_TIP_R, "pole": MECH_R}}, "in"),
+         # pistols drawn back beside his shoulders, the backpack arms compressed like springs; held through the charge
+         (6, {"hips": {"at": (0, -0.06, 0), "rot": (12, 0, 0)}, "chest": {"rot": (-6, 0, 0)}, "tail": {"rot": (-12, 6, 0)},
+              "arm.r": {"to": (0.0, 0.52, -0.22), "pole": (0.3, -1, -1)}, "arm.l": {"to": (0.0, 0.52, 0.30), "pole": (0.3, -1, 1)},
+              "mech.l": {"to": (0.0, 0.62, 0.40), "pole": MECH_L}, "mech.r": {"to": (-0.04, 0.68, -0.34), "pole": MECH_R}}, "out"),
+         (10, {"hips": {"at": (0, -0.07, 0), "rot": (14, 0, 0)}, "tail": {"rot": (-12, -6, 0)}}),
+         # released: both arms and both backpack arms slam forward together
+         (17, {"hips": {"at": (0, -0.03, 0), "rot": (8, 0, 0)}, "chest": {"rot": (8, 0, 0)}, "tail": {"rot": (6, 0, 0)},
+               "arm.r": {"to": (0.30, 0.46, -0.04), "pole": ELBOW_R}, "arm.l": {"to": (0.30, 0.46, 0.12), "pole": ELBOW_L},
+               "mech.l": AIM_L, "mech.r": AIM_R}, "in"),
+         # the blast's recoil throws him back: arms and backpack arms kicked up and in
+         (23, {"hips": {"at": (0, -0.03, 0), "rot": (8, 0, 0)}, "mech.l": AIM_L, "mech.r": AIM_R,
+               "arm.r": {"to": (0.30, 0.46, -0.04), "pole": ELBOW_R}, "arm.l": {"to": (0.30, 0.46, 0.12), "pole": ELBOW_L}}),
+         (26, {"hips": {"at": (0, -0.02, 0), "rot": (-8, 0, 0)}, "chest": {"rot": (-8, 0, 0)}, "tail": {"rot": (18, 0, 0)},
+               "arm.r": {"to": (0.22, 0.50, -0.04), "pole": ELBOW_R, "hand": (-28, 0, 0)}, "arm.l": {"to": (0.22, 0.50, 0.12), "pole": ELBOW_L, "hand": (-28, 0, 0)},
+               "mech.l": {"to": (0.36, 0.66, 0.26), "pole": (-0.3, 1, 0.5)}, "mech.r": {"to": (0.36, 0.72, -0.12), "pole": (-0.3, 1, -0.5)}}, "out"),
+         (32, {"hips": {"at": (0, -0.03, 0), "rot": (-4, 0, 0)}, "arm.r": {"to": (0.22, 0.48, -0.04), "pole": ELBOW_R, "hand": (0, 0, 0)},
+               "arm.l": {"to": (0.22, 0.48, 0.12), "pole": ELBOW_L, "hand": (0, 0, 0)}}),
+         (42, {"hips": {"at": (0, 0, 0), "rot": (0, 0, 0)}, "chest": {"rot": (0, 0, 0)}, "tail": {"rot": (0, 0, 0)},
+               "arm.r": None, "arm.l": None,
+               "mech.l": {"to": REST_TIP_L, "pole": MECH_L}, "mech.r": {"to": REST_TIP_R, "pole": MECH_R}}, "inout"),
      ],
-     "hits": [{"frame": 20, "bone": "foot.r", "t": 0.9}, {"frame": 20, "bone": "lowerleg.r", "t": 0.5}],
+     "hits": [{"frame": 20, "bone": "hand.r"}, {"frame": 20, "bone": "hand.l"}],
      "data": {"kind": "ground", "total": 56, "charge": {"frame": 10, "max": 60},
               "events": [{"f": 17, "t": "vel", "x": 2.4}, {"f": 30, "t": "velMul", "x": 0.3}],
               "boxes": [box(0, 20, 23, 4.6, 16, 40, 35, 98), box(1, 20, 23, 3.8, 14, 40, 35, 95)]}},
@@ -303,18 +351,25 @@ MOVES = [
      "data": {"kind": "air", "total": 34, "landingLag": 7, "autoCancel": [2, 24],
               "boxes": [box(0, 8, 11, 4.0, 8, 85, 35, 95), box(1, 8, 11, 3.4, 7, 85, 35, 95)]}},
 
-    # --- down air: a monkey-fist punch straight down (the fist spikes) -----------------------------------------------------------
+    # --- down air: knees up, both pistols turned down under him and fired (it spikes) ------------------------------------------
     {"move": "dair", "clip": "DudDud_DAir", "frames": 40, "air": True,
      "keys": [
          (0, HANDS),
-         *handover(1, 3),
-         (8, {"hips": {"rot": (-8, 0, 0)}, "arm.r": {"to": (0.12, 0.60, -0.14), "pole": (0, -1, -1)}}, "out"),
-         (11, {"hips": {"rot": (4, 0, 0)}, "arm.r": {"to": (0.22, 0.44, -0.10), "pole": (0, -1, -1)}}, "in"),
-         (13, {"hips": {"rot": (14, 0, 0)}, "chest": {"rot": (10, 0, 0)}, "arm.r": {"to": (0.14, 0.30, -0.14), "pole": (-1, -0.3, -0.3)}}, "linear"),
-         (19, {"arm.r": {"to": (0.14, 0.30, -0.14), "pole": (-1, -0.3, -0.3)}}),
-         *finish(32, "arm.r", hips={"rot": (0, 0, 0)}, chest={"rot": (0, 0, 0)}),
+         # knees pulled up, pistols in to his chest, the backpack arms turning them down underneath him
+         (6, {"hips": {"rot": (-6, 0, 0)}, "tail": {"rot": (-16, 0, 0)},
+              "leg.r": {"off": (0.05, 0.13, 0)}, "leg.l": {"off": (0.05, 0.13, 0)},
+              "arm.r": {"to": (0.12, 0.40, -0.06), "pole": ELBOW_R}, "arm.l": {"to": (0.12, 0.40, 0.14), "pole": ELBOW_L},
+              "mech.l": {"to": (0.10, 0.44, 0.42), "pole": (0, 1, 1)}, "mech.r": {"to": (0.06, 0.50, -0.36), "pole": (0, 1, -1)}}, "out"),
+         (11, {"hips": {"rot": (-8, 0, 0)}}),
+         # thrust straight down and fired: the recoil jolts him up
+         (13, {"hips": {"at": (0, 0.02, 0), "rot": (6, 0, 0)}, "tail": {"rot": (20, 0, 0)},
+               "arm.r": {"to": (0.10, 0.28, -0.10), "pole": (-1, 0, -0.4), "hand": (50, 0, 0)},
+               "arm.l": {"to": (0.10, 0.28, 0.18), "pole": (-1, 0, 0.4), "hand": (50, 0, 0)}}, "in"),
+         (19, {"hips": {"at": (0, 0.015, 0), "rot": (4, 0, 0)}}),
+         (32, {"hips": {"at": (0, 0, 0), "rot": (0, 0, 0)}, "tail": {"rot": (0, 0, 0)}, "leg.r": None, "leg.l": None,
+               "arm.r": None, "arm.l": None, "mech.l": {"to": REST_TIP_L, "pole": MECH_L}, "mech.r": {"to": REST_TIP_R, "pole": MECH_R}}, "inout"),
      ],
-     "hits": [{"frame": 13, "bone": "hand.r"}, {"frame": 13, "bone": "lowerarm.r", "t": 0.5}],
+     "hits": [{"frame": 13, "bone": "hand.r"}, {"frame": 13, "bone": "hand.l"}],
      "data": {"kind": "air", "total": 40, "landingLag": 14, "autoCancel": [2, 30],
               "boxes": [box(0, 13, 16, 4.0, 12, 270, 20, 80, hitlag=1.3), box(1, 13, 16, 3.4, 9, 361, 30, 80)]}},
 ]
@@ -388,7 +443,7 @@ STATES = [
                    "arm.r": {"off": (0, 0.06, -0.02)}, "arm.l": {"off": (0, 0.06, 0.02)}}),
               (18, {"hips": {"rot": (6, 0, 0)}, "tail": {"rot": (-10, 4, 0)},
                     "arm.r": {"off": (0, 0.07, -0.03)}, "arm.l": {"off": (0, 0.07, 0.03)}})]},
-    {"move": "land", "state": ["land"], "clip": "DudDud_Land", "frames": 16,
+    {"move": "land", "state": ["land"], "clip": "DudDud_Land", "frames": 16, "stance_end": True,
      "keys": [(0, dict(FEET, hips={"at": (0, -0.03, 0), "rot": (6, 0, 0)})),
               (3, {"hips": {"at": (0, -0.07, 0), "rot": (18, 0, 0)}, "chest": {"rot": (6, 0, 0)}, "tail": {"rot": (-12, 0, 0)},
                    "arm.r": {"off": (0.03, -0.04, 0)}, "arm.l": {"off": (0.03, -0.04, 0)}}, "out"),
@@ -697,10 +752,34 @@ ARMS = {"CROSS_R": {"off": (0.05, 0.02, 0.07), "pole": ELBOW_R}, "CROSS_L": {"of
         "TUCK_R": {"off": (0.02, -0.01, 0.03), "pole": ELBOW_R}, "TUCK_L": {"off": (0.02, -0.01, -0.03), "pole": ELBOW_L},
         "PUSH_R": {"off": (0.09, 0.04, 0.0), "pole": ELBOW_R}, "PUSH_L": {"off": (0.09, 0.04, 0.0), "pole": ELBOW_L},
         "FLOOR_R": {"off": (0.07, -0.12, 0.0), "pole": (-1, 0, -1)}, "FLOOR_L": {"off": (0.07, -0.12, 0.0), "pole": (-1, 0, 1)}}
-FIDGET = (91, [(20, {"chest": {"rot": (0, 24, 0)}, "arm.r": {"to": (0.16, 0.60, -0.10), "pole": ELBOW_R}}, "out"),
-               (50, {"chest": {"rot": (0, -22, 0)}, "arm.r": {"to": (0.16, 0.60, -0.10), "pole": ELBOW_R}}),
-               (90, {"chest": {"rot": (0, 0, 0)}, "arm.r": None}, "inout")])
+# the fidget: the right pistol lifted and flicked round on his finger (a quick twirl back and forth), then back in his grip
+FIDGET = (91, [(14, {"chest": {"rot": (0, -10, 0)}, "arm.r": {"off": (0.0, 0.08, -0.02), "pole": ELBOW_R, "hand": (0, 0, 0)}, "tail": {"rot": (-6, 12, 0)}}, "out"),
+               (19, {"arm.r": {"off": (0.0, 0.09, -0.02), "pole": ELBOW_R, "hand": (-55, 0, 0)}}, "inout"),
+               (24, {"arm.r": {"off": (0.0, 0.08, -0.02), "pole": ELBOW_R, "hand": (40, 0, 0)}}, "inout"),
+               (29, {"arm.r": {"off": (0.0, 0.09, -0.02), "pole": ELBOW_R, "hand": (-55, 0, 0)}}, "inout"),
+               (34, {"arm.r": {"off": (0.0, 0.08, -0.02), "pole": ELBOW_R, "hand": (40, 0, 0)}}, "inout"),
+               (42, {"chest": {"rot": (0, 6, 0)}, "arm.r": {"off": (0.0, 0.05, -0.02), "pole": ELBOW_R, "hand": (0, 0, 0)}, "tail": {"rot": (-6, -8, 0)}}, "inout"),
+               (90, {"__stance__": True}, "inout")])
 MOVES = MOVES + more_states("DudDud", ARMS, 0.8, base=dict(HANDS, **MECH_REL), hang=HANG, fidget=FIDGET)
+# his own double jump (in place of the shared flip): knees tucked, both pistols turned down and fired, the recoil kicking him
+# up, then the legs out and the pistols back up
+MOVES = [m for m in MOVES if m["move"] != "djump"] + [
+    {"move": "djump", "state": ["djump"], "clip": "DudDud_DJump", "frames": 25, "air": True,
+     "keys": [(0, dict(HANDS)),
+              (4, {"hips": {"rot": (-6, 0, 0)}, "tail": {"rot": (-20, 0, 0)},
+                   "leg.r": {"off": (0.06, 0.12, 0)}, "leg.l": {"off": (0.06, 0.12, 0)},
+                   "arm.r": {"off": (-0.02, -0.06, -0.03), "pole": ELBOW_R, "hand": (40, 0, 0)},
+                   "arm.l": {"off": (-0.02, -0.06, 0.03), "pole": ELBOW_L, "hand": (40, 0, 0)},
+                   "mech.l": {"to": (0.04, 0.50, 0.40), "pole": MECH_L}, "mech.r": {"to": (0.0, 0.56, -0.34), "pole": MECH_R}}, "out"),
+              (6, {"hips": {"at": (0, 0.03, 0), "rot": (4, 0, 0)}, "tail": {"rot": (-30, 0, 0)},
+                   "arm.r": {"off": (-0.03, -0.04, -0.03), "pole": ELBOW_R, "hand": (35, 0, 0)},
+                   "arm.l": {"off": (-0.03, -0.04, 0.03), "pole": ELBOW_L, "hand": (35, 0, 0)}}, "in"),
+              (14, {"hips": {"at": (0, 0.0, 0), "rot": (-4, 0, 0)}, "tail": {"rot": (10, 0, 0)},
+                    "leg.r": {"off": (0.03, 0.05, 0)}, "leg.l": {"off": (-0.01, 0.04, 0)},
+                    "mech.l": {"to": REST_TIP_L, "pole": MECH_L}, "mech.r": {"to": REST_TIP_R, "pole": MECH_R}}, "inout"),
+              (24, {"arm.r": None, "arm.l": None, "tail": {"rot": (12, 6, 0)},
+                    "leg.r": {"off": (0.07, 0.13, 0)}, "leg.l": {"off": (-0.02, 0.08, 0)}}, "out")]},
+]
 
 # --- up taunt (and his victory pose on the results screen): both pistols thrown up, a hop, the backpack arms flexing --------
 MOVES = MOVES + [
@@ -779,7 +858,7 @@ PROJECTILES.update({
     "pinballLow": {"speed": 2.4, "vy": -2.2, "life": 80, "gravity": 0, "r": 1.6, "visual": "beam", "color": 0xFF9A3A, "bounces": 3, "bounceK": 1.0,
                    "homing": 2.5, "hitbox": {"r": 1.6, "dmg": 4, "angle": 70, "bkb": 30, "kbg": 40, "hitlag": 0.7}},
     # the Mag-Dump's last round: it bursts where it lands
-    "slug": {"speed": 3.0, "life": 26, "gravity": 0, "r": 2.0, "visual": "beam", "color": 0xFF6A2A, "burst": "slugBlast",
+    "slug": {"speed": 3.0, "life": 26, "gravity": 0, "r": 2.0, "visual": "explosive_slug", "color": 0xFF6A2A, "burst": "slugBlast",
              "hitbox": {"r": 2.0, "dmg": 4, "angle": 45, "bkb": 30, "kbg": 30, "hitlag": 0.8}},
     "slugBlast": {"speed": 0, "life": 6, "gravity": 0, "r": 6, "visual": "none", "explode": 6, "pierce": True, "reflect": False,
                   "hitbox": {"r": 6, "dmg": 8, "angle": 45, "bkb": 55, "kbg": 75}},

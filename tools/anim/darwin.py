@@ -37,53 +37,65 @@ EXAGGERATE = {"rot": 1.7, "at": 1.8, "reach": 1.3, "end": 1.3}
 # about 10 frames a swing, a small overshoot, chasing 2 frames ahead so the strikes stay on time.
 SMOOTH = {"freq": 0.6, "damp": 0.6, "lead": 2}
 
+
+def R(f, u, l, hand=(0, 0, 0), pole=ELBOW_R):  # the right hand to (f, u, l)
+    return {"to": (f, u, l), "pole": pole, "hand": hand}
+
+
+def L(f, u, l, hand=(0, 0, 0), pole=ELBOW_L):  # the left hand to (f, u, l)
+    return {"to": (f, u, l), "pole": pole, "hand": hand}
+
+
+# Darwin fights with his mind: every attack is his held-out right hand (and for the big ones both), the left kept folded
+# behind his back unless the move needs it. The stance's pieces (states below use them too):
+PALM_UP_R = (0, 0, -80)      # the right hand turned palm up (on the held-out forearm)
+BACK_L = {"to": (-0.29, 0.33, 0.05), "pole": (-0.6, -0.6, 1)}       # the left hand behind his back
+TRAIL = {"leg.r": {"to": (-0.20, 0.17, -0.08), "pole": (1, -0.3, 0), "foot": (60, 0, 0)},  # legs streaming out behind him
+         "leg.l": {"to": (-0.22, 0.19, 0.08), "pole": (1, -0.3, 0), "foot": (60, 0, 0)}}
+
 MOVES = [
     # --- jab: open palm to the chest, backhand chop, two-finger thrust with a psychic pop -----------------------------------
     {"move": "jab1", "clip": "Darwin_Jab1", "frames": 20,
      "keys": [
-         (2, dict(FEET, chest={"rot": (0, -8, 0)}, **{"arm.r": {"to": (0.10, 0.42, -0.24), "pole": ELBOW_R, "hand": PALM_R}, "arm.l": GUARD_L}), "out"),
-         (5, {"chest": {"rot": (0, 18, 0)}, "spine": {"rot": (6, 0, 0)}, "arm.r": {"to": (0.50, 0.42, -0.10), "pole": ELBOW_R, "hand": PALM_R}}, "in"),
-         (10, {"arm.r": {"to": (0.45, 0.42, -0.12), "pole": ELBOW_R, "hand": PALM_R}}),
+         (2, dict(FEET, chest={"rot": (0, -6, 0)}, **{"arm.r": R(0.20, 0.42, -0.22, PALM_R), "arm.l": BACK_L}), "out"),
+         (5, {"chest": {"rot": (0, 14, 0)}, "spine": {"rot": (4, 0, 0)}, "arm.r": R(0.50, 0.43, -0.12, PALM_R)}, "in"),
+         (10, {"arm.r": R(0.46, 0.43, -0.13, PALM_R)}),
      ],
      "hits": [{"frame": 5, "bone": "hand.r"}, {"frame": 5, "bone": "lowerarm.r", "t": 0.5}],
      "data": {"kind": "ground", "total": 20, "next": "jab2", "window": [6, 18],
               "boxes": [box(0, 5, 6, 4.4, 2.5, 361, 20, 25), box(1, 5, 6, 3.6, 2.5, 361, 20, 25)]}},
     {"move": "jab2", "clip": "Darwin_Jab2", "frames": 20,
      "keys": [
-         (2, dict(FEET, chest={"rot": (0, 14, 0)}, spine={"rot": (4, 0, 0)},
-                  **{"arm.r": GUARD_R, "arm.l": {"to": (0.22, 0.50, -0.06), "pole": (0, -0.6, 1), "hand": (0, 0, -30)}}), "out"),
-         (5, {"chest": {"rot": (0, -20, 0)}, "arm.l": {"to": (0.44, 0.46, 0.22), "pole": ELBOW_L, "hand": (0, 0, 30)}, "arm.r": GUARD_R}, "in"),
-         (10, {"arm.l": {"to": (0.40, 0.45, 0.26), "pole": ELBOW_L, "hand": (0, 0, 20)}}),
+         (2, dict(FEET, chest={"rot": (0, -16, 0)}, spine={"rot": (3, 0, 0)}, **{"arm.r": R(0.20, 0.46, 0.08, (0, 0, 30)), "arm.l": BACK_L}), "out"),
+         (5, {"chest": {"rot": (0, 18, 0)}, "arm.r": R(0.48, 0.46, -0.20, (0, 0, -40))}, "in"),
+         (10, {"chest": {"rot": (0, 22, 0)}, "arm.r": R(0.36, 0.45, -0.32, (0, 0, -60))}),
      ],
-     "hits": [{"frame": 5, "bone": "hand.l"}, {"frame": 5, "bone": "lowerarm.l", "t": 0.5}],
+     "hits": [{"frame": 5, "bone": "hand.r"}, {"frame": 5, "bone": "lowerarm.r", "t": 0.5}],
      "data": {"kind": "ground", "total": 20, "next": "jab3", "window": [6, 18],
               "boxes": [box(0, 5, 6, 4.4, 2.5, 361, 20, 25), box(1, 5, 6, 3.6, 2.5, 361, 20, 25)]}},
     {"move": "jab3", "clip": "Darwin_Jab3", "frames": 36,
      "keys": [
-         (4, {"leg.l": P, "leg.r": P, "chest": {"rot": (0, -28, 0)}, "hips": {"at": (0, -0.01, 0)}, "spine": {"rot": (4, 0, 0)},
-              "arm.r": {"to": (0.04, 0.48, -0.28), "pole": (-0.5, -1, -0.6), "hand": (-40, 0, 0)}, "arm.l": GUARD_L}, "out"),
-         (8, {"chest": {"rot": (0, 24, 0)}, "spine": {"rot": (12, 0, 0)}, "hips": {"at": (0, -0.025, 0), "rot": (5, 8, 0)},
-              "arm.r": {"to": (0.55, 0.48, -0.06), "pole": ELBOW_R, "hand": (-10, 0, 0)}}, "in"),
-         (16, {"arm.r": {"to": (0.51, 0.47, -0.07), "pole": ELBOW_R, "hand": (-10, 0, 0)}}),
+         (4, dict(FEET, hips={"at": (0, -0.01, 0)}, chest={"rot": (0, -14, 0)}, spine={"rot": (4, 0, 0)},
+                  **{"arm.r": R(0.12, 0.47, -0.08, (-20, 0, 0)), "arm.l": BACK_L}), "out"),
+         (8, {"hips": {"at": (0, -0.005, 0), "rot": (-6, 6, 0)}, "chest": {"rot": (0, 14, 0)}, "spine": {"rot": (-4, 0, 0)},
+              "arm.r": R(0.54, 0.47, -0.08, PALM_R)}, "in"),
+         (16, {"hips": {"at": (0, 0.01, 0), "rot": (-8, 4, 0)}, "arm.r": R(0.48, 0.48, -0.09, PALM_R)}),
      ],
      "hits": [{"frame": 8, "bone": "hand.r", "t": 0.9}, {"frame": 8, "bone": "lowerarm.r", "t": 0.5}],
-     "data": {"kind": "ground", "total": 36, "events": [{"f": 8, "t": "fx", "id": "psyBurst", "x": 12.5, "y": 11.5, "v": 4}],
+     "data": {"kind": "ground", "total": 36, "events": [{"f": 8, "t": "fx", "id": "psyBurst", "x": 8.9, "y": 13.5, "v": 4}],
               "boxes": [box(0, 8, 10, 5.6, 5, 40, 60, 90), box(1, 8, 10, 4.2, 4, 40, 60, 90)]}},
 
     # --- dash attack: a low sliding sweep, one leg out, that pops them up -------------------------------------------------
     {"move": "dashAttack", "clip": "Darwin_DashAttack", "frames": 40,
      "keys": [
-         (4, dict(FEET, hips={"at": (0, -0.03, 0), "rot": (12, 0, 0)}, **{"arm.r": {"to": (0.10, 0.36, -0.30), "pole": ELBOW_R},
-                                                                        "arm.l": {"to": (0.14, 0.40, 0.28), "pole": ELBOW_L}}), "out"),
-         (6, {"hips": {"at": (0, -0.012, 0), "rot": (8, 0, 0)}, "leg.r": {"to": (0.15, 0.14, -0.10), "pole": (0, 1, -0.3)}}),
-         (8, {"hips": {"at": (0, -0.02, 0), "rot": (4, 0, 0)}, "spine": {"rot": (-6, 0, 0)},
-              "leg.l": {"to": (-0.02, 0.08, 0.12), "pole": (1, 0.2, 0.3)}, "leg.r": {"to": (0.25, 0.08, -0.10), "pole": (0, 1, -0.3), "foot": (-30, 0, 0)},
-              "arm.r": {"to": (0.08, 0.26, -0.30), "pole": ELBOW_R}, "arm.l": {"to": (0.10, 0.28, 0.30), "pole": ELBOW_L}}, "in"),
-         (22, {"hips": {"at": (0, -0.018, 0), "rot": (4, 0, 0)}}),
-         (27, {"hips": {"at": (0, -0.01, 0), "rot": (2, 0, 0)}, "leg.r": {"to": (0.16, 0.13, -0.10), "pole": (0, 1, -0.3), "foot": (0, 0, 0)}}),
-         (32, {"hips": {"at": (0, 0, 0), "rot": (0, 0, 0)}, "spine": {"rot": (0, 0, 0)}, "leg.l": P, "leg.r": P, "arm.r": None, "arm.l": None}, "out"),
+         (4, dict(hips={"at": (0, 0.02, 0), "rot": (30, 0, 0)}, **{"arm.r": R(0.40, 0.40, -0.14, PALM_R), "arm.l": BACK_L}, **TRAIL), "out"),
+         (8, {"hips": {"at": (0, 0.05, 0), "rot": (62, 0, 0)}, "spine": {"rot": (6, 0, 0)}, "head": {"rot": (-30, 0, 0)},
+              "arm.r": R(0.62, 0.36, -0.10, PALM_R), "arm.l": BACK_L, **TRAIL}, "in"),
+         (20, {"hips": {"at": (0, 0.05, 0), "rot": (60, 0, 0)}}),
+         (27, {"hips": {"at": (0, 0.02, 0), "rot": (30, 0, 0)}, "spine": {"rot": (0, 0, 0)}, "head": {"rot": (-10, 0, 0)}}),
+         (32, {"hips": {"at": (0, 0, 0), "rot": (6, 0, 0)}, "head": {"rot": (0, 0, 0)}, "leg.r": P, "leg.l": P}, "out"),
      ],
-     "hits": [{"frame": 8, "bone": "foot.r", "t": 0.5}, {"frame": 8, "bone": "lowerleg.r", "t": 0.5}],
+     "hits": [{"frame": 8, "bone": "hand.r"}, {"frame": 8, "bone": "chest", "t": 0.5}],
      "data": {"kind": "ground", "total": 40, "slide": True, "traction": 0.45,
               "boxes": [box(0, 8, 12, 5.0, 9, 80, 70, 45), box(1, 8, 12, 4.4, 9, 80, 70, 45),
                         box(0, 13, 20, 4.4, 6, 75, 60, 40), box(1, 13, 20, 4.0, 6, 75, 60, 40)]}},
@@ -91,39 +103,38 @@ MOVES = [
     # --- forward tilt: a long side kick to the middle -------------------------------------------------------------------------
     {"move": "ftilt", "clip": "Darwin_FTilt", "frames": 32,
      "keys": [
-         (5, dict(**GUARDS(), **{"leg.l": P, "hips": {"rot": (-4, -10, 0)}, "leg.r": {"to": (0.08, 0.16, -0.08), "pole": (1, 0.5, -0.3)}}), "out"),
-         (9, {"hips": {"rot": (-12, -16, 0), "at": (0, 0.005, 0)}, "chest": {"rot": (0, 10, 0)},
-              "leg.r": {"to": (0.25, 0.20, -0.08), "pole": (0, 1, -0.3), "foot": (-60, 0, 0)}}, "in"),
-         (15, {"leg.r": {"to": (0.23, 0.19, -0.08), "pole": (0, 1, -0.3), "foot": (-55, 0, 0)}}),
-         (24, {"hips": {"rot": (0, 0, 0), "at": (0, 0, 0)}, "chest": {"rot": (0, 0, 0)}, "leg.r": P}, "out"),
+         (5, dict(FEET, chest={"rot": (0, -12, 0)}, hips={"rot": (2, -6, 0)}, **{"arm.r": R(0.14, 0.36, -0.26, PALM_R), "arm.l": BACK_L}), "out"),
+         (9, {"chest": {"rot": (0, 12, 0)}, "hips": {"rot": (6, 6, 0)}, "spine": {"rot": (5, 0, 0)}, "arm.r": R(0.56, 0.42, -0.12, PALM_R)}, "in"),
+         (15, {"arm.r": R(0.52, 0.42, -0.13, PALM_R)}),
+         (24, {"chest": {"rot": (0, 0, 0)}, "hips": {"rot": (0, 0, 0)}, "spine": {"rot": (0, 0, 0)}, "arm.r": R(0.36, 0.41, -0.16, PALM_R)}, "out"),
      ],
-     "hits": [{"frame": 9, "bone": "foot.r", "t": 0.6}, {"frame": 9, "bone": "lowerleg.r", "t": 0.4}],
+     "hits": [{"frame": 9, "bone": "hand.r", "t": 1.0}, {"frame": 9, "bone": "lowerarm.r", "t": 0.5}],
      "data": {"kind": "ground", "total": 32,
               "boxes": [box(0, 9, 11, 5.0, 9, 361, 35, 85), box(1, 9, 11, 4.2, 8, 361, 35, 85)]}},
 
     # --- up tilt: a crescent kick swept up over his head (the body leans back to lift the foot) -------------------------------
     {"move": "utilt", "clip": "Darwin_UTilt", "frames": 34,
      "keys": [
-         (4, dict(**GUARDS(), **{"leg.l": P, "hips": {"rot": (-6, 0, 0)}, "leg.r": {"to": (0.20, 0.14, -0.14), "pole": (0, 1, -0.6)}}), "out"),
-         (8, {"hips": {"rot": (-18, 0, 0), "at": (0, 0.0, 0)}, "spine": {"rot": (-6, 0, 0)},
-              "leg.r": {"to": (0.24, 0.30, -0.12), "pole": (0, 1, -0.3), "foot": (-50, 0, 0)}}, "in"),
-         (11, {"hips": {"rot": (-26, 0, 0), "at": (0, 0.0, 0)}, "spine": {"rot": (-12, 0, 0)},
-               "leg.r": {"to": (0.17, 0.35, -0.08), "pole": (0, 1, -0.3), "foot": (-40, 0, 0)}}, "linear"),
-         (14, {"hips": {"rot": (-22, 0, 0), "at": (0, 0.0, 0)}, "leg.r": {"to": (0.06, 0.33, 0.0), "pole": (0, 1, 0.3), "foot": (-30, 0, 0)}}, "out"),
-         (24, {"hips": {"rot": (0, 0, 0), "at": (0, 0, 0)}, "spine": {"rot": (0, 0, 0)}, "leg.r": P}, "out"),
+         (4, dict(FEET, hips={"at": (0, -0.025, 0), "rot": (8, 0, 0)}, **{"arm.r": R(0.20, 0.24, -0.20, (60, 0, -80)), "arm.l": BACK_L}), "out"),
+         (8, {"hips": {"at": (0, 0.0, 0), "rot": (0, 0, 0)}, "arm.r": R(0.40, 0.48, -0.16, (80, 0, 0))}, "in"),
+         (11, {"hips": {"at": (0, 0.012, 0), "rot": (-8, 0, 0)}, "spine": {"rot": (-6, 0, 0)}, "head": {"rot": (-14, 0, 0)},
+               "arm.r": R(0.26, 0.74, -0.12, (80, 0, 0))}, "linear"),
+         (14, {"hips": {"at": (0, 0.012, 0), "rot": (-10, 0, 0)}, "arm.r": R(0.04, 0.78, -0.10, (80, 0, 0))}, "out"),
+         (24, {"hips": {"at": (0, 0, 0), "rot": (0, 0, 0)}, "spine": {"rot": (0, 0, 0)}, "head": {"rot": (0, 0, 0)},
+               "arm.r": R(0.26, 0.52, -0.18, PALM_UP_R)}, "out"),
      ],
-     "hits": [{"frame": 8, "bone": "foot.r"}, {"frame": 11, "bone": "foot.r"}, {"frame": 14, "bone": "foot.r"}],
+     "hits": [{"frame": 8, "bone": "hand.r"}, {"frame": 11, "bone": "hand.r"}, {"frame": 14, "bone": "hand.r"}],
      "data": {"kind": "ground", "total": 34,
               "boxes": [box(0, 8, 10, 5.0, 8, 100, 40, 105), box(1, 11, 13, 6.0, 9, 90, 40, 110), box(2, 14, 15, 5.6, 8, 80, 40, 100)]}},
 
     # --- down tilt: crouched palm tap to the shin: it trips them ---------------------------------------------------------------
     {"move": "dtilt", "clip": "Darwin_DTilt", "frames": 24,
      "keys": [
-         (3, dict(FEET, hips={"at": (0, -0.03, 0), "rot": (16, -8, 0)}, spine={"rot": (12, 0, 0)},
-                  **{"arm.r": {"to": (0.16, 0.20, -0.30), "pole": (0, -0.3, -1), "hand": PALM_R}, "arm.l": {"to": (0.20, 0.30, 0.24), "pole": ELBOW_L}}), "out"),
-         (6, {"hips": {"at": (0, -0.035, 0), "rot": (20, 6, 0)}, "arm.r": {"to": (0.48, 0.15, -0.10), "pole": (0, 0.3, -1), "hand": PALM_R}}, "in"),
-         (12, {"arm.r": {"to": (0.44, 0.16, -0.10), "pole": (0, 0.3, -1), "hand": PALM_R}}),
-         (20, {"hips": {"at": (0, 0, 0), "rot": (0, 0, 0)}, "spine": {"rot": (0, 0, 0)}, "arm.r": None, "arm.l": None}, "out"),
+         (3, dict(FEET, hips={"at": (0, -0.045, 0), "rot": (14, -8, 0)}, spine={"rot": (10, 0, 0)},
+                  **{"arm.r": R(0.22, 0.18, -0.28, (40, 0, -80), pole=(0, -0.3, -1)), "arm.l": BACK_L}), "out"),
+         (6, {"hips": {"at": (0, -0.05, 0), "rot": (18, 8, 0)}, "arm.r": R(0.52, 0.12, -0.06, (40, 0, -80), pole=(0, 0.3, -1))}, "in"),
+         (12, {"arm.r": R(0.44, 0.12, 0.06, (40, 0, -80), pole=(0, 0.3, -1))}),
+         (20, {"hips": {"at": (0, -0.01, 0), "rot": (4, 0, 0)}, "spine": {"rot": (0, 0, 0)}, "arm.r": R(0.30, 0.34, -0.16, PALM_UP_R)}, "out"),
      ],
      "hits": [{"frame": 6, "bone": "hand.r"}, {"frame": 6, "bone": "lowerarm.r", "t": 0.5}],
      "data": {"kind": "ground", "total": 24,
@@ -132,28 +143,29 @@ MOVES = [
     # --- forward smash: 1-Inch Psychic Knuckle (a short punch, a burst of force at the fist) ----------------------------------
     {"move": "fsmash", "clip": "Darwin_FSmash", "frames": 54,
      "keys": [
-         (6, dict(FEET, hips={"at": (0, -0.02, 0), "rot": (6, -14, 0)}, chest={"rot": (0, -22, 0)},
-                  **{"arm.r": {"to": (0.10, 0.42, -0.26), "pole": ELBOW_R}, "arm.l": {"to": (0.30, 0.46, 0.16), "pole": ELBOW_L, "hand": (0, 0, 40)}}), "out"),
-         (14, {"hips": {"at": (0, -0.025, 0), "rot": (6, -16, 0)}, "chest": {"rot": (0, -24, 0)}}),
-         (17, {"hips": {"at": (0, -0.03, 0), "rot": (10, 12, 0)}, "chest": {"rot": (0, 20, 0)}, "spine": {"rot": (8, 0, 0)},
-               "arm.r": {"to": (0.44, 0.44, -0.08), "pole": ELBOW_R}, "arm.l": {"to": (0.10, 0.42, 0.26), "pole": ELBOW_L}}, "in"),
-         (28, {"arm.r": {"to": (0.42, 0.44, -0.08), "pole": ELBOW_R}}),
-         (44, {"hips": {"at": (0, 0, 0), "rot": (0, 0, 0)}, "chest": {"rot": (0, 0, 0)}, "spine": {"rot": (0, 0, 0)}, "arm.r": None, "arm.l": None}, "out"),
+         (6, dict(FEET, hips={"at": (0, -0.01, 0), "rot": (2, -16, 0)}, chest={"rot": (0, -30, 0)},
+                  **{"arm.r": R(-0.06, 0.48, -0.30), "arm.l": BACK_L}), "out"),
+         (14, {"hips": {"at": (0, -0.015, 0), "rot": (2, -18, 0)}, "chest": {"rot": (0, -34, 0)}, "arm.r": R(-0.08, 0.49, -0.31)}),
+         (17, {"hips": {"at": (0, 0.0, 0), "rot": (14, 14, 0)}, "chest": {"rot": (0, 22, 0)}, "spine": {"rot": (10, 0, 0)},
+               "arm.r": R(0.60, 0.47, -0.06)}, "in"),
+         (28, {"arm.r": R(0.56, 0.47, -0.07)}),
+         (40, {"hips": {"at": (0, 0, 0), "rot": (2, 0, 0)}, "chest": {"rot": (0, 4, 0)}, "spine": {"rot": (0, 0, 0)}, "arm.r": R(0.38, 0.42, -0.15, PALM_R)}, "out"),
      ],
      "hits": [{"frame": 17, "bone": "hand.r", "t": 1.0}, {"frame": 17, "bone": "lowerarm.r", "t": 0.6}],
-     "data": {"kind": "ground", "total": 54, "charge": {"frame": 12, "max": 60}, "events": [{"f": 17, "t": "fx", "id": "psyBurst", "x": 13, "y": 11, "v": 7}],
+     "data": {"kind": "ground", "total": 54, "charge": {"frame": 12, "max": 60}, "events": [{"f": 17, "t": "fx", "id": "psyBurst", "x": 16.9, "y": 12.8, "v": 7}],
               "boxes": [box(0, 17, 19, 7.0, 19, 361, 40, 98), box(1, 17, 19, 5.0, 15, 361, 35, 92)]}},
 
     # --- up smash: Telekinetic Pillar (both palms thrust up; a column of force rips up in front of him) ------------------------
     {"move": "usmash", "clip": "Darwin_USmash", "frames": 52,
      "keys": [
-         (5, dict(FEET, hips={"at": (0, -0.035, 0), "rot": (14, 0, 0)}, spine={"rot": (8, 0, 0)},
-                  **{"arm.r": {"to": (0.26, 0.16, -0.12), "pole": ELBOW_R, "hand": (70, 0, 0)}, "arm.l": {"to": (0.26, 0.16, 0.12), "pole": ELBOW_L, "hand": (70, 0, 0)}}), "out"),
-         (9, {"hips": {"at": (0, -0.04, 0), "rot": (16, 0, 0)}}),
-         (13, {"hips": {"at": (0, 0.0, 0), "rot": (-6, 0, 0)}, "spine": {"rot": (-6, 0, 0)},
-               "arm.r": {"to": (0.36, 0.66, -0.13), "pole": ELBOW_R, "hand": (80, 0, 0)}, "arm.l": {"to": (0.36, 0.66, 0.13), "pole": ELBOW_L, "hand": (80, 0, 0)}}, "in"),
-         (24, {"hips": {"at": (0, 0.0, 0), "rot": (-5, 0, 0)}}),
-         (40, {"hips": {"at": (0, 0, 0), "rot": (0, 0, 0)}, "spine": {"rot": (0, 0, 0)}, "arm.r": None, "arm.l": None}, "out"),
+         (5, dict(FEET, hips={"at": (0, -0.025, 0), "rot": (8, 0, 0)}, head={"rot": (14, 0, 0)},
+                  **{"arm.r": R(0.22, 0.72, -0.32, (0, 0, -50)), "arm.l": L(0.22, 0.72, 0.32, (0, 0, 50))}), "out"),
+         (9, {"hips": {"at": (0, -0.03, 0), "rot": (10, 0, 0)}, "head": {"rot": (18, 0, 0)}}),
+         (13, {"hips": {"at": (0, 0.02, 0), "rot": (-6, 0, 0)}, "spine": {"rot": (-8, 0, 0)}, "head": {"rot": (-12, 0, 0)},
+               "arm.r": R(0.24, 0.88, -0.12, (80, 0, 0)), "arm.l": L(0.24, 0.88, 0.12, (80, 0, 0))}, "in"),
+         (24, {"hips": {"at": (0, 0.02, 0), "rot": (-5, 0, 0)}}),
+         (38, {"hips": {"at": (0, 0, 0), "rot": (0, 0, 0)}, "spine": {"rot": (0, 0, 0)}, "head": {"rot": (0, 0, 0)},
+               "arm.r": R(0.28, 0.52, -0.18, PALM_UP_R), "arm.l": L(0.10, 0.46, 0.26)}, "out"),
      ],
      "hits": [{"frame": 13, "bone": "hand.r"}],
      "data": {"kind": "ground", "total": 52, "charge": {"frame": 9, "max": 60}, "events": [{"f": 13, "t": "fx", "id": "psyPillar", "x": 9, "y": 0, "v": 26}],
@@ -164,16 +176,16 @@ MOVES = [
     # --- down smash: Seismic Meditation Stomp (a wide horse stance, a stomp, a low shockwave out both sides) ------------------
     {"move": "dsmash", "clip": "Darwin_DSmash", "frames": 54,
      "keys": [
-         (6, dict(GUARDS(), hips={"at": (0, -0.025, 0), "rot": (4, 0, 0)},
-                  **{"leg.l": {"to": (0.0, 0.055, 0.18), "pole": (1, 0.3, 0.5)}, "leg.r": {"to": (0.0, 0.055, -0.16), "pole": (1, 0.3, -0.5)}}), "out"),
-         (12, {"hips": {"at": (0, -0.01, 0), "rot": (0, 0, 0)}, "leg.l": {"to": (0.0, 0.05, 0.18), "pole": (1, 0.3, 0.5)}, "leg.r": {"to": (0.0, 0.10, -0.16), "pole": (1, 0.3, -0.5), "foot": (10, 0, 0)},
-               "arm.r": {"to": (0.16, 0.56, -0.12), "pole": ELBOW_R, "hand": (0, 0, -70)}, "arm.l": {"to": (0.16, 0.56, 0.12), "pole": ELBOW_L, "hand": (0, 0, 70)}}),
-         (15, {"hips": {"at": (0, -0.03, 0), "rot": (6, 0, 0)}, "leg.r": {"to": (0.0, 0.055, -0.16), "pole": (1, 0.3, -0.5), "foot": (0, 0, 0)}, "leg.l": {"to": (0.0, 0.05, 0.18), "pole": (1, 0.3, 0.5)},
-               "arm.r": {"to": (0.22, 0.20, -0.26), "pole": (0, -0.4, -1), "hand": PALM_R}, "arm.l": {"to": (0.22, 0.20, 0.26), "pole": (0, -0.4, 1), "hand": PALM_R}}, "in"),
-         (28, {"hips": {"at": (0, -0.028, 0)}}),
-         (42, {"hips": {"at": (0, 0, 0), "rot": (0, 0, 0)}, "leg.l": P, "leg.r": P, "arm.r": None, "arm.l": None}, "out"),
+         (6, dict(FEET, hips={"at": (0, 0.035, 0), "rot": (0, 0, 0)}, **{"arm.r": R(0.10, 0.52, -0.50, (0, 0, -80), pole=(0, -1, -0.2)),
+                                                                        "arm.l": L(0.10, 0.52, 0.50, (0, 0, 80), pole=(0, -1, 0.2))}), "out"),
+         (12, {"hips": {"at": (0, 0.05, 0), "rot": (-4, 0, 0)}, "head": {"rot": (-8, 0, 0)}}),
+         (15, {"hips": {"at": (0, -0.035, 0), "rot": (8, 0, 0)}, "head": {"rot": (8, 0, 0)}, "spine": {"rot": (6, 0, 0)},
+               "arm.r": R(0.16, 0.10, -0.36, (60, 0, 0), pole=(0, -0.4, -1)), "arm.l": L(0.16, 0.10, 0.36, (60, 0, 0), pole=(0, -0.4, 1))}, "in"),
+         (28, {"hips": {"at": (0, -0.03, 0)}}),
+         (42, {"hips": {"at": (0, 0, 0), "rot": (0, 0, 0)}, "head": {"rot": (0, 0, 0)}, "spine": {"rot": (0, 0, 0)},
+               "arm.r": R(0.28, 0.40, -0.20, PALM_UP_R), "arm.l": L(0.06, 0.40, 0.28)}, "out"),
      ],
-     "hits": [{"frame": 15, "bone": "foot.r"}],
+     "hits": [{"frame": 15, "bone": "hand.r"}],
      "data": {"kind": "ground", "total": 54, "charge": {"frame": 8, "max": 60}, "events": [{"f": 15, "t": "fx", "id": "psyWave", "x": 0, "y": 0, "v": 12}],
               "boxes": [box(0, 15, 18, 5.5, 15, 30, 35, 92, x=10, y=2.5), box(0, 15, 18, 5.5, 15, 150, 35, 92, x=-10, y=2.5),
                         box(0, 15, 17, 5.0, 13, 80, 35, 85, x=0, y=3)]}},
@@ -181,12 +193,11 @@ MOVES = [
     # --- neutral air: a psychic barrier flaring out all round him -----------------------------------------------------------
     {"move": "nair", "clip": "Darwin_NAir", "frames": 36, "air": True,
      "keys": [
-         (2, {"hips": {"rot": (6, 0, 0)}, "arm.r": {"to": (0.20, 0.42, -0.10), "pole": ELBOW_R}, "arm.l": {"to": (0.20, 0.42, 0.10), "pole": ELBOW_L},
-              "leg.r": {"off": (0.04, 0.06, 0)}, "leg.l": {"off": (0.04, 0.06, 0)}}, "out"),
-         (5, {"hips": {"rot": (-4, 0, 0)}, "arm.r": {"to": (0.30, 0.46, -0.40), "pole": (0, -1, -0.3)}, "arm.l": {"to": (0.30, 0.46, 0.40), "pole": (0, -1, 0.3)},
-              "leg.r": {"off": (0.03, 0.03, -0.04)}, "leg.l": {"off": (0.03, 0.03, 0.04)}}, "in"),
+         (2, {"hips": {"rot": (6, 0, 0)}, "arm.r": R(0.18, 0.44, -0.06), "arm.l": L(0.18, 0.44, 0.06),
+              "leg.r": {"off": (0.04, 0.08, 0)}, "leg.l": {"off": (0.04, 0.08, 0)}}, "out"),
+         (5, {"hips": {"rot": (-4, 0, 0)}, "arm.r": R(0.16, 0.52, -0.52, PALM_R, pole=(0, -1, -0.3)), "arm.l": L(0.16, 0.52, 0.52, PALM_R, pole=(0, -1, 0.3)),
+              "leg.r": {"off": (0.03, 0.04, -0.04)}, "leg.l": {"off": (0.03, 0.04, 0.04)}}, "in"),
          (14, {}),
-         (26, {"hips": {"rot": (0, 0, 0)}, "arm.r": None, "arm.l": None, "leg.r": None, "leg.l": None}, "out"),
      ],
      "hits": [{"frame": 5, "bone": "chest", "t": 0.3}],
      "data": {"kind": "air", "total": 36, "landingLag": 8, "autoCancel": [2, 26], "events": [{"f": 4, "t": "fx", "id": "psyRing", "x": 0, "y": 9, "v": 14}],
@@ -195,14 +206,12 @@ MOVES = [
     # --- forward air: an axe kick, heel coming down (the body leans back to lift the foot first) -------------------------------
     {"move": "fair", "clip": "Darwin_FAir", "frames": 46, "air": True,
      "keys": [
-         (4, {"hips": {"rot": (-24, 0, 0)}, "spine": {"rot": (-8, 0, 0)}, "leg.r": {"to": (0.20, 0.32, -0.10), "pole": (0, 1, -0.3), "foot": (-40, 0, 0)},
-              "leg.l": {"off": (-0.02, 0.06, 0)}, "arm.r": {"to": (0.08, 0.44, -0.30), "pole": ELBOW_R}, "arm.l": {"to": (0.10, 0.44, 0.30), "pole": ELBOW_L}}, "out"),
-         (9, {"hips": {"rot": (-36, 0, 0)}, "spine": {"rot": (-10, 0, 0)}, "leg.r": {"to": (0.14, 0.38, -0.08), "pole": (0, 1, -0.3), "foot": (-30, 0, 0)}}),
-         (13, {"hips": {"rot": (10, 0, 0)}, "spine": {"rot": (4, 0, 0)}, "leg.r": {"to": (0.20, 0.14, -0.08), "pole": (0, 1, -0.3), "foot": (20, 0, 0)}}, "in"),
-         (22, {"hips": {"rot": (8, 0, 0)}}),
-         (36, {"hips": {"rot": (0, 0, 0)}, "spine": {"rot": (0, 0, 0)}, "leg.r": None, "leg.l": None, "arm.r": None, "arm.l": None}, "out"),
+         (4, {"hips": {"rot": (-10, 0, 0)}, "spine": {"rot": (-6, 0, 0)}, "arm.r": R(0.10, 0.82, -0.14), "arm.l": BACK_L}, "out"),
+         (9, {"hips": {"rot": (-14, 0, 0)}, "spine": {"rot": (-8, 0, 0)}, "arm.r": R(0.02, 0.86, -0.12)}),
+         (13, {"hips": {"rot": (16, 0, 0)}, "spine": {"rot": (8, 0, 0)}, "arm.r": R(0.48, 0.22, -0.10)}, "in"),
+         (22, {"hips": {"rot": (12, 0, 0)}, "arm.r": R(0.40, 0.16, -0.12)}),
      ],
-     "hits": [{"frame": 13, "bone": "foot.r"}, {"frame": 13, "bone": "lowerleg.r", "t": 0.4}],
+     "hits": [{"frame": 13, "bone": "hand.r"}, {"frame": 13, "bone": "lowerarm.r", "t": 0.5}],
      "data": {"kind": "air", "total": 46, "landingLag": 15, "autoCancel": [3, 36],
               "boxes": [box(0, 13, 14, 5.4, 15, 280, 25, 80, hitlag=1.3), box(1, 13, 14, 4.6, 12, 361, 30, 85),
                         box(0, 15, 18, 4.8, 9, 361, 25, 75)]}},
@@ -210,26 +219,24 @@ MOVES = [
     # --- back air: a turn in the air and a two-handed psychic elbow behind him ------------------------------------------------
     {"move": "bair", "clip": "Darwin_BAir", "frames": 40, "air": True,
      "keys": [
-         (4, {"hips": {"rot": (0, 18, 0)}, "chest": {"rot": (0, 16, 0)}, "arm.r": {"to": (0.30, 0.50, -0.14), "pole": ELBOW_R},
-              "arm.l": {"to": (0.30, 0.50, 0.14), "pole": ELBOW_L}}, "out"),
-         (8, {"hips": {"rot": (-10, -10, 0)}, "chest": {"rot": (0, -28, 0)},
-              "arm.r": {"to": (0.02, 0.50, -0.10), "pole": (-1, 0.1, -0.2)}, "arm.l": {"to": (0.14, 0.46, 0.24), "pole": (-1, -0.4, 0.6)}}, "in"),
-         (16, {"hips": {"rot": (-8, -8, 0)}}),
-         (30, {"hips": {"rot": (0, 0, 0)}, "chest": {"rot": (0, 0, 0)}, "arm.r": None, "arm.l": None}, "out"),
+         (4, {"head": {"rot": (0, -40, 0)}, "chest": {"rot": (0, 10, 0)}, "arm.r": R(0.16, 0.46, 0.02, (0, 0, 30)), "arm.l": BACK_L}, "out"),
+         (8, {"head": {"rot": (0, -50, 0)}, "chest": {"rot": (0, -18, 0)}, "hips": {"rot": (-6, -6, 0)},
+              "arm.r": R(-0.32, 0.52, -0.40, (-60, 0, 0), pole=(0, -1, -1))}, "in"),
+         (14, {"hips": {"rot": (-4, -4, 0)}, "arm.r": R(-0.29, 0.51, -0.41, (-60, 0, 0), pole=(0, -1, -1))}),
+         (20, {"head": {"rot": (0, -10, 0)}, "chest": {"rot": (0, 0, 0)}, "arm.r": R(-0.12, 0.46, -0.46, (0, 0, 0), pole=(0, -1, -0.6))}, "inout"),
+         (26, {"hips": {"rot": (0, 0, 0)}, "head": {"rot": (0, 0, 0)}, "arm.r": R(0.22, 0.42, -0.38, PALM_UP_R, pole=(0, -1, -0.6))}, "inout"),
      ],
-     "hits": [{"frame": 8, "bone": "lowerarm.r", "t": 0.0}, {"frame": 8, "bone": "lowerarm.l", "t": 0.0}],
-     "data": {"kind": "air", "total": 40, "landingLag": 12, "autoCancel": [2, 30], "events": [{"f": 8, "t": "fx", "id": "psyBurst", "x": -8, "y": 11, "v": 5}],
+     "hits": [{"frame": 8, "bone": "hand.r"}, {"frame": 8, "bone": "lowerarm.r", "t": 0.5}],
+     "data": {"kind": "air", "total": 40, "landingLag": 12, "autoCancel": [2, 30], "events": [{"f": 8, "t": "fx", "id": "psyBurst", "x": -11.0, "y": 11.0, "v": 5}],
               "boxes": [box(0, 8, 11, 6.0, 14, 361, 30, 100), box(1, 8, 11, 5.4, 13, 361, 30, 98)]}},
 
     # --- up air: leaning back, both palms thrust up, a cone of ripples above him -----------------------------------------------
     {"move": "uair", "clip": "Darwin_UAir", "frames": 38, "air": True,
      "keys": [
-         (3, {"hips": {"rot": (-16, 0, 0)}, "arm.r": {"to": (0.18, 0.40, -0.14), "pole": ELBOW_R, "hand": (70, 0, 0)},
-              "arm.l": {"to": (0.18, 0.40, 0.14), "pole": ELBOW_L, "hand": (70, 0, 0)}, "leg.r": {"off": (0.04, 0.07, 0)}, "leg.l": {"off": (0.02, 0.05, 0)}}, "out"),
-         (7, {"hips": {"rot": (-30, 0, 0)}, "spine": {"rot": (-10, 0, 0)}, "arm.r": {"to": (0.34, 0.68, -0.12), "pole": ELBOW_R, "hand": (80, 0, 0)},
-              "arm.l": {"to": (0.34, 0.68, 0.12), "pole": ELBOW_L, "hand": (80, 0, 0)}}, "in"),
+         (3, {"head": {"rot": (-18, 0, 0)}, "arm.r": R(0.16, 0.46, -0.08, (60, 0, 0)), "arm.l": BACK_L,
+              "leg.r": {"off": (0.04, 0.07, 0)}, "leg.l": {"off": (0.02, 0.05, 0)}}, "out"),
+         (7, {"hips": {"rot": (-10, 0, 0)}, "head": {"rot": (-26, 0, 0)}, "arm.r": R(0.16, 0.90, -0.14, (80, 0, 0))}, "in"),
          (14, {}),
-         (28, {"hips": {"rot": (0, 0, 0)}, "spine": {"rot": (0, 0, 0)}, "arm.r": None, "arm.l": None, "leg.r": None, "leg.l": None}, "out"),
      ],
      "hits": [{"frame": 7, "bone": "hand.r"}],
      "data": {"kind": "air", "total": 38, "landingLag": 10, "autoCancel": [2, 28], "events": [{"f": 7, "t": "fx", "id": "psyRing", "x": 1, "y": 25, "v": 7}, {"f": 9, "t": "fx", "id": "psyRing", "x": 1, "y": 31, "v": 10}],
@@ -238,11 +245,11 @@ MOVES = [
     # --- down air: legs crossed, meditating; a stall in the air, then a drop with a shockwave under him -------------------------
     {"move": "dair", "clip": "Darwin_DAir", "frames": 50, "air": True,
      "keys": [
-         (6, {"hips": {"rot": (-4, 0, 0)}, "leg.r": {"to": (0.12, 0.12, 0.04), "pole": (1, 0.6, -0.6), "foot": (0, 0, 30)},
-              "leg.l": {"to": (0.12, 0.10, -0.02), "pole": (1, 0.6, 0.6), "foot": (0, 0, -30)},
-              "arm.r": {"to": (0.14, 0.22, -0.16), "pole": ELBOW_R, "hand": (60, 0, 0)}, "arm.l": {"to": (0.14, 0.22, 0.16), "pole": ELBOW_L, "hand": (60, 0, 0)}}, "inout"),
+         (4, {"hips": {"rot": (-4, 0, 0)}, "arm.r": R(0.14, 0.40, -0.16, (60, 0, 0)), "arm.l": L(0.14, 0.40, 0.16, (60, 0, 0)),
+              "leg.r": {"off": (-0.03, 0.08, 0)}, "leg.l": {"off": (-0.03, 0.08, 0)}}, "out"),
+         (10, {"hips": {"rot": (4, 0, 0)}, "head": {"rot": (14, 0, 0)}, "arm.r": R(0.06, -0.02, -0.12, (70, 0, 0)), "arm.l": L(0.06, -0.02, 0.12, (70, 0, 0)),
+               "leg.r": {"off": (-0.06, 0.10, -0.03)}, "leg.l": {"off": (-0.06, 0.10, 0.03)}}, "in"),
          (38, {}),
-         (48, {"hips": {"rot": (0, 0, 0)}, "leg.r": None, "leg.l": None, "arm.r": None, "arm.l": None}, "out"),
      ],
      "hits": [{"frame": 12, "bone": "hips"}],
      "data": {"kind": "air", "total": 50, "landingLag": 20, "autoCancel": [1, 1],
@@ -257,45 +264,70 @@ MOVES = [
 import math
 from loco import gait, idle, TAU
 
+# He levitates (animate.py's HOVER): every clip floats him HOVER over the floor, his "plant"ed feet hanging toes down. His
+# stance: the left arm folded behind his back, the right held out in front, palm up, where his power gathers.
+HOVER = 0.05
+OFFER_R = {"to": (0.33, 0.40, -0.17), "pole": ELBOW_R, "hand": PALM_UP_R}  # the right hand out, palm up
+
+
+def offer(df=0.0, du=0.0, dl=0.0, hand=PALM_UP_R):
+    t = OFFER_R["to"]
+    return {"to": (t[0] + df, t[1] + du, t[2] + dl), "pole": ELBOW_R, "hand": hand}
+
+
+def drift(frames, bob, lean=0.0, reach=0.0, sway=1.5, roll=None, legs=None, step=3):
+    """A floating loop: the body rises and falls on his levitation, the held-out hand drifting with it."""
+    keys = []
+    for f in range(0, frames, step):
+        p = f / frames
+        b = math.sin(TAU * p)
+        k = {"hips": {"at": (0, bob * b, 0), "rot": (lean, sway * math.sin(TAU * p + 1), 0)},
+             "chest": {"rot": (-1.5 * b, -sway * math.sin(TAU * p + 1), 0)},
+             "leg.l": P, "leg.r": P, "arm.l": BACK_L,
+             "arm.r": offer(reach + 0.01 * math.sin(TAU * p + 0.6), bob * math.sin(TAU * p - 0.5) * 0.8,
+                            hand=(0, 0, PALM_UP_R[2] + (roll(p) if roll else 0)))}
+        if legs: k.update(legs(p))
+        keys.append((f, k, "linear"))
+    return keys
+
+
+def trail(p, back, up, swing):  # legs trailing under him as he flies, swaying a little out of step
+    out = {}
+    for side, ph, l in (("r", 0.0, -0.08), ("l", 0.5, 0.08)):
+        out["leg." + side] = {"to": (-back + swing * math.sin(TAU * (p + ph)), 0.19 + HOVER - 0.18 + up, l),
+                              "pole": (1, -0.3, 0), "foot": (45, 0, 0)}
+    return out
+
+
 STATES = [
+    # floating, breathing: the body bobs on his levitation, the open palm drifts, and now and then the wrist rolls over
     {"move": "idle", "state": ["idle"], "clip": "Darwin_Idle", "frames": 91, "loop": True,
-     "keys": idle(90, breathe=0.006, sway=1.5, arm=0.03, extra=lambda p: {
-         # the raised fists never stop: they bob with his breath and roll forward and back out of step
-         "arm.r": {"off": (0.02 * math.sin(TAU * p), 0.03 * (0.5 - 0.5 * math.cos(TAU * p)), 0)},
-         "arm.l": {"off": (0.02 * math.sin(TAU * p + 2.2), 0.03 * (0.5 - 0.5 * math.cos(TAU * p + 2.2)), 0)}})},
-    # (a light, springy walk and a low bounding run: "travel" is a loop's ground in metres, the game advancing the clip by
-    # the distance he goes, so the feet keep to the floor)
+     "keys": drift(90, 0.008, roll=lambda p: 22 * math.sin(TAU * p) ** 3)},
+    # gliding, not walking: leaning into it, the palm tipped the way he goes, the legs dangling a little behind
     {"move": "walk", "state": ["walk"], "clip": "Darwin_Walk", "frames": 29, "loop": True, "travel": 0.14 / 0.26,
-     "keys": gait(28, stride=0.14, duty=0.26, lift=0.045, drop=0.012, bob=0.012, lean=7, yaw=7, arm_swing=0.12,
-                  low_at="stance")},
+     "keys": drift(28, 0.005, lean=8, reach=0.02, sway=1.0, step=2,
+                   legs=lambda p: trail(p, 0.03, 0.065, 0.012))},
+    # flying fast: leaning well forward, the palm pushed farther out ahead, the legs trailing behind
     {"move": "run", "state": ["run", "dash"], "clip": "Darwin_Run", "frames": 19, "loop": True, "travel": 0.16 / 0.14,
-     "keys": gait(18, stride=0.16, duty=0.14, lift=0.06, drop=0.015, bob=0.025, lean=16, yaw=10, arm_swing=0.2,
-                  arm_lift=-0.05, low_at="stance")},  # (the fists pump well forward and back, a little lower than his guard)
+     "keys": drift(18, 0.006, lean=22, reach=0.07, sway=0.6, step=2,
+                   legs=lambda p: trail(p, 0.10, 0.05, 0.015))},
+    # the jump: sinking toward the floor, the palm pressed down, then rising off it
     {"move": "jumpSquat", "state": ["jumpSquat"], "clip": "Darwin_JumpSquat", "frames": 10,
-     "keys": [(4, dict(FEET, hips={"at": (0, -0.045, 0), "rot": (12, 0, 0)}, chest={"rot": (4, 0, 0)},
-                       **{"arm.r": {"off": (-0.08, -0.10, -0.02)}, "arm.l": {"off": (-0.08, -0.10, 0.02)}}), "out"),
+     "keys": [(0, {"hips": {"at": (0, 0, 0)}, "leg.l": P, "leg.r": P, "arm.l": BACK_L, "arm.r": OFFER_R}),
+              (4, dict(FEET, hips={"at": (0, -0.04, 0), "rot": (10, 0, 0)}, chest={"rot": (4, 0, 0)},
+                       **{"arm.r": offer(0.02, -0.12, 0.02, (-30, 0, -80)), "arm.l": BACK_L}), "out"),
               (5, {}),
               (9, {"hips": {"at": (0, 0.012, 0), "rot": (-4, 0, 0)}, "chest": {"rot": (-3, 0, 0)},
-                   "leg.r": {"off": (0, 0.012, 0), "foot": (22, 0, 0)}, "leg.l": {"off": (0, 0.012, 0), "foot": (22, 0, 0)},
-                   "arm.r": {"off": (0.06, 0.15, -0.03)}, "arm.l": {"off": (0.06, 0.15, 0.03)}}, "in")]},
+                   "arm.r": offer(0.0, 0.06), "arm.l": BACK_L}, "in")]},
     {"move": "air", "state": ["air"], "clip": "Darwin_Air", "frames": 49, "loop": True, "air": True,
-     "keys": [(0, {"hips": {"rot": (-4, 0, 0)}, "leg.r": {"off": (0.05, 0.08, 0)}, "leg.l": {"off": (-0.03, 0.045, 0)},
-                   "arm.r": {"off": (0.05, 0.13, -0.03)}, "arm.l": {"off": (0.02, 0.09, 0.05)}}, "inout"),
-              (12, {"arm.r": {"off": (0.02, 0.09, -0.06)}, "arm.l": {"off": (0.05, 0.13, 0.02)}}, "inout"),
-              (24, {"hips": {"rot": (-2, 0, 0)}, "leg.r": {"off": (0.055, 0.09, 0)}, "leg.l": {"off": (-0.025, 0.055, 0)},
-                    "arm.r": {"off": (0.04, 0.12, -0.02)}, "arm.l": {"off": (0.01, 0.08, 0.06)}}, "inout"),
-              (36, {"arm.r": {"off": (0.01, 0.08, -0.06)}, "arm.l": {"off": (0.04, 0.12, 0.03)}}, "inout")]},
+     "keys": drift(48, 0.006, lean=-3, sway=1.0, legs=lambda p: trail(p, -0.01, 0.06, 0.01))},
     {"move": "fall", "state": ["fall"], "clip": "Darwin_Fall", "frames": 37, "loop": True, "air": True,
-     "keys": [(0, {"hips": {"rot": (5, 0, 0)}, "leg.r": {"off": (0.02, 0.025, 0), "foot": (15, 0, 0)},
-                   "leg.l": {"off": (-0.03, 0.035, 0), "foot": (10, 0, 0)},
-                   "arm.r": {"off": (0.02, 0.15, -0.05)}, "arm.l": {"off": (-0.03, 0.10, 0.03)}}, "inout"),
-              (9, {"arm.r": {"off": (-0.02, 0.11, -0.07)}, "arm.l": {"off": (0.02, 0.15, 0.05)}}, "inout"),
-              (18, {"hips": {"rot": (6, 0, 0)}, "arm.r": {"off": (-0.03, 0.10, -0.03)}, "arm.l": {"off": (0.02, 0.15, 0.05)}}, "inout"),
-              (27, {"arm.r": {"off": (0.02, 0.15, -0.05)}, "arm.l": {"off": (-0.02, 0.11, 0.07)}}, "inout")]},
-    {"move": "land", "state": ["land"], "clip": "Darwin_Land", "frames": 16,
-     "keys": [(0, dict(FEET, hips={"at": (0, -0.025, 0), "rot": (6, 0, 0)})),
-              (3, {"hips": {"at": (0, -0.05, 0), "rot": (14, 0, 0)}, "chest": {"rot": (4, 0, 0)},
-                   "arm.r": {"off": (0.05, -0.09, -0.02)}, "arm.l": {"off": (0.05, -0.09, 0.02)}}, "out")]},
+     "keys": drift(36, 0.004, lean=4, reach=-0.02, sway=0.8, legs=lambda p: trail(p, 0.0, 0.03, 0.008))},
+    # the landing: the levitation catches him low over the floor, then lifts him back to his float
+    {"move": "land", "state": ["land"], "clip": "Darwin_Land", "frames": 16, "stance_end": True,
+     "keys": [(0, dict(FEET, hips={"at": (0, -0.02, 0), "rot": (5, 0, 0)}, **{"arm.l": BACK_L, "arm.r": offer(0, 0.03)})),
+              (3, {"hips": {"at": (0, -0.04, 0), "rot": (10, 0, 0)}, "chest": {"rot": (4, 0, 0)},
+                   "arm.r": offer(0.02, -0.08, 0, (-25, 0, -80)), "arm.l": BACK_L}, "out")]},
 ]
 # --- grabs, holds, throws, getting up, the ledge, specials (Phase B) --------------------------------------------------
 # Darwin grabs with one hand and his mind: the open palm out, the other hand at his temple, the opponent pulled in
@@ -523,20 +555,22 @@ MORE_MOVES = [
     # side: Psychic Wave Pulse. Both palms pushed out send a slow ripple that shoves whoever it meets; the push itself
     # turns shots coming at him back the way they came
     {"move": "sspecial", "clip": "Darwin_SSpecial", "frames": 44, "air": True,
-     "keys": [(0, {}), (6, {"chest": {"rot": (0, -10, 0)}, "hips": {"rot": (-4, 0, 0)}, "arm.r": {"to": (0.12, 0.42, -0.22), "pole": ELBOW_R, "hand": PALM_R},
-                            "arm.l": {"to": (0.12, 0.44, 0.22), "pole": ELBOW_L, "hand": PALM_L}}, "out"),
-              (11, {"chest": {"rot": (0, 0, 0)}, "hips": {"rot": (8, 0, 0)}, "arm.r": {"to": (0.47, 0.44, -0.12), "pole": ELBOW_R, "hand": PALM_R},
-                    "arm.l": {"to": (0.47, 0.46, 0.12), "pole": ELBOW_L, "hand": PALM_L}}, "in"),
-              (22, {}), (34, {"hips": {"rot": (0, 0, 0)}, "arm.r": None, "arm.l": None})],
+     "keys": [(0, {}), (6, {"chest": {"rot": (0, -8, 0)}, "head": {"rot": (6, 0, 0)}, "arm.r": R(0.26, 0.62, -0.10, PALM_R), "arm.l": BACK_L}, "out"),
+              (11, {"chest": {"rot": (0, 10, 0)}, "hips": {"rot": (6, 0, 0)}, "arm.r": R(0.50, 0.52, -0.10, PALM_R)}, "in"),
+              (22, {}), (34, {"hips": {"rot": (0, 0, 0)}, "chest": {"rot": (0, 0, 0)}, "head": {"rot": (0, 0, 0)}})],
      "hits": [], "data": {"kind": "special", "total": 44, "airDrift": 0.5, "landingLag": 10,
                           "reflect": {"from": 9, "to": 18, "x": 9, "y": 10, "r": 11},
                           "events": [{"f": 1, "t": "fallCap", "v": 0.5}, fx(11, "psyBurst", 10, 10, 5),
                                      {"f": 11, "t": "proj", "id": "psyWave", "x": 9, "y": 10}]}},
     # up: Mind-Over-Matter Levitation. Legs crossed, he shoots off along the stick for a moment, then drifts down
     {"move": "uspecial", "clip": "Darwin_USpecial", "frames": 44, "air": True,
-     "keys": [(0, {}), (4, dict(MEDITATE, hips={"rot": (-4, 0, 0)}, **{"arm.r": {"to": (0.14, 0.22, -0.20), "pole": ELBOW_R, "hand": (60, 0, 0)},
-                                                                   "arm.l": {"to": (0.14, 0.22, 0.20), "pole": ELBOW_L, "hand": (60, 0, 0)}}), "out"),
-              (20, {}), (34, {"hips": {"rot": (0, 0, 0)}, "leg.r": None, "leg.l": None, "arm.r": None, "arm.l": None}, "out")],
+     "keys": [(0, {}), (3, {"hips": {"rot": (6, 0, 0)}, "arm.r": R(0.12, 0.20, -0.16, (70, 0, 0)), "arm.l": L(0.12, 0.20, 0.16, (70, 0, 0)),
+                         "leg.r": {"off": (-0.02, 0.06, 0)}, "leg.l": {"off": (-0.02, 0.06, 0)}}, "out"),
+              (6, {"hips": {"rot": (-4, 0, 0)}, "head": {"rot": (-10, 0, 0)}, "arm.r": R(0.04, -0.02, -0.14, (80, 0, 0)), "arm.l": L(0.04, -0.02, 0.14, (80, 0, 0)),
+                   "leg.r": {"to": (-0.10, 0.07, -0.08), "pole": (1, -0.3, 0), "foot": (50, 0, 0)},
+                   "leg.l": {"to": (-0.12, 0.08, 0.08), "pole": (1, -0.3, 0), "foot": (50, 0, 0)}}, "in"),
+              (20, {}), (27, {"arm.r": R(0.10, 0.40, -0.46, pole=(0, -1, -0.4)), "arm.l": L(0.10, 0.40, 0.46, pole=(0, -1, 0.4))}, "inout"),
+              (36, {"hips": {"rot": (0, 0, 0)}, "head": {"rot": (0, 0, 0)}, "leg.r": None, "leg.l": None, "arm.r": None, "arm.l": None}, "out")],
      "hits": [{"frame": 6, "bone": "hips"}],
      "data": {"kind": "special", "total": 44, "helpless": True, "landingLag": 18, "airDrift": 0, "ledgeGrabFrom": 8,
               "events": [{"f": 1, "t": "vel", "x": 0, "y": 0}, {"f": 1, "t": "gravity", "v": 0}, fx(5, "psyRing", 0, 4, 10),
@@ -644,10 +678,16 @@ ARMS = {"CROSS_R": {"to": (0.22, 0.42, -0.02), "pole": ELBOW_R}, "CROSS_L": {"to
         "TUCK_R": {"to": (0.20, 0.36, -0.10), "pole": ELBOW_R}, "TUCK_L": {"to": (0.20, 0.38, 0.10), "pole": ELBOW_L},
         "PUSH_R": {"to": (0.46, 0.48, -0.12), "pole": ELBOW_R, "hand": PALM_R}, "PUSH_L": {"to": (0.46, 0.48, 0.12), "pole": ELBOW_L, "hand": PALM_L},
         "FLOOR_R": {"to": (0.32, 0.18, -0.22), "pole": (-1, 0, -1)}, "FLOOR_L": {"to": (0.32, 0.18, 0.22), "pole": (-1, 0, 1)}}
-FIDGET = (91, [(20, {"arm.l": FOCUS_L, "chest": {"rot": (0, 12, 0)}}, "out"),
-               (55, {"arm.l": FOCUS_L, "spine": {"rot": (-8, 0, 0)}, "chest": {"rot": (0, 8, 0)}}),
-               (90, {"arm.l": None, "spine": {"rot": (0, 0, 0)}, "chest": {"rot": (0, 0, 0)}}, "inout")])
+# the fidget: he lifts the open hand to eye level, turns it over and back (his power rolling across the palm), and lowers it
+FIDGET = (91, [(18, {"arm.r": offer(-0.06, 0.14, 0.04, (0, 0, -80)), "arm.l": BACK_L, "chest": {"rot": (0, 8, 0)}, "head": {"rot": (8, 6, 0)}}, "out"),
+               (38, {"arm.r": offer(-0.06, 0.15, 0.04, (0, 0, 40)), "arm.l": BACK_L}, "inout"),
+               (58, {"arm.r": offer(-0.05, 0.14, 0.04, (0, 0, -80)), "arm.l": BACK_L, "head": {"rot": (4, 2, 0)}}, "inout"),
+               (90, {"__stance__": True}, "inout")])
 MOVES = MOVES + more_states("Darwin", ARMS, 1.0, hang=HANG, fidget=FIDGET)
+# (the tech's left arm goes round his side to behind his back, not through his body)
+for _m in MOVES:
+    if _m["move"] == "tech":
+        _m["keys"] = sorted(_m["keys"] + [(17, {"arm.l": L(-0.14, 0.38, 0.44, pole=(-0.5, -1, 1))}, "inout")], key=lambda k: k[0])
 
 # --- up taunt (and his victory pose on the results screen): fingers to his temples, the brain flares, a confident grin ------
 MOVES = MOVES + [

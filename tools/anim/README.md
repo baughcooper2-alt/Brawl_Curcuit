@@ -53,7 +53,7 @@ first pose and ends on it; an aerial (kind `air`) uses the air clip's first pose
 that stance, not the bind pose. When the recovery after the last key is 8 frames or more, the hips dip a little low and
 forward, then settle up into the stance. Get-up and ledge attacks only recover into it (they start lying down or hanging).
 Specials do the same into the stance; a helpless one (an up special) recovers into the helpless fall's first pose and
-the break (`burst`) into the air pose. Circuit Breaker clips are left as they are. `"from_stance": False` skips the start, `"recover": False` the whole thing.
+the break (`burst`) into the air pose. Circuit Breaker clips are left as they are. State clips that start or end standing (turn, skid, run start, spot dodge, parry, hit, tech, shield off, the helpless landing, crouch down and up) use `S` in `states_more.py`, the stance (`{"__stance__": True}`), in place of the bind pose; the landing clip ends in it (`"stance_end": True`). `shieldOn` (the shield going up) and `crouchUp` (standing up from a crouch) are in-between clips of their own. `"from_stance": False` skips the start, `"recover": False` the whole thing.
 
 A spec's `DESIGN_HEIGHT` is the height its box sizes were written for. After `scale_fighter.py` changes `HEIGHT`, `apply.py`
 scales the spec's radii, events, holds, reflectors, throw points and shots by `HEIGHT / DESIGN_HEIGHT`.
@@ -119,6 +119,14 @@ Limits of the rigs:
   (hips about 50°, hands under the shoulders) before standing, or the shoulders tear on the way.
 - DudDud's tail is short, and the backpack covers his back. His up tilt bows forward so the tail can whip up behind
   the backpack instead of through it.
+
+## Levitation (`HOVER`)
+
+A spec's `HOVER` (metres) floats the fighter that far over the floor in every clip (Darwin: 0.05). The hips go up by it
+and a leg marked `"plant"` hangs instead of standing: its foot sits a little under the hips, toes pointing down, never
+below the floor (a deep crouch still puts the feet down). Clips that lie on the floor, hang from a ledge, tech-roll, get
+up or play a Circuit Breaker keep their feet down (`NO_HOVER` in `animate.py`); a move entry's `"hover": False` or
+`True` overrides that. It's applied after exaggeration, so it is never scaled.
 
 ## Exaggeration and the shared states
 

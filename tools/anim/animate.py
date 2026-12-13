@@ -277,6 +277,7 @@ def normalise(keys):
                 st[n + "/pole"] = rest_pole(n)
                 st[n + "/end"] = Z3
                 st[n + "/rel"] = 0.0
+                if n.startswith("leg"): st[n + "/plant"] = 1.0  # (a levitating fighter's planted feet hang instead: hover())
             elif n.startswith("mech") and v.get("grab"):  # the claw's tip on the pistol's grip, wherever the hand is
                 st[n + "/to"] = rest_tip(n)
                 st[n + "/pole"] = tuple(v.get("pole", rest_pole(n)))
@@ -288,6 +289,7 @@ def normalise(keys):
                 st[n + "/pole"] = tuple(v.get("pole", rest_pole(n)))
                 st[n + "/end"] = tuple(v.get("hand" if n.startswith("arm") else "foot", Z3))
                 st[n + "/rel"] = float(v.get("rel", 0))
+                if n.startswith("leg"): st[n + "/plant"] = 0.0
         for n in used_limb:
             if n.startswith("mech"):
                 v = cur.get(n)
@@ -412,6 +414,9 @@ def stance_of(name):
 
 STANCES = {}
 def recovery_base(mv):
+    if mv.get("stance_end"):  # a state clip that ends standing (a landing): recovers into the stance
+        if "idle" not in STANCES: STANCES["idle"] = stance_of("idle")
+        return STANCES["idle"]
     if mv.get("loop") or "state" in mv or mv.get("recover") is False: return None
     data = mv.get("data") or {}
     kind = data.get("kind")
@@ -425,6 +430,38 @@ def recovery_base(mv):
     return STANCES[src]
 
 
+# --- levitation: a spec's HOVER (metres) floats the fighter that far over the floor -----------------------------------------
+# Every clip's hips go up by HOVER (after the exaggeration, so it isn't scaled), and a "plant"ed foot hangs instead: under
+# the hips, toes pointing down, never below the floor (a deep crouch still puts the feet down). Clips on the floor or a
+# ledge (lying, getting up, hanging) and a Circuit Breaker's cutscene clips stay put; a move's own "hover" overrides.
+HOVER = getattr(spec, "HOVER", 0.0)
+NO_HOVER = ("lie", "getUp", "getup", "ledge", "hang", "breaker", "techRoll")
+
+
+def hovers(mv):
+    return HOVER > 0 and mv.get("hover", not mv["move"].startswith(NO_HOVER))
+
+
+def hover(nk, mv):
+    if not hovers(mv): return nk
+    out = []
+    for f, st, how in nk:
+        st = dict(st)
+        at = tuple(st.get("hips/at", Z3))
+        lift = at[1] + HOVER
+        st["hips/at"] = (at[0], lift, at[2])
+        st.setdefault("hips/rot", Z3)
+        drop = max(0.0, lift - 0.008)  # (a little slack: the knees soften)
+        for n in ("leg.l", "leg.r"):
+            if st.get(n + "/plant", 0) >= 0.5:
+                rt = rest_tip(n)
+                st[n + "/to"] = (rt[0] + at[0] * 0.8 + 0.012, rt[1] + drop, rt[2] + at[2])
+                e = st[n + "/end"]
+                st[n + "/end"] = (max(e[0], min(30.0, drop * 800)), e[1], e[2])
+        out.append((f, st, how))
+    return out
+
+
 def frames_of(mv):
     last = mv["frames"] - 1
     keys = []
@@ -433,13 +470,23 @@ def frames_of(mv):
             keys[-1] = (item[0], dict(keys[-1][1], **item[1])) + tuple(item[2:] or keys[-1][2:])
         else:
             keys.append(tuple(item))
+    # a key holding STANCE ({"__stance__": True}, states_more.py) is the idle clip's first pose under its other values
+    if any(k.get("__stance__") for _, k, *_ in keys):
+        if "idle" not in STANCES: STANCES["idle"] = stance_of("idle")
+        st0 = dict(STANCES["idle"] or {})
+        for _, k, *_ in keys:  # (a bone the clip turns that the stance leaves alone goes back to rest in it)
+            for n in k:
+                if n != "__stance__" and n not in st0:
+                    st0[n] = "plant" if n in LIMBS else ("hand" if n.startswith("gun.") else {})
+        keys = [(f, dict(st0, **{n: v for n, v in k.items() if n != "__stance__"}) if k.get("__stance__") else k) + tuple(rest)
+                for f, k, *rest in keys]
     base = recovery_base(mv)
     if base is not None:
         # from the stance: frame 0 is it (under the move's own frame-0 values); a key's None ("back to neutral") is it too
         keys = [(f, {n: (base[n] if v is None and n in base else v) for n, v in k.items()}) + tuple(rest)
                 for f, k, *rest in keys]
         # (a get-up or ledge attack starts lying down or hanging: it only recovers into the stance)
-        if mv.get("from_stance", not mv["move"].startswith(("getup", "ledge"))):
+        if mv.get("from_stance", not mv["move"].startswith(("getup", "ledge")) and not mv.get("stance_end")):
             if keys[0][0] != 0: keys.insert(0, (0, dict(base)))
             else: keys[0] = (0, dict(base, **keys[0][1])) + tuple(keys[0][2:])
         if keys[-1][0] < last:
@@ -461,10 +508,10 @@ def frames_of(mv):
         keys.append((last, rest, mv.get("end_ease", "inout")))
     if mv.get("loop"):  # a cycle: its last frame is its first, so it repeats without a jump
         if keys[-1][0] < last: keys.append((last, {}, "linear"))
-        nk = exaggerate(normalise(keys), mv, AMP)
+        nk = hover(exaggerate(normalise(keys), mv, AMP), mv)
         nk[-1] = (last, nk[0][1], nk[-1][2])
         return [build(state_at(nk, f)) for f in range(mv["frames"])], [k[0] for k in keys]
-    nk = exaggerate(normalise(keys), mv, AMP)
+    nk = hover(exaggerate(normalise(keys), mv, AMP), mv)
     return [build(state_at(nk, f)) for f in range(mv["frames"])], [k[0] for k in keys]
 
 
@@ -799,6 +846,16 @@ def rigid_islands():
     for a, b in EDGES:
         ra, rb = find(int(a)), find(int(b))
         if ra != rb: par[ra] = rb
+    # glTF splits vertices at UV/material seams; those copies are not loose pieces. A model that sets
+    # `weld_uv_islands` (Koko's repaired body) has its coincident copies joined before the pieces are sorted.
+    if bool(body.get("weld_uv_islands", False)):
+        positions = {}
+        for i, vertex in enumerate(body.data.vertices):
+            key = tuple(round(float(v), 6) for v in vertex.co)
+            if key in positions:
+                a, b = find(i), find(positions[key])
+                if a != b: par[a] = b
+            else: positions[key] = i
     groups = {}
     for i in range(nv): groups.setdefault(find(i), []).append(i)
     vg = body.vertex_groups

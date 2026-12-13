@@ -157,6 +157,7 @@ namespace BrawlCircuit.View
         HashSet<string> fistsOpen = new HashSet<string>();  // ModelProfile.fistsOpen
         readonly List<List<ViewBone>> fistCurl = new List<List<ViewBone>>(); // ModelProfile.fistCurl: each hand's finger turns
         Renderer[] fistMesh, openHands;
+        const float CrouchUpFrames = 10, ShieldOnFrames = 6;
         bool squatJump;     // left the ground out of a jump squat: the squat clip's push-off plays out over the first air frames
         const float TakeoffFrames = 7;
         bool crouchLow;     // crouchPlay: already down (back from a down tilt), so the squat doesn't replay
@@ -422,6 +423,7 @@ namespace BrawlCircuit.View
             trailB2 = new SwingTrail(parent, additive: true);
             for (int i = 0; i < accents.Length; i++) accents[i] = new SwingTrail(parent) { streak = true };
             glints = new ChargeGlints(parent);
+            BuildPsychic(parent); // Darwin's purple motes and levitation glow (FighterView.Psychic.cs)
             if (isModel && profile.treads != null) BuildTreads(profile.treads);
             if (isModel && profile.aimFists.Count > 0) aimFists = profile.aimFists;
             if (isModel && profile.armSpread != 0)
@@ -2114,6 +2116,10 @@ namespace BrawlCircuit.View
             switch (f.state)
             {
                 // stopped out of a dash or run but still sliding: braked into the skid until they've slowed (cosmetic)
+                // standing back up out of a crouch (its own clip: a push up past the stance, settling into it)
+                case FState.IDLE when f.stateFrame < CrouchUpFrames && HasState("crouchUp")
+                                      && (lastLoco == "crouch" || lastLoco == "crouchDown" || lastLoco == "crouchUp"):
+                    return State("crouchUp", false, Mathf.Min(1, fr / CrouchUpFrames));
                 case FState.IDLE when f.grounded && Mathf.Abs((float)f.vx) > 0.8f && (lastLoco == "dash" || lastLoco == "run" || lastLoco == "runStart" || lastLoco == "skid")
                                       && HasState("skid"):
                     return State("skid", false, 0.12f + 0.55f * (1 - Mathf.Clamp01(Mathf.Abs((float)f.vx) / Mathf.Max(0.1f, (float)def.runSpeed))));
@@ -2204,6 +2210,9 @@ namespace BrawlCircuit.View
                     }
                     return State(dir >= 0 ? "dodge" : "dodgeBack", false, Mathf.Min(1, fr / 32f));
                 }
+                // the shield going up (its own clip: arms crossing, a quick hunch behind them), not after a block
+                case FState.SHIELD when f.stateFrame < ShieldOnFrames && HasState("shieldOn") && lastLoco != "shieldHit" && lastLoco != "shield":
+                    return State("shieldOn", false, Mathf.Min(1, fr / ShieldOnFrames));
                 case FState.SHIELD: return State("shield", true, time);
                 case FState.SHIELD_STUN: case FState.REBOUND: return State("shieldHit", false, Mathf.Min(1, fr / 14f));
                 case FState.HITSTUN:
@@ -2403,6 +2412,7 @@ namespace BrawlCircuit.View
                 glints.Clear();
                 clothLive = false;
                 ResetStow();
+                UpdatePsychic(f, true, dtFrames);
                 return;
             }
             float x = Mathf.Lerp((float)f.prevX, (float)f.x, alpha);
@@ -2649,6 +2659,7 @@ namespace BrawlCircuit.View
             UpdateSleep(f, x, y, time);
             UpdateBarrier(f, x, y, time);
             UpdateCharge(f, x, y, time);
+            UpdatePsychic(f, false, dtFrames);
             if (dizzy && f.loveStun != loveShown) // stunned in love (Naruto's Sexy Jutsu): pink hearts instead of stars
             {
                 loveShown = f.loveStun;
@@ -2722,6 +2733,8 @@ namespace BrawlCircuit.View
                     return fr == "jumpSquat" ? 6 : fr == "djump" ? 8 : fr.StartsWith("move:") ? 6 : 6;
                 case "djump": return 2;
                 case "runStart": return 4;
+                case "shieldOn": case "crouchUp": return 2;
+                case "shield": return fr == "shieldOn" ? 2 : 6;
                 case "turn": return 3;
                 case "skid": return 5;
                 case "runTurn": return 4;
@@ -3874,6 +3887,7 @@ namespace BrawlCircuit.View
             if (hookHead != null) Object.Destroy(hookHead);
             if (gravBeam != null) Object.Destroy(gravBeam.gameObject);
             Object.Destroy(root);
+            if (psyHolder != null) Object.Destroy(psyHolder.gameObject); // Darwin's motes (FighterView.Psychic.cs)
             Object.Destroy(shield);
             Object.Destroy(plat);
             Object.Destroy(tag.gameObject);

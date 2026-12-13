@@ -57,34 +57,220 @@
       }
     },
     "darwin": {
+      "_note": "Telekinesis: every hit is a magic spark in his violet, swings leave a beam of light (a projected force, not a limb), the smashes and Gravity Crush land with a crit / meteor. Palette #351064 #7928CA #B65CFF #F0D5FF.",
       "attack": {
-        "glint": "#b48cff",
-        "spark": "energy"
+        "spark": "magic",
+        "glint": "#b65cff",
+        "trail": "#b65cff",
+        "trailStyle": "beam",
+        "trailRim": "#f0d5ff",
+        "layer": "mat_magic",
+        "layerVolume": 0.45,
+        "swing": "swing_energy",
+        "noFire": true
       },
       "moves": {
+        "jab1": {
+          "spark": "energy",
+          "layerVolume": 0.3,
+          "swing": "swing_light"
+        },
+        "jab2": {
+          "spark": "energy",
+          "layerVolume": 0.3,
+          "swing": "swing_light",
+          "trailStyle": "standard"
+        },
         "jab3": {
-          "spark": "magic"
+          "impact": "whack",
+          "trailScale": 1.3
+        },
+        "dashAttack": {
+          "trailStyle": "heavy",
+          "trailScale": 1.6,
+          "layer2": "mat_wind",
+          "layer2Volume": 0.3
+        },
+        "ftilt": {
+          "trailScale": 1.4
+        },
+        "utilt": {
+          "trailScale": 1.3
+        },
+        "dtilt": {
+          "layer2": "mat_wind",
+          "layer2Volume": 0.3,
+          "trailStyle": "wind"
         },
         "fsmash": {
-          "spark": "magic"
+          "impact": "kraack",
+          "trailStyle": "heavy",
+          "trailScale": 2.2,
+          "critHitboxes": [
+            0
+          ],
+          "layer2": "mat_rock",
+          "layer2Volume": 0.25
         },
         "usmash": {
-          "spark": "magic"
+          "impact": "kraack",
+          "trailScale": 1.8,
+          "critHitboxes": [
+            3
+          ]
         },
         "dsmash": {
-          "spark": "magic"
+          "impact": "kraack",
+          "layer2": "mat_rock",
+          "layer2Volume": 0.45,
+          "trailStyle": "wind"
         },
         "nair": {
-          "spark": "magic"
+          "trailStyle": "electric",
+          "trailBoth": true
+        },
+        "fair": {
+          "impact": "whack",
+          "trailStyle": "heavy",
+          "trailScale": 1.8
         },
         "bair": {
-          "spark": "magic"
+          "impact": "whack",
+          "trailScale": 1.4
         },
         "uair": {
-          "spark": "magic"
+          "trailScale": 1.3
         },
         "dair": {
-          "spark": "magic"
+          "impact": "meteor",
+          "trailBoth": true,
+          "trailScale": 1.5
+        },
+        "proj:*": {
+          "spark": "magic",
+          "layer": "mat_magic"
+        }
+      }
+    },
+    "duddud": {
+      "_note": "Koko: blaster bolts zap like lasers, pistol whacks and the backpack arms clank as metal, the slide and dropkicks are hard blunt hits; trails hot orange with a gold rim. Palette #B82D24 #FF6B18 #FFB52E #FFF0A3 #66636B.",
+      "attack": {
+        "glint": "#ffb52e",
+        "trail": "#ff6b18",
+        "trailRim": "#fff0a3",
+        "trailStyle": "twotone",
+        "layer": "mat_metal",
+        "layerVolume": 0.35,
+        "swing": "swing_strike"
+      },
+      "moves": {
+        "jab1": {
+          "spark": "metal",
+          "swing": "swing_light"
+        },
+        "jab2": {
+          "spark": "metal",
+          "swing": "swing_light"
+        },
+        "jab3": {
+          "spark": "fire",
+          "impact": "whack",
+          "layer": "mat_cartoon",
+          "layerVolume": 0.4,
+          "swing": "swing_kick",
+          "trailStyle": "blunt"
+        },
+        "dashAttack": {
+          "spark": "fire",
+          "layer": "mat_laser",
+          "layerVolume": 0.4,
+          "trailStyle": "heavy",
+          "trailScale": 1.4,
+          "trailBoth": true
+        },
+        "utilt": {
+          "spark": "metal",
+          "layer2": "mat_robot",
+          "layer2Volume": 0.3,
+          "trailBoth": true
+        },
+        "dtilt": {
+          "spark": "metal",
+          "layer2": "mat_robot",
+          "layer2Volume": 0.3,
+          "trailStyle": "heavy"
+        },
+        "fsmash": {
+          "spark": "fire",
+          "impact": "kraack",
+          "layer": "mat_laser",
+          "layerVolume": 0.55,
+          "layer2": "mat_metal",
+          "layer2Volume": 0.3,
+          "trailStyle": "heavy",
+          "trailScale": 2.0,
+          "trailBoth": true,
+          "critHitboxes": [
+            0
+          ]
+        },
+        "usmash": {
+          "impact": "kraack",
+          "spark": "fire",
+          "layer2": "mat_cartoon",
+          "layer2Volume": 0.3
+        },
+        "dsmash": {
+          "impact": "kraack",
+          "spark": "fire",
+          "layer2": "mat_laser",
+          "layer2Volume": 0.4,
+          "trailBoth": true
+        },
+        "nair": {
+          "spark": "fire",
+          "layer": "mat_spin",
+          "trailStyle": "flame",
+          "trailBoth": true
+        },
+        "fair": {
+          "spark": "metal",
+          "impact": "whack",
+          "layer2": "mat_robot",
+          "layer2Volume": 0.35,
+          "trailStyle": "heavy",
+          "trailScale": 1.5,
+          "trailBoth": true
+        },
+        "bair": {
+          "spark": "fire",
+          "layer": "mat_laser"
+        },
+        "uair": {
+          "spark": "fire",
+          "swing": "swing_kick",
+          "trailStyle": "blunt"
+        },
+        "dair": {
+          "spark": "fire",
+          "impact": "meteor",
+          "layer": "mat_laser",
+          "layerVolume": 0.5,
+          "layer2": "mat_cartoon",
+          "layer2Volume": 0.3,
+          "trailBoth": true
+        },
+        "proj:bullet*": {
+          "spark": "fire",
+          "layer": "mat_laser",
+          "layerVolume": 0.45,
+          "trail": "#ff6b18"
+        },
+        "proj:magazine": {
+          "spark": "metal",
+          "layer": "mat_metal",
+          "layer2": "mat_cartoon",
+          "layer2Volume": 0.3
         }
       }
     }

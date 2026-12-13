@@ -18,6 +18,7 @@ namespace BrawlCircuit.View
             public Texture2D tex;
             public int cols = 4, rows = 4, frames = 16;
             public float fps = 30, scale = 1;
+            public float aspect = 1; // a cell's height over its width (the KO column's are twice as tall as wide)
             public bool additive = true;
             public Vector2 pivot = new Vector2(0.5f, 0.5f); // the point placed at (x, y): 0..1 of the cell, from its top left
         }
@@ -52,6 +53,8 @@ namespace BrawlCircuit.View
                 d.fps = (float)Json.Num(o, "suggested_fps", 30);
                 d.scale = (float)Json.Num(o, "scale", 1); // the sheet's art against the size callers ask for
                 d.additive = !(o is Dictionary<string, object> od && od.TryGetValue("additive", out var ad) && ad is bool b && !b); // painted renders: alpha
+                var cell = Json.Arr(o, "cell");
+                if (cell != null && cell.Count == 2) d.aspect = System.Convert.ToSingle(cell[1]) / Mathf.Max(1, System.Convert.ToSingle(cell[0]));
                 var pv = Json.Arr(o, "pivot");
                 if (pv != null && pv.Count == 2) d.pivot = new Vector2(System.Convert.ToSingle(pv[0]), System.Convert.ToSingle(pv[1]));
             }
@@ -67,7 +70,7 @@ namespace BrawlCircuit.View
         // The quad's centre for a sheet whose pivot goes at (x, y), `size` across, turned rot, mirrored if flip.
         static Vector2 PivotOffset(SheetDef d, float size, float rot, bool flip)
         {
-            var o = new Vector2((0.5f - d.pivot.x) * size * (flip ? -1 : 1), (d.pivot.y - 0.5f) * size);
+            var o = new Vector2((0.5f - d.pivot.x) * size * (flip ? -1 : 1), (d.pivot.y - 0.5f) * size * d.aspect);
             return (Vector2)(Quaternion.Euler(0, 0, rot) * o);
         }
 
@@ -92,7 +95,7 @@ namespace BrawlCircuit.View
             var off = PivotOffset(d, size, rot, flip);
             go.transform.localPosition = new Vector3(x + off.x, y + off.y, z);
             go.transform.localRotation = Quaternion.Euler(0, 0, rot);
-            go.transform.localScale = new Vector3(flip ? -size : size, size, 1);
+            go.transform.localScale = new Vector3(flip ? -size : size, size * d.aspect, 1);
             go.AddComponent<MeshFilter>().sharedMesh = sheetQuad;
             var mat = new Material(sheetShader) { mainTexture = d.tex };
             mat.SetFloat(AdditiveId, additive ? 1 : 0);
@@ -117,13 +120,21 @@ namespace BrawlCircuit.View
             return fx;
         }
 
-        // A hit's spark from the pack: light / medium / heavy by its power (0..1), turned along the launch.
-        void SheetHit(SimEvent e, float power, Vector2 at)
+        // A hit's spark from the polished pack: light / medium / heavy by its power (0..1), turned along the launch; a ring
+        // round anything harder than a tap, a slash streak on a blade's hit, the starburst on a critical hit and a downward
+        // cone on a meteor.
+        void SheetHit(SimEvent e, Feel.AttackInfo info, Vector2 at)
         {
-            string name = power < 0.3f ? "hit-light" : power < 0.65f ? "hit-medium" : "hit-heavy";
+            float power = (float)info.power;
+            string name = power < 0.3f ? "hit-spark-light" : power < 0.65f ? "hit-spark-medium" : "hit-spark-heavy";
             float ang = (float)e.angle;
             bool left = e.dx < 0;
-            Sheet(name, at.x, at.y, 16 + 26 * power, Color.white, true, left ? 180 - ang : ang, left, 1, -3.7f);
+            float rot = left ? 180 - ang : ang;
+            Sheet(name, at.x, at.y, 14 + 22 * power, Color.white, true, rot, left, 1, -3.7f);
+            if (power >= 0.3f && !info.multi) Sheet("hit-ring", at.x, at.y, 12 + 26 * power, Color.white, true, 0, false, 1.2f, -3.68f);
+            if (info.fx?.spark == "slash") Sheet("hit-slash", at.x, at.y, 16 + 18 * power, Color.white, true, rot, left, 1.2f, -3.69f);
+            if (info.meteor) Sheet("spike-burst", at.x, at.y, 18 + 16 * power, Color.white, true, 180, false, 1, -3.66f);
+            if (info.crit) Sheet("crit-flash", at.x, at.y, 34 + 30 * power, Color.white, true, 0, false, 1, -3.65f);
         }
     }
 }

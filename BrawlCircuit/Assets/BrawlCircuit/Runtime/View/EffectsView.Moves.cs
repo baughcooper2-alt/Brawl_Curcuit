@@ -27,7 +27,7 @@ namespace BrawlCircuit.View
         static GlbAsset canisterAsset;
         static bool canisterTried;
 
-        static readonly Color PsyViolet = new Color(0.75f, 0.55f, 1f);
+        static readonly Color PsyViolet = new Color(0.78f, 0.36f, 1f); // his aura #7928CA, brightened to read over the stage
 
         float HeightOf(int port)
         {
@@ -52,6 +52,45 @@ namespace BrawlCircuit.View
             l.fx.go.transform.localPosition = new Vector3(x + l.off.x, y + l.off.y, z);
         }
 
+        int lastTrailFrame = -1;
+
+        // The polished pack's loops and trails for one fighter this tick (EffectsView.Moves.cs's UpdateMoveLoops):
+        //  * charging a smash: the swirl drawing in round them and a twinkle at the front (Darwin: his violet orb in his palm);
+        //  * a full Surge Meter: the ready aura rising round them;
+        //  * Darwin's Psychic Barrier (neutral air) and his reflecting side special: the violet hex dome while it's out;
+        //  * launched hard: puffs of smoke left behind them every few frames, fire once the launch is a fast one.
+        void PolishedLoops(SimWorld w, Fighter f, CharacterDef def, MoveDef m, bool inMove, float h, float x, float y)
+        {
+            if (!f.IsActive) return;
+            bool darwin = f.charId == "darwin";
+            if (f.charging && (f.state == FState.ATTACK || f.state == FState.SPECIAL || f.state == FState.AIR_ATTACK))
+            {
+                var hand = darwin ? bonePos?.Invoke(f.port, "hand.r") : null;
+                if (hand.HasValue) KeepLoop("sphere:" + f.port, "psy-sphere-charge", hand.Value.x, hand.Value.y, h * 0.6f, Color.white, false, -3.75f);
+                else KeepLoop("swirl:" + f.port, "charge-swirl", x, y + h * 0.55f, h * 1.3f, new Color(1, 1, 1, 0.8f), false, -3.5f);
+                KeepLoop("glint:" + f.port, "smash-charge-glint", x + f.facing * h * 0.35f, y + h * 0.8f, h * 0.55f, Color.white, false, -3.77f);
+            }
+            if (f.surge >= 100 - 1e-6) KeepLoop("aura:" + f.port, "final-ready-aura", x, y, h * 1.7f, new Color(1, 1, 1, 0.75f), false, -3.3f);
+            if (darwin && inMove && (f.move == "nair" || f.move == "sspecial") && m.hitboxes.Count > 0)
+            {
+                int from = int.MaxValue, to = 0;
+                foreach (var hb in m.hitboxes) { from = Mathf.Min(from, hb.start); to = Mathf.Max(to, hb.end); }
+                if (f.stateFrame >= from - 2 && f.stateFrame <= to + 4)
+                    KeepLoop("barrier:" + f.port, "psy-barrier", x, y - h * 0.15f, h * 2.1f, new Color(1, 1, 1, 0.85f), false, -3.45f);
+            }
+            if (!lowFx && w.frame != lastTrailFrame && (f.state == FState.TUMBLE || f.state == FState.HITSTUN) && (w.frame + f.port) % 3 == 0)
+            {
+                float vx = (float)f.vx, vy = (float)f.vy, speed = Mathf.Sqrt(vx * vx + vy * vy);
+                if (speed > 2.2f)
+                {
+                    float ang = Mathf.Atan2(-vy, -vx) * Mathf.Rad2Deg; // the puff's tail points back along the path
+                    bool fire = speed > 3.6f;
+                    Sheet(fire ? "launch-fire-trail" : "launch-smoke-trail", x, y + h * 0.45f, h * (fire ? 0.9f : 0.75f),
+                          fire ? Color.white : new Color(1, 1, 1, 0.75f), fire, ang, false, 1.3f, -3.4f);
+                }
+            }
+        }
+
         void UpdateMoveLoops(SimWorld w)
         {
             loopsWanted.Clear();
@@ -71,6 +110,7 @@ namespace BrawlCircuit.View
                 // a move's armour on (Koko's Hydraulic Haymaker): the metal sheen across him
                 if (inMove && m.armorFrom.HasValue && m.armorTo.HasValue && f.stateFrame >= m.armorFrom.Value && f.stateFrame <= m.armorTo.Value)
                     KeepLoop("armor:" + f.port, "armor-shine", x, y + h * 0.5f, h * 1.1f, Color.white, f.facing < 0, -3.8f);
+                PolishedLoops(w, f, def, m, inMove, h, x, y);
             }
             // Mind-Split's rings in flight: an orb on each
             foreach (var p in w.projectiles)
@@ -81,6 +121,7 @@ namespace BrawlCircuit.View
                     if (cd != null && cd.projectiles.TryGetValue(p.id, out var pd) && pd.r > 0) r = (float)pd.r;
                     KeepLoop("orb:" + p.uid, "psy-orb", (float)p.x, (float)p.y, r * 6, Color.white);
                 }
+            lastTrailFrame = w.frame;
             // whatever isn't wanted now ends at once
             List<string> gone = null;
             foreach (var kv in moveLoops)
@@ -152,6 +193,7 @@ namespace BrawlCircuit.View
                 {
                     float s = e.r > 0 ? (float)e.r : 6;
                     Sheet("explosion-small", x, y, s * 4.5f, Color.white, false);
+                    Sheet("cartoon-boom", x, y, s * 5f, Color.white, true, 0, false, 1.1f, -3.62f);
                     Flash(x, y, new Color(1f, 0.7f, 0.3f), s * 2, 10);
                     shakeRequest = Mathf.Max(shakeRequest, 2.5f);
                     return true;
@@ -168,6 +210,54 @@ namespace BrawlCircuit.View
 
         // Koko's break: the canister clinks down at his feet, then the white pop (the sim's stun lands at once; the
         // canister is only up for a few frames before it)
+        static GlbAsset psyFistAsset;
+        static bool psyFistTried;
+
+        // Darwin's Mindbreaker Fist: the pack's giant see-through telekinetic fist (models/props/psy_fist.glb) driven out
+        // from his punching hand to the burst, then held a moment and faded. Drawn in his violet, additive.
+        void PsyFist(int port, float x, float y)
+        {
+            if (!psyFistTried)
+            {
+                psyFistTried = true;
+                string path = Path.Combine(Application.streamingAssetsPath, "models", "props", "psy_fist.glb");
+                if (File.Exists(path)) psyFistAsset = GlbLoader.Load(path, (tex, col) => Mats.Unlit(Color.white, true));
+            }
+            if (psyFistAsset == null || root == null) return;
+            float h = HeightOf(port);
+            float facing = (FxFighter(port)?.facing ?? 1) < 0 ? -1 : 1;
+            var go = psyFistAsset.Instantiate(root);
+            go.name = "Psychic fist";
+            var mat = Mats.Unlit(new Color(0.71f, 0.36f, 1f, 0.6f), true); // #B65CFF
+            var b = new Bounds();
+            bool any = false;
+            foreach (var r in go.GetComponentsInChildren<Renderer>())
+            {
+                r.sharedMaterial = mat;
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                r.receiveShadows = false;
+                if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds);
+            }
+            foreach (var t in go.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = root.gameObject.layer;
+            float len = any && b.size.x > 1e-4f ? b.size.x : 1; // (its +X points from the wrist to the knuckles)
+            float k = h * 0.75f / len;
+            go.transform.localRotation = Quaternion.Euler(0, facing < 0 ? 180 : 0, 0);
+            float fromX = x - facing * h * 0.55f, toX = x - facing * h * 0.2f; // the knuckles end at the burst
+            var fx = new Fx { go = go, mat = mat, life = 22 };
+            fx.update = (f, t) =>
+            {
+                float u = Mathf.Clamp01(f.age / 5f);                      // driven out over 5 frames
+                float px = Mathf.Lerp(fromX, toX, 1 - (1 - u) * (1 - u));
+                f.go.transform.localPosition = new Vector3(px, y, -3.5f);
+                f.go.transform.localScale = Vector3.one * k * Mathf.Lerp(0.8f, 1.05f, u);
+                var c = new Color(0.71f, 0.36f, 1f, 0.6f);
+                c.a *= 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.45f, 1, t)); // breaking up into the impact
+                f.mat.SetColor("_Color", c);
+            };
+            fx.update(fx, 0);
+            live.Add(fx);
+        }
+
         void Flashbang(int port, float x, float y)
         {
             float h = HeightOf(port);

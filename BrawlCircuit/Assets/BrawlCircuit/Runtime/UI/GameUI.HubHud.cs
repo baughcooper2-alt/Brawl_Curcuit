@@ -296,6 +296,28 @@ namespace BrawlCircuit
             }
             else HTex(fr, Tex(Color.white), blue ? BoardBlue : BoardRed);
             DrawBarTicks(r);
+            BarFilledSting(r, owner);
+        }
+
+        // A Surge bar filling: the move FX pack's bar-filled sting (ui/kit/fx/bar-filled.png, 4 x 4 frames at 30 a
+        // second) on the end of the bar that just filled.
+        readonly Dictionary<int, int> barsShown = new Dictionary<int, int>();
+        readonly Dictionary<int, (float at, int bar)> barSting = new Dictionary<int, (float, int)>();
+        void BarFilledSting(Rect r, Fighter owner)
+        {
+            int n = Mathf.Max(1, (int)Mech.SURGE_BARS);
+            int bars = Mathf.Clamp((int)(owner.surge / (100.0 / n) + 1e-6), 0, n);
+            if (barsShown.TryGetValue(owner.port, out int was) && bars > was) barSting[owner.port] = (Time.unscaledTime, bars);
+            barsShown[owner.port] = bars;
+            if (!barSting.TryGetValue(owner.port, out var st)) return;
+            int frame = Mathf.FloorToInt((Time.unscaledTime - st.at) * 30);
+            if (frame >= 16) { barSting.Remove(owner.port); return; }
+            var tex = Kit("fx/bar-filled.png");
+            if (tex == null) return;
+            float size = r.height * 6, x = r.x + r.width * st.bar / n;
+            int col = frame % 4, row = frame / 4;
+            GUI.DrawTextureWithTexCoords(new Rect(x - size / 2, r.center.y - size / 2, size, size), tex,
+                new Rect(col * 0.25f, 1 - (row + 1) * 0.25f, 0.25f, 0.25f));
         }
 
         // The dividers between the Surge Meter's bars (Mech.SURGE_BARS).

@@ -215,6 +215,7 @@ namespace BrawlCircuit.View
                         e.model.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(time * 6 + p.uid) * 8f);
                         break;
                     case "mmmissile": // nose first along its flight (built along +X)
+                    case "explosive_slug":
                     {
                         e.go.transform.localPosition = new Vector3(x, y, -1);
                         float ang = vel.sqrMagnitude > 1e-6f ? Mathf.Atan2(vel.y, vel.x) * Mathf.Rad2Deg : (p.facing > 0 ? 0 : 180);
@@ -472,6 +473,7 @@ namespace BrawlCircuit.View
             { "wrench", (0.32f, 2.8f) }, { "idcard", (0.16f, 2.6f) }, { "gascan", (0.24f, 2.6f) }, { "vial", (0.22f, 2.6f) },
             { "handcuffs", (0.37f, 2.4f) }, { "ball", (0.27f, 2.1f) }, { "stud", (0.22f, 2.2f) }, { "flask", (0.2f, 2.4f) }, { "minibrick", (0.22f, 2.2f) },
             { "fourwheeler", (1f, 1.66f) },
+            { "explosive_slug", (0.2f, 3f) }, // Koko's Mag-Dump last round (0.2 long, nose along +X)
             { "trash_can", (0.2f, 1.4f) }, { "trash_boot", (0.2f, 1.4f) }, { "trash_fork", (0.2f, 1.4f) }, { "trash_bulb", (0.16f, 1.4f) },
             { "trash_rubik", (0.1f, 1f) }, { "trash_paper", (0.2f, 1.4f) }, { "trash_bottle", (0.2f, 1.4f) },
             { "bowlingball", (0.24f, 2f) }, { "airball", (1f, 2f) }, { "leeweights", (0.4f, 2.4f) }, { "rockpillar", (1f, 1f) }, { "mo", (0.715f, 2f) }, { "eve", (2.4f, 5.6f) }, { "grenade", (0.2f, 1.5f) }, { "mine", (0.32f, 1.5f) },

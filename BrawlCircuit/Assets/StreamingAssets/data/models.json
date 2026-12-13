@@ -455,7 +455,9 @@
         "ledgeGetup": "Darwin_LedgeGetup",
         "ledgeRoll": "Darwin_LedgeRoll",
         "ledgeJump": "Darwin_LedgeJump",
-        "idleFidget": "Darwin_IdleFidget"
+        "idleFidget": "Darwin_IdleFidget",
+        "shieldOn": "Darwin_ShieldOn",
+        "crouchUp": "Darwin_CrouchUp"
       },
       "moves": {
         "jab1": [
@@ -690,7 +692,7 @@
         "runStart": "DudDud_RunStart",
         "crouchDown": "DudDud_CrouchDown",
         "crouch": "DudDud_Crouch",
-        "djump": "DudDud_Djump",
+        "djump": "DudDud_DJump",
         "fallSpecial": "DudDud_FallSpecial",
         "landFallSpecial": "DudDud_LandFallSpecial",
         "respawn": "DudDud_Respawn",
@@ -701,7 +703,9 @@
         "ledgeGetup": "DudDud_LedgeGetup",
         "ledgeRoll": "DudDud_LedgeRoll",
         "ledgeJump": "DudDud_LedgeJump",
-        "idleFidget": "DudDud_IdleFidget"
+        "idleFidget": "DudDud_IdleFidget",
+        "shieldOn": "DudDud_ShieldOn",
+        "crouchUp": "DudDud_CrouchUp"
       },
       "moves": {
         "jab1": [

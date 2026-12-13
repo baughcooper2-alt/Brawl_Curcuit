@@ -379,6 +379,7 @@ namespace BrawlCircuit.View
                     if (bones.TryGetValue(Clean(kv.Value), out var lt)) { limbs[kv.Key] = lt; limbRest[kv.Key] = lt.localRotation; }
                 Stylize(model, def, altIndex, profile.posterize, profile, f.duoSecond ? def.modelAccent : def.modelColor);
                 if (profile.bulbBone != null && bones.TryGetValue(Clean(profile.bulbBone), out bulbBone)) bulbScale = bulbBone.localScale;
+                if (profile.dome != null) BuildDome(model, profile.dome); // (Darwin's glass dome: FighterView.Dome.cs)
                 // Morphs: a move turns the fighter into another model (the Petercopter).
                 foreach (var kv in profile.morphs)
                 {
@@ -3893,6 +3894,8 @@ namespace BrawlCircuit.View
 
         public void Destroy()
         {
+            if (domeMat != null) Object.Destroy(domeMat);
+            if (domeMesh != null) Object.Destroy(domeMesh);
             trail.Destroy();
             trail2.Destroy();
             trailB.Destroy();

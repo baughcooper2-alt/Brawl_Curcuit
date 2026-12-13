@@ -64,6 +64,9 @@ namespace BrawlCircuit.View
         public string shieldStyle;  // "soul": a white SOUL shell instead of the player's colour (the Knight)
         public TreadSpec treads;    // tread links that run round the treads as he rolls (WALL-E): FighterView.UpdateTreads
         public string bulbBone;     // a bone hidden while the fighter's bulb regrows (Luxo Jr.'s: FighterView.UpdateBulb)
+        // A glass dome over the part of the body on one bone (Darwin's brain: "dome": {"bone": "brain_dome", ...}), built
+        // when the model loads and carried by that bone alone, so it can't slide or tear (FighterView.Dome.cs)
+        public DomeSpec dome;
         public bool speedTrail;     // a streak behind him whenever he's moving fast (XLR8: GameLoop -> EffectsView.SpeedTrail)
         public List<string> skinOnly = new List<string>(); // parts drawn only by a skin whose colours name them (Luxo's lampshade spots: Luxo Plant's)
         public string sprite;       // a 2D pixel-art fighter (Terraria Guy): his sprite folder under StreamingAssets/sprites (FighterView.Sprite.cs)
@@ -107,6 +110,15 @@ namespace BrawlCircuit.View
         // (altIndex's hundreds: the pick from skinProfile2's skins, Iron Man's Tony)
         public SkinProfile SkinAt(int altIndex) => altIndex % 100 > 0 && skins.Count > 0 ? skins[(altIndex % 100 - 1) % skins.Count] : null;
         public string SkinName(int altIndex) => SkinAt(altIndex)?.name ?? skinDefault;
+    }
+
+    // A glass dome (ModelProfile.dome): over the vertices mostly on `bone`, `pad` times their size, its rim `seat` of their
+    // height up from their bottom (inside the band they sit in), see-through in `color` with a bright edge (Bubble shader).
+    public class DomeSpec
+    {
+        public string bone;
+        public float pad = 1.06f, seat = 0.12f, rim = 2.4f;
+        public Color color = new Color(0.82f, 0.94f, 1f, 0.1f);
     }
 
     public class SkinProfile
@@ -313,6 +325,13 @@ namespace BrawlCircuit.View
                 }
                 foreach (var s in Json.Arr(kv.Value, "skinOnly") ?? new List<object>()) p.skinOnly.Add((string)s);
                 p.bulbBone = Json.Str(kv.Value, "bulbBone");
+                if (Json.Obj(kv.Value, "dome") is Dictionary<string, object> dm)
+                {
+                    p.dome = new DomeSpec { bone = Json.Str(dm, "bone"), pad = (float)Json.Num(dm, "pad", 1.06), seat = (float)Json.Num(dm, "seat", 0.12) };
+                    if (Json.Arr(dm, "color") is List<object> dc && dc.Count == 4)
+                        p.dome.color = new Color(System.Convert.ToSingle(dc[0]), System.Convert.ToSingle(dc[1]), System.Convert.ToSingle(dc[2]), System.Convert.ToSingle(dc[3]));
+                    if (Json.Num(dm, "rim", 0) > 0) p.dome.rim = (float)Json.Num(dm, "rim", 2.4);
+                }
                 p.speedTrail = Json.Bool(kv.Value, "speedTrail");
                 p.sprite = Json.Str(kv.Value, "sprite");
                 p.spritePx = (float)Json.Num(kv.Value, "spritePx", 42);

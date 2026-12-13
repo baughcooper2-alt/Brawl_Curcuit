@@ -186,7 +186,19 @@
             0.809
           ]
         }
-      ]
+      ],
+      "dome": {
+        "bone": "brain_dome",
+        "pad": 1.06,
+        "seat": 0.12,
+        "color": [
+          0.82,
+          0.94,
+          1.0,
+          0.1
+        ],
+        "rim": 2.4
+      }
     },
     "duddud": {
       "file": "assets/models/duddud.glb",

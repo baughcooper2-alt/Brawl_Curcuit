@@ -17,6 +17,9 @@ python ..\rigfix\seams.py darwin_anim.glb darwin_final.glb   # keeps texture sea
 Copy-Item darwin_final.glb $M\models\darwin.glb
 ```
 
+For DudDud, run `python ..\rigfix\split_props.py duddud_final.glb duddud_split.glb` after `seams.py` and copy that one
+in: it cuts his pistols off his hands so the claws carry them without stretching strands between pistol and arm.
+
 The GLB carries Blender's own tangents (`export_tangents`): the game's loader uses them for the normal map, which
 lit every texture seam as a thin line on tangents it guessed itself.
 

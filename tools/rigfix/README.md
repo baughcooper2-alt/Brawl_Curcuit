@@ -26,6 +26,11 @@ cuts a mesh along its texture seams, and `animate.py` gives each loose piece one
 a seam could follow different bones and pull apart when the fighter moved (the surface looked like a jigsaw). It gives
 every vertex on the same spot the same weights; nothing else in the file changes.
 
+`split_props.py` runs after it for DudDud (`python split_props.py <in.glb> <out.glb> [bone ...]`, bones default
+`gun.l gun.r`). His pistols were one mesh with his hands: when the backpack claws took them, the triangles joining pistol
+and hand stretched into long strands. It cuts the mesh where pistol meets body (18 vertices copied), puts each pistol
+100% on its bone and takes those bones off the body. Running it again changes nothing.
+
 `stress.py` renders rest, arms up, punch, T-pose and kick from the front and side, to compare before and after.
 
 In Unity, **Brawl Circuit > Check Fighter Models** loads both GLBs with the game's loader and checks the bone names,

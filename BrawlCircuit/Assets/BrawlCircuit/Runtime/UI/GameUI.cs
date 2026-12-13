@@ -2860,10 +2860,13 @@ namespace BrawlCircuit
             {
                 double left = Mech.COUNTDOWN_FRAMES - world.phaseFrame;
                 if (world.suddenDeath) DrawSuddenDeathTitle(w, h, world.phaseFrame); // (over a new 3-2-1)
-                // the owner's READY call-out (callouts/ready.png) over the whole countdown, else the 3-2-1
-                if (!Callout("ready", w / 2, h * 0.42f, w * 0.62f, Mathf.Lerp(1.3f, 1f, Mathf.SmoothStep(0, 1, Mathf.Clamp01(world.phaseFrame / 8f)))))
+                // the animated READY (GameUI.MatchIntro.cs), else the owner's READY call-out (callouts/ready.png) over the
+                // whole countdown, else the 3-2-1
+                if (!DrawReadyIntro(world.phaseFrame, (int)Mech.COUNTDOWN_FRAMES, w, h)
+                    && !Callout("ready", w / 2, h * 0.42f, w * 0.62f, Mathf.Lerp(1.3f, 1f, Mathf.SmoothStep(0, 1, Mathf.Clamp01(world.phaseFrame / 8f)))))
                     Banner(left > 100 ? "3" : left > 50 ? "2" : "1", Color.white, new Color(0.72f, 0.78f, 0.9f), false, w, h, world.phaseFrame % 50);
             }
+            else if (world.phase == "playing" && world.phaseFrame < 50 && !arena && DrawFightIntro(world.phaseFrame, w, h)) { } // (GameUI.MatchIntro.cs)
             else if (world.phase == "playing" && world.phaseFrame < 50 && !arena && Kit("callouts/go.png") != null)
                 Callout("go", w / 2, h * 0.42f, w * 0.62f, Mathf.Lerp(1.4f, 1f, Mathf.SmoothStep(0, 1, Mathf.Clamp01(world.phaseFrame / 8f))),
                         Mathf.Clamp01((50 - world.phaseFrame) / 10f));

@@ -18,7 +18,7 @@ namespace BrawlCircuit.View
         class Spot
         {
             public string id;
-            public int facing;
+            public int facing, alt;     // alt: the colour it's shown in (FighterView altIndex)
             public Fighter fake;
             public FighterView view;
             public Camera cam;
@@ -69,10 +69,10 @@ namespace BrawlCircuit.View
         public Texture Tex(int slot) => spots.TryGetValue(slot, out var s) && s.view != null ? s.rt : null;
 
         // Puts `id` on pedestal `slot` facing right (1) or left (-1); null clears it. Same fighter: nothing changes.
-        public void Show(int slot, string id, int facing)
+        public void Show(int slot, string id, int facing, int alt = 0)
         {
             if (broken) return;
-            try { Place(slot, id, facing); }
+            try { Place(slot, id, facing, alt); }
             catch (System.Exception e) { Broke(e); }
         }
 
@@ -85,20 +85,21 @@ namespace BrawlCircuit.View
             foreach (var s in spots.Values) { s.view?.Destroy(); s.view = null; }
         }
 
-        void Place(int slot, string id, int facing)
+        void Place(int slot, string id, int facing, int alt)
         {
             if (!spots.TryGetValue(slot, out var s)) spots[slot] = s = new Spot();
-            if (s.id == id && s.facing == facing && (id == null || s.view != null)) return;
+            if (s.id == id && s.facing == facing && s.alt == alt && (id == null || s.view != null)) return;
             s.view?.Destroy();
             s.view = null;
             s.fake = null;
             s.id = id;
             s.facing = facing;
+            s.alt = alt;
             if (id == null || !GameData.Characters.ContainsKey(id)) return;
             var def = GameData.Character(id);
             float x = slot * Spacing;
             s.fake = new Fighter(slot, def, new SpawnPoint { x = x, y = 0, facing = facing }, 1, false) { grounded = true };
-            s.view = new FighterView(root.transform, s.fake, def, 0) { puppet = true };
+            s.view = new FighterView(root.transform, s.fake, def, alt) { puppet = true };
             float h = Mathf.Max(0.5f, (float)def.height);
             // the fighter in the middle of the pedestal's top, the pedestal sized to them
             if (s.platform == null) s.platform = MakePlatform(root.transform, slot);

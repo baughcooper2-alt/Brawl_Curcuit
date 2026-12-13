@@ -363,7 +363,8 @@ namespace BrawlCircuit
             else if (f.stocks > 0)
             {
                 string sid = f.baseChar ?? f.charId;
-                var head = Kit("icons/stock-" + KitId(sid) + ".png");
+                string pal = StockPalette(f, sid);
+                var head = (pal != null ? Kit("icons/stock-" + KitId(sid) + "-" + pal + ".png") : null) ?? Kit("icons/stock-" + KitId(sid) + ".png");
                 var pip = head ?? Board(net, s.right ? "stock-pip-p2" : "stock-pip-p1");
                 int n = Mathf.Min(f.stocks, 6);
                 float gap = sb.height * 0.15f, d = Mathf.Min(sb.height, (sb.width - (n - 1) * gap) / n);
@@ -464,6 +465,17 @@ namespace BrawlCircuit
             if (def.dumplings != null) DrawDumplings(new Vector2(at.x + 20, at.y - 10), f, def);
             if (def.soul != null && def.soul.hud == "cards") DrawCards(new Vector2(at.x + 16, at.y - 30), f, def);
             else if (def.soul != null) DrawSoul(new Vector2(at.x + 40, at.y - 14), f, def);
+        }
+
+        // The palette a fighter is in this match, for its stock heads (ui/kit/icons/stock-<kit>-<palette>.png): "base" for
+        // its own look, a palette skin's name ("cobalt"); null for a fighter without palette skins (its plain head).
+        string StockPalette(Fighter f, string sid)
+        {
+            var def = GameData.Character(sid);
+            if (def == null || f.port >= game.fighterAlts.Length || !View.ModelLibrary.Profiles.TryGetValue(def.modelProfile ?? "", out var prof)) return null;
+            if (prof.skins.Count == 0 || prof.skins[0].texture == null) return null;
+            var skin = prof.SkinAt(game.fighterAlts[f.port]);
+            return skin == null ? "base" : skin.texture != null ? skin.name.ToLowerInvariant() : null;
         }
     }
 }

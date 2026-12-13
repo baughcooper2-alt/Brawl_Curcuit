@@ -120,6 +120,9 @@ namespace BrawlCircuit.View
         public string parts; // a skin of some pieces only (Iron Man's suits "costume_", his Tonys "endo_"): its meshes replace those
         public float fit;
         public Color? swatch;
+        // A palette skin (the looks pack's alt colours): the same model with another base-colour map, texture (under
+        // StreamingAssets, "textures/darwin/cobalt.jpg") put on the materials whose names start with material
+        public string texture, material;
     }
 
     // A model's "stow": its always-held item (attach) put on its back for the moves that say so (MoveDef.stow). On `bone` (the
@@ -291,7 +294,8 @@ namespace BrawlCircuit.View
                 if (fc != null) foreach (var c in fc) p.fistCurl[c.Key] = (float)(double)c.Value;
                 foreach (var sk in Json.Arr(kv.Value, "skins") ?? new List<object>())
                 {
-                    var skin = new SkinProfile { name = Json.Str(sk, "name"), file = Json.Str(sk, "file"), call = Json.Str(sk, "call"), parts = Json.Str(sk, "parts"), fit = (float)Json.Num(sk, "fit", 0) };
+                    var skin = new SkinProfile { name = Json.Str(sk, "name"), file = Json.Str(sk, "file"), call = Json.Str(sk, "call"), parts = Json.Str(sk, "parts"), fit = (float)Json.Num(sk, "fit", 0),
+                                              texture = Json.Str(sk, "texture"), material = Json.Str(sk, "material") };
                     var sw = Json.Arr(sk, "swatch");
                     if (sw != null) skin.swatch = new Color((float)(double)sw[0], (float)(double)sw[1], (float)(double)sw[2], 1);
                     foreach (var c in Json.Obj(sk, "colors") ?? new Dictionary<string, object>())

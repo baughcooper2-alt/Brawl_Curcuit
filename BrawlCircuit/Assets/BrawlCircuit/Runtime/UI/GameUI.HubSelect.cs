@@ -27,6 +27,7 @@ namespace BrawlCircuit
         Screen pickBack = Screen.HubPlay;
         int pickStage, pickHover = -1;
         readonly float[] pickPressAt = new float[PickFlow.Slots];
+        readonly int[] pickSkin = new int[2]; // each seat's colour (LB / RB, Q / E): 0 its own look, n its model's skin n
 
         class PickHand
         {
@@ -127,6 +128,8 @@ namespace BrawlCircuit
                 // the NAME menu: open, it takes the hand's input; Y / TAB opens it (a player, not the CPU)
                 if (TagMenuOpen(h)) { TagStep(h, hand, dir, a, b); continue; }
                 if (TagOpenPressed(hand) && !(h == 1 && pick.seats[1].cpu)) { OpenTagMenu(h); continue; }
+                int cycle = SkinCyclePressed(hand);
+                if (cycle != 0) { CycleSkin(pick.Active(h), cycle); continue; }
                 if (h == 0)
                 {
                     var mouse = Mouse.current;
@@ -204,10 +207,10 @@ namespace BrawlCircuit
             if (st.Count == 0) { game.Toast("No stages loaded"); return; }
             string Control(PickHand h) => h == null ? "cpu" : h.pad != null ? "pad:" + h.pad.deviceId : "kbA";
             game.players.Clear();
-            game.players.Add(new PlayerSetup { charId = pick.seats[0].pick, control = Control(hands[0]), team = 0, tag = PickTag(0), preset = PickTag(0) });
+            game.players.Add(new PlayerSetup { charId = pick.seats[0].pick, control = Control(hands[0]), team = 0, tag = PickTag(0), preset = PickTag(0), skin = PickAlt(0) });
             bool cpu = pick.seats[1].cpu;
             game.players.Add(new PlayerSetup { charId = pick.seats[1].pick, control = cpu ? "cpu" : Control(hands[1]), team = 1,
-                                               cpuLevel = pickTraining ? 0 : 5, tag = cpu ? "" : PickTag(1), preset = cpu ? "" : PickTag(1) });
+                                               cpuLevel = pickTraining ? 0 : 5, tag = cpu ? "" : PickTag(1), preset = cpu ? "" : PickTag(1), skin = PickAlt(1) });
             game.stageId = st[pickStage % st.Count];
             game.stageBf = false;
             game.teamBattle = false;
@@ -217,6 +220,41 @@ namespace BrawlCircuit
             quickFrom = false;
             HubSfx("menu_select");
             HubLeave();
+        }
+
+        // A fighter's model profile when it comes in palette colours (models.json "skins"), else null.
+        static View.ModelProfile PickSkins(string id)
+        {
+            var def = id != null ? GameData.Character(id) : null;
+            return def != null && View.ModelLibrary.Profiles.TryGetValue(def.modelProfile ?? "", out var prof) && prof.skins.Count > 0 ? prof : null;
+        }
+
+        // A seat's colour for the fighter it shows: 0 its own, n its skin n (0 for a fighter with none).
+        int PickAlt(int seat)
+        {
+            var prof = PickSkins(PickShown(seat));
+            return prof == null ? 0 : pickSkin[seat] % (prof.skins.Count + 1);
+        }
+
+        // LB / RB on a controller, Q / E on the keyboard: -1 / +1, else 0.
+        static int SkinCyclePressed(PickHand h)
+        {
+            if (h.pad != null)
+            {
+                var mi = Controllers.PollMenu(h.pad);
+                return mi.stagePrev ? -1 : mi.stageNext ? 1 : 0;
+            }
+            var kb = Keyboard.current;
+            return kb == null ? 0 : kb.qKey.wasPressedThisFrame ? -1 : kb.eKey.wasPressedThisFrame ? 1 : 0;
+        }
+
+        void CycleSkin(int seat, int dir)
+        {
+            var prof = PickSkins(PickShown(seat));
+            if (prof == null || pick.seats[seat].ready) return;
+            int kinds = prof.skins.Count + 1;
+            pickSkin[seat] = (pickSkin[seat] % kinds + dir + kinds) % kinds;
+            HubSfx("pick_move", 0.55f);
         }
 
         // ---------------------------------------------------------------- drawing
@@ -234,8 +272,8 @@ namespace BrawlCircuit
             if (e.type == EventType.Repaint) pickHover = -1;
 
             // the pedestals: each player's fighter in 3D (the spec's preview areas)
-            HubPedestal(0, PickShown(0), 1, new Rect(40, 180, 520, 600), 0);
-            HubPedestal(1, PickShown(1), -1, new Rect(1360, 180, 520, 600), 1);
+            HubPedestal(0, PickShown(0), 1, new Rect(40, 180, 520, 600), 0, PickAlt(0));
+            HubPedestal(1, PickShown(1), -1, new Rect(1360, 180, 520, 600), 1, PickAlt(1));
 
             for (int i = 0; i < PickFlow.Slots; i++) DrawPickTile(i);
 
@@ -367,6 +405,18 @@ namespace BrawlCircuit
             if (seat.ready) KitDraw(chip, "ready-chip");
             else Leaning(chip.center.y, 0.33f, () => HTex(chip, Tex(Color.white), sc));
             HText(chip, status, 34, Color.white, TextAnchor.MiddleCenter, false);
+            // the colour (a fighter with palette skins): its stock head and name beside the chip; LB / RB changes it until READY
+            if (shown != null && PickSkins(shown) is View.ModelProfile prof)
+            {
+                int alt = PickAlt(s);
+                string pal = alt == 0 ? prof.skinDefault : prof.skins[alt - 1].name;
+                var head = Kit("icons/stock-" + KitId(shown) + "-" + pal.ToLowerInvariant() + ".png");
+                var cr = new Rect(chip.xMax + 12, chip.y - 4, r.xMax - chip.xMax - 16, 50);
+                if (head != null) HTex(new Rect(cr.x, cr.y, 50, 50), head, Color.white, ScaleMode.ScaleToFit);
+                HText(new Rect(cr.x + 54, cr.y, cr.width - 54, cr.height), pal.ToUpperInvariant(), 26, Color.white, TextAnchor.MiddleLeft, false);
+                if (!seat.ready && !(cpu && pick.Active(0) != 1))
+                    HBody(new Rect(r.x, r.yMax + 2, r.width, 30), "LB / RB  (Q / E):  COLOUR", 22, HSilver);
+            }
             if (cpu)
             {
                 bool pads = Controllers.Pads().Count > 0;

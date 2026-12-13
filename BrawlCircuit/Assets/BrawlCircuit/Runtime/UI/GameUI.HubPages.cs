@@ -159,9 +159,9 @@ namespace BrawlCircuit
         // A pedestal: the owner's 3D pedestal with the fighter on it (PedestalStage), else the owner's platform sprite (ui/kit/platforms: P1 red, P2 blue, 3:1, the feet's spot on its standing
         // surface at 37% of its height) and, standing on it, `id`'s model in its idle (PedestalStage, a texture of its own).
         // If the 3D can't be shown, the kit's full-body picture stands there instead.
-        void HubPedestal(int slot, string id, int facing, Rect area, int player)
+        void HubPedestal(int slot, string id, int facing, Rect area, int player, int alt = 0)
         {
-            pedestals?.Show(slot, id, facing);
+            pedestals?.Show(slot, id, facing, alt);
             var tex3 = pedestals?.Tex(slot);
             if (tex3 != null && pedestals.HasPlatform(slot))
             {

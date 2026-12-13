@@ -624,6 +624,8 @@ namespace BrawlCircuit.View
                     if (skin != null)
                         foreach (var sc in skin.colors)
                             if (m.name.StartsWith(sc.Key)) m.SetColor("_Color", sc.Value);
+                    if (skin?.texture != null && skin.material != null && m.name.StartsWith(skin.material) && SkinTexture(skin.texture) is Texture2D st)
+                        m.SetTexture("_MainTex", st); // (a palette skin: its own base colour on the same UVs)
                     m.SetFloat("_Posterize", posterize);
                     // no ink outline around cut-out decals (it would trace the whole card)
                     m.SetFloat("_Outline", m.HasProperty("_Cutoff") && m.GetFloat("_Cutoff") > 0 ? 0 : 0.0035f);
@@ -632,6 +634,23 @@ namespace BrawlCircuit.View
                 }
                 r.materials = inst;
             }
+        }
+
+        // A palette skin's base-colour map (StreamingAssets/<file>), loaded once and shared (sRGB, as GlbLoader's colour maps).
+        static readonly Dictionary<string, Texture2D> skinTextures = new Dictionary<string, Texture2D>();
+        static Texture2D SkinTexture(string file)
+        {
+            if (skinTextures.TryGetValue(file, out var t)) return t;
+            t = null;
+            string path = System.IO.Path.Combine(Application.streamingAssetsPath, file);
+            if (System.IO.File.Exists(path))
+            {
+                t = new Texture2D(2, 2, TextureFormat.RGBA32, true) { name = "skin " + file, wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Bilinear };
+                if (!t.LoadImage(System.IO.File.ReadAllBytes(path))) { Object.Destroy(t); t = null; }
+            }
+            else Debug.LogWarning("[BrawlCircuit] Skin texture missing: " + path);
+            skinTextures[file] = t;
+            return t;
         }
 
         void BuildCapsule(CharacterDef def)

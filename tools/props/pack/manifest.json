@@ -1,0 +1,124 @@
+[
+  {
+    "id": "psy_fist",
+    "file": "props/psy_fist.glb",
+    "triangles": 4000,
+    "meshes": 1,
+    "bones": 6,
+    "notes": [
+      "Six-bone skin: wrist root plus five independently rotatable finger bones. No animation clips. Fingers rotate at roots; not a multi-knuckle hand rig.",
+      "Origin at wrist; local +X points toward fingers. Translucent material needs correct alpha sorting."
+    ],
+    "dimensions_blender_xyz_m": [
+      1.2000000178813934,
+      1.0543223917484283,
+      0.5963243246078491
+    ]
+  },
+  {
+    "id": "psy_hand",
+    "file": "props/psy_hand.glb",
+    "triangles": 4000,
+    "meshes": 1,
+    "bones": 6,
+    "notes": [
+      "Six-bone skin: wrist root plus five independently rotatable finger bones. No animation clips. Fingers rotate at roots; not a multi-knuckle hand rig.",
+      "Origin at wrist; local +X points toward fingers. Translucent material needs correct alpha sorting."
+    ],
+    "dimensions_blender_xyz_m": [
+      1.4000001847743988,
+      1.175782948732376,
+      0.5390409827232361
+    ]
+  },
+  {
+    "id": "rocks",
+    "file": "props/rocks.glb",
+    "triangles": 2880,
+    "meshes": 6,
+    "bones": 0,
+    "notes": [
+      "Six separate rock mesh nodes, each local origin at its center. Distribute/reuse in gameplay."
+    ],
+    "dimensions_blender_xyz_m": [
+      0.9227591454982758,
+      0.5560124516487122,
+      0.187772698700428
+    ]
+  },
+  {
+    "id": "singularity",
+    "file": "props/singularity.glb",
+    "triangles": 2796,
+    "meshes": 4,
+    "bones": 0,
+    "notes": [
+      "Separate ring nodes can be rotated by game code. Origin at center, approximately 1m overall."
+    ],
+    "dimensions_blender_xyz_m": [
+      1.3444814682006836,
+      0.8862259387969971,
+      1.3187865018844604
+    ]
+  },
+  {
+    "id": "banana_mine",
+    "file": "props/banana_mine.glb",
+    "triangles": 1490,
+    "meshes": 9,
+    "bones": 0,
+    "notes": [
+      "Blink_Light is an emissive named mesh; pulse emission in gameplay. Static GLB, no blink animation. Origin bottom-center."
+    ],
+    "dimensions_blender_xyz_m": [
+      0.2500000149011612,
+      0.10587982088327408,
+      0.17441175878047943
+    ]
+  },
+  {
+    "id": "banana",
+    "file": "props/banana.glb",
+    "triangles": 312,
+    "meshes": 2,
+    "bones": 0,
+    "notes": [
+      "Banana and Separate_Peel are separate mesh nodes. Origin at bottom."
+    ],
+    "dimensions_blender_xyz_m": [
+      0.19999999552965164,
+      0.12966041266918182,
+      0.13214504718780518
+    ]
+  },
+  {
+    "id": "cannon.l",
+    "file": "props/cannon.l.glb",
+    "triangles": 1572,
+    "meshes": 13,
+    "bones": 0,
+    "notes": [
+      "Origin is the center of the pistol grip at local (0,0,0). Muzzle points +X. Left/right variants mirror vent side. Gameplay supplies firing."
+    ],
+    "dimensions_blender_xyz_m": [
+      0.9260000288486481,
+      0.33000001311302185,
+      0.5800000131130219
+    ]
+  },
+  {
+    "id": "cannon.r",
+    "file": "props/cannon.r.glb",
+    "triangles": 1572,
+    "meshes": 13,
+    "bones": 0,
+    "notes": [
+      "Origin is the center of the pistol grip at local (0,0,0). Muzzle points +X. Left/right variants mirror vent side. Gameplay supplies firing."
+    ],
+    "dimensions_blender_xyz_m": [
+      0.9260000288486481,
+      0.33000001311302185,
+      0.5800000131130219
+    ]
+  }
+]

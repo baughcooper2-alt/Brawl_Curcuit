@@ -1,0 +1,147 @@
+[
+  {
+    "id": "punch-light",
+    "duration": 1,
+    "prompt": "One isolated light padded fist impact, snappy compact thud and cloth snap."
+  },
+  {
+    "id": "punch-medium",
+    "duration": 1,
+    "prompt": "One isolated medium punch impact, meaty low thump with tight bright cartoon smack."
+  },
+  {
+    "id": "punch-heavy",
+    "duration": 1.5,
+    "prompt": "One isolated heavyweight gorilla punch, massive bass thud, compact crunchy impact and short air shock tail."
+  },
+  {
+    "id": "kick-light",
+    "duration": 1,
+    "prompt": "One isolated light animal martial arts kick, fast foot swish into sharp padded impact."
+  },
+  {
+    "id": "kick-medium",
+    "duration": 1.2,
+    "prompt": "One isolated medium martial arts kick, clear swish then weighty rounded impact."
+  },
+  {
+    "id": "kick-heavy",
+    "duration": 1.5,
+    "prompt": "One isolated huge roundhouse kick, powerful low whoosh into deep booming body impact."
+  },
+  {
+    "id": "slash-light",
+    "duration": 1,
+    "prompt": "One isolated light blade slash, short clean metallic air cut, bright precise swish."
+  },
+  {
+    "id": "slash-medium",
+    "duration": 1.2,
+    "prompt": "One isolated medium blade slash, broad silky cutting whoosh and crisp steel accent."
+  },
+  {
+    "id": "slash-heavy",
+    "duration": 1.5,
+    "prompt": "One isolated giant blade slash, deep sweeping air cut with bright edge and powerful short impact."
+  },
+  {
+    "id": "critical-hit",
+    "duration": 2,
+    "prompt": "One isolated critical impact, huge compressed cinematic cartoon boom with crisp crack and descending resonant ring-out."
+  },
+  {
+    "id": "launch-whoosh-short",
+    "duration": 0.7,
+    "prompt": "One fast short character launch whoosh, tight rising air swish, abrupt short finish."
+  },
+  {
+    "id": "launch-whoosh-medium",
+    "duration": 1,
+    "prompt": "One medium character launch whoosh, clear accelerating airy sweep with low body."
+  },
+  {
+    "id": "launch-whoosh-long",
+    "duration": 1.6,
+    "prompt": "One long fast character knockback launch, sustained accelerating rushing air and distant descending finish."
+  },
+  {
+    "id": "crowd-gasp",
+    "duration": 2,
+    "prompt": "A small lively arena audience gives one synchronized surprised gasp, mixed adult crowd, no words, no commentator."
+  },
+  {
+    "id": "crowd-cheer",
+    "duration": 3,
+    "prompt": "An excited sports arena audience gives one short triumphant cheer with claps, no intelligible words or announcer."
+  },
+  {
+    "id": "footstep-padded",
+    "duration": 1.5,
+    "prompt": "Two isolated soft padded animal footfalls on a solid arena floor, separated clearly, warm close dry thumps."
+  },
+  {
+    "id": "shield-up",
+    "duration": 1.3,
+    "prompt": "One original energy shield activates with soft electronic swell into a steady short bright hum and clean tail."
+  },
+  {
+    "id": "shield-break",
+    "duration": 1.5,
+    "prompt": "One original energy shield cracks and shatters like delicate cartoon glass, sharp crystalline burst with descending tinkling pieces."
+  },
+  {
+    "id": "psychic-hum-loop",
+    "duration": 4,
+    "prompt": "Seamless sustained violet psychic power hum, warm low resonant tone, delicate crystalline shimmer, constant level, no beginning or ending swell."
+  },
+  {
+    "id": "psychic-blast",
+    "duration": 1.5,
+    "prompt": "One concentrated psychic energy blast, quick ethereal suction then hard violet-sounding glassy pulse and short resonant tail."
+  },
+  {
+    "id": "singularity-build",
+    "duration": 3,
+    "prompt": "One tiny gravitational singularity charging, starts with low vacuum hum, climbs in pitch and density, intense wobbling energy, ends charged without exploding."
+  },
+  {
+    "id": "singularity-detonation",
+    "duration": 2,
+    "prompt": "One gravitational singularity implodes then detonates, tiny suction pause, deep compressed bass burst and crystalline radial shock tail."
+  },
+  {
+    "id": "pistol-energy-shot",
+    "duration": 0.7,
+    "prompt": "One original compact toon science-fiction energy pistol shot, snappy bright electronic crack and short warm laser tail, not a realistic firearm."
+  },
+  {
+    "id": "pistol-metal-whack",
+    "duration": 1,
+    "prompt": "One chunky metal pistol used as a melee club hitting a hard surface, dry metallic clank with small low impact body."
+  },
+  {
+    "id": "mechanical-arm-whirr",
+    "duration": 1.5,
+    "prompt": "One small articulated backpack robot arm moves and stops, two smooth servo rises, tiny gear click, compact playful mechanical finish."
+  },
+  {
+    "id": "steam-hiss",
+    "duration": 1.5,
+    "prompt": "One short pressure valve opens, clear cartoon steam hiss with soft pop at onset then rapidly fades, no machinery bed."
+  },
+  {
+    "id": "cartoon-explosion",
+    "duration": 2,
+    "prompt": "One original colorful cartoon explosion, punchy low boom, crackly flame burst, small debris ticks, playful exaggerated short tail."
+  },
+  {
+    "id": "monkey-laugh",
+    "duration": 2,
+    "prompt": "One original small mischievous cartoon monkey gives a brief cheeky chattering laugh, animal-like squeaks and breathy chuckles, no words, no recognizable character imitation."
+  },
+  {
+    "id": "banana-bite",
+    "duration": 1,
+    "prompt": "One close cartoon bite into a peeled banana, soft fruity squish, tiny lip smack, short clean finish."
+  }
+]

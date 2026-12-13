@@ -736,5 +736,837 @@
   "note": "Small cyan/white/gold HUD sting, triggered once per newly filled bar.",
   "individual_frames": "frames/bar-filled/{00..15}.png",
   "additive": true
+ },
+ "fx/hit-spark-light.png": {
+  "file": "fx/hit-spark-light.png",
+  "size": [
+   768,
+   512
+  ],
+  "transparent": false,
+  "frames": 6,
+  "columns": 3,
+  "rows": 2,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "additive": true,
+  "scale": 1.0,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "color": "#FFE26F",
+  "source": "polished image-generated FX pack (Brawl-Circuit-Polished-FX-Props-and-Audio)"
+ },
+ "fx/hit-spark-medium.png": {
+  "file": "fx/hit-spark-medium.png",
+  "size": [
+   1024,
+   512
+  ],
+  "transparent": false,
+  "frames": 8,
+  "columns": 4,
+  "rows": 2,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "additive": true,
+  "scale": 1.0,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "color": "#FFBF44",
+  "source": "polished image-generated FX pack (Brawl-Circuit-Polished-FX-Props-and-Audio)"
+ },
+ "fx/hit-spark-heavy.png": {
+  "file": "fx/hit-spark-heavy.png",
+  "size": [
+   1024,
+   512
+  ],
+  "transparent": false,
+  "frames": 8,
+  "columns": 4,
+  "rows": 2,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "additive": true,
+  "scale": 1.0,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "color": "#FF8D28",
+  "source": "polished image-generated FX pack (Brawl-Circuit-Polished-FX-Props-and-Audio)"
+ },
+ "fx/hit-slash.png": {
+  "file": "fx/hit-slash.png",
+  "size": [
+   768,
+   512
+  ],
+  "transparent": false,
+  "frames": 6,
+  "columns": 3,
+  "rows": 2,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "additive": true,
+  "scale": 1.0,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "color": "#FFE9B0",
+  "source": "polished image-generated FX pack (Brawl-Circuit-Polished-FX-Props-and-Audio)"
+ },
+ "fx/hit-ring.png": {
+  "file": "fx/hit-ring.png",
+  "size": [
+   1024,
+   512
+  ],
+  "transparent": false,
+  "frames": 8,
+  "columns": 4,
+  "rows": 2,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "additive": true,
+  "scale": 1.0,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "color": "#FFC864",
+  "source": "polished image-generated FX pack (Brawl-Circuit-Polished-FX-Props-and-Audio)"
+ },
+ "fx/crit-flash.png": {
+  "file": "fx/crit-flash.png",
+  "size": [
+   1024,
+   512
+  ],
+  "transparent": false,
+  "frames": 8,
+  "columns": 4,
+  "rows": 2,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "additive": true,
+  "scale": 1.0,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "color": "#FFF2A0",
+  "source": "polished image-generated FX pack (Brawl-Circuit-Polished-FX-Props-and-Audio)"
+ },
+ "fx/spike-burst.png": {
+  "file": "fx/spike-burst.png",
+  "size": [
+   768,
+   512
+  ],
+  "transparent": false,
+  "frames": 6,
+  "columns": 3,
+  "rows": 2,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "additive": true,
+  "scale": 1.0,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "color": "#FFBF49",
+  "source": "polished image-generated FX pack (Brawl-Circuit-Polished-FX-Props-and-Audio)"
+ },
+ "fx/launch-smoke-trail.png": {
+  "file": "fx/launch-smoke-trail.png",
+  "size": [
+   1024,
+   768
+  ],
+  "transparent": true,
+  "frames": 12,
+  "columns": 4,
+  "rows": 3,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "additive": false,
+  "scale": 1.0,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "color": "#9991A1",
+  "source": "polished image-generated FX pack (Brawl-Circuit-Polished-FX-Props-and-Audio)"
+ },
+ "fx/launch-fire-trail.png": {
+  "file": "fx/launch-fire-trail.png",
+  "size": [
+   1024,
+   768
+  ],
+  "transparent": false,
+  "frames": 12,
+  "columns": 4,
+  "rows": 3,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "additive": true,
+  "scale": 1.0,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "color": "#FF6B18",
+  "source": "polished image-generated FX pack (Brawl-Circuit-Polished-FX-Props-and-Audio)"
+ },
+ "fx/ko-blast-column.png": {
+  "file": "fx/ko-blast-column.png",
+  "size": [
+   1024,
+   2048
+  ],
+  "transparent": false,
+  "frames": 16,
+  "columns": 4,
+  "rows": 4,
+  "cell": [
+   256,
+   512
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "additive": true,
+  "scale": 1.0,
+  "pivot": [
+   0.5,
+   0.87
+  ],
+  "color": "#55D8FF",
+  "source": "polished image-generated FX pack (Brawl-Circuit-Polished-FX-Props-and-Audio)"
+ },
+ "fx/star-ko-twinkle.png": {
+  "file": "fx/star-ko-twinkle.png",
+  "size": [
+   768,
+   512
+  ],
+  "transparent": false,
+  "frames": 6,
+  "columns": 3,
+  "rows": 2,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "additive": true,
+  "scale": 1.0,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "color": "#BEEBFF",
+  "source": "polished image-generated FX pack (Brawl-Circuit-Polished-FX-Props-and-Audio)"
+ },
+ "fx/dust-puff-small.png": {
+  "file": "fx/dust-puff-small.png",
+  "size": [
+   1024,
+   512
+  ],
+  "transparent": true,
+  "frames": 8,
+  "columns": 4,
+  "rows": 2,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "additive": false,
+  "scale": 1.0,
+  "pivot": [
+   0.5,
+   0.84
+  ],
+  "color": "#B9976D",
+  "source": "polished image-generated FX pack (Brawl-Circuit-Polished-FX-Props-and-Audio)"
+ },
+ "fx/dust-puff-big.png": {
+  "file": "fx/dust-puff-big.png",
+  "size": [
+   1280,
+   512
+  ],
+  "transparent": true,
+  "frames": 10,
+  "columns": 5,
+  "rows": 2,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "additive": false,
+  "scale": 1.0,
+  "pivot": [
+   0.5,
+   0.84
+  ],
+  "color": "#B9976D",
+  "source": "polished image-generated FX pack (Brawl-Circuit-Polished-FX-Props-and-Audio)"
+ },
+ "fx/jump-ring.png": {
+  "file": "fx/jump-ring.png",
+  "size": [
+   1024,
+   512
+  ],
+  "transparent": false,
+  "frames": 8,
+  "columns": 4,
+  "rows": 2,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "additive": true,
+  "scale": 1.0,
+  "pivot": [
+   0.5,
+   0.791
+  ],
+  "color": "#FFFFFF",
+  "source": "polished image-generated FX pack (Brawl-Circuit-Polished-FX-Props-and-Audio)"
+ },
+ "fx/air-jump-ring.png": {
+  "file": "fx/air-jump-ring.png",
+  "size": [
+   1024,
+   512
+  ],
+  "transparent": false,
+  "frames": 8,
+  "columns": 4,
+  "rows": 2,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "additive": true,
+  "scale": 1.0,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "color": "#FFFFFF",
+  "source": "polished image-generated FX pack (Brawl-Circuit-Polished-FX-Props-and-Audio)"
+ },
+ "fx/skid-dust.png": {
+  "file": "fx/skid-dust.png",
+  "size": [
+   1024,
+   512
+  ],
+  "transparent": true,
+  "frames": 8,
+  "columns": 4,
+  "rows": 2,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "additive": false,
+  "scale": 1.0,
+  "pivot": [
+   0.5,
+   0.84
+  ],
+  "color": "#C8AB88",
+  "source": "polished image-generated FX pack (Brawl-Circuit-Polished-FX-Props-and-Audio)"
+ },
+ "fx/shield-break-shards.png": {
+  "file": "fx/shield-break-shards.png",
+  "size": [
+   1280,
+   512
+  ],
+  "transparent": false,
+  "frames": 10,
+  "columns": 5,
+  "rows": 2,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "additive": true,
+  "scale": 1.0,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "color": "#AAEEFF",
+  "source": "polished image-generated FX pack (Brawl-Circuit-Polished-FX-Props-and-Audio)"
+ },
+ "fx/parry-flash.png": {
+  "file": "fx/parry-flash.png",
+  "size": [
+   768,
+   512
+  ],
+  "transparent": false,
+  "frames": 6,
+  "columns": 3,
+  "rows": 2,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "additive": true,
+  "scale": 1.0,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "color": "#EFFFFF",
+  "source": "polished image-generated FX pack (Brawl-Circuit-Polished-FX-Props-and-Audio)"
+ },
+ "fx/smash-charge-glint.png": {
+  "file": "fx/smash-charge-glint.png",
+  "size": [
+   768,
+   512
+  ],
+  "transparent": false,
+  "frames": 6,
+  "columns": 3,
+  "rows": 2,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "additive": true,
+  "scale": 1.0,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "color": "#FFF1B0",
+  "source": "polished image-generated FX pack (Brawl-Circuit-Polished-FX-Props-and-Audio)"
+ },
+ "fx/charge-swirl.png": {
+  "file": "fx/charge-swirl.png",
+  "size": [
+   1024,
+   768
+  ],
+  "transparent": false,
+  "frames": 12,
+  "columns": 4,
+  "rows": 3,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 24,
+  "loop": true,
+  "additive": true,
+  "scale": 1.0,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "color": "#FFD573",
+  "source": "polished image-generated FX pack (Brawl-Circuit-Polished-FX-Props-and-Audio)"
+ },
+ "fx/final-ready-aura.png": {
+  "file": "fx/final-ready-aura.png",
+  "size": [
+   1024,
+   1024
+  ],
+  "transparent": false,
+  "frames": 16,
+  "columns": 4,
+  "rows": 4,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 24,
+  "loop": true,
+  "additive": true,
+  "scale": 1.0,
+  "pivot": [
+   0.5,
+   0.86
+  ],
+  "color": "#63E6FF",
+  "source": "polished image-generated FX pack (Brawl-Circuit-Polished-FX-Props-and-Audio)"
+ },
+ "fx/speed-lines.png": {
+  "file": "fx/speed-lines.png",
+  "size": [
+   960,
+   540
+  ],
+  "transparent": true,
+  "frames": 1,
+  "columns": 1,
+  "rows": 1,
+  "cell": [
+   960,
+   540
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "additive": false,
+  "scale": 1.0,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "color": "#D2F6FF",
+  "source": "polished image-generated FX pack (Brawl-Circuit-Polished-FX-Props-and-Audio)"
+ },
+ "fx/psy-fist-impact.png": {
+  "file": "fx/psy-fist-impact.png",
+  "size": [
+   1280,
+   512
+  ],
+  "transparent": false,
+  "frames": 10,
+  "columns": 5,
+  "rows": 2,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "additive": true,
+  "scale": 1.0,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "color": "#B65CFF",
+  "source": "polished image-generated FX pack (Brawl-Circuit-Polished-FX-Props-and-Audio)"
+ },
+ "fx/psy-sphere-charge.png": {
+  "file": "fx/psy-sphere-charge.png",
+  "size": [
+   1024,
+   768
+  ],
+  "transparent": false,
+  "frames": 12,
+  "columns": 4,
+  "rows": 3,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 24,
+  "loop": true,
+  "additive": true,
+  "scale": 1.0,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "color": "#B65CFF",
+  "source": "polished image-generated FX pack (Brawl-Circuit-Polished-FX-Props-and-Audio)"
+ },
+ "fx/psy-barrier.png": {
+  "file": "fx/psy-barrier.png",
+  "size": [
+   1024,
+   768
+  ],
+  "transparent": false,
+  "frames": 12,
+  "columns": 4,
+  "rows": 3,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 24,
+  "loop": true,
+  "additive": true,
+  "scale": 1.0,
+  "pivot": [
+   0.5,
+   0.77
+  ],
+  "color": "#B65CFF",
+  "source": "polished image-generated FX pack (Brawl-Circuit-Polished-FX-Props-and-Audio)"
+ },
+ "fx/psy-slash.png": {
+  "file": "fx/psy-slash.png",
+  "size": [
+   768,
+   512
+  ],
+  "transparent": false,
+  "frames": 6,
+  "columns": 3,
+  "rows": 2,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "additive": true,
+  "scale": 1.0,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "color": "#B65CFF",
+  "source": "polished image-generated FX pack (Brawl-Circuit-Polished-FX-Props-and-Audio)"
+ },
+ "fx/muzzle-flash-side.png": {
+  "file": "fx/muzzle-flash-side.png",
+  "size": [
+   768,
+   512
+  ],
+  "transparent": false,
+  "frames": 6,
+  "columns": 3,
+  "rows": 2,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "additive": true,
+  "scale": 1.0,
+  "pivot": [
+   0.06,
+   0.5
+  ],
+  "color": "#FF6B18",
+  "source": "polished image-generated FX pack (Brawl-Circuit-Polished-FX-Props-and-Audio)"
+ },
+ "fx/muzzle-flash-front.png": {
+  "file": "fx/muzzle-flash-front.png",
+  "size": [
+   768,
+   512
+  ],
+  "transparent": false,
+  "frames": 6,
+  "columns": 3,
+  "rows": 2,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "additive": true,
+  "scale": 1.0,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "color": "#FFB52E",
+  "source": "polished image-generated FX pack (Brawl-Circuit-Polished-FX-Props-and-Audio)"
+ },
+ "fx/energy-bolt.png": {
+  "file": "fx/energy-bolt.png",
+  "size": [
+   512,
+   512
+  ],
+  "transparent": false,
+  "frames": 4,
+  "columns": 2,
+  "rows": 2,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 24,
+  "loop": true,
+  "additive": true,
+  "scale": 1.0,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "color": "#FF6B18",
+  "source": "polished image-generated FX pack (Brawl-Circuit-Polished-FX-Props-and-Audio)"
+ },
+ "fx/barrel-smoke.png": {
+  "file": "fx/barrel-smoke.png",
+  "size": [
+   1280,
+   512
+  ],
+  "transparent": true,
+  "frames": 10,
+  "columns": 5,
+  "rows": 2,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "additive": false,
+  "scale": 1.0,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "color": "#66636B",
+  "source": "polished image-generated FX pack (Brawl-Circuit-Polished-FX-Props-and-Audio)"
+ },
+ "fx/overheat-steam.png": {
+  "file": "fx/overheat-steam.png",
+  "size": [
+   1280,
+   512
+  ],
+  "transparent": true,
+  "frames": 10,
+  "columns": 5,
+  "rows": 2,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "additive": false,
+  "scale": 1.0,
+  "pivot": [
+   0.5,
+   0.86
+  ],
+  "color": "#EEEEF5",
+  "source": "polished image-generated FX pack (Brawl-Circuit-Polished-FX-Props-and-Audio)"
+ },
+ "fx/cartoon-boom.png": {
+  "file": "fx/cartoon-boom.png",
+  "size": [
+   1280,
+   512
+  ],
+  "transparent": false,
+  "frames": 10,
+  "columns": 5,
+  "rows": 2,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "additive": true,
+  "scale": 1.0,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "color": "#FF6B18",
+  "source": "polished image-generated FX pack (Brawl-Circuit-Polished-FX-Props-and-Audio)"
  }
 }

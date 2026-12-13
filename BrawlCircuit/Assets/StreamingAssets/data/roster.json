@@ -16,6 +16,6 @@
     "rivet",
     "nib"
   ],
-  "stages": ["arena", "canopy"],
+  "stages": ["arena", "canopy", "tidebreak", "aurora", "moonreed", "redrock", "nightshift"],
   "extraStages": ["circuit", "finalline", "twinspire", "thecircuit", "thefinalline", "thetwinspire", "testfloor"]
 }

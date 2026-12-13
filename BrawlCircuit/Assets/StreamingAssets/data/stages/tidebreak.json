@@ -1,0 +1,119 @@
+{
+  "id": "tidebreak",
+  "name": "Tidebreak Harbor",
+  "description": "A storm-red barge moored off a fishing town, two upper decks swinging from dock cranes.",
+  "thumb": "tidebreak",
+  "solids": [
+    {
+      "x1": -78,
+      "x2": 78,
+      "y1": -30,
+      "y2": 0,
+      "ledges": true
+    }
+  ],
+  "platforms": [
+    {
+      "x1": -66.0,
+      "x2": -27.0,
+      "y": 22.9
+    },
+    {
+      "x1": 27.0,
+      "x2": 66.0,
+      "y": 22.9
+    },
+    {
+      "x1": -19.5,
+      "x2": 19.5,
+      "y": 43.7
+    }
+  ],
+  "blast": {
+    "left": -235,
+    "right": 235,
+    "top": 200,
+    "bottom": -196
+  },
+  "camera": {
+    "left": -170,
+    "right": 170,
+    "top": 140,
+    "bottom": -141
+  },
+  "spawns": [
+    {
+      "x": -40,
+      "y": 0,
+      "facing": 1
+    },
+    {
+      "x": 40,
+      "y": 0,
+      "facing": -1
+    },
+    {
+      "x": -15,
+      "y": 0,
+      "facing": 1
+    },
+    {
+      "x": 15,
+      "y": 0,
+      "facing": -1
+    }
+  ],
+  "respawn": [
+    {
+      "x": -25,
+      "y": 75
+    },
+    {
+      "x": 25,
+      "y": 75
+    },
+    {
+      "x": -10,
+      "y": 80
+    },
+    {
+      "x": 10,
+      "y": 80
+    }
+  ],
+  "theme": {
+    "sky": 7585525,
+    "fog": 1099988,
+    "deck": 9079424,
+    "trim": 3590368,
+    "platform": 11561530
+  },
+  "scenery": {
+    "model": "tidebreak",
+    "ownPlatforms": true,
+    "far": 3000,
+    "toon": 0,
+    "shade": 0.55,
+    "mist": "#10c8d4",
+    "mistY": [
+      -200,
+      -420
+    ],
+    "haze": [
+      260,
+      1800,
+      0.25
+    ],
+    "sky": {
+      "file": "tidebreak_backdrop",
+      "cover": true,
+      "z": 1400
+    }
+  },
+  "grade": {
+    "saturation": 1.05,
+    "bloom": 0.5,
+    "bloomThreshold": 0.8,
+    "vignette": 0.1
+  }
+}

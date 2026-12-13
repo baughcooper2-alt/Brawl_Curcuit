@@ -1,0 +1,119 @@
+{
+  "id": "moonreed",
+  "name": "Moonreed Sanctuary",
+  "description": "A moonlit marsh shrine on a stone raft, its upper decks raised on bamboo stems.",
+  "thumb": "moonreed",
+  "solids": [
+    {
+      "x1": -78,
+      "x2": 78,
+      "y1": -30,
+      "y2": 0,
+      "ledges": true
+    }
+  ],
+  "platforms": [
+    {
+      "x1": -64.1,
+      "x2": -27.1,
+      "y": 22.3
+    },
+    {
+      "x1": 26.4,
+      "x2": 63.5,
+      "y": 22.3
+    },
+    {
+      "x1": -18.8,
+      "x2": 18.2,
+      "y": 42.5
+    }
+  ],
+  "blast": {
+    "left": -235,
+    "right": 235,
+    "top": 200,
+    "bottom": -196
+  },
+  "camera": {
+    "left": -170,
+    "right": 170,
+    "top": 140,
+    "bottom": -141
+  },
+  "spawns": [
+    {
+      "x": -40,
+      "y": 0,
+      "facing": 1
+    },
+    {
+      "x": 40,
+      "y": 0,
+      "facing": -1
+    },
+    {
+      "x": -15,
+      "y": 0,
+      "facing": 1
+    },
+    {
+      "x": 15,
+      "y": 0,
+      "facing": -1
+    }
+  ],
+  "respawn": [
+    {
+      "x": -25,
+      "y": 75
+    },
+    {
+      "x": 25,
+      "y": 75
+    },
+    {
+      "x": -10,
+      "y": 80
+    },
+    {
+      "x": 10,
+      "y": 80
+    }
+  ],
+  "theme": {
+    "sky": 5526660,
+    "fog": 3047308,
+    "deck": 9079424,
+    "trim": 3590368,
+    "platform": 11561530
+  },
+  "scenery": {
+    "model": "moonreed",
+    "ownPlatforms": true,
+    "far": 3000,
+    "toon": 0,
+    "shade": 0.55,
+    "mist": "#2e7f8c",
+    "mistY": [
+      -200,
+      -420
+    ],
+    "haze": [
+      260,
+      1800,
+      0.25
+    ],
+    "sky": {
+      "file": "moonreed_backdrop",
+      "cover": true,
+      "z": 1400
+    }
+  },
+  "grade": {
+    "saturation": 1.05,
+    "bloom": 0.5,
+    "bloomThreshold": 0.8,
+    "vignette": 0.1
+  }
+}

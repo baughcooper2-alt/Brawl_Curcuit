@@ -1,0 +1,119 @@
+{
+  "id": "nightshift",
+  "name": "Neon Nightshift",
+  "description": "A rooftop in a neon city at night, its upper decks on lift pistons.",
+  "thumb": "nightshift",
+  "solids": [
+    {
+      "x1": -78,
+      "x2": 78,
+      "y1": -30,
+      "y2": 0,
+      "ledges": true
+    }
+  ],
+  "platforms": [
+    {
+      "x1": -61.6,
+      "x2": -26.3,
+      "y": 21.8
+    },
+    {
+      "x1": 27.0,
+      "x2": 62.3,
+      "y": 21.8
+    },
+    {
+      "x1": -17.3,
+      "x2": 18.0,
+      "y": 41.6
+    }
+  ],
+  "blast": {
+    "left": -235,
+    "right": 235,
+    "top": 200,
+    "bottom": -196
+  },
+  "camera": {
+    "left": -170,
+    "right": 170,
+    "top": 140,
+    "bottom": -141
+  },
+  "spawns": [
+    {
+      "x": -40,
+      "y": 0,
+      "facing": 1
+    },
+    {
+      "x": 40,
+      "y": 0,
+      "facing": -1
+    },
+    {
+      "x": -15,
+      "y": 0,
+      "facing": 1
+    },
+    {
+      "x": 15,
+      "y": 0,
+      "facing": -1
+    }
+  ],
+  "respawn": [
+    {
+      "x": -25,
+      "y": 75
+    },
+    {
+      "x": 25,
+      "y": 75
+    },
+    {
+      "x": -10,
+      "y": 80
+    },
+    {
+      "x": 10,
+      "y": 80
+    }
+  ],
+  "theme": {
+    "sky": 1190764,
+    "fog": 4676028,
+    "deck": 9079424,
+    "trim": 3590368,
+    "platform": 11561530
+  },
+  "scenery": {
+    "model": "nightshift",
+    "ownPlatforms": true,
+    "far": 3000,
+    "toon": 0,
+    "shade": 0.55,
+    "mist": "#4759bc",
+    "mistY": [
+      -200,
+      -420
+    ],
+    "haze": [
+      260,
+      1800,
+      0.25
+    ],
+    "sky": {
+      "file": "nightshift_backdrop",
+      "cover": true,
+      "z": 1400
+    }
+  },
+  "grade": {
+    "saturation": 1.05,
+    "bloom": 0.5,
+    "bloomThreshold": 0.8,
+    "vignette": 0.1
+  }
+}

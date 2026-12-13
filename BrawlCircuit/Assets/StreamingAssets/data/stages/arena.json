@@ -108,7 +108,177 @@
       "file": "arena_backdrop",
       "cover": true,
       "z": 1400
-    }
+    },
+    "actors": [
+      {
+        "model": "props/fx3d/crowd_fox",
+        "clip": "WaveLoop",
+        "at": [
+          -140,
+          -46,
+          205
+        ],
+        "yaw": 180,
+        "scale": 16,
+        "phase": 0.0
+      },
+      {
+        "model": "props/fx3d/crowd_rabbit",
+        "clip": "ChantLoop",
+        "at": [
+          -95,
+          -46,
+          205
+        ],
+        "yaw": 180,
+        "scale": 16,
+        "phase": 0.37
+      },
+      {
+        "model": "props/fx3d/crowd_raccoon",
+        "clip": "CheerLoop",
+        "at": [
+          -40,
+          -46,
+          205
+        ],
+        "yaw": 180,
+        "scale": 16,
+        "phase": 0.74
+      },
+      {
+        "model": "props/fx3d/crowd_fox",
+        "clip": "WaveLoop",
+        "at": [
+          30,
+          -46,
+          205
+        ],
+        "yaw": 180,
+        "scale": 16,
+        "phase": 1.11
+      },
+      {
+        "model": "props/fx3d/crowd_rabbit",
+        "clip": "ChantLoop",
+        "at": [
+          85,
+          -46,
+          205
+        ],
+        "yaw": 180,
+        "scale": 16,
+        "phase": 1.48
+      },
+      {
+        "model": "props/fx3d/crowd_raccoon",
+        "clip": "CheerLoop",
+        "at": [
+          135,
+          -46,
+          205
+        ],
+        "yaw": 180,
+        "scale": 16,
+        "phase": 1.85
+      },
+      {
+        "model": "props/fx3d/crowd_raccoon",
+        "clip": "CheerLoop",
+        "at": [
+          -120,
+          0,
+          212
+        ],
+        "yaw": 180,
+        "scale": 16,
+        "phase": 0.2
+      },
+      {
+        "model": "props/fx3d/crowd_fox",
+        "clip": "WaveLoop",
+        "at": [
+          -60,
+          0,
+          212
+        ],
+        "yaw": 180,
+        "scale": 16,
+        "phase": 0.73
+      },
+      {
+        "model": "props/fx3d/crowd_rabbit",
+        "clip": "ChantLoop",
+        "at": [
+          55,
+          0,
+          212
+        ],
+        "yaw": 180,
+        "scale": 16,
+        "phase": 1.26
+      },
+      {
+        "model": "props/fx3d/crowd_raccoon",
+        "clip": "CheerLoop",
+        "at": [
+          115,
+          0,
+          212
+        ],
+        "yaw": 180,
+        "scale": 16,
+        "phase": 1.79
+      },
+      {
+        "model": "props/fx3d/arena_banner",
+        "clip": "BannerWaveLoop",
+        "at": [
+          -125,
+          2,
+          202
+        ],
+        "yaw": 180,
+        "scale": 14,
+        "phase": 0
+      },
+      {
+        "model": "props/fx3d/arena_banner",
+        "clip": "BannerWaveLoop",
+        "at": [
+          125,
+          2,
+          202
+        ],
+        "yaw": 180,
+        "scale": 14,
+        "phase": 0.4
+      },
+      {
+        "model": "props/fx3d/arena_spotlight",
+        "clip": "LightSweepLoop",
+        "at": [
+          -60,
+          -46,
+          201
+        ],
+        "yaw": 180,
+        "scale": 14,
+        "phase": 0
+      },
+      {
+        "model": "props/fx3d/arena_spotlight",
+        "clip": "LightSweepLoop",
+        "at": [
+          60,
+          -46,
+          201
+        ],
+        "yaw": 180,
+        "scale": 14,
+        "phase": 1.1
+      }
+    ]
   },
   "grade": {
     "saturation": 1.06,

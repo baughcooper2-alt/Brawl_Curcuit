@@ -43,6 +43,8 @@
 //     "actors": rigged models that play their own looping clip (the animatronics peeking in at Freddy Fazbear's, Jonesy building
 //     at Tomato Town): each {"model": models/stages/<model>.glb, "clip" (default "act", else its first), "speed", "phase" (seconds)},
 //     its whole act (walking on, the pause off screen) baked into the clip.
+//     An extraModels / actors entry may also say where it goes: "at" [x, y, z], "yaw", "scale" (the arena's cheering
+//     spectators, banners and spotlights from the 3D prop pack); a "model" with a folder in it is under models/.
 //     "intro": the stage's opening before the entrances (GameLoop, like a living stage's): the set's nodes named by "nodes"
 //     (name prefixes: Titans Tower's fighting island) rise "drop" units from below over "length" seconds, earth dust
 //     puffing out along "dust" [x0, x1, y, z] and grit falling from under them, a thud at the top; "camera" [x, y, dist]
@@ -343,22 +345,26 @@ namespace BrawlCircuit.View
             // "extraModels": more models in the set (cameos and moving parts added to an older set: tools/bg_models/cameos.py)
             foreach (var extra in Json.Arr(cfg, "extraModels") ?? new List<object>())
             {
-                string ep = Path.Combine(Application.streamingAssetsPath, "models", "stages", (string)extra + ".glb");
-                if (!File.Exists(ep)) continue;
+                string en = extra as string ?? Json.Str(extra, "model");
+                string ep = en != null ? SetModelPath(en) : null;
+                if (ep == null || !File.Exists(ep)) continue;
                 if (!models.TryGetValue(ep, out var ea))
                     models[ep] = ea = GlbLoader.Load(ep, (tex, col) => new Material(shader) { mainTexture = tex, color = col });
-                ea.Instantiate(set.transform).name = (string)extra;
+                var eg = ea.Instantiate(set.transform);
+                eg.name = en;
+                PlaceInSet(eg.transform, extra);
             }
             // "actors": rigged models playing their own looping clip (cameos)
             foreach (var ac in Json.Arr(cfg, "actors") ?? new List<object>())
             {
                 string am = Json.Str(ac, "model");
-                string ap = Path.Combine(Application.streamingAssetsPath, "models", "stages", am + ".glb");
+                string ap = am != null ? SetModelPath(am) : null;
                 if (am == null || !File.Exists(ap)) { Debug.LogWarning("Scenery actor missing: " + am); continue; }
                 if (!models.TryGetValue(ap, out var aa))
                     models[ap] = aa = GlbLoader.Load(ap, (tex, col) => new Material(shader) { mainTexture = tex, color = col });
                 var inst = aa.Instantiate(set.transform);
                 inst.name = am;
+                PlaceInSet(inst.transform, ac);
                 var clip = Json.Str(ac, "clip") != null ? aa.Clip(Json.Str(ac, "clip")) : (aa.Clip("act") ?? (aa.clips.Count > 0 ? aa.clips[0] : null));
                 if (clip == null || clip.duration <= 0) { Debug.LogWarning("Scenery actor " + am + " has no clip"); continue; }
                 var bones = new Dictionary<string, Transform>();
@@ -1230,5 +1236,21 @@ namespace BrawlCircuit.View
         }
 
         static Color Hex(string s, Color fallback) => !string.IsNullOrEmpty(s) && ColorUtility.TryParseHtmlString("#" + s.TrimStart('#'), out var c) ? c : fallback;
+
+        // An extra model's / actor's file: "name" is models/stages/name.glb; a path with a folder in it is under models/
+        // ("props/fx3d/crowd_fox": the 3D prop pack's spectators).
+        static string SetModelPath(string name) =>
+            Path.Combine(Application.streamingAssetsPath, "models", name.Contains("/") ? "" : "stages", name + ".glb");
+
+        // An extraModels / actors entry's own placement in the set (the set's units, as the fighters' world): "at" [x, y, z],
+        // "yaw" degrees about up (180: a model whose front is its glTF +z faces the camera), "scale". None: as modelled.
+        static void PlaceInSet(Transform t, object entry)
+        {
+            if (!(entry is Dictionary<string, object>)) return;
+            if (Json.Arr(entry, "at") is List<object> at && at.Count == 3)
+                t.localPosition = new Vector3((float)(double)at[0], (float)(double)at[1], (float)(double)at[2]);
+            t.localRotation = Quaternion.Euler(0, (float)Json.Num(entry, "yaw", 0), 0);
+            t.localScale = Vector3.one * (float)Json.Num(entry, "scale", 1);
+        }
     }
 }

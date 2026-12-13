@@ -1572,6 +1572,7 @@ namespace BrawlCircuit.View
                     var contact = CombatFeel.ContactPoint(w, e);
                     ShowHit(e, info, contact);
                     SheetHit(e, info, contact); // (the art pack's spark over it: EffectsView.Sheets.cs)
+                    if (info.power >= 0.6f) PropStar(contact.x, contact.y, (float)info.power); // a hard one: the 3D gold star (EffectsView.Props3D.cs)
                     break;
                 }
                 case "wallBounce":
@@ -1839,6 +1840,8 @@ namespace BrawlCircuit.View
                 {
                     float reach = e.r > 0 ? (float)e.r : 12;
                     Ring(x, y + 0.5f, Psy, reach * 1.6f, 18, true);
+                    PropRing(x, y, new Color(0.75f, 0.45f, 1f, 0.7f), reach * 2.2f, 18); // (EffectsView.Props3D.cs)
+                    if (FxFighter(e.port)?.move == "dsmash") PropRocks(x, y, reach * 1.6f);
                     for (int k = -1; k <= 1; k += 2)
                         for (int i = 1; i <= 3; i++)
                         {
@@ -2260,7 +2263,11 @@ namespace BrawlCircuit.View
                             {
                                 bool back = (FxFighter(e.port)?.facing ?? 1) < 0;
                                 Sheet("muzzle-flash-side", x, y, 8 + (float)pd.r * 3f, Color.white, true, 0, back);
-                                if (FxFighter(e.port)?.charId == "duddud") Sheet("barrel-smoke", x, y + 1, 7 + (float)pd.r * 2f, new Color(1, 1, 1, 0.55f), false, 0, back, 1.1f);
+                                if (FxFighter(e.port)?.charId == "duddud")
+                                {
+                                    Sheet("barrel-smoke", x, y + 1, 7 + (float)pd.r * 2f, new Color(1, 1, 1, 0.55f), false, 0, back, 1.1f);
+                                    if (pd.visual == "beam") PropMuzzle(x, y, back ? -1 : 1, 5 + (float)pd.r * 2.5f); // the 3D cone (EffectsView.Props3D.cs)
+                                }
                             }
                         }
                     }

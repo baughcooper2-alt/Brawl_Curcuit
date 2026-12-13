@@ -121,6 +121,7 @@ namespace BrawlCircuit.View
                     if (cd != null && cd.projectiles.TryGetValue(p.id, out var pd) && pd.r > 0) r = (float)pd.r;
                     KeepLoop("orb:" + p.uid, "psy-orb", (float)p.x, (float)p.y, r * 6, Color.white);
                 }
+            Props3DLoops(w); // the 3D effect props' loops: barrier, orb, brain glow, gripping hand, Koko's rounds (EffectsView.Props3D.cs)
             lastTrailFrame = w.frame;
             // whatever isn't wanted now ends at once
             List<string> gone = null;
@@ -195,6 +196,8 @@ namespace BrawlCircuit.View
                     Sheet("explosion-small", x, y, s * 4.5f, Color.white, false);
                     Sheet("cartoon-boom", x, y, s * 5f, Color.white, true, 0, false, 1.1f, -3.62f);
                     Flash(x, y, new Color(1f, 0.7f, 0.3f), s * 2, 10);
+                    PropSmoke(x, y, s * 3.2f);
+                    PropRing(x, y - s * 0.5f, new Color(1f, 0.75f, 0.4f, 0.6f), s * 4, 16);
                     shakeRequest = Mathf.Max(shakeRequest, 2.5f);
                     return true;
                 }
@@ -301,6 +304,7 @@ namespace BrawlCircuit.View
                 if (can != null) Object.Destroy(can);
                 Sheet("flashbang-burst", popX, popY, h * 3.2f, Color.white);
                 Flash(popX, popY, Color.white, h * 3, 14, 1);
+                PropSmoke(popX, popY - h * 0.1f, h * 1.4f);
                 shakeRequest = Mathf.Max(shakeRequest, 3);
             });
         }

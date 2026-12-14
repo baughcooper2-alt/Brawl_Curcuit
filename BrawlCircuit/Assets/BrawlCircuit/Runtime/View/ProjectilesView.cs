@@ -560,6 +560,7 @@ namespace BrawlCircuit.View
         Entry Create(Projectile p, ProjectileDef pd, CharacterDef maker)
         {
             var e = new Entry { visual = pd.visual ?? "orb", color = Mats.Hex(pd.color), r = Mathf.Max(2.5f, (float)(pd.r * p.power)) };
+            if (EffectsView.DrawsShot(p.charId, p.id)) e.visual = "none"; // the art pack's looping sheet is the shot (EffectsView.Moves.cs, KeepShot)
             if (e.visual == "clone")
             {
                 e.fake = new Fighter(p.owner, maker, new SpawnPoint { x = p.x, y = p.y + pd.visualY, facing = p.facing }, 1, false);

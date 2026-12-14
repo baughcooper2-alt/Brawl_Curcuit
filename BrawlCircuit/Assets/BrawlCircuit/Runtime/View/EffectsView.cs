@@ -1649,10 +1649,25 @@ namespace BrawlCircuit.View
                 // shield (just letting go of the shield shows nothing). A counter move flashes the same star the moment it's
                 // pressed (counterReady); a blow it catches lands as if on a shield (EffectsView.Catch.cs).
                 case "parry": ShieldImpact(x, y, e); CounterFlash(e.port); Sheet("parry-flash", x, y + HeightOf(e.port) * 0.5f, HeightOf(e.port) * 1.6f, Color.white); break;
-                case "clank": Sparks(x, y, Color.white, 10, 1.8f); Ring(x, y, Color.white, 8, 10); break;
+                // two blows cancelling out: the X-shaped clank spark with its hexagon ping (the art pack's), a few sparks flying
+                case "clank": Sparks(x, y, Color.white, 10, 1.8f); Sheet("clank-spark", x, y, 30, Color.white, true, 0, false, 1.2f, -3.68f); break;
+                // Darwin's counter: the art pack's violet flash (an EEG spike snapping across a ring of firing nodes) as he
+                // braces, a bigger one where it catches the blow; anyone else's, the blue parry star
+                case "counterReady" when FxFighter(e.port)?.charId == "darwin" && HasSheet("counter-flash"):
+                    Sheet("counter-flash", x + (FxFighter(e.port)?.facing ?? 1) * HeightOf(e.port) * 0.3f, y + HeightOf(e.port) * 0.55f, HeightOf(e.port) * 1.1f, Color.white, true, 0, false, 1.3f, -3.6f);
+                    break;
                 case "counterReady": CounterFlash(e.port); break;
+                case "counter" when FxFighter(e.port)?.charId == "darwin" && HasSheet("counter-flash"):
+                    Sheet("counter-flash", x + (float)e.dx, y + (float)e.dy, HeightOf(e.port) * 1.7f, Color.white, true, 0, false, 1, -3.66f);
+                    shakeRequest = Mathf.Max(shakeRequest, 1.5f);
+                    break;
                 case "counter": ShieldImpact(x + (float)e.dx, y + (float)e.dy, e); break;
-                case "armor": Ring(x, y, new Color(1f, 0.44f, 0.12f), 10, 14); break;
+                // armour taking a blow without a flinch: the art pack's clang (steel plates snapping together, brass sparks, a
+                // glint sweeping across), small (switching on plays it bigger: UpdateMoveLoops)
+                case "armor":
+                    if (HasSheet("armor-up")) Sheet("armor-up", x, y, HeightOf(e.port) * 0.9f, Color.white, true, 0, false, 1.4f, -3.66f);
+                    else Ring(x, y, new Color(1f, 0.44f, 0.12f), 10, 14);
+                    break;
                 case "ko": KoBlast(w, e); break;
                 case "land":
                     LandPuffs(x, y, e.port, e.heavy);
@@ -1694,7 +1709,8 @@ namespace BrawlCircuit.View
                     if (e.type == "jump") Sheet("jump-ring", x, y, size * 7, Color.white, true, 0, false, 1.4f);
                     break;
                 }
-                case "tech": Flash(x, y + 4, Color.white, 5, 10); Ring(x, y + 0.5f, Color.white, 10, 14, true); break;
+                // a perfect recovery on the floor: the art pack's flat cyan floor flash (its pivot on the floor) over a soft glow
+                case "tech": Flash(x, y + 4, Color.white, 5, 10); Sheet("tech-flash", x, y + 0.5f, HeightOf(e.port) * 1.5f, Color.white, true, 0, false, 1.2f); break;
                 case "floorSlam": // falling flat on the floor: after a short launch, a light white landing (EffectsView.HitMark.cs); a hard fall's slam (EffectsView.Extra.cs)
                     // bouncing on in the same fall: only its first touch slams (the bounce's own dust shows); a down throw's always does
                     if (!FirstSlam(e.port) && e.attacker < 0) break;
@@ -1704,13 +1720,38 @@ namespace BrawlCircuit.View
                     break;
                 case "knockdown": if (slammed.Contains(e.port)) break; Dust(x, y, 8, 8); Ring(x, y + 0.5f, new Color(0.9f, 0.86f, 0.78f), 9, 14, true); break;
                 case "bounce": if (slammed.Contains(e.port)) break; Dust(x, y, 10, 10); Ring(x, y + 0.5f, Color.white, 12, 14, true); shakeRequest = Mathf.Max(shakeRequest, 1.5f); break;
-                case "ledge": Flash(x, y + 14, Color.white, 2, 8); break;
+                // catching the stage's edge: a glint in the player's colour at the hand on it
+                case "ledge":
+                {
+                    float h = HeightOf(e.port), face = FxFighter(e.port)?.facing ?? 1;
+                    Flash(x, y + 14, Color.white, 2, 8);
+                    Sheet("ledge-glint", x + face * h * 0.2f, y + h * 0.85f, h * 1.2f, PlayerTint(e.port, 0.4f), true, 0, false, 1.2f, -3.7f);
+                    break;
+                }
                 case "shieldBreak": ShieldShatter(x, y, e.port); Sheet("shield-break-shards", x, y + HeightOf(e.port) * 0.5f, HeightOf(e.port) * 2.2f, Color.white); break;
                 case "grab": GrabFlash(e.port); break; // (EffectsView.Catch.cs)
                 case "quake": Ring(x, y + 0.5f, new Color(1f, 0.67f, 0.33f), 28, 20, true); Dust(x, y, 14, 20); shakeRequest = Mathf.Max(shakeRequest, 2); break;
-                case "airdodge": Ring(x, y + 7, new Color(0.75f, 0.9f, 1f), 7, 12); break;
-                case "respawn": Flash(x, y + 8, Color.white, 10, 20); break;
-                case "launch": StartLaunchTrail(w, e); FinishLaunch(e); break;
+                // a dodge: the art pack's hologram shimmer round them (spot dodges and rolls: UpdateMoveLoops)
+                case "airdodge":
+                    if (HasSheet("dodge-shimmer")) DodgeShimmer(e.port, x, y);
+                    else Ring(x, y + 7, new Color(0.75f, 0.9f, 1f), 7, 12);
+                    break;
+                // back in: the art pack's scan beam dropping onto the pad (its foot on the pad), in the player's colour
+                case "respawn":
+                    Flash(x, y + 8, Color.white, 10, 20);
+                    Sheet("respawn-beam", x, y - 1, HeightOf(e.port) * 1.2f, PlayerTint(e.port, 0.35f), true, 0, false, 1, -3.3f);
+                    break;
+                // a launch into tumble: the art pack's burst blasting them away, its streaks along the way they fly
+                case "launch":
+                    StartLaunchTrail(w, e); FinishLaunch(e);
+                    if (e.tumble && e.kb >= 100)
+                    {
+                        float h = HeightOf(e.port), ang = Mathf.Atan2((float)e.dy, (float)e.dx) * Mathf.Rad2Deg;
+                        if (Mathf.Abs((float)e.dx) + Mathf.Abs((float)e.dy) < 1e-6f) ang = (float)e.angle;
+                        float k = Mathf.Clamp01(((float)e.kb - 100f) / 200f);
+                        Sheet("launch-burst", x, y + h * 0.5f, h * (1.3f + 0.7f * k), Color.white, true, ang, false, 1.2f, -3.64f);
+                    }
+                    break;
                 // Rick's portals open where the move says (dx / dy from him): ahead of him for
                 // the sneak's way in, at his feet and high above for the warp.
                 case "portal": Portal(x + (float)e.dx, y + (float)e.dy); break;
@@ -1783,7 +1824,8 @@ namespace BrawlCircuit.View
                 // darts in; his return for the finish.
                 case "checkmate":
                     Flash(x, y + 10, Psy, 40, 14);
-                    for (int i = 1; i <= 4; i++) Ring(x, y + 10, i % 2 == 0 ? PsyPale : Psy, 60 * i, 16 + i * 5);
+                    // the art pack's pulse: a chessboard ring with a crown flash, spreading over the stage as the squares flicker out
+                    Sheet("checkmate-pulse", x, y + 10, 640, Color.white, true, 0, false, 0.8f, -3.3f);
                     Ring(x, y + 0.5f, Psy, 240, 30, true);
                     shakeRequest = Mathf.Max(shakeRequest, 3);
                     break;
@@ -1796,11 +1838,17 @@ namespace BrawlCircuit.View
                     break;
                 }
                 case "mateStrike":
-                    Flash(x, y, PsyPale, 12, 8);
-                    Ring(x, y, Psy, 18, 12);
+                {
+                    // the art pack's dash streak with chessboard shards where it lands, from the side he darts in on
+                    var by = FxFighter(e.attacker);
+                    bool fromRight = by != null && (float)by.x > x;
+                    // (its impact sits about 0.12 of the cell ahead of the middle: set back onto them)
+                    if (HasSheet("mate-strike")) Sheet("mate-strike", x + (fromRight ? 1 : -1) * 30 * 0.12f, y, 30, Color.white, true, 0, fromRight, 1, -3.66f);
+                    else { Flash(x, y, PsyPale, 12, 8); Ring(x, y, Psy, 18, 12); }
                     Sparks(x, y, Psy, 14, 2.4f, 14);
                     shakeRequest = Mathf.Max(shakeRequest, 1.5f);
                     break;
+                }
                 case "mateReturn": Flash(x, y + 10, Psy, 16, 10); Ring(x, y + 10, PsyPale, 20, 12); break;
                 case "psyBurst":
                 {
@@ -1818,14 +1866,23 @@ namespace BrawlCircuit.View
                 case "psyRing":
                 {
                     float px = x + (float)e.dx, py = y + (float)e.dy, s = e.r > 0 ? (float)e.r : 12;
-                    Ring(px, py, Psy, s, 16);
-                    Ring(px, py, PsyPale, s * 0.7f, 12);
+                    // the art pack's brainwave ring (about as wide as the old pair of rings grew), sparks flicking off it
+                    Sheet("psy-ring", px, py, s * 2.4f, Color.white, true, 0, false, 1.2f, -3.62f);
                     Sparks(px, py, Psy, 12, s * 0.18f, 14);
                     break;
                 }
                 case "psyPillar":
                 {
                     float px = x + (float)e.dx, h = e.r > 0 ? (float)e.r : 24;
+                    // the art pack's column tearing up out of the floor (its foot on the floor; the art is twice as tall as
+                    // wide, its column about 0.9 of that), debris flying
+                    if (HasSheet("psy-pillar"))
+                    {
+                        Sheet("psy-pillar", px, y, h * 0.6f, Color.white, true, 0, false, 1, -3.62f);
+                        Dust(px, y, 8, 6);
+                        Sparks(px, y + 2, Stone, 8, 1.8f, 18);
+                        break;
+                    }
                     for (int i = 0; i < 5; i++)
                     {
                         float py = y + h * (i + 0.5f) / 5f;
@@ -1839,7 +1896,10 @@ namespace BrawlCircuit.View
                 case "psyWave":
                 {
                     float reach = e.r > 0 ? (float)e.r : 12;
-                    Ring(x, y + 0.5f, Psy, reach * 1.6f, 18, true);
+                    // the art pack's floor wave: two violet fronts racing out both ways along the floor (its pivot on the
+                    // floor), else a flat ring
+                    if (HasSheet("psy-floorwave")) Sheet("psy-floorwave", x, y, reach * 2.4f, Color.white, true, 0, false, 1, -3.62f);
+                    else Ring(x, y + 0.5f, Psy, reach * 1.6f, 18, true);
                     PropRing(x, y, new Color(0.75f, 0.45f, 1f, 0.7f), reach * 2.2f, 18); // (EffectsView.Props3D.cs)
                     if (FxFighter(e.port)?.move == "dsmash") PropRocks(x, y, reach * 1.6f);
                     for (int k = -1; k <= 1; k += 2)
@@ -1911,7 +1971,12 @@ namespace BrawlCircuit.View
                 // the Surge Meter's amplify / break and the psychic hold's lock: EffectsView.Moves.cs
                 case "burstHit": Sparks(x, y, new Color(0.75f, 0.95f, 1f), 8, 1.2f); break;
                 // a psychic hold letting go (HitboxDef.hold: Darwin's Neural Lock, his dome)
-                case "psyRelease": Flash(x, y, new Color(0.75f, 0.55f, 1f), 16, 10); break;
+                // a psychic hold letting go: a flash and the art pack's shatter, the cage breaking up as they're launched
+                case "psyRelease":
+                    Flash(x, y, new Color(0.75f, 0.55f, 1f), 16, 10);
+                    if (HasSheet("lock-release")) Sheet("lock-release", x, y, HeightOf(e.port) * 1.9f, Color.white, true, 0, false, 1.1f, -3.62f);
+                    else Sheet("psy-orb-pop", x, y, HeightOf(e.port) * 1.8f, Color.white, true, 0, false, 1.2f, -3.62f);
+                    break;
                 case "strum": MusicBlast(e); break; // Sassy's guitar (his counter's strum)
                 case "jointDrag": JointDrag(e); break; // Sassy drawing on his joint
                 case "shatter": // the bong smashing on the floor
@@ -2126,7 +2191,12 @@ namespace BrawlCircuit.View
                 case "build": Sparks(x, y + 24, new Color(1f, 0.85f, 0.2f), 10, 1.6f, 18); Flash(x, y + 24, Color.white, 6, 10); break;
                 case "block": Dust(x, y - 10, 6, 10); Flash(x, y, Color.white, 10, 10); break;
                 case "blockBreak": Sparks(x, y, new Color(0.9f, 0.3f, 0.2f), 14, 2f, 20); Dust(x, y, 6, 10); break;
-                case "projectileHitWall": Burst(x, y, Color.white, 6); break;
+                // a shot striking a wall or the floor: the art pack's sparks spraying back off it (the wall on the art's right:
+                // the shot flew the way its owner faces)
+                case "projectileHitWall":
+                    if (HasSheet("wall-hit")) Sheet("wall-hit", x, y, 16, Color.white, true, 0, (FxFighter(e.port)?.facing ?? 1) < 0, 1.2f, -3.66f);
+                    else Burst(x, y, Color.white, 6);
+                    break;
                 // --- Crazy Dave ---
                 case "clippings": Sparks(x + (float)e.dx, y + (float)e.dy, new Color(0.35f, 0.75f, 0.25f), 5, 1.6f, 14); Dust(x + (float)e.dx, y, 2, 4); break; // grass flying off the mower
                 case "dirt": case "plant": Dust(x + (float)e.dx, y + (float)e.dy, 6, 6); Sparks(x + (float)e.dx, y + (float)e.dy, new Color(0.45f, 0.3f, 0.18f), 6, 1.3f, 16); break;
@@ -2266,6 +2336,7 @@ namespace BrawlCircuit.View
                                 if (FxFighter(e.port)?.charId == "duddud")
                                 {
                                     Sheet("barrel-smoke", x, y + 1, 7 + (float)pd.r * 2f, new Color(1, 1, 1, 0.55f), false, 0, back, 1.1f);
+                                    ShellCasing(e.port, x - (back ? -1 : 1) * 1.5f, y + 0.5f, back, w.frame); // the spent shell flicked out
                                     if (pd.visual == "beam") PropMuzzle(x, y, back ? -1 : 1, 5 + (float)pd.r * 2.5f); // the 3D cone (EffectsView.Props3D.cs)
                                 }
                             }
@@ -2523,33 +2594,39 @@ namespace BrawlCircuit.View
 
             // Impact: a hot white pop fading out through the player's colour (stacked
             // discs make a soft-edged glow), then shock rings.
-            Sheet("ko-blast", view.center.x + at.x * h, view.center.y + at.y * h, h * 0.9f, Color.white, true, ang, false, 1, -3.8f);
-            // the polished pack's blast column, shooting back toward the stage in the player's colour (its art points up)
-            Sheet("ko-blast-column", view.center.x + at.x * h, view.center.y + at.y * h, h * 0.55f, Color.Lerp(col, Color.white, 0.35f), true, ang - 90, false, 1, -3.79f);
             KoFlash(at, col, 0.75f, 24, false, 0.3f);
             KoFlash(at, Color.Lerp(col, Color.white, 0.3f), 0.5f, 20, false, 0.55f);
             KoFlash(at, Color.white, 0.34f, 14, true, 0.6f);
             KoFlash(at, Color.white, 0.2f, 10, true, 1f);
             KoRing(at, Color.white, 0.55f, 16);
             KoRing(at, col, 0.9f, 26);
-            // Brawl Circuit's own touch: the KO shorts out like a blown circuit - a hexagon shockwave
-            // spinning out, and a jagged bolt of lightning cracking back across the screen.
-            KoHex(at, Color.Lerp(col, Color.white, 0.4f), 1.25f, 30, 0);
-            KoHex(at, col, 0.8f, 22, 30);
-            var kinks = BoltKinks(10);
-            KoBolt(at, ang, 1.9f, kinks, 0.05f, col, false, 0.9f, 40, 0);
-            KoBolt(at, ang, 1.9f, kinks, 0.018f, Color.white, true, 1f, 34, 0);
-            KoBolt(at, ang + UnityEngine.Random.Range(-14f, 14f), 1.1f, BoltKinks(7), 0.014f, Color.Lerp(col, Color.white, 0.6f), true, 0.85f, 26, 0.08f);
+            // Brawl Circuit's own touch: the KO shorts out like a blown circuit. The art pack's blown fuse (ko-short: circuit
+            // traces cracking out from a white-hot pop, a hexagon flashing behind them) in the player's colour; without it, a
+            // hexagon shockwave spinning out and a jagged bolt of lightning cracking back across the screen.
+            var tint = Color.Lerp(col, Color.white, 0.35f);
+            if (KoSheet("ko-short", at, 1.5f, 0, tint, 2) == null)
+            {
+                KoHex(at, Color.Lerp(col, Color.white, 0.4f), 1.25f, 30, 0);
+                KoHex(at, col, 0.8f, 22, 30);
+                var kinks = BoltKinks(10);
+                KoBolt(at, ang, 1.9f, kinks, 0.05f, col, false, 0.9f, 40, 0);
+                KoBolt(at, ang, 1.9f, kinks, 0.018f, Color.white, true, 1f, 34, 0);
+                KoBolt(at, ang + UnityEngine.Random.Range(-14f, 14f), 1.1f, BoltKinks(7), 0.014f, Color.Lerp(col, Color.white, 0.6f), true, 0.85f, 26, 0.08f);
+            }
+            // off the top: the pack's far-off ping as well, a spark flashing where they went
+            if (dir.y > 0.75f) KoSheet("ko-ping", at, 0.55f, 0, Color.Lerp(col, Color.white, 0.5f), 3);
 
-            // The streak: big and light blue, a soft halo round a glow, a lighter body and a white-hot core, thin speed
-            // lines along it; a light blue flash and a moment's screen flash to catch the eye.
+            // The streak: the art pack's power surge racing back along a cable toward the stage (ko-streak, its pivot the KO
+            // point) in the player's colour; without it, big and light blue, a soft halo round a glow, a lighter body and a
+            // white-hot core, thin speed lines along it. A light blue flash and a moment's screen flash catch the eye.
             const float L = 2.6f;
             KoFlash(at, KoBlue, 1.1f, 22, true, 0.45f);
-            KoStreak(at, ang, L * 1.05f, 1.5f, KoBlue, true, 0.3f, 34, 0);
-            KoStreak(at, ang, L, 0.95f, KoBlue, false, 0.85f, 50, 0);
-            KoStreak(at, ang, L * 0.97f, 0.55f, KoPale, false, 0.9f, 46, 0);
-            KoStreak(at, ang, L * 0.92f, 0.2f, Color.white, true, 1f, 40, 0);
-            for (int i = 0; i < 7; i++)
+            bool streakArt = KoSheet("ko-streak", at, L, ang, tint, 0, 0.9f) != null;
+            if (!streakArt) KoStreak(at, ang, L * 1.05f, 1.5f, KoBlue, true, 0.3f, 34, 0);
+            if (!streakArt) KoStreak(at, ang, L, 0.95f, KoBlue, false, 0.85f, 50, 0);
+            if (!streakArt) KoStreak(at, ang, L * 0.97f, 0.55f, KoPale, false, 0.9f, 46, 0);
+            if (!streakArt) KoStreak(at, ang, L * 0.92f, 0.2f, Color.white, true, 1f, 40, 0);
+            for (int i = 0; i < (streakArt ? 3 : 7); i++)
             {
                 var start = at + side * UnityEngine.Random.Range(-0.45f, 0.45f);
                 var c = i % 3 == 0 ? Color.white : i % 3 == 1 ? KoPale : KoBlue;
@@ -2558,18 +2635,20 @@ namespace BrawlCircuit.View
             }
             ScreenFlash(KoPale, 0.22f, 7);
 
-            // Sparkles of every colour and size: most burst out of the impact, the rest scatter along the streak, a few big ones.
-            for (int i = 0; i < 50; i++)
+            // The confetti: the art pack's circuit chips (hexagon chips, bolts, trace bits, microchips, fuse halves...) in the
+            // player's colour and a few light blues and whites, tumbling as they fly and fall; most burst out of the impact,
+            // the rest scatter along the streak (without the pack: sparkles of every colour and size), then a few big ones.
+            for (int i = 0; i < 40; i++)
             {
                 float a = (ang + UnityEngine.Random.Range(-85f, 85f)) * Mathf.Deg2Rad;
                 var v = new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * UnityEngine.Random.Range(0.012f, 0.06f);
-                Sparkle(at, v, KoSparkleColor(col), UnityEngine.Random.Range(0.025f, 0.11f), UnityEngine.Random.Range(40f, 75f));
+                KoChip(at, v, KoChipColor(col), UnityEngine.Random.Range(0.08f, 0.17f), UnityEngine.Random.Range(45f, 80f));
             }
-            for (int i = 0; i < 30; i++)
+            for (int i = 0; i < 18; i++)
             {
                 var p = at + back * L * UnityEngine.Random.Range(0.1f, 0.95f) + side * UnityEngine.Random.Range(-0.4f, 0.4f);
                 var v = back * UnityEngine.Random.Range(0.002f, 0.012f) + UnityEngine.Random.insideUnitCircle * 0.008f;
-                Sparkle(p, v, KoSparkleColor(col), UnityEngine.Random.Range(0.02f, 0.08f), UnityEngine.Random.Range(30f, 60f));
+                KoChip(p, v, KoChipColor(col), UnityEngine.Random.Range(0.06f, 0.12f), UnityEngine.Random.Range(35f, 65f));
             }
             for (int i = 0; i < 5; i++)
             {
@@ -2588,6 +2667,38 @@ namespace BrawlCircuit.View
 
         static Color SparkleColor(Color player) =>
             UnityEngine.Random.value < 0.2f ? player : SparkleColors[UnityEngine.Random.Range(0, SparkleColors.Length)];
+
+        // A KO chip's colour: the player's most of all (lifted a little toward white), then light blues and white.
+        static Color KoChipColor(Color player)
+        {
+            float r = UnityEngine.Random.value;
+            return r < 0.6f ? Color.Lerp(player, Color.white, 0.2f) : r < 0.8f ? KoPale : r < 0.9f ? KoBlue : Color.white;
+        }
+
+        // One piece of the KO's confetti (the pack's ko-chips: eight pieces, a row of four spin frames each): a random
+        // piece flying out from `at` at `vel` a frame (slowing as it goes), falling, spinning through its row, fading at
+        // the end. Without the sheet, a sparkle.
+        void KoChip(Vector2 at, Vector2 vel, Color c, float size, float life)
+        {
+            var d = LoadSheet("ko-chips");
+            var fx = d != null ? KoSheet("ko-chips", at, size, UnityEngine.Random.Range(0f, 360f), c, 3) : null;
+            if (fx == null) { Sparkle(at, vel, KoSparkleColor(c), size * 0.6f, life); return; }
+            int row = UnityEngine.Random.Range(0, Mathf.Max(1, d.rows));
+            float rate = UnityEngine.Random.Range(0.15f, 0.4f) * (UnityEngine.Random.value < 0.5f ? 1 : -1); // spin frames a tick, either way
+            float phase = UnityEngine.Random.Range(0f, 4f), fall = UnityEngine.Random.Range(0.0003f, 0.0008f);
+            float s = size * d.scale;
+            fx.life = life;
+            fx.update = (f, t) =>
+            {
+                var p = at + vel * life * 0.5f * (1 - (1 - t) * (1 - t)) + Vector2.down * fall * f.age * f.age * 0.5f;
+                f.go.transform.localPosition = p;
+                f.go.transform.localScale = Vector3.one * s * (t < 0.06f ? t / 0.06f : 1);
+                int spin = ((int)Mathf.Floor(phase + f.age * rate) % d.cols + d.cols) % d.cols;
+                f.mat.SetVector(FrameId, new Vector4(d.cols, d.rows, row * d.cols + spin, 0));
+                f.mat.SetColor(ColorId, new Color(c.r, c.g, c.b, 1 - t * t * t));
+            };
+            fx.update(fx, 0);
+        }
 
         // Sizes and positions below are in KO-layer units (1 = half the screen height).
         void KoFlash(Vector2 at, Color c, float size, float life, bool additive, float alpha)

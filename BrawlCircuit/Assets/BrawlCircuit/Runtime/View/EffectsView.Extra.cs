@@ -391,7 +391,14 @@ namespace BrawlCircuit.View
             float hp = f != null && e.type == "shieldHit" ? (float)(f.shieldHP / Mech.SHIELD_MAX) : 1;
             float size = shieldR * (0.35f + 0.65f * Mathf.Clamp01(hp)) * (0.5f + 0.1f * k);
             float life = Mathf.Max(8, (e.hitlag > 0 ? e.hitlag : 8) + 5);
-            if (swirlShader != null)
+            // a blow on the shield itself: the art pack's flash with hexagon cells lighting up round it, in the shield's
+            // colour (a parry's or a counter's keeps the swirl)
+            if (e.type == "shieldHit" && HasSheet("shield-hit"))
+            {
+                var (hp0, nk0) = Nearer(new Vector3(x, y, 0), shieldR + 0.5f);
+                Sheet("shield-hit", hp0.x, hp0.y, size * 3.2f * nk0, PlayerTint(e.port, 0.35f), true, 0, false, 1.2f, hp0.z);
+            }
+            else if (swirlShader != null)
             {
                 var mat = new Material(swirlShader);
                 mat.SetColor("_Color", f != null && VoidBody(f) ? SoulWhite : new Color(0.66f, 0.9f, 1f));
@@ -478,7 +485,14 @@ namespace BrawlCircuit.View
             float k = Mathf.Clamp01(((float)e.kb - 0.6f) / 3f);
             float unit = Mathf.Clamp(h, 22, 60) * (0.55f + 0.3f * k); // (the burst's size: the yellow stands about 1.6 of these tall)
             if (slamShader == null) slamShader = Shader.Find("BrawlCircuit/FloorSlam");
-            if (slamShader != null)
+            // the art pack's slam (a flat flash along the floor, cracks with circuit traces running out, debris), its foot on
+            // the floor at theirs; without it, the burst shader
+            if (HasSheet("floor-slam"))
+            {
+                var (sp, snk) = Nearer(new Vector3(x, y, 0), h * 0.3f);
+                Sheet("floor-slam", sp.x, sp.y, unit * 3.4f * snk, Color.white, false, 0, e.dir < 0, 1, sp.z);
+            }
+            else if (slamShader != null)
             {
                 const float qw = 2.4f, qh = 1.9f;
                 var mat = new Material(slamShader);

@@ -156,7 +156,7 @@ namespace BrawlCircuit.View
                     KeepProp("pgrip:" + p.uid, "psy_hand_grip", new Color(0.75f, 0.42f, 1f, 0.7f), new Vector3(px, py, -3.5f), 13,
                              Quaternion.Euler(0, p.vx >= 0 ? 180 : 0, 0));
                 // Koko's rounds: an energy round on each in flight, pointing along its path (the round faces +z)
-                else if (!lowFx && p.charId == "duddud" && IsKokoRound(p.id))
+                else if (!lowFx && p.charId == "duddud" && IsKokoRound(p.id) && ShotSheet(p.charId, p.id) == null) // (the pack's tracer, if it's there)
                 {
                     var dir = new Vector3((float)p.vx, (float)p.vy, 0);
                     if (dir.sqrMagnitude < 1e-6f) dir = new Vector3(p.facing < 0 ? -1 : 1, 0, 0);

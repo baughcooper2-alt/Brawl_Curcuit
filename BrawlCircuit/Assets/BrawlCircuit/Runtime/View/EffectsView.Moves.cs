@@ -52,6 +52,61 @@ namespace BrawlCircuit.View
             l.fx.go.transform.localPosition = new Vector3(x + l.off.x, y + l.off.y, z);
         }
 
+        // A looping sheet stretched from `from` to `to` this tick (a tether: its art runs left to right across the cell),
+        // `thick` the cell's height in world units; made the first tick it's wanted, like KeepLoop's.
+        void KeepTether(string key, string sheet, Vector2 from, Vector2 to, float thick, float z)
+        {
+            var mid = (from + to) * 0.5f;
+            KeepLoop(key, sheet, mid.x, mid.y, 1, Color.white, false, z);
+            if (!moveLoops.TryGetValue(key, out var l) || l.fx == null || l.fx.go == null) return;
+            var d = to - from;
+            var t = l.fx.go.transform;
+            t.localPosition = new Vector3(mid.x, mid.y, z);
+            t.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg);
+            t.localScale = new Vector3(Mathf.Max(0.01f, d.magnitude), thick, 1);
+        }
+
+        // A shot's looping sheet (the pack's shots point right) kept on a projectile this tick: turned along its flight,
+        // mirrored when it flies left so its art stays upright, and set back so its hot head (about 0.12 of the cell ahead
+        // of the middle) is on the shot.
+        void KeepShot(string key, string sheet, float x, float y, float size, Vector2 v, float z)
+        {
+            KeepLoop(key, sheet, x, y, size, Color.white, false, z);
+            var d = LoadSheet(sheet);
+            if (d == null || !moveLoops.TryGetValue(key, out var l) || l.fx == null || l.fx.go == null) return;
+            bool left = v.x < 0;
+            float ang = v.sqrMagnitude < 1e-8f ? 0 : Mathf.Atan2(v.y, Mathf.Abs(v.x)) * Mathf.Rad2Deg * (left ? -1 : 1);
+            var t = l.fx.go.transform;
+            float s = size * d.scale;
+            t.localRotation = Quaternion.Euler(0, 0, ang);
+            t.localScale = new Vector3(left ? -s : s, s * d.aspect, 1);
+            var back = (v.sqrMagnitude < 1e-8f ? Vector2.right : v.normalized) * (s * 0.12f);
+            t.localPosition = new Vector3(x - back.x, y - back.y, z);
+        }
+
+        // The shots drawn by a looping sheet of the pack instead of their model or bolt (ProjectilesView asks, and draws
+        // nothing for them): Darwin's psychic wave, Koko's pistol rounds and his explosive slug.
+        static string ShotSheet(string charId, string id)
+        {
+            string sheet = null;
+            if (charId == "darwin" && id == "psyWave") sheet = "psy-wave-shot";
+            else if (charId == "duddud" && id == "slug") sheet = "slug-shell";
+            else if (charId == "duddud" && id != null && IsKokoRound(id)) sheet = "bullet-tracer";
+            return sheet != null && HasSheet(sheet) ? sheet : null;
+        }
+
+        public static bool DrawsShot(string charId, string id) => ShotSheet(charId, id) != null;
+
+        // A dodge: the pack's person-sized hologram shimmer round them.
+        void DodgeShimmer(int port, float x, float y)
+        {
+            float h = HeightOf(port);
+            Sheet("dodge-shimmer", x, y + h * 0.5f, h * 1.25f, new Color(1, 1, 1, 0.9f), true, 0, false, 1.2f, -3.66f);
+        }
+
+        // who's been shown their spot dodge / roll shimmer (until they leave it), and whose armour clang has played
+        readonly HashSet<int> dodgeShown = new HashSet<int>(), armorShown = new HashSet<int>();
+
         int lastTrailFrame = -1;
 
         // The polished pack's loops and trails for one fighter this tick (EffectsView.Moves.cs's UpdateMoveLoops):
@@ -91,6 +146,98 @@ namespace BrawlCircuit.View
             }
         }
 
+        // Darwin's levitation and power, from the art pack's grey sheets tinted his violet: the psychic field under his feet
+        // while he floats over the floor (fading in as he settles, and left fading where it was when he leaves it), wisps
+        // pouring off his feet as he moves, and the aura rising round him while he charges a smash or uses an amplified
+        // special. (FighterView.Psychic.cs draws his motes and his palm's charge, and says where his feet are.)
+        readonly Dictionary<int, (float a, Vector3 at, float wisp)> psyHover = new Dictionary<int, (float, Vector3, float)>();
+
+        void DarwinLoops(Fighter f, bool inMove, float h, float x, float y)
+        {
+            if (!HasSheet("psy-hover")) return;
+            var tint = Color.Lerp(Psy, PsyPale, 0.3f);
+            var feet = new Vector3(x, y, 0);
+            bool shown = FighterView.PsyFeet.TryGetValue(f.port, out var wf);
+            if (shown && root != null)
+            {
+                var lf = root.InverseTransformPoint(wf);
+                feet = new Vector3(lf.x, lf.y, 0);
+            }
+            bool floating = shown && f.IsActive && f.grounded && f.state != FState.KNOCKDOWN && f.state != FState.DOWN_WAIT
+                            && f.state != FState.LEDGE_HANG && f.state != FState.LEDGE_CATCH && f.state != FState.RESPAWN;
+            psyHover.TryGetValue(f.port, out var hv);
+            if (floating) { hv.a = Mathf.Min(1, hv.a + 1 / 9f); hv.at = feet; }
+            else hv.a = Mathf.Max(0, hv.a - 1 / 12f);
+            if (hv.a > 0)
+            {
+                var (hp, hk) = Nearer(hv.at, 3.6f);
+                KeepLoop("hover:" + f.port, "psy-hover", hp.x, hp.y, h * 0.9f * hk, tint, false, hp.z);
+                if (moveLoops.TryGetValue("hover:" + f.port, out var hl) && hl.fx != null && hl.fx.mat != null)
+                {
+                    var c = tint;
+                    c.a = hv.a * 0.95f;
+                    hl.fx.mat.SetColor(ColorId, c);
+                }
+            }
+            // wisps off his feet as he moves over the floor, more the faster he goes (each left where it formed: they trail him)
+            float speed = Mathf.Abs((float)f.vx);
+            if (floating && speed > 0.12f)
+            {
+                hv.wisp += (2 + 6 * Mathf.Min(1, speed / 1.3f)) / 60f;
+                while (hv.wisp >= 1)
+                {
+                    hv.wisp -= 1;
+                    var (wp, wk) = Nearer(feet + new Vector3(Random.Range(-0.08f, 0.08f) * h, 0, 0), 3.6f);
+                    Sheet("psy-wisp", wp.x, wp.y, h * Random.Range(0.6f, 0.8f) * wk, tint, true, 0, Random.value < 0.5f,
+                        Random.Range(0.9f, 1.15f), wp.z);
+                }
+            }
+            else hv.wisp = 0;
+            psyHover[f.port] = hv;
+            // the aura: rising with a smash's charge, full through an amplified special
+            bool amp = inMove && f.move != null && f.move.EndsWith("Amp");
+            if ((f.charging || amp) && f.IsActive)
+            {
+                float charge = f.charging ? Mathf.Clamp01(f.chargeFrames / 60f) : 1;
+                var (ap, ak) = Nearer(new Vector3(x, y - h * 0.02f, 0), 3.3f);
+                KeepLoop("psyaura:" + f.port, "psy-aura", ap.x, ap.y, h * 1.05f * ak, tint, false, ap.z);
+                if (moveLoops.TryGetValue("psyaura:" + f.port, out var al) && al.fx != null && al.fx.mat != null)
+                {
+                    var c = tint;
+                    c.a = amp ? 0.9f : 0.5f + 0.45f * charge;
+                    al.fx.mat.SetColor(ColorId, c);
+                }
+            }
+        }
+
+        // A spent shell flicked out of Koko's pistol, tumbling back over his shoulder and falling away (the art pack's
+        // shell-casing: its eight frames are one spin). One a shot, at most one every few frames (a spread fires many at once).
+        readonly Dictionary<int, int> casingFrame = new Dictionary<int, int>();
+
+        void ShellCasing(int port, float x, float y, bool back, int frame)
+        {
+            var d = LoadSheet("shell-casing");
+            if (d == null) return;
+            if (casingFrame.TryGetValue(port, out var last) && frame >= last && frame - last < 3) return;
+            casingFrame[port] = frame;
+            var fx = SheetFx("shell-casing", x, y, 4, Color.white, false, 0, false, 1, -3.55f, true);
+            if (fx == null) return;
+            float dir = back ? 1 : -1; // out behind the shot
+            var v = new Vector2(dir * Random.Range(0.18f, 0.35f), Random.Range(0.35f, 0.6f));
+            float spin = Random.Range(0.35f, 0.6f) * (Random.value < 0.5f ? -1 : 1), f0 = Random.Range(0, d.frames);
+            var p0 = fx.go.transform.localPosition;
+            fx.life = Random.Range(38f, 50f);
+            fx.update = (q, t) =>
+            {
+                float a = q.age;
+                q.go.transform.localPosition = p0 + new Vector3(v.x * a, v.y * a - 0.018f * a * a, 0);
+                q.mat.SetVector(FrameId, new Vector4(d.cols, d.rows, Mathf.Floor(Mathf.Repeat(f0 + a * spin, d.frames)), 0));
+                var c = Color.white;
+                c.a = 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.7f, 1, t));
+                q.mat.SetColor(ColorId, c);
+            };
+        }
+
         void UpdateMoveLoops(SimWorld w)
         {
             loopsWanted.Clear();
@@ -101,6 +248,41 @@ namespace BrawlCircuit.View
                 float h = def.height > 0 ? (float)def.height : 16, x = (float)f.x, y = (float)f.y;
                 // held still by a psychic hold (Neural Lock, the dome): the violet cage round them, its foot at theirs
                 if (f.psyHold > 0) KeepLoop("grid:" + f.port, "psy-grid", x, y - h * 0.05f, h * 1.5f, Color.white, false, -3.9f);
+                // ...and the mind link: firing signal running from the brain of whoever holds them to their middle
+                var holder = f.psyHold > 0 && f.psyHoldBy >= 0 && f.psyHoldBy != f.port ? FxFighter(f.psyHoldBy) : null;
+                if (holder != null)
+                {
+                    float hh = HeightOf(holder.port);
+                    KeepTether("link:" + f.port, "mind-link", new Vector2((float)holder.x, (float)holder.y + hh * 0.92f),
+                        new Vector2(x, y + h * 0.5f), h * 0.35f, -3.85f);
+                }
+                // dazed (a broken shield, a stun): the stars and sparks circling over their head (its art sits in the
+                // sheet's top half, so the pivot goes a little below the head); love-stun hearts stay FighterView's
+                if (((f.state == FState.DIZZY && !f.passedOut) || f.state == FState.SHIELD_BREAK) && !f.loveStun)
+                    KeepLoop("dizzy:" + f.port, "dizzy-stars", x, y + h * 0.84f, h * 0.9f, Color.white, false, -3.7f);
+                // shielding: the pack's see-through hexagon bubble in their colour, as big as the sim's shield (shrinking as it
+                // wears down), out in front of the body like FighterView's (which it replaces)
+                if (f.state == FState.SHIELD || f.state == FState.SHIELD_STUN)
+                {
+                    float sr = (float)def.shieldR * (0.35f + 0.65f * Mathf.Clamp01((float)(f.shieldHP / Mech.SHIELD_MAX)));
+                    var (sc, snk) = Nearer(new Vector3(x, y + (float)def.shieldY, 0), (float)def.shieldR);
+                    KeepLoop("shield:" + f.port, "shield-bubble", sc.x, sc.y, 2 * sr * snk, PlayerTint(f.port, 0.25f), false, sc.z);
+                    var sd = LoadSheet("shield-bubble");
+                    if (sd != null && moveLoops.TryGetValue("shield:" + f.port, out var sl) && sl.fx != null && sl.fx.go != null)
+                        sl.fx.go.transform.localScale = new Vector3(2 * sr * snk * sd.scale, 2 * sr * snk * sd.scale * sd.aspect, 1);
+                }
+                // waiting on the respawn pad: the pack's hovering hexagon pad in their colour (FighterView hides its plain one)
+                if (f.state == FState.RESPAWN)
+                    KeepLoop("pad:" + f.port, "respawn-pad", x, y - 1.2f, 17, PlayerTint(f.port, 0.45f), false, -3.3f);
+                // frozen by Darwin's Checkmate: the pack's chessboard lock-on ring round them until his finish
+                if (f.mateLock && f.IsActive)
+                    KeepLoop("mate:" + f.port, "checkmate-target", x, y + h * 0.5f, h * 1.6f, Color.white, false, -3.86f);
+                // a spot dodge or a roll: the shimmer once as it starts
+                if (f.state == FState.SPOT_DODGE || f.state == FState.ROLL)
+                {
+                    if (dodgeShown.Add(f.port) && HasSheet("dodge-shimmer")) DodgeShimmer(f.port, x, y);
+                }
+                else dodgeShown.Remove(f.port);
                 MoveDef m = null;
                 bool inMove = (f.state == FState.SPECIAL || f.state == FState.ATTACK || f.state == FState.AIR_ATTACK)
                     && f.move != null && def.moves.TryGetValue(f.move, out m);
@@ -108,8 +290,14 @@ namespace BrawlCircuit.View
                 if (inMove && f.charId == "darwin" && f.move == "burst" && f.stateFrame <= 34)
                     KeepLoop("dome:" + f.port, "psy-dome", x, y - 0.5f, h * 1.8f, Color.white, false, -3.4f);
                 // a move's armour on (Koko's Hydraulic Haymaker): the metal sheen across him
+                // (and the pack's clang once as it switches on)
                 if (inMove && m.armorFrom.HasValue && m.armorTo.HasValue && f.stateFrame >= m.armorFrom.Value && f.stateFrame <= m.armorTo.Value)
+                {
+                    if (armorShown.Add(f.port)) Sheet("armor-up", x, y + h * 0.5f, h * 1.4f, Color.white, true, 0, false, 1.2f, -3.66f);
                     KeepLoop("armor:" + f.port, "armor-shine", x, y + h * 0.5f, h * 1.1f, Color.white, f.facing < 0, -3.8f);
+                }
+                else armorShown.Remove(f.port);
+                if (f.charId == "darwin") DarwinLoops(f, inMove, h, x, y);
                 PolishedLoops(w, f, def, m, inMove, h, x, y);
             }
             // Mind-Split's rings in flight: an orb on each
@@ -121,6 +309,17 @@ namespace BrawlCircuit.View
                     if (cd != null && cd.projectiles.TryGetValue(p.id, out var pd) && pd.r > 0) r = (float)pd.r;
                     KeepLoop("orb:" + p.uid, "psy-orb", (float)p.x, (float)p.y, r * 6, Color.white);
                 }
+            // the shots the pack draws (ShotSheet): Darwin's wave, Koko's rounds and slug, turned along their flight
+            foreach (var p in w.projectiles)
+            {
+                if (p.dead || p.id == null) continue;
+                var sheet = ShotSheet(p.charId, p.id);
+                if (sheet == null) continue;
+                var v = new Vector2((float)p.vx, (float)p.vy);
+                if (v.sqrMagnitude < 1e-8f) v = new Vector2(p.facing < 0 ? -1 : 1, 0);
+                float size = sheet == "psy-wave-shot" ? 30 : sheet == "slug-shell" ? 15 : 13;
+                KeepShot("shot:" + p.uid, sheet, (float)p.x, (float)p.y, size, v, -3.5f);
+            }
             Props3DLoops(w); // the 3D effect props' loops: barrier, orb, brain glow, gripping hand, Koko's rounds (EffectsView.Props3D.cs)
             lastTrailFrame = w.frame;
             // whatever isn't wanted now ends at once
@@ -183,8 +382,9 @@ namespace BrawlCircuit.View
                     shakeRequest = Mathf.Max(shakeRequest, 3);
                     return true;
                 }
-                case "psyLock": // the cage itself is a loop (UpdateMoveLoops): a ring as it closes
-                    Ring(x, y + HeightOf(e.port) * 0.5f, PsyViolet, 16, 18);
+                case "psyLock": // the cage itself is a loop (UpdateMoveLoops): the pack's neural lines rushing in as it closes
+                    if (HasSheet("lock-close")) Sheet("lock-close", x, y + HeightOf(e.port) * 0.5f, HeightOf(e.port) * 2f, Color.white, true, 0, false, 1.3f, -3.62f);
+                    else Sheet("psy-ring", x, y + HeightOf(e.port) * 0.5f, HeightOf(e.port) * 2.2f, Color.white, true, 0, false, 1.2f, -3.62f);
                     return true;
                 case "bounce" when e.id != null && (e.id.StartsWith("trickShot") || e.id.StartsWith("pinball")):
                     Sheet("ricochet-spark", x, y, 12, Color.white, true, 0, e.dx < 0);

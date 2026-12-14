@@ -27,7 +27,50 @@ namespace BrawlCircuit.View
         static Dictionary<string, object> sheetSpec;
         static Shader sheetShader;
         static Mesh sheetQuad;
-        static readonly int FrameId = Shader.PropertyToID("_Frame"), ColorId = Shader.PropertyToID("_Color"), AdditiveId = Shader.PropertyToID("_Additive");
+        static readonly int FrameId = Shader.PropertyToID("_Frame"), ColorId = Shader.PropertyToID("_Color"), AdditiveId = Shader.PropertyToID("_Additive"),
+            ZTestId = Shader.PropertyToID("_ZTest");
+
+        // Whether sheet `name` is in the pack (the view swaps a model or shader effect for it only when it is).
+        public static bool HasSheet(string name) => LoadSheet(name) != null;
+
+        // A player's colour for the pack's white-and-grey sheets (respawn, KO, shield, ledge): their port's colour (a duo's
+        // partner: its player's), lifted toward white by `white` so the hot cores stay bright.
+        Color PlayerTint(int port, float white = 0.3f)
+        {
+            var f = FxFighter(port);
+            int who = f != null ? f.player : port;
+            return Color.Lerp(Mats.Hex(FighterView.PortColors[Mathf.Max(0, who) % 4]), Color.white, white);
+        }
+
+        // A pack sheet for another view to draw on cards of its own (Darwin's motes and palm glow: FighterView.Psychic.cs):
+        // a material of its own (depth-tested like the world's sheets; null when the sheet or the shader is missing), its
+        // grid and frame rate. Per card, set _Frame (columns, rows, frame) and _Color through a MaterialPropertyBlock.
+        public static Material SheetMaterial(string name, out int cols, out int rows, out int frames, out float fps)
+        {
+            cols = rows = frames = 1; fps = 24;
+            var d = LoadSheet(name);
+            if (d == null) return null;
+            if (sheetShader == null) sheetShader = Shader.Find("BrawlCircuit/FxSheet");
+            if (sheetShader == null) return null;
+            cols = d.cols; rows = d.rows; frames = d.frames; fps = d.fps;
+            var mat = new Material(sheetShader) { mainTexture = d.tex };
+            mat.SetFloat(AdditiveId, d.additive ? 1 : 0);
+            mat.SetVector(FrameId, new Vector4(d.cols, d.rows, 0, 0));
+            return mat;
+        }
+
+        public static Mesh SheetCardMesh() => SheetQuad();
+
+        static Mesh SheetQuad()
+        {
+            if (sheetQuad == null)
+            {
+                var q = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                sheetQuad = q.GetComponent<MeshFilter>().sharedMesh;
+                Object.Destroy(q);
+            }
+            return sheetQuad;
+        }
 
         static SheetDef LoadSheet(string name)
         {
@@ -81,12 +124,6 @@ namespace BrawlCircuit.View
             if (d == null || root == null) return null;
             if (sheetShader == null) sheetShader = Shader.Find("BrawlCircuit/FxSheet");
             if (sheetShader == null) return null;
-            if (sheetQuad == null)
-            {
-                var q = GameObject.CreatePrimitive(PrimitiveType.Quad);
-                sheetQuad = q.GetComponent<MeshFilter>().sharedMesh;
-                Object.Destroy(q);
-            }
             size *= d.scale;
             additive &= d.additive;
             var go = new GameObject("fx " + name);
@@ -96,7 +133,7 @@ namespace BrawlCircuit.View
             go.transform.localPosition = new Vector3(x + off.x, y + off.y, z);
             go.transform.localRotation = Quaternion.Euler(0, 0, rot);
             go.transform.localScale = new Vector3(flip ? -size : size, size * d.aspect, 1);
-            go.AddComponent<MeshFilter>().sharedMesh = sheetQuad;
+            go.AddComponent<MeshFilter>().sharedMesh = SheetQuad();
             var mat = new Material(sheetShader) { mainTexture = d.tex };
             mat.SetFloat(AdditiveId, additive ? 1 : 0);
             mat.SetColor(ColorId, tint);
@@ -110,6 +147,48 @@ namespace BrawlCircuit.View
             if (loop)
                 fx.update = (f, t) => f.mat.SetVector(FrameId, new Vector4(d.cols, d.rows, Mathf.Floor(f.age / 60f * d.fps * speed) % d.frames, 0));
             else fx.update = (f, t) =>
+            {
+                f.mat.SetVector(FrameId, new Vector4(d.cols, d.rows, Mathf.Min(d.frames - 1, Mathf.Floor(t * d.frames)), 0));
+                var c = tint;
+                c.a *= 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.75f, 1, t));
+                f.mat.SetColor(ColorId, c);
+            };
+            live.Add(fx);
+            return fx;
+        }
+
+        // A sheet on the KO layer (EffectsView.cs, PlaceKoLayer: 1 unit = half the screen's height), drawn over everything
+        // like the KO's other pieces (`order` among them: 0 streaks, 1 flashes, 2 rings, 3 sparkles): its pivot at `at`,
+        // `size` across, turned `rot`, played once and faded over its last quarter. The caller may swap its update (the
+        // KO chips pick their own row and tumble).
+        Fx KoSheet(string name, Vector2 at, float size, float rot, Color tint, int order, float speed = 1)
+        {
+            var d = LoadSheet(name);
+            if (d == null || koLayer == null) return null;
+            if (sheetShader == null) sheetShader = Shader.Find("BrawlCircuit/FxSheet");
+            if (sheetShader == null) return null;
+            size *= d.scale;
+            var go = new GameObject("ko " + name);
+            go.layer = koLayer.gameObject.layer;
+            go.transform.SetParent(koLayer, false);
+            var off = PivotOffset(d, size, rot, false);
+            go.transform.localPosition = new Vector3(at.x + off.x, at.y + off.y, 0);
+            go.transform.localRotation = Quaternion.Euler(0, 0, rot);
+            go.transform.localScale = new Vector3(size, size * d.aspect, 1);
+            go.AddComponent<MeshFilter>().sharedMesh = SheetQuad();
+            var mat = new Material(sheetShader) { mainTexture = d.tex };
+            mat.SetFloat(AdditiveId, d.additive ? 1 : 0);
+            mat.SetFloat(ZTestId, (float)UnityEngine.Rendering.CompareFunction.Always);
+            mat.renderQueue = 3100 + order;
+            mat.SetColor(ColorId, tint);
+            mat.SetVector(FrameId, new Vector4(d.cols, d.rows, 0, 0));
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = mat;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            mr.receiveShadows = false;
+            float life = Mathf.Max(1, d.frames / Mathf.Max(1, d.fps * speed) * 60);
+            var fx = new Fx { go = go, mat = mat, life = life };
+            fx.update = (f, t) =>
             {
                 f.mat.SetVector(FrameId, new Vector4(d.cols, d.rows, Mathf.Min(d.frames - 1, Mathf.Floor(t * d.frames)), 0));
                 var c = tint;

@@ -87,15 +87,17 @@ namespace BrawlCircuit.View
             float size = MoveSize(e.port);
             switch (e.type)
             {
-                case "grabRelease": // the hold broken: a puff between them, a little flash
+                case "grabRelease": // the hold broken: a puff between them (the art pack's, bursting both ways), a little flash
                     Flash(x + FacingOf(e) * size * 3, y + size * 7, Color.white, size * 2.2f, 6, 0.7f);
+                    Sheet("grab-release", x + FacingOf(e) * HeightOf(e.port) * 0.3f, y + HeightOf(e.port) * 0.5f, HeightOf(e.port) * 1.6f, Color.white, false, 0, false, 1.2f, -3.6f);
                     SharpPuffs(x - size * 0.4f, y, -1, SizedCount(2, size), size * MoveDust * 0.7f, 1.0f * size);
                     SharpPuffs(x + size * 0.4f, y, 1, SizedCount(2, size), size * MoveDust * 0.7f, 1.0f * size);
                     return true;
                 case "drop": // through a platform: a little puff off it
                     FootPuffs(x, y + 0.5f, 0, SizedCount(2, size), size * MoveDust * 0.6f, size * 0.5f);
                     return true;
-                case "respawnLeave": // off the respawn platform: a sparkle and a ring
+                case "respawnLeave": // off the respawn platform: the art pack's pad powering down in their colour, a sparkle and a ring
+                    Sheet("respawn-leave", x, y - 1.2f, 17, PlayerTint(e.port, 0.45f), false, 0, false, 1, -3.3f);
                     Ring(x, y, Color.white, size * 4, 12, true);
                     Sparks(x, y, new Color(0.85f, 0.95f, 1f), 8, 1.2f, 16);
                     return true;

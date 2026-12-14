@@ -69,6 +69,13 @@ namespace BrawlCircuit.View
             if (f == null) return;
             float h = (float)GameData.Character(f.charId).height;
             float cx = (float)f.x, cy = (float)f.y + h * 0.5f, r = h * 0.6f;
+            // the art pack's clamp snapping shut (four brackets closing on a white-gold flash) at the hand reaching out;
+            // without it, the swirl and streaks below
+            if (HasSheet("grab-flash"))
+            {
+                Sheet("grab-flash", cx + (f.facing >= 0 ? 1 : -1) * h * 0.35f, cy, h * 1.1f, Color.white, true, 0, false, 1.3f, -3.4f);
+                return;
+            }
             // the yellow swirl: two sweeping arcs turning round them, shrinking away
             for (int i = 0; i < 2; i++)
             {

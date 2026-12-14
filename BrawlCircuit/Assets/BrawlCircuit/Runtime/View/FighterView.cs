@@ -2664,8 +2664,9 @@ namespace BrawlCircuit.View
 
             tag.transform.localPosition = new Vector3(x, y + (float)def.height + 3, 0);
             // Shield bubble: the size of the sim's shield (shrinking as it wears down), in the player's colour (UpdateShield).
+            // (the art pack's hexagon bubble replaces it when it's there: EffectsView.Moves.cs, UpdateMoveLoops)
             bool shielding = f.state == FState.SHIELD || f.state == FState.SHIELD_STUN;
-            shield.SetActive(shielding);
+            shield.SetActive(shielding && !EffectsView.HasSheet("shield-bubble"));
             if (shielding) UpdateShield(f, x, y, time, dtFrames);
             else
             {
@@ -2692,6 +2693,8 @@ namespace BrawlCircuit.View
                 }
             }
             starAge = dizzy ? (starAge < 0 ? 0 : starAge + dtFrames) : -1;
+            // plain dizzy stars are the art pack's sheet (EffectsView.Moves.cs, UpdateMoveLoops); only the hearts stay 3D here
+            if (!f.loveStun) dizzy = false;
             for (int i = 0; i < stars.Length; i++)
             {
                 if (stars[i].activeSelf != dizzy)
@@ -2712,7 +2715,8 @@ namespace BrawlCircuit.View
                 starTrails[i].startWidth = (float)def.height * 0.07f;
                 starTrails[i].endWidth = 0;
             }
-            plat.SetActive(f.state == FState.RESPAWN);
+            // (the art pack's hovering pad replaces it when it's there: EffectsView.Moves.cs, UpdateMoveLoops)
+            plat.SetActive(f.state == FState.RESPAWN && !EffectsView.HasSheet("respawn-pad"));
             if (f.state == FState.RESPAWN) plat.transform.localPosition = new Vector3(x, y - 0.6f, 0);
             if (puppet)
             {
@@ -3909,7 +3913,7 @@ namespace BrawlCircuit.View
             if (hookHead != null) Object.Destroy(hookHead);
             if (gravBeam != null) Object.Destroy(gravBeam.gameObject);
             Object.Destroy(root);
-            if (psyHolder != null) Object.Destroy(psyHolder.gameObject); // Darwin's motes (FighterView.Psychic.cs)
+            if (psyHolder != null) { Object.Destroy(psyHolder.gameObject); PsyFeet.Remove(port); } // Darwin's motes (FighterView.Psychic.cs)
             Object.Destroy(shield);
             Object.Destroy(plat);
             Object.Destroy(tag.gameObject);

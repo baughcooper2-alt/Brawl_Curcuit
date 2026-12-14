@@ -197,7 +197,7 @@
    0.5,
    0.5
   ],
-  "source": "renders of the animated 3D effects (combat-effects-3d)"
+  "source": "Darwin neural-circuit FX v1 (generated art, packed to the 4x4 grid)"
  },
  "fx/shield-bubble.png": {
   "file": "fx/shield-bubble.png",
@@ -217,12 +217,14 @@
   "suggested_fps": 24,
   "loop": true,
   "additive": false,
-  "scale": 2.03,
+  "scale": 1.19,
   "pivot": [
    0.5,
    0.5
   ],
-  "source": "renders of the animated 3D effects (combat-effects-3d)"
+  "tintable": true,
+  "tint_note": "white/grey art: the game multiplies it by the player colour",
+  "source": "Brawl Circuit all-effects pack v1 (27 sheets, generated art packed to the grid)"
  },
  "fx/psy-grid.png": {
   "file": "fx/psy-grid.png",
@@ -1382,7 +1384,7 @@
   "scale": 1.0,
   "pivot": [
    0.5,
-   0.77
+   0.906
   ],
   "color": "#B65CFF",
   "source": "polished image-generated FX pack (Brawl-Circuit-Polished-FX-Props-and-Audio)"
@@ -1568,5 +1570,940 @@
   ],
   "color": "#FF6B18",
   "source": "polished image-generated FX pack (Brawl-Circuit-Polished-FX-Props-and-Audio)"
+ },
+ "fx/clank-spark.png": {
+  "file": "fx/clank-spark.png",
+  "size": [
+   1024,
+   1024
+  ],
+  "transparent": true,
+  "frames": 16,
+  "columns": 4,
+  "rows": 4,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "additive": true,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "source": "Brawl Circuit effects round 2 (generated art, packed to the 4x4 grid)"
+ },
+ "fx/tech-flash.png": {
+  "file": "fx/tech-flash.png",
+  "size": [
+   1024,
+   1024
+  ],
+  "transparent": true,
+  "frames": 16,
+  "columns": 4,
+  "rows": 4,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "additive": true,
+  "pivot": [
+   0.5,
+   0.75
+  ],
+  "source": "Brawl Circuit effects round 2 (generated art, packed to the 4x4 grid)"
+ },
+ "fx/dizzy-stars.png": {
+  "file": "fx/dizzy-stars.png",
+  "size": [
+   1024,
+   1024
+  ],
+  "transparent": true,
+  "frames": 16,
+  "columns": 4,
+  "rows": 4,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 24,
+  "loop": true,
+  "additive": false,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "source": "Brawl Circuit effects round 2 (generated art, packed to the 4x4 grid)"
+ },
+ "fx/checkmate-pulse.png": {
+  "file": "fx/checkmate-pulse.png",
+  "size": [
+   1024,
+   1024
+  ],
+  "transparent": true,
+  "frames": 16,
+  "columns": 4,
+  "rows": 4,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "additive": true,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "source": "Darwin neural-circuit FX v1 (generated art, packed to the grid)"
+ },
+ "fx/mind-link.png": {
+  "file": "fx/mind-link.png",
+  "size": [
+   1024,
+   256
+  ],
+  "transparent": true,
+  "frames": 4,
+  "columns": 4,
+  "rows": 1,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 24,
+  "loop": true,
+  "additive": true,
+  "pivot": [
+   0,
+   0.5
+  ],
+  "source": "Darwin neural-circuit FX v1 (generated art, packed to the grid)"
+ },
+ "fx/ko-short.png": {
+  "file": "fx/ko-short.png",
+  "size": [
+   1024,
+   1024
+  ],
+  "transparent": true,
+  "frames": 16,
+  "columns": 4,
+  "rows": 4,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "additive": true,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "tintable": true,
+  "tint_note": "white/grey art: the game multiplies it by the player colour",
+  "source": "Brawl Circuit all-effects pack v1 (27 sheets, generated art packed to the grid)"
+ },
+ "fx/ko-chips.png": {
+  "file": "fx/ko-chips.png",
+  "size": [
+   512,
+   1024
+  ],
+  "transparent": true,
+  "frames": 32,
+  "columns": 4,
+  "rows": 8,
+  "cell": [
+   128,
+   128
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 24,
+  "loop": true,
+  "additive": true,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "tintable": true,
+  "tint_note": "white/grey art: the game multiplies it by the player colour",
+  "source": "Brawl Circuit all-effects pack v1 (27 sheets, generated art packed to the grid)"
+ },
+ "fx/ko-streak.png": {
+  "file": "fx/ko-streak.png",
+  "size": [
+   1024,
+   1024
+  ],
+  "transparent": true,
+  "frames": 16,
+  "columns": 2,
+  "rows": 8,
+  "cell": [
+   512,
+   128
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "additive": true,
+  "pivot": [
+   0,
+   0.5
+  ],
+  "tintable": true,
+  "tint_note": "white/grey art: the game multiplies it by the player colour",
+  "source": "Brawl Circuit all-effects pack v1 (27 sheets, generated art packed to the grid)"
+ },
+ "fx/ko-ping.png": {
+  "file": "fx/ko-ping.png",
+  "size": [
+   768,
+   512
+  ],
+  "transparent": true,
+  "frames": 6,
+  "columns": 3,
+  "rows": 2,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "additive": true,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "tintable": true,
+  "tint_note": "white/grey art: the game multiplies it by the player colour",
+  "source": "Brawl Circuit all-effects pack v1 (27 sheets, generated art packed to the grid)"
+ },
+ "fx/respawn-beam.png": {
+  "file": "fx/respawn-beam.png",
+  "size": [
+   1024,
+   2048
+  ],
+  "transparent": true,
+  "frames": 16,
+  "columns": 4,
+  "rows": 4,
+  "cell": [
+   256,
+   512
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 24,
+  "loop": false,
+  "additive": true,
+  "pivot": [
+   0.5,
+   0.94
+  ],
+  "tintable": true,
+  "tint_note": "white/grey art: the game multiplies it by the player colour",
+  "source": "Brawl Circuit all-effects pack v1 (27 sheets, generated art packed to the grid)"
+ },
+ "fx/respawn-pad.png": {
+  "file": "fx/respawn-pad.png",
+  "size": [
+   1024,
+   512
+  ],
+  "transparent": true,
+  "frames": 16,
+  "columns": 4,
+  "rows": 4,
+  "cell": [
+   256,
+   128
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 24,
+  "loop": true,
+  "additive": false,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "tintable": true,
+  "tint_note": "white/grey art: the game multiplies it by the player colour",
+  "source": "Brawl Circuit all-effects pack v1 (27 sheets, generated art packed to the grid)"
+ },
+ "fx/respawn-leave.png": {
+  "file": "fx/respawn-leave.png",
+  "size": [
+   1024,
+   512
+  ],
+  "transparent": true,
+  "frames": 16,
+  "columns": 4,
+  "rows": 4,
+  "cell": [
+   256,
+   128
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 24,
+  "loop": false,
+  "additive": false,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "tintable": true,
+  "tint_note": "white/grey art: the game multiplies it by the player colour",
+  "source": "Brawl Circuit all-effects pack v1 (27 sheets, generated art packed to the grid)"
+ },
+ "fx/shield-hit.png": {
+  "file": "fx/shield-hit.png",
+  "size": [
+   1024,
+   1024
+  ],
+  "transparent": true,
+  "frames": 16,
+  "columns": 4,
+  "rows": 4,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "additive": true,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "tintable": true,
+  "tint_note": "white/grey art: the game multiplies it by the player colour",
+  "source": "Brawl Circuit all-effects pack v1 (27 sheets, generated art packed to the grid)"
+ },
+ "fx/grab-flash.png": {
+  "file": "fx/grab-flash.png",
+  "size": [
+   1024,
+   1024
+  ],
+  "transparent": true,
+  "frames": 16,
+  "columns": 4,
+  "rows": 4,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "additive": true,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "tintable": false,
+  "source": "Brawl Circuit all-effects pack v1 (27 sheets, generated art packed to the grid)"
+ },
+ "fx/grab-release.png": {
+  "file": "fx/grab-release.png",
+  "size": [
+   1024,
+   1024
+  ],
+  "transparent": true,
+  "frames": 16,
+  "columns": 4,
+  "rows": 4,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "additive": false,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "tintable": false,
+  "source": "Brawl Circuit all-effects pack v1 (27 sheets, generated art packed to the grid)"
+ },
+ "fx/ledge-glint.png": {
+  "file": "fx/ledge-glint.png",
+  "size": [
+   1024,
+   1024
+  ],
+  "transparent": true,
+  "frames": 16,
+  "columns": 4,
+  "rows": 4,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "additive": true,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "tintable": true,
+  "tint_note": "white/grey art: the game multiplies it by the player colour",
+  "source": "Brawl Circuit all-effects pack v1 (27 sheets, generated art packed to the grid)"
+ },
+ "fx/dodge-shimmer.png": {
+  "file": "fx/dodge-shimmer.png",
+  "size": [
+   1024,
+   1024
+  ],
+  "transparent": true,
+  "frames": 16,
+  "columns": 4,
+  "rows": 4,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "additive": true,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "tintable": false,
+  "source": "Brawl Circuit all-effects pack v1 (27 sheets, generated art packed to the grid)"
+ },
+ "fx/floor-slam.png": {
+  "file": "fx/floor-slam.png",
+  "size": [
+   1024,
+   1024
+  ],
+  "transparent": true,
+  "frames": 16,
+  "columns": 4,
+  "rows": 4,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "additive": false,
+  "pivot": [
+   0.5,
+   0.75
+  ],
+  "tintable": false,
+  "source": "Brawl Circuit all-effects pack v1 (27 sheets, generated art packed to the grid)"
+ },
+ "fx/launch-burst.png": {
+  "file": "fx/launch-burst.png",
+  "size": [
+   1024,
+   1024
+  ],
+  "transparent": true,
+  "frames": 16,
+  "columns": 4,
+  "rows": 4,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "additive": true,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "tintable": false,
+  "source": "Brawl Circuit all-effects pack v1 (27 sheets, generated art packed to the grid)"
+ },
+ "fx/wall-hit.png": {
+  "file": "fx/wall-hit.png",
+  "size": [
+   1024,
+   1024
+  ],
+  "transparent": true,
+  "frames": 16,
+  "columns": 4,
+  "rows": 4,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "additive": true,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "tintable": false,
+  "source": "Brawl Circuit all-effects pack v1 (27 sheets, generated art packed to the grid)"
+ },
+ "fx/counter-flash.png": {
+  "file": "fx/counter-flash.png",
+  "size": [
+   1024,
+   1024
+  ],
+  "transparent": true,
+  "frames": 16,
+  "columns": 4,
+  "rows": 4,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "additive": true,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "tintable": false,
+  "source": "Brawl Circuit all-effects pack v1 (27 sheets, generated art packed to the grid)"
+ },
+ "fx/lock-close.png": {
+  "file": "fx/lock-close.png",
+  "size": [
+   1024,
+   1024
+  ],
+  "transparent": true,
+  "frames": 16,
+  "columns": 4,
+  "rows": 4,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "additive": true,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "tintable": false,
+  "source": "Brawl Circuit all-effects pack v1 (27 sheets, generated art packed to the grid)"
+ },
+ "fx/lock-release.png": {
+  "file": "fx/lock-release.png",
+  "size": [
+   1024,
+   1024
+  ],
+  "transparent": true,
+  "frames": 16,
+  "columns": 4,
+  "rows": 4,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "additive": true,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "tintable": false,
+  "source": "Brawl Circuit all-effects pack v1 (27 sheets, generated art packed to the grid)"
+ },
+ "fx/psy-wave-shot.png": {
+  "file": "fx/psy-wave-shot.png",
+  "size": [
+   1024,
+   1024
+  ],
+  "transparent": true,
+  "frames": 16,
+  "columns": 4,
+  "rows": 4,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 24,
+  "loop": true,
+  "additive": true,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "tintable": false,
+  "source": "Brawl Circuit all-effects pack v1 (27 sheets, generated art packed to the grid)"
+ },
+ "fx/psy-pillar.png": {
+  "file": "fx/psy-pillar.png",
+  "size": [
+   1024,
+   2048
+  ],
+  "transparent": true,
+  "frames": 16,
+  "columns": 4,
+  "rows": 4,
+  "cell": [
+   256,
+   512
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "additive": true,
+  "pivot": [
+   0.5,
+   0.94
+  ],
+  "tintable": false,
+  "source": "Brawl Circuit all-effects pack v1 (27 sheets, generated art packed to the grid)"
+ },
+ "fx/psy-floorwave.png": {
+  "file": "fx/psy-floorwave.png",
+  "size": [
+   1024,
+   1024
+  ],
+  "transparent": true,
+  "frames": 16,
+  "columns": 2,
+  "rows": 8,
+  "cell": [
+   512,
+   128
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "additive": true,
+  "pivot": [
+   0.5,
+   0.75
+  ],
+  "tintable": false,
+  "source": "Brawl Circuit all-effects pack v1 (27 sheets, generated art packed to the grid)"
+ },
+ "fx/checkmate-target.png": {
+  "file": "fx/checkmate-target.png",
+  "size": [
+   1024,
+   1024
+  ],
+  "transparent": true,
+  "frames": 16,
+  "columns": 4,
+  "rows": 4,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 24,
+  "loop": true,
+  "additive": true,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "tintable": false,
+  "source": "Brawl Circuit all-effects pack v1 (27 sheets, generated art packed to the grid)"
+ },
+ "fx/mate-strike.png": {
+  "file": "fx/mate-strike.png",
+  "size": [
+   1024,
+   1024
+  ],
+  "transparent": true,
+  "frames": 16,
+  "columns": 4,
+  "rows": 4,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "additive": true,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "tintable": false,
+  "source": "Brawl Circuit all-effects pack v1 (27 sheets, generated art packed to the grid)"
+ },
+ "fx/armor-up.png": {
+  "file": "fx/armor-up.png",
+  "size": [
+   1024,
+   1024
+  ],
+  "transparent": true,
+  "frames": 16,
+  "columns": 4,
+  "rows": 4,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "additive": false,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "tintable": false,
+  "source": "Brawl Circuit all-effects pack v1 (27 sheets, generated art packed to the grid)"
+ },
+ "fx/bullet-tracer.png": {
+  "file": "fx/bullet-tracer.png",
+  "size": [
+   1024,
+   256
+  ],
+  "transparent": true,
+  "frames": 4,
+  "columns": 4,
+  "rows": 1,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": true,
+  "additive": true,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "tintable": false,
+  "source": "Brawl Circuit all-effects pack v1 (27 sheets, generated art packed to the grid)"
+ },
+ "fx/slug-shell.png": {
+  "file": "fx/slug-shell.png",
+  "size": [
+   1024,
+   1024
+  ],
+  "transparent": true,
+  "frames": 16,
+  "columns": 4,
+  "rows": 4,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 24,
+  "loop": true,
+  "additive": false,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "tintable": false,
+  "source": "Brawl Circuit all-effects pack v1 (27 sheets, generated art packed to the grid)"
+ },
+ "fx/psy-motes.png": {
+  "file": "fx/psy-motes.png",
+  "size": [
+   512,
+   1024
+  ],
+  "transparent": true,
+  "frames": 32,
+  "columns": 4,
+  "rows": 8,
+  "cell": [
+   128,
+   128
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 24,
+  "loop": true,
+  "additive": true,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "tintable": true,
+  "tint_note": "grey art: the game colours it (Darwin's violet ramp, or his alternate colours)",
+  "sequences_note": "eight particles, one per row; each loops only its own 4 columns",
+  "source": "Brawl Circuit Darwin particles pack v1 (6 sheets, generated art packed to the grid)"
+ },
+ "fx/psy-wisp.png": {
+  "file": "fx/psy-wisp.png",
+  "size": [
+   1024,
+   512
+  ],
+  "transparent": true,
+  "frames": 16,
+  "columns": 4,
+  "rows": 4,
+  "cell": [
+   256,
+   128
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 24,
+  "loop": false,
+  "additive": true,
+  "pivot": [
+   0.5,
+   0.25
+  ],
+  "tintable": true,
+  "tint_note": "grey art: the game colours it (Darwin's violet ramp, or his alternate colours)",
+  "source": "Brawl Circuit Darwin particles pack v1 (6 sheets, generated art packed to the grid)"
+ },
+ "fx/psy-palm-glow.png": {
+  "file": "fx/psy-palm-glow.png",
+  "size": [
+   512,
+   512
+  ],
+  "transparent": true,
+  "frames": 16,
+  "columns": 4,
+  "rows": 4,
+  "cell": [
+   128,
+   128
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 24,
+  "loop": true,
+  "additive": true,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "tintable": true,
+  "tint_note": "grey art: the game colours it (Darwin's violet ramp, or his alternate colours)",
+  "source": "Brawl Circuit Darwin particles pack v1 (6 sheets, generated art packed to the grid)"
+ },
+ "fx/psy-aura.png": {
+  "file": "fx/psy-aura.png",
+  "size": [
+   1024,
+   2048
+  ],
+  "transparent": true,
+  "frames": 16,
+  "columns": 4,
+  "rows": 4,
+  "cell": [
+   256,
+   512
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 20,
+  "loop": true,
+  "additive": true,
+  "pivot": [
+   0.5,
+   0.94
+  ],
+  "tintable": true,
+  "tint_note": "grey art: the game colours it (Darwin's violet ramp, or his alternate colours)",
+  "source": "Brawl Circuit Darwin particles pack v1 (6 sheets, generated art packed to the grid); inner edges feathered in post (scripts/aura_feather.py)"
+ },
+ "fx/psy-hover.png": {
+  "file": "fx/psy-hover.png",
+  "size": [
+   1024,
+   512
+  ],
+  "transparent": true,
+  "frames": 16,
+  "columns": 4,
+  "rows": 4,
+  "cell": [
+   256,
+   128
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 20,
+  "loop": true,
+  "additive": true,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "tintable": true,
+  "tint_note": "grey art: the game colours it (Darwin's violet ramp, or his alternate colours)",
+  "source": "Brawl Circuit Darwin particles pack v1 (6 sheets, generated art packed to the grid)"
+ },
+ "fx/shell-casing.png": {
+  "file": "fx/shell-casing.png",
+  "size": [
+   512,
+   256
+  ],
+  "transparent": true,
+  "frames": 8,
+  "columns": 4,
+  "rows": 2,
+  "cell": [
+   128,
+   128
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 24,
+  "loop": true,
+  "additive": false,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "tintable": false,
+  "source": "Brawl Circuit Darwin particles pack v1 (6 sheets, generated art packed to the grid)"
  }
 }

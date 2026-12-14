@@ -9,13 +9,14 @@ Shader "BrawlCircuit/FxSheet"
         _Color ("Tint", Color) = (1, 1, 1, 1)
         _Frame ("Columns, rows, frame", Vector) = (4, 4, 0, 0)
         _Additive ("Additive", Float) = 1
+        _ZTest ("Depth test (the KO layer's: Always)", Float) = 4
     }
     SubShader
     {
         Tags { "Queue"="Transparent+20" "RenderType"="Transparent" "IgnoreProjector"="True" }
         Cull Off
         ZWrite Off
-        ZTest LEqual
+        ZTest [_ZTest]
         Blend One OneMinusSrcAlpha
         Pass
         {

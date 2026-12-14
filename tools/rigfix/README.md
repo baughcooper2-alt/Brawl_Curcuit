@@ -48,3 +48,8 @@ undercoat; to re-bake, start from the v6 bind-pose GLBs instead.
 every frame of every clip and writes smoothed weights for the torn vertices and the rings around them, the second writes
 those into the GLB in place. Darwin v6 had two passes at a 4 cm limit (`LIMCM=4`), which took his small spikes over all
 91 clips from 2,466 to 943 edges (worst frame 199 to 94), with none over the 8 cm limit before or after.
+
+`fist_adjust.py` (`python fist_adjust.py <in.glb> <out.glb> <degrees> <light>`) turns each of Darwin's fists (the
+`Darwin_Fist_Skin` part, 100% on its hand bone) about its hand bone's axis through its own centre, and lightens its skin
+map (`c' = 1 - (1 - c) * (1 - light)`). His installed fists are turned 180 degrees and 15% lighter, run after
+`merge_clips.py`, the smoothing and the roughness.

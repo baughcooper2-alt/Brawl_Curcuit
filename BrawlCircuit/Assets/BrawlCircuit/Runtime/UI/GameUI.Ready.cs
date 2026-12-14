@@ -185,8 +185,15 @@ namespace BrawlCircuit
             BannerVertex(w, bottom, s);
             BannerVertex(0, bottom, s);
             GL.End();
-            DrawWords(words, geo, at, w, s, since);
+            bool sheetWords = words == ReadyWords && Kit("callouts/ready-to-fight-sheet.png") != null; // (drawn after: GameUI.Motion.cs)
+            if (!sheetWords) DrawWords(words, geo, at, w, s, since);
             GL.PopMatrix();
+            if (sheetWords)
+            {
+                float cx = 0.53f * w, half = BannerHalf(geo, cx, w);
+                float deg = Mathf.Atan2(geo.y - geo.x, w) * Mathf.Rad2Deg;
+                ReadySheetWords(since, going, cx + at.x, BannerMid(geo, cx, w) + at.y, 1.5f * half, 0.86f * w, deg);
+            }
             return true;
         }
 

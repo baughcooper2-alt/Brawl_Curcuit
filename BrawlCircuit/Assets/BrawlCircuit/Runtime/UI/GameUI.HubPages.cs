@@ -92,6 +92,7 @@ namespace BrawlCircuit
                 ScaledAbout(r.center, (on ? 1.025f : 1) * squish, () =>
                 {
                     KitSlice(r, "button-main-" + (squish < 0.995f ? "pressed" : on ? "focused" : "idle"));
+                    ButtonMotion(id, r, on, press);
                     HTex(new Rect(r.x + 50, r.y + 50, 200, r.height - 100), KitIcon(OnlineIcons[mode]), Color.white, ScaleMode.ScaleToFit);
                     HText(new Rect(r.x + 280, r.y, r.width - 310, r.height), OnlineModes[mode], mode == 3 ? 72 : 90, Color.white, TextAnchor.MiddleLeft);
                     if (onlineMode == mode) HTex(new Rect(r.xMax - 90, r.y + 34, 54, 54), KitIcon("check"), Color.white, ScaleMode.ScaleToFit);

@@ -1017,7 +1017,14 @@ namespace BrawlCircuit
             GUI.color = new Color(1, 1, 1, k);
             GUI.DrawTexture(r, banner, ScaleMode.StretchToFill);
             resBanner.fontSize = Mathf.RoundToInt(bh * 0.4f);
-            LeanText(new Rect(r.x + bw * 0.08f, r.y, bw * 0.84f, bh), world.winner >= 0 || world.winnerTeam >= 0 ? name + " WINS!" : name, resBanner, Color.white, 3);
+            var noContest = world.winner < 0 && world.winnerTeam < 0 ? Kit("callouts/no-contest.png") : null;
+            if (noContest != null) // (the UI motion pack's lettering: 1600 x 420)
+            {
+                float nh = bh * 1.05f, nw = nh * noContest.width / noContest.height;
+                if (nw > bw * 0.9f) { nw = bw * 0.9f; nh = nw * noContest.height / noContest.width; }
+                GUI.DrawTexture(new Rect(r.center.x - nw / 2, r.center.y - nh / 2, nw, nh), noContest);
+            }
+            else LeanText(new Rect(r.x + bw * 0.08f, r.y, bw * 0.84f, bh), world.winner >= 0 || world.winnerTeam >= 0 ? name + " WINS!" : name, resBanner, Color.white, 3);
             GUI.color = old;
         }
 

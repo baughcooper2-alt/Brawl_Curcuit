@@ -2885,6 +2885,9 @@ namespace BrawlCircuit
                 foreach (var f in world.fighters)
                     if (game.launchDebug?.Line(f.port) is string ln) { lines.Append(ln).Append('\n'); rows++; }
                 if (game.combatDebug != null) { lines.Append(game.combatDebug.Lines(world)); rows += game.combatDebug.Rows(world); } // (View/CombatDebug.cs)
+                // each fighter's latest clip change: from > to, fade length, the pose gap it bridged, the motion it carried on
+                foreach (var f in world.fighters)
+                    if (BrawlCircuit.View.FighterView.MotionLog[f.port % BrawlCircuit.View.FighterView.MotionLog.Length] is string ml) { lines.Append(ml).Append('\n'); rows++; }
                 float dx = arena ? ArenaLeftW + 16 : 8, dy = arena ? 116 : 8; // (the arena: right of its panel, under the damage cards)
                 GUI.Box(new Rect(dx, dy, 1180, 20 + 16 * rows), "", card);
                 GUI.Label(new Rect(dx + 6, dy + 2, 1180, 20 + 16 * rows), lines.ToString(), mono);
@@ -3006,7 +3009,14 @@ namespace BrawlCircuit
             {
                 var hr = new Rect(r.x, r.y - 22, r.width, r.width * 140f / 900f);
                 GUI.DrawTexture(hr, pauseHead);
-                HText(hr, "PAUSED", 46, Color.white, TextAnchor.MiddleCenter, false);
+                var pausedWord = Kit("callouts/paused.png"); // (the UI motion pack's lettering; else the font's)
+                if (pausedWord != null)
+                {
+                    float ph = hr.height * 0.95f, pw = Mathf.Min(hr.width * 0.62f, ph * pausedWord.width / pausedWord.height);
+                    ph = pw * pausedWord.height / pausedWord.width;
+                    GUI.DrawTexture(new Rect(hr.center.x - pw / 2, hr.center.y - ph / 2, pw, ph), pausedWord);
+                }
+                else HText(hr, "PAUSED", 46, Color.white, TextAnchor.MiddleCenter, false);
             }
             else Title(new Vector2(r.x + 28, r.y + 14), "PAUSED");
             float by = r.y + 96, bw = r.width - 56;

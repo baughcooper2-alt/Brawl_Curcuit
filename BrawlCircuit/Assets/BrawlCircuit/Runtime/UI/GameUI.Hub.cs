@@ -326,7 +326,11 @@ namespace BrawlCircuit
             if (e.type == EventType.Repaint)
             {
                 var bg = Kit("backgrounds/menu-stadium.png");
-                if (bg != null) GUI.DrawTexture(new Rect(0, 0, UnityEngine.Screen.width, UnityEngine.Screen.height), bg, ScaleMode.ScaleAndCrop, false);
+                if (bg != null)
+                {
+                    GUI.DrawTexture(new Rect(0, 0, UnityEngine.Screen.width, UnityEngine.Screen.height), bg, ScaleMode.ScaleAndCrop, false);
+                    DrawStadiumMotion(new Rect(0, 0, UnityEngine.Screen.width, UnityEngine.Screen.height), bg.width, bg.height); // (GameUI.Motion.cs)
+                }
                 else GUI.DrawTexture(new Rect(0, 0, UnityEngine.Screen.width, UnityEngine.Screen.height), Tex(HNavy));
             }
             HubCanvas();
@@ -445,6 +449,7 @@ namespace BrawlCircuit
             ScaledAbout(r.center, (on ? 1.03f : 1) * squish, () =>
             {
                 KitSlice(r, (r.height < 130 ? "button-small-" : "button-main-") + state, sliceScale);
+                if (r.height >= 130 && !dim) ButtonMotion(id, r, on, press, sliceScale); // its shine, pulses and press burst (GameUI.Motion.cs)
                 float iz = Mathf.Min(100, r.height * 0.58f);
                 float lx = r.x + 52;
                 if (icon != null)

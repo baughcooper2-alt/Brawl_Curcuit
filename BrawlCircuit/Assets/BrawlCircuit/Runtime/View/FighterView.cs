@@ -2747,7 +2747,8 @@ namespace BrawlCircuit.View
                     if (blends.TryGetValue(k, out float v)) return Mathf.Max(1, v);
             if (to.StartsWith("move:")) return fr.StartsWith("move:") ? 3 : 2; // (short: a first box can be out on frame 2-3)
             if (to == "hitHeavy" || to == "launch") return 4;            // flinch -> launch pose
-            if (to.StartsWith("hit") || to == "shieldHit") return 2;
+            if (to.StartsWith("hit")) return 4;                          // into the pain pose over the hitstop (Smash: about 4 frames)
+            if (to == "shieldHit") return 2;
             if (fr == "hitHeavy" || fr == "launch") return 8;            // launch -> tumble / fall: eases over
             switch (to)
             {
@@ -2831,9 +2832,66 @@ namespace BrawlCircuit.View
             }
         }
 
+        // --- Dead blending: a change of clip keeps the old pose moving ---------------------------------------------------
+        // Each frame, how fast every bone was turning and moving on screen (per sim frame). When the clip changes, the pose
+        // it blends from is not frozen: it carries on the way it was going, slowing to a stop (over `blendTau` frames), while
+        // the new clip fades in. So a swing, a stride or a fall flows into what comes next instead of stopping dead and
+        // sliding over. (Smash's rule kept: attacks and hits still take over within a few frames: TransitionFrames.)
+        readonly Dictionary<Transform, (Vector3 p, Quaternion r)> lastSeen = new Dictionary<Transform, (Vector3, Quaternion)>();
+        readonly Dictionary<Transform, (Vector3 pv, Vector3 rv)> boneVel = new Dictionary<Transform, (Vector3, Vector3)>();
+        readonly Dictionary<Transform, (Vector3 pv, Vector3 rv)> blendVel = new Dictionary<Transform, (Vector3, Vector3)>();
+        float blendAge, blendTau = 3;
+        bool blendLogPending;
+        string blendFromKey;
+        const float MaxCarryRad = 0.35f;  // the most a carried-on bone turns past where it was (about 20 degrees: the fur tears past more)
+        readonly List<Transform> boneList = new List<Transform>(); // each bone once (`bones` holds most under two names)
+        // The latest clip change of each port, for the debug overlay (the 2 key): from > to, fade, the biggest pose gap
+        // it bridged and the fastest turn it carried on.
+        public static readonly string[] MotionLog = new string[8];
+
+        void TrackBoneVelocity(float dtFrames)
+        {
+            bool step = dtFrames > 0.01f;
+            if (boneList.Count == 0)
+            {
+                var seen = new HashSet<Transform>();
+                foreach (var b in bones.Values) if (b != null && seen.Add(b)) boneList.Add(b);
+            }
+            foreach (var t in boneList)
+            {
+                if (t == null) continue;
+                var p = t.localPosition;
+                var r = t.localRotation;
+                if (step && lastSeen.TryGetValue(t, out var was))
+                {
+                    var dq = r * Quaternion.Inverse(was.r);
+                    if (dq.w < 0) dq = new Quaternion(-dq.x, -dq.y, -dq.z, -dq.w);
+                    dq.ToAngleAxis(out float deg, out var axis);
+                    if (float.IsNaN(axis.x) || deg < 1e-4f) axis = Vector3.zero;
+                    var rv = Vector3.ClampMagnitude(axis * (deg * Mathf.Deg2Rad / dtFrames), 0.6f);
+                    var pv = Vector3.ClampMagnitude((p - was.p) / dtFrames, 0.05f);
+                    boneVel[t] = (pv, rv);
+                }
+                else if (step || !boneVel.ContainsKey(t)) boneVel[t] = (Vector3.zero, Vector3.zero);
+                lastSeen[t] = (p, r);
+            }
+        }
+
+        // The blended-from pose of bone t, carried on along its velocity for blendAge frames (slowing to a stop).
+        (Vector3 p, Quaternion r) Carried(Transform t, (Vector3 p, Quaternion r, Vector3 s) from)
+        {
+            if (!blendVel.TryGetValue(t, out var v)) return (from.p, from.r);
+            float k = blendTau * (1 - Mathf.Exp(-blendAge / Mathf.Max(0.5f, blendTau)));
+            var turn = Vector3.ClampMagnitude(v.rv * k, MaxCarryRad);
+            float ang = turn.magnitude;
+            var r = ang > 1e-5f ? Quaternion.AngleAxis(ang * Mathf.Rad2Deg, turn / ang) * from.r : from.r;
+            return (from.p + v.pv * k, r);
+        }
+
         void Animate(Fighter f, float time, float dtFrames)
         {
             selSmooth = 0;
+            TrackBoneVelocity(dtFrames);
             var sel = Pick(f, time);
             SyncCycle(ref sel);
             var clip = sel.clip != null ? ClipOf(sel.clip) : null;
@@ -2859,12 +2917,21 @@ namespace BrawlCircuit.View
                 fadeLen = rehit || replay ? 3 : showFade >= 0 && sel.key.StartsWith("show:") ? Mathf.Max(0.01f, showFade) : TransitionFrames(curKey, sel.key);
                 fade = curClip != null ? 0 : 1;
                 curClip = clip;
+                // what the old pose carries on with: its motion as it was, but not into a fresh hit's pain pose (that snaps)
+                blendVel.Clear();
+                if (!rehit && !(sel.key.StartsWith("hit") && f.hitlag > 0))
+                    foreach (var t in blendFrom.Keys) if (boneVel.TryGetValue(t, out var bv)) blendVel[t] = bv;
+                blendAge = 0;
+                blendTau = Mathf.Clamp(fadeLen * 0.45f, 1.2f, 5f);
+                blendLogPending = true;
+                blendFromKey = curKey;
             }
             curKey = sel.key;
             lastLoco = sel.key;
             lastSelValue = sel.value;
             snapTurn = 0;
             fade = Mathf.Min(1, fade + dtFrames / fadeLen);
+            blendAge += dtFrames;
             if (curClip != null)
             {
                 float d = Mathf.Max(0.0001f, curClip.duration);
@@ -2877,12 +2944,14 @@ namespace BrawlCircuit.View
             if (curClip != null && fade < 1)
             {
                 ApplyClip(curClip, curTime);
+                if (blendLogPending) LogBlend(f, sel.key);
                 float w = Mathf.SmoothStep(0, 1, fade);
                 foreach (var kv in blendFrom)
                 {
                     var t = kv.Key;
-                    t.localPosition = Vector3.Lerp(kv.Value.Item1, t.localPosition, w);
-                    t.localRotation = Quaternion.Slerp(kv.Value.Item2, t.localRotation, w);
+                    var c = Carried(t, kv.Value);
+                    t.localPosition = Vector3.Lerp(c.p, t.localPosition, w);
+                    t.localRotation = Quaternion.Slerp(c.r, t.localRotation, w);
                     t.localScale = Vector3.Lerp(kv.Value.Item3, t.localScale, w);
                 }
             }
@@ -2906,6 +2975,23 @@ namespace BrawlCircuit.View
                     SetLimb("legB", Blend(p, 3, t));
                 }
             }
+        }
+
+        // The clip change just made, for the debug overlay: the biggest gap between the pose it left and the new clip's,
+        // and the fastest turn it carries on (degrees per frame).
+        void LogBlend(Fighter f, string to)
+        {
+            blendLogPending = false;
+            float gap = 0, carry = 0;
+            string gapBone = "";
+            foreach (var kv in blendFrom)
+            {
+                if (kv.Key == null) continue;
+                float g = Quaternion.Angle(kv.Value.Item2, kv.Key.localRotation);
+                if (g > gap) { gap = g; gapBone = kv.Key.name; }
+                if (blendVel.TryGetValue(kv.Key, out var v)) carry = Mathf.Max(carry, v.rv.magnitude * Mathf.Rad2Deg);
+            }
+            MotionLog[port % MotionLog.Length] = $"P{port + 1} anim {blendFromKey ?? "-"} > {to}  fade {fadeLen:0.#}f  gap {gap:0}\u00b0 ({gapBone})  carry {carry:0}\u00b0/f";
         }
 
         void SetLimb(string key, float angle)

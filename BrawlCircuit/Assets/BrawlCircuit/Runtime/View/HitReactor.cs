@@ -356,20 +356,42 @@ namespace BrawlCircuit.View
         Vector2 flyDir;
 
         // Shaking in the hitstop, along the hit (decays as it runs out); and the knockdown's little bounce.
+        // The hitstop shake (Smash's rules): the model shakes, never the boxes. It starts big and dies away to nothing by
+        // the end of the hitstop. On the ground it is side to side only, so the feet never sink into the floor; in the air
+        // it follows the hit. The attacker shakes too, about a third as hard. Further out, the camera sees it smaller, so
+        // it grows with the camera's distance to read the same on screen.
+        int attackerLagStart = -1;
+        float attackerLagTotal = 1;
+
         public Vector3 Offset(Fighter f, float time)
         {
             var off = Vector3.zero;
+            float zoom = Mathf.Clamp(CameraRig.Distance / 320f, 1f, 1.6f); // (close and mid framings as tuned; only far out grows)
             if (f.hitlag > 0 && wasHit)
             {
                 var t = tuning();
                 float left = Mathf.Sqrt(Mathf.Clamp01(f.hitlag / hitlagTotal));
-                float amp = t.shakeAmount * (0.3f + 0.7f * Power) * left;
+                float amp = t.shakeAmount * (0.3f + 0.7f * Power) * left * zoom;
                 float ph = time * t.shakeRate * Mathf.PI * 2;
                 var d = hitDir.sqrMagnitude > 0.01f ? hitDir.normalized : Vector2.right;
-                var perp = new Vector2(-d.y, d.x);
+                if (f.grounded) d = new Vector2(d.x >= 0 ? 1 : -1, 0);
+                var perp = f.grounded ? Vector2.zero : new Vector2(-d.y, d.x);
                 var o = d * (Mathf.Sin(ph) * amp) + perp * (Mathf.Cos(ph * 1.37f) * amp * 0.35f);
                 off += new Vector3(o.x, o.y, 0);
+                attackerLagStart = -1;
             }
+            else if (f.hitlag > 0 && !wasHit)
+            {
+                // the attacker's hitstop (it landed the hit): a smaller shake along its facing
+                if (attackerLagStart < 0 || f.hitlag > attackerLagStart) { attackerLagStart = f.hitlag; attackerLagTotal = Mathf.Max(1, f.hitlag); }
+                var t = tuning();
+                float left = Mathf.Sqrt(Mathf.Clamp01(f.hitlag / attackerLagTotal));
+                float amp = t.shakeAmount * 0.33f * left * zoom;
+                float ph = time * t.shakeRate * Mathf.PI * 2 + 1.1f;
+                off.x += Mathf.Sin(ph) * amp;
+                if (!f.grounded) off.y += Mathf.Cos(ph * 1.37f) * amp * 0.35f;
+            }
+            else attackerLagStart = -1;
             if (bounceT >= 0) off.y += bounceH * Mathf.Sin(Mathf.Clamp01(bounceT / 14f) * Mathf.PI) * (1 - bounceT / 28f);
             return off;
         }

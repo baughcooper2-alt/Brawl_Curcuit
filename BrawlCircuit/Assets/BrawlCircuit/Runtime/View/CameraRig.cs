@@ -34,6 +34,7 @@ namespace BrawlCircuit.View
         static CameraSettings current;
         static readonly int FillId = Shader.PropertyToID("_BC_Fill");
         public static float Fov => current != null ? current.fieldOfView : 38f; // (StageView sizes painted backdrops by it)
+        public static float Distance { get; private set; } = 240; // how far out the camera is now (hitstop shake grows with it)
 
         Vector3 pos = new Vector3(0, 30, 240); // the framing: focus x, y and distance (before tilt, shake and punch)
         Vector2 panVel;
@@ -402,6 +403,7 @@ namespace BrawlCircuit.View
             }
             // how far out it is, for the fighters' shading (Toon: _BC_Fill: far, more contrast and rim; Smash's distance fill)
             Shader.SetGlobalFloat(FillId, Mathf.InverseLerp(260, 680, pos.z));
+            Distance = pos.z;
             // round the focus: tipped down by the base pitch plus the tilt, turned by the tilt's yaw (Unity looks down +Z)
             var rot = Quaternion.Euler(set.basePitch + tilt.y, -tilt.x, 0);
             var at = new Vector3(focus.x, focus.y, 0);

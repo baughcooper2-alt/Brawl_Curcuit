@@ -145,6 +145,20 @@ namespace BrawlCircuit.View
             if (changed) mesh.normals = outN;
         }
 
+        // One-pixel occlusion / roughness / metal maps (glTF channel order: R occlusion, G roughness, B metal), one per value
+        // pair, shared by every model that asks for it and kept for the whole run (a few bytes each).
+        static readonly Dictionary<int, Texture2D> flatOrms = new Dictionary<int, Texture2D>();
+        static Texture2D FlatOrm(float roughness, float metal)
+        {
+            byte r = (byte)Mathf.RoundToInt(Mathf.Clamp01(roughness) * 255), m = (byte)Mathf.RoundToInt(Mathf.Clamp01(metal) * 255);
+            int key = r << 8 | m;
+            if (flatOrms.TryGetValue(key, out var t) && t != null) return t;
+            t = new Texture2D(1, 1, TextureFormat.RGBA32, false, true) { name = "flat orm", wrapMode = TextureWrapMode.Clamp };
+            t.SetPixel(0, 0, new Color32(255, r, m, 255));
+            t.Apply(false, true);
+            return flatOrms[key] = t;
+        }
+
         static Transform templateRoot;
 
         // TEXTURE QUALITY (Gfx): models loaded from now on get their textures compressed (the ones already loaded keep theirs).
@@ -237,6 +251,10 @@ namespace BrawlCircuit.View
                 }
                 var normalTex = TexOf(Json.Obj(m, "normalTexture"));
                 var ormTex = pbr != null ? TexOf(Json.Obj(pbr, "metallicRoughnessTexture")) : null;
+                // no map but a stated roughness / metalness (the v6 fighters' fur, fists and steel): a one-pixel map of those
+                // values, so the "painted" look's gloss and chrome follow them instead of treating the part as full gloss metal
+                if (ormTex == null && pbr != null && (Json.Has(pbr, "roughnessFactor") || Json.Has(pbr, "metallicFactor")))
+                    ormTex = FlatOrm((float)Json.Num(pbr, "roughnessFactor", 1), (float)Json.Num(pbr, "metallicFactor", 1));
                 if (normalTex != null && made.HasProperty("_BumpMap")) { made.SetTexture("_BumpMap", normalTex); bumped.Add(mats.Count); }
                 if (ormTex != null && made.HasProperty("_OrmMap")) made.SetTexture("_OrmMap", ormTex);
                 // Transparent materials (decal cards for eyes, mouths...) render as cut-outs.

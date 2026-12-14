@@ -149,7 +149,7 @@
         {
           "name": "Cobalt",
           "texture": "textures/darwin/cobalt.jpg",
-          "material": "tripo_material_2e829a6b-09c5-426b-ac8d-ab1d6e49eff5",
+          "material": "Darwin_Rebuilt_Toon",
           "swatch": [
             0.26,
             0.485,
@@ -159,7 +159,7 @@
         {
           "name": "Jade",
           "texture": "textures/darwin/jade.jpg",
-          "material": "tripo_material_2e829a6b-09c5-426b-ac8d-ab1d6e49eff5",
+          "material": "Darwin_Rebuilt_Toon",
           "swatch": [
             0.235,
             0.687,
@@ -169,7 +169,7 @@
         {
           "name": "Royal",
           "texture": "textures/darwin/royal.jpg",
-          "material": "tripo_material_2e829a6b-09c5-426b-ac8d-ab1d6e49eff5",
+          "material": "Darwin_Rebuilt_Toon",
           "swatch": [
             0.634,
             0.313,
@@ -179,7 +179,7 @@
         {
           "name": "Arctic",
           "texture": "textures/darwin/arctic.jpg",
-          "material": "tripo_material_2e829a6b-09c5-426b-ac8d-ab1d6e49eff5",
+          "material": "Darwin_Rebuilt_Toon",
           "swatch": [
             0.665,
             0.748,
@@ -218,7 +218,7 @@
         {
           "name": "Cobalt",
           "texture": "textures/duddud/cobalt.jpg",
-          "material": "tripo_material_5625b012-2bcc-4f9c-9317-8c09c0ebbb46",
+          "material": "Koko_Rebuilt_Toon",
           "swatch": [
             0.26,
             0.485,
@@ -228,7 +228,7 @@
         {
           "name": "Jade",
           "texture": "textures/duddud/jade.jpg",
-          "material": "tripo_material_5625b012-2bcc-4f9c-9317-8c09c0ebbb46",
+          "material": "Koko_Rebuilt_Toon",
           "swatch": [
             0.235,
             0.687,
@@ -238,7 +238,7 @@
         {
           "name": "Royal",
           "texture": "textures/duddud/royal.jpg",
-          "material": "tripo_material_5625b012-2bcc-4f9c-9317-8c09c0ebbb46",
+          "material": "Koko_Rebuilt_Toon",
           "swatch": [
             0.634,
             0.313,
@@ -248,7 +248,7 @@
         {
           "name": "Arctic",
           "texture": "textures/duddud/arctic.jpg",
-          "material": "tripo_material_5625b012-2bcc-4f9c-9317-8c09c0ebbb46",
+          "material": "Koko_Rebuilt_Toon",
           "swatch": [
             0.665,
             0.748,

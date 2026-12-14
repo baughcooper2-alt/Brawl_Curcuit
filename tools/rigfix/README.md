@@ -35,3 +35,16 @@ and hand stretched into long strands. It cuts the mesh where pistol meets body (
 
 In Unity, **Brawl Circuit > Check Fighter Models** loads both GLBs with the game's loader and checks the bone names,
 skinning and the triangle budget.
+
+`merge_clips.py` installs a replacement model on the same skeleton (`python merge_clips.py <new.glb> <current.glb>
+<out.glb>`): it copies the current model's clips onto the new one by bone name and shrinks its textures to 2048. The v6
+Darwin and Koko (December 2026) went in this way, with no new bake: their meshes deform cleanly under the existing clips,
+their props (Darwin's brain and band, Koko's pistols, backpack and mech arms) are already rigid on their bones, and their
+fur is solid, so `animate.py`, `seams.py` and `split_props.py` are not run on them. Their palette skins swap the
+`Darwin_Rebuilt_Toon` and `Koko_Rebuilt_Toon` materials. Re-running `animate.py` on these files would add the old
+undercoat; to re-bake, start from the v6 bind-pose GLBs instead.
+
+`smooth_tears.py` (Blender) and `write_weights.py` smooth the weights where a model tears under its clips: the first scans
+every frame of every clip and writes smoothed weights for the torn vertices and the rings around them, the second writes
+those into the GLB in place. Darwin v6 had two passes at a 4 cm limit (`LIMCM=4`), which took his small spikes over all
+91 clips from 2,466 to 943 edges (worst frame 199 to 94), with none over the 8 cm limit before or after.

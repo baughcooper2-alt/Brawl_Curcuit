@@ -1,0 +1,103 @@
+{
+  "id": "framelab",
+  "name": "Frame Lab",
+  "description": "A plain grey deck marked every 10 units, a gridded wall behind it: for watching motion frame by frame.",
+  "thumb": "framelab",
+  "solids": [
+    {
+      "x1": -100,
+      "x2": 100,
+      "y1": -15,
+      "y2": 0,
+      "ledges": true
+    }
+  ],
+  "platforms": [],
+  "blast": {
+    "left": -270,
+    "right": 270,
+    "top": 220,
+    "bottom": -210
+  },
+  "camera": {
+    "left": -190,
+    "right": 190,
+    "top": 150,
+    "bottom": -130
+  },
+  "spawns": [
+    {
+      "x": -60,
+      "y": 0,
+      "facing": 1
+    },
+    {
+      "x": 60,
+      "y": 0,
+      "facing": -1
+    },
+    {
+      "x": -25,
+      "y": 0,
+      "facing": 1
+    },
+    {
+      "x": 25,
+      "y": 0,
+      "facing": -1
+    }
+  ],
+  "respawn": [
+    {
+      "x": -46.1,
+      "y": 144
+    },
+    {
+      "x": 46.1,
+      "y": 144
+    },
+    {
+      "x": -17.3,
+      "y": 152.6
+    },
+    {
+      "x": 17.3,
+      "y": 152.6
+    }
+  ],
+  "theme": {
+    "sky": 13948634,
+    "fog": 13159634,
+    "deck": 6975352,
+    "trim": 15264494,
+    "platform": 9080728
+  },
+  "scenery": {
+    "model": "framelab",
+    "ownPlatforms": true,
+    "far": 3000,
+    "toon": 0,
+    "shade": 0.45,
+    "mist": "#c8ccd2",
+    "mistY": [
+      -200,
+      -420
+    ],
+    "haze": [
+      400,
+      3000,
+      0.0
+    ],
+    "sky": {
+      "file": "framelab_backdrop",
+      "cover": true,
+      "z": 1400
+    }
+  },
+  "grade": {
+    "saturation": 1.0,
+    "bloom": 0.0,
+    "bloomThreshold": 1.0,
+    "vignette": 0.0
+  }
+}

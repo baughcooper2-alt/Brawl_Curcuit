@@ -1219,7 +1219,7 @@ namespace BrawlCircuit
         // The stage select's choices: every stage and every Battlefield form the SHOW filter lets through, then Random.
         List<string> StageChoices()
         {
-            var l = GameLoop.StageEntries(game.stageFilter);
+            var l = GameLoop.StageEntries(game.stageFilter, game.training);
             l.Add("random");
             return l;
         }

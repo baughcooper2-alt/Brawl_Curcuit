@@ -17,5 +17,6 @@
     "nib"
   ],
   "stages": ["arena", "canopy", "tidebreak", "aurora", "moonreed", "redrock", "nightshift"],
+  "trainingStages": ["framelab"],
   "extraStages": ["circuit", "finalline", "twinspire", "thecircuit", "thefinalline", "thetwinspire", "testfloor"]
 }

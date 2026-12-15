@@ -91,7 +91,7 @@ namespace BrawlCircuit
             float vk = game.reducedMotion ? 1 : Mathf.Clamp01((t - VsSlide * 0.6f) / 0.2f);
             ScaledAbout(new Vector2(960, 470), Mathf.Lerp(2.2f, 1, EaseOutCubic(vk)), () =>
                 HText(new Rect(660, 330, 600, 280), "VS", 240, new Color(1, 0.85f, 0.3f, vk), TextAnchor.MiddleCenter));
-            var st = QuickStages();
+            var st = QuickStages(game.training);
             if (st.Count > 0)
                 HText(new Rect(0, 20, 1920, 70), StageName(game.stageId).ToUpperInvariant() + (game.stageFlat ? "  ·  FLAT" : "  ·  BATTLEFIELD"), 44, Color.white, TextAnchor.MiddleCenter);
         }

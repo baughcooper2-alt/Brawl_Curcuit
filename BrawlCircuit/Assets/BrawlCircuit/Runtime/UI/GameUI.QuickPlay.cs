@@ -46,10 +46,11 @@ namespace BrawlCircuit
             return l;
         }
 
-        static List<string> QuickStages()
+        static List<string> QuickStages(bool training = false)
         {
             var l = new List<string>();
             foreach (var id in GameData.StageOrder) if (!l.Contains(id)) l.Add(id);
+            if (training) foreach (var id in GameData.TrainingStageOrder) if (!l.Contains(id)) l.Add(id); // (the Frame Lab)
             return l;
         }
 
@@ -61,7 +62,7 @@ namespace BrawlCircuit
         {
             if (quickP1 >= 0) return;
             var f = QuickFighters();
-            var st = QuickStages();
+            var st = QuickStages(quickMode == 1);
             var ps = game.players;
             quickP1 = ps.Count > 0 ? Mathf.Max(0, f.IndexOf(ps[0].charId)) : 0;
             quickP2Fighter = ps.Count > 1 ? Mathf.Max(0, f.IndexOf(ps[1].charId)) : Mathf.Min(1, f.Count - 1);
@@ -117,7 +118,7 @@ namespace BrawlCircuit
         void QuickGo()
         {
             var f = QuickFighters();
-            var st = QuickStages();
+            var st = QuickStages(quickMode == 1);
             if (f.Count == 0 || st.Count == 0) { game.Toast("No fighters or stages loaded"); return; }
             var pads = Controllers.Pads();
             string p1 = pads.Count > 0 ? "pad:" + pads[0].deviceId : "kbA";
@@ -142,7 +143,7 @@ namespace BrawlCircuit
         {
             QuickInit();
             var f = QuickFighters();
-            var st = QuickStages();
+            var st = QuickStages(quickMode == 1);
             float pw = 760, ph = 650, x = (w - pw) / 2, y = (h - ph) / 2 + 10;
             GUI.DrawTexture(new Rect(x - 2, y - 2, pw + 4, ph + 4), Tex(SysEdge));
             GUI.DrawTexture(new Rect(x, y, pw, ph), Tex(SysBg));

@@ -2109,6 +2109,8 @@ namespace BrawlCircuit.Sim
             return list;
         }
         public static readonly List<string> StageOrder = new List<string>();
+        // Stages offered only in training (roster.json "trainingStages": the Frame Lab), after the others; never in Random.
+        public static readonly List<string> TrainingStageOrder = new List<string>();
 
         public static CharacterDef Character(string id)
         {
@@ -2132,6 +2134,7 @@ namespace BrawlCircuit.Sim
             Stages.Clear();
             CharacterOrder.Clear();
             StageOrder.Clear();
+            TrainingStageOrder.Clear();
             string mechanics = File.ReadAllText(Path.Combine(dir, "mechanics.json"));
             Mech.Load(mechanics);
             MovementFeel.Load(Json.Parse(mechanics)); // (the GAME RULES' MOVEMENT presets; CLASSIC until a match picks one)
@@ -2156,6 +2159,14 @@ namespace BrawlCircuit.Sim
                 var s = StageDef.From(Json.Parse(File.ReadAllText(file)));
                 Stages[s.id] = s;
                 StageOrder.Add(s.id);
+            }
+            foreach (var id in Json.Arr(roster, "trainingStages") ?? new List<object>())
+            {
+                string file = Path.Combine(dir, "stages", (string)id + ".json");
+                if (!File.Exists(file)) continue;
+                var s = StageDef.From(Json.Parse(File.ReadAllText(file)));
+                Stages[s.id] = s;
+                TrainingStageOrder.Add(s.id);
             }
             // Stages kept out of the stage select (still loaded for the parity tests' recorded matches).
             foreach (var id in Json.Arr(roster, "extraStages") ?? new List<object>())

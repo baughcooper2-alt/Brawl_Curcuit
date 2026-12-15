@@ -79,7 +79,7 @@ namespace BrawlCircuit
         }
         // The stage select's tiles (a Battlefield form's key is "<id>@bf"), only the kind the filter shows (-1: all), in the
         // stage order with each one's Battlefield form right after it; RANDOM is added by the grid.
-        public static List<string> StageEntries(int filter)
+        public static List<string> StageEntries(int filter, bool training = false)
         {
             var l = new List<string>();
             foreach (var id in GameData.StageOrder)
@@ -87,6 +87,9 @@ namespace BrawlCircuit
                 if (filter < 0 || StageKind(id, false) == filter) l.Add(id);
                 if (HasForms(id) && (filter < 0 || filter == 0)) l.Add(id + BfSuffix);
             }
+            if (training) // (training's own stages last: the Frame Lab)
+                foreach (var id in GameData.TrainingStageOrder)
+                    if (filter < 0 || StageKind(id, false) == filter) l.Add(id);
             return l;
         }
         public const string BfSuffix = "@bf";
@@ -414,7 +417,7 @@ namespace BrawlCircuit
             }
             RulePresets.Load(oldStocks);
             if (stageId != "random" && GameData.Stages.TryGetValue(stageId, out var picked)) stageId = picked.id; // (a map since remade: its new one)
-            if (stageId != "random" && !GameData.StageOrder.Contains(stageId)) stageId = GameData.StageOrder.Count > 0 ? GameData.StageOrder[0] : "circuit";
+            if (stageId != "random" && !GameData.StageOrder.Contains(stageId) && !GameData.TrainingStageOrder.Contains(stageId)) stageId = GameData.StageOrder.Count > 0 ? GameData.StageOrder[0] : "circuit";
             if (players.Count < 2)
             {
                 players.Clear();
@@ -489,6 +492,7 @@ namespace BrawlCircuit
             AssignPads();
             SaveSetup();
             Teardown();
+            if (!training && GameData.TrainingStageOrder.Contains(stageId) && GameData.StageOrder.Count > 0) stageId = GameData.StageOrder[0]; // (a training stage outside training)
             if (stageId == "random") // (RANDOM: any tile the SHOW filter shows, a Battlefield form as likely as any)
             {
                 var pool = StageEntries(stageFilter);

@@ -55,7 +55,7 @@ namespace BrawlCircuit
             var pads = Controllers.Pads();
             hands[0] = new PickHand { pad = !hubLastKeys && hubLastPad != null && pads.Contains(hubLastPad) ? hubLastPad : null };
             hands[1] = null;
-            var st = QuickStages();
+            var st = QuickStages(pickTraining);
             pickStage = Mathf.Clamp(Mathf.Max(0, st.IndexOf(game.stageId)), 0, Mathf.Max(0, st.Count - 1));
             HubGo(Screen.HubPick);
         }
@@ -158,7 +158,7 @@ namespace BrawlCircuit
             int seat = pick.Active(human);
             if (pick.AllReady && dir.x != 0 && dir.y == 0)
             {
-                var st = QuickStages();
+                var st = QuickStages(pickTraining);
                 if (st.Count > 0) { pickStage = (pickStage + dir.x + st.Count) % st.Count; HubSfx("pick_move", 0.5f); }
                 dir = Vector2Int.zero;
             }
@@ -203,7 +203,7 @@ namespace BrawlCircuit
         // Everyone's ready and A was pressed: the picks into the game's setup, then the match (its fade, then StartMatch).
         void PickStart()
         {
-            var st = QuickStages();
+            var st = QuickStages(pickTraining);
             if (st.Count == 0) { game.Toast("No stages loaded"); return; }
             string Control(PickHand h) => h == null ? "cpu" : h.pad != null ? "pad:" + h.pad.deviceId : "kbA";
             game.players.Clear();
@@ -281,7 +281,7 @@ namespace BrawlCircuit
             var strip = new Rect(700, 800, 520, 96);
             if (pick.AllReady)
             {
-                var st = QuickStages();
+                var st = QuickStages(pickTraining);
                 KitSlice(strip, "button-small-primary", 0.7f);
                 HTex(new Rect(strip.x + 22, strip.center.y - 20, 40, 40), KitIcon("arrow-left", true), HNavy, ScaleMode.ScaleToFit);
                 HTex(new Rect(strip.xMax - 62, strip.center.y - 20, 40, 40), KitIcon("arrow-right", true), HNavy, ScaleMode.ScaleToFit);

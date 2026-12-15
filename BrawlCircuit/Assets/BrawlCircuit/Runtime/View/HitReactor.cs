@@ -342,6 +342,9 @@ namespace BrawlCircuit.View
             // came down. Only the body's scale: the landing pose and its timing are the move's own.
             else if (f.grounded && !wasGrounded && !wasHit && f.hitlag == 0 && f.state != FState.KNOCKDOWN && prevVy < -1.2f)
                 squash.Kick(t.landSquash * 0.35f * Mathf.Clamp01((-prevVy - 1.2f) / 1.4f) * prof.squash, true, 1);
+            // Pushing off the floor into a jump: a quick stretch up (the take-off), springing back
+            else if (!f.grounded && wasGrounded && !wasHit && f.hitlag == 0 && f.vy > 1.2)
+                squash.Kick(-t.landSquash * 0.22f * prof.squash, true, 1);
             if (f.state != FState.HITSTUN && f.state != FState.TUMBLE && f.hitlag == 0) wasHit = false;
             wasGrounded = f.grounded;
             prevVy = (float)(f.vy + f.kby);

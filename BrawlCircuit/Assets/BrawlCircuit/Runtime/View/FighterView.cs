@@ -2532,6 +2532,7 @@ namespace BrawlCircuit.View
             if (f.stateFrame == heldFrame && f.state == heldState && f.move == heldMove && sf < subFrame) sf = subFrame;
             heldFrame = f.stateFrame; heldState = f.state; heldMove = f.move;
             subFrame = sf;
+            if (isModel) PostLayersRestore(); // last frame's springs off first (they went on last: FighterView.Layers.cs)
             if (isModel) react.Restore(); // last frame's reaction off before the clip poses the bones
             if (isModel) SpreadRestore();
             if (aimUpper != null) { aimUpper.localRotation = aimUpperWas; aimUpper = null; }
@@ -2550,10 +2551,13 @@ namespace BrawlCircuit.View
             if (isModel) UpdateReach(f);       // the Move Lab's "where the arm / leg goes" (two-bone IK)
             if (isModel) UpdateStance(f, dtFrames); // ...and its STANCE: every pose that isn't a move
             if (isModel) UpdateNeck(f);
+            if (isModel) UpdateLook(f, dtFrames);  // the head toward the nearest rival (FighterView.Layers.cs)
+            if (isModel) UpdatePlant(f, dtFrames); // feet that are down stay put
             if (isModel) UpdateArmSpread();
             if (isModel) UpdateFistAim(f, x, y);
             if (isModel) UpdateTreads(f, dtFrames);
             if (isModel) react.Apply(f, time); // the hit reaction on top of everything that posed the bones
+            if (isModel) UpdateSprings(f, dtFrames); // loose parts (a tail, backpack arms) swinging behind, over everything
             if (isModel) UpdateCloth(f, dtFrames);
             if (isModel) UpdateTrail(f, dtFrames);
             if (isModel) UpdateCharge(f, dtFrames);
@@ -2796,9 +2800,16 @@ namespace BrawlCircuit.View
             float h = (float)def.height * holder.lossyScale.y;
             bool run = f.state != FState.WALK;
             if (yl > lowL + 0.05f * h) upL = true;
-            else if (upL && yl < lowL + 0.02f * h) { upL = false; Feel.CombatFeel.Instance?.combatAudio?.Step(f.port, f.charId, true, run); }
+            else if (upL && yl < lowL + 0.02f * h) { upL = false; Feel.CombatFeel.Instance?.combatAudio?.Step(f.port, f.charId, true, run); StepPuff(footL, h, run); }
             if (yr > lowR + 0.05f * h) upR = true;
-            else if (upR && yr < lowR + 0.02f * h) { upR = false; Feel.CombatFeel.Instance?.combatAudio?.Step(f.port, f.charId, false, run); }
+            else if (upR && yr < lowR + 0.02f * h) { upR = false; Feel.CombatFeel.Instance?.combatAudio?.Step(f.port, f.charId, false, run); StepPuff(footR, h, run); }
+        }
+
+        // A running step coming down: the movement pack's two little puffs off the floor under that foot (walking raises none).
+        void StepPuff(Transform foot, float h, bool run)
+        {
+            if (!run) return;
+            EffectsView.PlayAt("step-puff", new Vector3(foot.position.x, holder.position.y, foot.position.z), h * 0.6f, new Color(1, 1, 1, 0.75f), 0, false, 1.2f);
         }
 
         // A move's feel (MoveDef.swing) by its clip key, for its ease in / out; this frame's smoothing.
@@ -3485,6 +3496,7 @@ namespace BrawlCircuit.View
                     {
                         st = StrikeFor(f, mv, f.move, hb.x, hb.y, (hb.start + hb.end) / 2);
                         emit = true;
+                        smearFrom = hb.start - 1;
                         break;
                     }
                 if (!emit && mv.throwData != null && f.stateFrame >= mv.throwData.frame - 4 && f.stateFrame <= mv.throwData.frame + 1)
@@ -3494,6 +3506,7 @@ namespace BrawlCircuit.View
                     double ry = th.releaseY ?? (mv.hold.Count > 0 ? mv.hold[mv.hold.Count - 1].y : def.height * 0.5);
                     st = StrikeFor(f, mv, f.move, rx, ry, th.frame);
                     emit = true;
+                    smearFrom = th.frame - 1;
                 }
                 // the piece being swung must be there to draw (a weapon put away, a limb the model doesn't have); a move whose
                 // hitfx.json trail is "none" has none (Crazy Dave pulling out his fume-shroom)
@@ -3563,6 +3576,7 @@ namespace BrawlCircuit.View
                 }
                 trail.Step(true, a, b, dtFrames);
                 trail2.Step(inner, Vector3.Lerp(a, b, 0.5f), Vector3.Lerp(a, b, 0.88f), dtFrames);
+                Smear(f, a, b, k, jab, dtFrames);
                 NoteSwing(Vector3.Lerp(a, b, 0.8f), dtFrames);
                 // the accents: thin streaks along the sweep at their own places on the blade
                 float bladeLen = (b - a).magnitude;
@@ -3590,6 +3604,7 @@ namespace BrawlCircuit.View
                 float w = hgt * (jab ? 0.07f : Mathf.Lerp(0.09f, 0.17f, k)) * big * wideK;
                 trail.StepStreak(true, tip, st.from.position, w, dtFrames);
                 trail2.StepStreak(inner, tip, st.from.position, w * 0.38f, dtFrames);
+                Smear(f, st.from.position, tip, k, jab, dtFrames);
                 // a blow struck with both arms (or legs: hitfx.json trailBoth): the same streak down the other one
                 if (fx?.trailBoth == true && OtherLimb(st, out var end2, out var from2))
                 {
@@ -3621,6 +3636,45 @@ namespace BrawlCircuit.View
                 trailStreak = true;
                 trailTip = tip;
             }
+        }
+
+        // --- Swing smears ------------------------------------------------------------------------------------------------
+        // A strong blow (a smash, a heavy aerial) also flashes the movement pack's smear: a bright crescent round the joint
+        // it swings from (shoulder or hip), at the moment the limb sweeps fastest as the hit comes out, then gone in a few
+        // frames. Once a swing, the arc's centre a little behind the fist / foot and bent the way it's going. Darwin and
+        // Koko each have their own (violet, orange); anyone else has none.
+        // The sheet's crescent sits right of its pivot (its middle at 0 degrees, its ends at about +-78), drawn for a
+        // clockwise swing (its head, the bright end, at the bottom); a counter-clockwise one is mirrored.
+        string smearKey;
+        bool smearDone, smearHasPrev;
+        float smearPrevAng;
+        int smearFrom;            // the frame the swing's hitbox is about to come out (smears wait for it)
+        const float SmearMinK = 0.5f, SmearMinTurn = 7f, SmearLead = 55f;
+
+        void Smear(Fighter f, Vector3 pivot, Vector3 tip, float k, bool jab, float dtFrames)
+        {
+            string key = f.move + "#" + f.moveInstance;
+            if (key != smearKey) { smearKey = key; smearDone = smearHasPrev = false; }
+            if (smearDone || jab || k < SmearMinK) return;
+            string sheet = f.charId == "darwin" ? "smear-arc-darwin" : f.charId == "duddud" ? "smear-arc-koko" : null;
+            if (sheet == null) { smearDone = true; return; }
+            var d = tip - pivot;
+            float len = new Vector2(d.x, d.y).magnitude;
+            if (len < 1e-4f) return;
+            float ang = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg;
+            if (smearHasPrev && dtFrames > 0.01f && f.hitlag == 0 && f.stateFrame >= smearFrom)
+            {
+                float turn = Mathf.DeltaAngle(smearPrevAng, ang) / dtFrames;
+                if (Mathf.Abs(turn) >= SmearMinTurn)
+                {
+                    smearDone = true;
+                    bool ccw = turn > 0;
+                    float mid = ang + (ccw ? -SmearLead : SmearLead);
+                    EffectsView.PlayAt(sheet, pivot, len * 2.5f, new Color(1, 1, 1, 0.9f), ccw ? mid - 180 : mid, ccw, 1.6f);
+                }
+            }
+            smearPrevAng = ang;
+            smearHasPrev = true;
         }
 
         // The limb on the other side from a strike's (the other hand, the other foot) and the joint it swings from.
@@ -4000,6 +4054,7 @@ namespace BrawlCircuit.View
             if (gravBeam != null) Object.Destroy(gravBeam.gameObject);
             Object.Destroy(root);
             if (psyHolder != null) { Object.Destroy(psyHolder.gameObject); PsyFeet.Remove(port); } // Darwin's motes (FighterView.Psychic.cs)
+            ForgetHead();
             Object.Destroy(shield);
             Object.Destroy(plat);
             Object.Destroy(tag.gameObject);

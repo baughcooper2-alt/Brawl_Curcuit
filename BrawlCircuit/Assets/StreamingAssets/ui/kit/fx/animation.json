@@ -2505,5 +2505,155 @@
   ],
   "tintable": false,
   "source": "Brawl Circuit Darwin particles pack v1 (6 sheets, generated art packed to the grid)"
+ },
+ "fx/pivot-scuff.png": {
+  "file": "fx/pivot-scuff.png",
+  "size": [
+   1024,
+   512
+  ],
+  "transparent": true,
+  "frames": 8,
+  "columns": 4,
+  "rows": 2,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "additive": false,
+  "pivot": [
+   0.5,
+   0.9
+  ],
+  "scale": 1.0,
+  "source": "Brawl Circuit movement FX pack (6 sheets: pivot scuff, step puff, landing crack, psychic double jump, swing smears)"
+ },
+ "fx/step-puff.png": {
+  "file": "fx/step-puff.png",
+  "size": [
+   512,
+   256
+  ],
+  "transparent": true,
+  "frames": 8,
+  "columns": 4,
+  "rows": 2,
+  "cell": [
+   128,
+   128
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "additive": false,
+  "pivot": [
+   0.5,
+   0.85
+  ],
+  "scale": 1.0,
+  "source": "Brawl Circuit movement FX pack (6 sheets: pivot scuff, step puff, landing crack, psychic double jump, swing smears)"
+ },
+ "fx/land-crack.png": {
+  "file": "fx/land-crack.png",
+  "size": [
+   2048,
+   1024
+  ],
+  "transparent": true,
+  "frames": 16,
+  "columns": 4,
+  "rows": 4,
+  "cell": [
+   512,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 24,
+  "loop": false,
+  "additive": false,
+  "pivot": [
+   0.5,
+   0.6
+  ],
+  "scale": 1.0,
+  "source": "Brawl Circuit movement FX pack (6 sheets: pivot scuff, step puff, landing crack, psychic double jump, swing smears)"
+ },
+ "fx/psy-djump.png": {
+  "file": "fx/psy-djump.png",
+  "size": [
+   1024,
+   1024
+  ],
+  "transparent": true,
+  "frames": 16,
+  "columns": 4,
+  "rows": 4,
+  "cell": [
+   256,
+   256
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "additive": true,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "scale": 1.0,
+  "source": "Brawl Circuit movement FX pack (6 sheets: pivot scuff, step puff, landing crack, psychic double jump, swing smears)"
+ },
+ "fx/smear-arc-darwin.png": {
+  "file": "fx/smear-arc-darwin.png",
+  "size": [
+   2048,
+   1024
+  ],
+  "transparent": true,
+  "frames": 8,
+  "columns": 4,
+  "rows": 2,
+  "cell": [
+   512,
+   512
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "additive": true,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "scale": 1.0,
+  "source": "Brawl Circuit movement FX pack (6 sheets: pivot scuff, step puff, landing crack, psychic double jump, swing smears)"
+ },
+ "fx/smear-arc-koko.png": {
+  "file": "fx/smear-arc-koko.png",
+  "size": [
+   2048,
+   1024
+  ],
+  "transparent": true,
+  "frames": 8,
+  "columns": 4,
+  "rows": 2,
+  "cell": [
+   512,
+   512
+  ],
+  "frame_order": "row-major",
+  "suggested_fps": 30,
+  "loop": false,
+  "additive": true,
+  "pivot": [
+   0.5,
+   0.5
+  ],
+  "scale": 1.0,
+  "source": "Brawl Circuit movement FX pack (6 sheets: pivot scuff, step puff, landing crack, psychic double jump, swing smears)"
  }
 }

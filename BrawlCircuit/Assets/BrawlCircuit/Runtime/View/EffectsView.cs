@@ -1674,7 +1674,9 @@ namespace BrawlCircuit.View
                     if (e.heavy)
                     {
                         Sheet("landing-ring", x, y + 1, MoveSize(e.port) * 9, Color.white, true, 0, false, 1.2f);
-                        Sheet("dust-puff-big", x, y, MoveSize(e.port) * 9, new Color(1, 1, 1, 0.85f), false, 0, false, 1.3f);
+                        // the movement pack's cracked-floor burst (dust rolling out both ways, grit thrown up), else the big puff
+                        if (HasSheet("land-crack")) Sheet("land-crack", x, y, HeightOf(e.port) * 1.35f, new Color(1, 1, 1, 0.9f), false, 0, false, 1.25f);
+                        else Sheet("dust-puff-big", x, y, MoveSize(e.port) * 9, new Color(1, 1, 1, 0.85f), false, 0, false, 1.3f);
                     }
                     else Sheet("dust-puff-small", x, y, MoveSize(e.port) * 6, new Color(1, 1, 1, 0.8f), false, 0, false, 1.4f);
                     break;
@@ -1699,6 +1701,10 @@ namespace BrawlCircuit.View
                     Sheet("barrel-smoke", x, y - 4, 10, new Color(1, 1, 1, 0.7f), false, 0, false, 1.2f);
                     break;
                 }
+                // Darwin: a violet psychic ring pushed out under his feet (the movement pack's), in place of the white one
+                case "djump" when FxFighter(e.port)?.charId == "darwin" && HasSheet("psy-djump"):
+                    Sheet("psy-djump", x, y + 1, HeightOf(e.port) * 0.95f, Color.white, true, 0, false, 1.25f);
+                    break;
                 case "djump": Ring(x, y + 1, Color.white, 6, 14, true); Sheet("air-jump-ring", x, y + 1, MoveSize(e.port) * 8, Color.white, true, 0, false, 1.3f); if (VoidBody(FxFighter(e.port))) MonarchWings(e.port, 0.75f, 20); break; // the Knight: Monarch Wings flash
                 case "jump": case "shorthop": // a little dust out from under the feet
                 {
@@ -2903,10 +2909,14 @@ namespace BrawlCircuit.View
                 float puff = size * MoveDust;
                 // turning round on the spot: a little puff off the pivot foot as the weight swings over it
                 if (f.state == FState.TURN && prev != FState.TURN && f.grounded)
+                {
                     FootPuffs((float)f.x, (float)f.y, 0, SizedCount(2, size), puff * 0.6f, size * 0.4f);
+                    PivotScuff(f, 0, 0.6f); // (a small scuff off the pivot foot: EffectsView.Movement.cs)
+                }
                 if (skid && prev != f.state && !(f.state == FState.IDLE && prev == FState.IDLE))
                 {
                     FootPuffs((float)f.x - slideDir * size * 0.8f, (float)f.y, -slideDir * 0.2f * size, SizedCount(3, size), puff, size);
+                    if (f.state != FState.IDLE) PivotScuff(f, slideDir, f.state == FState.RUN_TURN ? 1.1f : 1); // the planted foot's scuff
                     skidCarry[f.port] = 0;
                 }
                 else if (skid && System.Math.Abs(f.vx) > 0.4)
@@ -3300,6 +3310,7 @@ namespace BrawlCircuit.View
         public void Update(float dtFrames)
         {
             PlaceKoLayer();
+            PlayRequests(); // the steps' puffs and the swing smears FighterView asked for (EffectsView.Movement.cs)
             UpdateBreakerFx(dtFrames); // Donny's volcano, Aang's Avatar State (EffectsView.Breaker.cs)
             clock += dtFrames;
             for (int i = later.Count - 1; i >= 0; i--)

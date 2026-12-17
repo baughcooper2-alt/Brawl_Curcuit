@@ -2022,7 +2022,8 @@ namespace BrawlCircuit.View
                 // straight from another walk / run cycle: carry on from the step it was on; else start on the left foot's
                 // contact (where a run start leaves off, and a clean first step from a stand or a landing, not a stride
                 // picked up at random)
-                cycleOffset = cycleKey == null ? FootPhase(sel.clip) - Mathf.Repeat(sel.value, 1)
+                // (out of a dash clip, which ends on the run's first pose: from the run's frame 0)
+                cycleOffset = cycleKey == null ? (DashKey(lastLoco) ? 0 : FootPhase(sel.clip)) - Mathf.Repeat(sel.value, 1)
                     : Mathf.Repeat(cycleValue, 1) - FootPhase(cycleClip) + FootPhase(sel.clip) - Mathf.Repeat(sel.value, 1);
                 cycleKey = sel.key;
             }
@@ -2140,7 +2141,7 @@ namespace BrawlCircuit.View
                 case FState.IDLE when f.stateFrame < CrouchUpFrames && HasState("crouchUp")
                                       && (lastLoco == "crouch" || lastLoco == "crouchDown" || lastLoco == "crouchUp"):
                     return State("crouchUp", false, Mathf.Min(1, fr / CrouchUpFrames));
-                case FState.IDLE when f.grounded && Mathf.Abs((float)f.vx) > 0.8f && (lastLoco == "dash" || lastLoco == "run" || lastLoco == "runStart" || lastLoco == "skid")
+                case FState.IDLE when f.grounded && Mathf.Abs((float)f.vx) > 0.8f && (lastLoco == "dash" || lastLoco == "run" || lastLoco == "runStart" || lastLoco == "skid" || DashKey(lastLoco))
                                       && HasState("skid"):
                     return State("skid", false, 0.12f + 0.55f * (1 - Mathf.Clamp01(Mathf.Abs((float)f.vx) / Mathf.Max(0.1f, (float)def.runSpeed))));
                 // turning round on the spot: a pivot (the body swings round with it, Update)
@@ -2157,7 +2158,10 @@ namespace BrawlCircuit.View
                 case FState.PARRY when HasState("parry"): return State("parry", false, Mathf.Min(1, fr / 20f));
                 case FState.SHIELD_DROP when HasState("shieldOff"): return State("shieldOff", false, Mathf.Min(1, fr / (float)Mech.SHIELD_DROP_FRAMES));
                 case FState.IDLE: case FState.TURN: case FState.PARRY: case FState.SHIELD_DROP: return State("idle", true, time);
-                case FState.WALK: return Cycle("walk", 1.6f);
+                case FState.WALK: return WalkSel(); // (blended with a slow walk by speed, where they have one: FighterView.Loco.cs)
+                // their own dash clip (FighterView.Loco.cs): out of a stand, or back the other way out of a dash (the turnaround)
+                case FState.DASH when fr <= def.dashFrames && DashClipKey(f, fr) is string dk:
+                    return State(dk, false, Mathf.Min(1, fr / Mathf.Max(4f, def.dashFrames)));
                 // a dash from a stand (or a walk, a landing...): the run start over the dash, then the run picks up in step;
                 // already running (a dash-dance back the other way from a run) it's the run straight on
                 case FState.DASH when HasState("runStart") && lastLoco != "run" && lastLoco != "dash" && fr <= def.dashFrames:
@@ -2512,6 +2516,7 @@ namespace BrawlCircuit.View
                     turnBlend = 0;
                 }
                 lastFacing = f.facing;
+                if (isModel) StartPivot(f); // a run turn swings about the planted foot (FighterView.Loco.cs)
             }
             holdingTurn = heldTurn;
             turnBlend = Mathf.Min(1, turnBlend + turnRate * dtFrames);
@@ -2524,7 +2529,9 @@ namespace BrawlCircuit.View
             yawShown = yawDeg;
             root.transform.localRotation = Quaternion.Euler(0, Mathf.Lerp(yawDeg, 90, Mathf.SmoothStep(0, 1, faceBlend)), 0);
             if (!float.IsNaN(entranceYaw)) root.transform.localRotation = Quaternion.Euler(0, entranceYaw, 0) * Quaternion.Euler(0, 0, -entrancePitch);
+            if (isModel) ApplyPivot(turnBlend < 1, dtFrames);
             if (f.state == FState.WALK || f.state == FState.DASH || f.state == FState.RUN || f.state == FState.THROW) walkPhase += Mathf.Abs((float)f.vx) * dtFrames;
+            if (isModel) UpdateWalkCycle(f, dtFrames);
 
             float sf = f.hitlag > 0 ? 0 : Mathf.Clamp01(alpha);
             // A tick the fighter sat out (slowed, Po tired, Baymax's flat battery) leaves its frame where it was:
@@ -2762,13 +2769,14 @@ namespace BrawlCircuit.View
                     return fr == "jumpSquat" ? 6 : fr == "djump" ? 8 : fr.StartsWith("move:") ? 6 : 6;
                 case "djump": return 2;
                 case "runStart": return 4;
+                case "initialDash": case "dashTurn": return 2;            // the dash shows at once
                 case "shieldOn": case "crouchUp": return 2;
                 case "shield": return fr == "shieldOn" ? 2 : 6;
                 case "turn": return 3;
                 case "skid": return 5;
                 case "runTurn": return 4;
                 case "walk": case "run": case "dash":                      // held movement flowing on out of a landing / turn / stop
-                    return fr == "land" || fr == "runStart" || fr == "turn" ? 6 : fr == "skid" || fr == "runTurn" ? 7 : 8;
+                    return DashKey(fr) ? 3 : fr == "land" || fr == "runStart" || fr == "turn" ? 6 : fr == "skid" || fr == "runTurn" ? 7 : 8;
                 case "idle": return fr == "skid" ? 11 : fr == "turn" ? 7 : fr == "land" ? 8 : fr.StartsWith("move:") ? 10 : 9;
             }
             if (fr.StartsWith("move:")) return 11;
@@ -2955,6 +2963,7 @@ namespace BrawlCircuit.View
             if (curClip != null && fade < 1)
             {
                 ApplyClip(curClip, curTime);
+                WalkSlowBlend(sel.key, sel.value);
                 if (blendLogPending) LogBlend(f, sel.key);
                 float w = Mathf.SmoothStep(0, 1, fade);
                 foreach (var kv in blendFrom)
@@ -2966,7 +2975,7 @@ namespace BrawlCircuit.View
                     t.localScale = Vector3.Lerp(kv.Value.Item3, t.localScale, w);
                 }
             }
-            else if (curClip != null) ApplyClip(curClip, curTime);
+            else if (curClip != null) { ApplyClip(curClip, curTime); WalkSlowBlend(sel.key, sel.value); }
             else if (limbs.Count > 0)
             {
                 // Kenney-style rigs: restore the rest pose, then drive limbs procedurally.

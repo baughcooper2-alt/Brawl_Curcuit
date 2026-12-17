@@ -53,3 +53,11 @@ those into the GLB in place. Darwin v6 had two passes at a 4 cm limit (`LIMCM=4`
 `Darwin_Fist_Skin` part, 100% on its hand bone) about its hand bone's axis through its own centre, and lightens its skin
 map (`c' = 1 - (1 - c) * (1 - light)`). His installed fists are turned 180 degrees and 15% lighter, run after
 `merge_clips.py`, the smoothing and the roughness.
+
+`add_clips.py` adds new clips to a model already in the game without touching anything else in it
+(`python add_clips.py <live.glb> <baked.glb> <out.glb> <clip> ...`). The live models went through `merge_clips.py`, the
+smoothing, the roughness and `fist_adjust.py`, so a full re-bake would lose all that. Bake just the new clips instead,
+with `ANIM_ONLY` set, on the model the live clips were baked on (`git show 0cdacf8:BrawlCircuit/Assets/StreamingAssets/models/<fighter>.glb`:
+same skeleton), then copy them in with this. A clip of the same name is replaced. It prints the largest rest-pose
+difference of the bones the new clips animate, which should be tiny. Then add the clips to `models.json` by hand
+(`rigs.<rig>.states`, and a looping clip's `strides`): `apply.py` rewrites the moves from a full report.

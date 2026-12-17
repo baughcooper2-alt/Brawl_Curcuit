@@ -667,6 +667,28 @@ CHAR["breaker"] = {"name": "CHECKMATE", "move": "breaker", "reach": 0,
                             "slowmo": 1.0}}
 MOVES = MOVES + BREAKER_MOVES
 
+# --- locomotion detail (animation-feel plan, Phase 1.5) ------------------------------------------------------------------
+# initialDash: his own dash out of a stand, a psychic burst: the lean and the thrust palm show by frame 2, the legs flung
+# back, then he settles into the run's first pose, where the game hands over to the run loop (FighterView: the run starts
+# on its frame 0 after a dash clip). dashTurn: the dash-dance turnaround: the game swings the body round itself; the clip
+# is the twist and the palm whipping across before the drive, ending on the same run pose. walkSlow: a light tilt's glide,
+# barely leaning; the game blends it with the walk by speed.
+def _state(name): return next(m for m in STATES if m["move"] == name)
+RUN0 = dict(_state("run")["keys"][0][1])  # (the run loop's first pose)
+DASH_POSE = dict(RUN0, hips={"at": (0, -0.012, 0), "rot": (34, 0, 0)}, chest={"rot": (8, 0, 0)},
+                 **{"arm.r": offer(0.11, -0.05, 0.0)}, **trail(0.25, 0.16, 0.07, 0.0))
+STATES = STATES + [
+    {"move": "initialDash", "state": ["initialDash"], "clip": "Darwin_InitialDash", "frames": 13,
+     "keys": [(0, {"__stance__": True}), (2, DASH_POSE, "out"),
+              (7, dict(DASH_POSE, hips={"at": (0, -0.008, 0), "rot": (28, 0, 0)}), "inout"), (12, RUN0, "inout")]},
+    {"move": "dashTurn", "state": ["dashTurn"], "clip": "Darwin_DashTurn", "frames": 13,
+     "keys": [(0, RUN0), (2, dict(RUN0, hips={"at": (0, -0.01, 0), "rot": (10, -28, 0)}, chest={"rot": (0, 20, 0)},
+                                  **{"arm.r": offer(-0.06, 0.08, 0.06)}, **trail(0.75, 0.04, 0.09, 0.0)), "out"),
+              (6, DASH_POSE, "inout"), (12, RUN0, "inout")]},
+    {"move": "walkSlow", "state": ["walkSlow"], "clip": "Darwin_WalkSlow", "frames": 29, "loop": True, "travel": 0.09 / 0.26,
+     "keys": drift(28, 0.004, lean=3, reach=0.0, sway=1.2, step=2, legs=lambda p: trail(p, 0.012, 0.07, 0.006))},
+]
+
 MOVES = MOVES + STATES
 
 # --- the rest of his states (states_more.py): shield, dodges, getting hit, tech, crouch, the ledge, a fidget ------------------

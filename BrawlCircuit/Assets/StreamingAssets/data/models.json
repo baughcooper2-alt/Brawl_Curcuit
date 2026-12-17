@@ -136,7 +136,8 @@
       "strides": {
         "walk": 0.564,
         "run": 1.196,
-        "dash": 1.196
+        "dash": 1.196,
+        "walkSlow": 0.362
       },
       "moves": {
         "custom_my_jab": [
@@ -211,7 +212,8 @@
       "strides": {
         "walk": 1.115,
         "run": 2.044,
-        "dash": 2.044
+        "dash": 2.044,
+        "walkSlow": 0.17
       },
       "skinDefault": "Base",
       "skins": [
@@ -555,7 +557,10 @@
         "ledgeJump": "Darwin_LedgeJump",
         "idleFidget": "Darwin_IdleFidget",
         "shieldOn": "Darwin_ShieldOn",
-        "crouchUp": "Darwin_CrouchUp"
+        "crouchUp": "Darwin_CrouchUp",
+        "initialDash": "Darwin_InitialDash",
+        "dashTurn": "Darwin_DashTurn",
+        "walkSlow": "Darwin_WalkSlow"
       },
       "moves": {
         "jab1": [
@@ -803,7 +808,10 @@
         "ledgeJump": "DudDud_LedgeJump",
         "idleFidget": "DudDud_IdleFidget",
         "shieldOn": "DudDud_ShieldOn",
-        "crouchUp": "DudDud_CrouchUp"
+        "crouchUp": "DudDud_CrouchUp",
+        "initialDash": "DudDud_InitialDash",
+        "dashTurn": "DudDud_DashTurn",
+        "walkSlow": "DudDud_WalkSlow"
       },
       "moves": {
         "jab1": [

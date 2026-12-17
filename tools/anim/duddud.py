@@ -740,6 +740,32 @@ STATES = STATES + EXTRA_STATES
 ALIASES = {"pivotGrab": "grab"}
 MOVES = MOVES + MORE_MOVES
 
+# --- locomotion detail (animation-feel plan, Phase 1.5) ------------------------------------------------------------------
+# initialDash: his own dash out of a stand: a low crouched push off the back foot by frame 2, one long bound, landing in the
+# run's first pose (the game starts the run loop on its frame 0 after a dash clip, so they meet). dashTurn: the dash-dance
+# turnaround: the game swings the body round; the clip is the hips twisting back and the push off before the bound. Tail
+# keyed as in the run, so it doesn't whip at the handoff. walkSlow: a light tilt's creep, feet down most of the time;
+# the game blends it with the walk by speed.
+def _state(name): return next(m for m in STATES if m["move"] == name)
+RUN0 = dict(_state("run")["keys"][0][1])  # (the run loop's first pose)
+DASH_K = dict(RUN0, hips={"at": (0, -0.08, 0), "rot": (32, 0, 0)}, chest={"rot": (10, 0, 0)}, tail={"rot": (-26, 0, 0)},
+              **{"leg.r": {"off": (0.11, 0.03, 0), "foot": (-10, 0, 0)}, "leg.l": {"off": (-0.13, 0.03, 0), "foot": (40, 0, 0)},
+                 "arm.r": {"off": (-0.06, 0.0, 0)}, "arm.l": {"off": (0.06, 0.03, 0)}})
+LEAP = dict(RUN0, hips={"at": (0, -0.03, 0), "rot": (30, 0, 0)}, chest={"rot": (6, 0, 0)}, tail={"rot": (-24, 4, 0)},
+            **{"leg.r": {"off": (0.13, 0.09, 0), "foot": (-15, 0, 0)}, "leg.l": {"off": (-0.12, 0.10, 0), "foot": (50, 0, 0)},
+               "arm.r": {"off": (0.05, 0.02, 0)}, "arm.l": {"off": (-0.05, 0.03, 0)}})
+STATES = STATES + [
+    {"move": "initialDash", "state": ["initialDash"], "clip": "DudDud_InitialDash", "frames": 11,
+     "keys": [(0, {"__stance__": True}), (2, DASH_K, "out"), (6, LEAP, "inout"), (10, RUN0, "in")]},
+    {"move": "dashTurn", "state": ["dashTurn"], "clip": "DudDud_DashTurn", "frames": 11,
+     "keys": [(0, RUN0), (2, dict(DASH_K, hips={"at": (0, -0.08, 0), "rot": (24, -30, 0)}, chest={"rot": (4, 26, 0)},
+                                  tail={"rot": (-10, -30, 0)}), "out"),
+              (6, LEAP, "inout"), (10, RUN0, "in")]},
+    {"move": "walkSlow", "state": ["walkSlow"], "clip": "DudDud_WalkSlow", "frames": 25, "loop": True, "travel": 0.10 / 0.6,
+     "keys": gait(24, stride=0.10, duty=0.6, lift=0.035, drop=0.02, bob=0.01, lean=8, yaw=5, arm_swing=0.02,
+                  arm_lift=-0.02, low_at="contact", extra=monkey(-4, 6), foot_len=0.13)},
+]
+
 MOVES = MOVES + STATES
 
 # --- the rest of his states (states_more.py): shield, dodges, getting hit, tech, crouch, the ledge, a fidget ------------------

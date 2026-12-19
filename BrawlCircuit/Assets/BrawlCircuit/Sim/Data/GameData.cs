@@ -47,6 +47,7 @@ namespace BrawlCircuit.Sim
         public int slow;            // >0: the target is slowed this many frames (Jake's spray paint: held on them, they wade through it)
         public bool sneaker;        // a kick his Super Sneakers power up (Jake: x sneakers.kbMult knockback while they're on)
         public int hold;            // >0: the target is held still where it is (mid-air too) this many frames, then launched by this
+        public double lift;         // ...and over its first 40 frames lifted this far up (Darwin's twin discs)
                                     // box's angle and knockback (Darwin's Neural Lock, his psychic dome: Fighter.psyHold)
 
         // The same box on a body k times the size (another fighter's move done by the crewmate).
@@ -92,7 +93,7 @@ namespace BrawlCircuit.Sim
                 airOnly = Json.Bool(o, "airOnly"),
                 slow = Json.Int(o, "slow"),
                 sneaker = Json.Bool(o, "sneaker"),
-                hold = Json.Int(o, "hold"),
+                hold = Json.Int(o, "hold"), lift = Json.Num(o, "lift"),
                 id = Json.Int(o, "id"),
                 start = Json.Int(o, "start"),
                 end = Json.Int(o, "end"),
@@ -434,6 +435,7 @@ namespace BrawlCircuit.Sim
         public List<HitboxDef> hitboxes = new List<HitboxDef>();
         public List<MoveEvent> events = new List<MoveEvent>();
         public int[] window, autoCancel, intangible, hidden; // hidden: frames the fighter isn't drawn (in a portal)
+        public int[] guard;               // frames melee blows bounce off him harmlessly (Darwin's neutral air forcefield; Combat.Guarding)
         public int[] hover;               // frames an aerial holds him still in the air: no drift, no fall, no fast fall (the Lego man's down air)
         public int[] bodyHidden;          // presentation: frames his body (and what he holds) isn't drawn, the move's props are (inside Jack's cannon)
         public int chargeFrame = -1, chargeMax;
@@ -452,6 +454,8 @@ namespace BrawlCircuit.Sim
         public string thenFull;
         // throws his hat (Pops' top hat): can't be used while it's off his head (flying, or lying somewhere)
         public bool hatThrow;
+        public bool punch;     // a punch: Darwin's gauntlets power it up and it wears them down (GauntletSpec)
+        public string gauntlet; // "right" / "left": at this move's gauntlet event that hand gets its gauntlet (GauntletSpec)
         public bool stopOnHit; // a lunge that stops at whoever it hits or is shielded by (Combat.StopAt: Naruto's Rasengan dash)
         public int loopBase, loopMax;
         public double loopPerPercent;
@@ -692,7 +696,7 @@ namespace BrawlCircuit.Sim
                 window = Pair(o, "window"),
                 hover = Pair(o, "hover"),
                 autoCancel = Pair(o, "autoCancel"),
-                intangible = Pair(o, "intangible"),
+                intangible = Pair(o, "intangible"), guard = Pair(o, "guard"),
                 hidden = Pair(o, "hidden"),
                 bodyHidden = Pair(o, "bodyHidden"),
                 landingLag = IntOpt(o, "landingLag"),
@@ -888,6 +892,8 @@ namespace BrawlCircuit.Sim
             if (drk != null && drk.Count == 2) { m.drinkFrom = (int)(double)drk[0]; m.drinkTo = (int)(double)drk[1]; }
             m.pressCancel = Json.Int(o, "pressCancel", -1);
             m.hatThrow = Json.Bool(o, "hatThrow");
+            m.punch = Json.Bool(o, "punch");
+            m.gauntlet = Json.Str(o, "gauntlet");
             m.stopOnHit = Json.Bool(o, "stopOnHit");
             m.propSpin = Json.Num(o, "propSpin");
             var vfr = Json.Arr(o, "victimFrost");
@@ -1093,6 +1099,7 @@ namespace BrawlCircuit.Sim
         // Caught and turned back by a parry (Aang's Water Parry: MoveDef.parry)? On unless "reflect": false; never for what's set
         // down, stuck, tethered, steered, a blast or a boomerang (Reflectable).
         public bool reflect = true;
+        public bool hatBreaks;     // a hat item (CharacterDef.hatItem) that breaks on whoever it hits instead of dropping (Darwin's banana gun)
         public bool single;        // one of his at a time: a new one takes his old one (flying, or lying as its item) off (Luxo Jr.'s Pixar ball)
         public bool fuel;          // Club Penguin's flame breath: each one uses his flame fuel (EnchantSpec.flameUse), and reaches less as it runs low
                                    // (anyone else's: their CharacterDef.fuel, Brotato's flamethrower)
@@ -1145,6 +1152,24 @@ namespace BrawlCircuit.Sim
     }
 
     public class Hurtbox { public double x1, y1, x2, y2, r; }
+
+    // The Surge Meter's SUPERS mode (WorldConfig.supers; Meter.cs): 1 bar plays super1, 2 bars super2, the full meter the
+    // fighter's Circuit Breaker as before. names: the HUD's three stage chips (SUPER 1, SUPER 2, the ultimate).
+    public class SupersSpec { public string super1, super2; public string[] names = { "SUPER 1", "SUPER 2", "ULTIMATE" }; }
+
+    // Darwin's gauntlets (down special, SimWorld.Gauntlets): each finished build puts one on a hand (the right first, then
+    // the left: its build is leftMove); while one is on, his punches (MoveDef.punch) deal mult x damage, and each landed
+    // punch wears the hand it's on down by one, breaking it after hits.
+    public class GauntletSpec { public int hits = 5; public double mult = 1.5; public string leftMove; }
+
+    // Darwin's Galvanized Mind (Eureka): each gadget or psychic hit he lands (a projectile's, or a special's) adds a stack,
+    // max of them; his next physical strike (a ground or air attack) spends them all, per x stacks faster and per x stacks
+    // more knockback.
+    public class EurekaSpec { public int max = 3; public double per = 0.1; }
+
+    // Darwin's Exposed Cortex: a hit whose box is above top x his height (the brain on top of his head) does mult x
+    // damage and holds him in a static jolt stun more frames of hitstun.
+    public class CortexSpec { public double top = 0.8, mult = 1.5; public int stun = 12; }
 
     // WALL-E's trash: some of his moves (a "trash" event) leave a piece of harmless junk lying nearby (one of kinds,
     // at most max of his out, each gone after life frames). He picks them up by moving over them; once he has
@@ -1427,6 +1452,12 @@ namespace BrawlCircuit.Sim
         public TokenSpec tokens;                             // Mr. Monopoly's game tokens (null for everyone else)
         public ChanceSpec chance;                            // ...and his Chance cards
         public BreakerSpec breaker;                          // the fighter's own Circuit Breaker (null: the placeholder blast; Surge.cs)
+        public SupersSpec supers;                            // the meter's SUPERS mode moves (null: CLASSIC even in SUPERS mode; Meter.cs)
+        public GauntletSpec gauntlets;                       // Darwin's gauntlets (null for everyone else)
+        public EurekaSpec eureka;                            // Darwin's Eureka stacks (null for everyone else)
+        public CortexSpec cortex;                            // Darwin's Exposed Cortex weak spot (null for everyone else)
+        public double crawlSpeed;                            // >0: crouched, the stick crawls him along this fast (Darwin)
+        public int hatRespawn = 300;                         // frames a hat item that broke or left the stage takes to drop back on
         public SoulSpec soul;                                // the Knight's SOUL (null for everyone else)
         public PistolSpec rifle;                             // Master Chief's assault rifle: its jab fires (full auto while held) from a
                                                              // 30-round magazine; empty, the jab is the reload (empty)
@@ -1558,7 +1589,7 @@ namespace BrawlCircuit.Sim
                         dome = Json.Num(kv.Value, "dome"), domeAt = Json.Int(kv.Value, "domeAt"), push = Json.Num(kv.Value, "push"),
                         wander = Json.Num(kv.Value, "wander"), wanderHop = Json.Num(kv.Value, "wanderHop"), chase = Json.Num(kv.Value, "chase"),
                         nudge = Json.Num(kv.Value, "nudge"),
-                        reflect = !Json.Has(kv.Value, "reflect") || Json.Bool(kv.Value, "reflect"), noSpawnInWall = Json.Bool(kv.Value, "noSpawnInWall"), single = Json.Bool(kv.Value, "single"), fuel = Json.Bool(kv.Value, "fuel"),
+                        reflect = !Json.Has(kv.Value, "reflect") || Json.Bool(kv.Value, "reflect"), noSpawnInWall = Json.Bool(kv.Value, "noSpawnInWall"), single = Json.Bool(kv.Value, "single"), hatBreaks = Json.Bool(kv.Value, "hatBreaks"), fuel = Json.Bool(kv.Value, "fuel"),
                         turret = Json.Obj(kv.Value, "turret") is object tu ? new TurretSpec { first = Json.Int(tu, "first", 30), every = Json.Int(tu, "every", 45),
                             shots = Json.Arr(tu, "shots")?.ConvertAll(x => (string)x) ?? new List<string>(), mx = Json.Num(tu, "mx"), my = Json.Num(tu, "my") } : null,
                         fragile = Json.Bool(kv.Value, "fragile"), fragileOwn = Json.Bool(kv.Value, "fragileOwn"), brokenWait = Json.Int(kv.Value, "brokenWait"), healOwner = Json.Num(kv.Value, "healOwner"),
@@ -1696,6 +1727,21 @@ namespace BrawlCircuit.Sim
                     });
             }
             c.breaker = BreakerSpec.From(Json.Obj(o, "breaker"));
+            var sup = Json.Obj(o, "supers");
+            if (sup != null)
+            {
+                c.supers = new SupersSpec { super1 = Json.Str(sup, "super1"), super2 = Json.Str(sup, "super2") };
+                var nm = Json.Arr(sup, "names");
+                if (nm != null && nm.Count == 3) c.supers.names = new[] { (string)nm[0], (string)nm[1], (string)nm[2] };
+            }
+            var gau = Json.Obj(o, "gauntlets");
+            if (gau != null) c.gauntlets = new GauntletSpec { hits = Json.Int(gau, "hits", 5), mult = Json.Num(gau, "mult", 1.5), leftMove = Json.Str(gau, "leftMove") };
+            var eu = Json.Obj(o, "eureka");
+            if (eu != null) c.eureka = new EurekaSpec { max = Json.Int(eu, "max", 3), per = Json.Num(eu, "per", 0.1) };
+            var cx = Json.Obj(o, "cortex");
+            if (cx != null) c.cortex = new CortexSpec { top = Json.Num(cx, "top", 0.8), mult = Json.Num(cx, "mult", 1.5), stun = Json.Int(cx, "stun", 12) };
+            c.crawlSpeed = Json.Num(o, "crawlSpeed");
+            c.hatRespawn = Json.Int(o, "hatRespawn", 300);
             var so = Json.Obj(o, "soul");
             if (so != null) c.soul = new SoulSpec { max = Json.Num(so, "max", 99), start = Json.Num(so, "start"), perHit = Json.Num(so, "perHit", 11), cost = Json.Num(so, "cost", 33),
                                                     perDamage = Json.Num(so, "perDamage"), hud = Json.Str(so, "hud") };

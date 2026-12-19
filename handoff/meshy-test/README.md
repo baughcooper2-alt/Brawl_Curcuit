@@ -71,9 +71,26 @@ Other strike peaks (frame @30): Momentum Swing f20 and f39; Gravity Gauntlet f10
 ## Files (all uncommitted)
 
 - `tools/rigfix/meshy_retarget.py`: the retarget (`python -I meshy_retarget.py <meshy.glb> <live darwin.glb> <out.glb> [report.json]`)
-- `BrawlCircuit/Assets/StreamingAssets/models/meshytest_anims.glb` (+ .meta): the live Darwin mesh with only the 36 test clips (each Meshy clip as `Meshy_<name>` plus an `@inplace` copy)
+- `meshytest_anims.glb` (the old Darwin with the test clips) has been removed. The Meshy model itself is now Darwin; see "Model swap" below.
 - NOTE: `GameLoop.cs` and `FighterView.cs` also hold earlier uncommitted work. If either is committed without the two `*.MeshyTest.cs` files, the build breaks. Remove the tagged lines first, or commit them together.
 - `BrawlCircuit/Assets/BrawlCircuit/Runtime/GameLoop.MeshyTest.cs`, `View/FighterView.MeshyTest.cs` (+ .meta)
 - Lines tagged `MeshyTest` / `MeshyLib`: 3 in `GameLoop.cs` and 2 in `FighterView.cs`
 
 To remove the test, delete the files above and those tagged lines.
+
+## Model swap (2026-12-18, uncommitted)
+
+The Haymaker curled the arm on the old Darwin, so Darwin's model is now the Meshy one:
+
+```powershell
+python -I tools\rigfix\meshy_swap.py <meshy.glb> <old darwin.glb> darwin_meshy.glb
+python -I tools\rigfix\seams.py darwin_meshy.glb darwin_seams.glb
+& "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" -b --python tools\rigfix\meshy_tangents.py -- darwin_seams.glb darwin.glb
+python -I tools\rigfix\meshy_skins.py <base colour jpg taken from darwin.glb> BrawlCircuit\Assets\StreamingAssets\textures\darwin
+```
+
+- The mesh and rig are Meshy's, with the game's bone names. New bones: `brain_dome` (the brain, for the glass dome) and `handslot.l/r`.
+- The 94 old moves are retargeted onto the new rig, with closed fists. The 18 Meshy clips are included as authored (`Meshy_<name>`), and the test harness plays them from darwin.glb.
+- The four palette skins are rebuilt for the new texture (fur recoloured only). In models.json the material is `Darwin_Meshy`.
+- The seam/pop audit passes against the baseline. Strides are unchanged: the foot sweep per body height is within 10% of the old model.
+- Not yet fixed: the new arms are about 2/3 as long as the old ones, so in the old attacks the fists stop up to about 10 game units short of the hitboxes.

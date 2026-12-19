@@ -132,73 +132,18 @@
       "look": "painted",
       "tintAmt": 0,
       "rimAmt": 0.45,
-      "credit": "Original Brawl Circuit fighter (owner-supplied model, rigged 2026-12)",
+      "credit": "Original Brawl Circuit fighter (owner-supplied Meshy model and animation pack, 2026-12-19)",
       "strides": {
-        "walk": 0.564,
-        "run": 1.196,
-        "dash": 1.196,
-        "walkSlow": 0.362
+        "walk": 0.51,
+        "walkSlow": 0.33,
+        "run": 0.4,
+        "dash": 0.4
       },
       "moves": {
         "custom_my_jab": [
           "custom::darwin/my_jab",
           0.2963
         ]
-      },
-      "skinDefault": "Base",
-      "skins": [
-        {
-          "name": "Cobalt",
-          "texture": "textures/darwin/cobalt.jpg",
-          "material": "Darwin_Rebuilt_Toon",
-          "swatch": [
-            0.26,
-            0.485,
-            0.827
-          ]
-        },
-        {
-          "name": "Jade",
-          "texture": "textures/darwin/jade.jpg",
-          "material": "Darwin_Rebuilt_Toon",
-          "swatch": [
-            0.235,
-            0.687,
-            0.517
-          ]
-        },
-        {
-          "name": "Royal",
-          "texture": "textures/darwin/royal.jpg",
-          "material": "Darwin_Rebuilt_Toon",
-          "swatch": [
-            0.634,
-            0.313,
-            0.755
-          ]
-        },
-        {
-          "name": "Arctic",
-          "texture": "textures/darwin/arctic.jpg",
-          "material": "Darwin_Rebuilt_Toon",
-          "swatch": [
-            0.665,
-            0.748,
-            0.809
-          ]
-        }
-      ],
-      "dome": {
-        "bone": "brain_dome",
-        "pad": 1.06,
-        "seat": 0.12,
-        "color": [
-          0.82,
-          0.94,
-          1.0,
-          0.1
-        ],
-        "rim": 2.4
       }
     },
     "duddud": {
@@ -506,210 +451,215 @@
       "anims": null,
       "rootBone": "hips",
       "states": {
-        "idle": "Darwin_Idle",
-        "walk": "Darwin_Walk",
-        "run": "Darwin_Run",
-        "dash": "Darwin_Run",
-        "jumpSquat": "Darwin_JumpSquat",
-        "air": "Darwin_Air",
-        "fall": "Darwin_Fall",
-        "land": "Darwin_Land",
-        "lie": "Darwin_Lie",
+        "idle": "Darwin_V3_State_Idle",
+        "walk": "Darwin_V3_Jog",
+        "run": "Darwin_V3_Sprint_KnuckleRun",
+        "dash": "Darwin_V3_Sprint_KnuckleRun",
+        "jumpSquat": "Darwin_V3_State_JumpStart",
+        "air": "Darwin_V3_State_Jump",
+        "fall": "Darwin_V3_State_Fall",
+        "land": "Darwin_V3_State_Land",
+        "lie": "Darwin_V3_State_Lying_FaceUp",
         "lieDown": "Darwin_LieDown",
-        "getUp": "Darwin_GetUp",
-        "grabHold": "Darwin_GrabHold",
-        "hang": "Darwin_Hang",
-        "ledgeWait": "Darwin_Hang",
-        "shield": "Darwin_Shield",
-        "shieldHit": "Darwin_ShieldHit",
-        "shieldOff": "Darwin_ShieldOff",
-        "shieldBreak": "Darwin_ShieldBreak",
-        "dizzy": "Darwin_Dizzy",
-        "spotDodge": "Darwin_SpotDodge",
-        "roll": "Darwin_Roll",
-        "rollBack": "Darwin_RollBack",
-        "airDodge": "Darwin_AirDodge",
-        "parry": "Darwin_Parry",
-        "hit": "Darwin_Hit",
-        "hitHeavy": "Darwin_HitHeavy",
-        "tumble": "Darwin_Tumble",
-        "thrown": "Darwin_Thrown",
-        "ledgeTrumped": "Darwin_LedgeTrumped",
-        "tech": "Darwin_Tech",
-        "techRoll": "Darwin_TechRoll",
-        "techRollBack": "Darwin_TechRollBack",
-        "turn": "Darwin_Turn",
-        "runTurn": "Darwin_RunTurn",
-        "skid": "Darwin_Skid",
-        "runStart": "Darwin_RunStart",
-        "crouchDown": "Darwin_CrouchDown",
-        "crouch": "Darwin_Crouch",
-        "djump": "Darwin_Djump",
-        "fallSpecial": "Darwin_FallSpecial",
-        "landFallSpecial": "Darwin_LandFallSpecial",
-        "respawn": "Darwin_Respawn",
-        "captured": "Darwin_Captured",
+        "getUp": "Darwin_V3_State_GetUp_FaceUp",
+        "grabHold": "Darwin_V3_State_GrabHold",
+        "hang": "Darwin_V3_State_Ledge_Hang",
+        "ledgeWait": "Darwin_V3_State_Ledge_Hang",
+        "shield": "Darwin_V3_State_Shield_Hold",
+        "shieldHit": "Darwin_V3_State_ShieldHit",
+        "shieldOff": "Darwin_V3_State_Shield_Release",
+        "shieldBreak": "Darwin_V3_State_ShieldBreak",
+        "dizzy": "Darwin_V3_State_Dizzy",
+        "spotDodge": "Darwin_V3_State_Dodge_Spot",
+        "roll": "Darwin_V3_State_Dodge_ForwardRoll",
+        "rollBack": "Darwin_V3_State_Dodge_BackwardRoll",
+        "airDodge": "Darwin_V3_State_Dodge_Air",
+        "parry": "Darwin_V3_State_Parry",
+        "hit": "Darwin_V3_State_Hit_Light",
+        "hitHeavy": "Darwin_V3_State_Hit_Heavy",
+        "tumble": "Darwin_V3_State_Tumble",
+        "thrown": "Darwin_V3_State_Thrown_Side",
+        "ledgeTrumped": "Darwin_V3_State_LedgePushedOff",
+        "tech": "Darwin_V3_State_Tech",
+        "techRoll": "Darwin_V3_State_TechRoll_Forward",
+        "techRollBack": "Darwin_V3_State_TechRoll_Backward",
+        "turn": "Darwin_V3_State_Turn",
+        "runTurn": "Darwin_V3_State_RunTurn",
+        "skid": "Darwin_V3_State_Skid",
+        "runStart": "Darwin_V3_State_RunStart",
+        "crouchDown": "Darwin_V3_State_Crouch_Enter",
+        "crouch": "Darwin_V3_State_Crouch_Hold",
+        "djump": "Darwin_V3_State_DoubleJump",
+        "fallSpecial": "Darwin_V3_State_HelplessFall",
+        "landFallSpecial": "Darwin_V3_State_HelplessLand",
+        "respawn": "Darwin_V3_State_Respawn",
+        "captured": "Darwin_V3_State_Captured",
         "capturedHit": "Darwin_CapturedHit",
-        "stuck": "Darwin_Stuck",
-        "ledgeCatch": "Darwin_LedgeCatch",
-        "ledgeGetup": "Darwin_LedgeGetup",
-        "ledgeRoll": "Darwin_LedgeRoll",
-        "ledgeJump": "Darwin_LedgeJump",
-        "idleFidget": "Darwin_IdleFidget",
-        "shieldOn": "Darwin_ShieldOn",
-        "crouchUp": "Darwin_CrouchUp",
-        "initialDash": "Darwin_InitialDash",
-        "dashTurn": "Darwin_DashTurn",
-        "walkSlow": "Darwin_WalkSlow"
+        "stuck": "Darwin_V3_State_Stuck",
+        "ledgeCatch": "Darwin_V3_State_LedgeCatch",
+        "ledgeGetup": "Darwin_V3_State_Ledge_Climb",
+        "ledgeRoll": "Darwin_V3_State_LedgeRoll",
+        "ledgeJump": "Darwin_V3_State_LedgeJump",
+        "idleFidget": "Darwin_V3_State_IdleFidget",
+        "shieldOn": "Darwin_V3_State_Shield_Raise",
+        "crouchUp": "Darwin_V3_State_Crouch_Exit",
+        "initialDash": "Darwin_V3_State_InitialDash",
+        "dashTurn": "Darwin_V3_State_DashTurn",
+        "walkSlow": "Darwin_V3_Walk",
+        "crawl": "Darwin_V3_Crawl_Prone",
+        "getUpDown": "Darwin_V3_State_GetUp_FaceDown",
+        "getUpTrip": "Darwin_V3_State_GetUp_Trip",
+        "thrownUp": "Darwin_V3_State_Thrown_Up",
+        "lieFaceDown": "Darwin_V3_State_Lying_FaceDown"
       },
       "moves": {
         "jab1": [
-          "Darwin_Jab1",
-          0.263
+          "Darwin_V3_Jab_1",
+          0.45
         ],
         "jab2": [
-          "Darwin_Jab2",
-          0.263
+          "Darwin_V3_Jab_2",
+          0.4286
         ],
         "jab3": [
-          "Darwin_Jab3",
-          0.229
+          "Darwin_V3_Jab_3",
+          0.4286
         ],
         "dashAttack": [
-          "Darwin_DashAttack",
-          0.205
+          "Darwin_V3_Dash_Attack",
+          0.3611
         ],
         "ftilt": [
-          "Darwin_FTilt",
-          0.29
+          "Darwin_V3_Tilt_F",
+          0.4615
         ],
         "utilt": [
-          "Darwin_UTilt",
-          0.242
+          "Darwin_V3_Tilt_U",
+          0.25
         ],
         "dtilt": [
-          "Darwin_DTilt",
-          0.261
+          "Darwin_V3_Tilt_D",
+          0.4
         ],
         "fsmash": [
-          "Darwin_FSmash",
-          0.321
+          "Darwin_V3_Smash_F",
+          0.5686
         ],
         "usmash": [
-          "Darwin_USmash",
-          0.255
+          "Darwin_V3_Smash_U",
+          0.4762
         ],
         "dsmash": [
-          "Darwin_DSmash",
-          0.283
+          "Darwin_V3_Smash_D",
+          0.4737
         ],
         "nair": [
-          "Darwin_NAir",
-          0.114
+          "Darwin_V3_Air_N",
+          0.3226
         ],
         "fair": [
-          "Darwin_FAir",
-          0.289
+          "Darwin_V3_Air_F",
+          0.4333
         ],
         "bair": [
-          "Darwin_BAir",
-          0.205
+          "Darwin_V3_Air_B",
+          0.4483
         ],
         "uair": [
-          "Darwin_UAir",
-          0.189
+          "Darwin_V3_Air_U",
+          0.3929
         ],
         "dair": [
-          "Darwin_DAir",
-          0.204
+          "Darwin_V3_Air_D",
+          0.4242
         ],
         "grab": [
-          "Darwin_Grab",
-          0.2
+          "Darwin_V3_Grab_Standing",
+          0.3846
         ],
         "dashGrab": [
-          "Darwin_DashGrab",
-          0.22
+          "Darwin_V3_Grab_Dash",
+          0.4
         ],
         "pummel": [
-          "Darwin_Pummel",
-          0.267
+          "Darwin_V3_Grab_Pummel",
+          0.4583
         ],
         "fthrow": [
-          "Darwin_FThrow",
-          0.212
+          "Darwin_V3_Throw_Forward",
+          0.5
         ],
         "bthrow": [
-          "Darwin_BThrow",
-          0.282
+          "Darwin_V3_Throw_Back",
+          0.4808
         ],
         "uthrow": [
-          "Darwin_UThrow",
-          0.333
+          "Darwin_V3_Throw_Up",
+          0.5152
         ],
         "dthrow": [
-          "Darwin_DThrow",
-          0.256
+          "Darwin_V3_Throw_Down",
+          0.283
         ],
         "getupAttack": [
-          "Darwin_GetupAttack",
-          0.367
+          "Darwin_V3_Recovery_FaceUp",
+          0.3953
         ],
         "getupAttackDown": [
-          "Darwin_GetupAttackDown",
-          0.367
+          "Darwin_V3_Recovery_FaceDown",
+          0.4242
         ],
         "getupAttackTrip": [
-          "Darwin_GetupAttackTrip",
-          0.289
+          "Darwin_V3_Recovery_Trip",
+          0.4167
         ],
         "ledgeAttack": [
-          "Darwin_LedgeAttack",
-          0.389
+          "Darwin_V3_Ledge_Attack",
+          0.5455
         ],
         "nspecial": [
-          "Darwin_NSpecial",
-          0.244
+          "Darwin_V3_Special_Neutral",
+          0.569
         ],
         "gsFThrow": [
-          "Darwin_GSFThrow",
-          0.231
+          "Darwin_V3_Throw_Forward",
+          0.5
         ],
         "gsBThrow": [
-          "Darwin_GSBThrow",
-          0.268
+          "Darwin_V3_Throw_Back",
+          0.4808
         ],
         "gsUThrow": [
-          "Darwin_GSUThrow",
-          0.244
+          "Darwin_V3_Throw_Up",
+          0.5152
         ],
         "gsDThrow": [
-          "Darwin_GSDThrow",
-          0.256
+          "Darwin_V3_Throw_Down",
+          0.283
         ],
         "sspecial": [
-          "Darwin_SSpecial",
-          0.256
+          "Darwin_V3_Special_Side_BananaThrow",
+          0.4857
         ],
         "uspecial": [
-          "Darwin_USpecial",
-          0.116
+          "Darwin_V3_Special_Up_RockVolley",
+          0.2857
         ],
         "dspecial": [
-          "Darwin_DSpecial",
-          0.091
+          "Darwin_V3_Special_Down_GauntletBuildRight",
+          0.0033
         ],
         "counterHit": [
           "Darwin_CounterHit",
           0.171
         ],
         "pivotGrab": [
-          "Darwin_Grab",
-          0.2
+          "Darwin_V3_Grab_Pivot",
+          0.3667
         ],
         "breaker": [
-          "Darwin_Breaker",
-          0.333
+          "Darwin_V3_FinalSmash_PortalCast",
+          0.3485
         ],
         "breakerPalm": [
           "Darwin_BreakerPalm",
@@ -728,8 +678,8 @@
           0.255
         ],
         "tauntUp": [
-          "Darwin_TauntUp",
-          0.261
+          "Darwin_V3_Emote_Up",
+          0.3
         ],
         "nspecialAmp": [
           "Darwin_NSpecial",
@@ -750,6 +700,58 @@
         "burst": [
           "Darwin_DSpecial",
           0.091
+        ],
+        "tauntSide": [
+          "Darwin_V3_Emote_Right",
+          0.3
+        ],
+        "tauntDown": [
+          "Darwin_V3_Emote_Down",
+          0.3
+        ],
+        "super1": [
+          "Darwin_V3_Super_Level1_Disc",
+          0.4583
+        ],
+        "super2": [
+          "Darwin_V3_Super_Level2_DiscPair",
+          0.3333
+        ],
+        "hatPickup": [
+          "Darwin_V3_Special_Side_BananaPickup",
+          0.3
+        ],
+        "uspecialAir": [
+          "Darwin_USpecial",
+          0.116
+        ],
+        "dspecialEquip": [
+          "Darwin_V3_Special_Down_GauntletEquipRight",
+          0.3514
+        ],
+        "dspecialLeft": [
+          "Darwin_V3_Special_Down_GauntletBuildLeft",
+          0.0033
+        ],
+        "dspecialLeftEquip": [
+          "Darwin_V3_Special_Down_GauntletEquipLeft",
+          0.3514
+        ],
+        "nairPlain": [
+          "Darwin_V3_Air_N",
+          0.3226
+        ],
+        "tauntLeft": [
+          "Darwin_V3_Emote_Left",
+          0.3
+        ],
+        "breakerThrow": [
+          "Darwin_V3_FinalSmash_PortalCast",
+          0.66
+        ],
+        "breakerMate": [
+          "Darwin_Breaker",
+          0.333
         ]
       }
     },

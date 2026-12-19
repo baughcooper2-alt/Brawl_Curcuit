@@ -72,6 +72,18 @@ smashes, aerials), the psychic ones with the violet `magic` spark in `data/hitfx
 and 12 state clips, adding lying, lying down, getting up, holding and hanging.
 Their headers give the rig's measurements. The damage and knockback numbers are a first pass: tune them in the Move
 Lab or in the spec.
+
+`darwin_meshy.py` (2026-12-18) is Darwin's spec on the Meshy model, for his new moveset (`docs/darwin-moveset.md`). It
+holds the attacks with no Meshy clip: jab 1-3, dash attack, tilts, down smash and aerials. It also holds his fight-stance
+idle, every state above, and walk, run, dash and hang, all from that stance. Bake it on the live `darwin.glb` (animate.py
+drops the clips it holds). Copy the clips in with `../rigfix/add_clips.py`, close the hands with
+`../rigfix/meshy_fists.py`, then run `apply.py`. The hands bake open. The Meshy GLB keeps no bone tails, so the spec sets
+three options:
+- `BONE_LENGTH_FROM_CHILD = True`: each limb bone's length is the distance to its child's joint, not the importer's
+  guess, which made the forearm half its length.
+- `BAD_EDGES = 6000`: his fur is many tiny strands, and the Meshy clips themselves tear over 5,100 edges by the check's
+  measure while looking right. The fold and floor checks still apply.
+- `RIGID_BELOW = 0`: one smooth skin, no loose clumps to pin.
 Each also has 7 state clips: idle, walk, run (also used for the dash), jump squat, air, fall and landing. `loco.py`
 generates the idle, walk and run cycles, sampling sines and the feet's stance and swing every few frames. Its feet land on
 the heel and push off from the toes, and each foot's ankle rises enough to keep a tipped foot out of the floor. A
@@ -141,3 +153,48 @@ up or play a Circuit Breaker keep their feet down (`NO_HOVER` in `animate.py`); 
   each fighter's own arm positions (`ARMS` in its spec). In a spin or a flip, hands and feet use `"rel": 1` so they turn
   with the body instead of staying behind.
 - `apply.py ... --allow <clip>` lets a clip that fails the check go in anyway (Darwin's get-up attack, a known fault).
+
+## The seam and pop audit (`audit.py`)
+
+Run it on a fighter's game GLB after every bake or clip install; it must print `PASS`:
+
+```powershell
+python audit.py $M\models\darwin.glb $M\data\models.json darwin --baseline audit_baseline_darwin.json
+python audit.py $M\models\duddud.glb $M\data\models.json duddud --baseline audit_baseline_duddud.json
+```
+
+It reads the clips straight from the GLB (no Blender, about a second) and checks them as the game plays them:
+
+- **Flips:** no bone may turn more than 120 degrees in one frame of any clip.
+- **Gaps:** at every state change the game makes (idle to walk, run to skid, a dash into the run, ...), the end of one
+  clip and the start of the next may differ by at most 30 degrees on any bone. A looping clip is tested at every 3rd
+  frame, since the game can leave it anywhere. Handoffs into or out of an attack or a hit are exempt: those snap or
+  blend on purpose.
+
+It also reports each clip's worst jolt and each handoff's velocity break (`--report out.json` writes everything).
+The live clips predate these limits (Darwin: 5 clips over the flip limit and 29 of 58 handoffs over the gap limit;
+Koko: more, mostly his tail), so the baselines record today's values. The audit fails only a new check over its
+limit, or a known one that got worse by more than 2 degrees, with exit code 1. After fixing clips (Phase 3), re-run
+with `--write-baseline` to lock the gain in.
+
+The angles are in the skeleton's own space: each bone's turn includes its parents', the way it shows on screen. So the
+ends of chains (hands, tail tips, guns) carry the biggest numbers, and a gap here reads larger than the same handoff
+measured per joint (RunStart to Run: 136 degrees on Darwin's hand here, 80 on the worst single joint). "29 of 58 over"
+means 29 handoffs where some chain end jumps more than 30 degrees, not 29 broken clips; the runtime blend (Phase 1.1)
+covers them meanwhile.
+
+`tools/rigfix/add_clips.py ... --audit <models.json> <rig>` runs the audit on the model it writes and fails the same
+way, so installing clips checks them in one step.
+
+## The Frame Lab recorder's GIFs (`frames_to_gif.py`)
+
+In a training match (you and a CPU dummy), press F7: the six scripted runs (dash dance, jab chain, run-turn-skid,
+short hop forward air, hit-tumble-tech, ledge getup) are played and every frame saved to
+`BrawlCircuit/Captures/MotionRuns/<fighter>/<run>/`, with `summary.txt` saying whether each run got where it meant to.
+Then:
+
+```powershell
+python -I frames_to_gif.py ..\..\BrawlCircuit\Captures\MotionRuns
+```
+
+makes `<run>.gif` beside each folder (30 fps: half speed, every frame shown; `--fps`, `--scale` to change).

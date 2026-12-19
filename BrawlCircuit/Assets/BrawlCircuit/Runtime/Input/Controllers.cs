@@ -428,7 +428,8 @@ namespace BrawlCircuit.GameInput
                 if (map.rotate != 0) dp = map.rotate > 0 ? new Vector2(dp.y, -dp.x) : new Vector2(-dp.y, dp.x);
                 if (dp.y > 0.5f) b |= Btn.Taunt;
                 else if (dp.y < -0.5f) b |= Btn.TauntDown;
-                else if (Mathf.Abs(dp.x) > 0.5f) b |= Btn.TauntSide;
+                else if (dp.x > 0.5f) b |= Btn.TauntSide;
+                else if (dp.x < -0.5f) b |= Btn.TauntLeft; // (a fighter without a left taunt does their side one)
             }
             if (Pressed(d, map.buttons[(int)ActionId.Attack], firstTickOfFrame)) b |= Btn.Attack;
             if (Pressed(d, map.buttons[(int)ActionId.Special], firstTickOfFrame)) b |= Btn.Special;

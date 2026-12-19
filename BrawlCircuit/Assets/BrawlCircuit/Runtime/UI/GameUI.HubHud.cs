@@ -413,7 +413,46 @@ namespace BrawlCircuit
             if (!gone)
             {
                 var pr = s.R("portrait");
-                HudGauges(new Vector2(s.right ? pr.xMax - 440 : pr.x, s.at.y - 14), f, world);
+                bool stages = world.surge;
+                if (stages) SurgeStages(new Rect(s.right ? pr.xMax - StageStripW : pr.x, s.at.y - 8 - StageStripH, StageStripW, StageStripH), world.SurgeOwner(f), s.right, world.supers);
+                HudGauges(new Vector2(s.right ? pr.xMax - 440 : pr.x, s.at.y - 14 - (stages ? StageStripH + 8 : 0)), f, world);
+            }
+        }
+
+        // The Surge Meter's three stages over a fighter's place, beside their portrait and name: SP 1 (one bar: an
+        // amplified special), SP 2 (two bars: the combo break) and ULT (every bar: the Circuit Breaker). Each chip fills
+        // as its bar does, lights in the side's red or blue once it can be spent, and ULT glows gold, pulsing, when full.
+        const float StageStripW = 330, StageStripH = 30;
+
+        void SurgeStages(Rect r, Fighter owner, bool blue, bool supers)
+        {
+            int n = Mathf.Max(1, (int)Mech.SURGE_BARS);
+            float gap = 6, w = (r.width - gap * (n - 1)) / n;
+            double bar = 100.0 / n;
+            var side = blue ? BoardBlue : BoardRed;
+            var gold = new Color(1f, 0.78f, 0.2f);
+            // SUPERS mode: the fighter's own supers on the chips (Darwin: DISC TRAP, TWIN DISCS, PORTAL)
+            var sup = supers ? GameData.Character(owner.charId)?.supers : null;
+            for (int b = 0; b < n; b++)
+            {
+                var c = new Rect(r.x + b * (w + gap), r.y, w, r.height);
+                float fill = Mathf.Clamp01((float)((owner.surge - b * bar) / bar));
+                bool lit = fill >= 0.999f, ult = b == n - 1;
+                var col = ult ? gold : side;
+                HTex(c, Tex(Color.white), new Color(0.04f, 0.05f, 0.09f, 0.85f));                      // the chip
+                if (fill > 0)                                                                          // filling, then lit
+                {
+                    var fc = lit ? col : new Color(col.r, col.g, col.b, 0.45f);
+                    if (lit && ult) fc.a = 0.55f + 0.45f * Pulse;
+                    HTex(new Rect(c.x, c.y, c.width * fill, c.height), Tex(Color.white), fc);
+                }
+                var edge = lit ? Color.white : new Color(1, 1, 1, 0.25f);                              // its outline
+                HTex(new Rect(c.x, c.y, c.width, 2), Tex(Color.white), edge);
+                HTex(new Rect(c.x, c.yMax - 2, c.width, 2), Tex(Color.white), edge);
+                HTex(new Rect(c.x, c.y, 2, c.height), Tex(Color.white), edge);
+                HTex(new Rect(c.xMax - 2, c.y, 2, c.height), Tex(Color.white), edge);
+                string label = sup != null && n == 3 ? sup.names[b] : ult ? "ULT" : "SP " + (b + 1);
+                FitText(c, label, c.height * 0.62f, lit ? (ult ? new Color(0.12f, 0.08f, 0f) : Color.white) : new Color(1, 1, 1, 0.5f), TextAnchor.MiddleCenter, lit && !ult);
             }
         }
 

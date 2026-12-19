@@ -19,6 +19,7 @@ namespace BrawlCircuit
         public int minutes;         // the time limit (a time battle: 1 and up; a stock battle: 0 = none)
         public bool surge;          // the Surge Meter and its Circuit Breaker
         public int surgeSpeed = 1;  // ...how fast it fills: SurgeSpeeds
+        public int meterMode;       // ...what its bars buy: MeterModeNames (0 CLASSIC: amplified specials, combo break, breaker; 1 SUPERS)
         public int launchTenths = 10; // every launch x this / 10 (LAUNCH RATE)
         public int movement = DefaultMovement; // MOVEMENT: the movement / jump / hitlag preset (Sim MovementFeel; 0 CLASSIC)
 
@@ -28,6 +29,8 @@ namespace BrawlCircuit
         public const int MaxStocks = 9, MaxMinutes = 10, MinLaunch = 5, MaxLaunch = 20;
         public static readonly string[] SurgeSpeedNames = { "SLOW", "NORMAL", "FAST" };
         static readonly double[] SurgeSpeeds = { 0.5, 1, 2 };
+        public static readonly string[] MeterModeNames = { "CLASSIC", "SUPERS" };
+        public bool Supers => meterMode == 1;
 
         public double SurgeRate => SurgeSpeeds[Mathf.Clamp(surgeSpeed, 0, SurgeSpeeds.Length - 1)];
         public double LaunchRate => launchTenths / 10.0;
@@ -42,6 +45,7 @@ namespace BrawlCircuit
             stocks = Mathf.Clamp(stocks, 1, MaxStocks);
             minutes = Mathf.Clamp(minutes, timed ? 1 : 0, MaxMinutes);
             surgeSpeed = Mathf.Clamp(surgeSpeed, 0, SurgeSpeeds.Length - 1);
+            meterMode = Mathf.Clamp(meterMode, 0, MeterModeNames.Length - 1);
             launchTenths = Mathf.Clamp(launchTenths, MinLaunch, MaxLaunch);
             movement = Mathf.Clamp(movement, 0, 9); // (the presets themselves may not be loaded yet: MovementName / the sim clamp to them)
         }
@@ -50,10 +54,10 @@ namespace BrawlCircuit
 
         // One line for the fighter select's footer: "3 STOCK · SURGE ON".
         public string Summary => (timed ? TimeText(minutes) + " TIME" : stocks + " STOCK" + (minutes > 0 ? " · " + TimeText(minutes) : ""))
-                                 + (surge ? " · SURGE" : "") + (launchTenths != 10 ? " · " + LaunchRate.ToString("0.0") + "x" : "") + (movement != DefaultMovement ? " · " + MovementName : "");
+                                 + (surge ? (Supers ? " · SUPERS" : " · SURGE") : "") + (launchTenths != 10 ? " · " + LaunchRate.ToString("0.0") + "x" : "") + (movement != DefaultMovement ? " · " + MovementName : "");
 
         public string Serialize() => string.Join("\t", name, timed ? "1" : "0", stocks.ToString(), minutes.ToString(), surge ? "1" : "0",
-                                                 surgeSpeed.ToString(), launchTenths.ToString(), movement.ToString());
+                                                 surgeSpeed.ToString(), launchTenths.ToString(), movement.ToString(), meterMode.ToString());
 
         public static MatchRules Parse(string s)
         {
@@ -65,6 +69,7 @@ namespace BrawlCircuit
             int.TryParse(p[5], out r.surgeSpeed);
             if (!int.TryParse(p[6], out r.launchTenths)) r.launchTenths = 10;
             if (p.Length > 7) int.TryParse(p[7], out r.movement); // (saved before MOVEMENT: the default)
+            if (p.Length > 8) int.TryParse(p[8], out r.meterMode); // (saved before METER MODE: CLASSIC)
             r.Clamp();
             return r;
         }

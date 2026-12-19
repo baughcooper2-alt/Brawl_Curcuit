@@ -146,6 +146,7 @@ namespace BrawlCircuit.Sim
         public int timeLimit;          // seconds of play before time's up (0: none)
         public bool surge;             // the Surge Meter and its Circuit Breaker
         public double surgeRate = 1;   // ...how fast the meter fills (x)
+        public bool supers;            // ...its METER MODE is SUPERS: bars buy a fighter's supers (CharacterDef.supers; Meter.cs)
         public double launchRate = 1;  // every launch's knockback x this
         public int movement;           // MOVEMENT preset (MovementFeel: mechanics.json MOVEMENT_PRESETS; 0 CLASSIC)
         public bool survive;           // story: time up (timeLimit) is a win for port 0 if it still has a stock
@@ -174,7 +175,7 @@ namespace BrawlCircuit.Sim
         // The GAME RULES (WorldConfig): the clock (Clock.cs), the Surge Meter (Surge.cs), the launch rate
         public bool timeBattle, suddenDeath, timeUp; // a time battle; Sudden Death under way; the clock ran out
         public int timeLeft = -1;                     // frames of play left on the clock (-1: no time limit)
-        public bool surge;
+        public bool surge, supers;                    // (supers: the meter's SUPERS mode, Meter.cs)
         public double surgeRate = 1, launchRate = 1;
         public int breakerBy = -1, breakerFrame;      // a Circuit Breaker holding the match still: whose (port), frames into it...
         public int breakerFrames;                     // ...out of
@@ -436,6 +437,15 @@ namespace BrawlCircuit.Sim
             return h != null && h == kind;
         }
 
+        // How long a lost arm or hat is off the stage before it drops back on: the Lego man's armRespawn, else the fighter's
+        // hatRespawn (Darwin's banana gun: 3 seconds).
+        static int Respawn(Fighter own, string kind)
+        {
+            var d = GameData.Character(own.charId);
+            if (IsArm(own, kind) && d.studs != null) return d.studs.armRespawn;
+            return System.Math.Max(1, d.hatRespawn);
+        }
+
         static bool IsArm(Fighter own, string kind)
         {
             var st = GameData.Character(own.charId).studs;
@@ -491,6 +501,13 @@ namespace BrawlCircuit.Sim
         public void BreakItem(WorldItem it)
         {
             if (it.holder >= 0 && it.holder < fighters.Count) fighters[it.holder].heldItem = -1;
+            if (IsHat(fighters[it.owner], it.kind)) // (Darwin's banana gun: back on the stage a while later)
+            {
+                it.holder = -1;
+                it.gone = Respawn(fighters[it.owner], it.kind);
+                events.Add(new SimEvent { type = "itemBreak", port = it.owner, x = it.x, y = it.y, id = it.kind });
+                return;
+            }
             items.Remove(it);
             events.Add(new SimEvent { type = "itemBreak", port = it.owner, x = it.x, y = it.y, id = it.kind });
         }
@@ -610,10 +627,18 @@ namespace BrawlCircuit.Sim
             {
                 // off the map: gone for good, except the Lego man's arm: off the map for a while, then back on the stage (TickItems)
                 if (!IsArm(fighters[owner], def.item) && !IsHat(fighters[owner], def.item)) return;
-                var spec = GameData.Character(fighters[owner].charId).studs;
                 items.Add(new WorldItem { uid = nextUid++, owner = owner, kind = def.item, charId = p.charId, proj = p.id, x = p.x, y = p.y,
-                    gone = spec != null ? spec.armRespawn : 300 });
+                    gone = Respawn(fighters[owner], def.item) });
                 events.Add(new SimEvent { type = "itemGone", port = owner, x = p.x, y = p.y, id = def.item });
+                return;
+            }
+            // a hat that hit someone and breaks on it (Darwin's banana gun: ProjectileDef.hatBreaks), or one thrown once too often:
+            // broken, it drops back onto the stage a while later
+            if (IsHat(fighters[owner], def.item) && (def.itemThrows > 0 && p.throws >= def.itemThrows || def.hatBreaks && p.hitPorts.Count > 0))
+            {
+                items.Add(new WorldItem { uid = nextUid++, owner = owner, kind = def.item, charId = p.charId, proj = p.id, x = p.x, y = p.y,
+                    gone = Respawn(fighters[owner], def.item) });
+                events.Add(new SimEvent { type = "itemBreak", port = owner, x = p.x, y = p.y, id = def.item });
                 return;
             }
             if (def.itemThrows > 0 && p.throws >= def.itemThrows) // thrown once too often: it breaks where it stops
@@ -726,7 +751,7 @@ namespace BrawlCircuit.Sim
                     it.holder = -1;
                     events.Add(new SimEvent { type = "itemGone", port = it.owner, x = it.x, y = it.y, id = it.kind });
                     if (!IsArm(own, it.kind) && !IsHat(own, it.kind)) items.Remove(it); // off the map for good (Freddy's mask)
-                    else it.gone = spec != null ? spec.armRespawn : 300; // the arm comes back a while later
+                    else it.gone = Respawn(own, it.kind); // the arm (the hat) comes back a while later
                     continue;
                 }
                 if (it.holder >= 0) continue;
@@ -760,6 +785,10 @@ namespace BrawlCircuit.Sim
                         f.hatOut = false; // back on his head
                         items.Remove(it);
                         events.Add(new SimEvent { type = "hatBack", port = f.port, x = it.x, y = it.y, id = it.kind });
+                        // (Darwin scoops his banana gun up, if he's free to)
+                        if (f.grounded && (f.state == FState.IDLE || f.state == FState.WALK || f.state == FState.DASH || f.state == FState.RUN
+                            || f.state == FState.CROUCH || f.state == FState.SKID) && GameData.Character(f.charId).Move("hatPickup") != null)
+                            f.EnterState(FState.ATTACK, "hatPickup");
                         break;
                     }
                     if (f.port == it.owner && IsArm(own, it.kind))
@@ -1227,6 +1256,7 @@ namespace BrawlCircuit.Sim
                 timeLeft = cfg.timeLimit > 0 && !cfg.endless ? cfg.timeLimit * (int)Mech.TickRate : -1,
                 surge = cfg.surge,
                 surgeRate = cfg.surgeRate,
+                supers = cfg.supers,
                 launchRate = cfg.launchRate,
                 survive = cfg.survive,
             };
@@ -1451,6 +1481,7 @@ namespace BrawlCircuit.Sim
             // Donny's high wears off slowly between rips (peak high runs on its own timer)
             if (f.sinceRip < 100000) f.sinceRip++;
             if (f.cooldown > 0) f.cooldown--;
+            TickGadgets(f, cd); // Darwin's Eureka stacks, gauntlet builds (Gadgets.cs)
             if (f.parryCD > 0) f.parryCD--;
             if (f.parryBlob && ((f.state != FState.ATTACK && f.state != FState.SPECIAL && f.state != FState.AIR_ATTACK) || Actions.MoveOf(f)?.parry == null))
                 f.parryBlob = false; // (out of the move: the blob splashes away)
@@ -1786,6 +1817,8 @@ namespace BrawlCircuit.Sim
         {
             double h = 0;
             if (def.weights != null && f.weightsOff > 0) h += def.weights.haste;
+            // Darwin's Eureka stacks behind a physical strike (Gadgets.cs)
+            if (def.eureka != null && f.eurekaLive > 0 && f.eurekaInst == f.moveInstance && (f.state == FState.ATTACK || f.state == FState.AIR_ATTACK)) h += f.eurekaLive * def.eureka.per;
             // Jake's Super Sneakers: quicker on his feet and in the air (not his attacks)
             if (def.sneakers != null && f.sneakers > 0 && (f.state == FState.WALK || f.state == FState.DASH || f.state == FState.RUN
                 || f.state == FState.RUN_TURN || f.state == FState.SKID || f.state == FState.AIR)) h += def.sneakers.haste;

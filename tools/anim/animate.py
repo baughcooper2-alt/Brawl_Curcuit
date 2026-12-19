@@ -49,6 +49,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(SPEC)))  # (specs share loco.
 spec_mod = importlib.util.spec_from_file_location("spec", SPEC)
 spec = importlib.util.module_from_spec(spec_mod)
 spec_mod.loader.exec_module(spec)
+# A spec's BAD_EDGES: its own torn-edge limit (the Meshy fur is many tiny strands: its own clips tear a few thousand edges
+# by this measure, and look right)
+BAD_EDGES = getattr(spec, "BAD_EDGES", BAD_EDGES)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=SRC)
@@ -92,8 +95,18 @@ for b in B:
     if b.parent is None: _walk(b)
 
 
+# A spec's BONE_LENGTH_FROM_CHILD: each bone with one child (or one hand / foot under it) is as long as the way to that child's joint (a GLB that keeps
+# no bone tails, like the Meshy rig, comes in with the importer's guessed lengths: a forearm half as long as it is).
+BLEN = {}
+if getattr(spec, "BONE_LENGTH_FROM_CHILD", False):
+    for _b in B:  # (a forearm or shin with helper bones under it: the hand or foot is the child that counts)
+        _kids = [c for c in _b.children if c.name.split(".")[0] in ("hand", "foot")] or list(_b.children)
+        if len(_kids) == 1:
+            BLEN[_b.name] = (_kids[0].head_local - _b.head_local).length
+
+
 def blen(n):
-    return (B[n].tail_local - B[n].head_local).length
+    return BLEN.get(n) or (B[n].tail_local - B[n].head_local).length
 
 
 class Pose:
@@ -195,13 +208,20 @@ def shrug(pose, limb, to):
     pose.set_world_rot(sh, q @ pose.world0(sh).to_quaternion())
 
 
+# A spec's FOLD_MAX = {"arm": deg, "leg": deg}: the furthest an elbow / knee folds (0 straight); a target closer to the
+# shoulder / hip than that allows is pushed out along the same line (a thick-limbed body can't fold its arm shut)
+FOLD_MAX = getattr(spec, "FOLD_MAX", {})
+
+
 def ik(pose, limb, to, pole):
     upper, lower = LIMBS[limb]
     if limb.startswith("arm"): shrug(pose, limb, to)
     a, b = blen(upper), blen(lower)
     S = pose.head(upper)
     v = W(to) - S
-    d = max(abs(a - b) + 1e-3, min((a + b) * 0.995, v.length))
+    fm = FOLD_MAX.get(limb.split(".")[0])
+    near = abs(a - b) + 1e-3 if fm is None else math.sqrt(a * a + b * b - 2 * a * b * math.cos(math.radians(180 - fm)))
+    d = max(near, min((a + b) * 0.995, v.length))
     u = v.normalized()
     P = W(pole)
     n = P - u * P.dot(u)
@@ -1017,6 +1037,24 @@ report = {"units_per_m": UNITS, "height_m": H, "moves": {}}
 failed = []
 ONLY = os.environ.get("ANIM_ONLY")  # comma-separated moves, to iterate on a few (the GLB then holds only those)
 AMP = getattr(spec, "EXAGGERATE", None)
+# A spec's FLOOR_SKIP = ("thumb", "index", ...): vertices those bones carry most are left out of the floor check (a model
+# whose hands bake open and are closed into fists afterwards: the open fingers reach a hand's length further than a fist)
+FLOOR_SKIP = tuple(getattr(spec, "FLOOR_SKIP", ()))
+_FLOOR_MASK = []
+
+
+def floor_mask():
+    if not _FLOOR_MASK:
+        names = {g.index: g.name for g in body.vertex_groups}
+        m = np.ones(len(body.data.vertices), bool)
+        if FLOOR_SKIP:
+            for v in body.data.vertices:
+                if len(v.groups) and names[max(v.groups, key=lambda g: g.weight).group].split(".")[0].rstrip("0123456789") in FLOOR_SKIP:
+                    m[v.index] = False
+        _FLOOR_MASK.append(m)
+    return _FLOOR_MASK[0]
+
+
 def measure(mv, poses):
     """The clip's worst frame: torn edges, the most folded elbow / knee, the lowest point under the floor."""
     worst = {"bad": 0, "bad_frame": 0, "max_stretch": 1.0, "min_squash": 1.0, "fold": 0.0, "floor": 0.0}
@@ -1032,8 +1070,9 @@ def measure(mv, poses):
         if bad > worst["bad"]: worst["bad"], worst["bad_frame"] = bad, f
         for limb, (u, l) in LIMBS.items():
             if not limb.startswith("mech"): worst["fold"] = max(worst["fold"], fold(pose, u, l))
-        if not mv.get("air") and float(co[:, 2].min()) < worst["floor"]:
-            i = int(co[:, 2].argmin())
+        z = np.where(floor_mask(), co[:, 2], np.inf)
+        if not mv.get("air") and float(z.min()) < worst["floor"]:
+            i = int(z.argmin())
             worst["floor"] = float(co[i, 2])
             vgs = body.data.vertices[i].groups  # which bone pushed through the floor, to know what to fix
             worst["floor_at"] = [f, body.vertex_groups[max(vgs, key=lambda g: g.weight).group].name if len(vgs) else "?"]

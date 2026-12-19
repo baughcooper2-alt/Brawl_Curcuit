@@ -45,7 +45,7 @@ namespace BrawlCircuit.Sim
             return from.Substring(0, from.IndexOf(':') + 1) + id;
         }
 
-        static bool InWindow(int frame, int[] w) => w != null && frame >= w[0] && frame <= w[1];
+        internal static bool InWindow(int frame, int[] w) => w != null && frame >= w[0] && frame <= w[1];
         static double Lx(Fighter f) => f.input.lx;
         static double Ly(Fighter f) => f.input.ly;
         static int SmashX(Fighter f, int maxAge = 1) => f.smashXAge <= maxAge ? f.smashXDir : 0;
@@ -322,6 +322,8 @@ namespace BrawlCircuit.Sim
             // the Knight's Focus: special with the shield held, on the ground (not up: that's still his up special out of shield)
             if (def.focus != null && f.grounded && f.Held(Btn.Shield) && y < Mech.STICK_TILT && def.Move(def.focus) != null) id = def.focus;
             id = Gear(f, id);
+            id = SimWorld.GauntletMove(f, def, id); // Darwin: the right gauntlet's build, then the left's, then nothing
+            if (id == null) return false;
             var m = def.Move(id);
             if (m == null) return false;
             // in the air it's another move (Ralph shoves his kart off instead of running behind it)
@@ -580,9 +582,11 @@ namespace BrawlCircuit.Sim
             bool attacksOnly = ctx == "dodge"; // end of a spot dodge: ground attacks and specials only
             // the d-pad's taunts: up / side / down, if he has that one (nothing happens if he doesn't)
             int tp = f.input.buttons & ~f.prevInput.buttons;
-            if (!attacksOnly && (tp & (Btn.Taunt | Btn.TauntSide | Btn.TauntDown)) != 0)
+            if (!attacksOnly && (tp & (Btn.Taunt | Btn.TauntSide | Btn.TauntDown | Btn.TauntLeft)) != 0)
             {
-                string t = (tp & Btn.Taunt) != 0 ? "tauntUp" : (tp & Btn.TauntSide) != 0 ? "tauntSide" : "tauntDown";
+                // (d-pad left: the left taunt, else the side one)
+                string t = (tp & Btn.Taunt) != 0 ? "tauntUp" : (tp & Btn.TauntSide) != 0 ? "tauntSide"
+                         : (tp & Btn.TauntLeft) != 0 ? (def.Move("tauntLeft") != null ? "tauntLeft" : "tauntSide") : "tauntDown";
                 if (def.Move(t) != null) { f.EnterState(FState.ATTACK, t); return true; }
             }
             bool both = f.buf[BI.Attack] <= 1 && f.buf[BI.Special] <= 1 && f.buf[BI.Attack] == f.buf[BI.Special];
@@ -1031,6 +1035,9 @@ namespace BrawlCircuit.Sim
                         f.vy = Math.Max(f.vy, e.v);
                         f.fastFalling = false;
                         break;
+                    case "gauntlet": // Darwin's gauntlet goes on (the move's own hand: MoveDef.gauntlet)
+                        w.PutOnGauntlet(f, def, Actions.MoveOf(f)?.gauntlet);
+                        break;
                     case "sneakers": // Jake laces up his Super Sneakers: quicker on his feet, higher jumps, harder kicks for a while
                         if (def.sneakers == null) break;
                         f.sneakers = def.sneakers.frames;
@@ -1451,7 +1458,15 @@ namespace BrawlCircuit.Sim
         {
             if (OnPlatform(w, f) && SmashY(f, 1) < 0 && Ly(f) <= Mech.PLATFORM_DROP_Y) { DropThroughPlatform(w, f); return; }
             if (TryGroundActions(w, f, def, "crouch")) return;
-            if (Ly(f) > Mech.CROUCH_Y) f.EnterState(FState.IDLE);
+            if (Ly(f) > Mech.CROUCH_Y) { f.EnterState(FState.IDLE); return; }
+            // a crawler (Darwin): crouched, the stick to the side crawls him along that way (traction then takes its share off,
+            // leaving crawlSpeed); he stops at the edge like anyone crouching
+            if (def.crawlSpeed > 0 && Math.Abs(Lx(f)) >= Mech.STICK_TILT)
+            {
+                int s = SimMath.Sign(Lx(f));
+                f.facing = s;
+                f.vx = s * (def.crawlSpeed + def.traction);
+            }
         }
 
         static void JUMP_SQUAT(SimWorld w, Fighter f, CharacterDef def)
@@ -2534,7 +2549,7 @@ namespace BrawlCircuit.Sim
 
         static void KNOCKDOWN(SimWorld w, Fighter f, CharacterDef def)
         {
-            if (f.stateFrame == 1) f.downFaceDown = f.vx * f.facing > 0.05; // (sliding the way he faces: down on his front)
+            if (f.stateFrame == 1) { f.downFaceDown = f.vx * f.facing > 0.05; f.downTrip = f.tripped; } // (sliding the way he faces: down on his front)
             f.vx = SimMath.Approach(f.vx, 0, def.traction);
             if (f.stateFrame >= Mech.KNOCKDOWN_BOUNCE) f.EnterState(FState.DOWN_WAIT);
         }

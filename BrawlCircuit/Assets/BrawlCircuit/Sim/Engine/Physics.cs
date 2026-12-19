@@ -55,7 +55,12 @@ namespace BrawlCircuit.Sim
         static void ApplyGravity(Fighter f, CharacterDef def)
         {
             if (f.hovering) return; // Bill hanging in the air (SimWorld.Hover)
-            if (f.psyHold > 0 && f.state == FState.DIZZY) { f.vx = f.vy = 0; return; } // held still by a psychic hold (Combat.ApplyDamage)
+            if (f.psyHold > 0 && f.state == FState.DIZZY) // held still by a psychic hold (Combat.ApplyDamage), lifted first if it lifts
+            {
+                f.vx = f.vy = 0;
+                if (f.psyLiftLeft > 0) { f.psyLiftLeft--; f.y += f.psyLift; f.grounded = false; f.groundId = -1; }
+                return;
+            }
             if (f.gravityMult <= 0 && !f.fastFalling) return;
             if (f.fastFalling)
             {
@@ -336,6 +341,8 @@ namespace BrawlCircuit.Sim
                     if (!f.noFriction) ApplyTraction(f, def, f.tractionMult * (f.slideTimer > 0 ? f.slick : 1)); // (sliding on a splash)
                 }
             }
+            // a lifting hold (Darwin's twin discs: HitboxDef.lift) raises them off the floor first
+            if (f.grounded && f.psyHold > 0 && f.psyLiftLeft > 0 && f.state == FState.DIZZY) ApplyGravity(f, def);
             if (!f.grounded && !beam)
             {
                 if (IsDriftState(f.state)) ApplyAirDrift(f, def);

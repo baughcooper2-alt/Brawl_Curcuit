@@ -2893,6 +2893,7 @@ namespace BrawlCircuit
                 GUI.Label(new Rect(dx + 6, dy + 2, 1180, 20 + 16 * rows), lines.ToString(), mono);
             }
 
+            if (game.motionLog && game.FrameLab && !game.paused) DrawMotionLog(world, h); // (GameUI.Training.cs)
             if (arena) DrawArena(w, h);
             else if (game.devMode && !game.paused)
             {

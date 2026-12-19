@@ -12,6 +12,8 @@ namespace BrawlCircuit.Sim
         // Both bumpers (both grab buttons) held together: the Surge Meter's button (Engine/Meter.cs): amplify a special, the
         // 2-bar break while being hit, the Circuit Breaker when it's full.
         public const int Amp = 256;
+        // The d-pad's left (TauntSide is then its right): a fighter's left taunt (Darwin's book), else their side taunt.
+        public const int TauntLeft = 512;
         public static readonly int[] List = { Attack, Special, Jump, Shield, Grab, Taunt, Amp };
     }
 

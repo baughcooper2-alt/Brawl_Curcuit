@@ -159,6 +159,36 @@ namespace BrawlCircuit.Tests
             yield return ("training: reset to the ledge / offstage; none on a walk-off", ResetSpots);
             yield return ("training: a dummy put offstage recovers", DummyRecovers);
             yield return ("training: dummy behaviours at level 0; FIGHT's level kept to 1..9", DummyBehaviours);
+            yield return ("frame lab: the recorder's six scripted runs get where they mean to, for every fighter", MotionRunsPlay);
+        }
+
+        // The Frame Lab recorder's runs (Sim/Ai/MotionRuns.cs), each played in the sim on the training stage for every
+        // fighter against every dummy, as Runtime/MotionRecorder.cs plays them: each must reach its states.
+        public static string MotionRunsPlay()
+        {
+            var bad = new List<string>();
+            foreach (var ch in GameData.CharacterOrder)
+            foreach (var foe in GameData.CharacterOrder)
+                foreach (var id in MotionRun.Ids)
+                {
+                    var cfg = new WorldConfig { stageId = GameData.TrainingStageOrder.Count > 0 ? GameData.TrainingStageOrder[0] : GameData.StageOrder[0], seed = 1, stocks = 3, skipCountdown = true, endless = true };
+                    cfg.players.Add(new PlayerConfig { charId = ch });
+                    cfg.players.Add(new PlayerConfig { charId = foe });
+                    var w = SimWorld.Create(cfg);
+                    var inp = new InputFrame[w.PlayerCount];
+                    for (int i = 0; i < 30; i++) { for (int k = 0; k < inp.Length; k++) inp[k] = InputFrame.Neutral; w.Step(inp); }
+                    var run = new MotionRun(id, 0, 1);
+                    if (run.Setup(w))
+                        for (int i = 0; i < run.MaxTicks + 40 && !run.Done; i++)
+                        {
+                            for (int k = 0; k < inp.Length; k++) inp[k] = InputFrame.Neutral;
+                            run.Inputs(w, inp);
+                            w.Step(inp);
+                            run.After(w);
+                        }
+                    if (run.Verdict() is string v) bad.Add($"{ch} vs {foe} {id}: {v} [{string.Join(", ", run.log)}]");
+                }
+            return bad.Count == 0 ? null : string.Join(" | ", bad);
         }
     }
 }

@@ -107,6 +107,9 @@ namespace BrawlCircuit
         public readonly List<PlayerSetup> players = new List<PlayerSetup>();
         public SimWorld world;
         public bool paused, stepMode, slowmo, showDebug, resultsShown;
+        public bool ghosts, motionLog;    // the Frame Lab (training / dev mode): onion-skin ghosts, the motion log (FighterView.FrameLab.cs)
+        public bool FrameLab => training || devMode;
+        public MotionRun motionScript;    // the Frame Lab recorder's run being played (MotionRecorder.cs): its inputs replace you and the dummy's
         int stepRequests;
         double acc;
         // The finishing blow (the launch that ends the match, Smash's KO zoom): FinishTime seconds from the hit to their launch
@@ -483,6 +486,7 @@ namespace BrawlCircuit
         public void StartMatch()
         {
             if (mode == Mode.Error) return;
+            foreach (var h in FighterView.MotionHistory) h.Clear(); // (the motion log starts over with the match)
             // a team battle needs two teams at least
             if (teamBattle && !devMode && players.TrueForAll(p => p.team == players[0].team))
             {
@@ -503,7 +507,7 @@ namespace BrawlCircuit
             var rules = arena != null ? new MatchRules() : Rules; // (the VFX arena: plain rules)
             var cfg = new WorldConfig { stageId = matchStageId, seed = (uint)Environment.TickCount, stocks = rules.stocks, platforms = platforms, battlefield = matchBf, flat = stageFlat, endless = devMode || training,
                                         skipCountdown = arena != null, timeBattle = rules.timed, timeLimit = rules.TimeLimitSeconds, surge = rules.surge,
-                                        surgeRate = rules.SurgeRate, launchRate = rules.LaunchRate, movement = rules.movement };
+                                        surgeRate = rules.SurgeRate, launchRate = rules.LaunchRate, movement = rules.movement, supers = rules.Supers };
             // RANDOM rolls from the fighters left in its pool (everyone, if they've all been taken out)
             var ids = GameData.CharacterOrder.FindAll(id => !randomOff.Contains(id));
             if (ids.Count == 0) ids = GameData.CharacterOrder;
@@ -703,7 +707,9 @@ namespace BrawlCircuit
         {
             var inputs = new InputFrame[world.PlayerCount]; // (one a player: an M&M's partner plays itself, Sim/Engine/Duo.cs)
             for (int i = 0; i < inputs.Length; i++) inputs[i] = Poll(i, firstTick);
+            motionScript?.Inputs(world, inputs); // (once a tick: the recorder's scripted run, Sim/Ai/MotionRuns.cs)
             RunTick(inputs, tickInFrame);
+            motionScript?.After(world);
         }
 
         // A tick played with these inputs (an online match's come from both machines: NetTick, GameLoop.Online.cs).
@@ -1228,6 +1234,9 @@ namespace BrawlCircuit
             else if (kb.digit3Key.wasPressedThisFrame) { slowmo = !slowmo; Toast("Slow motion " + (slowmo ? "ON" : "OFF")); }
             else if (kb.digit4Key.wasPressedThisFrame) { SetFrameStep(!stepMode); Toast(stepMode ? "Frame step: press 5 to advance" : "Frame step OFF"); }
             else if (kb.digit5Key.wasPressedThisFrame) StepFrame();
+            else if (kb.digit7Key.wasPressedThisFrame && FrameLab) { ghosts = !ghosts; Toast("Ghosts (last 3 poses) " + (ghosts ? "ON" : "OFF")); }
+            else if (kb.digit8Key.wasPressedThisFrame && FrameLab) { motionLog = !motionLog; Toast("Motion log " + (motionLog ? "ON" : "OFF")); }
+            else if (kb.f7Key.wasPressedThisFrame && training && world != null && !MotionRecorder.Running) gameObject.AddComponent<MotionRecorder>();
             else if (kb.digit6Key.wasPressedThisFrame && world != null && world.surge && world.fighters.Count > 0)
             {
                 world.fighters[0].surge = 99.999; // (full on the next tick: its surgeReady glow, then neutral special unleashes it)
@@ -1377,6 +1386,8 @@ namespace BrawlCircuit
             gameTime += viewFrames / 60f;
 
             SyncForms();
+            FighterView.LogFrame = world.frame;
+            FighterView.MotionLogOn = motionLog && FrameLab;
             for (int i = 0; i < fighterViews.Count; i++)
             {
                 var f = world.fighters[i];
@@ -1387,6 +1398,7 @@ namespace BrawlCircuit
                 view.entranceDrop = InEntrance && (i >= scripts.Length || scripts[i] == null) ? EntranceDrop(entranceT - enterAt[i], (float)GameData.Character(f.charId).height) : 0;
                 MeshyTestDrive(i, f, view); // TEMPORARY: the Meshy motion test (GameLoop.MeshyTest.cs)
                 view.Update(f, alpha, gameTime, viewFrames, partner);
+                view.UpdateGhosts(world.frame, ghosts && FrameLab);
                 // XLR8: a blue streak behind him whenever he's moving fast
                 if (effects != null && f.IsActive && Math.Abs(f.vx) > 2.6 && (int)(gameTime * 60) % 3 == 0
                     && ModelLibrary.Profiles.TryGetValue(GameData.Character(f.charId).modelProfile ?? f.charId, out var sp) && sp.speedTrail)

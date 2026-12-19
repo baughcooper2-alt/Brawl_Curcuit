@@ -98,7 +98,7 @@ namespace BrawlCircuit
             rulesName ??= new GUIStyle(GUI.skin.textField) { fontSize = 18, alignment = TextAnchor.MiddleLeft };
             settingsHead ??= new GUIStyle(title) { fontSize = 40, fontStyle = FontStyle.Italic, alignment = TextAnchor.MiddleLeft };
 
-            var r = new Rect(w / 2 - 330, h / 2 - 321, 660, 622);
+            var r = new Rect(w / 2 - 330, h / 2 - 346, 660, 672);
             var nameR = new Rect(r.x + 98, r.y + 150, 250, 34);
             // a click anywhere off the NAME box: done typing (before any button takes the click)
             if (rulesTyping && e.type == EventType.MouseDown && !nameR.Contains(e.mousePosition)) GUI.FocusControl(null);
@@ -158,6 +158,10 @@ namespace BrawlCircuit
             hover = RuleRow(new Rect(x, y, rw, 44), "SURGE SPEED", MatchRules.SurgeSpeedNames[rules.surgeSpeed], rules.surge,
                             (d, wrap) => rules.surgeSpeed = Step(rules.surgeSpeed, d, 0, MatchRules.SurgeSpeedNames.Length - 1, wrap),
                             "How fast the Surge Meter fills: SLOW (half), NORMAL, FAST (twice as fast).") ?? hover;
+            y += 50;
+            hover = RuleRow(new Rect(x, y, rw, 44), "METER MODE", MatchRules.MeterModeNames[rules.meterMode], rules.surge,
+                            (d, wrap) => rules.meterMode = Step(rules.meterMode, d, 0, MatchRules.MeterModeNames.Length - 1, wrap),
+                            "What the Surge Meter's bars buy (both bumpers).\nCLASSIC: 1 bar amplifies a special, 2 break a combo, full is the CIRCUIT BREAKER.\nSUPERS: 1 bar is SUPER 1, 2 bars SUPER 2, full the ULTIMATE (hold down for SUPER 1, side for SUPER 2).") ?? hover;
             y += 50;
             hover = RuleRow(new Rect(x, y, rw, 44), "LAUNCH RATE", rules.LaunchRate.ToString("0.0") + "x", true,
                             (d, wrap) => rules.launchTenths = Step(rules.launchTenths, d, MatchRules.MinLaunch, MatchRules.MaxLaunch, wrap),

@@ -1653,11 +1653,11 @@ namespace BrawlCircuit.View
                 case "clank": Sparks(x, y, Color.white, 10, 1.8f); Sheet("clank-spark", x, y, 30, Color.white, true, 0, false, 1.2f, -3.68f); break;
                 // Darwin's counter: the art pack's violet flash (an EEG spike snapping across a ring of firing nodes) as he
                 // braces, a bigger one where it catches the blow; anyone else's, the blue parry star
-                case "counterReady" when FxFighter(e.port)?.charId == "darwin" && HasSheet("counter-flash"):
+                case "counterReady" when DarwinPsyFx && FxFighter(e.port)?.charId == "darwin" && HasSheet("counter-flash"):
                     Sheet("counter-flash", x + (FxFighter(e.port)?.facing ?? 1) * HeightOf(e.port) * 0.3f, y + HeightOf(e.port) * 0.55f, HeightOf(e.port) * 1.1f, Color.white, true, 0, false, 1.3f, -3.6f);
                     break;
                 case "counterReady": CounterFlash(e.port); break;
-                case "counter" when FxFighter(e.port)?.charId == "darwin" && HasSheet("counter-flash"):
+                case "counter" when DarwinPsyFx && FxFighter(e.port)?.charId == "darwin" && HasSheet("counter-flash"):
                     Sheet("counter-flash", x + (float)e.dx, y + (float)e.dy, HeightOf(e.port) * 1.7f, Color.white, true, 0, false, 1, -3.66f);
                     shakeRequest = Mathf.Max(shakeRequest, 1.5f);
                     break;
@@ -1702,7 +1702,7 @@ namespace BrawlCircuit.View
                     break;
                 }
                 // Darwin: a violet psychic ring pushed out under his feet (the movement pack's), in place of the white one
-                case "djump" when FxFighter(e.port)?.charId == "darwin" && HasSheet("psy-djump"):
+                case "djump" when DarwinPsyFx && FxFighter(e.port)?.charId == "darwin" && HasSheet("psy-djump"):
                     Sheet("psy-djump", x, y + 1, HeightOf(e.port) * 0.95f, Color.white, true, 0, false, 1.25f);
                     break;
                 case "djump": Ring(x, y + 1, Color.white, 6, 14, true); Sheet("air-jump-ring", x, y + 1, MoveSize(e.port) * 8, Color.white, true, 0, false, 1.3f); if (VoidBody(FxFighter(e.port))) MonarchWings(e.port, 0.75f, 20); break; // the Knight: Monarch Wings flash

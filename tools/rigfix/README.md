@@ -61,3 +61,31 @@ with `ANIM_ONLY` set, on the model the live clips were baked on (`git show 0cdac
 same skeleton), then copy them in with this. A clip of the same name is replaced. It prints the largest rest-pose
 difference of the bones the new clips animate, which should be tiny. Then add the clips to `models.json` by hand
 (`rigs.<rig>.states`, and a looping clip's `strides`): `apply.py` rewrites the moves from a full report.
+After installing clips, run `tools/anim/audit.py` on the result (see that folder's README); it must print `PASS`.
+
+## Darwin on the Meshy model
+
+`meshy_swap.py` builds his model from the Meshy GLB: the old clips retargeted, the Meshy clips added, and cut copies of
+the Meshy move clips. `meshy_tangents.py` adds its tangents and `meshy_skins.py` recolours the skins. The rest of his
+moveset and his states are baked from `tools/anim/darwin_meshy.py` and copied in with `add_clips.py`.
+
+`meshy_fists.py` then closes his hands in those clips (`python meshy_fists.py <in.glb> <out.glb> Darwin_Jab1 <clip>
+...`). Each finger is held at its pose in the first frame of `Darwin_Jab1`, which was retargeted with his fists shut. The
+script also packs the buffer again, keeping only what something still uses: `add_clips.py` leaves a replaced clip's
+keys behind.
+
+## darwin_rig_v3.py: the v3 Darwin rig
+
+`darwin_rig_v3.py` installs the owner's re-rigged Darwin pack (2026-12-19). Convert the FBX to GLB in Blender first
+(import with animation, export GLB with actions, force sampling). Then:
+
+- `rename <in.glb> <out.glb>` renames the bones to the game's names (`Hips` to `hips`, `Forearm.L` to `lowerarm.l`,
+  `Thigh.L` to `upperleg.l`, `Brain` to `brain_dome`, `PropSocket.R` to `handslot.r`...) and the takes to
+  `Darwin_V3_<take>`.
+- `retarget <old.glb> <v3.glb> <out.glb> <clip>...` retargets old Meshy-rig clips onto it with `meshy_retarget.py`'s
+  pose copy, keeping their names.
+- `join <in.glb> <out.glb> <name>=<first>+<second>...` plays a charged move's start and release as one clip.
+
+Add the results to the live model with `add_clips.py`. An animation-only FBX (like the basic-states pack) needs a
+throwaway skinned mesh to export joints from Blender.
+

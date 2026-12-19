@@ -47,6 +47,7 @@ namespace BrawlCircuit.Sim
                 foreach (var t in w.fighters)
                     if (t.boundTimer > 0 && t.boundBy == f.port && t.IsActive) { w.projectiles[w.projectiles.Count - 1].target = t.port; break; }
             if (p.returnAt > 0) f.hatOut = true; // a boomerang hat: off his head until he catches it
+            if (p.item != null && p.item == def.hatItem) f.hatOut = true; // Darwin's banana gun thrown: out of his hands until he picks it up
             if (p.untilFrame > 0) { var made = w.projectiles[w.projectiles.Count - 1]; made.ownerInst = f.moveInstance; made.relX = x - f.x; made.relY = y - f.y; }
             f.stats.projectiles++;
             w.events.Add(new SimEvent { type = "projectile", port = f.port, x = x, y = y, id = id, dir = facing }); // (dir: the way it flies)

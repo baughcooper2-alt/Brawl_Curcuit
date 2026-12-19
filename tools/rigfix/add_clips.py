@@ -1,6 +1,6 @@
 # Add newly baked clips to a fighter model that is already in the game, leaving everything else in it as it is.
 #
-#     python add_clips.py <live.glb> <baked.glb> <out.glb> <clip> [<clip> ...]
+#     python add_clips.py <live.glb> <baked.glb> <out.glb> <clip> [<clip> ...] [--audit <models.json> <rig>]
 #
 # The live models are not animate.py's output any more (merge_clips.py put the clips on the v6 rebuilds, then
 # smooth_tears.py, the roughness settings and fist_adjust.py changed them), so a new clip can't come from a full re-bake.
@@ -9,7 +9,9 @@
 # nodes with the same names; one of the same name already there is replaced. Meshes, weights, materials, images and the
 # other clips are left byte for byte as they are. It prints the largest rest-pose difference of any bone the new clips
 # animate, which should be tiny (the same skeleton).
-import json, struct, sys
+# --audit: then runs tools/anim/audit.py on out.glb against tools/anim/audit_baseline_<rig>.json and exits with its code
+# (1: a clip or handoff over the limits). Its handoffs come from models.json's states, so add the new clips there first.
+import json, os, struct, sys
 import numpy as np
 
 
@@ -29,7 +31,12 @@ def vbytes(j, b, vi):
     return b[o:o + v['byteLength']]
 
 
-lv, lb = load(sys.argv[1]); bk, bb = load(sys.argv[2]); out = sys.argv[3]; want = sys.argv[4:]
+args = sys.argv[1:]
+audit_with = None
+if '--audit' in args:
+    k = args.index('--audit'); audit_with = args[k + 1:k + 3]; del args[k:k + 3]
+    assert len(audit_with) == 2, '--audit needs <models.json> <rig>'
+lv, lb = load(args[0]); bk, bb = load(args[1]); out = args[2]; want = args[3:]
 assert want, 'name the clips to add'
 views = [(dict(v), vbytes(lv, lb, i)) for i, v in enumerate(lv['bufferViews'])]
 
@@ -91,3 +98,10 @@ with open(out, 'wb') as f:
     f.write(struct.pack('<I', len(js)) + b'JSON' + js)
     f.write(struct.pack('<I', len(blob)) + b'BIN\x00' + blob)
 print('wrote', out, total)
+
+if audit_with:
+    here = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'anim')
+    sys.path.insert(0, here)
+    import audit
+    models, rig = audit_with
+    sys.exit(audit.main([out, models, rig, '--baseline', os.path.join(here, 'audit_baseline_%s.json' % rig)]))

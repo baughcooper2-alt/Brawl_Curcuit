@@ -1,14 +1,16 @@
 // =============================================================================
 // FighterView.MeshyTest.cs - TEMPORARY: the Meshy motion test (GameLoop.MeshyTest.cs). A clip forced onto this view in
-// place of what the sim state would pick (the clip viewer), looping at previewTime seconds. The Meshy test clips live in
-// assets/models/meshytest_anims.glb (tools/rigfix/meshy_retarget.py: Darwin's own skeleton), played as
-// "lib:meshytest::<clip>". Remove this file with the test.
+// place of what the sim state would pick (the clip viewer), looping at previewTime seconds. Remove this file with the test.
 // =============================================================================
 namespace BrawlCircuit.View
 {
     public partial class FighterView
     {
-        public const string MeshyLib = "lib:meshytest::";
+        // Darwin's moves rebuilt from the Meshy batch (docs/darwin-moveset.md): the old psychic effects (palm orb, barrier
+        // dome, charge sphere and brain glow) are left off them.
+        public static bool DarwinNewMove(string move) =>
+            move == "fsmash" || move == "usmash" || move == "nspecial" || move == "sspecial" || move == "dspecial";
+
         public string previewClip; // a clip ref shown in place of the state's pick (null: none)
         public float previewTime;  // seconds into it (looped)
 

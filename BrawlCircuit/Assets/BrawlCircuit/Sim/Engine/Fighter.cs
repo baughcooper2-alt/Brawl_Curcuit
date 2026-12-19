@@ -114,6 +114,11 @@ namespace BrawlCircuit.Sim
         public bool gloveBuff;           // Donny smoked his joint to the end: his next boxing-glove attack hits harder (move "buff")
         public int buffInstance = -1;    // ...the move instance that's spending it (all its hits get it)
         public bool tripped, downFaceDown; // how he went down: tripped (a trip hit), on his front (the get-up attack picked: Luxo Jr.'s)
+        public bool downTrip;            // ...tripped, kept until he's up (the view's trip get-up; tripped itself is spent on the get-up attack)
+        public int gauntletR, gauntletL; // Darwin's gauntlets: punches left on each (0: none on that hand; GauntletSpec)
+        public bool gauntletDone;        // ...this build's gauntlet is on (past the point its shield cancel works)
+        public int eureka;               // Darwin's Eureka stacks (EurekaSpec)
+        public int eurekaLive, eurekaInst = -1; // ...stacks a physical strike is spending, and its move instance
         public int cooldown;             // frames before a move with a cooldown (Donny's four-wheeler) can be used again
         public int parryCD;              // frames before a parry (Aang's Water Parry) can catch again
         public int parryLive = -1;       // the parry activation whose window is catching (port * 100000 + moveInstance; -1 none)
@@ -287,6 +292,7 @@ namespace BrawlCircuit.Sim
         public double surge;             // 0-100
         public int psyHold, psyHoldBy = -1; // held still by a `hold` hit (HitboxDef.hold): frames left, and by whom
         public double psyHoldKb, psyHoldAngle; // ...then launched this hard, this way
+        public double psyLift; public int psyLiftLeft; // ...rising this much a frame, for this many frames more (HitboxDef.lift)
         public int surgeFull;            // frames the meter has been full (the CPU waits a moment before its Circuit Breaker)
         public double breakerPct;        // their percent when the latest Circuit Breaker began (a breaker throw's killAt reads it)
         public bool mateLock;            // caught in Darwin's Checkmate (frozen with blackout until his finish launches them)
@@ -468,6 +474,7 @@ namespace BrawlCircuit.Sim
             stateFrame = 1;
             move = mv;
             subState = 0;
+            gauntletDone = false;
             swimLean = 0;
             ignorePlatforms = false;
             thrusting = false;

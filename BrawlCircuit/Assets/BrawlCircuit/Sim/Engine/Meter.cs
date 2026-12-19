@@ -8,6 +8,10 @@
 //     off (Combat.MeterBurst).
 //   * All the bars, the Circuit Breaker (Surge.cs TryBreaker), from anything a fighter's free to act out of (or the first
 //     frames of a grab: the first bumper down a frame early starts one).
+// SUPERS mode (WorldConfig.supers, the GAME RULES' METER MODE) for a fighter with supers (CharacterDef.supers): from anything
+// they're free to act out of, 1 bar plays their SUPER 1, 2 bars their SUPER 2 and the full meter their Circuit Breaker (the
+// ULTIMATE). A plain press spends the most it can; held down it's always SUPER 1, held to the side SUPER 2 (saving the rest).
+// The 2-bar break out of a combo still works; there are no amplified specials.
 // Both bumpers also press grab (the first of them down a frame early starts one): a press that spends the meter eats it.
 // =============================================================================
 namespace BrawlCircuit.Sim
@@ -38,6 +42,13 @@ namespace BrawlCircuit.Sim
                 if (def.Move("burst") != null) f.EnterState(FState.SPECIAL, "burst");
                 else { Actions.ToIdleOrAir(f); Combat.MeterBurst(w, f); }
                 w.events.Add(new SimEvent { type = "meterBurst", port = f.port, x = f.x, y = f.y + def.height * 0.5 });
+                return;
+            }
+
+            var sup = w.supers ? def.supers : null;
+            if (sup != null)
+            {
+                if (Free(f) || (f.state == FState.GRAB && f.stateFrame <= 3)) Super(w, f, def, sup, bars);
                 return;
             }
 
@@ -76,6 +87,29 @@ namespace BrawlCircuit.Sim
                 if (f.state == FState.GRAB) Actions.ToIdleOrAir(f);
                 if (w.TryBreaker(f)) Spent(f);
             }
+        }
+
+        // SUPERS mode: which level the press buys (down: SUPER 1, side: SUPER 2, else the most it can), and into it.
+        static void Super(SimWorld w, Fighter f, CharacterDef def, SupersSpec sup, int bars)
+        {
+            double lx = f.input.lx, ly = f.input.ly;
+            int level = ly <= -0.5 && System.Math.Abs(ly) >= System.Math.Abs(lx) ? 1
+                      : System.Math.Abs(lx) >= 0.5 ? 2
+                      : w.SurgeReady(f) ? 3 : bars;
+            if (level == 3)
+            {
+                if (f.state == FState.GRAB) Actions.ToIdleOrAir(f);
+                if (w.TryBreaker(f)) Spent(f);
+                return;
+            }
+            if (level < 1 || bars < level) return;
+            string id = level == 1 ? sup.super1 : sup.super2;
+            if (id == null || def.Move(id) == null) return;
+            Spent(f);
+            w.SpendBars(f, level);
+            if (f.state == FState.GRAB) Actions.ToIdleOrAir(f);
+            f.EnterState(FState.SPECIAL, id);
+            w.events.Add(new SimEvent { type = "super", port = f.port, x = f.x, y = f.y + def.height * 0.5, id = id, level = level });
         }
 
         // The press is used: nothing else (a grab) comes of it.

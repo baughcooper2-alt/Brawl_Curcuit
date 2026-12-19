@@ -110,14 +110,14 @@ namespace BrawlCircuit.View
             propsWanted.Clear();
             foreach (var f in w.fighters)
             {
-                if (!f.IsActive || f.charId != "darwin") continue;
+                if (!f.IsActive || !DarwinPsyFx || f.charId != "darwin") continue;
                 var def = GameData.Character(f.charId);
                 if (def == null) continue;
                 float h = def.height > 0 ? (float)def.height : 16, x = (float)f.x, y = (float)f.y;
                 MoveDef m = null;
                 bool inMove = (f.state == FState.SPECIAL || f.state == FState.ATTACK || f.state == FState.AIR_ATTACK)
                     && f.move != null && def.moves.TryGetValue(f.move, out m);
-                // the barrier: through his neutral air's hits, and his down special's counter window
+                // the barrier: through his neutral air's hits
                 bool barrier = false;
                 if (inMove && f.move == "nair" && m.hitboxes.Count > 0)
                 {
@@ -125,7 +125,6 @@ namespace BrawlCircuit.View
                     foreach (var hb in m.hitboxes) { from = Mathf.Min(from, hb.start); to = Mathf.Max(to, hb.end); }
                     barrier = f.stateFrame >= from - 2 && f.stateFrame <= to + 4;
                 }
-                if (inMove && f.move == "dspecial") barrier = f.stateFrame >= 3 && f.stateFrame <= 28;
                 if (barrier)
                 {
                     if (f.grounded) KeepProp("pdome:" + f.port, "psy_barrier_dome", new Color(0.7f, 0.4f, 1f, 0.32f), new Vector3(x, y, -1.5f), h * 1.9f, Quaternion.identity, 0.6f);
@@ -133,14 +132,14 @@ namespace BrawlCircuit.View
                 }
                 var hand = bonePos?.Invoke(f.port, "hand.r");
                 // the energy orb in his palm, growing to the grab
-                if (inMove && f.move == "nspecial" && f.stateFrame <= 17)
+                if (inMove && f.move == "nspecial" && f.stateFrame <= 17 && !FighterView.DarwinNewMove(f.move))
                 {
                     var p = hand ?? new Vector3(x + f.facing * h * 0.4f, y + h * 0.6f, 0);
                     float grow = Mathf.Lerp(0.35f, 1, Mathf.Clamp01(f.stateFrame / 11f));
                     KeepProp("porb:" + f.port, "psy_energy_orb", new Color(0.78f, 0.45f, 1f, 0.75f), new Vector3(p.x, p.y, -3.6f), h * 0.42f * grow, Quaternion.identity, 3);
                 }
                 // the glow round his brain while a smash charges
-                if (f.charging && inMove)
+                if (f.charging && inMove && !FighterView.DarwinNewMove(f.move))
                 {
                     var brain = bonePos?.Invoke(f.port, "brain_dome") ?? bonePos?.Invoke(f.port, "head");
                     if (brain.HasValue)

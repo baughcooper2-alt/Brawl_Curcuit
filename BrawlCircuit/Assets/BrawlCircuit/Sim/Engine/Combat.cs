@@ -221,6 +221,25 @@ namespace BrawlCircuit.Sim
         // next hit of a multi-hit that comes in meanwhile is parried too).
         static bool IsParrying(Fighter f) => (f.state == FState.SHIELD_DROP && f.stateFrame <= Mech.PARRY_WINDOW) || f.state == FState.PARRY;
 
+        // A move's guard frames (MoveDef.guard: Darwin's neutral air forcefield): melee blows bounce off him, harmless.
+        static bool Guarding(Fighter f)
+        {
+            if (f.state != FState.ATTACK && f.state != FState.AIR_ATTACK && f.state != FState.SPECIAL) return false;
+            var m = Actions.MoveOf(f);
+            return m != null && m.guard != null && Actions.InWindow(f.stateFrame, m.guard);
+        }
+
+        static void GuardHit(SimWorld w, Fighter v, HitSrc src)
+        {
+            var a = src.attacker;
+            int hl = HitlagFrames(src.hb.dmg, src.hb.hitlag);
+            a.hitlag = hl + 4;
+            v.hitlag = Math.Max(v.hitlag, hl);
+            int s = SimMath.Sign(a.x - v.x);
+            if (a.grounded) a.vx += (s != 0 ? s : -v.facing) * 1.2;
+            w.events.Add(new SimEvent { type = "guard", port = v.port, attacker = a.port, x = src.hx, y = src.hy, dmg = src.hb.dmg, hitlag = hl });
+        }
+
         static CounterSpec CounterActive(Fighter f)
         {
             if (f.state != FState.SPECIAL) return null;
@@ -333,6 +352,34 @@ namespace BrawlCircuit.Sim
             return m.buff;
         }
 
+        // Darwin's gauntlets: a punch (MoveDef.punch) with one on hits mult x harder, and wears that hand's down by one (the right
+        // first); the last punch it has breaks it ("gauntletBreak").
+        static double GauntletMult(SimWorld w, Fighter a, CharacterDef adef, HitSrc src)
+        {
+            var g = adef.gauntlets;
+            if (g == null || src.projectile || src.throwing || src.victim == null || src.victim.port == a.port || (a.gauntletR <= 0 && a.gauntletL <= 0)) return 1;
+            var m = a.move == src.staleKey ? Actions.MoveOf(a) : null;
+            if (m == null || !m.punch) return 1;
+            bool right = a.gauntletR > 0;
+            int left = right ? --a.gauntletR : --a.gauntletL;
+            if (left <= 0) w.events.Add(new SimEvent { type = "gauntletBreak", port = a.port, x = a.x, y = a.y + adef.height * 0.5, id = right ? "right" : "left" });
+            return g.mult;
+        }
+
+        // Darwin's Galvanized Mind: a gadget or psychic hit he lands (a projectile's, or a special's) is a Eureka stack (at most
+        // max); his next physical strike spends them (SimWorld.TickEureka: faster; EurekaLive: harder knockback).
+        static void GainEureka(SimWorld w, Fighter a, CharacterDef adef, HitSrc src, Fighter v)
+        {
+            if (adef.eureka == null || a.port == v.port || src.throwing) return;
+            bool gadget = src.projectile || (a.move == src.staleKey && Actions.MoveOf(a)?.kind == "special");
+            if (!gadget || a.eureka >= adef.eureka.max) return;
+            a.eureka++;
+            w.events.Add(new SimEvent { type = "eureka", port = a.port, x = a.x, y = a.y + adef.height, level = a.eureka });
+        }
+
+        static bool EurekaLive(Fighter a, CharacterDef adef, HitSrc src) =>
+            adef.eureka != null && !src.projectile && !src.throwing && a.eurekaLive > 0 && a.eurekaInst == a.moveInstance && a.move == src.staleKey;
+
         // Po's energy: tired, he hits softer; each dumpling eaten this stock adds a little power.
         public static double StaminaMult(Fighter a, CharacterDef adef)
         {
@@ -357,6 +404,7 @@ namespace BrawlCircuit.Sim
             var adef = GameData.Character(a.charId);
             if (hb.mist && v.state == FState.FROZEN) return; // mist doesn't touch someone already frozen
             v.psyHold = 0; // (a new hit ends a hold)
+            v.psyLiftLeft = 0;
             double dmg = src.dmgOverride ?? hb.dmg;
             dmg *= StaleMult(a, src.staleKey);
             if (MoveCharges(a) && !src.projectile) dmg *= ChargeMult(a);
@@ -364,6 +412,16 @@ namespace BrawlCircuit.Sim
             if (w.PlayerCount == 2) dmg *= Mech.ONE_V_ONE_DAMAGE_MULT;
             dmg *= HighMult(a, adef);
             dmg *= BuffMult(a);
+            dmg *= GauntletMult(w, a, adef, src);
+            // Darwin's Exposed Cortex: a blow that lands on the brain on top of his head hurts more and jolts him still a moment
+            int cortexStun = 0;
+            if (vdef.cortex != null && a.port != v.port && src.hy >= v.y + vdef.height * vdef.cortex.top)
+            {
+                dmg *= vdef.cortex.mult;
+                cortexStun = vdef.cortex.stun;
+                w.events.Add(new SimEvent { type = "cortexHit", port = v.port, attacker = a.port, x = src.hx, y = src.hy });
+            }
+            GainEureka(w, a, adef, src, v);
             if (adef.endo != null) dmg *= adef.endo.Mult(a.endoStage); // Freddy hits harder the more endoskeleton shows
             dmg *= StaminaMult(a, adef); // Po: weaker when tired, stronger for every dumpling he's eaten
             if (SimWorld.Flat(a, adef)) dmg *= adef.battery.emptyDmg; // Baymax on a flat battery
@@ -514,6 +572,8 @@ namespace BrawlCircuit.Sim
                     int hd = v.x > a.x ? 1 : v.x < a.x ? -1 : a.facing;
                     v.psyHoldAngle = hb.angle == 361 ? (hd > 0 ? 45 : 135) : hd > 0 ? hb.angle : 180 - hb.angle;
                     v.psyHoldKb = ComputeKnockback(hb.fkb, hb.bkb, hb.kbg, v.percent, dmg, vdef.weight) * w.launchRate;
+                    v.psyLiftLeft = hb.lift > 0 ? 40 : 0;
+                    v.psyLift = hb.lift / 40;
                     w.events.Add(Describe(new SimEvent { type = "hit", port = v.port, attacker = a.port, x = src.hx, y = src.hy, dmg = dmg, kb = 0, angle = 0, hitlag = v.hitlag }, src, wasGrounded));
                     w.events.Add(new SimEvent { type = "psyLock", port = v.port, attacker = a.port, x = v.x, y = v.y + vdef.height * 0.5, stun = hb.hold });
                     return;
@@ -597,6 +657,7 @@ namespace BrawlCircuit.Sim
             if (ench == "water") kb *= adef.enchant.waterKb; // water: sent further...
             if (vdef.weights != null && v.weightsOff > 0) kb *= vdef.weights.kbMult; // Rock Lee without his weights flies further
             if (hb.sneaker && adef.sneakers != null && a.sneakers > 0) kb *= adef.sneakers.kbMult; // a kick in Jake's Super Sneakers
+            if (EurekaLive(a, adef, src)) kb *= 1 + a.eurekaLive * adef.eureka.per; // Darwin's Eureka stacks behind a physical strike
             if (src.throwing) kb = UpThrowLift(kb, hb, src.staleKey, v.percent);
             int hl = HitlagFrames(dmg, hb.hitlag);
             v.loveStun = false;
@@ -632,7 +693,7 @@ namespace BrawlCircuit.Sim
                 else ang = SimMath.CosDeg(ang) >= 0 ? 0 : 180;
             }
 
-            StartLaunch(w, v, a.port, new PendingLaunch { kb = kb, angle = ang, sdi = hb.sdi, noPush = hb.noPush }, src.throwing ? 3 : hl);
+            StartLaunch(w, v, a.port, new PendingLaunch { kb = kb, angle = ang, sdi = hb.sdi, noPush = hb.noPush }, src.throwing ? 3 : hl + cortexStun);
             if (!src.projectile && !src.throwing) a.hitlag = hl;
             w.events.Add(Describe(new SimEvent { type = "hit", port = v.port, attacker = a.port, x = src.hx, y = src.hy, dmg = dmg, kb = kb, angle = ang, hitlag = hl }, src, wasGrounded));
             if (hb.freeze != null) ApplyFreeze(w, v, vdef, hb.freeze);
@@ -1353,6 +1414,7 @@ namespace BrawlCircuit.Sim
                         break;
                     }
                     p.dead = true;
+                    if (pdef.hatBreaks) p.hitPorts.Add(v.port); // (Darwin's banana gun: it hit someone, so it breaks: SimWorld.DropItem)
                     Projectiles.Burst(w, p, pdef, null, v.port, pdef.stickBurst);
                     break;
                 }
@@ -1445,6 +1507,7 @@ namespace BrawlCircuit.Sim
                 var counter = CounterActive(v);
                 if (counter != null && !(counter.meleeOnly && h.projectile)) { DevNote(w, h, "countered", true); TriggerCounter(w, v, h, counter); continue; }
                 if (IsParrying(v)) { DevNote(w, h, "parried", true); ApplyParry(w, v, h); continue; }
+                if (!h.projectile && Guarding(v)) { DevNote(w, h, "guarded", true); GuardHit(w, v, h); continue; }
                 DevNote(w, h, IsShielding(v) ? "shielded" : v.barrier > 0 ? "barrier" : "hit", true);
                 if (IsShielding(v))
                 {

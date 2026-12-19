@@ -338,6 +338,8 @@ namespace BrawlCircuit.View
                 if (profile.stow != null && attached.Count > 0) SetUpStow(profile.stow, model.transform);
                 // Props: shown only while a move uses them (golf club, penguin) or an item is held (joint).
                 foreach (var mv in def.moves.Values) AddMoveProps(mv, model.transform);
+                // Darwin's gauntlets (CharacterDef.gauntlets), worn while they last: fitted to his hands (props/gauntlet_l|r)
+                if (def.gauntlets != null) { AddProp("gauntlet_r", "hand.r", model.transform); AddProp("gauntlet_l", "hand.l", model.transform); }
                 // the crewmate can end up doing anyone's moves (his copy): everyone's props are ready on him
                 if (def.copiesHits)
                     foreach (var other in GameData.Characters.Values)
@@ -1346,6 +1348,11 @@ namespace BrawlCircuit.View
             if (def.tokens != null && def.tokens.held != null && f.tokenHeld && def.tokens.kinds.Count > 0
                 && !(showMove && ((prop != null && mv.propBone == def.tokens.bone) || (mv.prop2 != null && mv.propBone2 == def.tokens.bone))))
                 (gear ??= new HashSet<string>()).Add(PropKey(def.tokens.held + def.tokens.kinds[f.tokenSel % def.tokens.kinds.Count], def.tokens.bone));
+            if (def.gauntlets != null)
+            {
+                if (f.gauntletR > 0) (gear ??= new HashSet<string>()).Add(PropKey("gauntlet_r", "hand.r"));
+                if (f.gauntletL > 0) (gear ??= new HashSet<string>()).Add(PropKey("gauntlet_l", "hand.l"));
+            }
             foreach (var kv in props)
             {
                 bool on = kv.Key == active || kv.Key == active2 || kv.Key == held || kv.Key == holding || (gear != null && gear.Contains(kv.Key))
@@ -1850,7 +1857,7 @@ namespace BrawlCircuit.View
             if (sep > 0)
             {
                 if (sharedClips.TryGetValue(name, out var fc)) return fc;
-                var srcLib = sharedOk || name.StartsWith(MeshyLib, System.StringComparison.Ordinal) ? ClipLibrary.Source(name.Substring(0, sep)) : null; // (the Meshy test file is on Darwin's own skeleton: FighterView.MeshyTest.cs)
+                var srcLib = sharedOk ? ClipLibrary.Source(name.Substring(0, sep)) : null;
                 var srcClip = srcLib?.Clip(name.Substring(sep + 2));
                 fc = srcClip != null ? FitShared(srcLib, srcClip, name) : null;
                 sharedClips[name] = fc;
@@ -2187,6 +2194,7 @@ namespace BrawlCircuit.View
                     if (u >= 1) crouchLow = true;
                     return State("crouch", false, u);
                 }
+                case FState.CROUCH when Mathf.Abs((float)f.vx) > 0.05f && HasState("crawl"): return State("crawl", true, time); // crawling (Darwin)
                 case FState.CROUCH: return State("crouch", false, 0.3f);
                 // the jump: down into the squat over its frames (knees bent, arms back), then up off the floor, the squat clip's
                 // push-off (legs driving straight, arms thrown up) played out over the first air frames before the air pose
@@ -2273,8 +2281,12 @@ namespace BrawlCircuit.View
                 case FState.BURIED when f.pinned: return State("lie", true, time); // flat under Mr. Monopoly's iron
                 case FState.BURIED: return rig.states.ContainsKey("stuck") ? State("stuck", true, time) : State("idle", true, time);
                 case FState.KNOCKDOWN: return State("lieDown", false, Mathf.Min(1, fr / 26f));
+                case FState.DOWN_WAIT when f.downFaceDown && HasState("lieFaceDown"): return State("lieFaceDown", true, time);
                 case FState.DOWN_WAIT: return State("lie", true, time);
                 case FState.TECH when rig.states.ContainsKey("tech"): return State("tech", false, Mathf.Min(1, fr / (float)Mech.TECH_INPLACE.total));
+                // how he went down picks the get-up: tripped, on his front, else on his back (Darwin's three)
+                case FState.GETUP when f.downTrip && HasState("getUpTrip"): return State("getUpTrip", false, Mathf.Min(1, fr / (float)Mech.GETUP.total));
+                case FState.GETUP when f.downFaceDown && HasState("getUpDown"): return State("getUpDown", false, Mathf.Min(1, fr / (float)Mech.GETUP.total));
                 case FState.GETUP: case FState.TECH: return State("getUp", false, Mathf.Min(1, fr / 26f));
                 // the ledge: catching it, hanging on (a loop), jumping off, each its own where they have one, else the hang pose
                 case FState.LEDGE_CATCH when HasState("ledgeCatch"): return State("ledgeCatch", false, Mathf.Min(1, fr / (float)Mech.LEDGE_CATCH_FRAMES));
@@ -2890,6 +2902,7 @@ namespace BrawlCircuit.View
                     var rv = Vector3.ClampMagnitude(axis * (deg * Mathf.Deg2Rad / dtFrames), 0.6f);
                     var pv = Vector3.ClampMagnitude((p - was.p) / dtFrames, 0.05f);
                     boneVel[t] = (pv, rv);
+                    TrackRawVelocity(t, was.r, r, dtFrames); // (the Frame Lab's motion log: FighterView.FrameLab.cs)
                 }
                 else if (step || !boneVel.ContainsKey(t)) boneVel[t] = (Vector3.zero, Vector3.zero);
                 lastSeen[t] = (p, r);
@@ -2964,6 +2977,7 @@ namespace BrawlCircuit.View
             {
                 ApplyClip(curClip, curTime);
                 WalkSlowBlend(sel.key, sel.value);
+                MeasureBreak(dtFrames);
                 if (blendLogPending) LogBlend(f, sel.key);
                 float w = Mathf.SmoothStep(0, 1, fade);
                 foreach (var kv in blendFrom)
@@ -2975,7 +2989,7 @@ namespace BrawlCircuit.View
                     t.localScale = Vector3.Lerp(kv.Value.Item3, t.localScale, w);
                 }
             }
-            else if (curClip != null) { ApplyClip(curClip, curTime); WalkSlowBlend(sel.key, sel.value); }
+            else if (curClip != null) { ApplyClip(curClip, curTime); WalkSlowBlend(sel.key, sel.value); MeasureBreak(dtFrames); }
             else if (limbs.Count > 0)
             {
                 // Kenney-style rigs: restore the rest pose, then drive limbs procedurally.
@@ -3011,7 +3025,9 @@ namespace BrawlCircuit.View
                 if (g > gap) { gap = g; gapBone = kv.Key.name; }
                 if (blendVel.TryGetValue(kv.Key, out var v)) carry = Mathf.Max(carry, v.rv.magnitude * Mathf.Rad2Deg);
             }
-            MotionLog[port % MotionLog.Length] = $"P{port + 1} anim {blendFromKey ?? "-"} > {to}  fade {fadeLen:0.#}f  gap {gap:0}\u00b0 ({gapBone})  carry {carry:0}\u00b0/f";
+            string line = $"{blendFromKey ?? "-"} > {to}  fade {fadeLen:0.#}f  gap {gap:0}\u00b0 ({gapBone})  carry {carry:0}\u00b0/f";
+            MotionLog[port % MotionLog.Length] = $"P{port + 1} anim {line}";
+            HistoryAdd(line); // (the Frame Lab's motion log, with its velocity break: FighterView.FrameLab.cs)
         }
 
         void SetLimb(string key, float angle)
@@ -3665,7 +3681,7 @@ namespace BrawlCircuit.View
             string key = f.move + "#" + f.moveInstance;
             if (key != smearKey) { smearKey = key; smearDone = smearHasPrev = false; }
             if (smearDone || jab || k < SmearMinK) return;
-            string sheet = f.charId == "darwin" ? "smear-arc-darwin" : f.charId == "duddud" ? "smear-arc-koko" : null;
+            string sheet = f.charId == "darwin" ? (EffectsView.DarwinPsyFx ? "smear-arc-darwin" : null) : f.charId == "duddud" ? "smear-arc-koko" : null;
             if (sheet == null) { smearDone = true; return; }
             var d = tip - pivot;
             float len = new Vector2(d.x, d.y).magnitude;
@@ -4061,6 +4077,7 @@ namespace BrawlCircuit.View
             if (rope != null) Object.Destroy(rope.gameObject);
             if (hookHead != null) Object.Destroy(hookHead);
             if (gravBeam != null) Object.Destroy(gravBeam.gameObject);
+            DestroyGhosts(); // (FighterView.FrameLab.cs)
             Object.Destroy(root);
             if (psyHolder != null) { Object.Destroy(psyHolder.gameObject); PsyFeet.Remove(port); } // Darwin's motes (FighterView.Psychic.cs)
             ForgetHead();

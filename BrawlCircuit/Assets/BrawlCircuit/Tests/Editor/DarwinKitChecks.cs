@@ -1,0 +1,365 @@
+// =============================================================================
+// DarwinKitChecks.cs - Darwin's v3 kit (data/characters/darwin.json; Sim/Engine/Gadgets.cs, Meter.cs SUPERS mode): his supers
+// (disc trap, twin discs), the portal ultimate, the banana gun (laser, thrown, picked back up, respawned), the rock volley,
+// the gauntlets, the neutral air forcefield's lockout, Eureka, Exposed Cortex, the crawl and the left taunt. Each returns
+// null on success or a failure message (run with SimChecks).
+// =============================================================================
+using System;
+using System.Collections.Generic;
+using BrawlCircuit.Sim;
+
+namespace BrawlCircuit.Tests
+{
+    public static class DarwinKitChecks
+    {
+        static SimWorld World(Action<WorldConfig> rules = null)
+        {
+            var cfg = new WorldConfig { stageId = "finalline", seed = 1, stocks = 3, skipCountdown = true };
+            cfg.players.Add(new PlayerConfig { charId = "darwin" });
+            cfg.players.Add(new PlayerConfig { charId = "duddud" });
+            rules?.Invoke(cfg);
+            return SimWorld.Create(cfg);
+        }
+
+        static InputFrame I(double lx = 0, double ly = 0, int b = 0) => InputFrame.Make(lx, ly, 0, 0, b);
+
+        static void Drive(SimWorld w, int n, Func<int, InputFrame> p0, Func<int, InputFrame> p1 = null)
+        {
+            var inp = new InputFrame[w.PlayerCount];
+            for (int k = 0; k < n; k++)
+            {
+                for (int i = 0; i < inp.Length; i++) inp[i] = InputFrame.Neutral;
+                inp[0] = p0(k);
+                if (p1 != null) inp[1] = p1(k);
+                w.Step(inp);
+            }
+        }
+
+        static void Run(SimWorld w, int n) => Drive(w, n, k => InputFrame.Neutral);
+
+        // n ticks of neutral; true if an event of that type came up (for that port, -2: anyone's)
+        static bool Saw(SimWorld w, int n, string type, int port = -2)
+        {
+            bool seen = false;
+            for (int k = 0; k < n; k++)
+            {
+                Run(w, 1);
+                foreach (var e in w.events) if (e.type == type && (port == -2 || e.port == port)) seen = true;
+            }
+            return seen;
+        }
+
+        static void Place(Fighter f, double x)
+        {
+            f.x = f.prevX = x;
+            f.vx = 0;
+        }
+
+        // Neutral special: the banana gun's laser flies straight ahead. In the air his up special is still the levitation.
+        public static string LaserAndLevitation()
+        {
+            var w = World();
+            var a = w.fighters[0];
+            Run(w, 30);
+            bool shot = false;
+            for (int k = 0; k < 80 && !shot; k++)
+            {
+                Drive(w, 1, j => k == 0 ? I(0, 0, Btn.Special) : InputFrame.Neutral);
+                shot = w.projectiles.Exists(p => p.owner == a.port && p.id == "bananaLaser" && !p.dead);
+            }
+            if (!shot) return "the laser never fired (move " + a.move + ")";
+            var las = w.projectiles.Find(p => p.owner == a.port && p.id == "bananaLaser");
+            double lx = las.x;
+            Run(w, 3);
+            if ((las.x - lx) * a.facing <= 0) return "the laser didn't fly forward";
+
+            var w2 = World();
+            var b = w2.fighters[0];
+            Run(w2, 30);
+            b.y = b.prevY = b.y + 40;
+            b.grounded = false;
+            b.groundId = -1;
+            b.EnterState(FState.AIR);
+            double y0 = b.y;
+            Drive(w2, 14, k => k == 0 ? I(0, 1, Btn.Special) : I(0, 0.8, 0));
+            if (b.move != "uspecialAir") return "up special in the air isn't the levitation (" + b.move + ")";
+            if (b.y <= y0 + 5) return "the levitation didn't rise: " + (b.y - y0);
+            return null;
+        }
+
+        // Up special on the ground: a ground punch, the rock popped up about two of his heights, breaking where it lands.
+        public static string RockVolley()
+        {
+            var w = World();
+            var a = w.fighters[0];
+            Run(w, 30);
+            double floor = a.y;
+            Drive(w, 1, k => I(0, 1, Btn.Special));
+            if (a.move != "uspecial") return "up special on the ground isn't the rock volley (" + a.move + ")";
+            double top = double.MinValue;
+            bool seen = false, gone = false;
+            for (int k = 0; k < 220 && !gone; k++)
+            {
+                Run(w, 1);
+                var r = w.projectiles.Find(p => p.owner == a.port && p.id == "rock" && !p.dead);
+                if (r != null) { seen = true; top = Math.Max(top, r.y); }
+                else if (seen) gone = true;
+            }
+            if (!seen) return "no rock came up";
+            double h = GameData.Character("darwin").height;
+            if (top - floor < 1.5 * h || top - floor > 2.6 * h) return $"the rock rose {(top - floor) / h:0.00} heights, expected about 2";
+            if (!gone) return "the rock never broke";
+            return null;
+        }
+
+        // Side special throws the banana gun: no laser or throw until he walks back over it; broken on someone, it drops back on
+        // the stage 3 seconds later.
+        public static string BananaGun()
+        {
+            var w = World();
+            var a = w.fighters[0];
+            var r = w.fighters[1];
+            Run(w, 30);
+            Place(r, a.x - a.facing * 60); // (out of the way: behind him)
+            Drive(w, 1, k => I(a.facing, 0, Btn.Special));
+            if (a.move != "sspecial") return "side special didn't start (" + a.move + ")";
+            Run(w, 20);
+            if (!a.hatOut) return "the gun wasn't thrown";
+            Run(w, 60);
+            Drive(w, 1, k => I(0, 0, Btn.Special));
+            if (a.state == FState.SPECIAL) return "the laser came out without the gun (" + a.move + ")";
+            Run(w, 60);
+            var it = w.items.Find(i => i.owner == a.port && i.kind == "banana_gun");
+            if (it == null) return "the thrown gun isn't lying on the stage";
+            if (!it.grounded) Run(w, 60);
+            Place(a, it.x);
+            Run(w, 2);
+            if (a.hatOut) return "walking over it didn't pick the gun up";
+            if (a.move != "hatPickup") return "no pick-up (" + a.state + " " + a.move + ")";
+            Run(w, 40);
+
+            // thrown into the rival: it breaks, and comes back 3 seconds later
+            Place(r, a.x + a.facing * 30);
+            r.EnterState(FState.IDLE);
+            double p0 = r.percent;
+            Drive(w, 1, k => I(a.facing, 0, Btn.Special));
+            bool broke = false;
+            for (int k = 0; k < 60 && !broke; k++) { Run(w, 1); foreach (var e in w.events) if (e.type == "itemBreak" && e.port == a.port) broke = true; }
+            if (r.percent <= p0) return "the thrown gun didn't hurt the rival";
+            if (!broke) return "the gun didn't break on the rival";
+            var gone = w.items.Find(i => i.owner == a.port && i.kind == "banana_gun");
+            if (gone == null || gone.gone <= 0) return "the broken gun isn't waiting to come back";
+            if (gone.gone > GameData.Character("darwin").hatRespawn) return "respawn wait " + gone.gone;
+            if (!Saw(w, GameData.Character("darwin").hatRespawn + 2, "itemRespawn", a.port)) return "the gun never came back";
+            return null;
+        }
+
+        // Down special: 5 seconds' build, then the right gauntlet's on (the next one the left); a punch with one hits 1.5x as hard
+        // and wears it, the fifth breaking it; shield calls a build off.
+        public static string Gauntlets()
+        {
+            var w = World();
+            var a = w.fighters[0];
+            Run(w, 30);
+            Drive(w, 1, k => I(0, -1, Btn.Special));
+            if (a.move != "dspecial") return "down special isn't the right gauntlet's build (" + a.move + ")";
+            Run(w, 340);
+            if (a.gauntletR != 5) return "no right gauntlet after the build: " + a.gauntletR;
+            Drive(w, 1, k => I(0, -1, Btn.Special));
+            if (a.move != "dspecialLeft") return "the second build isn't the left's (" + a.move + ")";
+            Drive(w, 30, k => k == 20 ? I(0, 0, Btn.Shield) : InputFrame.Neutral);
+            if (a.state == FState.SPECIAL) return "shield didn't call the build off";
+            if (a.gauntletL != 0) return "a cancelled build still gave a gauntlet";
+
+            double Jab(int gauntlet)
+            {
+                var v = World();
+                var d = v.fighters[0];
+                var t = v.fighters[1];
+                Run(v, 30);
+                d.gauntletR = gauntlet;
+                Place(t, d.x + d.facing * 8);
+                t.facing = -d.facing;
+                double before = t.percent;
+                Drive(v, 12, k => k == 0 ? I(0, 0, Btn.Attack) : InputFrame.Neutral);
+                if (gauntlet == 1 && d.gauntletR != 0) return -1;
+                return t.percent - before;
+            }
+            double bare = Jab(0), armed = Jab(5);
+            if (bare <= 0) return "the jab didn't land";
+            if (Math.Abs(armed / bare - 1.5) > 0.12) return $"gauntlet jab {armed} vs bare {bare}: expected 1.5x";
+            if (Jab(1) < 0) return "the last punch didn't break the gauntlet";
+            return null;
+        }
+
+        // SUPERS mode: 1 bar is the disc trap (whoever steps on it is stunned 3 s), 2 bars the twin discs (held and lifted),
+        // the full meter his portal; CLASSIC keeps the amplified specials.
+        public static string Supers()
+        {
+            var w = World(c => { c.surge = true; c.supers = true; });
+            var a = w.fighters[0];
+            var r = w.fighters[1];
+            Run(w, 30);
+            Place(r, a.x - a.facing * 60);
+            a.surge = SimWorld.SurgeBar * 1.2;
+            Drive(w, 1, k => I(0, 0, Btn.Amp | Btn.Grab));
+            if (a.move != "super1") return "1 bar didn't play SUPER 1 (" + a.state + " " + a.move + ")";
+            if (w.SurgeBars(a) != 0) return "SUPER 1 didn't spend its bar";
+            Run(w, 110);
+            var disc = w.projectiles.Find(p => p.owner == a.port && p.id == "discTrap" && !p.dead);
+            if (disc == null) return "no disc lying armed";
+            Place(r, disc.x);
+            r.EnterState(FState.IDLE);
+            Run(w, 3);
+            if (r.state != FState.DIZZY) return "stepping on the disc didn't stun them (" + r.state + ")";
+            Run(w, 150);
+            if (r.state != FState.DIZZY) return "the stun ended before 3 seconds";
+            Run(w, 60);
+            if (r.state == FState.DIZZY) return "the stun never ended";
+
+            var w2 = World(c => { c.surge = true; c.supers = true; });
+            var b = w2.fighters[0];
+            var t = w2.fighters[1];
+            Run(w2, 30);
+            Place(t, b.x - b.facing * 60);
+            b.surge = SimWorld.SurgeBar * 2.1;
+            Drive(w2, 1, k => I(0, 0, Btn.Amp | Btn.Grab));
+            if (b.move != "super2") return "2 bars didn't play SUPER 2 (" + b.move + ")";
+            Run(w2, 130);
+            var d2 = w2.projectiles.Find(p => p.owner == b.port && p.id.StartsWith("discTwin") && !p.dead);
+            if (d2 == null) return "no twin disc lying armed";
+            Place(t, d2.x);
+            t.EnterState(FState.IDLE);
+            double y0 = t.y;
+            Run(w2, 3);
+            if (t.psyHold <= 0) return "the twin disc didn't hold them (" + t.state + ")";
+            Run(w2, 50);
+            if (t.y - y0 < 15) return "the twin disc didn't lift them: " + (t.y - y0);
+
+            // held down: SUPER 1 even with 2 bars, the other saved
+            var w3 = World(c => { c.surge = true; c.supers = true; });
+            var c3 = w3.fighters[0];
+            Run(w3, 30);
+            c3.surge = SimWorld.SurgeBar * 2.1;
+            Drive(w3, 1, k => I(0, -1, Btn.Amp | Btn.Grab));
+            if (c3.move != "super1" || w3.SurgeBars(c3) != 1) return "down + both bumpers didn't play SUPER 1 and keep a bar (" + c3.move + ")";
+            return null;
+        }
+
+        // The portal ultimate: five of his heights ahead, it catches whoever's there, cuts to the lair, then launches them.
+        public static string Portal()
+        {
+            var w = World(c => { c.surge = true; c.supers = true; });
+            var a = w.fighters[0];
+            var r = w.fighters[1];
+            Run(w, 30);
+            Place(a, -80);
+            a.facing = 1;
+            Place(r, -80 + 5 * GameData.Character("darwin").height);
+            r.facing = -1;
+            a.surge = 100;
+            double p0 = r.percent;
+            bool scene = false, ended = false;
+            for (int k = 0; k < 600 && !ended; k++)
+            {
+                Drive(w, 1, j => k == 0 ? I(0, 0, Btn.Amp | Btn.Grab) : InputFrame.Neutral);
+                if (w.breakerScene == "darwin_lair") scene = true;
+                foreach (var e in w.events) if (e.type == "breakerEnd") ended = scene;
+            }
+            if (!scene) return "the portal never caught them into the lair (move " + a.move + ", rival " + r.state + ")";
+            Run(w, 30);
+            if (r.percent - p0 < 25) return "too little damage: " + (r.percent - p0);
+            if (r.state != FState.HITSTUN && r.state != FState.TUMBLE && r.state != FState.KO && r.grounded) return "not launched: " + r.state;
+            return null;
+        }
+
+        // Neutral air's forcefield: a second neutral air within a second is the plain one.
+        public static string NairLockout()
+        {
+            var w = World();
+            var a = w.fighters[0];
+            Run(w, 30);
+            a.y = a.prevY = a.y + 60;
+            a.grounded = false;
+            a.groundId = -1;
+            a.EnterState(FState.AIR);
+            Drive(w, 1, k => I(0, 0, Btn.Attack));
+            if (a.move != "nair") return "no neutral air (" + a.move + ")";
+            Run(w, 40);
+            a.y = a.prevY = a.y + 40;
+            a.vy = 0;
+            a.EnterState(FState.AIR);
+            Drive(w, 1, k => I(0, 0, Btn.Attack));
+            if (a.move != "nairPlain") return "the forcefield came out again inside a second (" + a.move + ")";
+            return null;
+        }
+
+        // Exposed Cortex: a shot to the brain on top of his head does 1.5x; Eureka: his laser hitting someone is a stack, spent
+        // on his next physical strike.
+        public static string CortexAndEureka()
+        {
+            double Shot(double above)
+            {
+                var w = World();
+                var d = w.fighters[0];
+                var t = w.fighters[1];
+                Run(w, 30);
+                double p = d.percent;
+                Projectiles.SpawnAt(w, t.port, "darwin", "bananaLaser", d.x - 12, d.y + above, 1);
+                Run(w, 10);
+                return d.percent - p;
+            }
+            double body = Shot(10), head = Shot(GameData.Character("darwin").height * 0.92);
+            if (body <= 0 || head <= 0) return $"the test shots missed (body {body}, head {head})";
+            if (Math.Abs(head / body - 1.5) > 0.12) return $"head shot {head} vs body {body}: expected 1.5x";
+
+            var v = World();
+            var a = v.fighters[0];
+            var r = v.fighters[1];
+            Run(v, 30);
+            Place(r, a.x + a.facing * 30);
+            r.facing = -a.facing;
+            Drive(v, 60, k => k == 0 ? I(0, 0, Btn.Special) : InputFrame.Neutral);
+            if (a.eureka != 1) return "the laser hit didn't give a Eureka stack: " + a.eureka;
+            Run(v, 60);
+            Place(r, a.x + a.facing * 8);
+            r.EnterState(FState.IDLE);
+            Drive(v, 3, k => k == 0 ? I(0, 0, Btn.Attack) : InputFrame.Neutral);
+            if (a.eureka != 0 || a.eurekaLive != 1) return $"the jab didn't spend the stack (eureka {a.eureka}, live {a.eurekaLive})";
+            return null;
+        }
+
+        // Crouched, the stick to the side crawls him along; d-pad left is his left taunt (the book), DudDud's side one.
+        public static string CrawlAndLeftTaunt()
+        {
+            var w = World();
+            var a = w.fighters[0];
+            Run(w, 30);
+            Drive(w, 10, k => I(0, -1, 0));
+            if (a.state != FState.CROUCH) return "didn't crouch (" + a.state + ")";
+            double x0 = a.x;
+            Drive(w, 30, k => I(0.8, -0.8, 0));
+            if (a.state != FState.CROUCH) return "crawling left the crouch (" + a.state + ")";
+            if (a.x - x0 < 3) return "didn't crawl: " + (a.x - x0);
+            Run(w, 20);
+            Drive(w, 1, k => I(0, 0, Btn.TauntLeft), k => I(0, 0, Btn.TauntLeft));
+            if (a.move != "tauntLeft") return "d-pad left isn't his left taunt (" + a.move + ")";
+            var r = w.fighters[1];
+            if (GameData.Character("duddud").Move("tauntSide") != null && r.move != "tauntSide") return "DudDud didn't fall back on his side taunt (" + r.move + ")";
+            return null;
+        }
+
+        public static IEnumerable<(string, Func<string>)> All()
+        {
+            yield return ("darwin: the laser flies ahead; in the air up special still levitates", LaserAndLevitation);
+            yield return ("darwin: the rock volley pops a rock about two heights up, breaking where it lands", RockVolley);
+            yield return ("darwin: the thrown banana gun is picked back up, or broken and back 3 s later", BananaGun);
+            yield return ("darwin: gauntlets build in 5 s, hit 1.5x, break on the fifth punch, shield cancels", Gauntlets);
+            yield return ("darwin: SUPERS mode disc trap stuns 3 s, twin discs hold and lift, down saves bars", Supers);
+            yield return ("darwin: the portal catches them 5 heights ahead, the lair, then a launch", Portal);
+            yield return ("darwin: the neutral air forcefield has a 1 s lockout", NairLockout);
+            yield return ("darwin: Exposed Cortex 1.5x on the head; Eureka stacks spent on a strike", CortexAndEureka);
+            yield return ("darwin: crouch crawl; d-pad left taunt (side taunt for others)", CrawlAndLeftTaunt);
+        }
+    }
+}

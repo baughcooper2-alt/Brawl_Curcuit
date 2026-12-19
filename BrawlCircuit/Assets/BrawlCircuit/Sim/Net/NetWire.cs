@@ -218,7 +218,7 @@ namespace BrawlCircuit.Sim
         public string stageId = "";
         public bool battlefield, platforms, flat;
         public int stocks = 3, timeLimit;
-        public bool timeBattle, surge;
+        public bool timeBattle, surge, supers;
         public double surgeRate = 1, launchRate = 1;
         public int movement; // the GAME RULES' MOVEMENT preset (MovementFeel)
         public readonly List<Player> players = new List<Player>();
@@ -246,6 +246,7 @@ namespace BrawlCircuit.Sim
             w.F64(surgeRate);
             w.F64(launchRate);
             w.U8(movement);
+            w.Bool(supers);
             w.U8(players.Count);
             foreach (var p in players)
             {
@@ -263,7 +264,7 @@ namespace BrawlCircuit.Sim
             {
                 match = r.U16(), delay = r.U8(), seed = r.U32(), stageId = r.Str(), battlefield = r.Bool(), platforms = r.Bool(), flat = r.Bool(),
                 stocks = r.U8(), timeBattle = r.Bool(), timeLimit = r.I32(), surge = r.Bool(), surgeRate = r.F64(), launchRate = r.F64(),
-                movement = r.U8(),
+                movement = r.U8(), supers = r.Bool(),
             };
             int n = Math.Min(r.U8(), 8);
             for (int i = 0; i < n; i++)
@@ -278,7 +279,7 @@ namespace BrawlCircuit.Sim
             {
                 stageId = stageId, seed = seed, stocks = stocks, platforms = platforms, battlefield = battlefield, flat = flat,
                 timeBattle = timeBattle, timeLimit = timeLimit, surge = surge, surgeRate = surgeRate, launchRate = launchRate,
-                movement = movement,
+                movement = movement, supers = supers,
             };
             foreach (var p in players) cfg.players.Add(new PlayerConfig { charId = p.charId, tapJump = p.tapJump, cStickTilt = p.cStickTilt });
             return cfg;

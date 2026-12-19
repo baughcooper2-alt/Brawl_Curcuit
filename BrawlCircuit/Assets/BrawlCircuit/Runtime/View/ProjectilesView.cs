@@ -37,6 +37,7 @@ namespace BrawlCircuit.View
             public GameObject go;
             public Material core, halo;
             public Transform model;
+            public bool portalOwn;                  // Darwin's portal: his own model (not the singularity stand-in)
             public Vector3 baseScale = Vector3.one; // the prop model's own drawn scale
             public Transform spikes;                // a spike trap's spikes (shrunk into its plate until it springs)
             public Transform puppet2; // Freddy's Marionette, springing out of its box
@@ -415,6 +416,29 @@ namespace BrawlCircuit.View
                         e.go.transform.localPosition = new Vector3(x, y + Mathf.Abs(Mathf.Sin(p.age * 0.5f)) * 0.5f, -1);
                         e.model.localRotation = Quaternion.Euler(0, p.facing > 0 ? 90 : -90, 0); // built facing front (+Z)
                         break;
+                    case "darwindisc":
+                    {
+                        // lies flat, spinning; armed (ProjectileDef.armAfter), its ring flickers like a live wire
+                        e.go.transform.localPosition = new Vector3(x, y + e.r * 0.2f, -1);
+                        e.model.localRotation = Quaternion.Euler(0, p.age * 9f, 0);
+                        bool live = pd.armAfter <= 0 || p.age >= pd.armAfter;
+                        float k = live ? 0.6f + 0.4f * Mathf.Abs(Mathf.Sin(time * 23 + p.uid)) : 0.25f;
+                        e.core.SetColor("_Color", new Color(e.color.r, e.color.g, e.color.b, 1) * (0.4f + 0.6f * k));
+                        e.halo.SetColor("_Color", new Color(e.color.r, e.color.g, e.color.b, 0.4f * k));
+                        if (live && ((p.age + p.uid) % 9) == 0) effects.EnergyBurst(x, y + e.r * 0.4f, e.color, e.r * 0.5f);
+                        break;
+                    }
+                    case "darwinportal":
+                    {
+                        // opens over a few frames, swirling, facing the camera
+                        float open = Mathf.Clamp01((p.age + alpha) / 8f);
+                        e.go.transform.localPosition = new Vector3(x, y, -1);
+                        e.go.transform.localScale = Vector3.one * open;
+                        // (his own faces the camera and swirls by its own look; the singularity's rings spin)
+                        e.model.localRotation = e.portalOwn ? Quaternion.Euler(0, 180, Mathf.Sin(time * 3) * 4) : Quaternion.Euler(90, 0, 0) * Quaternion.Euler(0, p.age * 14f, 0);
+                        e.halo.SetColor("_Color", new Color(e.color.r, e.color.g, e.color.b, 0.3f + 0.15f * Mathf.Sin(time * 9)));
+                        break;
+                    }
                     case "smokering":
                     {
                         // faces the camera, turned a little the way it's going; widens and thins out as it drifts
@@ -464,6 +488,7 @@ namespace BrawlCircuit.View
         // Projectiles drawn as a spinning prop model: the model's size, and how big it's drawn per hitbox radius.
         static readonly Dictionary<string, (float size, float k)> PropShots = new Dictionary<string, (float, float)>
         {
+            { "rocks", (0.24f, 2.4f) }, { "banana", (0.234f, 2.6f) }, { "banana_gun", (0.278f, 2.6f) }, // Darwin's rock and his thrown banana gun
             { "rycandyb", (1f, 2f) }, { "rycandyg", (1f, 2f) }, { "rycandyo", (1f, 2f) }, // M&M's candies (1 across)
             { "lxbulb", (1f, 2.2f) }, { "lxball", (1f, 2f) }, // Luxo Jr.'s bulb and the Pixar ball (1 across)
             { "dhdiamond", (1f, 2.2f) }, // Diamondhead's thrown diamond (1 across)
@@ -593,6 +618,52 @@ namespace BrawlCircuit.View
                 tail.startColor = new Color(1, 1, 1, 0.9f);
                 tail.endColor = new Color(1, 1, 1, 0);
                 e.model = e.go.transform;
+                return e;
+            }
+            if (e.visual == "darwindisc") // Darwin's super disc: a dark metal puck with a glowing ring, sparking once it's armed
+            {
+                e.model = new GameObject("disc").transform;
+                e.model.SetParent(e.go.transform, false);
+                // the owner's disc model (props/darwin_disc1|2, from his props pack: 0.338 across), else a puck and ring
+                var dm = ModelLibrary.Get("assets/models/props/" + (p.id.StartsWith("discTwin") ? "darwin_disc2" : "darwin_disc1") + ".glb");
+                e.core = Mats.Unlit(new Color(e.color.r, e.color.g, e.color.b, 1), true);
+                if (dm != null)
+                {
+                    var m = dm.Instantiate(e.model);
+                    Mats.GlowParts(m);
+                    m.transform.localScale = Vector3.one * e.r * 2.6f / 0.338f;
+                }
+                else
+                {
+                    var puck = Mats.Primitive(PrimitiveType.Cylinder, e.model, Mats.Unlit(new Color(0.16f, 0.17f, 0.22f), false));
+                    puck.transform.localScale = new Vector3(2.2f, 0.18f, 2.2f) * e.r;
+                    var ring = Mats.Primitive(PrimitiveType.Cylinder, e.model, e.core);
+                    ring.transform.localScale = new Vector3(1.6f, 0.22f, 1.6f) * e.r;
+                }
+                e.halo = Mats.Glow(new Color(e.color.r, e.color.g, e.color.b, 0.35f));
+                var glow = Mats.Primitive(PrimitiveType.Sphere, e.model, e.halo);
+                glow.transform.localScale = new Vector3(3.2f, 0.6f, 3.2f) * e.r;
+                return e;
+            }
+            if (e.visual == "darwinportal") // Darwin's ultimate: a swirling portal stood on its edge
+            {
+                // his portal (props/darwin_portal, from his cinematic pack: 1.965 tall, stood on its base), else the singularity
+                var own = ModelLibrary.Get("assets/models/props/darwin_portal.glb");
+                var asset = own ?? ModelLibrary.Get("assets/models/props/singularity.glb");
+                e.model = new GameObject("portal").transform;
+                e.model.SetParent(e.go.transform, false);
+                if (asset != null)
+                {
+                    var m = asset.Instantiate(e.model);
+                    Mats.GlowParts(m);
+                    // (his: its base on the floor, so dropped by half its height to stand round the projectile's middle)
+                    if (own != null) { m.transform.localScale = Vector3.one * e.r * 2.6f / 1.965f; m.transform.localPosition = new Vector3(0, -e.r * 1.3f, 0); }
+                    else m.transform.localScale = Vector3.one * e.r * 2 / 0.96f;
+                }
+                e.portalOwn = own != null;
+                e.halo = Mats.Glow(new Color(e.color.r, e.color.g, e.color.b, 0.4f));
+                var glow = Mats.Primitive(PrimitiveType.Sphere, e.go.transform, e.halo);
+                glow.transform.localScale = new Vector3(2.4f, 2.4f, 0.4f) * e.r;
                 return e;
             }
             if (e.visual == "slowsign")

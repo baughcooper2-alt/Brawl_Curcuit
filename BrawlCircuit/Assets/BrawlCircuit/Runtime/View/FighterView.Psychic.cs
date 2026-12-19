@@ -54,7 +54,7 @@ namespace BrawlCircuit.View
 
         void BuildPsychic(Transform parent)
         {
-            if (def.id != "darwin") return;
+            if (def.id != "darwin" || !EffectsView.DarwinPsyFx) return;
             psyHand = Bone("hand.r");
             psyFootL = Bone("foot.l");
             psyFootR = Bone("foot.r");

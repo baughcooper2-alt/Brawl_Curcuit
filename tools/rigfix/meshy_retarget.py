@@ -245,7 +245,7 @@ def main(src_p, live_p, out_p, rep_p=None):
             for i in skin: rot[i].append(m2q(locR[i]))
             WP, _ = L.world({hip_l: hp}, locR)
             for key in ('hand.l', 'hand.r', 'foot.l', 'foot.r', 'toes.l', 'toes.r', 'head', 'brain_dome', 'hips', 'shoulder.r', 'shoulder.l'):
-                track[key].append(WP[li(key)].round(5).tolist())
+                if key in L.idx: track[key].append(WP[li(key)].round(5).tolist())  # (a target rig may lack some)
             fw = TW[hip_l] @ LRw[hip_l].T @ np.array([0, 0, 1.0])
             track['hips_fwd'].append(fw.round(4).tolist())
             track['hips_rot'].append((TW[hip_l] @ LRw[hip_l].T).round(5).tolist())

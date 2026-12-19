@@ -89,7 +89,7 @@ namespace BrawlCircuit.View
         static string ShotSheet(string charId, string id)
         {
             string sheet = null;
-            if (charId == "darwin" && id == "psyWave") sheet = "psy-wave-shot";
+            if (DarwinPsyFx && charId == "darwin" && id == "psyWave") sheet = "psy-wave-shot";
             else if (charId == "duddud" && id == "slug") sheet = "slug-shell";
             else if (charId == "duddud" && id != null && IsKokoRound(id)) sheet = "bullet-tracer";
             return sheet != null && HasSheet(sheet) ? sheet : null;
@@ -112,21 +112,21 @@ namespace BrawlCircuit.View
         // The polished pack's loops and trails for one fighter this tick (EffectsView.Moves.cs's UpdateMoveLoops):
         //  * charging a smash: the swirl drawing in round them and a twinkle at the front (Darwin: his violet orb in his palm);
         //  * a full Surge Meter: the ready aura rising round them;
-        //  * Darwin's Psychic Barrier (neutral air) and his reflecting side special: the violet hex dome while it's out;
+        //  * Darwin's Psychic Barrier (neutral air): the violet hex dome while it's out;
         //  * launched hard: puffs of smoke left behind them every few frames, fire once the launch is a fast one.
         void PolishedLoops(SimWorld w, Fighter f, CharacterDef def, MoveDef m, bool inMove, float h, float x, float y)
         {
             if (!f.IsActive) return;
-            bool darwin = f.charId == "darwin";
+            bool darwin = DarwinPsyFx && f.charId == "darwin";
             if (f.charging && (f.state == FState.ATTACK || f.state == FState.SPECIAL || f.state == FState.AIR_ATTACK))
             {
-                var hand = darwin ? bonePos?.Invoke(f.port, "hand.r") : null;
+                var hand = darwin && !FighterView.DarwinNewMove(f.move) ? bonePos?.Invoke(f.port, "hand.r") : null;
                 if (hand.HasValue) KeepLoop("sphere:" + f.port, "psy-sphere-charge", hand.Value.x, hand.Value.y, h * 0.6f, Color.white, false, -3.75f);
                 else KeepLoop("swirl:" + f.port, "charge-swirl", x, y + h * 0.55f, h * 1.3f, new Color(1, 1, 1, 0.8f), false, -3.5f);
                 KeepLoop("glint:" + f.port, "smash-charge-glint", x + f.facing * h * 0.35f, y + h * 0.8f, h * 0.55f, Color.white, false, -3.77f);
             }
             if (f.surge >= 100 - 1e-6) KeepLoop("aura:" + f.port, "final-ready-aura", x, y, h * 1.7f, new Color(1, 1, 1, 0.75f), false, -3.3f);
-            if (darwin && inMove && (f.move == "nair" || f.move == "sspecial") && m.hitboxes.Count > 0)
+            if (darwin && inMove && f.move == "nair" && m.hitboxes.Count > 0)
             {
                 int from = int.MaxValue, to = 0;
                 foreach (var hb in m.hitboxes) { from = Mathf.Min(from, hb.start); to = Mathf.Max(to, hb.end); }
@@ -287,7 +287,7 @@ namespace BrawlCircuit.View
                 bool inMove = (f.state == FState.SPECIAL || f.state == FState.ATTACK || f.state == FState.AIR_ATTACK)
                     && f.move != null && def.moves.TryGetValue(f.move, out m);
                 // Darwin's break: the calm dome over him while it's out
-                if (inMove && f.charId == "darwin" && f.move == "burst" && f.stateFrame <= 34)
+                if (DarwinPsyFx && inMove && f.charId == "darwin" && f.move == "burst" && f.stateFrame <= 34)
                     KeepLoop("dome:" + f.port, "psy-dome", x, y - 0.5f, h * 1.8f, Color.white, false, -3.4f);
                 // a move's armour on (Koko's Hydraulic Haymaker): the metal sheen across him
                 // (and the pack's clang once as it switches on)
@@ -297,7 +297,7 @@ namespace BrawlCircuit.View
                     KeepLoop("armor:" + f.port, "armor-shine", x, y + h * 0.5f, h * 1.1f, Color.white, f.facing < 0, -3.8f);
                 }
                 else armorShown.Remove(f.port);
-                if (f.charId == "darwin") DarwinLoops(f, inMove, h, x, y);
+                if (DarwinPsyFx && f.charId == "darwin") DarwinLoops(f, inMove, h, x, y);
                 PolishedLoops(w, f, def, m, inMove, h, x, y);
             }
             // Mind-Split's rings in flight: an orb on each

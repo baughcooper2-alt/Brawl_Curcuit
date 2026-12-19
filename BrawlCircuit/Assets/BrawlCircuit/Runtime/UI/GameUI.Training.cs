@@ -64,7 +64,7 @@ namespace BrawlCircuit
 
             Fill(new Rect(0, 0, w, h), new Color(0.01f, 0.02f, 0.05f, 0.6f), false);
             float pw = Mathf.Min(w - 40, 1100), rowH = 100;
-            float ph = 196 + Mathf.Max(1, dummies.Count) * (rowH + 8) + 10;
+            float ph = 222 + Mathf.Max(1, dummies.Count) * (rowH + 8) + 10;
             var r = new Rect((w - pw) / 2, Mathf.Max(16, (h - ph) / 2 - 16), pw, ph);
             GUI.Box(r, GUIContent.none, box);
             Title(new Vector2(r.x + 24, r.y + 10), "TRAINING");
@@ -91,9 +91,17 @@ namespace BrawlCircuit
             GUI.Label(new Rect(bx + 122, ry, 150, 40), SpotName(lab.spot), devVal);
             if (NavButton(new Rect(bx + 274, ry, 40, 40), "►", button)) lab.spot = Cycle(TrainingLab.Spots, lab.spot, 1);
             if (NavButton(new Rect(bx + 326, ry, 140, 40), "RESET NOW", button)) { game.TrainingReset(); game.paused = false; }
-            GUI.Label(new Rect(bx + 486, ry, pw - 526, 40), "KEYS:  0 reset  ·  2 hitboxes  ·  3 slow motion  ·  4 / 5 frame step", devLabel);
+            // the Frame Lab: frame step, onion-skin ghosts, the motion log (FighterView.FrameLab.cs)
+            if (NavButton(new Rect(bx + 486, ry, 150, 40), "FRAME STEP " + (game.stepMode ? "ON" : "OFF"), game.stepMode ? buttonOn : button))
+                game.SetFrameStep(!game.stepMode);
+            if (NavButton(new Rect(bx + 646, ry, 130, 40), "GHOSTS " + (game.ghosts ? "ON" : "OFF"), game.ghosts ? buttonOn : button))
+                game.ghosts = !game.ghosts;
+            if (NavButton(new Rect(bx + 786, ry, 170, 40), "MOTION LOG " + (game.motionLog ? "ON" : "OFF"), game.motionLog ? buttonOn : button))
+                game.motionLog = !game.motionLog;
+            GUI.Label(new Rect(bx, ry + 44, pw - 40, 22),
+                "KEYS:  0 reset  ·  2 hitboxes  ·  3 slow motion  ·  4 frame step, 5 next frame  ·  7 ghosts  ·  8 motion log  ·  F7 record the motion runs", devLabel);
 
-            float y0 = r.y + 186;
+            float y0 = r.y + 212;
             if (dummies.Count == 0)
                 GUI.Label(new Rect(r.x + 24, y0, pw - 48, rowH), "No training dummy: set a player to CPU on the fighter select to get one.", devName);
             for (int i = 0; i < dummies.Count; i++)
@@ -162,6 +170,22 @@ namespace BrawlCircuit
             if (NavButton(new Rect(lx + 50, y2, 40, bh), "◄", button)) { d.level = Mathf.Max(1, d.level - 1); Changed(); }
             GUI.Label(new Rect(lx + 92, y2, 44, bh), d.level.ToString(), devVal);
             if (NavButton(new Rect(lx + 138, y2, 40, bh), "►", button)) { d.level = Mathf.Min(9, d.level + 1); Changed(); }
+        }
+
+        // The Frame Lab's motion log (8 key / the menu): each fighter's last clip changes, newest first, bottom left.
+        void DrawMotionLog(SimWorld world, float h)
+        {
+            var sb = new System.Text.StringBuilder("MOTION LOG  (frame  from > to  fade  pose gap  carried motion  velocity break)\n");
+            int rows = 1;
+            foreach (var f in world.fighters)
+            {
+                var hist = BrawlCircuit.View.FighterView.MotionHistory[f.port % BrawlCircuit.View.FighterView.MotionHistory.Length];
+                sb.Append($"P{f.port + 1} {f.charId}\n"); rows++;
+                foreach (var line in hist) { sb.Append("  ").Append(line).Append('\n'); rows++; }
+            }
+            float bh = 12 + 16 * rows, y = h - bh - 12;
+            GUI.Box(new Rect(8, y, 900, bh), "", card);
+            GUI.Label(new Rect(14, y + 4, 900, bh), sb.ToString(), mono);
         }
 
         // In play: the tag, the last hit / combo card, and the combo being landed now (or the one just finished, fading).

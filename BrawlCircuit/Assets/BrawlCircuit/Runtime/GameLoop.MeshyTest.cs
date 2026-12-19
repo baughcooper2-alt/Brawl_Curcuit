@@ -1,8 +1,8 @@
 // =============================================================================
 // GameLoop.MeshyTest.cs - TEMPORARY test harness for the Meshy motion pack on the live Darwin (training mode only).
-// Nothing here changes the live model, models.json or any saved data: the clips come from a separate test file
-// (StreamingAssets/models/meshytest_anims.glb, made by tools/rigfix/meshy_retarget.py) and the mapping is applied to
-// this match's Darwin views only, and undone when it's switched off (or the match is rebuilt).
+// Darwin's model is now the Meshy one (tools/rigfix/meshy_swap.py): his clips are the old moves retargeted onto it plus
+// the Meshy clips as authored, named "Meshy_<name>". This harness shows those and maps them onto states and moves for
+// this match's Darwin views only (undone when it's switched off, or the match is rebuilt); it saves nothing.
 //
 //   F10      clip viewer on / off: the first Darwin in the match loops the chosen Meshy clip at the gameplay camera
 //   [  ]     previous / next clip          (4 frame step, 5 next frame, 3 slow motion and 7 ghosts work as usual)
@@ -10,7 +10,7 @@
 //            big hits (Hit_Reaction, the blow-back: a heavy grounded hit plays it out as "hitStagger", a launch holds its
 //            pose as "hitHeavy"), forward smash (Calculated Haymaker) and side special
 //            (Tesla Banana Tap Throw), each attack's impact set to the contact frame found in the clip
-// Remove this file, FighterView.MeshyTest.cs and the three hook lines (search "MeshyTest") when the test is done.
+// Remove this file, FighterView.MeshyTest.cs and the hook lines (search "MeshyTest") when the test is done.
 // =============================================================================
 using System.Collections.Generic;
 using BrawlCircuit.Sim;
@@ -26,8 +26,8 @@ namespace BrawlCircuit
         // second as authored; x2 for sim frames at native speed)
         static readonly (string clip, string note)[] MeshyClips =
         {
-            ("Calcualted_Haymaker", "one strike: f7 left-fist spinning backhand at head height (~14 ahead, 22 up); no gut punch / uppercut found"),
-            ("Tesla_Banana__Tap_Throw_", "underhand: hand low f17-18, release ~f19 rising; feet slide ~20% body height (not planted)"),
+            ("Calcualted_Haymaker", "one strike: f7 left-fist spinning backhand at head height; no gut punch / uppercut found"),
+            ("Tesla_Banana__Tap_Throw_", "underhand: hand low f17-18, release ~f19 rising; feet slide ~11% body height (not planted)"),
             ("Tesla_Banana__Magnetic_Trap_", "left hand peak f23"),
             ("Cranial_Guard", "guard up f6-7, down f54-55"),
             ("Gravity_Gauntlet", "left hand peaks f10, f31"),
@@ -62,7 +62,7 @@ namespace BrawlCircuit
             new Dictionary<FighterView, List<(string, bool, string, float)>>();
         GUIStyle meshyStyle;
 
-        static string MeshyRef(string clip) => FighterView.MeshyLib + "Meshy_" + clip;
+        static string MeshyRef(string clip) => "Meshy_" + clip; // (the Meshy clips as authored, inside darwin.glb: tools/rigfix/meshy_swap.py)
 
         static bool IsDarwin(Fighter f) => f.charId == "darwin";
 

@@ -57,98 +57,123 @@
       }
     },
     "darwin": {
-      "_note": "Telekinesis: every hit is a magic spark in his violet, swings leave a beam of light (a projected force, not a limb), the smashes and Gravity Crush land with a crit / meteor. Palette #351064 #7928CA #B65CFF #F0D5FF.",
+      "_note": "New moveset (docs/darwin-moveset.md): physical hits use the Normal presets by weight, his gadget and electric moves the Electric ones (Resources/BrawlCircuit/VfxPresets). The old violet psychic look is retired.",
       "attack": {
-        "spark": "magic",
-        "glint": "#b65cff",
-        "trail": "#b65cff",
-        "trailStyle": "beam",
-        "trailRim": "#f0d5ff",
-        "layer": "mat_magic",
-        "layerVolume": 0.45,
-        "swing": "swing_energy",
-        "noFire": true
+        "preset": "Normal_Medium",
+        "swing": "swing_strike"
       },
       "moves": {
         "jab1": {
-          "spark": "energy",
-          "layerVolume": 0.3,
-          "swing": "swing_light"
+          "preset": "Normal_Light"
         },
         "jab2": {
-          "spark": "energy",
-          "layerVolume": 0.3,
-          "swing": "swing_light",
-          "trailStyle": "standard"
-        },
-        "jab3": {
-          "impact": "whack",
-          "trailScale": 1.3
-        },
-        "dashAttack": {
-          "trailStyle": "heavy",
-          "trailScale": 1.6,
-          "layer2": "mat_wind",
-          "layer2Volume": 0.3
+          "preset": "Normal_Light"
         },
         "ftilt": {
-          "trailScale": 1.4
-        },
-        "utilt": {
-          "trailScale": 1.3
+          "preset": "Normal_Light"
         },
         "dtilt": {
-          "layer2": "mat_wind",
-          "layer2Volume": 0.3,
-          "trailStyle": "wind"
+          "preset": "Normal_Light"
+        },
+        "pummel": {
+          "preset": "Normal_Light"
+        },
+        "jab3": {
+          "preset": "Normal_Medium",
+          "impact": "whack"
+        },
+        "utilt": {
+          "preset": "Normal_Medium"
+        },
+        "dashAttack": {
+          "preset": "Normal_Medium"
+        },
+        "bair": {
+          "preset": "Normal_Medium",
+          "impact": "whack"
+        },
+        "uair": {
+          "preset": "Normal_Medium"
+        },
+        "getupAttack": {
+          "preset": "Normal_Medium"
+        },
+        "getupAttackDown": {
+          "preset": "Normal_Medium"
+        },
+        "getupAttackTrip": {
+          "preset": "Normal_Medium"
+        },
+        "ledgeAttack": {
+          "preset": "Normal_Medium"
+        },
+        "grab": {
+          "preset": "Normal_Medium"
+        },
+        "dashGrab": {
+          "preset": "Normal_Medium"
+        },
+        "fthrow": {
+          "preset": "Normal_Medium"
+        },
+        "bthrow": {
+          "preset": "Normal_Medium"
+        },
+        "uthrow": {
+          "preset": "Normal_Medium"
+        },
+        "dthrow": {
+          "preset": "Normal_Medium"
         },
         "fsmash": {
-          "impact": "kraack",
-          "trailStyle": "heavy",
-          "trailScale": 2.2,
+          "preset": "Normal_Heavy",
           "critHitboxes": [
             0
           ],
-          "layer2": "mat_rock",
-          "layer2Volume": 0.25
-        },
-        "usmash": {
-          "impact": "kraack",
-          "trailScale": 1.8,
-          "critHitboxes": [
-            3
-          ]
+          "impact": "kraack"
         },
         "dsmash": {
-          "impact": "kraack",
-          "layer2": "mat_rock",
-          "layer2Volume": 0.45,
-          "trailStyle": "wind"
-        },
-        "nair": {
-          "trailStyle": "electric",
-          "trailBoth": true
+          "preset": "Normal_Heavy",
+          "impact": "kraack"
         },
         "fair": {
-          "impact": "whack",
-          "trailStyle": "heavy",
-          "trailScale": 1.8
+          "preset": "Normal_Heavy",
+          "impact": "whack"
         },
-        "bair": {
-          "impact": "whack",
-          "trailScale": 1.4
-        },
-        "uair": {
-          "trailScale": 1.3
+        "usmash": {
+          "preset": "Normal_Heavy",
+          "critHitboxes": [
+            1
+          ],
+          "impact": "kraack"
         },
         "dair": {
-          "impact": "meteor",
-          "trailBoth": true,
-          "trailScale": 1.5
+          "preset": "Normal_Heavy",
+          "impact": "meteor"
         },
-        "proj:*": {
-          "spark": "magic",
-          "layer": "mat_magic"
+        "nair": {
+          "preset": "Electric_Light"
+        },
+        "dspecial": {
+          "preset": "Electric_Light"
+        },
+        "counterHit": {
+          "preset": "Electric_Light"
+        },
+        "sspecial": {
+          "preset": "Electric_Light"
+        },
+        "nspecial": {
+          "preset": "Electric_Heavy"
+        },
+        "uspecial": {
+          "preset": "Electric_Heavy"
+        },
+        "breaker": {
+          "preset": "Electric_Heavy"
+        },
+        "breakerFinish": {
+          "preset": "Electric_Heavy"
         }
       }
     },

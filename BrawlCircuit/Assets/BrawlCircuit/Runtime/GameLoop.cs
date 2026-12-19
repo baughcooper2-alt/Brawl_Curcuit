@@ -201,6 +201,14 @@ namespace BrawlCircuit
             PlayerPrefs.Save();
         }
 
+        // OPTIONS > FX ART: the new 60 fps effect pack (StreamingAssets/fx60), or the old effects (EffectsView.Fx60.cs)
+        public void SetFx60(bool on)
+        {
+            View.EffectsView.Fx60On = on;
+            PlayerPrefs.SetInt("bc.fx60", on ? 1 : 0);
+            PlayerPrefs.Save();
+        }
+
         public void SetReducedMotion(bool on)
         {
             reducedMotion = on;
@@ -383,6 +391,7 @@ namespace BrawlCircuit
             if (Array.IndexOf(StageFilters, stageFilter) < 0) stageFilter = -1;
             performance = Gfx.Current.particles; // (SETTINGS > GRAPHICS > PARTICLES; the old "bc.performance" key carried over)
             reducedMotion = PlayerPrefs.GetInt("bc.reducedMotion", 0) == 1;
+            View.EffectsView.Fx60On = PlayerPrefs.GetInt("bc.fx60", 1) == 1;
             selectBgStill = PlayerPrefs.GetInt("bc.selectBgStill", 0) == 1;
             randomOff.Clear();
             foreach (var id in PlayerPrefs.GetString("bc.randomOff", "").Split(',')) if (id.Length > 0) randomOff.Add(id);

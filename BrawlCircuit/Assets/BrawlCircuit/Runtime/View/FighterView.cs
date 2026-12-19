@@ -1363,6 +1363,14 @@ namespace BrawlCircuit.View
                     || (element != null && kv.Key == PropKey("cjsym_" + element, "head"));
                 if (kv.Value.activeSelf != on) kv.Value.SetActive(on);
                 if (on) AnimateProp(kv.Key, mv, kv.Key == active || kv.Key == active2);
+                // Darwin's gauntlet build: the workpiece held between his hands (it keeps the building hand's turn), until
+                // it goes on that hand
+                if (on && kv.Key == active && mv.gauntlet != null && bones.TryGetValue(Clean("hand.l"), out var hl) && bones.TryGetValue(Clean("hand.r"), out var hr))
+                {
+                    var pt = kv.Value.transform;
+                    pt.localPosition = Vector3.zero;
+                    pt.position += (hl.position + hr.position) * 0.5f - (mv.gauntlet == "left" ? hl.position : hr.position);
+                }
                 // a prop left where it was from propStayFrom on (Jack's cannon stays put as it fires him up out of it)
                 if (on && kv.Key == active && mv.propStayFrom >= 0)
                 {

@@ -485,6 +485,7 @@ namespace BrawlCircuit.Sim
                 a.lastLandedInstance = src.instance;
                 a.stats.attacksLanded++;
             }
+            if (a.port != v.port) a.landedAt = w.frame;
             w.CheckEndo(v);
             // the crewmate keeps the last ability that hit him (attack, projectile, throw, counter...) to replay with his side special
             if (vdef.copiesHits && src.copy != null && a.port != v.port)
@@ -1355,7 +1356,7 @@ namespace BrawlCircuit.Sim
                 var pdef = GameData.Character(p.charId).projectiles[p.id];
                 if (pdef.hitFrames > 0 && p.age > pdef.hitFrames) continue; // done hitting (the SLOW sign just stands there)
                 double shrink = Projectiles.Shrink(p, pdef); // a melting snowball: smaller and weaker the older it is
-                var cap = new Capsule { ax = p.x, ay = p.y, bx = p.prevX, by = p.prevY, r = (pdef.grow ? pdef.r * p.power : pdef.r) * shrink }; // a packed snowball is bigger
+                var cap = new Capsule { ax = p.x, ay = p.y, bx = p.prevX, by = p.prevY, r = (pdef.grow ? pdef.r * p.power : pdef.r) * shrink * p.big }; // a packed snowball is bigger (an overcharged shot too)
                 if (pdef.trigger >= 0 && !Projectiles.Deployed(p, pdef)) continue; // a trap that hasn't sprung
                 if (p.span > 0) // stuck flat on a face (Jonesy's traps): it hits all along it, a band r * 1.2 deep in front
                 {

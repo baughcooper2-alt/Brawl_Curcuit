@@ -115,6 +115,8 @@ namespace BrawlCircuit.Sim
         public int buffInstance = -1;    // ...the move instance that's spending it (all its hits get it)
         public bool tripped, downFaceDown; // how he went down: tripped (a trip hit), on his front (the get-up attack picked: Luxo Jr.'s)
         public bool downTrip;            // ...tripped, kept until he's up (the view's trip get-up; tripped itself is spent on the get-up attack)
+        public int overcharge;           // Koko: overcharged shots left (OverchargeSpec)
+        public int landedAt = -9999;     // the frame (SimWorld.frame) this fighter last landed a hit on someone
         public int gauntletR, gauntletL; // Darwin's gauntlets: punches left on each (0: none on that hand; GauntletSpec)
         public bool gauntletDone;        // ...this build's gauntlet is on (past the point its shield cancel works)
         public int eureka;               // Darwin's Eureka stacks (EurekaSpec)

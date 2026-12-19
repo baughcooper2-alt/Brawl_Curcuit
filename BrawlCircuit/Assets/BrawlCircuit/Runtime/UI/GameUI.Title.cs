@@ -551,7 +551,13 @@ namespace BrawlCircuit
                 game.SetReducedMotion(!game.reducedMotion);
                 game.PlayUi("sfx/UI/rollover2", 0.35f);
             }
-            if (NavButton(new Rect(r.x + 28, by + 290, bw, 46), "◄  BACK (Esc · B)", button)) screen = settingsHome;
+            // FX ART: the new effect pack, or the old effects (for comparing in a play-test)
+            if (NavButton(new Rect(r.x + 28, by + 270, bw, 46), "FX ART:  " + (View.EffectsView.Fx60On ? "NEW" : "OLD"), button))
+            {
+                game.SetFx60(!View.EffectsView.Fx60On);
+                game.PlayUi("sfx/UI/rollover2", 0.35f);
+            }
+            if (NavButton(new Rect(r.x + 28, by + 336, bw, 46), "◄  BACK (Esc · B)", button)) screen = settingsHome;
         }
     }
 }

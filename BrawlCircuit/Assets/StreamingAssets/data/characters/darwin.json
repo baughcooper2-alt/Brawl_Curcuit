@@ -2130,11 +2130,17 @@
           "x": 0.0
         },
         {
-          "f": 312,
+          "f": 300,
           "t": "gauntlet"
         }
       ],
-      "hitboxes": []
+      "hitboxes": [],
+      "prop": "gauntlet_r_build",
+      "propBone": "hand.r",
+      "propClip": "Gauntlet_BuildRight",
+      "propFrom": 28,
+      "propUntil": 299,
+      "animAt": 300
     },
     "counterHit": {
       "kind": "special",
@@ -2762,11 +2768,17 @@
           "x": 0.0
         },
         {
-          "f": 312,
+          "f": 300,
           "t": "gauntlet"
         }
       ],
-      "hitboxes": []
+      "hitboxes": [],
+      "prop": "gauntlet_l_build",
+      "propBone": "hand.l",
+      "propClip": "Gauntlet_BuildLeft",
+      "propFrom": 28,
+      "propUntil": 299,
+      "animAt": 300
     },
     "nairPlain": {
       "kind": "air",

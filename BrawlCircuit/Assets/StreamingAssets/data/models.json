@@ -153,56 +153,13 @@
       "look": "painted",
       "tintAmt": 0,
       "rimAmt": 0.45,
-      "credit": "Original Brawl Circuit fighter (owner-supplied model, rigged 2026-12)",
+      "credit": "Original Brawl Circuit fighter (owner-supplied model and animation pack v5, 2026-12-19)",
       "strides": {
-        "walk": 1.115,
-        "run": 2.044,
-        "dash": 2.044,
-        "walkSlow": 0.17
-      },
-      "skinDefault": "Base",
-      "skins": [
-        {
-          "name": "Cobalt",
-          "texture": "textures/duddud/cobalt.jpg",
-          "material": "Koko_Rebuilt_Toon",
-          "swatch": [
-            0.26,
-            0.485,
-            0.827
-          ]
-        },
-        {
-          "name": "Jade",
-          "texture": "textures/duddud/jade.jpg",
-          "material": "Koko_Rebuilt_Toon",
-          "swatch": [
-            0.235,
-            0.687,
-            0.517
-          ]
-        },
-        {
-          "name": "Royal",
-          "texture": "textures/duddud/royal.jpg",
-          "material": "Koko_Rebuilt_Toon",
-          "swatch": [
-            0.634,
-            0.313,
-            0.755
-          ]
-        },
-        {
-          "name": "Arctic",
-          "texture": "textures/duddud/arctic.jpg",
-          "material": "Koko_Rebuilt_Toon",
-          "swatch": [
-            0.665,
-            0.748,
-            0.809
-          ]
-        }
-      ]
+        "walk": 0.75,
+        "walkSlow": 0.75,
+        "run": 0.9,
+        "dash": 0.9
+      }
     }
   },
   "rigs": {
@@ -647,7 +604,7 @@
         ],
         "dspecial": [
           "Darwin_V3_Special_Down_GauntletBuildRight",
-          0.0033
+          1.0
         ],
         "counterHit": [
           "Darwin_CounterHit",
@@ -731,7 +688,7 @@
         ],
         "dspecialLeft": [
           "Darwin_V3_Special_Down_GauntletBuildLeft",
-          0.0033
+          1.0
         ],
         "dspecialLeftEquip": [
           "Darwin_V3_Special_Down_GauntletEquipLeft",
@@ -759,20 +716,20 @@
       "anims": null,
       "rootBone": "hips",
       "states": {
-        "idle": "DudDud_Idle",
-        "walk": "DudDud_Walk",
-        "run": "DudDud_Run",
-        "dash": "DudDud_Run",
-        "jumpSquat": "DudDud_JumpSquat",
-        "air": "DudDud_Air",
-        "fall": "DudDud_Fall",
-        "land": "DudDud_Land",
-        "lie": "DudDud_Lie",
+        "idle": "Koko_V5_idle",
+        "walk": "Koko_V5_walk",
+        "run": "Koko_V5_sprint",
+        "dash": "Koko_V5_sprint",
+        "jumpSquat": "Koko_V5_jump_start",
+        "air": "Koko_V5_jump_air",
+        "fall": "Koko_V5_fall_loop",
+        "land": "Koko_V5_land_soft",
+        "lie": "Koko_V5_downed_face_up",
         "lieDown": "DudDud_LieDown",
         "getUp": "DudDud_GetUp",
-        "grabHold": "DudDud_GrabHold",
-        "hang": "DudDud_Hang",
-        "ledgeWait": "DudDud_Hang",
+        "grabHold": "Koko_V5_stow_for_grab",
+        "hang": "Koko_V5_ledge_hang",
+        "ledgeWait": "Koko_V5_ledge_hang",
         "shield": "DudDud_Shield",
         "shieldHit": "DudDud_ShieldHit",
         "shieldOff": "DudDud_ShieldOff",
@@ -783,7 +740,7 @@
         "rollBack": "DudDud_RollBack",
         "airDodge": "DudDud_AirDodge",
         "parry": "DudDud_Parry",
-        "hit": "DudDud_Hit",
+        "hit": "Koko_V5_hitstun_light",
         "hitHeavy": "DudDud_HitHeavy",
         "tumble": "DudDud_Tumble",
         "thrown": "DudDud_Thrown",
@@ -796,10 +753,10 @@
         "skid": "DudDud_Skid",
         "runStart": "DudDud_RunStart",
         "crouchDown": "DudDud_CrouchDown",
-        "crouch": "DudDud_Crouch",
+        "crouch": "Koko_V5_crouch_hold",
         "djump": "DudDud_DJump",
         "fallSpecial": "DudDud_FallSpecial",
-        "landFallSpecial": "DudDud_LandFallSpecial",
+        "landFallSpecial": "Koko_V5_land_hard",
         "respawn": "DudDud_Respawn",
         "captured": "DudDud_Captured",
         "capturedHit": "DudDud_CapturedHit",
@@ -811,170 +768,204 @@
         "idleFidget": "DudDud_IdleFidget",
         "shieldOn": "DudDud_ShieldOn",
         "crouchUp": "DudDud_CrouchUp",
-        "initialDash": "DudDud_InitialDash",
+        "initialDash": "Koko_V5_sprint",
         "dashTurn": "DudDud_DashTurn",
-        "walkSlow": "DudDud_WalkSlow"
+        "walkSlow": "Koko_V5_walk",
+        "crawl": "Koko_V5_crawl",
+        "lieFaceDown": "Koko_V5_downed_face_down"
       },
       "moves": {
+        "counterHit": [
+          "Koko_V5_dash_attack",
+          0.303
+        ],
         "jab1": [
-          "DudDud_Jab1",
-          0.286
+          "Koko_V5_jab_1",
+          0.294
         ],
         "jab2": [
-          "DudDud_Jab2",
-          0.286
+          "Koko_V5_jab_2",
+          0.316
         ],
         "jab3": [
-          "DudDud_Jab3",
-          0.085
-        ],
-        "dashAttack": [
-          "DudDud_DashAttack",
-          0.205
-        ],
-        "ftilt": [
-          "DudDud_FTilt",
-          0.323
-        ],
-        "utilt": [
-          "DudDud_UTilt",
-          0.276
-        ],
-        "dtilt": [
-          "DudDud_DTilt",
-          0.222
-        ],
-        "fsmash": [
-          "DudDud_FSmash",
-          0.364
-        ],
-        "usmash": [
-          "DudDud_USmash",
-          0.298
-        ],
-        "dsmash": [
-          "DudDud_DSmash",
-          0.286
-        ],
-        "nair": [
-          "DudDud_NAir",
-          0.108
-        ],
-        "fair": [
-          "DudDud_FAir",
-          0.308
-        ],
-        "bair": [
-          "DudDud_BAir",
-          0.205
-        ],
-        "uair": [
-          "DudDud_UAir",
-          0.242
-        ],
-        "dair": [
-          "DudDud_DAir",
+          "Koko_V5_jab_3",
           0.333
         ],
+        "rapidJab": [
+          "Koko_V5_rapid_jab",
+          0.167
+        ],
+        "rapidJabFinisher": [
+          "Koko_V5_rapid_jab_finisher",
+          0.447
+        ],
+        "dashAttack": [
+          "Koko_V5_dash_attack",
+          0.303
+        ],
+        "ftilt": [
+          "Koko_V5_f_tilt",
+          0.333
+        ],
+        "utilt": [
+          "Koko_V5_u_tilt",
+          0.192
+        ],
+        "dtilt": [
+          "Koko_V5_d_tilt",
+          0.333
+        ],
+        "fsmash": [
+          "Koko_V5_f_smash",
+          0.393
+        ],
+        "usmash": [
+          "Koko_V5_u_smash",
+          0.408
+        ],
+        "dsmash": [
+          "Koko_V5_d_smash",
+          0.34
+        ],
+        "nair": [
+          "Koko_V5_n_air",
+          0.306
+        ],
+        "fair": [
+          "Koko_V5_f_air",
+          0.303
+        ],
+        "bair": [
+          "Koko_V5_b_air",
+          0.333
+        ],
+        "uair": [
+          "Koko_V5_u_air",
+          0.312
+        ],
+        "dair": [
+          "Koko_V5_d_air",
+          0.308
+        ],
         "grab": [
-          "DudDud_Grab",
-          0.182
+          "Koko_V5_grab_stand",
+          0.296
         ],
         "dashGrab": [
-          "DudDud_DashGrab",
-          0.22
-        ],
-        "pummel": [
-          "DudDud_Pummel",
-          0.231
-        ],
-        "fthrow": [
-          "DudDud_FThrow",
-          0.355
-        ],
-        "bthrow": [
-          "DudDud_BThrow",
-          0.351
-        ],
-        "uthrow": [
-          "DudDud_UThrow",
-          0.351
-        ],
-        "dthrow": [
-          "DudDud_DThrow",
-          0.436
-        ],
-        "getupAttack": [
-          "DudDud_GetupAttack",
-          0.388
-        ],
-        "getupAttackDown": [
-          "DudDud_GetupAttackDown",
-          0.388
-        ],
-        "getupAttackTrip": [
-          "DudDud_GetupAttackTrip",
-          0.267
-        ],
-        "ledgeAttack": [
-          "DudDud_LedgeAttack",
-          0.407
-        ],
-        "nspecial": [
-          "DudDud_NSpecial",
-          0.227
-        ],
-        "sspecial": [
-          "DudDud_SSpecial",
-          0.243
-        ],
-        "uspecial": [
-          "DudDud_USpecial",
-          0.077
+          "Koko_V5_grab_dash",
+          0.364
         ],
         "pivotGrab": [
-          "DudDud_Grab",
-          0.182
+          "Koko_V5_grab_pivot",
+          0.333
+        ],
+        "pummel": [
+          "Koko_V5_pummel",
+          0.368
+        ],
+        "fthrow": [
+          "Koko_V5_throw_f",
+          0.404
+        ],
+        "bthrow": [
+          "Koko_V5_throw_b",
+          0.476
+        ],
+        "uthrow": [
+          "Koko_V5_throw_u",
+          0.291
+        ],
+        "dthrow": [
+          "Koko_V5_throw_d",
+          0.417
+        ],
+        "getupAttack": [
+          "Koko_V5_getup_attack_face_up",
+          0.333
+        ],
+        "getupAttackDown": [
+          "Koko_V5_getup_attack_face_down",
+          0.289
+        ],
+        "getupAttackTrip": [
+          "Koko_V5_getup_attack_trip",
+          0.333
+        ],
+        "ledgeAttack": [
+          "Koko_V5_ledge_attack",
+          0.432
+        ],
+        "nspecial": [
+          "Koko_V5_n_special_twin_blaster_volley",
+          0.387
+        ],
+        "sspecial": [
+          "Koko_V5_s_special_servo_slam",
+          0.326
+        ],
+        "uspecial": [
+          "Koko_V5_u_special_recoil_jetpack",
+          0.229
         ],
         "dspecial": [
-          "DudDud_DSpecial",
-          0.282
+          "Koko_V5_d_special_reload",
+          0.767
         ],
-        "counterHit": [
-          "DudDud_CounterHit",
-          0.143
-        ],
-        "breaker": [
-          "DudDud_Breaker",
-          0.204
-        ],
-        "breakerThrow": [
-          "DudDud_BreakerThrow",
-          0.372
-        ],
-        "tauntUp": [
-          "DudDud_TauntUp",
-          0.237
-        ],
-        "burst": [
-          "DudDud_Burst",
-          0.051
+        "dspecialTap": [
+          "Koko_V5_d_special_tap",
+          0.273
         ],
         "nspecialAmp": [
-          "DudDud_NSpecial",
-          0.227
+          "Koko_V5_n_special_twin_blaster_volley",
+          0.387
         ],
         "sspecialAmp": [
-          "DudDud_SSpecial",
-          0.243
+          "Koko_V5_s_special_servo_slam",
+          0.326
         ],
         "uspecialAmp": [
-          "DudDud_USpecial",
-          0.077
+          "Koko_V5_u_special_recoil_jetpack",
+          0.229
         ],
         "dspecialAmp": [
-          "DudDud_DSpecial",
-          0.282
+          "Koko_V5_d_special_tap",
+          0.273
+        ],
+        "burst": [
+          "Koko_V5_u_special_recoil_jetpack",
+          0.229
+        ],
+        "tauntUp": [
+          "Koko_V5_emote_up",
+          0.3
+        ],
+        "tauntDown": [
+          "Koko_V5_emote_down",
+          0.3
+        ],
+        "tauntSide": [
+          "Koko_V5_emote_right",
+          0.3
+        ],
+        "tauntLeft": [
+          "Koko_V5_emote_left",
+          0.3
+        ],
+        "super1": [
+          "Koko_V5_super_1_rapid_fire_barrage",
+          0.238
+        ],
+        "super2Lunge": [
+          "Koko_V5_super_2_lunge",
+          0.8
+        ],
+        "super2Combo": [
+          "Koko_V5_super_2_robo_pummel_combo",
+          0.609
+        ],
+        "breaker": [
+          "Koko_V5_final_smash_full_arsenal_overdrive",
+          0.787
         ]
       }
     }

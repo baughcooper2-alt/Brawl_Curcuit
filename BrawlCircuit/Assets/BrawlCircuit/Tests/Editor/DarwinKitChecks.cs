@@ -345,7 +345,8 @@ namespace BrawlCircuit.Tests
             Drive(w, 1, k => I(0, 0, Btn.TauntLeft), k => I(0, 0, Btn.TauntLeft));
             if (a.move != "tauntLeft") return "d-pad left isn't his left taunt (" + a.move + ")";
             var r = w.fighters[1];
-            if (GameData.Character("duddud").Move("tauntSide") != null && r.move != "tauntSide") return "DudDud didn't fall back on his side taunt (" + r.move + ")";
+            string want = GameData.Character("duddud").Move("tauntLeft") != null ? "tauntLeft" : "tauntSide"; // (his own left emote, or his side one)
+            if (r.move != want) return "Koko didn't play his " + want + " (" + r.move + ")";
             return null;
         }
 

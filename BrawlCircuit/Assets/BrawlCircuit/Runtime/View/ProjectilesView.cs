@@ -584,7 +584,7 @@ namespace BrawlCircuit.View
 
         Entry Create(Projectile p, ProjectileDef pd, CharacterDef maker)
         {
-            var e = new Entry { visual = pd.visual ?? "orb", color = Mats.Hex(pd.color), r = Mathf.Max(2.5f, (float)(pd.r * p.power)) };
+            var e = new Entry { visual = pd.visual ?? "orb", color = Mats.Hex(pd.color), r = Mathf.Max(2.5f, (float)(pd.r * p.power * p.big)) };
             if (EffectsView.DrawsShot(p.charId, p.id)) e.visual = "none"; // the art pack's looping sheet is the shot (EffectsView.Moves.cs, KeepShot)
             if (e.visual == "clone")
             {

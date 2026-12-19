@@ -291,7 +291,7 @@ def main(src_p, live_p, out_p, rep_p=None):
             for tg in p.get('targets', []): keep_acc.update(tg.values())
     for s in out.get('skins', []):
         if 'inverseBindMatrices' in s: keep_acc.add(s['inverseBindMatrices'])
-    keep_view = {out['accessors'][a]['bufferView'] for a in keep_acc}
+    keep_view = {out['accessors'][a]['bufferView'] for a in keep_acc if 'bufferView' in out['accessors'][a]}  # (an all-zero accessor has none)
     keep_view.update(im['bufferView'] for im in out.get('images', []) if 'bufferView' in im)
     nb = bytearray(); vmap = {}; views = []
     for vi, v in enumerate(out['bufferViews']):
@@ -305,7 +305,8 @@ def main(src_p, live_p, out_p, rep_p=None):
     amap = {}; accs = []
     for ai, a in enumerate(out['accessors']):
         if ai not in keep_acc: continue
-        na = dict(a); na['bufferView'] = vmap[a['bufferView']]
+        na = dict(a)
+        if 'bufferView' in a: na['bufferView'] = vmap[a['bufferView']]
         amap[ai] = len(accs); accs.append(na)
     for m in out.get('meshes', []):
         for p in m['primitives']:

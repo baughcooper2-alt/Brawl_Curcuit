@@ -45,6 +45,22 @@ namespace BrawlCircuit.Sim
         }
 
         // Down special for a fighter with gauntlets: the right hand's build, then the left's, then nothing.
+        // Koko's down special used mid-combo (within OverchargeSpec.window of landing a hit): the shockwave tap instead of the reload.
+        public static string OverchargeMove(SimWorld w, Fighter f, CharacterDef def, string id)
+        {
+            var oc = def.overcharge;
+            if (oc == null || id != "dspecial" || oc.tapMove == null || def.Move(oc.tapMove) == null) return id;
+            return w.frame - f.landedAt <= oc.window ? oc.tapMove : id;
+        }
+
+        // "overcharge": Koko's reload done, his next shots overcharged.
+        public void Overcharge(Fighter f, CharacterDef def)
+        {
+            if (def.overcharge == null) return;
+            f.overcharge = def.overcharge.shots;
+            events.Add(new SimEvent { type = "overcharge", port = f.port, x = f.x, y = f.y + def.height * 0.6, level = f.overcharge });
+        }
+
         public static string GauntletMove(Fighter f, CharacterDef def, string id)
         {
             if (def.gauntlets == null || id != "dspecial") return id;

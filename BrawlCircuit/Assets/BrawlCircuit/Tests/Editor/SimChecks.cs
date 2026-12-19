@@ -866,6 +866,7 @@ namespace BrawlCircuit.Tests
             foreach (var c in OnlineChecks.All()) yield return c;
             foreach (var c in RosterChecks.All()) yield return c;
             foreach (var c in DarwinKitChecks.All()) yield return c;
+            foreach (var c in KokoKitChecks.All()) yield return c;
             foreach (var c in MenuNavChecks.All()) yield return c;
             yield return ("Move Lab quick start: every recipe and choice makes a sound move", RecipeChecks.EveryMixWorks);
         }

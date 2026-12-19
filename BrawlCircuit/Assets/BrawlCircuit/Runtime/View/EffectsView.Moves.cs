@@ -37,7 +37,7 @@ namespace BrawlCircuit.View
         }
 
         // A loop kept at (x, y) (its pivot there) this tick; made the first tick it's wanted.
-        void KeepLoop(string key, string sheet, float x, float y, float size, Color tint, bool flip = false, float z = -3.6f)
+        void KeepLoop(string key, string sheet, float x, float y, float size, Color tint, bool flip = false, float z = -3.6f, bool phases = true)
         {
             loopsWanted.Add(key);
             if (!moveLoops.TryGetValue(key, out var l) || l.fx == null || l.fx.go == null)
@@ -48,16 +48,29 @@ namespace BrawlCircuit.View
                 if (fx == null) return;
                 l = (fx, PivotOffset(d, size * d.scale, 0, flip));
                 moveLoops[key] = l;
+                // a "-loop" with a "-start" and an "-end" (the new pack's): the start once now, the end once as it goes
+                string real = Fx60Resolve(sheet);
+                if (phases && real != null && real.EndsWith("-loop"))
+                {
+                    string stem = real.Substring(0, real.Length - 5);
+                    if (LoadSheet(stem + "-start") != null) Sheet(stem + "-start", x, y, size, tint, true, 0, flip, 1, z + 0.001f);
+                    if (LoadSheet(stem + "-end") != null) loopEnds[key] = (stem + "-end", size, tint, flip, z);
+                }
             }
             l.fx.go.transform.localPosition = new Vector3(x + l.off.x, y + l.off.y, z);
+            if (loopEnds.TryGetValue(key, out var le)) loopEndAt[key] = new Vector2(x, y);
         }
+
+        // the loops that play an end as they go (KeepLoop), and where each was last kept
+        readonly Dictionary<string, (string sheet, float size, Color tint, bool flip, float z)> loopEnds = new Dictionary<string, (string, float, Color, bool, float)>();
+        readonly Dictionary<string, Vector2> loopEndAt = new Dictionary<string, Vector2>();
 
         // A looping sheet stretched from `from` to `to` this tick (a tether: its art runs left to right across the cell),
         // `thick` the cell's height in world units; made the first tick it's wanted, like KeepLoop's.
         void KeepTether(string key, string sheet, Vector2 from, Vector2 to, float thick, float z)
         {
             var mid = (from + to) * 0.5f;
-            KeepLoop(key, sheet, mid.x, mid.y, 1, Color.white, false, z);
+            KeepLoop(key, sheet, mid.x, mid.y, 1, Color.white, false, z, false);
             if (!moveLoops.TryGetValue(key, out var l) || l.fx == null || l.fx.go == null) return;
             var d = to - from;
             var t = l.fx.go.transform;
@@ -71,7 +84,7 @@ namespace BrawlCircuit.View
         // of the middle) is on the shot.
         void KeepShot(string key, string sheet, float x, float y, float size, Vector2 v, float z)
         {
-            KeepLoop(key, sheet, x, y, size, Color.white, false, z);
+            KeepLoop(key, sheet, x, y, size, Color.white, false, z, false);
             var d = LoadSheet(sheet);
             if (d == null || !moveLoops.TryGetValue(key, out var l) || l.fx == null || l.fx.go == null) return;
             bool left = v.x < 0;
@@ -86,8 +99,10 @@ namespace BrawlCircuit.View
 
         // The shots drawn by a looping sheet of the pack instead of their model or bolt (ProjectilesView asks, and draws
         // nothing for them): Darwin's psychic wave, Koko's pistol rounds and his explosive slug.
-        static string ShotSheet(string charId, string id)
+        static string ShotSheet(string charId, string id, bool overcharged = false)
         {
+            var nu = Fx60ShotSheet(charId, id, overcharged); // (the new pack's: EffectsView.Fx60.cs)
+            if (nu != null) return nu;
             string sheet = null;
             if (DarwinPsyFx && charId == "darwin" && id == "psyWave") sheet = "psy-wave-shot";
             else if (charId == "duddud" && id == "slug") sheet = "slug-shell";
@@ -101,6 +116,13 @@ namespace BrawlCircuit.View
         void DodgeShimmer(int port, float x, float y)
         {
             float h = HeightOf(port);
+            var who = FxFighter(port);
+            if (Fx60On && who != null && (who.charId == "darwin" || who.charId == "duddud")) // the new pack's ghost trail, baked from their own silhouette
+            {
+                Sheet(who.charId == "darwin" ? "fx60:shared/dodge-afterimage-darwin" : "fx60:shared/dodge-afterimage-koko", x, y + h * 0.5f, h * 1.6f,
+                    new Color(1, 1, 1, 0.85f), false, 0, who.facing < 0, 1, -3.66f);
+                return;
+            }
             Sheet("dodge-shimmer", x, y + h * 0.5f, h * 1.25f, new Color(1, 1, 1, 0.9f), true, 0, false, 1.2f, -3.66f);
         }
 
@@ -313,14 +335,15 @@ namespace BrawlCircuit.View
             foreach (var p in w.projectiles)
             {
                 if (p.dead || p.id == null) continue;
-                var sheet = ShotSheet(p.charId, p.id);
-                if (sheet == null) continue;
+                var sheet = ShotSheet(p.charId, p.id, p.big > 1);
+                if (sheet == null || sheet == "-") continue;
                 var v = new Vector2((float)p.vx, (float)p.vy);
                 if (v.sqrMagnitude < 1e-8f) v = new Vector2(p.facing < 0 ? -1 : 1, 0);
-                float size = sheet == "psy-wave-shot" ? 30 : sheet == "slug-shell" ? 15 : 13;
+                float size = sheet.StartsWith("fx60") ? Fx60ShotSize(sheet) * (float)p.big : sheet == "psy-wave-shot" ? 30 : sheet == "slug-shell" ? 15 : 13;
                 KeepShot("shot:" + p.uid, sheet, (float)p.x, (float)p.y, size, v, -3.5f);
             }
             Props3DLoops(w); // the 3D effect props' loops: barrier, orb, brain glow, gripping hand, Koko's rounds (EffectsView.Props3D.cs)
+            Fx60Loops(w); // the new pack's character loops and move cues (EffectsView.Fx60.cs)
             lastTrailFrame = w.frame;
             // whatever isn't wanted now ends at once
             List<string> gone = null;
@@ -332,6 +355,12 @@ namespace BrawlCircuit.View
                     var fx = moveLoops[k].fx;
                     if (fx != null) fx.life = fx.age; // (Update removes it this frame)
                     moveLoops.Remove(k);
+                    if (loopEnds.TryGetValue(k, out var le)) // (its end, where it was last)
+                    {
+                        if (loopEndAt.TryGetValue(k, out var at)) Sheet(le.sheet, at.x, at.y, le.size, le.tint, true, 0, le.flip, 1, le.z);
+                        loopEnds.Remove(k);
+                        loopEndAt.Remove(k);
+                    }
                 }
         }
 

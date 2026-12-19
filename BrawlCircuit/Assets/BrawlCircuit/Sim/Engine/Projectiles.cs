@@ -46,6 +46,15 @@ namespace BrawlCircuit.Sim
             if (p.homeBound > 0)
                 foreach (var t in w.fighters)
                     if (t.boundTimer > 0 && t.boundBy == f.port && t.IsActive) { w.projectiles[w.projectiles.Count - 1].target = t.port; break; }
+            // Koko overcharged: this shot's bigger and harder (one of OverchargeSpec.shots)
+            if (def.overcharge != null && f.overcharge > 0 && p.hitbox != null && p.item == null && def.id == f.charId)
+            {
+                var np = w.projectiles[w.projectiles.Count - 1];
+                np.power *= def.overcharge.mult;
+                np.big = def.overcharge.size;
+                f.overcharge--;
+                w.events.Add(new SimEvent { type = "overchargeShot", port = f.port, x = x, y = y, level = f.overcharge });
+            }
             if (p.returnAt > 0) f.hatOut = true; // a boomerang hat: off his head until he catches it
             if (p.item != null && p.item == def.hatItem) f.hatOut = true; // Darwin's banana gun thrown: out of his hands until he picks it up
             if (p.untilFrame > 0) { var made = w.projectiles[w.projectiles.Count - 1]; made.ownerInst = f.moveInstance; made.relX = x - f.x; made.relY = y - f.y; }

@@ -1558,6 +1558,7 @@ namespace BrawlCircuit.View
         void OnEvent(SimWorld w, SimEvent e)
         {
             NoteLanding(e); // (what sent them to the floor: a floor slam lands softly or hard, EffectsView.HitMark.cs)
+            Fx60Event(w, e); // the new pack's character one-shots, over whatever else plays (EffectsView.Fx60.cs)
             if (BreakerFx(w, e)) return; // the Circuit Breakers' (EffectsView.Breaker.cs)
             if (KnightFx(w, e)) return; // the Knight's own (EffectsView.Extra.cs)
             if (OnMoveEvent(w, e)) return; // Darwin's and Koko's, the Surge Meter's (EffectsView.Moves.cs)
@@ -1570,9 +1571,9 @@ namespace BrawlCircuit.View
                     // at the point of contact, in the attack's style, as big as the hit was hard (CombatFeel measured it)
                     if (!CombatFeel.Info(e, out var info)) info = new AttackInfo { power = Mathf.Clamp01((float)e.kb / 200f), fx = HitFx.Empty };
                     var contact = CombatFeel.ContactPoint(w, e);
-                    ShowHit(e, info, contact);
+                    if (!Fx60On) ShowHit(e, info, contact); // (the new pack's painted flashes stand in for the drawn hit marks)
                     SheetHit(e, info, contact); // (the art pack's spark over it: EffectsView.Sheets.cs)
-                    if (info.power >= 0.6f) PropStar(contact.x, contact.y, (float)info.power); // a hard one: the 3D gold star (EffectsView.Props3D.cs)
+                    if (info.power >= 0.6f && !Fx60On) PropStar(contact.x, contact.y, (float)info.power); // a hard one: the 3D gold star (EffectsView.Props3D.cs)
                     break;
                 }
                 case "wallBounce":
@@ -2338,7 +2339,9 @@ namespace BrawlCircuit.View
                             else
                             {
                                 bool back = (FxFighter(e.port)?.facing ?? 1) < 0;
-                                Sheet("muzzle-flash-side", x, y, 8 + (float)pd.r * 3f, Color.white, true, 0, back);
+                                // (the new pack: Koko's own muzzle flash; Darwin's shots have theirs in EffectsView.Fx60.cs)
+                                if (!Fx60On) Sheet("muzzle-flash-side", x, y, 8 + (float)pd.r * 3f, Color.white, true, 0, back);
+                                else if (FxFighter(e.port)?.charId == "duddud") Sheet("fx60:koko/muzzle-right", x, y, 8 + (float)pd.r * 3f, Color.white, true, 0, back);
                                 if (FxFighter(e.port)?.charId == "duddud")
                                 {
                                     Sheet("barrel-smoke", x, y + 1, 7 + (float)pd.r * 2f, new Color(1, 1, 1, 0.55f), false, 0, back, 1.1f);
@@ -2610,6 +2613,7 @@ namespace BrawlCircuit.View
             // traces cracking out from a white-hot pop, a hexagon flashing behind them) in the player's colour; without it, a
             // hexagon shockwave spinning out and a jagged bolt of lightning cracking back across the screen.
             var tint = Color.Lerp(col, Color.white, 0.35f);
+            if (Fx60On) KoSheet("fx60t:shared/ko-edge-column", at, 1.7f, ang - 90, tint, 1); // the new pack's column, authored pointing up
             if (KoSheet("ko-short", at, 1.5f, 0, tint, 2) == null)
             {
                 KoHex(at, Color.Lerp(col, Color.white, 0.4f), 1.25f, 30, 0);

@@ -215,38 +215,34 @@ namespace BrawlCircuit.Tests
         // DudDud's own Circuit Breaker (data/characters/duddud.json "breaker", breakers.json "duddud_jungle"): the claws grab a rival
         // in front, the throw slows the match and cuts to the cutscene, the match holds while its hits land, then the rival's
         // launched upward.
-        public static string DudDudBreakerCutscene()
+        // Koko's Circuit Breaker, Arsenal Overdrive: no cutscene. He rises, holds in the air through the barrage and the mega-beam
+        // (intangible meanwhile), and a rival out in front gets hit by it.
+        public static string KokoArsenalOverdrive()
         {
             var w = World(c => { c.surge = true; c.players[0].charId = "duddud"; });
             var a = w.fighters[0];
             var rival = w.fighters[1];
             var spec = GameData.Character("duddud").breaker;
-            if (spec == null || spec.scene != "duddud_jungle") return "DudDud has no jungle breaker";
+            if (spec == null || spec.scene != null || spec.move != "breaker") return "Koko's breaker isn't Arsenal Overdrive";
             Run(w, 30);
-            rival.x = a.x + a.facing * 9;
+            rival.x = rival.prevX = a.x + a.facing * 24;
             a.surge = 100;
-            a.surge = 100;
-            bool scene = false;
+            bool scene = false, started = false;
+            double y0 = a.y, top = a.y;
             var inp = new InputFrame[2];
-            for (int k = 0; k < 400 && !scene; k++)
+            for (int k = 0; k < 260; k++)
             {
                 inp[0] = k == 0 ? I(0, 0, Btn.Amp | Btn.Grab) : InputFrame.Neutral;
                 inp[1] = InputFrame.Neutral;
                 w.Step(inp);
                 foreach (var e in w.events) if (e.type == "breakerScene") scene = true;
+                if (a.move == "breaker") started = true;
+                top = Math.Max(top, a.y);
             }
-            if (!scene) return "the cutscene never started (state " + rival.state + ", move " + a.move + ")";
-            if (w.breakerScene != "duddud_jungle" || w.breakerVictim != 1) return "wrong scene or victim: " + w.breakerScene;
-            double rx = rival.x, ry = rival.y;
-            Run(w, spec.sceneFrames - 1);
-            if (rival.x != rx || rival.y != ry) return "the match didn't hold still";
-            double want = 0;
-            foreach (var h in spec.sceneHits) want += h.dmg * Mech.ONE_V_ONE_DAMAGE_MULT;
-            if (Math.Abs(rival.percent - want) > 0.5) return "scene hits dealt " + rival.percent + ", expected about " + want;
-            Run(w, 40);
-            if (w.breakerBy >= 0) return "still playing after its end";
-            if (rival.state != FState.HITSTUN && rival.state != FState.KO) return "rival not launched after it: " + rival.state;
-            if (rival.y <= ry) return "rival not sent upward";
+            if (!started) return "the breaker move never played (" + a.move + ")";
+            if (scene) return "it cut to a cutscene";
+            if (top - y0 < 5) return "he didn't rise for it (" + (top - y0) + ")";
+            if (rival.percent <= 0) return "the barrage and mega-beam missed a rival in front (" + rival.state + ")";
             return null;
         }
 
@@ -536,7 +532,7 @@ namespace BrawlCircuit.Tests
             yield return ("meter: Koko's flashbang break dazes whoever's close", KokoFlashbangBreak);
             yield return ("meter: Koko's amplified up special rings out more shots", KokoAmplifiedShots);
             yield return ("rules: Circuit Breaker holds the match, then hits every rival (not the team)", BreakerHitsRivals);
-            yield return ("rules: DudDud's Circuit Breaker grabs, plays the jungle cutscene, then launches them", DudDudBreakerCutscene);
+            yield return ("rules: Koko's Arsenal Overdrive (no cutscene) rises and hits a rival in front", KokoArsenalOverdrive);
             yield return ("rules: Circuit Breaker launches from 0%, KOs from 100%", BreakerLaunch);
             yield return ("rules: launch rate scales knockback", LaunchRate);
             yield return ("rules: time battle scores KOs, costs no stock, most KOs wins", TimeBattle);

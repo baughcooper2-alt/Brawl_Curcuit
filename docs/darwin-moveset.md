@@ -46,8 +46,9 @@ states the packs don't cover. The old rig's files are backed up, untracked, in `
   In the air up special is still the old levitation recovery (`uspecialAir`).
 - **Gauntlets:** down special builds the right gauntlet in 5 s (shield calls it off), the next one the left; both on, it
   does nothing. Punches (`punch` moves: jabs, forward tilt, forward smash, dash attack, forward air, the rock punch) hit
-  1.5x and wear the gauntlet; the fifth breaks it. The old counter / reflect down special is gone. The build shows no
-  workpiece yet (the prop pack's build clip isn't played); the gauntlet appears on his hand when it's on.
+  1.5x and wear the gauntlet; the fifth breaks it. The old counter / reflect down special is gone. While it builds, the
+  workpiece (props/gauntlet_{r|l}_build.glb, its build clip played over the 5 s) sits between his hands; the finished
+  gauntlet appears on his hand when it's on.
 - **Neutral air:** a forcefield, frames 9-19 reflect shots and bounce melee attackers off; a second one within 96 frames
   is the plain neutral air.
 - **Passives:** Eureka (a special or projectile hit is a stack, up to 3, each +10% speed and knockback on his next

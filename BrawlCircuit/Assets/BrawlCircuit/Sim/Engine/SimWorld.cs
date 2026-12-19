@@ -45,6 +45,7 @@ namespace BrawlCircuit.Sim
         public string root;      // the ability that fired it, "@<character>:<move>" (what the crewmate copies when it hits him)
         public double x, y, prevX, prevY, vx, vy;
         public double power = 1; // damage multiplier: a charged throw (the Lego man's arm) hits harder
+        public double big = 1;   // hit size multiplier (Koko's overcharged shots)
         public double nx, ny;    // the surface it's stuck to faces this way (Jonesy's traps and bounce pads; 0, 0: none)
         public double span;      // ...and covers it this far either side of its centre, along the surface (0: a point)
         public int trig = -1;    // a trap that springs (Jonesy's spikes): the age it was set off at (-1: waiting)

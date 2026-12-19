@@ -401,6 +401,7 @@ namespace BrawlCircuit.Sim
     public class MoveDef
     {
         public string id, kind, anim, next, landMove;
+        public string nextHold; // with Attack still held at the end of its combo window it goes into this instead (Koko's rapid jab out of his jab 2)
         // presentation: from frame animThenFrom on, the move plays clip animThen instead (Rick bursting out of his portal into a
         // flying punch): timed so its impact lands on the first hitbox from that frame on
         public string animThen;
@@ -670,6 +671,7 @@ namespace BrawlCircuit.Sim
                 animThen = Json.Obj(o, "animThen") is object at ? Json.Str(at, "anim") : null,
                 animThenFrom = Json.Obj(o, "animThen") is object at2 ? Json.Int(at2, "from") : -1,
                 next = Json.Str(o, "next"),
+                nextHold = Json.Str(o, "nextHold"),
                 landMove = Json.Str(o, "landMove"),
                 swapIfItem = Json.Str(o, "swapIfItem"),
                 swapTo = Json.Str(o, "swapTo"),
@@ -1162,6 +1164,11 @@ namespace BrawlCircuit.Sim
     // punch wears the hand it's on down by one, breaking it after hits.
     public class GauntletSpec { public int hits = 5; public double mult = 1.5; public string leftMove; }
 
+    // Koko's Ammo Swap / Overcharge (his down special, "overcharge" event): his next `shots` projectiles are bigger (x size) and
+    // hit harder (x mult: damage, so knockback too). Used within `window` frames of landing a hit (mid-combo) his down special
+    // is `tapMove` instead: a quick shockwave, no reload.
+    public class OverchargeSpec { public int shots = 3; public double mult = 1.5, size = 1.6; public int window = 40; public string tapMove; }
+
     // Darwin's Galvanized Mind (Eureka): each gadget or psychic hit he lands (a projectile's, or a special's) adds a stack,
     // max of them; his next physical strike (a ground or air attack) spends them all, per x stacks faster and per x stacks
     // more knockback.
@@ -1454,6 +1461,7 @@ namespace BrawlCircuit.Sim
         public BreakerSpec breaker;                          // the fighter's own Circuit Breaker (null: the placeholder blast; Surge.cs)
         public SupersSpec supers;                            // the meter's SUPERS mode moves (null: CLASSIC even in SUPERS mode; Meter.cs)
         public GauntletSpec gauntlets;                       // Darwin's gauntlets (null for everyone else)
+        public OverchargeSpec overcharge;                    // Koko's overcharged shots (null for everyone else)
         public EurekaSpec eureka;                            // Darwin's Eureka stacks (null for everyone else)
         public CortexSpec cortex;                            // Darwin's Exposed Cortex weak spot (null for everyone else)
         public double crawlSpeed;                            // >0: crouched, the stick crawls him along this fast (Darwin)
@@ -1736,6 +1744,8 @@ namespace BrawlCircuit.Sim
             }
             var gau = Json.Obj(o, "gauntlets");
             if (gau != null) c.gauntlets = new GauntletSpec { hits = Json.Int(gau, "hits", 5), mult = Json.Num(gau, "mult", 1.5), leftMove = Json.Str(gau, "leftMove") };
+            var ovc = Json.Obj(o, "overcharge");
+            if (ovc != null) c.overcharge = new OverchargeSpec { shots = Json.Int(ovc, "shots", 3), mult = Json.Num(ovc, "mult", 1.5), size = Json.Num(ovc, "size", 1.6), window = Json.Int(ovc, "window", 40), tapMove = Json.Str(ovc, "tapMove") };
             var eu = Json.Obj(o, "eureka");
             if (eu != null) c.eureka = new EurekaSpec { max = Json.Int(eu, "max", 3), per = Json.Num(eu, "per", 0.1) };
             var cx = Json.Obj(o, "cortex");

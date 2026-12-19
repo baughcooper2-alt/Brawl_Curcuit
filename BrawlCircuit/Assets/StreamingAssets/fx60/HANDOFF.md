@@ -1,0 +1,21 @@
+# Brawl Circuit combat and stage FX · 60 fps
+
+Open Preview.html after extracting the entire ZIP. Pick a fighter, effect, and phase. Pause and step through frames to place contact events. The screenshot backdrop and previews are review assets. The game assets are fx/, tint/, and animation.json. catalog.csv lists all clips. No game files were edited.
+
+## Timing and placement
+
+The clock is 60 frames per second. Advance by floor(elapsedSeconds × 60), using elapsed time since the actual gameplay event. Each numbered cell is a frame; do not play padded atlas cells. A light hit lasts eight frames. Medium and heavy hit flashes last twelve. Play one-shots once; repeat only entries marked loop. For sustained beams, jets and fields, play start once, repeat loop until gameplay ends the effect, then play end once. The manifest uses the game's existing row-major, cell, pivot, additive and suggested_fps fields. Width and height and pivot are in the same unflipped image space as the existing FX pack. Check the engine's UV origin on import.
+
+Textures use straight alpha. Import as sRGB, clamp, bilinear, with mipmaps off for tightly packed cells. Use source-alpha blending for smoke, ghost silhouettes and full-screen darkening. For emissive effects use alpha-weighted additive blending. The tint/ copy has the same alpha and grayscale RGB; multiply its RGB by the player's colour. Load one colour variant per instance. The manifest paths are namespaced for staging. Merge the entries and bind their IDs to events rather than overwriting the existing game manifest.
+
+## Art and event bindings
+
+- Shared hit strengths use a painted contact flash, widening ring and traveling fragments. Use light for jabs and heavy for strong contact. Rotate launch, spike, throw, wall and skid effects to match contact normals or movement. The KO column is authored pointing up: rotate from up to the edge normal. The two ghost trails are baked fighter silhouettes. For a trail that matches every live animation pose, capture the fighter's rendered silhouette during the dodge and use the sheet as the trailing accent.
+- Place shield, reflect and held effects on the fighter. Let live shield radius drive scale. For a held smash, ramp opacity and scale of smash-charge with charge progress. Scale meter-ready to fighter bounds. Place floor rings at the feet and dizzy stars above the head. Breaker-callout includes its darkening pass; overdrive-whiteout includes its bright screen pass.
+- Koko uses gold-yellow bolts, light blue plasma and orange bursts. Spawn muzzle flashes on the matching pistol socket and mirror for facing. For twin plasma, attach charge at both sockets, stretch the beam from the muzzle midpoint to the real hit point, and place the splash there. The haze is a translucent shimmer; actual background refraction needs a scene-colour material. Use impact and muzzle flashes only on their event ticks. Place recoil jets under the pack, V pillars above the body, ammo glint on the clip, and scorch on the stage plane. Sequence Overdrive thrust, reticle, split arms, barrage rain, megabeam, scorch and whiteout from the move events.
+- Darwin uses teal electricity for disc and portal tech, brass for workshop and Eureka effects, ice blue for gravity and force fields, and brain pink for the cortex weak spot. Set the Eureka icon count from game state and play the spend flash on consumption. Attach the cortex marker to the brain bone. Spawn the fifth-punch shatter from the gauntlet. Keep gravity fields at their spawn point and attach the float effect to the held rival. The portal and lab emitters dress the existing set models.
+- Stage overlays include arena motes, canopy fireflies, platform drop, water splash and leaf splash. Trigger the splash appropriate to the stage surface. Spawn ambient loops in small patches with varied starting phase.
+
+## Handoff prompt
+
+Integrate this 60 fps flipbook pack into a local Brawl Circuit test scene. Read animation.json and catalog.csv. Bind contact effects to real gameplay events and previews to a separate test control. First compare light versus heavy hits, Koko's charge-to-beam transition, and Darwin's Eureka stack changes at match-camera distance. Verify facing flips, floor anchors, player tints and the start/loop/end transitions. Keep the old effects available for the play-test.

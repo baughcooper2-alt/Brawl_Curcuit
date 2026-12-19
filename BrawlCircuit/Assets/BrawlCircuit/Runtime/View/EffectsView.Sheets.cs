@@ -72,23 +72,50 @@ namespace BrawlCircuit.View
             return sheetQuad;
         }
 
+        static Dictionary<string, object> fx60Spec;
+
+        // A sheet by the name the game plays it by: the old pack's (ui/kit/fx), or while the new one's on, the art its alias
+        // names (EffectsView.Fx60.cs: "fx60:<path>" from fx60/fx, "fx60t:<path>" the greyscale copy from fx60/tint).
         static SheetDef LoadSheet(string name)
         {
+            name = Fx60Resolve(name);
+            if (name == null) return null;
             if (sheets.TryGetValue(name, out var d)) return d;
             sheets[name] = null;
-            string dir = Path.Combine(Application.streamingAssetsPath, "ui", "kit", "fx");
-            string file = Path.Combine(dir, name + ".png");
-            if (!File.Exists(file)) return null;
-            if (sheetSpec == null)
+            string dir, file, key;
+            Dictionary<string, object> spec;
+            bool fx60 = name.StartsWith("fx60:") || name.StartsWith("fx60t:");
+            if (fx60)
             {
-                string specPath = Path.Combine(dir, "animation.json");
-                sheetSpec = File.Exists(specPath) ? Json.Parse(File.ReadAllText(specPath)) as Dictionary<string, object> : null;
-                sheetSpec = sheetSpec ?? new Dictionary<string, object>();
+                dir = Path.Combine(Application.streamingAssetsPath, "fx60");
+                key = (name.StartsWith("fx60t:") ? "tint/" : "fx/") + name.Substring(name.IndexOf(':') + 1) + ".png";
+                file = Path.Combine(dir, key);
+                if (fx60Spec == null)
+                {
+                    string sp = Path.Combine(dir, "animation.json");
+                    fx60Spec = (File.Exists(sp) ? Json.Parse(File.ReadAllText(sp)) as Dictionary<string, object> : null) ?? new Dictionary<string, object>();
+                }
+                spec = fx60Spec;
             }
-            var tex = new Texture2D(2, 2, TextureFormat.RGBA32, true) { name = "fx " + name, wrapMode = TextureWrapMode.Clamp };
+            else
+            {
+                dir = Path.Combine(Application.streamingAssetsPath, "ui", "kit", "fx");
+                file = Path.Combine(dir, name + ".png");
+                key = "fx/" + name + ".png";
+                if (sheetSpec == null)
+                {
+                    string specPath = Path.Combine(dir, "animation.json");
+                    sheetSpec = File.Exists(specPath) ? Json.Parse(File.ReadAllText(specPath)) as Dictionary<string, object> : null;
+                    sheetSpec = sheetSpec ?? new Dictionary<string, object>();
+                }
+                spec = sheetSpec;
+            }
+            if (!File.Exists(file)) return null;
+            // (the new pack's cells are packed tight: no mipmaps, so neighbours don't bleed in)
+            var tex = new Texture2D(2, 2, TextureFormat.RGBA32, !fx60) { name = "fx " + name, wrapMode = TextureWrapMode.Clamp };
             if (!tex.LoadImage(File.ReadAllBytes(file))) return null;
             d = new SheetDef { tex = tex };
-            if (sheetSpec.TryGetValue("fx/" + name + ".png", out var o))
+            if (spec.TryGetValue(key, out var o))
             {
                 d.cols = (int)Json.Num(o, "columns", 4);
                 d.rows = (int)Json.Num(o, "rows", 4);

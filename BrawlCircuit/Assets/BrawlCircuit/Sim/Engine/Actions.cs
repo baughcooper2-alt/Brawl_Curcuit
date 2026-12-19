@@ -323,6 +323,7 @@ namespace BrawlCircuit.Sim
             if (def.focus != null && f.grounded && f.Held(Btn.Shield) && y < Mech.STICK_TILT && def.Move(def.focus) != null) id = def.focus;
             id = Gear(f, id);
             id = SimWorld.GauntletMove(f, def, id); // Darwin: the right gauntlet's build, then the left's, then nothing
+            id = SimWorld.OverchargeMove(w, f, def, id); // Koko: mid-combo, the shockwave tap instead of the reload
             if (id == null) return false;
             var m = def.Move(id);
             if (m == null) return false;
@@ -1035,6 +1036,9 @@ namespace BrawlCircuit.Sim
                         f.vy = Math.Max(f.vy, e.v);
                         f.fastFalling = false;
                         break;
+                    case "overcharge": // Koko's reload: his next shots overcharged
+                        w.Overcharge(f, def);
+                        break;
                     case "gauntlet": // Darwin's gauntlet goes on (the move's own hand: MoveDef.gauntlet)
                         w.PutOnGauntlet(f, def, Actions.MoveOf(f)?.gauntlet);
                         break;
@@ -1658,6 +1662,12 @@ namespace BrawlCircuit.Sim
                     }
                     f.charging = false;
                 }
+            }
+            // Attack still held through the end of the combo window: the rapid jab (Koko's, out of his jab 2)
+            if (m.nextHold != null && m.window != null && f.stateFrame == m.window[1] && f.Held(Btn.Attack) && !f.Buffered(BI.Attack) && def.Move(Rel(f.move, m.nextHold)) != null)
+            {
+                StartGroundAttack(f, Rel(f.move, m.nextHold), true);
+                return;
             }
             if (m.next != null && InWindow(f.stateFrame, m.window) && f.Buffered(BI.Attack))
             {

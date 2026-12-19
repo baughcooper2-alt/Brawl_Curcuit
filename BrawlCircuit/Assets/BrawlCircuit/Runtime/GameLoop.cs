@@ -1221,6 +1221,7 @@ namespace BrawlCircuit
             if (kb == null) return;
             if (mode != Mode.Match) return; // (on the fighter select Enter is a confirm: GameUI.Select.cs)
             if (arena != null && arena.typing) return; // (typing in one of the VFX arena's boxes)
+            if (MeshyTestKeys(kb)) return; // TEMPORARY: the Meshy motion test (GameLoop.MeshyTest.cs)
             if (paused && kb.rKey.wasPressedThisFrame) StartMatch();
             else if (paused && kb.qKey.wasPressedThisFrame) QuitToMenu();
             else if (kb.digit2Key.wasPressedThisFrame) showDebug = !showDebug;
@@ -1384,6 +1385,7 @@ namespace BrawlCircuit
                 // the entrance: not there until their turn, then dropping in
                 if (InEntrance && !entered[i]) { view.Hide(); continue; }
                 view.entranceDrop = InEntrance && (i >= scripts.Length || scripts[i] == null) ? EntranceDrop(entranceT - enterAt[i], (float)GameData.Character(f.charId).height) : 0;
+                MeshyTestDrive(i, f, view); // TEMPORARY: the Meshy motion test (GameLoop.MeshyTest.cs)
                 view.Update(f, alpha, gameTime, viewFrames, partner);
                 // XLR8: a blue streak behind him whenever he's moving fast
                 if (effects != null && f.IsActive && Math.Abs(f.vx) > 2.6 && (int)(gameTime * 60) % 3 == 0
@@ -1444,6 +1446,7 @@ namespace BrawlCircuit
         void OnGUI()
         {
             ui?.Draw();
+            MeshyTestGUI(); // TEMPORARY: the Meshy motion test (GameLoop.MeshyTest.cs)
             DrawFade(); // over everything
         }
 

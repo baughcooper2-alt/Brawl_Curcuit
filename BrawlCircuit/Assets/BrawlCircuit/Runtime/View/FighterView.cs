@@ -1850,7 +1850,7 @@ namespace BrawlCircuit.View
             if (sep > 0)
             {
                 if (sharedClips.TryGetValue(name, out var fc)) return fc;
-                var srcLib = sharedOk ? ClipLibrary.Source(name.Substring(0, sep)) : null;
+                var srcLib = sharedOk || name.StartsWith(MeshyLib, System.StringComparison.Ordinal) ? ClipLibrary.Source(name.Substring(0, sep)) : null; // (the Meshy test file is on Darwin's own skeleton: FighterView.MeshyTest.cs)
                 var srcClip = srcLib?.Clip(name.Substring(sep + 2));
                 fc = srcClip != null ? FitShared(srcLib, srcClip, name) : null;
                 sharedClips[name] = fc;
@@ -2911,7 +2911,7 @@ namespace BrawlCircuit.View
         {
             selSmooth = 0;
             TrackBoneVelocity(dtFrames);
-            var sel = Pick(f, time);
+            var sel = PreviewSel() ?? Pick(f, time); // (the Meshy test's clip viewer: FighterView.MeshyTest.cs)
             SyncCycle(ref sel);
             var clip = sel.clip != null ? ClipOf(sel.clip) : null;
             // hit again while flinching: the flinch starts over from the pose it's in (a quick blend, never a snap back)

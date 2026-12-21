@@ -869,6 +869,12 @@ namespace BrawlCircuit
                 };
             else if (fam == "nintendo")
                 n = n switch { "lb" => "l", "rb" => "r", "lt" => "zl", "rt" => "zr", "start" => "plus", "select" => "minus", _ => n };
+            if (fam == "xbox") // the 2D asset pack's own gamepad set (generic A / B / X / Y, bumpers, triggers, sticks, d-pad)
+            {
+                string bn = n == "start" ? "menu" : n == "select" ? "view" : n.StartsWith("dpad") ? "dpad" : n;
+                var pk = Kit("bc/Prompts/Gamepad/" + bn + ".png");
+                if (pk != null) return pk;
+            }
             return Kit("prompts/" + fam + "-" + n + ".png");
         }
 

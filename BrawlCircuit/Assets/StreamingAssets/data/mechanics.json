@@ -307,6 +307,35 @@
         "HITLAG_MAX": 30,
         "HITBOXES_IN_HITLAG": 1
       }
+    },
+    {
+      "name": "FLOW",
+      "_about": "Easy, snappy movement (MultiVersus-style) over Smash Ultimate-style hits: near-instant acceleration, strong air control, quick stops and turnarounds, a short jump squat; hitlag and hitboxes as ULTIMATE (FAST).",
+      "ground": 1.35,
+      "accel": 3.0,
+      "traction": 1.8,
+      "air": 1.5,
+      "airAccel": 2.6,
+      "gravity": 1.15,
+      "fall": 1.2,
+      "turnDashDelay": 0,
+      "fullHopHeight": 1.12,
+      "shortHopHeight": 1.15,
+      "doubleJumpHeight": 1.15,
+      "shortHopWindow": 4,
+      "mech": {
+        "TURN_FRAMES": 4,
+        "SKID_FRAMES": 6,
+        "RUN_TURN_FRAMES": 6,
+        "JUMP_SQUAT": 2,
+        "LANDING_LAG_NORMAL": 1,
+        "BUFFER_FRAMES": 10,
+        "HITLAG_BASE": 6,
+        "HITLAG_PER_DMG": 0.65,
+        "HITLAG_HEAVY_PER_DMG": 0,
+        "HITLAG_MAX": 30,
+        "HITBOXES_IN_HITLAG": 1
+      }
     }
   ]
 }

@@ -136,8 +136,8 @@
       "strides": {
         "walk": 0.51,
         "walkSlow": 0.33,
-        "run": 0.4,
-        "dash": 0.4
+        "run": 1.8,
+        "dash": 1.8
       },
       "moves": {
         "custom_my_jab": [
@@ -157,8 +157,8 @@
       "strides": {
         "walk": 0.75,
         "walkSlow": 0.75,
-        "run": 0.9,
-        "dash": 0.9
+        "run": 3.0,
+        "dash": 3.0
       }
     }
   },

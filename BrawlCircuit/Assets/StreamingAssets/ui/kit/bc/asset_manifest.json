@@ -1,0 +1,1822 @@
+[
+  {
+    "path": "Assets/BrawlCircuit/UI/Buttons/pill_default.png",
+    "width": 250,
+    "height": 82,
+    "alpha": true,
+    "sha256": "8debe7077f8cf48a8d613d74e1cc3cf90cd126294c44da77f105ad97ddfb4e6a"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Buttons/pill_disabled.png",
+    "width": 250,
+    "height": 82,
+    "alpha": true,
+    "sha256": "ef892afc75a9bfb43c9b96667614df891c843e28199a6d3f204507b8a11f7211"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Buttons/pill_focused.png",
+    "width": 250,
+    "height": 82,
+    "alpha": true,
+    "sha256": "0c9ac56f58d982828bd8e2eaccebe86541a320bc0400105e2b168a7d1f02b0a7"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Buttons/pill_pressed.png",
+    "width": 250,
+    "height": 82,
+    "alpha": true,
+    "sha256": "ce3b54f2a62b14adff32270be58762603b15c7e596fce83b4b60180e93556e96"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Buttons/play_gold_default.png",
+    "width": 640,
+    "height": 150,
+    "alpha": true,
+    "sha256": "3291df98a73fe5cf8bf401fd4397261002a01508078ff366c1ad9c5bc5b399f9"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Buttons/play_gold_disabled.png",
+    "width": 640,
+    "height": 150,
+    "alpha": true,
+    "sha256": "1e7aa6b215c044a3e95cc92245a9ab48f664cc1222ca787e82c409eb1e64d2a3"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Buttons/play_gold_focused.png",
+    "width": 640,
+    "height": 150,
+    "alpha": true,
+    "sha256": "aa08bcd1caabb6044a0947b0b57c55fd732fb798b04e11ece5042b207f9d37f9"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Buttons/play_gold_pressed.png",
+    "width": 640,
+    "height": 150,
+    "alpha": true,
+    "sha256": "5ee8ff5eacd3a5fc45fe0fb89942cbb2414abf3f7c17dec75bb3166cfbbe79d3"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Buttons/secondary_navy_default.png",
+    "width": 520,
+    "height": 118,
+    "alpha": true,
+    "sha256": "e2999af2de38dd92656dd1652d1ebd91bee4b79b26db1ab7e875e8abe4d632a6"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Buttons/secondary_navy_disabled.png",
+    "width": 520,
+    "height": 118,
+    "alpha": true,
+    "sha256": "68ad8fe04d158deb9acedf566c3a749c3f34a3ccd6719ed87b398aa5ed11f574"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Buttons/secondary_navy_focused.png",
+    "width": 520,
+    "height": 118,
+    "alpha": true,
+    "sha256": "26a5268cca2c8cd4a8efe6d0b5cc876d0086efb2f0c833be3c1e1259e8acab96"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Buttons/secondary_navy_pressed.png",
+    "width": 520,
+    "height": 118,
+    "alpha": true,
+    "sha256": "f9efd2bb76c451285be1a85178b2a39a10cb165ad08713a865922e65f1c23536"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Buttons/side_marker_gold.png",
+    "width": 48,
+    "height": 144,
+    "alpha": true,
+    "sha256": "db94cd052cb61ff1d948fa73b40362712b5b1e391c9857e1d7dbfa900e283df2"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Buttons/square_default.png",
+    "width": 116,
+    "height": 116,
+    "alpha": true,
+    "sha256": "c03872a9adf70ea23e66dec1064f92730802d3dace0f05694c5978804bde6608"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Buttons/square_disabled.png",
+    "width": 116,
+    "height": 116,
+    "alpha": true,
+    "sha256": "c1dd98663a81cf8ab866b9a290dc95edd6d0c79828b199997773e1982504c0e3"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Buttons/square_focused.png",
+    "width": 116,
+    "height": 116,
+    "alpha": true,
+    "sha256": "76a0a258d32db33a3d39d587b2b92c73aeb37f6816b9fbaefddb2fb5e2b6beeb"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Buttons/square_pressed.png",
+    "width": 116,
+    "height": 116,
+    "alpha": true,
+    "sha256": "c67bfba9587e5483c2afa9202a01151501fcdc627e38eb76600fe6477f518b7b"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Customize/Swatches/bronze.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "a2a4e5f605e62380f70ab42cc727ca0709c813f1037fa2d3e965c2b398a66ee4"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Customize/Swatches/carbon.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "2db060b073f73bd78b460949e7392decc46b10854de258fa37b595c7641947ac"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Customize/Swatches/champion_red.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "7ea262d847e25ca3698692a88bce0eaa7945a935757626a00d097e889cd00c8b"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Customize/Swatches/circuit_cyan.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "31c8e565151b846273d7682e8a84415e13d652411e8bf6626cd36b3897d68f09"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Customize/Swatches/classic_gold.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "2eed65fa3e5a80dab3dfa539bf545460abf733e0a2d221434233dd256c0f7583"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Customize/Swatches/ice.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "c06ac33cf56f4b13d227fe356d94daa2d6e76b7ab91cebcc88cfe4549b10c9cd"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Customize/Swatches/lime.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "e6efc8fe296cc765873ae98b2ff31a2f539903f15db39a5f0e522773bfb761ce"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Customize/Swatches/orange.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "d2bae920a5a6641f227349daee5c0fc563187466099f0086feec652dda634c48"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Customize/Swatches/pink.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "a805edd69134cbe6869eb51e1f50116804a07d6698ecf68d4116c3557232ede5"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Customize/Swatches/snow.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "3c02f5f435f7a217b2f0e911211e119d8cca3c4d7af7834f095bbd274b68078b"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Customize/Swatches/teal.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "d0401440bf8d0a392bad8e1eff61bc531d7d7d1356d4b8e13b11ad94346c57c6"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Customize/Swatches/violet.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "67892331f54fdb262fc72c6616607f618baef589d3e33aae1cc21e2be8a8f778"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Customize/subtab_active.png",
+    "width": 320,
+    "height": 96,
+    "alpha": true,
+    "sha256": "5c49b213a3b13a57d8b5486054721ebcce77db0d04d8ba4ea0cf70305525f814"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Customize/subtab_default.png",
+    "width": 320,
+    "height": 96,
+    "alpha": true,
+    "sha256": "e719e4529c0f92d7b167227b64c8c37fb5be22367cda4ea3e83c8701d527584c"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Customize/subtab_disabled.png",
+    "width": 320,
+    "height": 96,
+    "alpha": true,
+    "sha256": "ba5f102de6f761e61c45bafca5e93c67999bffd964f44228218d6fa9cab70df6"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Customize/subtab_focused.png",
+    "width": 320,
+    "height": 96,
+    "alpha": true,
+    "sha256": "305649a641dbe20bd14d96e43a7feff24c55781608ca566c4dd1eaded7bf4b0c"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Effects/Sheets/angled_wipe.png",
+    "width": 2048,
+    "height": 864,
+    "alpha": true,
+    "sha256": "98953130800b2735aa4248bbd5f904dd8f94ba058ef6a166baf4ad59ab6273d3"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Effects/Sheets/cyan_hex_focus_pulse.png",
+    "width": 1536,
+    "height": 996,
+    "alpha": true,
+    "sha256": "928a693b421238dbc78665da88b18b37e2ac7a060d02f89c0c2d54e70b688985"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Effects/Sheets/press_burst.png",
+    "width": 1280,
+    "height": 512,
+    "alpha": true,
+    "sha256": "7e5c973e4a9e25b02267200c098db967771aec2b84500d10511dfbded3e9c6c1"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Effects/Sheets/ring_pulse.png",
+    "width": 1280,
+    "height": 512,
+    "alpha": true,
+    "sha256": "38a2f0fe2f7fa71f2bd4aee316ce7f0f2f3bb6b9ea65608765238aec7273fd82"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Effects/Sheets/shine_sweep.png",
+    "width": 2560,
+    "height": 480,
+    "alpha": true,
+    "sha256": "308467f7eff732cf643196a2c1d2ba605a6fc6f5ac6a208aa15e646e592ad893"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Effects/lens_flare_soft.png",
+    "width": 640,
+    "height": 320,
+    "alpha": true,
+    "sha256": "481d9bc80319e306d8c611efa9b9e6c4381128bb98ccf5994acd6cad1a9145df"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Effects/light_streak.png",
+    "width": 768,
+    "height": 160,
+    "alpha": true,
+    "sha256": "a0557fff2056d1a693806f7405eceac880f8ceea53d32bd8d6f212b56ec415e2"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Effects/scanlines.png",
+    "width": 1280,
+    "height": 720,
+    "alpha": true,
+    "sha256": "d6cb79578f3282efd3a49fabf9bb47dc5c33335524b24813d631394c93e5f6b2"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Effects/vignette.png",
+    "width": 1280,
+    "height": 720,
+    "alpha": true,
+    "sha256": "42d33bcf1bd002707a207625d649d6164d6db5c9609e4c4fcb5c839d3b821faa"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Fighter_Select/Backgrounds/croakus_background.png",
+    "width": 1600,
+    "height": 900,
+    "alpha": true,
+    "sha256": "b61c6569d2b9727640f695288861889cdaaaf106634248baad324f89f8c78c85"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Fighter_Select/Backgrounds/darwin_background.png",
+    "width": 1600,
+    "height": 900,
+    "alpha": true,
+    "sha256": "e7e4e524470618e589c41d5b52ce675649c970b294ba206510b6cd90bb52f0af"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Fighter_Select/Backgrounds/koko_background.png",
+    "width": 1600,
+    "height": 900,
+    "alpha": true,
+    "sha256": "4cab4b26eaeaf9067238521c6f05942d4bbc16be17ec6c13fe8675bfd92e7fd9"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Fighter_Select/Cursors/cursor_cpu.png",
+    "width": 144,
+    "height": 115,
+    "alpha": true,
+    "sha256": "f85eadf7fe6878961fdda5ff91c4aa73053bba425bc94affd07a818793a16f43"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Fighter_Select/Cursors/cursor_p1.png",
+    "width": 144,
+    "height": 115,
+    "alpha": true,
+    "sha256": "b76464e7188a3f62d3284f77ed4b20c358464c73e2b485cd5b067b3f96f4e09c"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Fighter_Select/Cursors/cursor_p2.png",
+    "width": 144,
+    "height": 115,
+    "alpha": true,
+    "sha256": "008b58df32d059e90bc97e83ca1d419f0949fcfa06f6e9279e3c04325272a466"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Fighter_Select/Hex_Frames/hex_confirmed.png",
+    "width": 384,
+    "height": 332,
+    "alpha": true,
+    "sha256": "d178cf4a6294b4c13429f5f5f1abc0513b4dd7b109e370bf997d9c9d40650a9a"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Fighter_Select/Hex_Frames/hex_default.png",
+    "width": 384,
+    "height": 332,
+    "alpha": true,
+    "sha256": "2b527ae20a8d3794123bdbb48d771a59306f0009af6ccddd067ca2bc4ca3a253"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Fighter_Select/Hex_Frames/hex_focused.png",
+    "width": 384,
+    "height": 332,
+    "alpha": true,
+    "sha256": "ffcf3ace59c30c88b248f6d4eb12658918f8f3560a69c01be5543344b14802c1"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Fighter_Select/Hex_Frames/hex_locked.png",
+    "width": 384,
+    "height": 332,
+    "alpha": true,
+    "sha256": "7f62fd5ac6079c6864f9daf8faab2e5663551750c587c5d773adcb5323f9fb4f"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Fighter_Select/Hex_Frames/hex_player1.png",
+    "width": 384,
+    "height": 332,
+    "alpha": true,
+    "sha256": "6f490107b74cec8ee76ef68f91a20420bb6ea35713c5cee67f8a315c92318370"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Fighter_Select/Hex_Frames/hex_player2.png",
+    "width": 384,
+    "height": 332,
+    "alpha": true,
+    "sha256": "ffcf3ace59c30c88b248f6d4eb12658918f8f3560a69c01be5543344b14802c1"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Fighter_Select/Hex_Frames/hex_portrait_mask.png",
+    "width": 384,
+    "height": 332,
+    "alpha": true,
+    "sha256": "6027bed06f246ec832bab3d6216489bd3fb529b31aa66d10496ce1daa15850ab"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Fighter_Select/ready_stamp.png",
+    "width": 300,
+    "height": 96,
+    "alpha": true,
+    "sha256": "a0d926a03645563954ac4b6150269746b5b13840e0c759777cc3d195c5a585fe"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Fighter_Select/ready_to_brawl.png",
+    "width": 1024,
+    "height": 220,
+    "alpha": true,
+    "sha256": "892dc9f81e75a48d3b10faa7164c54b40b07d5a5afd1a1567faca3b304ae6c76"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Fighter_Select/vs_splash.png",
+    "width": 400,
+    "height": 320,
+    "alpha": true,
+    "sha256": "c17d9c5899bf2396caafbb646096d2e566ce6e0b0eef6ec159ef4b5762231fa9"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Focus/arrow_down.png",
+    "width": 96,
+    "height": 96,
+    "alpha": true,
+    "sha256": "f09a10964da30908e78a414e7e52f66393b01d414c1eb7e77aea92b050f0729b"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Focus/arrow_left.png",
+    "width": 96,
+    "height": 96,
+    "alpha": true,
+    "sha256": "36f00dcb9d5f084c91c6dcb72f75a0b7d86059c81ffd0488af75534d3660f9e3"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Focus/arrow_right.png",
+    "width": 96,
+    "height": 96,
+    "alpha": true,
+    "sha256": "73cde09b46bbe1cf64e571f0b963ce8bbc7a1311095cffc98e65867efdf37304"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Focus/arrow_up.png",
+    "width": 96,
+    "height": 96,
+    "alpha": true,
+    "sha256": "43da8472b55747ffa8b2f4512b8892ae7b4d435e946cd73c762b0503a114bbf6"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Focus/corner_bottom_left.png",
+    "width": 96,
+    "height": 96,
+    "alpha": true,
+    "sha256": "af5e0b3c6a9bf489c3d273cad65c0d1f381c204cb82d139eddb52628184016c7"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Focus/corner_bottom_right.png",
+    "width": 96,
+    "height": 96,
+    "alpha": true,
+    "sha256": "708c6471e6bbd6d42b43d0f64453493d4efd35882b63ba6b6e8d385efd1aca1b"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Focus/corner_top_left.png",
+    "width": 96,
+    "height": 96,
+    "alpha": true,
+    "sha256": "cba13d2d9b3d42c5b15a4b9a7e92520dcdd8aaf034d921f0f5262dc4f7f6fa49"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Focus/corner_top_right.png",
+    "width": 96,
+    "height": 96,
+    "alpha": true,
+    "sha256": "4a0acc871eb1cfecef7ee709d758d8144c5214c58ab4f6fc22a3b13c28ef2483"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Focus/fighter_glow_cyan.png",
+    "width": 512,
+    "height": 512,
+    "alpha": true,
+    "sha256": "5d18ecf337f818833dcace1e44c76b62ffb448114ad42db344f18d83ef334f0e"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Focus/fighter_glow_gold.png",
+    "width": 512,
+    "height": 512,
+    "alpha": true,
+    "sha256": "9a65fc63189171342d4e76f2f1a268348ec30e15466a45cfd248720850482ab2"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Focus/hover_glow_cyan.png",
+    "width": 512,
+    "height": 256,
+    "alpha": true,
+    "sha256": "dfed10c5d2335b12128375bf766a0abaaba961d4c9202fddef5ba95528c062f1"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Icons/back.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "46ef3cb75a38e7243ba6bf00ce4dd46484bc82b2a79b2a2b024f7d7470f24602"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Icons/bolt.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "fa10d6aed98a4be4a08cdd03c879cacdee3a1386442807f7b90d521323e43f42"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Icons/cancel.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "185080e65316820bfd214d7cca48e8cf658d583e00b78396075641cb2aea55b2"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Icons/chat.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "e3ac1acc4b889e2b0f09371673f79bdc79d59a4d7b9829dbc9302b47782fcf6a"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Icons/clock.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "ca3127cec9bf3487afd07c45dc7dec1d10c2465a2276fdf637c0c7df51fd3c4b"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Icons/close.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "185080e65316820bfd214d7cca48e8cf658d583e00b78396075641cb2aea55b2"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Icons/confirm.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "f6a87f4851b89b708c963864c14e92726a87d8e57973d788df9e6296426f1766"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Icons/customize.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "753bc1795a9383212b1510938fe53707f8f874c353644d6c8124c0224ab871bd"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Icons/down.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "5350d150b6b24a3315430f24c9cd48ecad8437e8d1802486cb90aeff9f913792"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Icons/emote.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "cef66d163bcc6cf1b89ad8afa3a0d92828ab2b69d0418464075ec827181aba11"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Icons/exit.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "49e079fef1c7278c0d619e26969465f823cb61167ac550c6adb2c5e71b441fb0"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Icons/eye.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "1e269f95e634a202f9abe105779e89d42c87e83ae93df45590871a692be29101"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Icons/fighters.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "e192165c36ce6e28f5e1592ba97562aaf76361c3e4b603d68a879310f893706e"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Icons/filter.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "0305457eaeb1e9566790f4e93602ba964b28b349df31e662dc5e8a274ed117d5"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Icons/forward.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "28c9a85b4b9375320fc1c1bc99aa103e998768ae698e265636186b2b759853ab"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Icons/friends.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "59e8c946d3d978fd7116c9afde0926a89b4c5082421b836ff60c66dbfb0dd0e9"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Icons/heart.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "fefac8e60a4bbd643430fd8dea4b5150c3b681cfb932b99add17e77be4d07e38"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Icons/home.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "e67b9b207b433f8ee4779f36dc8f4f7aef5ead67fce4c4b820e2c31d89632243"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Icons/info.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "bb9a37db24916420d365c7c0312a485cd4f1bb6858f0ca765974a755fc080b2f"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Icons/intro.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "058826664d023403633ed4dbde5eae5579fe685e8265f71abefe8c35c34096cf"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Icons/keyboard.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "02785db03063ec57dc2fa2cae93a5f993de3f8a1a3fa3751ffe4ac7736d9d649"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Icons/local.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "07edf6590234bc7c59ef2ead92d913789c8b169375ee8002edf9038930874383"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Icons/lock.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "02f4a12a3d3ccffc9a4ffd5960a434da159d87b20ff4800a5df6c72ac379f401"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Icons/medal.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "78a8587a00f0795afda920f231225a47d5f6e8176130d6e6a7c9711d3f2327c1"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Icons/mic.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "571fda8bc21b46c8da830642c5c82e34254e84a725e303f846fbf754c8a378ff"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Icons/minus.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "bd14344eb66936f4cdd04260295517bf02dddbae972e5a3366827a590fed3652"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Icons/mouse.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "7a0aa96aa454a0d236e90e3dd5c132ac7e73a532db64997f8b26221aa0b00106"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Icons/music.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "87d1043cddd967d082650edd7ed72cdbeeb0e4a5ee09101422fb413f2aa11c80"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Icons/mute.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "45d94740c3804d91efc3432494f14d7a6f6577d5660e5ae5878443f64e714e88"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Icons/online.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "acb24a8507ac6ecb16223a7902362e9eb696ff056397bb38a1db0bde9a15ab44"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Icons/palette.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "e1b398719747ae148aa8b77fb80615c7f9e2d6bed68d3e6834b664a7a5dc3beb"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Icons/pause.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "18e1794390aa5e0ee3819e5bc3eeeff9c1637990c1d47d73f7c0dc901cb91bba"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Icons/play.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "9067df11bbfe5799d86f92372bbf510f8d240fe52d43834d829f2d1f471ce092"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Icons/plus.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "6ac0400823e6ef7ae45bf7ce94fec1b27e16ff405f503a462f51f721de4c2865"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Icons/profile.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "e467889e11fa7dbf7a75686830b76434249bcda1e78455b51c79d3526dc29e10"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Icons/random.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "24907210179e20ef9e977c911d04c14f4d30aba94fcb8d5617a5b60f354d9dda"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Icons/rank.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "cd0489ce05cdd9e57ee0fd8d8e174836e5e5e9e2b76f7ccec08d473227e4e368"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Icons/restart.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "3ab5cac5487195e24768cf9c75074ad1628bb7a6d4ccda532ce4a938d947bccb"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Icons/rotate.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "d8e17bfaf3eda22d887d9f1ac7b3487f576588c858f53aa2f37e9d17f0ac7f9c"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Icons/save.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "b01034252a2e6c47a3e709e7f781ff543ec9b1ef1ef8394d1838bacb501d524c"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Icons/search.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "39489fba3c935c4cd70e7969b677517cb2c7ffabb1a370dbe0f353e31b1ff0b7"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Icons/settings.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "40347c41d93afa395b537878f1f5a8a885e0682d99271b674c56585d7a5b9518"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Icons/shield.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "b46568b3c82cf618a6be7a4b51d8fd35c6080a272749c917a55e33e6fd382801"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Icons/skin.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "478b91529900ba85c7ec3fbb95041bd1124686d548aac1041db71ffd9d836f5b"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Icons/sort.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "586bbdb60acb93f396f3732c9972f28cba9381aeb07041dd798207f1f325eed6"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Icons/star.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "10d144e58e6c3571ca5468f50427a8cc07983ef30312022b7b84e8f35b1757c5"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Icons/stats.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "c21a66106139fd5aef2757553340dfd5eb4a4c2b5fbc4808df75e360a5a67a64"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Icons/swords.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "df16be15fc52d0ebd16a5872900e14cc4e9704efa6da90666017ee9d03576afe"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Icons/target.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "124ddd7c8004c8e8b640d49f1c5bd0c84e6e123f8338890ca137faeb968244ff"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Icons/training.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "bd5892faeb28b807ea34d186a648db54c4552459ff4f2e176affb9172cbe0720"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Icons/trophy.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "ca731507e929e70ef9b6fed40e08372c136425a33dbd204499e1cade8c7eaf6e"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Icons/unlock.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "b8d01786c131ee4f91bbb19399c37523e42563b55fe13e4223f80301e507ffff"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Icons/up.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "7116890c9d647fe12d9696266220eeb1e250638bb5cbc9769fae16f3eb2c554d"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Icons/volume.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "aac696a3489ed820ced64e848eecc05be32367cce3d46842e5bff8c74011794a"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Icons/warning.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "b7f31b6c03d42da7fb35cb85064b487b615a3e36f4b7b2f35d39627a4ce7f8d7"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Icons/wifi.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "0999fe9de2a24886ac1b5ae9faf558a867df21a5c127acc540162dfbeb346866"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Panels/customize_subtab.png",
+    "width": 360,
+    "height": 104,
+    "alpha": true,
+    "sha256": "97ca9e11d91ce5b6b6b92ca96e0d04baab1b44ca98863e305502f95052477757"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Panels/dialog_box.png",
+    "width": 1000,
+    "height": 590,
+    "alpha": true,
+    "sha256": "09cb6956d011560fbcc8c1083afaadaaadfd21800ace0f26b40d999a825e16a3"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Panels/emote_card.png",
+    "width": 420,
+    "height": 320,
+    "alpha": true,
+    "sha256": "c4a70187b3664ec7a78ad63d24ea10b70b94b456eeba936f011618a81252e9f1"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Panels/info_card.png",
+    "width": 600,
+    "height": 340,
+    "alpha": true,
+    "sha256": "54762adb6b7ffad43b83cf785d8f5cf7c89ded5163c1268ccb169a15524043be"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Panels/intro_card.png",
+    "width": 420,
+    "height": 320,
+    "alpha": true,
+    "sha256": "c4a70187b3664ec7a78ad63d24ea10b70b94b456eeba936f011618a81252e9f1"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Panels/loading_panel.png",
+    "width": 720,
+    "height": 188,
+    "alpha": true,
+    "sha256": "14898512ddfeb20b1883f90e7dbfc01d838f3739f72ad244847cb67dad042c89"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Panels/nameplate_cpu.png",
+    "width": 640,
+    "height": 126,
+    "alpha": true,
+    "sha256": "d5d7f5eb8701a7fd7273015d9fff4177753b07f80d30d148b0dae84f310ed702"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Panels/nameplate_neutral.png",
+    "width": 640,
+    "height": 126,
+    "alpha": true,
+    "sha256": "e2f3a577072df1a2971949986f5b6dae22a7d0c7a7fd752fec9e0c22e05b25e0"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Panels/nameplate_p1.png",
+    "width": 640,
+    "height": 126,
+    "alpha": true,
+    "sha256": "afea400be7c5bd2e87440945522a35c5f6a413ce509a030323cdfa1e038a740b"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Panels/nameplate_p2.png",
+    "width": 640,
+    "height": 126,
+    "alpha": true,
+    "sha256": "d54e9821850660be0b6f0c3a22d0bca7ecf64fb02bc61504553f01ac2af550f1"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Panels/online_card.png",
+    "width": 720,
+    "height": 430,
+    "alpha": true,
+    "sha256": "0d3aed006fef16b9ae863783a3621f8dd146c3849d57308a9da8a053beeb3b46"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Panels/pause_panel.png",
+    "width": 840,
+    "height": 680,
+    "alpha": true,
+    "sha256": "1b6ac6653ff44e776f7036454887495791316b5227bae4035b04456f26f6e95c"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Panels/popup_message.png",
+    "width": 580,
+    "height": 180,
+    "alpha": true,
+    "sha256": "4312375e69c4a0776a15a65243bc06f576edef205cfd9155e4302f1530e9c43a"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Panels/result_card.png",
+    "width": 760,
+    "height": 280,
+    "alpha": true,
+    "sha256": "b8b6d262eade78fca6cf92ae670ee5854d71453c1902de5dc4428bf43a586d8e"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Panels/settings_row.png",
+    "width": 720,
+    "height": 110,
+    "alpha": true,
+    "sha256": "c8797ee967449cb305c133ffed2ebf7ca3be380df90d761ac98b59bf951fed7a"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Panels/skin_card.png",
+    "width": 320,
+    "height": 384,
+    "alpha": true,
+    "sha256": "3f6fa6c4b6ed07e47f1370fc45e5b574e6b90cfc923ba3adfed6a906eaf251a5"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Panels/stats_card.png",
+    "width": 620,
+    "height": 340,
+    "alpha": true,
+    "sha256": "7f00f71053c6b5efb8a4b03dcb9b02a5ba3605a8353484f5da1838798219fdc0"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Panels/training_card.png",
+    "width": 720,
+    "height": 430,
+    "alpha": true,
+    "sha256": "0d3aed006fef16b9ae863783a3621f8dd146c3849d57308a9da8a053beeb3b46"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Particles/Sheets/bokeh.png",
+    "width": 768,
+    "height": 384,
+    "alpha": true,
+    "sha256": "925d52973310b8c1fa01a65b51d01e399a5907f8a681c59dd1ec833e0002f14b"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Particles/Sheets/confetti.png",
+    "width": 768,
+    "height": 384,
+    "alpha": true,
+    "sha256": "1cc9cffbfd63e72b64ad55f32ca553d42128caa6e9b285f7743e17e393cc62d6"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Particles/Sheets/data_bit.png",
+    "width": 768,
+    "height": 384,
+    "alpha": true,
+    "sha256": "ccabbf4029f9753fc206296227d84bc59d5d9b46ba1808b30eed158a02b3eb81"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Particles/Sheets/electric_arc.png",
+    "width": 768,
+    "height": 384,
+    "alpha": true,
+    "sha256": "e9ca0b7430759757f5c52f1101b2ddf0dcae07e0604bbc9317578629171fbf8a"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Particles/Sheets/ember.png",
+    "width": 768,
+    "height": 384,
+    "alpha": true,
+    "sha256": "72b8cbaaab4265cea9724f2e93632a7e1aaca58949e0d7801e1145c8df2dcd05"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Particles/Sheets/light_ray.png",
+    "width": 768,
+    "height": 384,
+    "alpha": true,
+    "sha256": "b4714857efe593aae6697a5f480aaf27d754bf906911ef23819a41458369e1c3"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Particles/Sheets/mote.png",
+    "width": 768,
+    "height": 384,
+    "alpha": true,
+    "sha256": "bd9f8d520e7272d78f6fb72617112b07f317e0e9f8015bf992ecef3b89340d4c"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Particles/Sheets/smoke.png",
+    "width": 768,
+    "height": 384,
+    "alpha": true,
+    "sha256": "0da46e27abd89f36439ffeb2e1a97200ec5219f0516b1fbabd1eb559c0bfe7bf"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Particles/Sheets/spark.png",
+    "width": 768,
+    "height": 384,
+    "alpha": true,
+    "sha256": "30340a25c839935651bb8f5989a312a7d67a1fcbe870ee0c3b67d6391d847756"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Particles/Sheets/speed_line.png",
+    "width": 768,
+    "height": 384,
+    "alpha": true,
+    "sha256": "7ca76aec74ba71889a1522d4c059dac08fc25918f3716135a1879d3fd63e01b9"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Particles/bokeh.png",
+    "width": 192,
+    "height": 192,
+    "alpha": true,
+    "sha256": "a1e44dd4336eae95907e8c3ae982be44d1ed2d0e1fab3024e388e796b30f4c3a"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Particles/confetti.png",
+    "width": 192,
+    "height": 192,
+    "alpha": true,
+    "sha256": "5bccc82be95dd1520df1f89df104d24813ae697aa0fa4ef6a5dc914434b6861c"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Particles/data_bit.png",
+    "width": 192,
+    "height": 192,
+    "alpha": true,
+    "sha256": "20e81547dabf3059199d6c507bd286aa6c28e2e5101b9fbe297748a01340dde9"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Particles/electric_arc.png",
+    "width": 192,
+    "height": 192,
+    "alpha": true,
+    "sha256": "cd52e52809b6c24c9f0e1854a341859b9f435bf865d141b383191c76bc646712"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Particles/ember.png",
+    "width": 192,
+    "height": 192,
+    "alpha": true,
+    "sha256": "38eb09b711a83177f202e6577865e7d23632515f05ae39f69b7697883d81df9d"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Particles/light_ray.png",
+    "width": 192,
+    "height": 192,
+    "alpha": true,
+    "sha256": "af06e38285b3f618a53c3850461e0e73894f1c72f97b62a679dd72f5318f240b"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Particles/mote.png",
+    "width": 192,
+    "height": 192,
+    "alpha": true,
+    "sha256": "2c697804132a1460451290e773a6c59f07a3c87b90020cea16a349c0fc0c7560"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Particles/smoke.png",
+    "width": 192,
+    "height": 192,
+    "alpha": true,
+    "sha256": "4fcbe0e0b31b4dac323b0d81a42e3c9f9678104658b0ad00047ca73271c9d4e9"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Particles/spark.png",
+    "width": 192,
+    "height": 192,
+    "alpha": true,
+    "sha256": "a3ae304e46d57e653b4aee5fcc0fcce3fa7942d22108d3f7edee1ece24cbd54a"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Particles/speed_line.png",
+    "width": 192,
+    "height": 192,
+    "alpha": true,
+    "sha256": "4a7862ca0bade0c8e3351d7b6bb93331a94325d5018991ecfff98fb177625d52"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Portraits/Croakus/chest_up.png",
+    "width": 768,
+    "height": 768,
+    "alpha": true,
+    "sha256": "f7cc654b01be11c2803d89c2497650883cda17e37ca6db806bf93d891f907dfd"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Portraits/Croakus/full_body.png",
+    "width": 768,
+    "height": 768,
+    "alpha": true,
+    "sha256": "90eba1fa3f95e3f9d4dcb950fdca3d0a3d7e38a96bb441e1e54833bc5bb49700"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Portraits/Croakus/head.png",
+    "width": 512,
+    "height": 512,
+    "alpha": true,
+    "sha256": "e1c4e81737ac5a96b05e54d04ec2a90e60881fdb8986d4bbe3524f06c3df6b9d"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Portraits/Croakus/life_icon.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "305cb80da53520d25bdf25ba12167aa07e5b38ed2c8e072515b4b786920f0404"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Portraits/Croakus/roster_tile.png",
+    "width": 384,
+    "height": 332,
+    "alpha": true,
+    "sha256": "d9e2dc280f9e2972d7f8db179f024a17fd555c085e8119594d5d41397cd13329"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Portraits/Croakus/silhouette.png",
+    "width": 512,
+    "height": 512,
+    "alpha": true,
+    "sha256": "f38e766add31d341c7258d8ac90404501a927ec1fa56347fba94cf9cd760093c"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Portraits/Darwin/chest_up.png",
+    "width": 768,
+    "height": 768,
+    "alpha": true,
+    "sha256": "df04618b3a81189d5115ddc42c8c998ff3e373d6e3eb8960fe43a8ecb0221b63"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Portraits/Darwin/full_body.png",
+    "width": 768,
+    "height": 768,
+    "alpha": true,
+    "sha256": "86b4480a0b89d7295508ad2cc6094b3fed99907624f79f5668b3e8012977f9cb"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Portraits/Darwin/head.png",
+    "width": 512,
+    "height": 512,
+    "alpha": true,
+    "sha256": "1c7d44a12cb95df27e41c1408c2f320c422b2d81107b4320d6a78856b6247513"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Portraits/Darwin/life_icon.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "7f7d06551c843398c16e967071c9739048e3d1a8fc93ca85018b6c86c6270361"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Portraits/Darwin/roster_tile.png",
+    "width": 384,
+    "height": 332,
+    "alpha": true,
+    "sha256": "c63b3dc2d4da1e8fe6fb6bef206472a1131e94ffb84240507efde4a9a21f97e5"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Portraits/Darwin/silhouette.png",
+    "width": 512,
+    "height": 512,
+    "alpha": true,
+    "sha256": "54aa925455d353da7e372f8db4c3e2106f5ebad5a4f0c15bed03c7e9970cb73f"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Portraits/Koko/chest_up.png",
+    "width": 768,
+    "height": 768,
+    "alpha": true,
+    "sha256": "ed699119499c0c6135ccd9e15d273c41a4300563825a9a9c2d6de1c5e3d17ae5"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Portraits/Koko/full_body.png",
+    "width": 768,
+    "height": 768,
+    "alpha": true,
+    "sha256": "63b6ae1c10232a95995b0a7ce50f659a3d56680c20069999220afc6624c110a5"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Portraits/Koko/head.png",
+    "width": 512,
+    "height": 512,
+    "alpha": true,
+    "sha256": "715a4a367f9c7810e55464c0524b87c36613ca3f853c60232c4dce5a98138fa9"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Portraits/Koko/life_icon.png",
+    "width": 128,
+    "height": 128,
+    "alpha": true,
+    "sha256": "a3c0f3e02020db0e164ce69a4a5cb7e5d97defb494b68552b2c456d74e0292f9"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Portraits/Koko/roster_tile.png",
+    "width": 384,
+    "height": 332,
+    "alpha": true,
+    "sha256": "7ab16f13f9088b17a20c76143e1d91dd8b1af914e1b86153801c867030da2aae"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Portraits/Koko/silhouette.png",
+    "width": 512,
+    "height": 512,
+    "alpha": true,
+    "sha256": "f236101784a9f6f540b1a8e07d2cc6ffd49c250e3ae95d539c0e178582536035"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Prompts/Gamepad/a.png",
+    "width": 114,
+    "height": 88,
+    "alpha": true,
+    "sha256": "7fde7449e0f7ae40f4f5fd82c63754ad39b887ed69c5d4b63c9ececc3b1226f6"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Prompts/Gamepad/b.png",
+    "width": 114,
+    "height": 88,
+    "alpha": true,
+    "sha256": "923bbd20865f789382be33e6071b75cc6937904933009a8fa55e57b52ee1dbe8"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Prompts/Gamepad/dpad.png",
+    "width": 114,
+    "height": 88,
+    "alpha": true,
+    "sha256": "82ce955401e8f0197407db6094bc1ed859304f842f4df3265afeae17811c0334"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Prompts/Gamepad/lb.png",
+    "width": 114,
+    "height": 88,
+    "alpha": true,
+    "sha256": "5db1507a272ba7997b757bc6f427137a7fc7dc8cce88084310fdafae5af753e9"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Prompts/Gamepad/ls.png",
+    "width": 114,
+    "height": 88,
+    "alpha": true,
+    "sha256": "ec1190dc0b9affb97db95addf45d1ff9800ca433d2334f2fdd5af93dd6aee22c"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Prompts/Gamepad/lt.png",
+    "width": 114,
+    "height": 88,
+    "alpha": true,
+    "sha256": "b34e701e443bc6c56f23e1fd83c7003f2d0e36205893c517f924df37e65b3bc7"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Prompts/Gamepad/menu.png",
+    "width": 114,
+    "height": 88,
+    "alpha": true,
+    "sha256": "cc4ddfbddf4c30756fdbea827e4814d05ddd166510bebd2310269143e4c49460"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Prompts/Gamepad/rb.png",
+    "width": 114,
+    "height": 88,
+    "alpha": true,
+    "sha256": "66a01288985525297e9251025a435029c466e5e518d030d3a20d7323e451f4e3"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Prompts/Gamepad/rs.png",
+    "width": 114,
+    "height": 88,
+    "alpha": true,
+    "sha256": "3951b5cc79928aabc470b318ed7d8abc763ea9fae08c8ecb5bf75c55e2b0073c"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Prompts/Gamepad/rt.png",
+    "width": 114,
+    "height": 88,
+    "alpha": true,
+    "sha256": "404ee11551378b4720dbea2bc5a221876c8c20e76cda0d2cc9094e52f7e6954c"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Prompts/Gamepad/view.png",
+    "width": 114,
+    "height": 88,
+    "alpha": true,
+    "sha256": "fcb19f5d5610d246bbc00d06e48eb36bf3bebee77b1e877ed2a99fd87448b9fc"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Prompts/Gamepad/x.png",
+    "width": 114,
+    "height": 88,
+    "alpha": true,
+    "sha256": "acb932a3bdaff2e4fbc92c20bb49c8d5852ea445d72850be1b2f899fe75caa5d"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Prompts/Gamepad/y.png",
+    "width": 114,
+    "height": 88,
+    "alpha": true,
+    "sha256": "eeca1248cb83891ac1e6f5c2dbdd118cf7670bcc9e251bca013df71045965b12"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Prompts/Keyboard/a.png",
+    "width": 128,
+    "height": 78,
+    "alpha": true,
+    "sha256": "6af2e6bd015495ad83b99b26bf03ce4d368d683ee3cd8e077e39c6a4754b5980"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Prompts/Keyboard/ctrl.png",
+    "width": 128,
+    "height": 78,
+    "alpha": true,
+    "sha256": "0d25ac29bb8b0d47e552008660483a9891385b6a2a8d0b06272a163d5a676ecc"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Prompts/Keyboard/d.png",
+    "width": 128,
+    "height": 78,
+    "alpha": true,
+    "sha256": "c7322fba61823b27ad54d4fcd2f543371da35715071578f2f8aed211ce0e3e4f"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Prompts/Keyboard/down.png",
+    "width": 128,
+    "height": 78,
+    "alpha": true,
+    "sha256": "42b3c441b1ed578885dd863bc0fb5cbe0da6b6783de7849773419eebf29897fe"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Prompts/Keyboard/e.png",
+    "width": 128,
+    "height": 78,
+    "alpha": true,
+    "sha256": "3a8ddfdafbfe27f683ad9df3a0207def7801f94a0fc5eefd2a9ba814d9e25585"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Prompts/Keyboard/enter.png",
+    "width": 128,
+    "height": 78,
+    "alpha": true,
+    "sha256": "65942ffbb835d21458b32c9f10e4ef237c22fa0ba204fb49ae681370bb3b0701"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Prompts/Keyboard/escape.png",
+    "width": 128,
+    "height": 78,
+    "alpha": true,
+    "sha256": "9a3d490d7ab01d2fae9a57c9b88582bef34f59fd6d5209e283e5e8fa402a727d"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Prompts/Keyboard/left.png",
+    "width": 128,
+    "height": 78,
+    "alpha": true,
+    "sha256": "42b3c441b1ed578885dd863bc0fb5cbe0da6b6783de7849773419eebf29897fe"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Prompts/Keyboard/q.png",
+    "width": 128,
+    "height": 78,
+    "alpha": true,
+    "sha256": "7a61639446bd53db3e474f0deae151f5d00148398e5a405b3ea904f2e084fdaa"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Prompts/Keyboard/right.png",
+    "width": 128,
+    "height": 78,
+    "alpha": true,
+    "sha256": "42b3c441b1ed578885dd863bc0fb5cbe0da6b6783de7849773419eebf29897fe"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Prompts/Keyboard/s.png",
+    "width": 128,
+    "height": 78,
+    "alpha": true,
+    "sha256": "c9aff0a8cebe59432248425e106e052d2b2a55bb3550c4b32887a86dd34a9d95"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Prompts/Keyboard/shift.png",
+    "width": 128,
+    "height": 78,
+    "alpha": true,
+    "sha256": "189b7d45d27e956303a65cd2284a78a96084f84524263e3b5e71d92cf712baf1"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Prompts/Keyboard/space.png",
+    "width": 128,
+    "height": 78,
+    "alpha": true,
+    "sha256": "fb9af4c07986615eaaac0d8fa76435af56facf2b83606f4ac21128c2f41b2619"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Prompts/Keyboard/tab.png",
+    "width": 128,
+    "height": 78,
+    "alpha": true,
+    "sha256": "257edd7bdc8070341b460022bd8f78520955d77dc73af95d1c517bc758fcdea2"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Prompts/Keyboard/up.png",
+    "width": 128,
+    "height": 78,
+    "alpha": true,
+    "sha256": "42b3c441b1ed578885dd863bc0fb5cbe0da6b6783de7849773419eebf29897fe"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Prompts/Keyboard/w.png",
+    "width": 128,
+    "height": 78,
+    "alpha": true,
+    "sha256": "fce41247abe43ceb04a0b3b914cda82ca8a8e3a1b7cf0ebc6c6c1d11fe8deaa7"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Prompts/Mouse/left.png",
+    "width": 95,
+    "height": 114,
+    "alpha": true,
+    "sha256": "9ce458c00f9b652f48ce02058fac9f225e0782b9e21490f975ba54676db32261"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Prompts/Mouse/middle.png",
+    "width": 95,
+    "height": 114,
+    "alpha": true,
+    "sha256": "4ccb9f03aea32f6235e85d412fd991a9d29494083f2c39f2ce331b19a7013490"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Prompts/Mouse/right.png",
+    "width": 95,
+    "height": 114,
+    "alpha": true,
+    "sha256": "866791d58c1e7e2b320df0c1bdf4498b6e11b80ffe3c07c20b46a4b9d02e10ef"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Screens/loading_ring.png",
+    "width": 192,
+    "height": 192,
+    "alpha": true,
+    "sha256": "6fda0ab0cdd17a36a9baddd1e8c72b91243e33d289f7c316553268d260e4be00"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Screens/progress_fill.png",
+    "width": 720,
+    "height": 48,
+    "alpha": true,
+    "sha256": "80bff2eb18e87f0e8594b47ec021c09001c6d9085d8c451f696e315b41879004"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Screens/progress_track.png",
+    "width": 720,
+    "height": 48,
+    "alpha": true,
+    "sha256": "fdeed5f1201d0cb3d88be56015a6e2e18f766237b596285c4d0e9a2f5c5a3d4d"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Screens/rotate_hint.png",
+    "width": 192,
+    "height": 192,
+    "alpha": true,
+    "sha256": "6fda0ab0cdd17a36a9baddd1e8c72b91243e33d289f7c316553268d260e4be00"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Settings/slider_thumb_active.png",
+    "width": 88,
+    "height": 88,
+    "alpha": true,
+    "sha256": "13b1fbbb86f88a21a8a6eaa835037c1d618a2b03b0185b1a17163f6dbc5b11b1"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Settings/slider_thumb_default.png",
+    "width": 88,
+    "height": 88,
+    "alpha": true,
+    "sha256": "f2af598b346f8abc2eeb9bec53812b7919e1fd95e0490795cf56c94682fd02e2"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Settings/slider_thumb_disabled.png",
+    "width": 88,
+    "height": 88,
+    "alpha": true,
+    "sha256": "5794e7eb6960db716d6fb0fb2bb9582d3f7146da74e7b23c3dee8bfbd52e7ac2"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Settings/slider_thumb_focused.png",
+    "width": 88,
+    "height": 88,
+    "alpha": true,
+    "sha256": "263572806f34837323478195ff81eab7fe00b29e86d14ff3e80cb8d0c8b85afa"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Settings/slider_track_active.png",
+    "width": 264,
+    "height": 88,
+    "alpha": true,
+    "sha256": "edb48335df15bd178e19d4b563babca563e5ba8721fe853f79a9afca8e9c94bd"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Settings/slider_track_default.png",
+    "width": 264,
+    "height": 88,
+    "alpha": true,
+    "sha256": "ce2b2d58634a33d0817605432e5e9aa408766d89ec98ed7f26a61cc52686340a"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Settings/slider_track_disabled.png",
+    "width": 264,
+    "height": 88,
+    "alpha": true,
+    "sha256": "e646eb845ab44e7303415f8cdd06a137df870a8f80bc5e2dc8e12cdf7de2be06"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Settings/slider_track_focused.png",
+    "width": 264,
+    "height": 88,
+    "alpha": true,
+    "sha256": "d3b1ed6ccdc82cdb38afe6fce0c8a2ff5eb9fa59d5b585291a7ec9b5f310e052"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Settings/toggle_disabled.png",
+    "width": 152,
+    "height": 80,
+    "alpha": true,
+    "sha256": "2ee7c123e65b1eee74d08e4b6505c24ab79523a6710982b7e80179da2fdb8fb8"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Settings/toggle_focused.png",
+    "width": 152,
+    "height": 80,
+    "alpha": true,
+    "sha256": "89425da337d98b3d5f9b91c1387c3314919016796454a78bbdae21311608e978"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Settings/toggle_off.png",
+    "width": 152,
+    "height": 80,
+    "alpha": true,
+    "sha256": "8385f1cf860cb267a8d8b8f4b6fb34a99f843c2d672929d71f40f833da8f0a5b"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Settings/toggle_on.png",
+    "width": 152,
+    "height": 80,
+    "alpha": true,
+    "sha256": "1db645ed6bfccbcb7d6244627b8528502787226deb2715582a9f44066c2370d6"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Tabs/active_underline.png",
+    "width": 350,
+    "height": 28,
+    "alpha": true,
+    "sha256": "916ab4b144d6445e2de159b99c766bce8283ac6efc3792ce38b991f141af48f2"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Tabs/customize_active.png",
+    "width": 384,
+    "height": 112,
+    "alpha": true,
+    "sha256": "7d36b3656fc8a5c2a42f67210deffee4bb017903e17353b0c191f4ab9fb17de8"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Tabs/customize_default.png",
+    "width": 384,
+    "height": 112,
+    "alpha": true,
+    "sha256": "7b59d695cb0e1dd3d1bcb27cf98d0f2a3c3cd33c02b9be6482b6123456fcc295"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Tabs/customize_disabled.png",
+    "width": 384,
+    "height": 112,
+    "alpha": true,
+    "sha256": "f8cda98b5281e523e806f3b85bb88d755c17d5e18a3d0b254d32d68c06971665"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Tabs/customize_focused.png",
+    "width": 384,
+    "height": 112,
+    "alpha": true,
+    "sha256": "dfc56ac5cc6a5b065d88d9cc321700c5c68c230b37c149ab2d64e26c16e79a07"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Tabs/fighters_active.png",
+    "width": 384,
+    "height": 112,
+    "alpha": true,
+    "sha256": "7d36b3656fc8a5c2a42f67210deffee4bb017903e17353b0c191f4ab9fb17de8"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Tabs/fighters_default.png",
+    "width": 384,
+    "height": 112,
+    "alpha": true,
+    "sha256": "7b59d695cb0e1dd3d1bcb27cf98d0f2a3c3cd33c02b9be6482b6123456fcc295"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Tabs/fighters_disabled.png",
+    "width": 384,
+    "height": 112,
+    "alpha": true,
+    "sha256": "f8cda98b5281e523e806f3b85bb88d755c17d5e18a3d0b254d32d68c06971665"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Tabs/fighters_focused.png",
+    "width": 384,
+    "height": 112,
+    "alpha": true,
+    "sha256": "dfc56ac5cc6a5b065d88d9cc321700c5c68c230b37c149ab2d64e26c16e79a07"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Tabs/home_active.png",
+    "width": 384,
+    "height": 112,
+    "alpha": true,
+    "sha256": "7d36b3656fc8a5c2a42f67210deffee4bb017903e17353b0c191f4ab9fb17de8"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Tabs/home_default.png",
+    "width": 384,
+    "height": 112,
+    "alpha": true,
+    "sha256": "7b59d695cb0e1dd3d1bcb27cf98d0f2a3c3cd33c02b9be6482b6123456fcc295"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Tabs/home_disabled.png",
+    "width": 384,
+    "height": 112,
+    "alpha": true,
+    "sha256": "f8cda98b5281e523e806f3b85bb88d755c17d5e18a3d0b254d32d68c06971665"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Tabs/home_focused.png",
+    "width": 384,
+    "height": 112,
+    "alpha": true,
+    "sha256": "dfc56ac5cc6a5b065d88d9cc321700c5c68c230b37c149ab2d64e26c16e79a07"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Tabs/navigation_strip.png",
+    "width": 1600,
+    "height": 112,
+    "alpha": true,
+    "sha256": "65b61030e98cf7f19da021d36acec2a78dc78949f317ecbc271dc0ab928cef0a"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Tabs/player_chip.png",
+    "width": 300,
+    "height": 80,
+    "alpha": true,
+    "sha256": "d5cd2de1851ae9a491dce688b3e8b9a738d826b6edf3c8f3f5f53192da5e0a5d"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Tabs/settings_active.png",
+    "width": 384,
+    "height": 112,
+    "alpha": true,
+    "sha256": "7d36b3656fc8a5c2a42f67210deffee4bb017903e17353b0c191f4ab9fb17de8"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Tabs/settings_default.png",
+    "width": 384,
+    "height": 112,
+    "alpha": true,
+    "sha256": "7b59d695cb0e1dd3d1bcb27cf98d0f2a3c3cd33c02b9be6482b6123456fcc295"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Tabs/settings_disabled.png",
+    "width": 384,
+    "height": 112,
+    "alpha": true,
+    "sha256": "f8cda98b5281e523e806f3b85bb88d755c17d5e18a3d0b254d32d68c06971665"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Tabs/settings_focused.png",
+    "width": 384,
+    "height": 112,
+    "alpha": true,
+    "sha256": "dfc56ac5cc6a5b065d88d9cc321700c5c68c230b37c149ab2d64e26c16e79a07"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Tabs/stats_active.png",
+    "width": 384,
+    "height": 112,
+    "alpha": true,
+    "sha256": "7d36b3656fc8a5c2a42f67210deffee4bb017903e17353b0c191f4ab9fb17de8"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Tabs/stats_default.png",
+    "width": 384,
+    "height": 112,
+    "alpha": true,
+    "sha256": "7b59d695cb0e1dd3d1bcb27cf98d0f2a3c3cd33c02b9be6482b6123456fcc295"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Tabs/stats_disabled.png",
+    "width": 384,
+    "height": 112,
+    "alpha": true,
+    "sha256": "f8cda98b5281e523e806f3b85bb88d755c17d5e18a3d0b254d32d68c06971665"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Tabs/stats_focused.png",
+    "width": 384,
+    "height": 112,
+    "alpha": true,
+    "sha256": "dfc56ac5cc6a5b065d88d9cc321700c5c68c230b37c149ab2d64e26c16e79a07"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Tabs/training_active.png",
+    "width": 384,
+    "height": 112,
+    "alpha": true,
+    "sha256": "7d36b3656fc8a5c2a42f67210deffee4bb017903e17353b0c191f4ab9fb17de8"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Tabs/training_default.png",
+    "width": 384,
+    "height": 112,
+    "alpha": true,
+    "sha256": "7b59d695cb0e1dd3d1bcb27cf98d0f2a3c3cd33c02b9be6482b6123456fcc295"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Tabs/training_disabled.png",
+    "width": 384,
+    "height": 112,
+    "alpha": true,
+    "sha256": "f8cda98b5281e523e806f3b85bb88d755c17d5e18a3d0b254d32d68c06971665"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Tabs/training_focused.png",
+    "width": 384,
+    "height": 112,
+    "alpha": true,
+    "sha256": "dfc56ac5cc6a5b065d88d9cc321700c5c68c230b37c149ab2d64e26c16e79a07"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Title/logo_compact.png",
+    "width": 768,
+    "height": 512,
+    "alpha": true,
+    "sha256": "00b86dd9b06f453f81dd8f3f010154fb2e51cb3ea3fe82e6cee3f89020b02949"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Title/logo_full.png",
+    "width": 1536,
+    "height": 1024,
+    "alpha": true,
+    "sha256": "2a82377ec3b2aa2be8d8063ff9068631275a006fba5607ec35c8a326664ed8fd"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Title/logo_shine_overlay_sheet.png",
+    "width": 2048,
+    "height": 1056,
+    "alpha": true,
+    "sha256": "c3e1db8592443617022b3b6e96a310881691db4bb24a70068232676ff811495c"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Title/logo_small.png",
+    "width": 384,
+    "height": 256,
+    "alpha": true,
+    "sha256": "fe02ff18170926f786652ca65242780ecf63525cb65e4bdbff9489b06ad6b204"
+  }
+]

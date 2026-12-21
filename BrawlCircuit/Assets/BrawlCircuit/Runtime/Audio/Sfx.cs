@@ -28,6 +28,23 @@ namespace BrawlCircuit.Audio
         readonly AudioClip hitLight, hitMedium, hitHeavy, hitSmash, block, parry, clank, ko, whoosh, land, grab, shieldBreak;
         readonly System.Random rng = new System.Random(3);
 
+        public readonly CrowdAudio crowd; // the arena audience (sounds/crowd)
+
+        // Every frame (GameLoop.Update): the crowd's ambience fading with the match.
+        public void Tick(float dt) => crowd.Tick(dt);
+
+        // A clip on a free voice after `delay` seconds (the crowd's chant under its cheer).
+        public void PlayDelayed(AudioClip clip, float vol, float delay)
+        {
+            if (clip == null) return;
+            var v = voices[next];
+            next = (next + 1) % voices.Length;
+            v.pitch = 1;
+            v.clip = clip;
+            v.volume = vol * volume;
+            v.PlayDelayed(delay);
+        }
+
         public const float BaseVolume = 0.9f;
         public float volume = BaseVolume; // BaseVolume x the player's effects volume (GameLoop.ApplySound)
 
@@ -43,6 +60,7 @@ namespace BrawlCircuit.Audio
             announcer = host.AddComponent<AudioSource>();
             announcer.playOnAwake = false;
             announcer.spatialBlend = 0;
+            crowd = new CrowdAudio(host, this);
             hitLight = Impact("hitLight", 0.16f, 190, 95, 0.07f, 0.55f, 0.035f, 0);
             hitMedium = Impact("hitMedium", 0.24f, 150, 62, 0.11f, 0.7f, 0.05f, 0.1f);
             hitHeavy = Impact("hitHeavy", 0.38f, 120, 45, 0.17f, 0.85f, 0.07f, 0.35f);
@@ -338,24 +356,37 @@ namespace BrawlCircuit.Audio
         string called;
         bool counted;
         const int ReadyFightLead = 61; // frames from the cue's start to its FIGHT! (1.02 s: tools/sounds/install_looks_audio.py)
+        const int ReadyLead = 72;      // Announcer B: "Ready!" (1.04 s) said in the countdown's last 1.2 s, done before play
+        int elimFrame = -1;            // the frame the announcer called ELIMINATED (the match's end then needs no second call)
 
+        // Announcer B (the official announcer, sounds/announcer): "Ready!" near the countdown's end, "Let's Brawl!" (fight)
+        // on the first frame of play, ELIMINATED / TIME'S UP at the end. (An older "Ready... FIGHT!" cue, ready_fight, is
+        // still honoured if one is installed.)
         public void OnPhase(SimWorld w)
         {
-            if (w != calledWorld) { calledWorld = w; called = null; counted = false; }
+            crowd.OnPhase(w);
+            if (w != calledWorld) { calledWorld = w; called = null; counted = false; elimFrame = -1; }
             string line = null;
+            int left = (int)(Mech.COUNTDOWN_FRAMES - w.phaseFrame);
             if (w.phase == "countdown")
             {
                 counted = true;
-                if (called != "ready_fight") called = null; // (Sudden Death's countdown: its own FIGHT!)
-                if (called == null && Mech.COUNTDOWN_FRAMES - w.phaseFrame <= ReadyFightLead && File("announcer/ready_fight") != null) line = "ready_fight";
+                if (called != "ready_fight" && called != "ready") called = null; // (Sudden Death's countdown: its own call)
+                if (called == null && left <= ReadyFightLead && File("announcer/ready_fight") != null) line = "ready_fight";
+                else if (called == null && left <= ReadyLead && left > 20 && File("announcer/ready") != null) line = "ready";
             }
             else if (w.phase == "playing" && counted && called == "ready_fight") called = "fight"; // (said as part of it)
-            else if (w.phase == "playing" && counted && called == null) line = "fight";
-            else if (w.phase == "gameover") line = w.timeUp && !w.suddenDeath ? "time" : "game";
+            else if (w.phase == "playing" && counted && (called == null || called == "ready")) line = "fight";
+            else if (w.phase == "gameover")
+            {
+                if (w.timeUp && !w.suddenDeath) line = "time";
+                else if (elimFrame < 0) line = "eliminated";
+                else called = "eliminated"; // (already called on the last stock's fall)
+            }
             if (line != null && line != called)
             {
                 called = line;
-                Announce(line, line == "time" ? "game" : null); // (no TIME! recorded: GAME!)
+                Announce(line, line == "time" || line == "eliminated" ? "game" : null);
             }
         }
 
@@ -381,9 +412,11 @@ namespace BrawlCircuit.Audio
             if (w.phase == "playing" && w.breakerBy < 0 && w.timeLeft > 0 && w.timeLeft <= 600 && w.timeLeft % 60 == 0)
             {
                 Play(File("rules/tick"), 0.5f);
-                if (w.timeLeft <= 300) Announce("count_" + w.timeLeft / 60); // ...and the announcer counting the last five down
+                if (w.timeLeft == 600) Announce("final_ten");                // Announcer B: "Final ten seconds!"
+                else if (w.timeLeft <= 300) Announce("count_" + w.timeLeft / 60); // ...and counting the last ones down (those recorded: 3, 2, 1)
             }
             foreach (var port in new List<int>(flameLast.Keys)) FlameRoar(port, false);
+            crowd.OnEvents(w);
             foreach (var e in w.events)
             {
                 switch (e.type)
@@ -398,7 +431,12 @@ namespace BrawlCircuit.Audio
                     case "parry": Play(parry, 0.6f); break;
                     case "clank": Play(clank, 0.6f); break;
                     case "counter": Play(parry, 0.5f, 0.8f); break;
-                    case "ko": Play(ko, 1f); break;
+                    case "ko":
+                        Play(ko, 1f);
+                        // Announcer B: KNOCKOUT! for a stock lost, ELIMINATED! for the last one (one call, never both)
+                        if (e.port >= 0 && e.port < w.fighters.Count && w.fighters[e.port].outAt == w.frame) { elimFrame = w.frame; Announce("eliminated"); }
+                        else Announce("knockout");
+                        break;
                     // the GAME RULES (sounds/rules: tools/sounds/make_rules_sounds.py): the Surge Meter full / lost, a Circuit
                     // Breaker (its cinematic's sound, the announcer calling it), time's up, Sudden Death
                     case "surgeReady": Play(File("rules/surge_ready"), 0.7f); break;

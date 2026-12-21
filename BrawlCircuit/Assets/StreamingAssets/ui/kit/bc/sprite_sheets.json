@@ -1,0 +1,179 @@
+[
+  {
+    "path": "Assets/BrawlCircuit/UI/Effects/Sheets/cyan_hex_focus_pulse.png",
+    "frame_width": 384,
+    "frame_height": 332,
+    "columns": 4,
+    "rows": 3,
+    "count": 12,
+    "fps": 18,
+    "loop": true,
+    "order": "row-major, top-left first"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Effects/Sheets/shine_sweep.png",
+    "frame_width": 640,
+    "frame_height": 160,
+    "columns": 4,
+    "rows": 3,
+    "count": 12,
+    "fps": 30,
+    "loop": false,
+    "order": "row-major, top-left first"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Effects/Sheets/press_burst.png",
+    "frame_width": 256,
+    "frame_height": 256,
+    "columns": 5,
+    "rows": 2,
+    "count": 10,
+    "fps": 30,
+    "loop": false,
+    "order": "row-major, top-left first"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Effects/Sheets/ring_pulse.png",
+    "frame_width": 256,
+    "frame_height": 256,
+    "columns": 5,
+    "rows": 2,
+    "count": 10,
+    "fps": 30,
+    "loop": false,
+    "order": "row-major, top-left first"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Effects/Sheets/angled_wipe.png",
+    "frame_width": 512,
+    "frame_height": 288,
+    "columns": 4,
+    "rows": 3,
+    "count": 12,
+    "fps": 30,
+    "loop": false,
+    "order": "row-major, top-left first"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Particles/Sheets/mote.png",
+    "frame_width": 192,
+    "frame_height": 192,
+    "columns": 4,
+    "rows": 2,
+    "count": 8,
+    "fps": 20,
+    "loop": false,
+    "order": "row-major, top-left first"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Particles/Sheets/data_bit.png",
+    "frame_width": 192,
+    "frame_height": 192,
+    "columns": 4,
+    "rows": 2,
+    "count": 8,
+    "fps": 20,
+    "loop": false,
+    "order": "row-major, top-left first"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Particles/Sheets/ember.png",
+    "frame_width": 192,
+    "frame_height": 192,
+    "columns": 4,
+    "rows": 2,
+    "count": 8,
+    "fps": 20,
+    "loop": false,
+    "order": "row-major, top-left first"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Particles/Sheets/spark.png",
+    "frame_width": 192,
+    "frame_height": 192,
+    "columns": 4,
+    "rows": 2,
+    "count": 8,
+    "fps": 20,
+    "loop": false,
+    "order": "row-major, top-left first"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Particles/Sheets/confetti.png",
+    "frame_width": 192,
+    "frame_height": 192,
+    "columns": 4,
+    "rows": 2,
+    "count": 8,
+    "fps": 20,
+    "loop": false,
+    "order": "row-major, top-left first"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Particles/Sheets/bokeh.png",
+    "frame_width": 192,
+    "frame_height": 192,
+    "columns": 4,
+    "rows": 2,
+    "count": 8,
+    "fps": 20,
+    "loop": false,
+    "order": "row-major, top-left first"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Particles/Sheets/smoke.png",
+    "frame_width": 192,
+    "frame_height": 192,
+    "columns": 4,
+    "rows": 2,
+    "count": 8,
+    "fps": 20,
+    "loop": false,
+    "order": "row-major, top-left first"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Particles/Sheets/light_ray.png",
+    "frame_width": 192,
+    "frame_height": 192,
+    "columns": 4,
+    "rows": 2,
+    "count": 8,
+    "fps": 20,
+    "loop": false,
+    "order": "row-major, top-left first"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Particles/Sheets/electric_arc.png",
+    "frame_width": 192,
+    "frame_height": 192,
+    "columns": 4,
+    "rows": 2,
+    "count": 8,
+    "fps": 20,
+    "loop": false,
+    "order": "row-major, top-left first"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Particles/Sheets/speed_line.png",
+    "frame_width": 192,
+    "frame_height": 192,
+    "columns": 4,
+    "rows": 2,
+    "count": 8,
+    "fps": 20,
+    "loop": false,
+    "order": "row-major, top-left first"
+  },
+  {
+    "path": "Assets/BrawlCircuit/UI/Title/logo_shine_overlay_sheet.png",
+    "frame_width": 512,
+    "frame_height": 352,
+    "columns": 4,
+    "rows": 3,
+    "count": 12,
+    "fps": 30,
+    "loop": false,
+    "order": "row-major, top-left first",
+    "note": "Overlay on logo. Use alpha blend; repeat intermittently. Base logo is separate."
+  }
+]

@@ -1,0 +1,36 @@
+{
+  "_about": "Player profile cosmetics (GameUI.Profile.cs): the banner card shown in the menu's player chip and chosen in CUSTOMIZE > PROFILE. banners: 'image' (a picture under ui/kit, cropped to fill the card) or 'colors' (two #RRGGBB, a slanted gradient), with an 'accent' for the stripe. icons: 'image' (under ui/kit) drawn in a hexagon frame, on 'color' if given. titles: the line under the player's name. 'unlock' (optional, any item): how to earn it - shown on the item, which is locked until the game grants it (none locked yet). Add entries freely: ids must be unique.",
+  "banners": [
+    { "id": "circuit", "name": "Circuit Blue", "colors": ["#0B2C5A", "#00A6D6"], "accent": "#31DAFF" },
+    { "id": "gold_rush", "name": "Gold Rush", "colors": ["#3A2400", "#FFB21A"], "accent": "#FFE38A" },
+    { "id": "crimson", "name": "Crimson Clash", "colors": ["#2A0410", "#E8203F"], "accent": "#FF8EA0" },
+    { "id": "volt", "name": "Volt", "colors": ["#0E1F05", "#7BE21E"], "accent": "#DFFF8A" },
+    { "id": "ultraviolet", "name": "Ultraviolet", "colors": ["#16052E", "#9B4DFF"], "accent": "#D9B8FF" },
+    { "id": "midnight", "name": "Midnight", "colors": ["#02060F", "#1B2B4A"], "accent": "#536A82" },
+    { "id": "stadium", "name": "Stadium Lights", "image": "backgrounds/menu-stadium.png", "accent": "#FFCE32" },
+    { "id": "tunnel", "name": "Tunnel Glow", "image": "backgrounds/tunnel-glow.png", "accent": "#31DAFF" },
+    { "id": "darwin_lab", "name": "Darwin's Lab", "image": "bc/Fighter_Select/Backgrounds/darwin_background.png", "accent": "#BA70FF" },
+    { "id": "koko_garage", "name": "Koko's Garage", "image": "bc/Fighter_Select/Backgrounds/koko_background.png", "accent": "#FF9A3C" }
+  ],
+  "icons": [
+    { "id": "darwin", "name": "Darwin", "image": "bc/Portraits/Darwin/head.png" },
+    { "id": "koko", "name": "Koko", "image": "bc/Portraits/Koko/head.png" },
+    { "id": "bolt", "name": "Bolt", "image": "bc/Icons/bolt.png", "color": "#FFCE32" },
+    { "id": "star", "name": "Star", "image": "bc/Icons/star.png", "color": "#31DAFF" },
+    { "id": "trophy", "name": "Trophy", "image": "bc/Icons/trophy.png", "color": "#FFCE32" },
+    { "id": "swords", "name": "Crossed Blades", "image": "bc/Icons/swords.png", "color": "#FF4E69" },
+    { "id": "shield", "name": "Shield", "image": "bc/Icons/shield.png", "color": "#31DAFF" },
+    { "id": "heart", "name": "Heart", "image": "bc/Icons/heart.png", "color": "#FF4E69" },
+    { "id": "target", "name": "Target", "image": "bc/Icons/target.png", "color": "#7BE21E" },
+    { "id": "medal", "name": "Medal", "image": "bc/Icons/medal.png", "color": "#BA70FF" }
+  ],
+  "titles": [
+    { "id": "rookie", "name": "CIRCUIT ROOKIE" },
+    { "id": "brawler", "name": "BRAWLER" },
+    { "id": "contender", "name": "CONTENDER" },
+    { "id": "showstopper", "name": "SHOWSTOPPER" },
+    { "id": "heavy_hitter", "name": "HEAVY HITTER" },
+    { "id": "speed_demon", "name": "SPEED DEMON" },
+    { "id": "champ", "name": "CIRCUIT CHAMP" }
+  ]
+}

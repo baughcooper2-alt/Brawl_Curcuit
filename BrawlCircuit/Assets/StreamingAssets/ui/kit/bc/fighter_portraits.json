@@ -1,0 +1,17 @@
+{
+  "Darwin": {
+    "portrait_directory": "Assets/BrawlCircuit/UI/Portraits/Darwin",
+    "background": "Assets/BrawlCircuit/UI/Fighter_Select/Backgrounds/darwin_background.png",
+    "suggested_menu_room": "Genetics laboratory"
+  },
+  "Koko": {
+    "portrait_directory": "Assets/BrawlCircuit/UI/Portraits/Koko",
+    "background": "Assets/BrawlCircuit/UI/Fighter_Select/Backgrounds/koko_background.png",
+    "suggested_menu_room": "Robotics garage"
+  },
+  "Croakus": {
+    "portrait_directory": "Assets/BrawlCircuit/UI/Portraits/Croakus",
+    "background": "Assets/BrawlCircuit/UI/Fighter_Select/Backgrounds/croakus_background.png",
+    "suggested_menu_room": "Stealth dojo"
+  }
+}

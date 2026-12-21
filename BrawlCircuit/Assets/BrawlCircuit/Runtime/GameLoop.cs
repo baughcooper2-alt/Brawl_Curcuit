@@ -1152,6 +1152,7 @@ namespace BrawlCircuit
         const float EntranceDropFrac = 1.6f; // (the flash: about where they appear, above their spot)
 
         public void Announce(string line, string fallback = null) => sfx?.Announce(line, fallback);
+        public void CrowdVictory(string winnerChar) => sfx?.crowd.Victory(winnerChar);
 
         // The results' jingle (sounds/ui/results_jingle: the looks-and-feel pack's), once, the playlist ducked under it.
         float jingleUntil = -1;
@@ -1296,6 +1297,7 @@ namespace BrawlCircuit
             }
             Controllers.BeginFrame();
             Controllers.UpdateRumble();
+            sfx.Tick(Time.unscaledDeltaTime); // (the crowd's ambience fading with the match)
             HandleHotkeys();
             Gfx.UpdateShadowDistance(cameraRig?.cam); // the sun's shadows reach just past the fighters, wherever the camera is
             float dt = Mathf.Min(Time.unscaledDeltaTime, 0.25f);

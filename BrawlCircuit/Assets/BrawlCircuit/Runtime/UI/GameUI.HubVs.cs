@@ -49,13 +49,24 @@ namespace BrawlCircuit
             if (ready && !pickWasReady) pickReadyAt = Time.unscaledTime;
             pickWasReady = ready;
             if (!ready || vsAt >= 0) return;
+            var pack = Bc("Fighter_Select/ready_to_brawl.png");
+            if (pack != null)
+            {
+                // the asset pack's READY TO BRAWL plate, swiping in from the left with a light streak behind it
+                float kk = game.reducedMotion ? 1 : EaseOutCubic(Mathf.Clamp01((Time.unscaledTime - pickReadyAt) / 0.25f));
+                var pr = new Rect(448 - 1920 * (1 - kk), 600, 1024, 220);
+                if (!game.reducedMotion) HTex(new Rect(pr.x - 300, pr.center.y - 40, pr.width + 600, 80), Bc("Effects/light_streak.png"), new Color(1, 1, 1, 0.6f * kk));
+                float pp = game.reducedMotion ? 1 : 1 + 0.02f * Mathf.Sin(Time.unscaledTime * 5);
+                ScaledAbout(pr.center, pp, () => HTex(pr, pack, Color.white, ScaleMode.ScaleToFit));
+                return;
+            }
             var art = Kit("components/fight-banner.png");
             if (art == null) return;
             float k = EaseOutCubic(Mathf.Clamp01((Time.unscaledTime - pickReadyAt) / 0.25f));
             var r = new Rect(-1920 * (1 - k), 640, 1920, 140);
             HTex(r, art, Color.white, ScaleMode.StretchToFill);
             float pulse = game.reducedMotion ? 1 : 0.85f + 0.15f * Mathf.Sin(Time.unscaledTime * 5);
-            HText(new Rect(r.x, r.y, r.width, r.height - 10), "READY TO FIGHT!", 84, new Color(1, 0.85f, 0.3f, pulse), TextAnchor.MiddleCenter);
+            HText(new Rect(r.x, r.y, r.width, r.height - 10), "READY TO BRAWL!", 84, new Color(1, 0.85f, 0.3f, pulse), TextAnchor.MiddleCenter);
         }
 
         void DrawVs()
@@ -89,8 +100,12 @@ namespace BrawlCircuit
                 HText(new Rect(nx, 970, 800, 60), who, 44, col, s == 0 ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight);
             }
             float vk = game.reducedMotion ? 1 : Mathf.Clamp01((t - VsSlide * 0.6f) / 0.2f);
+            var vsArt = Bc("Fighter_Select/vs_splash.png");
             ScaledAbout(new Vector2(960, 470), Mathf.Lerp(2.2f, 1, EaseOutCubic(vk)), () =>
-                HText(new Rect(660, 330, 600, 280), "VS", 240, new Color(1, 0.85f, 0.3f, vk), TextAnchor.MiddleCenter));
+            {
+                if (vsArt != null) HTex(new Rect(760, 310, 400, 320), vsArt, new Color(1, 1, 1, vk), ScaleMode.ScaleToFit);
+                else HText(new Rect(660, 330, 600, 280), "VS", 240, new Color(1, 0.85f, 0.3f, vk), TextAnchor.MiddleCenter);
+            });
             var st = QuickStages(game.training);
             if (st.Count > 0)
                 HText(new Rect(0, 20, 1920, 70), StageName(game.stageId).ToUpperInvariant() + (game.stageFlat ? "  ·  FLAT" : "  ·  BATTLEFIELD"), 44, Color.white, TextAnchor.MiddleCenter);
@@ -125,15 +140,34 @@ namespace BrawlCircuit
             // LOADING and a ring of dots chasing round
             HText(new Rect(1440, 940, 330, 80), "LOADING", 56, Color.white, TextAnchor.MiddleRight);
             var c = new Vector2(1820, 980);
-            float spin = Time.unscaledTime * 8;
-            for (int i = 0; i < 8; i++)
+            var ring = Bc("Screens/loading_ring.png");
+            if (ring != null)
             {
-                float ang = i / 8f * Mathf.PI * 2;
-                float lit = Mathf.Repeat(spin - i, 8) / 8;
-                var p = c + new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * 26;
-                HTex(new Rect(p.x - 6, p.y - 6, 12, 12), Tex(Color.white), new Color(1, 0.85f, 0.3f, 0.25f + 0.75f * (1 - lit)));
+                // the asset pack's loading ring, turning
+                var m0 = GUI.matrix;
+                GUIUtility.RotateAroundPivot(game.reducedMotion ? 0 : Time.unscaledTime * 240 % 360, c);
+                HTex(new Rect(c.x - 36, c.y - 36, 72, 72), ring, Color.white, ScaleMode.ScaleToFit);
+                GUI.matrix = m0;
+            }
+            else
+            {
+                float spin = Time.unscaledTime * 8;
+                for (int i = 0; i < 8; i++)
+                {
+                    float ang = i / 8f * Mathf.PI * 2;
+                    float lit = Mathf.Repeat(spin - i, 8) / 8;
+                    var p = c + new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * 26;
+                    HTex(new Rect(p.x - 6, p.y - 6, 12, 12), Tex(Color.white), new Color(1, 0.85f, 0.3f, 0.25f + 0.75f * (1 - lit)));
+                }
             }
             GUI.color = o;
+            // the asset pack's angled wipe riding the fade: its panels sweep across as the card covers the screen, and back
+            // off as the loaded match is revealed (an overlay on the existing fade: the loading itself is unchanged)
+            if (a < 0.999f && !game.reducedMotion)
+            {
+                var info = SheetInfo("Effects/Sheets/angled_wipe.png");
+                if (info != null) BcSheet("Effects/Sheets/angled_wipe.png", new Rect(0, 0, 1920, 1080), Mathf.Min(a, 0.999f) * info.count / info.fps, Color.white);
+            }
             GUI.matrix = keep;
         }
     }

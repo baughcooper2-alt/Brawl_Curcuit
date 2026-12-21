@@ -16,7 +16,36 @@
     "rivet",
     "nib"
   ],
-  "stages": ["arena", "canopy", "tidebreak", "aurora", "moonreed", "redrock", "nightshift"],
-  "trainingStages": ["framelab"],
-  "extraStages": ["circuit", "finalline", "twinspire", "thecircuit", "thefinalline", "thetwinspire", "testfloor"]
+  "stages": [
+    "proving"
+  ],
+  "trainingStages": [
+    "framelab"
+  ],
+  "extraStages": [
+    "arena",
+    "canopy",
+    "tidebreak",
+    "aurora",
+    "moonreed",
+    "redrock",
+    "nightshift",
+    "circuit",
+    "finalline",
+    "twinspire",
+    "thecircuit",
+    "thefinalline",
+    "thetwinspire",
+    "testfloor"
+  ],
+  "hiddenStages": [
+    "arena",
+    "canopy",
+    "tidebreak",
+    "aurora",
+    "moonreed",
+    "redrock",
+    "nightshift"
+  ],
+  "_hiddenStages": "The real maps, taken out of the stage select for now (still loaded through extraStages): move them back into 'stages' to bring them back."
 }

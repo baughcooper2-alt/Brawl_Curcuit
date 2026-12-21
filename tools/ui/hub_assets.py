@@ -139,13 +139,16 @@ def ms(x):
 def sounds():
     glass = (1.0, 0.0, 0.25, 0.0, 0.08)  # a bright, glassy tone (odd harmonics)
     # main menu: a glassy blip to move, a rising two-note chime to select, a falling one for back
-    save("menu_move", tone(1500, 1700, 0.07, 0.022, glass), 0.45)
+    # moving the focus: a soft, warm tick (a rounded low tone with a touch of air on top; the old glassy 1.5 kHz blip
+    # was shrill when moving fast)
+    soft = (1.0, 0.18, 0.04)
+    save("menu_move", mix((0, tone(740, 700, 0.075, 0.02, soft, 0.003)), (0, tone(2200, 2100, 0.03, 0.006) * 0.12)), 0.32)
     save("menu_select", mix((0, tone(880, 900, 0.16, 0.05, glass)), (ms(55), tone(1320, 1340, 0.22, 0.07, glass)),
                              (ms(55), tone(2640, 2650, 0.12, 0.03) * 0.25)), 0.7)
     save("menu_back", mix((0, tone(1180, 1150, 0.12, 0.04, glass)), (ms(50), tone(780, 760, 0.16, 0.05, glass))), 0.6)
     # character select: a round wooden pop to move, a springy button pop to pick, a double pop to ready
     pop = (1.0, 0.35, 0.1)
-    save("pick_move", mix((0, tone(520, 340, 0.06, 0.018, pop)), (0, click(0.004, 0.15))), 0.5)
+    save("pick_move", mix((0, tone(600, 520, 0.07, 0.018, soft, 0.003)), (0, tone(1800, 1700, 0.025, 0.005) * 0.1)), 0.32)
     save("pick_select", mix((0, tone(260, 820, 0.09, 0.035, pop)), (0, click(0.005, 0.25))), 0.75)
     save("pick_ready", mix((0, tone(330, 900, 0.08, 0.03, pop)), (ms(80), tone(440, 1250, 0.12, 0.045, pop)),
                            (0, click(0.005, 0.2))), 0.8)

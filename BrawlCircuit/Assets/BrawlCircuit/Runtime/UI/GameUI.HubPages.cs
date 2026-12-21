@@ -2,7 +2,7 @@
 // GameUI.HubPages.cs - the main menu's pages, from the owner's UI kit (GameUI.Hub.cs has the kit and the focus rules):
 //   PLAY       BRAWL (the character select) / STORY (coming soon)
 //   ONLINE     SOLO / TEAMS / SQUADS / TEAM SQUADS and FIND MATCH (online play is coming soon: FIND MATCH says so)
-//   CUSTOMIZE  the roster, the fighter in 3D on the pedestal; APPEARANCE / OUTFIT / COLORS shown greyed (not built yet)
+//   CUSTOMIZE  GameUI.Lobby.cs (the fighter in 3D, SKINS / COLORS / EMOTES / INTRO)
 //   SETTINGS   GRAPHICS (the main options, the match HUD's network, MORE OPTIONS for the full list), AUDIO (the
 //              volumes), CONTROLS (the button mapping screen)
 //   STATS      player 1's matches, wins, win rate, KOs, recent matches and most played fighter, by mode
@@ -114,55 +114,13 @@ namespace BrawlCircuit
             return l;
         }
 
-        void DrawHubCustom()
-        {
-            var roster = HubRoster();
-            if (customId == null || !roster.Contains(customId)) customId = roster.Count > 0 ? roster[0] : null;
-            var list = new Rect(80, 190, 520, 680);
-            KitSlice(list, "panel-medium");
-            HText(new Rect(list.x + 50, list.y + 22, 420, 80), "CHARACTERS", 60, Color.white, TextAnchor.MiddleLeft);
-            for (int i = 0; i < roster.Count; i++)
-            {
-                string id = roster[i];
-                var r = new Rect(list.x + 30, list.y + 120 + i * 118, list.width - 60, 104);
-                string fid = "cust:" + id;
-                bool press = HubItem(fid, r);
-                bool on = HubOn(fid);
-                if (on && customId != id) customId = id; // (the preview follows the focus)
-                KitSlice(r, "button-small-" + (on ? "focused" : "idle"), 0.7f);
-                HTex(new Rect(r.x + 22, r.y + 8, 88, 88), HubPortrait(id), Color.white, ScaleMode.ScaleToFit);
-                HText(new Rect(r.x + 130, r.y, r.width - 150, r.height), FighterName(id).ToUpperInvariant(), 56, Color.white, TextAnchor.MiddleLeft);
-                if (press) HubSfx("menu_select");
-            }
-
-            // the fighter on the pedestal, in 3D
-            var stage = new Rect(640, 190, 680, 760);
-            KitSlice(stage, "panel-large");
-            if (customId != null)
-            {
-                HText(new Rect(stage.x, stage.y + 20, stage.width, 90), FighterName(customId).ToUpperInvariant(), 80, Color.white);
-                HubPedestal(2, customId, 1, new Rect(stage.center.x - 260, stage.y + 110, 520, stage.height - 140), 0);
-            }
-
-            // the options to come (the kit's note: only real options are offered, so these can't be focused yet)
-            string[] names = { "APPEARANCE", "OUTFIT", "COLORS" };
-            string[] icons = { "appearance", "outfit", "colors" };
-            for (int i = 0; i < 3; i++)
-            {
-                var r = new Rect(1370, 230 + i * 150, 470, 120);
-                KitSlice(r, "tab-disabled", 0.8f);
-                HTex(new Rect(r.x + 36, r.y + 28, 64, 64), KitIcon(icons[i], true), HMuted, ScaleMode.ScaleToFit);
-                HText(new Rect(r.x + 122, r.y, r.width - 140, r.height), names[i], 52, HMuted, TextAnchor.MiddleLeft);
-            }
-            HBody(new Rect(1370, 690, 470, 80), "Appearance, outfits and colours are coming soon.", 30, HMuted, TextAnchor.UpperLeft);
-        }
-
         // A pedestal: the owner's 3D pedestal with the fighter on it (PedestalStage), else the owner's platform sprite (ui/kit/platforms: P1 red, P2 blue, 3:1, the feet's spot on its standing
         // surface at 37% of its height) and, standing on it, `id`'s model in its idle (PedestalStage, a texture of its own).
         // If the 3D can't be shown, the kit's full-body picture stands there instead.
         void HubPedestal(int slot, string id, int facing, Rect area, int player, int alt = 0)
         {
             pedestals?.Show(slot, id, facing, alt);
+            if (pedestals?.world != null) { pedestals.SetSpot(slot, WorldSpot(slot)); return; } // (they stand in the 3D arena)
             var tex3 = pedestals?.Tex(slot);
             if (tex3 != null && pedestals.HasPlatform(slot))
             {
@@ -246,30 +204,47 @@ namespace BrawlCircuit
             HubItem(id, r, true);
             bool on = HubOn(id);
             int d = HubSideOf(id);
-            KitSlice(r, on ? "settings-row-focused" : "settings-row-idle", 0.85f);
+            bool pack = BcOn; // the 2D asset pack's row plate, slider, toggle and arrows (else the older kit's)
+            float fo = LFocusAmt(id);
+            if (pack) { HTex(r, Bc("Panels/settings_row.png"), A(Color.white, 0.85f + 0.15f * fo), ScaleMode.StretchToFill); BcBrackets(r, fo, 24); }
+            else KitSlice(r, on ? "settings-row-focused" : "settings-row-idle", 0.85f);
             if (icon != null) HTex(new Rect(r.x + 34, r.y + 20, r.height - 40, r.height - 40), KitIcon(icon, !on), Color.white, ScaleMode.ScaleToFit);
             HText(new Rect(r.x + 50 + r.height - 40, r.y, 460, r.height), name, 46, Color.white, TextAnchor.MiddleLeft);
             float vx = r.xMax - 470, vw = 420;
             if (fill >= 0)
             {
                 var track = new Rect(vx, r.center.y - 14, 300, 28);
+                if (pack)
+                {
+                    // the track (focused / default), its filled copy up to the value, the thumb
+                    var tr = new Rect(vx - 6, r.center.y - 28, 312, 56);
+                    HTex(tr, Bc("Settings/slider_track_" + (on ? "focused" : "default") + ".png"), Color.white, ScaleMode.StretchToFill);
+                    var act = Bc("Settings/slider_track_active.png");
+                    if (act != null && Event.current.type == EventType.Repaint && fill > 0)
+                        GUI.DrawTextureWithTexCoords(new Rect(tr.x, tr.y, tr.width * fill, tr.height), act, new Rect(0, 0, fill, 1));
+                    HTex(new Rect(tr.x + tr.width * fill - 28, r.center.y - 28, 56, 56), Bc("Settings/slider_thumb_" + (on ? "focused" : "default") + ".png"), Color.white, ScaleMode.ScaleToFit);
+                    HText(new Rect(vx + 320, r.y, 100, r.height), value, 42, Color.white, TextAnchor.MiddleRight);
+                }
+                else {
                 KitDraw(track, "slider-track");
                 var fillTex = KitComp("meter-fill-p2");
                 if (fillTex != null && Event.current.type == EventType.Repaint && fill > 0)
                     GUI.DrawTextureWithTexCoords(new Rect(track.x, track.y, track.width * fill, track.height), fillTex, new Rect(0, 0, fill, 1));
                 KitDraw(new Rect(track.x + track.width * fill - 28, r.center.y - 28, 56, 56), "slider-knob");
                 HText(new Rect(vx + 320, r.y, 100, r.height), value, 42, Color.white, TextAnchor.MiddleRight);
+                }
             }
             else if (toggle >= 0)
             {
-                KitDraw(new Rect(vx + vw - 150, r.center.y - 37, 150, 75), toggle == 1 ? "toggle-on" : "toggle-off");
+                if (pack) HTex(new Rect(vx + vw - 150, r.center.y - 39, 150, 78), Bc("Settings/toggle_" + (toggle == 1 ? "on" : on ? "focused" : "off") + ".png"), Color.white, ScaleMode.ScaleToFit);
+                else KitDraw(new Rect(vx + vw - 150, r.center.y - 37, 150, 75), toggle == 1 ? "toggle-on" : "toggle-off");
                 HText(new Rect(vx, r.y, vw - 170, r.height), value, 42, Color.white, TextAnchor.MiddleRight);
             }
             else
             {
-                HTex(new Rect(vx, r.center.y - 22, 44, 44), KitIcon("arrow-left", !on), Color.white, ScaleMode.ScaleToFit);
+                HTex(new Rect(vx, r.center.y - 22, 44, 44), pack ? Bc("Focus/arrow_left.png") : KitIcon("arrow-left", !on), pack && !on ? A(Color.white, 0.55f) : Color.white, ScaleMode.ScaleToFit);
                 HText(new Rect(vx + 50, r.y, vw - 100, r.height), value, 44, Color.white);
-                HTex(new Rect(vx + vw - 44, r.center.y - 22, 44, 44), KitIcon("arrow-right", !on), Color.white, ScaleMode.ScaleToFit);
+                HTex(new Rect(vx + vw - 44, r.center.y - 22, 44, 44), pack ? Bc("Focus/arrow_right.png") : KitIcon("arrow-right", !on), pack && !on ? A(Color.white, 0.55f) : Color.white, ScaleMode.ScaleToFit);
             }
             if (d != 0) HubSfx("menu_move", 0.5f);
             return d;

@@ -196,7 +196,15 @@ namespace BrawlCircuit
         bool HubOn(string id) => hubFocus == id;
 
         // The press feedback: a quick squeeze (1 = none).
-        float HubSquish(string id) => hubPressedId == id ? 1 - 0.07f * Mathf.Clamp01(1 - (Time.unscaledTime - hubPressedAt) / 0.16f) : 1;
+        // A press: down to 0.95 over 0.08 s, then back over 0.13 s (the asset pack's spec).
+        float HubSquish(string id)
+        {
+            if (hubPressedId != id || game.reducedMotion) return 1;
+            float t = Time.unscaledTime - hubPressedAt;
+            if (t < 0.08f) return 1 - 0.05f * EaseOutCubic(t / 0.08f);
+            if (t < 0.21f) return 0.95f + 0.05f * EaseOutCubic((t - 0.08f) / 0.13f);
+            return 1;
+        }
 
         // LEFT / RIGHT on a `side` box: -1 / +1 once, else 0.
         int HubSideOf(string id)
@@ -212,11 +220,12 @@ namespace BrawlCircuit
         // and fades up out of the stadium (DrawHub).
         float hubGoT = -10;
         int hubGoDir = 1;
-        const float HubSlide = 0.32f, HubSlideX = 90;
+        const float HubSlide = 0.30f, HubSlideX = 32; // (Menu_Motion_Spec.json: panelSlide, panelOffsetPx)
 
         void HubGo(Screen s, int dir = 1)
         {
             if (s != screen) { hubGoT = Time.unscaledTime; hubGoDir = dir; }
+            if (screen == Screen.HubCustom && s != screen) LeaveCustom(); // (an unapplied colour doesn't stay: GameUI.Lobby.cs)
             hubMem[screen] = hubFocus;
             screen = s;
             hubFocus = hubMem.TryGetValue(s, out var f) ? f : null;
@@ -301,6 +310,52 @@ namespace BrawlCircuit
         {
             pedestals?.Destroy();
             pedestals = null;
+            menuWorld?.Destroy();
+            menuWorld = null;
+        }
+
+        // The menus' 3D arena (View/MenuWorld.cs), up under every hub screen; null if it couldn't be built (then the
+        // stadium picture and the pedestals' own pictures, as before).
+        View.MenuWorld menuWorld;
+        bool menuWorldBroken;
+
+        // The arena's framing for this screen.
+        View.MenuWorld.Shot WorldShot()
+        {
+            if (hubTitle && screen == Screen.HubMain) return View.MenuWorld.Shot.Title;
+            switch (screen)
+            {
+                case Screen.HubMain: return View.MenuWorld.Shot.Home;
+                case Screen.HubPick: return PickSolo ? View.MenuWorld.Shot.Solo : View.MenuWorld.Shot.Versus;
+                case Screen.HubCustom: return View.MenuWorld.Shot.Customize;
+                default: return View.MenuWorld.Shot.Wide;
+            }
+        }
+
+        // The fighter this screen features (their environment lights the arena, their particles float round them):
+        // home's fighter, the one in CUSTOMIZE, P1's pick on the solo select; none (the default look) elsewhere.
+        void WorldFeature(out string id, out View.MenuWorld.Spot spot)
+        {
+            id = null;
+            spot = View.MenuWorld.Spot.Home;
+            if (hubTitle && screen == Screen.HubMain) return;
+            if (screen == Screen.HubMain) id = HomeFighter();
+            else if (screen == Screen.HubCustom) { id = customId; spot = View.MenuWorld.Spot.Workshop; }
+            else if (screen == Screen.HubPick && pick != null && PickSolo) id = pick.seats[0].pick;
+        }
+
+        // Where pedestal `slot` stands in the arena on this screen (GameUI.Lobby.cs / HubSelect.cs use these slots).
+        View.MenuWorld.Spot WorldSpot(int slot)
+        {
+            switch (slot)
+            {
+                case 0: return PickSolo ? View.MenuWorld.Spot.Home : View.MenuWorld.Spot.TitleLeft;
+                case 1: return PickSolo ? View.MenuWorld.Spot.Side : View.MenuWorld.Spot.TitleRight;
+                case 2: return View.MenuWorld.Spot.Home;
+                case 3: return View.MenuWorld.Spot.TitleLeft;
+                case 4: return View.MenuWorld.Spot.TitleRight;
+                default: return View.MenuWorld.Spot.Workshop;
+            }
         }
 
         PedestalStage pedestals;
@@ -308,10 +363,27 @@ namespace BrawlCircuit
         // The 3D fighters on the character select's pedestals and CUSTOMIZE's preview, only while those screens are up.
         void HubPedestals()
         {
-            bool want = (screen == Screen.HubPick || screen == Screen.HubCustom) && game.StartingFor < 0 && vsAt < 0; // (not under the VS screen)
+            bool want = IsHub(screen) && game.StartingFor < 0 && vsAt < 0; // (not under the VS screen)
             if (!want) { HubLeave(); return; }
-            if (pedestals == null) pedestals = new PedestalStage(game.transform);
+            if (menuWorld == null && !menuWorldBroken)
+            {
+                try { menuWorld = new View.MenuWorld(game.transform) { Blend = LCameraBlend }; }
+                catch (Exception e) { menuWorldBroken = true; Debug.LogWarning("[BrawlCircuit] Menu arena turned off: " + e); menuWorld = null; }
+                pedestals?.Destroy();
+                pedestals = null;
+            }
+            if (pedestals == null) pedestals = menuWorld != null ? new PedestalStage(game.transform, menuWorld) : new PedestalStage(game.transform);
             pedestals.Update(Time.unscaledTime, Time.unscaledDeltaTime);
+            pedestals.calm = LCalm;
+            if (menuWorld != null)
+            {
+                menuWorld.Go(WorldShot());
+                WorldFeature(out var fid, out var fspot);
+                // (a fighter's own room only in CUSTOMIZE; everywhere else the main arena)
+                menuWorld.SetEnvironment(fid != null ? View.MenuEnvironments.For(fid) : View.MenuEnvironments.Default, fspot,
+                                         fid != null && screen == Screen.HubCustom);
+                menuWorld.Update(Time.unscaledTime, Time.unscaledDeltaTime, LCalm);
+            }
         }
 
         // ---------------------------------------------------------------- drawing
@@ -325,11 +397,13 @@ namespace BrawlCircuit
             // the stadium, covering the whole screen (the canvas inside it is letterboxed)
             if (e.type == EventType.Repaint)
             {
-                var bg = Kit("backgrounds/menu-stadium.png");
-                if (bg != null)
+                var bg = menuWorld != null ? null : Kit("backgrounds/menu-stadium.png"); // (the 3D arena: nothing over it)
+                if (menuWorld != null) { }
+                else if (bg != null)
                 {
-                    GUI.DrawTexture(new Rect(0, 0, UnityEngine.Screen.width, UnityEngine.Screen.height), bg, ScaleMode.ScaleAndCrop, false);
-                    DrawStadiumMotion(new Rect(0, 0, UnityEngine.Screen.width, UnityEngine.Screen.height), bg.width, bg.height); // (GameUI.Motion.cs)
+                    var framed = LBgRect(); // (each screen's framing of the stadium, blended: GameUI.Lobby.cs)
+                    GUI.DrawTexture(framed, bg, ScaleMode.ScaleAndCrop, false);
+                    DrawStadiumMotion(framed, bg.width, bg.height); // (GameUI.Motion.cs)
                 }
                 else GUI.DrawTexture(new Rect(0, 0, UnityEngine.Screen.width, UnityEngine.Screen.height), Tex(HNavy));
             }
@@ -351,19 +425,20 @@ namespace BrawlCircuit
                 case Screen.HubPick: DrawPick(); break;
             }
             GUI.matrix = canvas;
-            if (u < 1 && e.type == EventType.Repaint)
+            if (u < 1 && e.type == EventType.Repaint && menuWorld == null)
             {
                 GUI.matrix = Matrix4x4.identity;
                 var bg = Kit("backgrounds/menu-stadium.png");
                 var full = new Rect(0, 0, UnityEngine.Screen.width, UnityEngine.Screen.height);
                 var c0 = GUI.color;
                 GUI.color = new Color(1, 1, 1, 1 - ease);
-                if (bg != null) GUI.DrawTexture(full, bg, ScaleMode.ScaleAndCrop, true);
+                if (bg != null) GUI.DrawTexture(LBgRect(), bg, ScaleMode.ScaleAndCrop, true);
                 else GUI.DrawTexture(full, Tex(HNavy));
                 GUI.color = c0;
                 GUI.matrix = canvas;
             }
             if (!(hubTitle && screen == Screen.HubMain)) HubChrome();
+            BcDrawBursts(); // (the asset pack's press bursts and ring pulses, over everything)
             if (e.type == EventType.Repaint && hubSpots.Count > 0 && !hubSpots.Exists(s => s.id == hubFocus))
             {
                 // always something focused: where this screen last was, else its first box
@@ -383,19 +458,8 @@ namespace BrawlCircuit
         // The header plate (where you are), the logo, the player chip, and the footer's button prompts.
         void HubChrome()
         {
-            string title = HubTitles.TryGetValue(screen, out var tt) ? tt : "";
-            var head = new Rect(0, 0, Mathf.Max(560, 200 + title.Length * 26), 112);
-            KitDraw(head, "header-left");
-            HText(new Rect(110, 6, head.width, 92), title, 50, Color.white, TextAnchor.MiddleLeft);
-
-            if (screen != Screen.HubMain) HTex(new Rect(810, 4, 300, 180), Kit("logos/brawl-circuit-logo.png"), Color.white, ScaleMode.ScaleToFit);
-            if (screen != Screen.HubPick)
-            {
-                var chip = new Rect(1500, 24, 380, 104);
-                KitSlice(chip, "button-small-idle", 0.75f);
-                HTex(new Rect(chip.x + 30, chip.y + 22, 60, 60), KitIcon("solo"), Color.white, ScaleMode.ScaleToFit);
-                HText(new Rect(chip.x + 112, chip.y, chip.width - 130, chip.height), "PLAYER 1", 44, Color.white, TextAnchor.MiddleLeft);
-            }
+            // the lobby's header: the logo, the top nav and the player chip; SELECT FIGHTER on the character select
+            if (screen == Screen.HubPick) LPickHeader(); else LNav(); // (GameUI.Lobby.cs)
 
             var foot = new Rect(0, HH - 100, 1024, 100);
             KitDraw(foot, "footer-left");
@@ -404,6 +468,11 @@ namespace BrawlCircuit
             bool onPick = screen == Screen.HubPick;
             x = HubPrompt(x, y, "prompt-a", pads ? null : "ENTER", onPick ? "CONFIRM" : "SELECT");
             if (screen != Screen.HubMain) x = HubPrompt(x + 30, y, "prompt-b", pads ? null : "ESC", onPick ? "CANCEL" : "BACK");
+            if (screen == Screen.HubCustom)
+            {
+                HTex(new Rect(x + 24, y + 2, 3, 52), Tex(Color.white), HMuted);
+                HText(new Rect(x + 44, y, 340, 56), pads ? "LB / RB  ROTATE" : "Q / E  ROTATE", 38, Color.white, TextAnchor.MiddleLeft);
+            }
             if (onPick || screen == Screen.HubSettings)
             {
                 HTex(new Rect(x + 24, y + 2, 3, 52), Tex(Color.white), HMuted);
@@ -429,6 +498,16 @@ namespace BrawlCircuit
             }
             else
             {
+                // the 2D asset pack's own key (Enter, Esc, Tab, arrows, letters...), else a lettered cap
+                string kn = key.ToLowerInvariant() switch { "esc" => "escape", "←" => "left", "→" => "right", "↑" => "up", "↓" => "down", var o => o };
+                var packKey = Kit("bc/Prompts/Keyboard/" + kn + ".png");
+                if (packKey != null)
+                {
+                    r = new Rect(x, y + 2, 52 * packKey.width / (float)packKey.height, 52);
+                    HTex(r, packKey, Color.white, ScaleMode.ScaleToFit);
+                    HText(new Rect(r.xMax + 14, y - 4, 240, 64), what, 40, Color.white, TextAnchor.MiddleLeft);
+                    return r.xMax + 24 + what.Length * 21;
+                }
                 r = new Rect(x, y + 4, 30 + key.Length * 18, 48);
                 var cap = Kit(key.Length > 2 ? "prompts/keyboard-wide.png" : "prompts/keyboard-blank.png");
                 if (cap != null) HTex(r, cap, Color.white, ScaleMode.StretchToFill);
@@ -464,44 +543,6 @@ namespace BrawlCircuit
         }
 
         // ---------------------------------------------------------------- MAIN MENU (screen-layouts.json "main")
-
-        // The title screen, once when the game starts: the owner's key art (backgrounds/title.png, both fighters facing off),
-        // the logo in the space it leaves at the top middle ([600, 30, 720, 330]), PRESS A; anything that presses goes on to
-        // the main menu. Without the art: straight to the main menu.
-        bool hubTitle = true;
-
-        void DrawHubTitle()
-        {
-            // (the looks pack's title-screen.png has the logo painted in: then no logo over it)
-            var full = Kit("backgrounds/title-screen.png");
-            var bg = full ?? Kit("backgrounds/title.png");
-            if (bg == null) { hubTitle = false; DrawHubMain(); return; }
-            HTex(new Rect(0, 0, 1920, 1080), bg, Color.white, ScaleMode.ScaleAndCrop);
-            if (full == null) HTex(new Rect(600, 30, 720, 330), Kit("logos/brawl-circuit-logo.png"), Color.white, ScaleMode.ScaleToFit);
-            float blink = game.reducedMotion ? 1 : 0.55f + 0.45f * Mathf.Cos(Time.unscaledTime * 3.2f);
-            bool pads = Controllers.Pads().Count > 0;
-            HText(new Rect(0, 940, 1920, 80), pads ? "PRESS A TO START" : "PRESS ENTER TO START", 56, new Color(1, 1, 1, blink), TextAnchor.MiddleCenter);
-            hubFocus = "start";
-            if (HubItem("start", new Rect(0, 0, 1920, 1080)))
-            {
-                hubTitle = false;
-                hubFocus = null;
-                hubGoT = Time.unscaledTime;
-                hubGoDir = 1;
-                HubSfx("menu_select");
-            }
-        }
-
-        void DrawHubMain()
-        {
-            HTex(new Rect(675, 320, 570, 390), Kit("logos/brawl-circuit-logo.png"), Color.white, ScaleMode.ScaleToFit);
-            if (HubButton("play", new Rect(110, 250, 550, 160), "PLAY", "play")) HubGo(Screen.HubPlay);
-            if (HubButton("online", new Rect(1260, 250, 550, 160), "ONLINE", "online")) HubGo(Screen.HubOnline);
-            if (HubButton("custom", new Rect(110, 470, 550, 160), "CUSTOMIZE", "customize")) HubGo(Screen.HubCustom);
-            if (HubButton("settings", new Rect(1260, 470, 550, 160), "SETTINGS", "settings")) { hubTab = 0; HubGo(Screen.HubSettings); }
-            if (HubButton("stats", new Rect(110, 690, 550, 160), "STATS", "stats")) HubGo(Screen.HubStats);
-            if (HubButton("training", new Rect(1260, 690, 550, 160), "TRAINING", "training")) HubGo(Screen.HubTraining);
-        }
 
         // ---------------------------------------------------------------- stats (kept between runs)
 

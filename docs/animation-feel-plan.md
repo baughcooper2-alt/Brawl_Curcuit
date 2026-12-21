@@ -233,3 +233,52 @@ I'll write the exact prompt, with acceptance checks, once the plan is approved.
   background.
 - A review of the current stages' ledges and backgrounds for readability. That needs no new art unless something
   fails.
+
+## FLOW movement, motion lean and the test stage (added 2026-12-21)
+
+The goal is MultiVersus-style easy movement with Smash Ultimate-style hits.
+
+**FLOW movement preset**
+- FLOW is the fourth entry in `mechanics.json` MOVEMENT_PRESETS and is now the default (`MatchRules.DefaultMovement = 3`).
+- Movement compared with each fighter's file:
+  - ground speed ×1.35;
+  - acceleration ×3, so a fighter reaches full speed almost at once;
+  - traction ×1.8, so stops are short;
+  - air speed ×1.5 and air acceleration ×2.6, for strong air control;
+  - gravity ×1.15 and falling ×1.2, a little floatier than ULTIMATE (FAST);
+  - full hop ×1.12, short hop and double jump ×1.15.
+- Turnaround dash: no delay.
+- Mechanics constants FLOW changes:
+  - TURN_FRAMES 4 (was 11);
+  - SKID_FRAMES 6 (was 15);
+  - RUN_TURN_FRAMES 6 (was 12);
+  - JUMP_SQUAT 2 (was 3);
+  - LANDING_LAG_NORMAL 1 (was 2);
+  - BUFFER_FRAMES 10 (was 9).
+- Hits use ULTIMATE's settings: the same hitlag and HITBOXES_IN_HITLAG.
+  - Hitbox shapes, priority and sweeps are unchanged.
+- Saved rule sets: a set saved on the old default, ULTIMATE, before FLOW existed moves to FLOW once.
+  - Every save now carries a `flow` marker, so a set that is later saved on ULTIMATE on purpose stays on ULTIMATE.
+- The other presets can still be picked from GAME RULES > MOVEMENT.
+
+**Animation**
+- The turn, skid and run-turn clips follow the shorter states automatically, because the body turns over
+  TURN_FRAMES + 2 frames.
+- New sprung motion lean (`FighterView.MotionLean`). While a fighter moves freely, the body tips about the feet:
+  - into the run;
+  - forward as it speeds up and back as it brakes;
+  - with its drift in the air;
+  - by at most 9°, settling in about 15 frames;
+  - never during a move, a hit, hitlag, shield or crouch.
+- Tuning constants: LeanRun, LeanAccel, LeanAir, LeanStiff, LeanDamp.
+
+**Test stage**
+- The real maps are out of the stage select for now. `roster.json` lists them in `hiddenStages` and keeps loading them
+  through `extraStages`, so saved setups and story fights still resolve. To bring them back, move the list into `stages`.
+- The only stage offered is Proving Grounds (`proving`):
+  - a flat deck with three soft platforms in Battlefield layout;
+  - a navy-and-cyan backdrop with pillars and a back wall;
+  - about 470 triangles and no textures.
+- The model is built by a Blender script in the scratchpad. The model is `models/stages/proving.glb`; the stage data is
+  `data/stages/proving.json`.
+- The Frame Lab is still offered in training.

@@ -2549,6 +2549,7 @@ namespace BrawlCircuit.View
             yawShown = yawDeg;
             root.transform.localRotation = Quaternion.Euler(0, Mathf.Lerp(yawDeg, 90, Mathf.SmoothStep(0, 1, faceBlend)), 0);
             if (!float.IsNaN(entranceYaw)) root.transform.localRotation = Quaternion.Euler(0, entranceYaw, 0) * Quaternion.Euler(0, 0, -entrancePitch);
+            else if (isModel) root.transform.localRotation = Quaternion.AngleAxis(MotionLean(f, dtFrames), Vector3.forward) * root.transform.localRotation;
             if (isModel) ApplyPivot(turnBlend < 1, dtFrames);
             if (f.state == FState.WALK || f.state == FState.DASH || f.state == FState.RUN || f.state == FState.THROW) walkPhase += Mathf.Abs((float)f.vx) * dtFrames;
             if (isModel) UpdateWalkCycle(f, dtFrames);
@@ -2763,6 +2764,35 @@ namespace BrawlCircuit.View
         // How many frames each change of clip cross-fades over: strikes, hits and take-offs almost at once; touching down,
         // starting to run, turning, braking a little longer; settling back into a stance longest. A fighter's profile
         // "blends" overrides any of them as "from>to" (a key, "move:*" for any move, "*" for anything).
+        // --- Motion lean -------------------------------------------------------------------------------------
+        // The body tips into its motion about the feet while it moves freely (never in a move, a hit or hitlag): forward
+        // as it speeds up and runs, back as it brakes, with its drift in the air; sprung, so it settles with a little
+        // give instead of snapping. Degrees about the camera's axis (positive tips the head to -x).
+        float leanDeg, leanVel, lastVx;
+        const float LeanMax = 9f, LeanRun = 3.2f, LeanAccel = 26f, LeanAir = 2.2f, LeanStiff = 0.05f, LeanDamp = 0.42f;
+
+        float MotionLean(Fighter f, float dtFrames)
+        {
+            float vx = (float)(f.x - f.prevX);
+            float ax = dtFrames > 0 ? vx - lastVx : 0;
+            lastVx = vx;
+            float want = 0;
+            if (f.hitlag == 0 && CalmState(f.state) && f.state != FState.SHIELD && f.state != FState.CROUCH)
+            {
+                float tip = f.grounded ? vx * LeanRun + ax * LeanAccel : vx * LeanAir;
+                want = -Mathf.Clamp(tip, -LeanMax, LeanMax);
+            }
+            // a damped spring toward it (stable at any frame rate: stepped in at most one-frame pieces)
+            for (float left = dtFrames; left > 0; left -= 1)
+            {
+                float k = Mathf.Min(1, left);
+                leanVel += ((want - leanDeg) * LeanStiff - leanVel * LeanDamp) * k;
+                leanDeg += leanVel * k;
+            }
+            if (float.IsNaN(leanDeg)) { leanDeg = 0; leanVel = 0; }
+            return leanDeg;
+        }
+
         float TransitionFrames(string from, string to)
         {
             if (to == null) return 6;

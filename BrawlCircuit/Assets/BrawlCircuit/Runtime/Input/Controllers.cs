@@ -452,6 +452,21 @@ namespace BrawlCircuit.GameInput
             return l != null && r != null && l != r && IsHeld(d, l) && IsHeld(d, r);
         }
 
+        // One bumper held (side -1: left, +1: right): a gamepad's shoulder; another controller's grab / shield buttons as
+        // BumpersHeld pairs them. (CUSTOMIZE's turn.)
+        public static bool ShoulderHeld(InputDevice d, int side)
+        {
+            if (d == null) return false;
+            if (d is Gamepad) return IsHeld(d, side < 0 ? "leftShoulder" : "rightShoulder");
+            var map = MapFor(d);
+            var gr = map.buttons[(int)ActionId.Grab];
+            var sh = map.buttons[(int)ActionId.Shield];
+            string l = gr != null && gr.Length > 1 ? gr[0] : sh != null && sh.Length > 0 ? sh[0] : null;
+            string r = gr != null && gr.Length > 1 ? gr[1] : gr != null && gr.Length > 0 ? gr[0] : null;
+            string b = side < 0 ? l : r;
+            return b != null && IsHeld(d, b);
+        }
+
         // --- Joy-Con pair (L + R held together, vertically) ------------------------------------
         // Simple-HID bits held vertically: R: 0 A, 1 X, 2 B, 3 Y, 9 Plus, 14 R, 15 ZR.
         // L: 8 Minus, 14 L, 15 ZL; each half's hat is the stick (rotation from the

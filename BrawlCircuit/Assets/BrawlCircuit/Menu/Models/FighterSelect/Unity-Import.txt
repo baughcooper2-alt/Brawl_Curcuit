@@ -1,0 +1,20 @@
+BRAWL CIRCUIT — FIGHTER SELECT ASSETS
+
+IMPORT
+Copy the two FBXs and Textures folder into Assets. Both FBXs embed the base-color and normal atlases, also supplied as loose PNGs. For predictable sharing between these assets, use the loose textures on a single BC_Surface_PBR material and remap that slot on both FBXs (Model Importer > Materials). Enable Convert Units and keep Scale Factor 1. Files are authored in meters, with Y-up FBX export. Each model's root pivot is floor-centered. No characters, UI, colliders, or live Unity Light components are included.
+
+BC_Surface_PBR — 1024 × 1024 shared tiling-style UV0 sheet
+• Base map: BC_Surface_BaseColor.png (sRGB enabled).
+• Normal: BC_Surface_Normal.png (Texture Type: Normal map; tangent-space +Y).
+• Metallic/Smoothness: BC_Surface_Unity_MetallicSmoothness.png (sRGB disabled, keep alpha, disable Alpha Is Transparency). Metallic is in red and smoothness in alpha. In Built-in Standard or URP Lit, use the metallic workflow and source smoothness from Metallic Alpha. In HDRP Lit, assign it as the Mask Map: G=white AO, B=black detail mask.
+• BC_Surface_MetallicRoughness.png is the alternate linear PBR layout: G=roughness, B=metallic. Do not assign this alternate to Unity's Metallic/Smoothness field.
+• The atlas uses intentional UV reuse. UV0 is not a unique lightmap UV; let Unity generate lightmap UVs separately if baking.
+
+FIGHTER PODIUM
+2.302 m diameter; the flat deck is 0.246 m above the floor. Put the fighter's foot pivot at local (0, 0.246, 0), adjusting only for the character's own rig origin. The top ring, lower ring, and side segments are identifiable meshes. Top uses BC_Emission_Podium_Top; lower and side segments share BC_Emission_Podium_Side.
+Create two pipeline Lit materials with Emission enabled and remap those two slots. Use a neutral/dark base color. Example sRGB tints: red #FF243D, gold #FFAB18, cyan #14C6FF. Use HDR intensity to taste. For different colors on two podiums, assign separate material instances or use per-renderer overrides for your shader rather than changing the shared material asset. Bloom is a Unity post-processing setting; the mesh does not cast light on the fighters by default.
+
+SELECTION ARENA
+29.6 m overall diameter. Place two copies of the standalone podium on the clear floor; try X ±2.2 m to start and stagger depth for the select camera. Twelve 30° bowl sectors and six overhead light banks are separately named under BC_SelectionArena. Cyan, gold and floodlight surfaces use separate BC_Emission_Arena_* slots. Remap to Lit emissive materials, and add scene lights and bloom in Unity for the preview look. The preview is a Blender staging shot, not a bundled Unity scene.
+
+The FBX files were checked by clean Blender reimport and their embedded texture bytes were verified. No Unity project was connected for import or performance testing.

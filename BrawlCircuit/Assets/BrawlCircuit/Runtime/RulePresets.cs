@@ -23,8 +23,11 @@ namespace BrawlCircuit
         public int launchTenths = 10; // every launch x this / 10 (LAUNCH RATE)
         public int movement = DefaultMovement; // MOVEMENT: the movement / jump / hitlag preset (Sim MovementFeel; 0 CLASSIC)
 
-        // ULTIMATE (mechanics.json MOVEMENT_PRESETS' third): new rule sets, and ones saved before MOVEMENT, play it.
-        public const int DefaultMovement = 2;
+        // FLOW (mechanics.json MOVEMENT_PRESETS' fourth: easy movement, Smash-style hits): new rule sets, ones saved before
+        // MOVEMENT, and ones saved on the old default (ULTIMATE, the third) before FLOW came in, play it.
+        public const int DefaultMovement = 3;
+        const int OldDefaultMovement = 2;
+        const string FlowMark = "flow"; // (the save's 10th field: saved since FLOW was the default)
 
         public const int MaxStocks = 9, MaxMinutes = 10, MinLaunch = 5, MaxLaunch = 20;
         public static readonly string[] SurgeSpeedNames = { "SLOW", "NORMAL", "FAST" };
@@ -57,7 +60,7 @@ namespace BrawlCircuit
                                  + (surge ? (Supers ? " · SUPERS" : " · SURGE") : "") + (launchTenths != 10 ? " · " + LaunchRate.ToString("0.0") + "x" : "") + (movement != DefaultMovement ? " · " + MovementName : "");
 
         public string Serialize() => string.Join("\t", name, timed ? "1" : "0", stocks.ToString(), minutes.ToString(), surge ? "1" : "0",
-                                                 surgeSpeed.ToString(), launchTenths.ToString(), movement.ToString(), meterMode.ToString());
+                                                 surgeSpeed.ToString(), launchTenths.ToString(), movement.ToString(), meterMode.ToString(), FlowMark);
 
         public static MatchRules Parse(string s)
         {
@@ -70,6 +73,7 @@ namespace BrawlCircuit
             if (!int.TryParse(p[6], out r.launchTenths)) r.launchTenths = 10;
             if (p.Length > 7) int.TryParse(p[7], out r.movement); // (saved before MOVEMENT: the default)
             if (p.Length > 8) int.TryParse(p[8], out r.meterMode); // (saved before METER MODE: CLASSIC)
+            if ((p.Length < 10 || p[9] != FlowMark) && r.movement == OldDefaultMovement) r.movement = DefaultMovement; // (the old default: the new one)
             r.Clamp();
             return r;
         }

@@ -319,6 +319,7 @@ namespace BrawlCircuit
                 announced = true;
                 var line = WinnerLine(world);
                 if (line != null) game.Announce(line, "victory"); // (no "<fighter>_wins" recorded: VICTORY!)
+                game.CrowdVictory(world.winner >= 0 ? world.fighters[world.winner].baseChar ?? world.fighters[world.winner].charId : null); // (the crowd's cheer and chant)
                 game.ResultsJingle();
                 // the winner's own line after it (voices.json "victory"; a one-on-one / free-for-all win)
                 if (world.winnerTeam < 0 && world.winner >= 0) game.VictoryLine(world.fighters[world.winner].baseChar ?? world.fighters[world.winner].charId);

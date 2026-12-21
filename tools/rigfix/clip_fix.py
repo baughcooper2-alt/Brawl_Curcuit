@@ -46,8 +46,54 @@
 #       A swing that turns too fast in world space only once each bone's turn is added along the arm (no one bone
 #       steps over the limit): every listed bone is re-made as a slerp between keys `from` and `to`, the same window
 #       for the whole chain, so the limb stays in one piece.
+#   "unroll": {"clips": "*" or [...], "skip": [...], "hinge_clip": "<idle clip>",
+#              "chains": [["upperarm.l", "lowerarm.l", "hand.l", 110, 95], ...]}
+#       A limb whose upper bone is rolled about its own length (an arm or thigh turned half a turn, so the elbow or knee
+#       points the wrong way and the skin wraps like a sweet wrapper) gets that roll moved, per key, from the upper bone
+#       onto the lower one: upper = upper * T^-1, lower = T * lower, with T a turn about the upper bone's own length. The
+#       lower bone's world pose (and so the hand or foot, and every hitbox past the elbow or knee) stays exactly where it
+#       was; only the upper bone's roll and the twist the skin shows change. T is picked per key to keep a bent elbow or
+#       knee folding toward its crease (the side it folds to in "hinge_clip", in the upper bone's own frame; a fold the
+#       other way crushes the skin of the elbow's point) and both bones' twist (from their rest pose) under the chain's
+#       limits (degrees: upper, lower), held smooth from key to key, and zero where the limb is already fine. A chain is
+#       changed only where that clearly lowers its cost. Both bones need the same key times. A clip's first and last
+#       keys are held as they are (the clips before and after it still meet it), except for the upper bones listed in
+#       "free_ends": {"<clip>": {"start": [...], "end": [...]}} (an end that meets a clip changed the same way).
+#       A loop belongs in "skip" unless the clips around it are unrolled too: the game can leave it at any key.
+#   "yaw": [{"clip": "<clip>", "node": "hips", "up": 1, "ref": "<idle clip>", "keep": ["upperleg.l", "upperleg.r"],
+#            "follow": ["foot.l", "foot.r"]}]
+#       Keeps a clip's body facing forward: each rotation key of the node is turned back about the up axis (axis "up" of
+#       the node's parent space) by however far the node faces away from where it faces on the ref clip's first key
+#       (its forward, the node's z axis, flattened onto the floor; unwrapped over the keys). For turn clips made to swing
+#       the whole body round 180 degrees: the game turns the body itself on the sim's clock, so the clip keeps only the
+#       limbs' and spine's part of the turn. The node's children named in "keep" are given the turn back, so they keep
+#       their world pose (legs whose feet stayed planted while the hips swung round, and so faced the old way: under a
+#       body held forward they would face backward, twisted half a turn at the hip). Bones named in "follow" (below a
+#       "keep" bone) are turned back with the body after all (feet that stepped round with the hips). Runs before "match",
+#       so a "match" entry can then ease the limbs onto the next clip's pose by the end.
+#   "retime": [{"clip": "<clip>", "map": [[0, 0], [12, 3], [20, 11]]}]
+#       Moves a clip's keys in time: "map" is [old frame, new frame] points (60 fps), joined by straight lines and carried on
+#       past the last point at the same speed. Squeezes a still lead-in (frames 0-12 into 0-3 above) so a clip played over a
+#       short state shows its motion, not its wait. Changes only key times (the clip's time accessors, copied first where
+#       another clip shares them). Runs last.
+#   "translate": [{"node": "hips", "up": 2, "swap": [1, 2], "clips": {"<clip>": [<start dz>, <end dz>] | "flatten"}}]
+#       Runs last. Fixes a translation channel's keys (model units, in the node's parent space). "swap" exchanges two
+#       axes first (Koko's old clips store the hips' height in y; his rig's root is turned so z is up). Then, along axis
+#       "up": a pair adds a height offset eased linearly from the first value at the clip's start to the second at its end
+#       (each end of the clip set standing on the floor); "flatten" holds the axis at the node's rest value for the whole
+#       clip (how the game showed it before it kept the hips' rise and fall); "rest" holds every axis at the rest value
+#       (a climb whose node carries the whole body up and over a ledge the game's sim already moves it across).
+#   "climb": [{"clip": "<clip>", "root": "root", "hips": "hips", "up": 1, "fwd": 2, "scale": 25.19, "total": 33,
+#              "rise": 18, "hang": [7.8, 23.4], "top_in": 7.72, "after": 0.35}]
+#       Runs after "translate". A ledge climb authored as if the body stayed put at the hang spot (its own root node
+#       carries it up and over) while the game's sim also lifts the fighter from the hang spot (hang x outside, hang y
+#       below the ledge) onto the stage over `rise` of `total` frames (up 1.3x as fast as across, then `after` units a
+#       frame inward). The root node's keys are re-made so the body's authored path (root plus hips, from its first key)
+#       is stretched to the sim's whole move and the sim's own progress is taken off: on screen the body climbs the way
+#       it was authored, starts at the hang and ends standing where the sim puts it. "scale" is game units per model
+#       unit. A roll off the ledge gives "after": 0 (the sim's roll travel is the roll's own).
 #
-# Apart from "copy", only rotation key values change, in the binary buffer in place: the key times, counts, meshes,
+# Apart from "copy", "translate" and "climb", only rotation key values change, in the binary buffer in place: the key times, counts, meshes,
 # skin and every other byte stay as they are. Every change is printed. An output accessor that two channels share is never edited.
 import json, struct, sys
 import numpy as np
@@ -135,7 +181,7 @@ class Glb:
         return out
 
     def save(self, path):
-        if not self.extra:
+        if not self.extra and not getattr(self, 'json_dirty', False):
             open(path, 'wb').write(self.d); return
         jl = struct.unpack('<I', self.d[12:16])[0]
         old_bin = bytes(self.d[self.bin0:self.bin0 + struct.unpack('<I', self.d[20 + jl:24 + jl])[0]])
@@ -263,6 +309,183 @@ def sample(t, q, x):
     return norm(slerp(q[j - 1], q[j], (x - t[j - 1]) / max(1e-9, t[j] - t[j - 1])))
 
 
+def twist_of(q, a):
+    """Signed turn (degrees, -180..180) of rotation q about unit axis a, splitting q as swing * twist."""
+    t = np.degrees(2 * np.arctan2(np.sum(q[..., :3] * a, -1), q[..., 3]))
+    return (t + 180) % 360 - 180
+
+
+def about(a, deg):
+    h = np.radians(np.asarray(deg, float)) / 2
+    return np.concatenate([np.multiply.outer(np.sin(h), a), np.cos(h)[..., None]], -1)
+
+
+UNROLL_CHAINS = [['upperarm.%s' % s, 'lowerarm.%s' % s, 'hand.%s' % s, 110, 95] for s in 'lr'] + \
+                [['upperleg.%s' % s, 'lowerleg.%s' % s, 'foot.%s' % s, 60, 35] for s in 'lr']
+
+
+def unroll(g, spec):
+    clips = list(g.anims) if spec.get('clips', '*') == '*' else spec['clips']
+    X = np.arange(-180, 180, 5.0); K = len(X)
+    wrap = lambda d: (d + 180) % 360 - 180
+    trans = (np.abs(wrap(X[:, None] - X[None])) / 30) ** 2
+    node = lambda i: g.j['nodes'][i]
+    def rot_vec(q, v):  # rotate v (3,) by each quaternion of q (F,4)
+        u = q[..., :3]; w = q[..., 3:4]
+        t = 2 * np.cross(u, np.broadcast_to(v, u.shape))
+        return np.broadcast_to(v, u.shape) + w * t + np.cross(u, t)
+    def bend(ql, au, al):  # the fold's normal (upper bone's frame) and the fold angle (degrees)
+        f = rot_vec(ql, al); n = np.cross(au, f)
+        return n / np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-9), np.degrees(np.arccos(np.clip(f @ au, -1, 1)))
+    hrot = g.rotations(spec['hinge_clip']) if spec.get('hinge_clip') in g.anims else {}
+    for clip in clips:
+        if clip in spec.get('skip', []) or clip not in g.anims: continue
+        rot = g.rotations(clip)
+        for up, lo, end, Lu, Ll in spec.get('chains', UNROLL_CHAINS):
+            iu, il, ie = g.index.get(up), g.index.get(lo), g.index.get(end)
+            if None in (iu, il, ie) or iu not in rot or il not in rot: continue
+            su, t, qu = rot[iu]; sl, t2, ql = rot[il]
+            if su['output'] in g.shared or sl['output'] in g.shared: continue
+            if len(t) != len(t2) or np.abs(t - t2).max() > 1e-5:
+                print('unroll %-26s %-11s skipped: the two bones have different key times' % (clip, up)); continue
+            ru = np.array(node(iu).get('rotation', [0, 0, 0, 1.0])); rl = np.array(node(il).get('rotation', [0, 0, 0, 1.0]))
+            au = np.array(node(il)['translation'], float); au /= np.linalg.norm(au)
+            al = np.array(node(ie)['translation'], float); al /= np.linalg.norm(al)
+            tu = twist_of(mul(inv(ru)[None], qu), au)
+            F = len(qu)
+            tl = np.stack([twist_of(mul(inv(rl)[None], mul(about(au, x)[None], ql)), al) for x in X], 1)
+            over = lambda d, L: np.maximum(0, np.abs(d) - 0.8 * L) / L
+            cost = over(wrap(tu[:, None] - X[None]), Lu) ** 2 + over(tl, Ll) ** 2
+            if il in hrot:  # the fold: its normal turns with T (a turn about the upper bone's length)
+                hn, _ = bend(hrot[il][2], au, al); H = hn.mean(0); H /= np.linalg.norm(H)
+                n, flex = bend(ql, au, al)
+                wgt = np.clip((flex - 20) / 40, 0, 1)
+                for k, x in enumerate(X):
+                    off = np.degrees(np.arccos(np.clip(np.sum(rot_vec(about(au, np.full(F, x)), n) * H, -1), -1, 1)))
+                    cost[:, k] += 2 * wgt * (np.maximum(0, off - 40) / 90) ** 2
+            base = cost[:, int(np.argmin(np.abs(X)))].copy()
+            cost = cost + 0.01 * (X[None] / 90) ** 2
+            free = spec.get('free_ends', {}).get(clip, {})  # the ends stay as they were, so the clips before and after still meet
+            if up not in free.get('start', []): cost[0] += 10 * (X / 30) ** 2
+            if up not in free.get('end', []): cost[-1] += 10 * (X / 30) ** 2
+            dt = np.maximum(1, np.r_[1, np.diff(t)] * 60)
+            acc = cost[0].copy(); back = np.zeros((F, K), int)
+            for f in range(1, F):
+                m = acc[:, None] + trans / dt[f]
+                back[f] = m.argmin(0); acc = m.min(0) + cost[f]
+            k = np.zeros(F, int); k[-1] = int(acc.argmin())
+            for f in range(F - 1, 0, -1): k[f - 1] = back[f, k[f]]
+            x = X[k]
+            tl0 = tl[:, int(np.argmin(np.abs(X)))]
+            before, after = float(base.sum()), float((cost[np.arange(F), k] - 0.01 * (x / 90) ** 2).sum())
+            if base.max() < 0.05 or after > 0.7 * before or not np.any(x): continue
+            T = about(au, x)
+            nu, nl = norm(mul(qu, inv(T))), norm(mul(T, ql))
+            for q in (nu, nl):
+                for i in range(1, F):
+                    if np.dot(q[i], q[i - 1]) < 0: q[i] = -q[i]
+            assert ang(norm(mul(nu, nl)), norm(mul(qu, ql))).max() < 0.05, 'unroll moved the lower bone'
+            g.write(su['output'], nu); g.write(sl['output'], nl)
+            print('unroll %-26s %-11s twist up to %3.0f/%3.0f deg -> %3.0f/%3.0f, cost %.2f -> %.2f (moved up to %3.0f deg)' % (
+                clip, up, np.abs(tu).max(), np.abs(tl0).max(), np.abs(wrap(tu - x)).max(), np.abs(tl[np.arange(F), k]).max(), before, after, np.abs(x).max()))
+
+
+def parent_of(g, k):
+    for i, nd in enumerate(g.j['nodes']):
+        if k in nd.get('children', []): return i
+    return None
+
+
+def rot_at(g, clip, node, times):  # a node's rotation in a clip at the given times (its rest rotation if it has no keys)
+    for c in g.anims[clip]['channels']:
+        if c['target'].get('node') == node and c['target']['path'] == 'rotation':
+            sm = g.anims[clip]['samplers'][c['sampler']]
+            t = g.read(sm['input'])[:, 0]; q = norm(g.read(sm['output']))
+            return np.array([sample(t, q, x) for x in times])
+    r = np.array(g.j['nodes'][node].get('rotation', [0, 0, 0, 1.0]))
+    return np.broadcast_to(r, (len(times), 4)).copy()
+
+
+def rot_vec(q, v):  # each vector v turned by its quaternion q
+    u, w = q[..., :3], q[..., 3:]
+    return v + 2 * np.cross(u, np.cross(u, v) + w * v)
+
+
+def about_each(a, deg):  # a turn about each axis a by its own angle (degrees)
+    h = np.radians(np.asarray(deg, float))[..., None] / 2
+    return np.concatenate([a * np.sin(h), np.cos(h)], -1)
+
+
+def yaw(g, spec):
+    clip, n = spec['clip'], g.index[spec['node']]
+    up = np.zeros(3); up[int(spec.get('up', 1))] = 1
+
+    def facing(q):  # the node's forward (its z axis turned by q), as a heading about `up` in degrees
+        x, y, z, w = q[..., 0], q[..., 1], q[..., 2], q[..., 3]
+        f = np.stack([2 * (x * z + w * y), 2 * (y * z - w * x), 1 - 2 * (x * x + y * y)], -1)
+        f = f - np.multiply.outer(f @ up, up)
+        a, b = np.roll(up, 1), np.roll(up, 2)  # two floor axes, a x b = up: a turn about up takes a toward b
+        return np.degrees(np.arctan2(f @ b, f @ a))
+
+    def rot_key(name):
+        a = g.anims[name]
+        for c in a['channels']:
+            if c['target'].get('node') == n and c['target']['path'] == 'rotation':
+                return a['samplers'][c['sampler']]['output']
+
+    ref = facing(norm(g.read(rot_key(spec['ref']))[0])) if spec.get('ref') else 0.0
+    out = rot_key(clip)
+    assert out not in g.shared, 'yaw: a shared output accessor'
+    q = norm(g.read(out))
+    turn = np.degrees(np.unwrap(np.radians(facing(q) - ref)))
+    qn = norm(mul(about(up, -turn), q))
+    g.write(out, qn)
+    hips_t = g.read(next(a_['input'] for a_ in g.anims[clip]['samplers'] if a_['output'] == out))[:, 0]
+    # "keep" bones get the turn back (their world pose stays as it was), then "follow" bones are turned back with the body
+    for names, sign in ((spec.get('keep', []), 1), (spec.get('follow', []), -1)):
+        for name in names:
+            k = g.index[name]
+            sm = next(a_ for c in g.anims[clip]['channels'] if c['target'].get('node') == k and c['target']['path'] == 'rotation'
+                      for a_ in [g.anims[clip]['samplers'][c['sampler']]])
+            assert sm['output'] not in g.shared, 'yaw: a shared output accessor'
+            tk = g.read(sm['input'])[:, 0]; qk = norm(g.read(sm['output']))
+            # its parent's rotation in the node's parent space at these keys (the chain below the node, as edited so far)
+            chain, p_ = [], parent_of(g, k)
+            while p_ is not None and p_ != n: chain.append(p_); p_ = parent_of(g, p_)
+            assert p_ == n, 'yaw: %s is not below %s' % (name, spec['node'])
+            pw = np.broadcast_to(np.array([0, 0, 0, 1.0]), qk.shape).copy()
+            for node in [n] + chain[::-1]: pw = norm(mul(pw, rot_at(g, clip, node, tk)))
+            j = np.clip(np.searchsorted(hips_t, tk - 1e-6), 0, len(hips_t) - 1)  # (baked at the same rate as the node)
+            ax = rot_vec(inv(pw), np.broadcast_to(up, (len(j), 3)))
+            g.write(sm['output'], norm(mul(about_each(ax, sign * turn[j]), qk)))
+    print('yaw %-30s %s faced %4.0f .. %4.0f deg off forward (range %4.0f .. %4.0f): turned back'
+          % (clip, spec['node'], turn[0], turn[-1], turn.min(), turn.max()))
+
+
+def retime(g, spec):
+    clip = spec['clip']; a = g.anims[clip]
+    pts = np.array(spec['map'], float) / 60.0
+    assert len(pts) >= 2 and np.all(np.diff(pts[:, 0]) > 0) and np.all(np.diff(pts[:, 1]) > 0), 'retime: map must rise'
+
+    def warp(t):
+        k = (pts[-1, 1] - pts[-2, 1]) / (pts[-1, 0] - pts[-2, 0])
+        return np.where(t <= pts[-1, 0], np.interp(t, pts[:, 0], pts[:, 1]), pts[-1, 1] + (t - pts[-1, 0]) * k)
+
+    elsewhere = {s_['input'] for an in g.j['animations'] if an is not a for s_ in an['samplers']}
+    done = {}
+    for s_ in a['samplers']:
+        ai = s_['input']
+        if ai in done: s_['input'] = done[ai]; continue
+        new = g.add_accessor(ai, g.read(ai)) if ai in elsewhere else ai
+        t = warp(g.read(new)[:, 0])
+        g.write(new, t[:, None])
+        acc = g.j['accessors'][new]; acc['min'] = [float(np.float32(t.min()))]; acc['max'] = [float(np.float32(t.max()))]
+        done[ai] = new; s_['input'] = new
+    g.json_dirty = True
+    end = max(float(g.read(s_['input'])[-1, 0]) for s_ in a['samplers'])
+    print('retime %-30s map %s (frames): now %.1f frames long' % (clip, spec['map'], end * 60))
+
+
 def pose_from(g, spec):
     a = g.anims[spec['clip']]
     rot = g.rotations(spec['clip'])
@@ -340,6 +563,60 @@ def deflip(g, clip, limit, max_w=6):
     return fixed
 
 
+def translate(g, spec):
+    node = g.index[spec['node']]; up = int(spec.get('up', 1)); sw = spec.get('swap')
+    rest = g.j['nodes'][node].get('translation', [0, 0, 0])
+    for clip, how in spec['clips'].items():
+        a = g.anims[clip]
+        ch = [c for c in a['channels'] if c['target']['node'] == node and c['target']['path'] == 'translation']
+        if not ch: print('translate %-24s no %s translation' % (clip, spec['node'])); continue
+        sm = a['samplers'][ch[0]['sampler']]
+        assert sm['output'] not in g.shared, 'shared translation output in ' + clip
+        t = g.read(sm['input'])[:, 0]; v = g.read(sm['output'])
+        before = v[:, up].copy()
+        if sw: v[:, [sw[0], sw[1]]] = v[:, [sw[1], sw[0]]]
+        if how == 'flatten':
+            v[:, up] = rest[up]
+        elif how == 'rest':
+            v[:, :] = rest
+        else:
+            u = (t - t[0]) / max(t[-1] - t[0], 1e-9)
+            v[:, up] += how[0] + (how[1] - how[0]) * u
+        g.write(sm['output'], v)
+        print('translate %-24s %s: up %.3f..%.3f -> %.3f..%.3f' % (clip, how if how in ('flatten', 'rest') else 'swap+ramp' if sw else 'ramp',
+              before.min(), before.max(), v[:, up].min(), v[:, up].max()))
+
+
+def climb(g, spec):
+    a = g.anims[spec['clip']]; up, fw = int(spec.get('up', 1)), int(spec.get('fwd', 2))
+    def chan(node):
+        ni = g.index[node]
+        ch = [c for c in a['channels'] if c['target']['node'] == ni and c['target']['path'] == 'translation']
+        sm = a['samplers'][ch[0]['sampler']]
+        return sm, g.read(sm['input'])[:, 0], g.read(sm['output'])
+    rs, rt, rv = chan(spec['root'])
+    assert rs['output'] not in g.shared, 'shared root translation in ' + spec['clip']
+    _, ht, hv = chan(spec['hips'])
+    rest = g.j['nodes'][g.index[spec['root']]].get('translation', [0, 0, 0])
+    sc, total, rise = float(spec['scale']), float(spec['total']), float(spec['rise'])
+    hx, hy = spec['hang']; top_in, after = float(spec['top_in']), float(spec.get('after', 0))
+    hips = np.stack([np.interp(rt, ht, hv[:, k]) for k in range(3)], 1)
+    s = (rt - rt[0]) / max(rt[-1] - rt[0], 1e-9) * total
+    sim_up = hy * np.minimum(1, 1.3 * s / rise) / sc
+    sim_fw = ((hx + top_in) * np.minimum(1, s / rise) + after * np.maximum(0, s - rise)) / sc
+    a_up = rv[:, up] - rest[up] + hips[:, up] - hips[0, up]
+    a_fw = rv[:, fw] - rest[fw] + hips[:, fw] - hips[0, fw]
+    ky = (sim_up[-1] + hips[-1, up] - hips[0, up]) / a_up[-1]
+    kf = sim_fw[-1] / a_fw[-1]
+    before = rv.copy()
+    rv[:, up] = rest[up] + a_up * ky - sim_up - (hips[:, up] - hips[0, up])
+    rv[:, fw] = rest[fw] + a_fw * kf - sim_fw
+    g.write(rs['output'], rv)
+    print('climb %-28s stretch up x%.2f fwd x%.2f: root up %.1f..%.1f -> %.1f..%.1f, fwd %.1f..%.1f -> %.1f..%.1f (game units)' % (
+        spec['clip'], ky, kf, before[:, up].min() * sc, before[:, up].max() * sc, rv[:, up].min() * sc, rv[:, up].max() * sc,
+        before[:, fw].min() * sc, before[:, fw].max() * sc, rv[:, fw].min() * sc, rv[:, fw].max() * sc))
+
+
 def main(src, dst, plan_path):
     g = Glb(src); plan = json.load(open(plan_path, encoding='utf-8'))
     for c in plan.get('copy', []):
@@ -347,6 +624,7 @@ def main(src, dst, plan_path):
     for spec in plan.get('retarget', []): retarget(g, spec)
     for spec in plan.get('hold_start', []): hold_start(g, spec)
     for clip in plan.get('seams', []): seam(g, clip)
+    for spec in plan.get('yaw', []): yaw(g, spec)
     if plan.get('match'): match(g, plan['match'])
     df = plan.get('deflip')
     if df:
@@ -357,6 +635,10 @@ def main(src, dst, plan_path):
     for spec in plan.get('chain', []): chain(g, spec)
     for spec in plan.get('pose_from', []): pose_from(g, spec)
     for spec in plan.get('exaggerate', []): exaggerate(g, spec)
+    if plan.get('unroll'): unroll(g, plan['unroll'])
+    for spec in plan.get('translate', []): translate(g, spec)
+    for spec in plan.get('climb', []): climb(g, spec)
+    for spec in plan.get('retime', []): retime(g, spec)
     g.save(dst)
 
 

@@ -59,6 +59,7 @@ namespace BrawlCircuit.View
         public float landSettle = -1;
         public Vector2 ledgeShift;  // where the model moves while it hangs on a ledge in its ledgeWait / ledgeCatch clips (game units, x toward
                                     // the ledge): the clip's grip hand onto the ledge (Ultimate's hang grips it elsewhere than its hang pose)
+        public HashSet<string> keepLunge = new HashSet<string>(); // rig move keys whose clips keep the hips' forward lunge (FighterView.RootRule)
         public ClothProfile cloth;  // swinging cloth bones (the Knight's cloak): FighterView springs them about as he moves
         public StowProfile stow;    // where the always-held item goes when a move needs both hands (Aang's staff, on his back)
         public bool voidForm;       // dissolves into void smoke (the Knight): his KO is a burst of void and his mask's silhouette
@@ -260,6 +261,8 @@ namespace BrawlCircuit.View
                 p.landSettle = (float)Json.Num(kv.Value, "landSettle", -1);
                 var lsh = Json.Arr(kv.Value, "ledgeShift");
                 if (lsh != null && lsh.Count == 2) p.ledgeShift = new Vector2((float)(double)lsh[0], (float)(double)lsh[1]);
+                var kl = Json.Arr(kv.Value, "keepLunge");
+                if (kl != null) foreach (var k in kl) p.keepLunge.Add((string)k);
                 var cl = Json.Obj(kv.Value, "cloth");
                 if (cl != null)
                 {

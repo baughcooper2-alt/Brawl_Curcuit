@@ -3440,6 +3440,9 @@
       "kind": "special",
       "anim": "super2Lunge",
       "total": 31,
+      "swing": {
+        "hold": 8
+      },
       "airDrift": 0.3,
       "landingLag": 10,
       "events": [

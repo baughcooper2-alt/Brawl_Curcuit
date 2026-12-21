@@ -74,6 +74,10 @@ namespace BrawlCircuit.View
         readonly Dictionary<string, (Transform t, Vector3 p, Quaternion r, Vector3 s)> rest = new Dictionary<string, (Transform, Vector3, Quaternion, Vector3)>();
         readonly Transform rootBone;
         readonly Vector3 rootBoneRest;
+        readonly Vector3 rootUp = Vector3.up; // the root bone's up axis in its parent's space (see hipsUp)
+        readonly Transform rootParent;        // the root bone's parent: shifted by the hips' across motion so props beside the hips go too
+        readonly Vector3 rootParentRest;
+        Vector3 rootShift;                    // the across shift last put on rootParent (its parent's space)
         readonly List<Material> mats = new List<Material>();
         readonly Dictionary<string, Transform> limbs = new Dictionary<string, Transform>();
         readonly Dictionary<string, Quaternion> limbRest = new Dictionary<string, Quaternion>();
@@ -193,7 +197,11 @@ namespace BrawlCircuit.View
         readonly Dictionary<string, float> blends = new Dictionary<string, float>(); // profile "blends": cross-fades of its own
         bool sharedOk;
         Vector3 hipsRest;
+        // which of the hips' local axes points up (its parent's up, snapped to an axis): y on most rigs, z on Koko's, whose
+        // root node is turned so its local z is up. The root rule and the hips-height rescale both work along it.
+        Vector3 hipsUp = Vector3.up;
         float landSettle = 10;  // frames the landing pose plays over at least (profile landSettle)
+        HashSet<string> keepLunge = new HashSet<string>(); // rig move keys whose hips keep their forward lunge (profile keepLunge)
         Vector2 ledgeShift;     // the model's shift while it hangs on in its own ledge clips (profile ledgeShift)...
         float ledgeK;           // ...how much of it is on now: all of it hanging, easing off climbing / rolling / jumping away
         float settleAt = -1;    // sim frames into the landing pose as the landing lag ended (it carries on while they stand)
@@ -376,7 +384,7 @@ namespace BrawlCircuit.View
                 sharedOk = profile.rig == "sasquatch";
                 foreach (var smr in model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
                     foreach (var b in smr.bones) if (b != null) skinBones.Add(b.name);
-                if (bones.TryGetValue("hips", out var hipsBone)) hipsRest = hipsBone.localPosition;
+                if (bones.TryGetValue("hips", out var hipsBone)) { hipsRest = hipsBone.localPosition; hipsUp = UpAxis(hipsBone); }
                 // a skin on another body's clips (an M&M of Yellow's build leading with Red's moves): the hips' height rescaled
                 if (skinPick?.file != null && animSource != asset && animSource.template != null)
                     foreach (var t in animSource.template.GetComponentsInChildren<Transform>(true))
@@ -385,7 +393,8 @@ namespace BrawlCircuit.View
                 foreach (var kv in profile.blends) blends[kv.Key] = kv.Value;
                 if (profile.landSettle >= 0) landSettle = profile.landSettle;
                 ledgeShift = profile.ledgeShift;
-                if (rig.rootBone != null && bones.TryGetValue(Clean(rig.rootBone), out rootBone)) rootBoneRest = rootBone.localPosition;
+                keepLunge = profile.keepLunge;
+                if (rig.rootBone != null && bones.TryGetValue(Clean(rig.rootBone), out rootBone)) { rootBoneRest = rootBone.localPosition; rootUp = UpAxis(rootBone); if ((rootParent = rootBone.parent) != null) rootParentRest = rootParent.localPosition; }
                 foreach (var kv in rig.limbs)
                     if (bones.TryGetValue(Clean(kv.Value), out var lt)) { limbs[kv.Key] = lt; limbRest[kv.Key] = lt.localRotation; }
                 Stylize(model, def, altIndex, profile.posterize, profile, f.duoSecond ? def.modelAccent : def.modelColor);
@@ -1908,6 +1917,44 @@ namespace BrawlCircuit.View
             return c;
         }
 
+        // The root rule on the pose just applied: the hips' across motion (off the parent's up axis) comes off the hips' parent
+        // when a clip set this pose (the parent was put at rest first), else off the hips themselves. A move listed in the
+        // profile's keepLunge (a grab that reaches out and comes back) keeps the part that goes forward, so the hand gets to
+        // the box; only travel backward comes off.
+        void RootRule(bool clipPose, string key = null)
+        {
+            if (rootBone == null) return;
+            var across = rootBone.localPosition - rootBoneRest;
+            across -= rootUp * Vector3.Dot(across, rootUp);
+            if (clipPose && rootParent != null && body != null && keepLunge.Count > 0 && key != null && key.StartsWith("move:")
+                && keepLunge.Contains(key.Substring(5)))
+            {
+                var fwd = rootParent.InverseTransformDirection(body.transform.forward);
+                fwd -= rootUp * Vector3.Dot(fwd, rootUp);
+                if (fwd.sqrMagnitude > 1e-8f)
+                {
+                    fwd.Normalize();
+                    across -= fwd * Mathf.Max(0, Vector3.Dot(across, fwd));
+                }
+            }
+            rootShift = Vector3.zero;
+            if (rootParent != null && clipPose)
+            {
+                rootShift = rootParent.localRotation * Vector3.Scale(rootParent.localScale, across);
+                rootParent.localPosition -= rootShift;
+            }
+            else rootBone.localPosition -= across;
+        }
+
+        // The local axis of a bone's parent space that points up in the world, snapped to the nearest axis (scale-free).
+        static Vector3 UpAxis(Transform bone)
+        {
+            if (bone.parent == null) return Vector3.up;
+            var u = bone.parent.InverseTransformDirection(Vector3.up);
+            float ax = Mathf.Abs(u.x), ay = Mathf.Abs(u.y), az = Mathf.Abs(u.z);
+            return ay >= ax && ay >= az ? new Vector3(0, Mathf.Sign(u.y), 0) : az >= ax ? new Vector3(0, 0, Mathf.Sign(u.z)) : new Vector3(Mathf.Sign(u.x), 0, 0);
+        }
+
         // A clip from another model on our skeleton, fitted to this one: its rotations as they are, the hips' travel rescaled
         // to this body's hips height.
         GlbClip FitShared(GlbAsset lib, GlbClip src, string name)
@@ -1916,7 +1963,8 @@ namespace BrawlCircuit.View
             if (lib.template != null)
                 foreach (var t in lib.template.GetComponentsInChildren<Transform>(true))
                     if (t.name == "hips") { srcHips = t.localPosition; break; }
-            float k = Mathf.Abs(srcHips.y) > 1e-5f ? hipsRest.y / srcHips.y : 1;
+            float srcH = Vector3.Dot(srcHips, hipsUp);
+            float k = Mathf.Abs(srcH) > 1e-5f ? Vector3.Dot(hipsRest, hipsUp) / srcH : 1;
             var c = new GlbClip { name = name, duration = src.duration };
             foreach (var ch in src.channels)
             {
@@ -1971,7 +2019,8 @@ namespace BrawlCircuit.View
         GlbClip Retarget(GlbClip src)
         {
             if (retargeted.TryGetValue(src.name, out var c)) return c;
-            float k = Mathf.Abs(foreignHips.y) > 1e-5f ? hipsRest.y / foreignHips.y : 1;
+            float foreignH = Vector3.Dot(foreignHips, hipsUp);
+            float k = Mathf.Abs(foreignH) > 1e-5f ? Vector3.Dot(hipsRest, hipsUp) / foreignH : 1;
             c = new GlbClip { name = src.name, duration = src.duration };
             foreach (var ch in src.channels)
             {
@@ -2350,6 +2399,9 @@ namespace BrawlCircuit.View
                 && !rig.moves.TryGetValue("default", out entry))
                 return new Sel { key = "move:" + animKey, clip = null };
             Timeline(m, out int st, out int _, out int total);
+            // a move that changes clip part-way (animThen: a rapid jab's loop, then its finisher): this clip ends where the next
+            // begins, so its follow-through plays out by then instead of being spread over the whole move and cut off a third in
+            if (m.animThen != null && m.animThenFrom > st) total = Mathf.Min(total, m.animThenFrom);
             // its feel (MoveDef.swing, the Move Lab's TIMING & FEEL): the wind-up's and follow-through's shapes, the hit held
             var sw = m.swing;
             int hold = sw != null ? Mathf.Max(0, sw.hold) : 0;
@@ -3042,6 +3094,9 @@ namespace BrawlCircuit.View
                 // interrupted transitions never pop.
                 blendFrom.Clear();
                 foreach (var t in bones.Values) blendFrom[t] = (t.localPosition, t.localRotation, t.localScale);
+                // the root bone's parent as the old clip had it: the hips keep their across motion in the pose we blend
+                // from, and the rule below takes the blended across off again (else the fade would take it off twice)
+                if (rootParent != null && blendFrom.TryGetValue(rootParent, out var rpf)) blendFrom[rootParent] = (rpf.Item1 + rootShift, rpf.Item2, rpf.Item3);
                 // the view just snapped round after a run-turn clip: turn the pose we blend
                 // from back by the same angle, so the body stays where it was on screen
                 if (snapTurn != 0 && rootBone != null && blendFrom.TryGetValue(rootBone, out var rb))
@@ -3056,6 +3111,7 @@ namespace BrawlCircuit.View
                 blendVel.Clear();
                 if (!rehit && !(sel.key.StartsWith("hit") && f.hitlag > 0))
                     foreach (var t in blendFrom.Keys) if (boneVel.TryGetValue(t, out var bv)) blendVel[t] = bv;
+                if (rootParent != null) blendVel.Remove(rootParent); // (its on-screen motion is mostly the shift, which the hips' own carry repeats)
                 blendAge = 0;
                 blendTau = Mathf.Clamp(fadeLen * 0.45f, 1.2f, 5f);
                 blendLogPending = true;
@@ -3076,6 +3132,8 @@ namespace BrawlCircuit.View
                 else curTime = Mathf.Clamp01(sel.value) * d * 0.999f;
             }
 
+            // (a clip that doesn't key the root bone's parent finds it at rest, not at last frame's shift)
+            if (rootParent != null && curClip != null) rootParent.localPosition = rootParentRest;
             if (curClip != null && fade < 1)
             {
                 ApplyClip(curClip, curTime);
@@ -3098,7 +3156,10 @@ namespace BrawlCircuit.View
                 // Kenney-style rigs: restore the rest pose, then drive limbs procedurally.
                 foreach (var kv in limbRest) limbs[kv.Key].localRotation = kv.Value;
             }
-            if (rootBone != null) rootBone.localPosition = new Vector3(rootBoneRest.x, rootBone.localPosition.y, rootBoneRest.z);
+            // the root bone keeps only the clip's rise and fall (along the parent's up axis); the sim moves the fighter across.
+            // Its across motion comes off its parent, so the whole skeleton moves back together: bones beside the hips (Koko's
+            // blasters and ammo clips hang off the rig root, not the body) stay where the body puts them.
+            RootRule(curClip != null, curKey);
 
             if (limbs.Count > 0 && (curClip == null || sel.key.StartsWith("move")))
             {
@@ -3498,11 +3559,14 @@ namespace BrawlCircuit.View
             var sel = MoveSel(moveId, mv, f.facing, frame);
             var clip = sel.clip != null && animSource != null ? ClipOf(sel.clip) : null;
             var saved = new List<(Transform t, Vector3 p, Quaternion r, Vector3 sc)>();
+            var keptShift = rootShift;
             if (clip != null)
             {
                 foreach (var kv in rest) saved.Add((kv.Value.t, kv.Value.t.localPosition, kv.Value.t.localRotation, kv.Value.t.localScale));
                 float d = Mathf.Max(0.0001f, clip.duration);
+                if (rootParent != null) rootParent.localPosition = rootParentRest;
                 clip.Apply(bones, rig.hold.TryGetValue(sel.key, out float h) ? h * d * 0.999f : Mathf.Clamp01(sel.value) * d * 0.999f);
+                RootRule(true, sel.key);
             }
             var at = new Vector2((float)hx * f.facing, (float)hy);
             var space = root.transform.parent;
@@ -3541,6 +3605,7 @@ namespace BrawlCircuit.View
                 st = new Strike { end = end, from = from, reach = reach, kick = kick };
             }
             foreach (var sv in saved) { sv.t.localPosition = sv.p; sv.t.localRotation = sv.r; sv.t.localScale = sv.sc; }
+            rootShift = keptShift;
             return strikes[key] = st;
         }
 

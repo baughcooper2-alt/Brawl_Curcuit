@@ -130,6 +130,11 @@
       "rig": "darwin",
       "djumpFlip": true,
       "fit": 1,
+      "keepLunge": ["grab", "dashGrab", "pivotGrab", "dashAttack"],
+      "ledgeShift": [
+        3.8,
+        3.5
+      ],
       "look": "painted",
       "tintAmt": 0,
       "rimAmt": 0.8,
@@ -151,6 +156,10 @@
       "file": "assets/models/duddud.glb",
       "rig": "duddud",
       "fit": 1,
+      "ledgeShift": [
+        4.4,
+        6.5
+      ],
       "look": "painted",
       "tintAmt": 0,
       "rimAmt": 0.8,
@@ -545,15 +554,15 @@
         ],
         "fthrow": [
           "Darwin_V3_Throw_Forward",
-          0.5
+          0.4
         ],
         "bthrow": [
           "Darwin_V3_Throw_Back",
-          0.4808
+          0.3462
         ],
         "uthrow": [
           "Darwin_V3_Throw_Up",
-          0.5152
+          0.4394
         ],
         "dthrow": [
           "Darwin_V3_Throw_Down",
@@ -581,15 +590,15 @@
         ],
         "gsFThrow": [
           "Darwin_V3_Throw_Forward",
-          0.5
+          0.4
         ],
         "gsBThrow": [
           "Darwin_V3_Throw_Back",
-          0.4808
+          0.3462
         ],
         "gsUThrow": [
           "Darwin_V3_Throw_Up",
-          0.5152
+          0.4394
         ],
         "gsDThrow": [
           "Darwin_V3_Throw_Down",
@@ -906,7 +915,7 @@
         ],
         "uspecial": [
           "Koko_V5_u_special_recoil_jetpack",
-          0.229
+          0.104
         ],
         "dspecial": [
           "Koko_V5_d_special_reload",
@@ -926,7 +935,7 @@
         ],
         "uspecialAmp": [
           "Koko_V5_u_special_recoil_jetpack",
-          0.229
+          0.104
         ],
         "dspecialAmp": [
           "Koko_V5_d_special_tap",
@@ -934,7 +943,7 @@
         ],
         "burst": [
           "Koko_V5_u_special_recoil_jetpack",
-          0.229
+          0.104
         ],
         "tauntUp": [
           "Koko_V5_emote_up",

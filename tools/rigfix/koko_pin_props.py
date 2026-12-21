@@ -82,7 +82,8 @@ done = 0
 for an in j['animations']:
     if not an['name'].startswith(prefix): continue
     have = {(c['target']['node'], c['target']['path']): an['samplers'][c['sampler']] for c in an['channels']}
-    times = acc(next(iter(have.values()))['input'])[:, 0]
+    # (the clip's densest key times: a constant two-key channel first would leave the blasters on two keys)
+    times = acc(max(have.values(), key=lambda s: j['accessors'][s['input']]['count'])['input'])[:, 0]
     tmax = float(times[-1])
     tin = add(times.reshape(-1, 1), 'SCALAR', True)
     cin = add(np.array([[0.0], [tmax]]), 'SCALAR', True)

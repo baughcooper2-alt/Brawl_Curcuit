@@ -39,6 +39,69 @@
      "Darwin_V3_State_Idle",
      0
     ]
+   },
+   "Darwin_V3_State_Turn": {
+    "start": "keep",
+    "end": [
+     "Darwin_V3_State_Idle",
+     0
+    ],
+    "bones": [
+     "upperarm.l",
+     "lowerarm.l",
+     "hand.l",
+     "upperleg.l",
+     "lowerleg.l",
+     "foot.l",
+     "upperarm.r",
+     "lowerarm.r",
+     "hand.r",
+     "upperleg.r",
+     "lowerleg.r",
+     "foot.r"
+    ]
+   },
+   "Darwin_V3_State_RunTurn": {
+    "start": "keep",
+    "end": [
+     "Darwin_V3_Sprint_KnuckleRun",
+     0
+    ],
+    "bones": [
+     "upperarm.l",
+     "lowerarm.l",
+     "hand.l",
+     "upperleg.l",
+     "lowerleg.l",
+     "foot.l",
+     "upperarm.r",
+     "lowerarm.r",
+     "hand.r",
+     "upperleg.r",
+     "lowerleg.r",
+     "foot.r"
+    ]
+   },
+   "Darwin_V3_State_DashTurn": {
+    "start": "keep",
+    "end": [
+     "Darwin_V3_Sprint_KnuckleRun",
+     0
+    ],
+    "bones": [
+     "upperarm.l",
+     "lowerarm.l",
+     "hand.l",
+     "upperleg.l",
+     "lowerleg.l",
+     "foot.l",
+     "upperarm.r",
+     "lowerarm.r",
+     "hand.r",
+     "upperleg.r",
+     "lowerleg.r",
+     "foot.r"
+    ]
    }
   }
  },
@@ -118,6 +181,169 @@
    ],
    "factor": 1.5,
    "ref": "mean"
+  }
+ ],
+ "yaw": [
+  {
+   "clip": "Darwin_V3_State_Turn",
+   "node": "hips",
+   "up": 1,
+   "ref": "Darwin_V3_State_Idle",
+   "keep": [
+    "upperleg.l",
+    "upperleg.r",
+    "upperarm.l",
+    "upperarm.r"
+   ],
+   "follow": [
+    "foot.l",
+    "foot.r",
+    "hand.l",
+    "hand.r"
+   ]
+  },
+  {
+   "clip": "Darwin_V3_State_RunTurn",
+   "node": "hips",
+   "up": 1,
+   "ref": "Darwin_V3_State_Idle",
+   "keep": [
+    "upperleg.l",
+    "upperleg.r",
+    "upperarm.l",
+    "upperarm.r"
+   ],
+   "follow": [
+    "foot.l",
+    "foot.r",
+    "hand.l",
+    "hand.r"
+   ]
+  },
+  {
+   "clip": "Darwin_V3_State_DashTurn",
+   "node": "hips",
+   "up": 1,
+   "ref": "Darwin_V3_State_Idle",
+   "keep": [
+    "upperleg.l",
+    "upperleg.r",
+    "upperarm.l",
+    "upperarm.r"
+   ],
+   "follow": [
+    "foot.l",
+    "foot.r",
+    "hand.l",
+    "hand.r"
+   ]
+  }
+ ],
+ "unroll": {
+  "clips": "*",
+  "hinge_clip": "Darwin_V3_State_Idle",
+  "skip": [
+   "Darwin_V3_Jog",
+   "Darwin_V3_Sprint_KnuckleRun",
+   "Darwin_V3_State_Captured",
+   "Darwin_V3_State_Crouch_Hold",
+   "Darwin_V3_State_Dizzy",
+   "Darwin_V3_State_Fall",
+   "Darwin_V3_State_GrabHold",
+   "Darwin_V3_State_HelplessFall",
+   "Darwin_V3_State_Idle",
+   "Darwin_V3_State_Jump",
+   "Darwin_V3_State_Lying_FaceUp",
+   "Darwin_V3_State_Respawn",
+   "Darwin_V3_State_Shield_Hold",
+   "Darwin_V3_State_Stuck",
+   "Darwin_V3_Walk"
+  ],
+  "free_ends": {
+   "Darwin_V3_State_LedgeCatch": {
+    "end": [
+     "upperarm.l",
+     "upperarm.r"
+    ]
+   },
+   "Darwin_V3_State_Ledge_Hang": {
+    "start": [
+     "upperarm.l",
+     "upperarm.r"
+    ],
+    "end": [
+     "upperarm.l",
+     "upperarm.r"
+    ]
+   },
+   "Darwin_V3_State_LedgePushedOff": {
+    "start": [
+     "upperarm.l",
+     "upperarm.r"
+    ],
+    "end": [
+     "upperarm.l",
+     "upperarm.r"
+    ]
+   },
+   "Darwin_V3_State_Ledge_Climb": {
+    "start": [
+     "upperarm.l",
+     "upperarm.r"
+    ]
+   },
+   "Darwin_V3_State_LedgeRoll": {
+    "start": [
+     "upperarm.l",
+     "upperarm.r"
+    ]
+   },
+   "Darwin_V3_State_LedgeJump": {
+    "start": [
+     "upperarm.l",
+     "upperarm.r"
+    ]
+   },
+   "Darwin_V3_Ledge_Attack": {
+    "start": [
+     "upperarm.l",
+     "upperarm.r"
+    ]
+   }
+  }
+ },
+ "climb": [
+  {
+   "clip": "Darwin_V3_State_Ledge_Climb",
+   "total": 33,
+   "rise": 18,
+   "after": 0.35,
+   "root": "root",
+   "hips": "hips",
+   "up": 1,
+   "fwd": 2,
+   "scale": 25.19,
+   "hang": [
+    7.8,
+    23.4
+   ],
+   "top_in": 7.72
+  },
+  {
+   "clip": "Darwin_V3_State_LedgeRoll",
+   "total": 49,
+   "rise": 12,
+   "after": 0,
+   "root": "root",
+   "hips": "hips",
+   "up": 1,
+   "fwd": 2,
+   "scale": 25.19,
+   "hang": [
+    7.8,
+    23.4
+   ],
+   "top_in": 7.72
   }
  ]
 }

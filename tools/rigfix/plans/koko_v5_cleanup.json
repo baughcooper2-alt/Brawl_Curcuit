@@ -673,5 +673,222 @@
    ],
    "factor": 1.35
   }
+ ],
+ "translate": [
+  {
+   "node": "hips",
+   "up": 2,
+   "swap": [
+    1,
+    2
+   ],
+   "clips": {
+    "DudDud_LedgeCatch": "flatten",
+    "DudDud_LedgeGetup": "flatten",
+    "DudDud_LedgeJump": "flatten",
+    "DudDud_LedgeRoll": "flatten",
+    "DudDud_LedgeTrumped": "flatten",
+    "DudDud_AirDodge": [
+     -0.0198,
+     -0.0198
+    ],
+    "DudDud_Burst": [
+     -0.1522,
+     -0.1519
+    ],
+    "DudDud_Captured": [
+     -0.0198,
+     -0.0198
+    ],
+    "DudDud_CapturedHit": [
+     -0.0198,
+     -0.0198
+    ],
+    "DudDud_CounterHit": [
+     -0.0293,
+     -0.0136
+    ],
+    "DudDud_CrouchDown": [
+     0.0575,
+     -0.0347
+    ],
+    "DudDud_CrouchUp": [
+     -0.0347,
+     0.0575
+    ],
+    "DudDud_DJump": [
+     -0.0198,
+     -0.0198
+    ],
+    "DudDud_DashTurn": [
+     0.1126,
+     0.1126
+    ],
+    "DudDud_Dizzy": [
+     0.0667,
+     0.0667
+    ],
+    "DudDud_FallSpecial": [
+     -0.0198,
+     -0.0198
+    ],
+    "DudDud_GetUp": [
+     0.0826,
+     -0.014
+    ],
+    "DudDud_GrabHold": [
+     -0.0318,
+     -0.0318
+    ],
+    "DudDud_HitHeavy": [
+     -0.0198,
+     -0.0198
+    ],
+    "DudDud_IdleFidget": [
+     -0.0201,
+     -0.0201
+    ],
+    "DudDud_InitialDash": [
+     -0.0201,
+     -0.0353
+    ],
+    "DudDud_LandFallSpecial": [
+     -0.0196,
+     -0.0201
+    ],
+    "DudDud_LieDown": [
+     -0.1358,
+     0.0826
+    ],
+    "DudDud_Parry": [
+     0.0575,
+     0.0575
+    ],
+    "DudDud_Respawn": [
+     -0.0198,
+     -0.0198
+    ],
+    "DudDud_Roll": [
+     -0.0702,
+     -0.014
+    ],
+    "DudDud_RollBack": [
+     -0.0702,
+     -0.014
+    ],
+    "DudDud_RunStart": [
+     0.0575,
+     -0.0499
+    ],
+    "DudDud_RunTurn": [
+     -0.0357,
+     -0.0427
+    ],
+    "DudDud_Shield": [
+     -0.0206,
+     -0.0206
+    ],
+    "DudDud_ShieldBreak": [
+     -0.0206,
+     -0.0177
+    ],
+    "DudDud_ShieldHit": [
+     -0.0206,
+     -0.0206
+    ],
+    "DudDud_ShieldOff": [
+     -0.0246,
+     0.0575
+    ],
+    "DudDud_ShieldOn": [
+     0.0575,
+     -0.0246
+    ],
+    "DudDud_Skid": [
+     -0.0375,
+     0.0575
+    ],
+    "DudDud_SpotDodge": [
+     -0.0215,
+     0.0541
+    ],
+    "DudDud_Stuck": [
+     -0.0203,
+     -0.0203
+    ],
+    "DudDud_Tech": [
+     0.0575,
+     0.0575
+    ],
+    "DudDud_TechRoll": [
+     -0.014,
+     -0.014
+    ],
+    "DudDud_TechRollBack": [
+     -0.014,
+     -0.014
+    ],
+    "DudDud_Thrown": [
+     -0.0198,
+     -0.0198
+    ],
+    "DudDud_Tumble": [
+     -0.0198,
+     -0.0198
+    ],
+    "DudDud_Turn": [
+     0.0575,
+     0.0575
+    ]
+   }
+  },
+  {
+   "node": "hips",
+   "up": 2,
+   "clips": {
+    "Koko_V5_ledge_hang": "flatten",
+    "Koko_V5_ledge_attack": "flatten"
+   }
+  }
+ ],
+ "retime": [
+  {
+   "clip": "DudDud_RunTurn",
+   "map": [
+    [
+     0,
+     0
+    ],
+    [
+     13,
+     3
+    ],
+    [
+     16,
+     4
+    ],
+    [
+     20,
+     10
+    ]
+   ]
+  },
+  {
+   "clip": "Koko_V5_jump_start",
+   "map": [
+    [
+     0,
+     0
+    ],
+    [
+     10,
+     4
+    ],
+    [
+     16,
+     10
+    ]
+   ]
+  }
  ]
 }

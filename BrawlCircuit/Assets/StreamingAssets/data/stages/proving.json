@@ -84,7 +84,7 @@
   "theme": {
     "sky": 726576,
     "fog": 1319231,
-    "deck": 1516618,
+    "deck": 2768754,
     "trim": 3070207,
     "platform": 1846613
   },
@@ -99,7 +99,7 @@
     "ownPlatforms": true,
     "far": 3000,
     "toon": 0,
-    "shade": 0.55,
+    "shade": 0.8,
     "mist": "#14213f",
     "mistY": [
       -200,
@@ -115,5 +115,17 @@
       1.0,
       1.0
     ]
+  },
+  "lighting": {
+    "_about": "A warm key from the front, a cool fill, and a strong cyan rim from behind so the fighters stand out of the navy set.",
+    "key": "#fff0dc",
+    "keyIntensity": 1.15,
+    "ambientSky": "#6b80ad",
+    "ambient": "#4d5d82",
+    "ambientGround": "#2c3653",
+    "rim": "#46e8ff",
+    "rimAmt": 1.1,
+    "rimSide": -0.6,
+    "derive": false
   }
 }

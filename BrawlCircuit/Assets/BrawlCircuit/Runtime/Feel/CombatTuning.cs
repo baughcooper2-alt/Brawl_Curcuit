@@ -23,13 +23,13 @@ namespace BrawlCircuit.Feel
         [Range(0, 2)] public float amount = 1;
 
         [Header("Flinch pose (degrees, light hit .. full power)")]
-        public Vector2 torsoBend = new Vector2(8, 32);   // the upper body bending with the hit (back, forward, sideways)
-        public Vector2 headJerk = new Vector2(11, 30);    // the head snapping on top of it (whiplash)
-        public Vector2 twist = new Vector2(7, 20);        // the shoulders twisting round (alternates side to side in a combo)
-        public Vector2 armFling = new Vector2(14, 58);    // the arms flung by the hit
+        public Vector2 torsoBend = new Vector2(14, 38);   // the upper body bending with the hit (back, forward, sideways)
+        public Vector2 headJerk = new Vector2(16, 36);    // the head snapping on top of it (whiplash)
+        public Vector2 twist = new Vector2(12, 26);        // the shoulders twisting round (alternates side to side in a combo)
+        public Vector2 armFling = new Vector2(26, 70);    // the arms flung by the hit
         public Vector2 squash = new Vector2(0.03f, 0.1f); // the body squashed by the impact (fraction of its height)
         [Tooltip("How far the whole body tips with a grounded hit (degrees): the stagger.")]
-        public Vector2 bodyTip = new Vector2(3, 16);
+        public Vector2 bodyTip = new Vector2(5, 18);
 
         [Header("Timing (frames at 60 fps)")]
         [Tooltip("Frames to snap into the hit pose (no anticipation).")]
@@ -77,9 +77,9 @@ namespace BrawlCircuit.Feel
         [Tooltip("Strongest camera shake from a hit (units).")]
         public float cameraShakeMax = 4.5f;
         [Tooltip("A quick zoom-in on hits from this strength (0..1, knockback / power) that launch.")]
-        [Range(0, 1)] public float punchFrom = 0.75f;
+        [Range(0, 1)] public float punchFrom = 0.55f; // (smash-level hits punch in too, not only the biggest)
         [Tooltip("How far the camera punches in at full strength (share of its distance).")]
-        [Range(0, 0.2f)] public float punchZoom = 0.05f;
+        [Range(0, 0.2f)] public float punchZoom = 0.07f;
         [Tooltip("Dust trail while sliding along the ground from a hit, from this speed (units a frame).")]
         public float slideDustSpeed = 0.9f;
     }

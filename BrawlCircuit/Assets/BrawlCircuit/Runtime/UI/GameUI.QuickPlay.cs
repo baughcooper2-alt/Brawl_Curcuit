@@ -168,7 +168,7 @@ namespace BrawlCircuit
             if (NavButton(new Rect(x + 28, y + ph - 76, 200, 56), "CONTROLS", button)) OpenControls(Screen.Quick);
             if (NavButton(new Rect(x + 240, y + ph - 76, 200, 56), "MOVE LAB", button)) OpenLab();
 
-            string keys = Controllers.Pads().Count > 0
+            string keys = UsePadGlyphs
                 ? "P1: your controller.  " + (quickP2 == QuickP2.Player ? "P2: a second controller, else the keyboard (WASD, J K, Space)." : "")
                 : "P1 keys: WASD move · J attack · K special · Space jump · L shield · U grab · arrows: smash attacks" +
                   (quickP2 == QuickP2.Player ? "\nP2 keys: arrows move · , attack · . special · / jump · ' shield · ; grab" : "");

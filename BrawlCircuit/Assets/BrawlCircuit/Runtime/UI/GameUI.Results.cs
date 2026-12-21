@@ -154,7 +154,7 @@ namespace BrawlCircuit
                 if (any && t > WipeIn + 0.2f && !holding)
                 {
                     st.Skip();
-                    game.PlayUi("sfx/UI/switch7", 0.45f);
+                    game.PlayUi("ui/pick_select", 0.45f);
                 }
                 else
                 {
@@ -175,7 +175,7 @@ namespace BrawlCircuit
                     }
                     if (!(any && t > WipeIn + 0.2f) && !settled) return false;
                     sweepAt = Time.unscaledTime;
-                    game.PlayUi("sfx/UI/switch7", 0.6f);
+                    game.PlayUi("ui/pick_select", 0.6f);
                 }
                 return false;
             }
@@ -213,13 +213,13 @@ namespace BrawlCircuit
                     resPhaseAt = Time.unscaledTime;
                     resScroll = 0;
                     for (int i = 0; i < ready.Length; i++) ready[i] = !humans.Contains(i); // (CPUs are ready)
-                    game.PlayUi("sfx/UI/switch13", 0.65f);
+                    game.PlayUi("ui/pick_ready", 0.65f);
                 }
                 return false;
             }
             if (noHumans) return go;
             foreach (int i in oks)
-                if (i < ready.Length && !ready[i]) { ready[i] = true; game.PlayUi("sfx/UI/switch7", 0.6f); }
+                if (i < ready.Length && !ready[i]) { ready[i] = true; game.PlayUi("ui/pick_select", 0.6f); }
             if (back)
             {
                 // B: a ready player takes their own OK back; with nobody ready, back to the placements
@@ -227,7 +227,7 @@ namespace BrawlCircuit
                 foreach (int i in humans) if (i < ready.Length && ready[i]) any = true;
                 if (any) { foreach (int i in backs) if (i < ready.Length) ready[i] = false; }
                 else { resPrev = 3; resPhase = 2; resPhaseAt = Time.unscaledTime; }
-                game.PlayUi("sfx/UI/switch23", 0.7f);
+                game.PlayUi("ui/menu_select", 0.7f);
                 return false;
             }
             foreach (int i in humans) if (i < ready.Length && !ready[i]) return false;
@@ -601,7 +601,7 @@ namespace BrawlCircuit
         {
             int was = resScroll;
             resScroll = Mathf.Clamp(resScroll + by, 0, Mathf.Max(0, StatRowCount - resVisible));
-            if (resScroll != was) game.PlayUi("sfx/UI/rollover3", 0.35f);
+            if (resScroll != was) game.PlayUi("ui/menu_move", 0.35f);
         }
 
         static Rect LerpRect(Rect a, Rect b, float k) =>
@@ -640,7 +640,7 @@ namespace BrawlCircuit
                 var r = new Rect(x0 + i * (CardW * sc + CardGap), y0, CardW * sc, cardH * sc);
                 // dealt in: up from below with a little overshoot, one after another, from the winner's on
                 float di = 0.1f + 0.075f * i, pd = dealing && !calm ? Mathf.Clamp01((since - di) / 0.5f) : 1;
-                if (dealing && pd > 0 && i >= panelsSounded) { panelsSounded = i + 1; game.PlayUi("sfx/UI/rollover3", 0.4f); }
+                if (dealing && pd > 0 && i >= panelsSounded) { panelsSounded = i + 1; game.PlayUi("ui/menu_move", 0.4f); }
                 float lift = (1 - EaseOutBack(pd)) * 90 * sc, alpha = Mathf.SmoothStep(0, 1, pd * 1.6f);
                 var rr = new Rect(r.x, r.y + lift, r.width, r.height);
                 resCards.Add(rr);
@@ -809,9 +809,10 @@ namespace BrawlCircuit
                     Fill(R(CardW - 6, ry0, 3, area), new Color(1, 1, 1, 0.1f), false);
                     Fill(R(CardW - 7, by, 5, bh), pc, false);
                 }
-                // the total (KOs, less falls and self-destructs), counting up too
+                // the total (KOs less falls), counting up too. A self-destruct is already one of the falls
+                // (SimWorld counts both), so it is not taken off twice.
                 var s = f.stats;
-                int total = s.kos - s.falls - s.selfDestructs;
+                int total = s.kos - s.falls;
                 float ta = Mathf.Clamp01((into - 0.4f) / 0.3f) * stat;
                 float tc = game.reducedMotion ? 1 : Mathf.SmoothStep(0, 1, Mathf.Clamp01((into - 0.45f) / 0.6f));
                 int shown = Mathf.RoundToInt(total * tc);

@@ -1,0 +1,677 @@
+{
+ "retarget": [
+  {
+   "to": "Koko_V5_idle",
+   "from_ends": {
+    "DudDud_CrouchUp": -1,
+    "DudDud_ShieldOff": -1,
+    "DudDud_SpotDodge": -1,
+    "DudDud_Roll": -1,
+    "DudDud_Tech": -1,
+    "DudDud_LedgeGetup": -1,
+    "DudDud_Turn": -1,
+    "DudDud_Skid": -1,
+    "DudDud_GetUp": -1,
+    "DudDud_ShieldOn": 0,
+    "DudDud_CrouchDown": 0
+   },
+   "bones": [
+    "upperarm.l",
+    "lowerarm.l",
+    "hand.l",
+    "upperarm.r",
+    "lowerarm.r",
+    "hand.r",
+    "gun.l",
+    "gun.r",
+    "Clip.L",
+    "Clip.R"
+   ],
+   "clips": [
+    "DudDud_AirDodge",
+    "DudDud_Burst",
+    "DudDud_Captured",
+    "DudDud_CapturedHit",
+    "DudDud_CounterHit",
+    "DudDud_CrouchDown",
+    "DudDud_CrouchUp",
+    "DudDud_DJump",
+    "DudDud_DashTurn",
+    "DudDud_Dizzy",
+    "DudDud_FallSpecial",
+    "DudDud_GetUp",
+    "DudDud_GrabHold",
+    "DudDud_HitHeavy",
+    "DudDud_IdleFidget",
+    "DudDud_InitialDash",
+    "DudDud_LandFallSpecial",
+    "DudDud_LedgeCatch",
+    "DudDud_LedgeGetup",
+    "DudDud_LedgeJump",
+    "DudDud_LedgeRoll",
+    "DudDud_LedgeTrumped",
+    "DudDud_LieDown",
+    "DudDud_Parry",
+    "DudDud_Respawn",
+    "DudDud_Roll",
+    "DudDud_RollBack",
+    "DudDud_RunStart",
+    "DudDud_RunTurn",
+    "DudDud_Shield",
+    "DudDud_ShieldBreak",
+    "DudDud_ShieldHit",
+    "DudDud_ShieldOff",
+    "DudDud_ShieldOn",
+    "DudDud_Skid",
+    "DudDud_SpotDodge",
+    "DudDud_Stuck",
+    "DudDud_Tech",
+    "DudDud_TechRoll",
+    "DudDud_TechRollBack",
+    "DudDud_Thrown",
+    "DudDud_Tumble",
+    "DudDud_Turn"
+   ]
+  }
+ ],
+ "seams": [
+  "Koko_V5_sprint_loop",
+  "Koko_V5_walk",
+  "Koko_V5_jog"
+ ],
+ "deflip": {
+  "limit": 75,
+  "clips": "*",
+  "window": 6,
+  "skip": [
+   "Koko_V5_d_smash",
+   "Koko_V5_u_tilt"
+  ],
+  "windows": {
+   "Koko_V5_f_air": 4,
+   "Koko_V5_throw_f": 4,
+   "Koko_V5_super_2_robo_pummel_combo": 4,
+   "Koko_V5_d_special_reload": 4
+  }
+ },
+ "hold_start": [
+  {
+   "clip": "Koko_V5_sprint_loop",
+   "keys": 5,
+   "min": 60,
+   "still": 15
+  }
+ ],
+ "match": {
+  "bones": [
+   "upperarm.l",
+   "lowerarm.l",
+   "hand.l",
+   "upperarm.r",
+   "lowerarm.r",
+   "hand.r",
+   "upperleg.l",
+   "lowerleg.l",
+   "foot.l",
+   "upperleg.r",
+   "lowerleg.r",
+   "foot.r",
+   "tail.01",
+   "tail.02",
+   "tail.03",
+   "tail.04",
+   "tail.05",
+   "tail.06",
+   "tail.07",
+   "tail.08",
+   "tail.09",
+   "tail.10",
+   "tail.11"
+  ],
+  "clips": {
+   "DudDud_CrouchDown": {
+    "start": [
+     "Koko_V5_idle",
+     0
+    ],
+    "end": [
+     "Koko_V5_crouch_hold",
+     0
+    ]
+   },
+   "DudDud_CrouchUp": {
+    "start": [
+     "Koko_V5_crouch_hold",
+     -1
+    ],
+    "end": [
+     "Koko_V5_idle",
+     0
+    ]
+   },
+   "DudDud_Skid": {
+    "start": [
+     "Koko_V5_sprint_loop",
+     "mean"
+    ],
+    "end": [
+     "Koko_V5_idle",
+     0
+    ],
+    "bones": [
+     "Claw.L",
+     "Claw.R",
+     "IK_Servo.L",
+     "IK_Servo.R",
+     "ServoLower.L",
+     "ServoLower.R",
+     "ServoUpper.L",
+     "ServoUpper.R",
+     "ServoWrist.L",
+     "ServoWrist.R",
+     "foot.l",
+     "foot.r",
+     "gun.l",
+     "gun.r",
+     "hand.l",
+     "hand.r",
+     "lowerarm.l",
+     "lowerarm.r",
+     "lowerleg.l",
+     "lowerleg.r",
+     "tail.01",
+     "tail.02",
+     "tail.03",
+     "tail.04",
+     "tail.05",
+     "tail.06",
+     "tail.07",
+     "tail.08",
+     "tail.09",
+     "tail.10",
+     "tail.11",
+     "upperarm.l",
+     "upperarm.r",
+     "upperleg.l",
+     "upperleg.r"
+    ]
+   },
+   "DudDud_RunTurn": {
+    "start": [
+     "Koko_V5_sprint_loop",
+     "mean"
+    ],
+    "end": [
+     "Koko_V5_sprint_loop",
+     "mean"
+    ],
+    "bones": [
+     "Claw.L",
+     "Claw.R",
+     "IK_Servo.L",
+     "IK_Servo.R",
+     "ServoLower.L",
+     "ServoLower.R",
+     "ServoUpper.L",
+     "ServoUpper.R",
+     "ServoWrist.L",
+     "ServoWrist.R",
+     "foot.l",
+     "foot.r",
+     "gun.l",
+     "gun.r",
+     "hand.l",
+     "hand.r",
+     "lowerarm.l",
+     "lowerarm.r",
+     "lowerleg.l",
+     "lowerleg.r",
+     "tail.01",
+     "tail.02",
+     "tail.03",
+     "tail.04",
+     "tail.05",
+     "tail.06",
+     "tail.07",
+     "tail.08",
+     "tail.09",
+     "tail.10",
+     "tail.11",
+     "upperarm.l",
+     "upperarm.r",
+     "upperleg.l",
+     "upperleg.r"
+    ]
+   },
+   "DudDud_RunStart": {
+    "start": [
+     "Koko_V5_idle",
+     0
+    ],
+    "end": [
+     "Koko_V5_sprint_loop",
+     "mean"
+    ],
+    "bones": [
+     "Claw.L",
+     "Claw.R",
+     "IK_Servo.L",
+     "IK_Servo.R",
+     "ServoLower.L",
+     "ServoLower.R",
+     "ServoUpper.L",
+     "ServoUpper.R",
+     "ServoWrist.L",
+     "ServoWrist.R",
+     "foot.l",
+     "foot.r",
+     "gun.l",
+     "gun.r",
+     "hand.l",
+     "hand.r",
+     "lowerarm.l",
+     "lowerarm.r",
+     "lowerleg.l",
+     "lowerleg.r",
+     "tail.01",
+     "tail.02",
+     "tail.03",
+     "tail.04",
+     "tail.05",
+     "tail.06",
+     "tail.07",
+     "tail.08",
+     "tail.09",
+     "tail.10",
+     "tail.11",
+     "upperarm.l",
+     "upperarm.r",
+     "upperleg.l",
+     "upperleg.r"
+    ]
+   },
+   "DudDud_DashTurn": {
+    "start": [
+     "Koko_V5_sprint_loop",
+     "mean"
+    ],
+    "end": [
+     "Koko_V5_sprint_loop",
+     "mean"
+    ],
+    "bones": [
+     "Claw.L",
+     "Claw.R",
+     "IK_Servo.L",
+     "IK_Servo.R",
+     "ServoLower.L",
+     "ServoLower.R",
+     "ServoUpper.L",
+     "ServoUpper.R",
+     "ServoWrist.L",
+     "ServoWrist.R",
+     "foot.l",
+     "foot.r",
+     "gun.l",
+     "gun.r",
+     "hand.l",
+     "hand.r",
+     "lowerarm.l",
+     "lowerarm.r",
+     "lowerleg.l",
+     "lowerleg.r",
+     "tail.01",
+     "tail.02",
+     "tail.03",
+     "tail.04",
+     "tail.05",
+     "tail.06",
+     "tail.07",
+     "tail.08",
+     "tail.09",
+     "tail.10",
+     "tail.11",
+     "upperarm.l",
+     "upperarm.r",
+     "upperleg.l",
+     "upperleg.r"
+    ]
+   },
+   "DudDud_Turn": {
+    "start": [
+     "Koko_V5_idle",
+     0
+    ],
+    "end": [
+     "Koko_V5_idle",
+     0
+    ]
+   },
+   "DudDud_DJump": {
+    "start": [
+     "Koko_V5_jump_air",
+     -1
+    ],
+    "end": [
+     "Koko_V5_fall_loop",
+     0
+    ]
+   },
+   "DudDud_FallSpecial": {
+    "start": [
+     "Koko_V5_fall_loop",
+     0
+    ],
+    "end": [
+     "Koko_V5_land_hard",
+     0
+    ]
+   },
+   "DudDud_AirDodge": {
+    "start": [
+     "Koko_V5_fall_loop",
+     0
+    ],
+    "end": [
+     "Koko_V5_fall_loop",
+     0
+    ]
+   },
+   "DudDud_LedgeJump": {
+    "start": [
+     "Koko_V5_ledge_hang",
+     0
+    ],
+    "end": [
+     "Koko_V5_fall_loop",
+     0
+    ]
+   },
+   "DudDud_Respawn": {
+    "end": [
+     "Koko_V5_fall_loop",
+     0
+    ]
+   },
+   "DudDud_LedgeCatch": {
+    "start": [
+     "Koko_V5_fall_loop",
+     0
+    ],
+    "end": [
+     "Koko_V5_ledge_hang",
+     0
+    ]
+   },
+   "DudDud_LedgeGetup": {
+    "start": [
+     "Koko_V5_ledge_hang",
+     0
+    ],
+    "end": [
+     "Koko_V5_idle",
+     0
+    ]
+   },
+   "DudDud_LedgeRoll": {
+    "start": [
+     "Koko_V5_ledge_hang",
+     0
+    ],
+    "end": [
+     "Koko_V5_idle",
+     0
+    ]
+   },
+   "DudDud_LieDown": {
+    "end": [
+     "Koko_V5_downed_face_up",
+     0
+    ]
+   },
+   "DudDud_GetUp": {
+    "start": [
+     "Koko_V5_downed_face_up",
+     -1
+    ],
+    "end": [
+     "Koko_V5_idle",
+     0
+    ],
+    "bones": [
+     "upperarm.l",
+     "lowerarm.l",
+     "hand.l",
+     "upperarm.r",
+     "lowerarm.r",
+     "hand.r",
+     "upperleg.l",
+     "lowerleg.l",
+     "foot.l",
+     "upperleg.r",
+     "lowerleg.r",
+     "foot.r",
+     "tail.01",
+     "tail.02",
+     "tail.03",
+     "tail.04",
+     "tail.05",
+     "tail.06",
+     "tail.07",
+     "tail.08",
+     "tail.09",
+     "tail.10",
+     "tail.11",
+     "shoulder.l",
+     "shoulder.r",
+     "Claw.L",
+     "Claw.R"
+    ]
+   },
+   "DudDud_Roll": {
+    "start": [
+     "DudDud_Shield",
+     "mean"
+    ],
+    "end": [
+     "Koko_V5_idle",
+     0
+    ]
+   },
+   "DudDud_RollBack": {
+    "start": [
+     "DudDud_Shield",
+     "mean"
+    ],
+    "end": [
+     "Koko_V5_idle",
+     0
+    ]
+   },
+   "DudDud_SpotDodge": {
+    "start": [
+     "DudDud_Shield",
+     "mean"
+    ],
+    "end": [
+     "Koko_V5_idle",
+     0
+    ]
+   },
+   "DudDud_TechRoll": {
+    "end": [
+     "Koko_V5_idle",
+     0
+    ]
+   },
+   "DudDud_TechRollBack": {
+    "end": [
+     "Koko_V5_idle",
+     0
+    ]
+   },
+   "DudDud_Tech": {
+    "end": [
+     "Koko_V5_idle",
+     0
+    ]
+   },
+   "DudDud_ShieldOn": {
+    "start": [
+     "Koko_V5_idle",
+     0
+    ],
+    "end": [
+     "DudDud_Shield",
+     "mean"
+    ]
+   },
+   "DudDud_ShieldOff": {
+    "start": [
+     "DudDud_Shield",
+     "mean"
+    ],
+    "end": [
+     "Koko_V5_idle",
+     0
+    ]
+   },
+   "DudDud_Parry": {
+    "end": [
+     "Koko_V5_idle",
+     0
+    ]
+   },
+   "DudDud_Dizzy": {
+    "start": [
+     "Koko_V5_idle",
+     0
+    ],
+    "end": [
+     "Koko_V5_idle",
+     0
+    ]
+   },
+   "Koko_V5_sprint": {
+    "start": [
+     "Koko_V5_idle",
+     0
+    ],
+    "end": [
+     "Koko_V5_sprint_loop",
+     0
+    ],
+    "bones": [
+     "Claw.L",
+     "Claw.R",
+     "IK_Servo.L",
+     "IK_Servo.R",
+     "ServoLower.L",
+     "ServoLower.R",
+     "ServoUpper.L",
+     "ServoUpper.R",
+     "ServoWrist.L",
+     "ServoWrist.R",
+     "chest",
+     "foot.l",
+     "foot.r",
+     "gun.l",
+     "gun.r",
+     "hand.l",
+     "hand.r",
+     "head",
+     "hips",
+     "lowerarm.l",
+     "lowerarm.r",
+     "lowerleg.l",
+     "lowerleg.r",
+     "tail.01",
+     "tail.02",
+     "tail.03",
+     "tail.04",
+     "tail.05",
+     "tail.06",
+     "tail.07",
+     "tail.08",
+     "tail.09",
+     "tail.10",
+     "tail.11",
+     "upperarm.l",
+     "upperarm.r",
+     "upperleg.l",
+     "upperleg.r"
+    ]
+   },
+   "Koko_V5_jump_air": {
+    "start": "keep",
+    "end": [
+     "Koko_V5_fall_loop",
+     0
+    ],
+    "bones": [
+     "tail.01",
+     "tail.02",
+     "tail.03",
+     "tail.04",
+     "tail.05",
+     "tail.06",
+     "tail.07",
+     "tail.08",
+     "tail.09",
+     "tail.10",
+     "tail.11"
+    ]
+   }
+  }
+ },
+ "copy": [
+  {
+   "from": "Koko_V5_sprint",
+   "to": "Koko_V5_sprint_loop"
+  }
+ ],
+ "exaggerate": [
+  {
+   "clip": "Koko_V5_jab_1",
+   "bones": [
+    "chest"
+   ],
+   "factor": 1.8
+  },
+  {
+   "clip": "Koko_V5_jab_2",
+   "bones": [
+    "chest"
+   ],
+   "factor": 1.8
+  },
+  {
+   "clip": "Koko_V5_f_tilt",
+   "bones": [
+    "chest"
+   ],
+   "factor": 1.8
+  },
+  {
+   "clip": "Koko_V5_jab_1",
+   "bones": [
+    "hips"
+   ],
+   "factor": 1.35
+  },
+  {
+   "clip": "Koko_V5_jab_2",
+   "bones": [
+    "hips"
+   ],
+   "factor": 1.35
+  },
+  {
+   "clip": "Koko_V5_f_tilt",
+   "bones": [
+    "hips"
+   ],
+   "factor": 1.35
+  }
+ ]
+}

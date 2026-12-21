@@ -1136,16 +1136,23 @@ namespace BrawlCircuit.View
         // White dust puffs at the feet pushed along the floor at vx (running, jumping, landing, braking; an explosion on
         // the ground). radius: a puff's size at birth.
         // the ground, pushed sideways: sharp dust flung ahead of it along the floor (DirDust), so it reads as shoved away.
+        // Floor dust is soft and see-through, small and quick (8 to 12 frames), and few at a time: it marks the step or the
+        // landing without hiding the feet (MultiVersus-style light effects; the solid toon puffs stacked into opaque lumps).
+        const int DustMax = 2;             // puffs one call adds at most (a call is one side of one step / landing)
+        const float DustSize = 0.75f, DustOpacity = 0.55f;
+
         void FootPuffs(float x, float y, float vx, int count, float radius, float spread)
         {
+            count = Mathf.Min(count, DustMax);
+            radius *= DustSize;
             if (Mathf.Abs(vx) > 0.05f) DirDust(x, y, Mathf.Sign(vx), count + 1, Mathf.Abs(vx) * 2f + radius * 0.25f, radius * 0.4f);
             for (int i = 0; i < count; i++)
-                puffs.Add(new PuffBatch.Puff
+                haze.Add(new PuffBatch.Puff
                 {
                     pos = new Vector3(x + UnityEngine.Random.Range(-0.5f, 0.5f) * spread, y + radius * 0.6f, UnityEngine.Random.Range(-2f, 2f)),
-                    vel = new Vector3(vx * UnityEngine.Random.Range(0.7f, 1.35f), UnityEngine.Random.Range(0.01f, 0.04f) * radius, 0), drag = 0.9f, rise = 0.008f * radius,
-                    size = radius * UnityEngine.Random.Range(0.85f, 1.15f), grow = 1.3f,
-                    life = UnityEngine.Random.Range(18f, 26f), erodeFrom = 0.3f,
+                    vel = new Vector3(vx * UnityEngine.Random.Range(0.7f, 1.35f), UnityEngine.Random.Range(0.01f, 0.04f) * radius, 0), drag = 0.88f, rise = 0.008f * radius,
+                    size = radius * UnityEngine.Random.Range(0.85f, 1.15f), grow = 1.1f,
+                    life = UnityEngine.Random.Range(9f, 12f), erodeFrom = 0.3f, opacity = DustOpacity,
                     lit0 = PuffWhite, lit1 = PuffWhite, shade0 = PuffShade, shade1 = PuffShade,
                     spin = UnityEngine.Random.Range(-0.03f, 0.03f),
                 });
@@ -1176,14 +1183,16 @@ namespace BrawlCircuit.View
         // breaks up quickly (a shield going up, a hit on it, a smash charging). radius: a puff's size at birth.
         void SharpPuffs(float x, float y, float dir, int count, float radius, float speed)
         {
+            count = Mathf.Min(count, DustMax);
+            radius *= DustSize;
             DirDust(x, y, dir, count + 1, speed * 1.5f, radius * 0.4f);
             for (int i = 0; i < count; i++)
-                puffs.Add(new PuffBatch.Puff
+                haze.Add(new PuffBatch.Puff
                 {
                     pos = new Vector3(x + dir * radius * UnityEngine.Random.Range(0.1f, 0.7f), y + radius * 0.55f, UnityEngine.Random.Range(-2f, 2f)),
                     vel = new Vector3(dir * speed * UnityEngine.Random.Range(0.8f, 1.4f), UnityEngine.Random.Range(0f, 0.05f) * radius, 0), drag = 0.82f, rise = 0.004f * radius,
-                    size = radius * UnityEngine.Random.Range(0.7f, 1.1f), grow = 1.1f,
-                    life = UnityEngine.Random.Range(13f, 18f), erodeFrom = 0.15f,
+                    size = radius * UnityEngine.Random.Range(0.7f, 1.1f), grow = 1.0f,
+                    life = UnityEngine.Random.Range(8f, 11f), erodeFrom = 0.15f, opacity = DustOpacity,
                     lit0 = PuffWhite, lit1 = PuffWhite, shade0 = PuffShade, shade1 = PuffShade,
                     spin = UnityEngine.Random.Range(-0.04f, 0.04f),
                 });
@@ -1676,17 +1685,17 @@ namespace BrawlCircuit.View
                     {
                         Sheet("landing-ring", x, y + 1, MoveSize(e.port) * 9, Color.white, true, 0, false, 1.2f);
                         // the movement pack's cracked-floor burst (dust rolling out both ways, grit thrown up), else the big puff
-                        if (HasSheet("land-crack")) Sheet("land-crack", x, y, HeightOf(e.port) * 1.35f, new Color(1, 1, 1, 0.9f), false, 0, false, 1.25f);
-                        else Sheet("dust-puff-big", x, y, MoveSize(e.port) * 9, new Color(1, 1, 1, 0.85f), false, 0, false, 1.3f);
+                        if (HasSheet("land-crack")) Sheet("land-crack", x, y, HeightOf(e.port) * 1.2f, new Color(1, 1, 1, 0.7f), false, 0, false, 1.25f);
+                        else Sheet("dust-puff-big", x, y, MoveSize(e.port) * 8, new Color(1, 1, 1, 0.6f), false, 0, false, 1.3f);
                     }
-                    else Sheet("dust-puff-small", x, y, MoveSize(e.port) * 6, new Color(1, 1, 1, 0.8f), false, 0, false, 1.4f);
+                    else Sheet("dust-puff-small", x, y, MoveSize(e.port) * 5, new Color(1, 1, 1, 0.5f), false, 0, false, 1.6f);
                     break;
                 case "pickup": Glint(x, y, 7, PickupAura, PickupRay, PickupSparkle); break;
                 case "dash": // dust kicked back off the feet
                 {
                     float size = MoveSize(e.port), back = FxFighter(e.port)?.facing ?? 1;
                     FootPuffs(x - back * size * 0.6f, y, -back * 0.45f * size, SizedCount(3, size), size * MoveDust, size * 0.8f);
-                    Sheet("skid-dust", x - back * size * 2.5f, y, size * 7, new Color(1, 1, 1, 0.8f), false, 0, back > 0, 1.3f);
+                    Sheet("skid-dust", x - back * size * 2.5f, y, size * 6, new Color(1, 1, 1, 0.5f), false, 0, back > 0, 1.5f);
                     break;
                 }
                 case "djump" when FxFighter(e.port)?.charId == "duddud": // Koko: both pistols fired straight down, the recoil his lift

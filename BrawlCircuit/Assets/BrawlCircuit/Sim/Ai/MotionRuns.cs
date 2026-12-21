@@ -20,6 +20,18 @@ namespace BrawlCircuit.Sim
     public sealed class MotionRun
     {
         public static readonly string[] Ids = { "dashdance", "jab3", "runturnskid", "shorthopfair", "hittech", "ledgegetup" };
+        // The full survey (Shift+F7): the six runs, the basic states, then every move the fighter has a recipe for.
+        public static readonly string[] States = { "walk", "crouch", "shield", "roll", "spotdodge", "fullhop", "djump", "airdodge" };
+        public static List<string> Survey(CharacterDef def)
+        {
+            var all = new List<string>(Ids);
+            all.AddRange(States);
+            foreach (var m in MoveInputs.Moves)
+                if (m != "jab1" && def.Move(m) != null && !MoveInputs.NeedsSomethingFirst(def, m)) all.Add("move:" + m);
+            return all;
+        }
+        bool IsMove => id.StartsWith("move:");
+        bool IsState => Array.IndexOf(States, id) >= 0;
 
         public readonly string id;
         public readonly int you, dummy;
@@ -47,7 +59,7 @@ namespace BrawlCircuit.Sim
 
         const double HitPercent = 15; // (hittech: the dummy's damage: the smash launches it into tumble, low enough to land in hitstun)
 
-        public int MaxTicks => id switch { "hittech" => 300, "ledgegetup" => 220, _ => 180 };
+        public int MaxTicks => id switch { "hittech" => 300, "ledgegetup" => 220, _ => IsMove ? 200 : 180 };
 
         // The floor's two ends (the main stage's ledges), for placing: false if the stage has no ledge on both sides.
         static bool Floor(SimWorld w, out double left, out double right, out Ledge rightLedge)
@@ -78,6 +90,13 @@ namespace BrawlCircuit.Sim
                         var defD = GameData.Character(w.fighters[dummy].charId);
                         ok = w.DevPlace(you, x, 1) && w.DevPlace(dummy, x + MoveInputs.Reach(defMe, "fsmash", defD), -1);
                         w.SetPercent(dummy, HitPercent);
+                        break;
+                    }
+                case var m when m.StartsWith("move:"):
+                    {
+                        double x = left + span * 0.35;
+                        var defD = GameData.Character(w.fighters[dummy].charId);
+                        ok = w.DevPlace(you, x, 1) && w.DevPlace(dummy, x + MoveInputs.Reach(defMe, m.Substring(5), defD), -1);
                         break;
                     }
                 case "ledgegetup":
@@ -158,11 +177,12 @@ namespace BrawlCircuit.Sim
                     break;
                 case "ledgegetup":
                     if (phase == 1) { if (me.state == FState.LEDGE_HANG && me.stateFrame >= 24) Next(); else if (pt > 120) failure = "never caught the ledge"; }
-                    else if (phase == 2) { mine = I(0, 1); if (me.state == FState.LEDGE_GETUP) Next(); else if (pt > 30) failure = "the getup didn't start"; }
+                    else if (phase == 2) { mine = I(me.facing); if (me.state == FState.LEDGE_GETUP) Next(); else if (pt > 30) failure = "the getup didn't start"; } // (toward the stage: up is a ledge jump on some presets)
                     else if (me.state == FState.IDLE && me.grounded) End();
                     else if (pt > 120) failure = "never stood up after the getup";
                     break;
             }
+            if (tail < 0 && phase >= 1 && (IsMove || IsState)) mine = Survey(w, me, pt);
             if (t >= MaxTicks && failure == null && tail < 0) failure = "ran out of time";
             inp[you] = mine;
             inp[dummy] = his;
@@ -193,6 +213,37 @@ namespace BrawlCircuit.Sim
             foreach (var l in log)
                 if (k < entries.Length && Array.IndexOf(entries[k].Split('|'), Entry(l)) >= 0) k++;
             return k == entries.Length;
+        }
+
+        // The survey's runs: a move's buttons (a charge held 20 frames), or a state's; over once standing again.
+        InputFrame Survey(SimWorld w, Fighter me, int pt)
+        {
+            if (phase == 1)
+            {
+                queue.Clear();
+                if (IsMove)
+                {
+                    MoveInputs.For(id.Substring(5), 1, queue, out int hold);
+                    if (hold != 0) { var last = queue[queue.Count - 1]; for (int i = 0; i < 20; i++) queue.Add(InputFrame.Make(last.lx, last.ly, 0, 0, hold)); }
+                }
+                else switch (id)
+                {
+                    case "walk": for (int i = 0; i < 60; i++) queue.Add(I(0.45)); break;
+                    case "crouch": for (int i = 0; i < 40; i++) queue.Add(I(0, -1)); break;
+                    case "shield": for (int i = 0; i < 40; i++) queue.Add(I(0, 0, Btn.Shield)); break;
+                    case "roll": for (int i = 0; i < 8; i++) queue.Add(I(0, 0, Btn.Shield)); queue.Add(I(1, 0, Btn.Shield)); break;
+                    case "spotdodge": for (int i = 0; i < 8; i++) queue.Add(I(0, 0, Btn.Shield)); queue.Add(I(0, -1, Btn.Shield)); break;
+                    case "fullhop": for (int i = 0; i < 14; i++) queue.Add(I(0, 0, Btn.Jump)); break;
+                    case "djump": queue.Add(I(0, 0, Btn.Jump)); for (int i = 0; i < 16; i++) queue.Add(I()); queue.Add(I(0, 0, Btn.Jump)); break;
+                    case "airdodge": for (int i = 0; i < 10; i++) queue.Add(I(0, 0, Btn.Jump)); queue.Add(I()); queue.Add(I(1, 0, Btn.Shield)); break;
+                }
+                Next();
+                pt = 0; // (the first input goes in this tick: phaseAt is now, and the next tick's pt is 1)
+            }
+            if (pt < queue.Count) return queue[pt];
+            if (me.grounded && me.state == FState.IDLE && pt > queue.Count + 4 && me.grabPartner < 0) End();
+            else if (pt > 190) End(); // (a move that doesn't come back to standing: the recording just stops)
+            return InputFrame.Neutral;
         }
 
         // What the run should show (TrainingChecks and the recorder's summary): null if it did, else what's missing.

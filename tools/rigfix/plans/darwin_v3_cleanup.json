@@ -1,0 +1,123 @@
+{
+ "deflip": {
+  "limit": 75,
+  "clips": "*",
+  "window": 6
+ },
+ "chain": [
+  {
+   "clip": "Darwin_V3_Air_B",
+   "bones": [
+    "upperarm.r",
+    "lowerarm.r",
+    "hand.r"
+   ],
+   "from": 13,
+   "to": 17
+  },
+  {
+   "clip": "Darwin_V3_Tilt_U",
+   "bones": [
+    "upperarm.l",
+    "lowerarm.l",
+    "hand.l"
+   ],
+   "from": 10,
+   "to": 15
+  }
+ ],
+ "match": {
+  "bones": [
+   "upperarm.r",
+   "lowerarm.r",
+   "hand.r"
+  ],
+  "clips": {
+   "Darwin_V3_State_Parry": {
+    "start": "keep",
+    "end": [
+     "Darwin_V3_State_Idle",
+     0
+    ]
+   }
+  }
+ },
+ "pose_from": [
+  {
+   "clip": "Darwin_V3_Jab_1",
+   "bones": [
+    "index1.l",
+    "index2.l",
+    "middle1.l",
+    "middle2.l",
+    "ring1.l",
+    "ring2.l",
+    "pinky1.l",
+    "pinky2.l",
+    "thumb1.l",
+    "thumb2.l"
+   ],
+   "src": [
+    "Darwin_V3_Dash_Attack",
+    13
+   ],
+   "env": [
+    0.0,
+    0.25,
+    0.75,
+    0.97
+   ]
+  },
+  {
+   "clip": "Darwin_V3_Jab_1",
+   "bones": [
+    "index1.r",
+    "index2.r",
+    "middle1.r",
+    "middle2.r",
+    "ring1.r",
+    "ring2.r",
+    "pinky1.r",
+    "pinky2.r",
+    "thumb1.r",
+    "thumb2.r"
+   ],
+   "src": [
+    "Darwin_V3_Smash_F",
+    12
+   ],
+   "env": [
+    0.0,
+    0.25,
+    0.75,
+    0.97
+   ]
+  }
+ ],
+ "exaggerate": [
+  {
+   "clip": "Darwin_V3_Sprint_KnuckleRun",
+   "bones": [
+    "hips"
+   ],
+   "factor": 1.8,
+   "ref": "mean"
+  },
+  {
+   "clip": "Darwin_V3_Sprint_KnuckleRun",
+   "bones": [
+    "chest"
+   ],
+   "factor": 1.4,
+   "ref": "mean"
+  },
+  {
+   "clip": "Darwin_V3_Sprint_KnuckleRun",
+   "bones": [
+    "head"
+   ],
+   "factor": 1.5,
+   "ref": "mean"
+  }
+ ]
+}

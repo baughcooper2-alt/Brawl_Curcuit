@@ -33,7 +33,7 @@ namespace BrawlCircuit
         [Header("Menu to fighter select (BRAWL, TRAINING, DEV MODE)")]
         [Tooltip("The red sweep to the fighter select, across and away. The screens swap half way, fully covered.")]
         public float selectSweepTime = 0.75f;
-        public string selectSound = "ui/system_fixed_l";
+        public string selectSound = "ui/menu_select";
         [Range(0, 1)] public float selectVolume = 0.9f;
 
         [Header("Reduced motion")]
@@ -61,15 +61,15 @@ namespace BrawlCircuit
         [Range(0, 1)] public float promptMinAlpha = 0.55f;
 
         [Header("Sounds (StreamingAssets/sounds/<id>.wav; empty: silent)")]
-        public string startSound = "ui/system_fixed_l";
+        public string startSound = "ui/menu_select";
         [Range(0, 1)] public float startVolume = 0.9f;
-        public string hoverSound = "sfx/UI/rollover2";
+        public string hoverSound = "ui/menu_move";
         [Range(0, 1)] public float hoverVolume = 0.3f;
-        public string clickSound = "ui/system_fixed_s";
+        public string clickSound = "ui/pick_ready";
         [Range(0, 1)] public float clickVolume = 0.8f;
-        public string deniedSound = "sfx/UI/click1";
+        public string deniedSound = "ui/menu_select";
         [Range(0, 1)] public float deniedVolume = 0.5f;
-        public string backSound = "sfx/UI/switch7";
+        public string backSound = "ui/pick_select";
         [Range(0, 1)] public float backVolume = 0.4f;
 
         [Header("Cursor")]

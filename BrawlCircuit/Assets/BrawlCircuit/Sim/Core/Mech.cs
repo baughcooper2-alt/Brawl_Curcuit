@@ -76,6 +76,10 @@ namespace BrawlCircuit.Sim
         // 1: an attacker frozen in hitlag keeps its hitboxes out (Smash Ultimate); 0: they're out of play until it ends.
         // Set by the GAME RULES' MOVEMENT presets (MovementFeel, mechanics.json MOVEMENT_PRESETS "mech").
         public static double HITBOXES_IN_HITLAG;
+        // Air mobility (MOVEMENT presets' "mech"): AIR_DODGES air dodges each time in the air (1: Smash's one); AIRDODGE_CANCEL
+        // (0 off): from this frame of an air dodge, once its invincibility is over, a jump or an aerial may cut it short;
+        // ROLL_JUMP_CANCEL (0 off): the same for a jump out of a roll.
+        public static double AIR_DODGES = 1, AIRDODGE_CANCEL = 0, ROLL_JUMP_CANCEL = 0;
         public static double SHIELD_MAX, SHIELD_DEPLETE, SHIELD_REGEN, SHIELD_DAMAGE_MULT, SHIELD_DROP_FRAMES, PARRY_WINDOW,
             PARRY_ATTACKER_EXTRA_HITLAG, SHIELDSTUN_MULT, SHIELDSTUN_AERIAL_MULT, SHIELDSTUN_PROJECTILE_MULT, SHIELD_PUSH_MULT,
             SHIELD_PUSH_BASE, SHIELD_PUSH_MAX, SHIELD_MIN_HOLD, SHIELD_BREAK_VY, SHIELD_BREAK_STUN_BASE, SHIELD_BREAK_STUN_MIN;

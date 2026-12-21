@@ -1561,7 +1561,8 @@ namespace BrawlCircuit.Sim
             var dir = Mech.AIRDODGE_DIR;
             if (f.stateFrame == 1)
             {
-                f.airdodgeUsed = true;
+                f.airdodges++;
+                f.airdodgeUsed = f.airdodges >= Math.Max(1, (int)Mech.AIR_DODGES);
                 f.fastFalling = false;
                 double x = Lx(f), y = Ly(f);
                 double mag = SimMath.Hypot(x, y);
@@ -1607,6 +1608,10 @@ namespace BrawlCircuit.Sim
                 f.gravityMult = 0.3;
                 f.driftMult = 0.3;
             }
+            // (MOVEMENT presets with AIRDODGE_CANCEL, MultiVersus-style: once the dodge's invincibility is over, a jump or an
+            // aerial cuts its tail short instead of waiting it out)
+            if (Mech.AIRDODGE_CANCEL > 0 && f.stateFrame >= Mech.AIRDODGE_CANCEL && f.stateFrame > d.intB
+                && TryAirActions(w, f, def, false, true, true)) return;
             if (f.stateFrame >= d.total + DodgeStaleFrames(f)) f.EnterState(FState.AIR);
         }
 
@@ -2511,6 +2516,15 @@ namespace BrawlCircuit.Sim
             int total = d.total + DodgeStaleFrames(f);
             if (d.InWindow(f.stateFrame)) f.iframe = true;
             RollMotion(f, total, d.distance * def.dodgeScale, f.subState, 4);
+            // (MOVEMENT presets with ROLL_JUMP_CANCEL: a jump out of the roll's back half, keeping some of its speed: the
+            // "dodge jump" that keeps movement flowing)
+            if (Mech.ROLL_JUMP_CANCEL > 0 && f.stateFrame >= Mech.ROLL_JUMP_CANCEL && f.stateFrame > d.intB && f.Buffered(BI.Jump))
+            {
+                f.Consume(BI.Jump);
+                f.facing = -f.subState;
+                StartJumpSquat(f, false);
+                return;
+            }
             if (f.stateFrame >= total)
             {
                 f.facing = -f.subState;
@@ -2655,6 +2669,7 @@ namespace BrawlCircuit.Sim
             f.tumble = false;
             f.jumpsUsed = 1;
             f.airdodgeUsed = false;
+            f.airdodges = 0;
             f.usedAir.Clear();
             f.hoverUsed = 0;
             if (f.ledgeFresh)

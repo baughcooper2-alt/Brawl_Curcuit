@@ -37,6 +37,31 @@ namespace BrawlCircuit.View
         public float duration;
         public List<GlbChannel> channels = new List<GlbChannel>();
 
+        // How far into the clip (0..1) its motion stops: the last key where any bone still turns more than half a degree
+        // from the key before. A clip that ends on a long still hold (a jab left frozen arms-out) settles early.
+        public float Settle
+        {
+            get
+            {
+                if (settle >= 0) return settle;
+                float last = 0;
+                foreach (var c in channels)
+                {
+                    if (c.path != 1 || c.step) continue;
+                    var v = c.values;
+                    for (int i = c.times.Length - 1; i > 0 && c.times[i] > last; i--)
+                    {
+                        var a = new Quaternion(v[i * 4], v[i * 4 + 1], v[i * 4 + 2], v[i * 4 + 3]);
+                        var b = new Quaternion(v[i * 4 - 4], v[i * 4 - 3], v[i * 4 - 2], v[i * 4 - 1]);
+                        if (Quaternion.Angle(a, b) > 0.5f) { last = c.times[i]; break; }
+                    }
+                }
+                settle = duration > 0 ? Mathf.Clamp01(last / duration) : 1;
+                return settle;
+            }
+        }
+        float settle = -1;
+
         // Samples the clip at time t and writes TRS into the bound transforms.
         public void Apply(Dictionary<string, Transform> bones, float t)
         {

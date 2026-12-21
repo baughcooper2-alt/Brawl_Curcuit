@@ -104,7 +104,7 @@ namespace BrawlCircuit
             var s = Gfx.Current.Clone();
             gfxRows[row].step(s, dir);
             Gfx.Set(s);
-            game.PlayUi("sfx/UI/rollover2", 0.35f);
+            game.PlayUi("ui/menu_move", 0.35f);
         }
 
         void TickGraphics()
@@ -112,7 +112,7 @@ namespace BrawlCircuit
             var (dir, confirm, back) = MenuInputAll();
             if (back) { screen = settingsBack; return; }
             gfxRows ??= BuildGfxRows();
-            if (dir.y != 0) { gfxRow = Wrap(gfxRow - dir.y, gfxRows.Count); game.PlayUi("sfx/UI/rollover2", 0.35f); } // (up is +1)
+            if (dir.y != 0) { gfxRow = Wrap(gfxRow - dir.y, gfxRows.Count); game.PlayUi("ui/menu_move", 0.35f); } // (up is +1)
             if (dir.x != 0) StepGfx(gfxRow, dir.x);
             else if (confirm) StepGfx(gfxRow, 1);
         }

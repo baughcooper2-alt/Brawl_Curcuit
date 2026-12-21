@@ -72,9 +72,8 @@ namespace BrawlCircuit
             if (Event.current.type == EventType.Repaint) navPress = null; // its button wasn't drawn: drop it
         }
 
-        // Menu sounds (Kenney's UI Audio, CC0: StreamingAssets/sounds/sfx/UI): a click for every button pressed.
-        void UiClick() => game.PlayUi("sfx/UI/click" + (1 + (uiClicks++ % 2) * 2), 0.5f); // click1 / click3 in turn
-        int uiClicks;
+        // Menu sounds (StreamingAssets/sounds/ui): the select blip for every button pressed.
+        void UiClick() => game.PlayUi("ui/menu_select", 0.5f);
 
         // A button a controller can focus and press. Returns true when clicked or pressed with A.
         bool NavButton(Rect r, string text, GUIStyle st)
@@ -188,7 +187,7 @@ namespace BrawlCircuit
                     float score = along + 2.5f * Mathf.Abs(v.x * d.y - v.y * d.x);
                     if (score < bestScore) { bestScore = score; best = r; }
                 }
-                if (best.HasValue) { navFocus = best; game.PlayUi("sfx/UI/rollover2", 0.35f); } // the controller's focus moves on
+                if (best.HasValue) { navFocus = best; game.PlayUi("ui/menu_move", 0.35f); } // the controller's focus moves on
             }
             if (confirm) navPress = navFocus;
         }

@@ -159,7 +159,7 @@ namespace BrawlCircuit
             if (PickOf(t) == was) return;
             pickedAt[t] = Time.unscaledTime;
             readyDismissed = false;
-            game.PlayUi("sfx/UI/click1", 0.22f);
+            game.PlayUi("ui/menu_select", 0.22f);
         }
 
         bool CanTake(int h, int t) => tokenHeldBy[t] < 0 && (t == h || game.players[t].control == "cpu" || !HasHand(t));
@@ -187,7 +187,7 @@ namespace BrawlCircuit
             readyDismissed = false; // (a chip set down: READY TO FIGHT! can come up again)
             game.SaveSetup();
             SelPressed("tile" + tile); // (the square squeezes: GameUI.SelectFeel.cs)
-            game.PlayUi("ui/system_fixed_s"); // locked in
+            game.PlayUi("ui/pick_ready"); // locked in
             if (!p.random) game.Announce(p.charId); // the announcer calls the fighter, like Smash (their own line comes at the match's entrance)
         }
 

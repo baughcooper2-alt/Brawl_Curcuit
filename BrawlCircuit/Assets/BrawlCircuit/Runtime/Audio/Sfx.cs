@@ -286,7 +286,7 @@ namespace BrawlCircuit.Audio
             foreach (var src in held.Values) src.Stop();
         }
 
-        // A menu sound (StreamingAssets/sounds/<id>.wav: "ui/system_fixed_s"...).
+        // A menu sound (StreamingAssets/sounds/<id>.wav: "ui/pick_ready"...).
         public void PlayUi(string id, float vol = 0.8f) => Play(File(id), vol);
 
         // A short piece of music (the results jingle: ui/results_jingle) at its own pitch; its length in seconds (0: none).
@@ -504,7 +504,7 @@ namespace BrawlCircuit.Audio
                     case "wetSplash": Play(File("stage/splash"), 0.75f); break;
                     case "rareBurst": if (e.id == "kraken") Play(File("jack/kraken"), 0.95f); break;
                     case "slip": if (e.id != null) Play(File("jack/slip"), 0.8f); break;
-                    case "trip": Play(File("jack/trip"), 0.8f); break;
+                    case "trip": Play(Variant("combat/hit_kick"), 0.8f); break;
                     case "cursed": Play(File("jack/curse"), 0.7f); break;
                     // Master Chief: his Overshield coming up (the four-beep recharge chime), a light hit rippling off it, it failing
                     // (a crackle and the alarm); the bubble shield going up and something breaking on it

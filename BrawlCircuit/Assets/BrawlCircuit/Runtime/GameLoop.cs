@@ -130,6 +130,7 @@ namespace BrawlCircuit
         Transform viewRoot;
         StageView stageView;
         readonly List<FighterView> fighterViews = new List<FighterView>();
+        View.ContactShadows contactShadows; // (the soft discs under the fighters: View/ContactShadows.cs)
         public FighterView ViewOf(int port) => port >= 0 && port < fighterViews.Count ? fighterViews[port] : null; // (the Move Lab)
         FloorReflection floorReflection;
         EffectsView effects;
@@ -668,6 +669,8 @@ namespace BrawlCircuit
             floorReflection = null;
             foreach (var v in fighterViews) v.Destroy();
             fighterViews.Clear();
+            contactShadows?.Destroy();
+            contactShadows = null;
             projectilesView?.Destroy();
             projectilesView = null;
             bubbles?.Destroy();
@@ -1193,7 +1196,7 @@ namespace BrawlCircuit
                 Toast("Everyone's on the same team: pick another team for someone");
                 return;
             }
-            PlayUi("ui/system_fixed_l", 0.9f);
+            PlayUi("ui/menu_select", 0.9f);
             startFadeAt = Time.unscaledTime;
         }
 
@@ -1246,7 +1249,7 @@ namespace BrawlCircuit
             else if (kb.digit5Key.wasPressedThisFrame) StepFrame();
             else if (kb.digit7Key.wasPressedThisFrame && FrameLab) { ghosts = !ghosts; Toast("Ghosts (last 3 poses) " + (ghosts ? "ON" : "OFF")); }
             else if (kb.digit8Key.wasPressedThisFrame && FrameLab) { motionLog = !motionLog; Toast("Motion log " + (motionLog ? "ON" : "OFF")); }
-            else if (kb.f7Key.wasPressedThisFrame && training && world != null && !MotionRecorder.Running) gameObject.AddComponent<MotionRecorder>();
+            else if (kb.f7Key.wasPressedThisFrame && training && world != null && !MotionRecorder.Running) gameObject.AddComponent<MotionRecorder>().survey = kb.shiftKey.isPressed;
             else if (kb.digit6Key.wasPressedThisFrame && world != null && world.surge && world.fighters.Count > 0)
             {
                 world.fighters[0].surge = 99.999; // (full on the next tick: its surgeReady glow, then neutral special unleashes it)
@@ -1415,6 +1418,8 @@ namespace BrawlCircuit
                     && ModelLibrary.Profiles.TryGetValue(GameData.Character(f.charId).modelProfile ?? f.charId, out var sp) && sp.speedTrail)
                     effects.SpeedTrail((float)f.x, (float)f.y, (float)f.vx, (float)GameData.Character(f.charId).height);
             }
+            if (contactShadows == null) contactShadows = new View.ContactShadows(viewRoot);
+            contactShadows.Update(world, fighterViews);
             projectilesView?.Update(world, alpha, gameTime, viewFrames);
             bool lightsOut = false;
             // the finishing blow: the stage gives way to its burst (EffectsView.FinishBackdrop) until they launch

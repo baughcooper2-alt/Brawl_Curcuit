@@ -68,7 +68,7 @@ namespace BrawlCircuit
                     if (SameRect(row.r, navFocus.Value))
                     {
                         row.step(dir.x, false);
-                        game.PlayUi("sfx/UI/rollover2", 0.35f);
+                        game.PlayUi("ui/menu_move", 0.35f);
                         dir.x = 0;
                         break;
                     }

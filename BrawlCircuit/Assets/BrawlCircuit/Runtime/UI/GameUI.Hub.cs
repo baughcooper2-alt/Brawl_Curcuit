@@ -195,6 +195,24 @@ namespace BrawlCircuit
 
         bool HubOn(string id) => hubFocus == id;
 
+        // The prompts show a controller's buttons only while a controller is the thing being used: the device that last
+        // pressed something wins (0 nothing yet: a controller if one is plugged in).
+        int hubLastInput;
+        bool UsePadGlyphs => Controllers.Pads().Count > 0 && hubLastInput != 2;
+
+        void TrackInputDevice()
+        {
+            var kb = Keyboard.current;
+            var mouse = Mouse.current;
+            if ((kb != null && kb.anyKey.wasPressedThisFrame) || (mouse != null && mouse.leftButton.wasPressedThisFrame)) hubLastInput = 2;
+            foreach (var d in Controllers.Pads())
+            {
+                var m = Controllers.PollMenu(d);
+                if (m.confirm || m.back || m.start || m.stick.sqrMagnitude > 0.4f) hubLastInput = 1;
+            }
+        }
+        static bool IsNavId(string id) => id != null && id.StartsWith("nav");
+
         // The press feedback: a quick squeeze (1 = none).
         // A press: down to 0.95 over 0.08 s, then back over 0.13 s (the asset pack's spec).
         float HubSquish(string id)
@@ -226,9 +244,11 @@ namespace BrawlCircuit
         {
             if (s != screen) { hubGoT = Time.unscaledTime; hubGoDir = dir; }
             if (screen == Screen.HubCustom && s != screen) LeaveCustom(); // (an unapplied colour doesn't stay: GameUI.Lobby.cs)
-            hubMem[screen] = hubFocus;
+            // (a nav tab isn't remembered as a screen's focus: it was pressed to leave, and ENTER on coming back would
+            // press it again and jump to that tab)
+            hubMem[screen] = IsNavId(hubFocus) ? null : hubFocus;
             screen = s;
-            hubFocus = hubMem.TryGetValue(s, out var f) ? f : null;
+            hubFocus = hubMem.TryGetValue(s, out var f) && !IsNavId(f) ? f : null;
             hubPress = hubSideId = null;
             hubSide = 0;
             hubSpots.Clear();
@@ -262,6 +282,7 @@ namespace BrawlCircuit
                 if (!hubMouseInit) { hubMousePx = p; hubMouseInit = true; }
                 else if ((p - hubMousePx).sqrMagnitude > 16) { hubMouse = true; hubMousePx = p; }
             }
+            TrackInputDevice();
             if (kb != null && kb.f1Key.wasPressedThisFrame) { HubLeave(); OpenQuick(); return false; }
             HubPedestals();
             if (screen == Screen.HubPick) return TickPick();
@@ -277,6 +298,15 @@ namespace BrawlCircuit
                 if (mouse.rightButton.wasPressedThisFrame) back = true;
             }
             if (back) { HubBack(); return false; }
+            // nothing focused yet (a fresh screen): the first press of a direction or ENTER lands on the screen's first box
+            // (not a nav tab) instead of doing nothing, or pressing something unseen
+            if (hubFocus == null && (dir != Vector2Int.zero || confirm))
+            {
+                int fi = hubSpots.FindIndex(sp => !IsNavId(sp.id));
+                if (fi < 0 && hubSpots.Count > 0) fi = 0;
+                if (fi >= 0) { hubFocus = hubSpots[fi].id; HubMoveSfx(); }
+                return false;
+            }
             int cur = hubSpots.FindIndex(s => s.id == hubFocus);
             if (dir != Vector2Int.zero && cur >= 0)
             {
@@ -386,6 +416,15 @@ namespace BrawlCircuit
             }
         }
 
+        // The wide-shot screens (PLAY, TRAINING, STATS, SETTINGS, ONLINE) look over the whole bowl: the roster stands on the
+        // two front podiums instead of leaving them empty behind the cards.
+        void DrawWideCrowd()
+        {
+            var roster = HubRoster();
+            if (roster.Count > 0) { LPreview(3, roster[0], 1, new Rect(40, 240, 660, 800), 0); LFidget(3, roster[0]); }
+            if (roster.Count > 1) { LPreview(4, roster[1], -1, new Rect(1240, 300, 620, 740), 1); LFidget(4, roster[1]); }
+        }
+
         // ---------------------------------------------------------------- drawing
 
         void DrawHub()
@@ -424,6 +463,7 @@ namespace BrawlCircuit
                 case Screen.HubTraining: DrawHubTraining(); break;
                 case Screen.HubPick: DrawPick(); break;
             }
+            if (menuWorld != null && !(hubTitle && screen == Screen.HubMain) && WorldShot() == View.MenuWorld.Shot.Wide) DrawWideCrowd();
             GUI.matrix = canvas;
             if (u < 1 && e.type == EventType.Repaint && menuWorld == null)
             {
@@ -463,7 +503,7 @@ namespace BrawlCircuit
 
             var foot = new Rect(0, HH - 100, 1024, 100);
             KitDraw(foot, "footer-left");
-            bool pads = Controllers.Pads().Count > 0;
+            bool pads = UsePadGlyphs;
             float x = 56, y = foot.y + 24;
             bool onPick = screen == Screen.HubPick;
             x = HubPrompt(x, y, "prompt-a", pads ? null : "ENTER", onPick ? "CONFIRM" : "SELECT");

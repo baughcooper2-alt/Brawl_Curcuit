@@ -144,7 +144,7 @@ namespace BrawlCircuit.View
             {
                 var hand = darwin && !FighterView.DarwinNewMove(f.move) ? bonePos?.Invoke(f.port, "hand.r") : null;
                 if (hand.HasValue) KeepLoop("sphere:" + f.port, "psy-sphere-charge", hand.Value.x, hand.Value.y, h * 0.6f, Color.white, false, -3.75f);
-                else KeepLoop("swirl:" + f.port, "charge-swirl", x, y + h * 0.55f, h * 1.3f, new Color(1, 1, 1, 0.8f), false, -3.5f);
+                else KeepLoop("swirl:" + f.port, "charge-swirl", x, y + h * 0.45f, h * 0.95f, new Color(1, 1, 1, 0.35f), false, -3.5f); // (small and faint: the rim light carries the charge, FighterView.Surge.cs)
                 KeepLoop("glint:" + f.port, "smash-charge-glint", x + f.facing * h * 0.35f, y + h * 0.8f, h * 0.55f, Color.white, false, -3.77f);
             }
             if (f.surge >= 100 - 1e-6) KeepLoop("aura:" + f.port, "final-ready-aura", x, y, h * 1.7f, new Color(1, 1, 1, 0.75f), false, -3.3f);
@@ -153,7 +153,7 @@ namespace BrawlCircuit.View
                 int from = int.MaxValue, to = 0;
                 foreach (var hb in m.hitboxes) { from = Mathf.Min(from, hb.start); to = Mathf.Max(to, hb.end); }
                 if (f.stateFrame >= from - 2 && f.stateFrame <= to + 4)
-                    KeepLoop("barrier:" + f.port, "psy-barrier", x, y - h * 0.15f, h * 2.1f, new Color(1, 1, 1, 0.85f), false, -3.45f);
+                    KeepLoop("barrier:" + f.port, "psy-barrier", x, y - h * 0.15f, h * 2.1f, new Color(1, 1, 1, 0.45f), false, -3.45f); // (see-through: the pose inside reads)
             }
             if (!lowFx && w.frame != lastTrailFrame && (f.state == FState.TUMBLE || f.state == FState.HITSTUN) && (w.frame + f.port) % 3 == 0)
             {

@@ -86,6 +86,10 @@ namespace BrawlCircuit.View
         public bool HasBones => spine != null || chest != null || head != null;
 
         Channel lean, twist, side, headJerk, arms, squash, tip;
+        // The body's own landings and take-offs (not hits): a slower, softer spring than a hit's squash, so a landing
+        // reads as the legs taking the weight over about ten frames rather than a one-frame blink.
+        Channel land;
+        int jumpsWas;
         float activePower, recover = 12;
         int side01 = 1;
         // the latest hit
@@ -283,6 +287,7 @@ namespace BrawlCircuit.View
             arms.Step(dt, hold, t.snapFrames, omega * 0.9f, zeta * 0.8f);
             squash.Step(dt, hold, t.snapFrames, omega * 1.6f, 0.45f); // squash bounces back like rubber
             tip.Step(dt, hold, t.snapFrames, omega * 0.8f, zeta);
+            land.Step(dt, false, 2, 0.36f, 0.42f);
             if (!hold) activePower = Mathf.Max(0, activePower - dt / Mathf.Max(4, recover));
 
             // Whole-body roll: launched it tips toward where it's flying (and spins, from a hard enough launch),
@@ -340,11 +345,15 @@ namespace BrawlCircuit.View
                 squash.Kick(t.landSquash * 0.4f * Mathf.Clamp01(Mathf.Abs(prevVy) / 3f) * prof.squash, true, 1);
             // An ordinary landing from a fast fall (a jump coming down, a fast fall): a light squash, more the harder they
             // came down. Only the body's scale: the landing pose and its timing are the move's own.
-            else if (f.grounded && !wasGrounded && !wasHit && f.hitlag == 0 && f.state != FState.KNOCKDOWN && prevVy < -1.2f)
-                squash.Kick(t.landSquash * 0.35f * Mathf.Clamp01((-prevVy - 1.2f) / 1.4f) * prof.squash, true, 1);
+            else if (f.grounded && !wasGrounded && !wasHit && f.hitlag == 0 && f.state != FState.KNOCKDOWN && prevVy < -0.6f)
+                land.Kick(t.landSquash * (0.3f + 0.5f * Mathf.Clamp01((-prevVy - 0.6f) / 2f)) * prof.squash, true, 1);
             // Pushing off the floor into a jump: a quick stretch up (the take-off), springing back
             else if (!f.grounded && wasGrounded && !wasHit && f.hitlag == 0 && f.vy > 1.2)
-                squash.Kick(-t.landSquash * 0.22f * prof.squash, true, 1);
+                land.Kick(-t.landSquash * 0.3f * prof.squash, true, 1);
+            // A jump in the air: a smaller stretch with it
+            else if (!f.grounded && f.jumpsUsed > jumpsWas && !wasHit && f.hitlag == 0 && f.vy > 0.5)
+                land.Kick(-t.landSquash * 0.22f * prof.squash, true, 1);
+            jumpsWas = f.jumpsUsed;
             if (f.state != FState.HITSTUN && f.state != FState.TUMBLE && f.hitlag == 0) wasHit = false;
             wasGrounded = f.grounded;
             prevVy = (float)(f.vy + f.kby);
@@ -413,7 +422,7 @@ namespace BrawlCircuit.View
         {
             get
             {
-                float s = Mathf.Clamp(squash.x, -0.35f, 0.45f);
+                float s = Mathf.Clamp(squash.x + land.x, -0.35f, 0.45f);
                 return new Vector3(1 + s * 0.5f, 1 - s, 1 + s * 0.5f);
             }
         }

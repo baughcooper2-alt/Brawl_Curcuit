@@ -150,7 +150,15 @@ namespace BrawlCircuit.View
         float walkPhase, turnBlend = 1;
         int lastFacing;
         float faceBlend;    // 0..1: turned to face the camera (a move's viewFace)
-        readonly bool runTurnInClip, turnInClip, fullLanding, crouchPlay; // see ModelProfile
+        float moveYaw;      // degrees the body is turned further side-on in a move (eased)
+        int djumpsSeen;     // jumps used, as last seen (a rise in the air: a double jump)
+        bool wasAirborne;   // in AIR, off the ground, as last seen
+        float djumpFlipT = -1; // frames into the double jump's flip (-1: none)
+        float djumpFlipDeg;    // how far over the body is turned, degrees (0 to 360)
+        bool djumpFlipSettle;  // the flip was cut short: easing to upright
+        const float DjumpFlipFrames = 22f;
+        const float MoveYaw = 14f;
+        readonly bool runTurnInClip, turnInClip, fullLanding, crouchPlay, djumpFlip; // see ModelProfile
         readonly Dictionary<string, Vector3> crouchTuck;
         readonly List<string> crouchKeep;
         HashSet<string> fistStates = new HashSet<string>(); // ModelProfile.fists
@@ -295,6 +303,7 @@ namespace BrawlCircuit.View
                 rig = ModelLibrary.Rigs[profile.rig];
                 runTurnInClip = profile.runTurnInClip;
                 turnInClip = profile.turnInClip;
+                djumpFlip = profile.djumpFlip;
                 fullLanding = profile.fullLanding;
                 crouchPlay = profile.crouchPlay;
                 crouchTuck = profile.crouchTuck;
@@ -349,15 +358,15 @@ namespace BrawlCircuit.View
                 foreach (var g in def.buildProps) AddProp(g.prop, g.bone, model.transform); // Jonesy's blueprint
                 if (def.grabProp != null) AddProp(def.grabProp, null, model.transform); // Crazy Dave's chomper, holding someone
                 // anyone can end up on Perry's parachute (his up throw), or wearing Freddy's mask (his jumpscare)
-                AddProp("parachute", null, model.transform);
-                AddProp(WornMask, "head", model.transform);
+                AddPropIfShipped("parachute", null, model.transform);
+                AddPropIfShipped(WornMask, "head", model.transform);
                 // Club Penguin: the Card-Jitsu element floating over his head, and his black belt's ninja hood
                 if (def.enchant != null) foreach (var el in def.enchant.cycle) AddProp("cjsym_" + el, "head", model.transform);
                 if (def.ninja != null) AddProp(NinjaMask, "head", model.transform);
                 // Mr. Monopoly: the token he's holding, in his hand; and anyone can fly off in his jail cell (his
                 // forward / back throw) or be locked up in it (his Go to Jail card)
                 if (def.tokens != null && def.tokens.held != null) foreach (var k in def.tokens.kinds) AddProp(def.tokens.held + k, def.tokens.bone, model.transform);
-                AddProp(Cage, null, model.transform);
+                AddPropIfShipped(Cage, null, model.transform);
                 bodyHeight = (float)(def.height * (skinPick != null && skinPick.fit > 0 ? skinPick.fit : profile.fit));
                 FitToHeight(model.transform, bodyHeight);
                 SizeWornMask(profile);
@@ -709,6 +718,13 @@ namespace BrawlCircuit.View
             if (mv.swapIfItem != null) AddProp(mv.swapIfItem, "handslot.r", modelRoot);
             // held items a move hands out (Sassy's joint, then the lit joint)
             foreach (var e in mv.events) if (e.t == "item" && !string.IsNullOrEmpty(e.id)) AddProp(e.id, "handslot.r", modelRoot);
+        }
+
+        // The props anyone might need (another fighter's parachute, mask or cage), only when that fighter's prop is in the
+        // build: with the prototype's roster gone these files aren't shipped, and asking for them logged an error a fighter.
+        void AddPropIfShipped(string name, string bone, Transform modelRoot)
+        {
+            if (System.IO.File.Exists(System.IO.Path.Combine(Application.streamingAssetsPath, "models", "props", name + ".glb"))) AddProp(name, bone, modelRoot);
         }
 
         void AddProp(string name, string bone, Transform modelRoot)
@@ -2349,7 +2365,12 @@ namespace BrawlCircuit.View
             {
                 float v = Mathf.Min(1, (fr - st - hold) / Mathf.Max(1, total - st - hold));
                 if (sw != null && sw.follow > 0 && sw.follow != 1) v = 1 - Mathf.Pow(1 - v, (float)sw.follow);
-                frac = entry.impact + (1 - entry.impact) * v;
+                // a clip whose last stretch is a still hold: its own motion is spread over the whole recovery instead, so
+                // it never stands frozen (the hold's pose is still where it ends)
+                float end = 1;
+                var gc = ClipOf(entry.clip);
+                if (gc != null && gc.Settle > entry.impact + 0.05f && gc.Settle < 0.9f) end = Mathf.Lerp(gc.Settle, 1, v * v * v);
+                frac = entry.impact + (end - entry.impact) * v;
             }
             moveSwings["move:" + animKey] = sw;
             selSmooth = sw != null ? (float)sw.smooth : 0;
@@ -2547,7 +2568,11 @@ namespace BrawlCircuit.View
             faceBlend = Mathf.MoveTowards(faceBlend, facing ? 1 : 0, 0.15f * dtFrames);
             float yawDeg = Mathf.Lerp(turnFrom, to, Mathf.SmoothStep(0, 1, turnBlend));
             yawShown = yawDeg;
-            root.transform.localRotation = Quaternion.Euler(0, Mathf.Lerp(yawDeg, 90, Mathf.SmoothStep(0, 1, faceBlend)), 0);
+            // in a move the body turns further side-on (the clips twist the chest to the camera; this keeps the strike in
+            // silhouette along the attack line), in over about 4 frames and back over about 8
+            float wantYaw = inMove && !facing && f.IsActive ? -MoveYaw * lastFacing : 0;
+            moveYaw = Mathf.Lerp(moveYaw, wantYaw, 1 - Mathf.Pow(wantYaw != 0 ? 0.55f : 0.75f, dtFrames));
+            root.transform.localRotation = Quaternion.Euler(0, Mathf.Lerp(yawDeg + moveYaw, 90, Mathf.SmoothStep(0, 1, faceBlend)), 0);
             if (!float.IsNaN(entranceYaw)) root.transform.localRotation = Quaternion.Euler(0, entranceYaw, 0) * Quaternion.Euler(0, 0, -entrancePitch);
             else if (isModel) root.transform.localRotation = Quaternion.AngleAxis(MotionLean(f, dtFrames), Vector3.forward) * root.transform.localRotation;
             if (isModel) ApplyPivot(turnBlend < 1, dtFrames);
@@ -2581,6 +2606,8 @@ namespace BrawlCircuit.View
             if (isModel) UpdateNeck(f);
             if (isModel) UpdateLook(f, dtFrames);  // the head toward the nearest rival (FighterView.Layers.cs)
             if (isModel) UpdatePlant(f, dtFrames); // feet that are down stay put
+            if (isModel) UpdateAirLegs(f, dtFrames); // knees up in the air (FighterView.Layers.cs)
+            if (isModel) UpdateHoldBreath(f, time, dtFrames); // breathing while holding a grab
             if (isModel) UpdateArmSpread();
             if (isModel) UpdateFistAim(f, x, y);
             if (isModel) UpdateTreads(f, dtFrames);
@@ -2589,6 +2616,7 @@ namespace BrawlCircuit.View
             if (isModel) UpdateCloth(f, dtFrames);
             if (isModel) UpdateTrail(f, dtFrames);
             if (isModel) UpdateCharge(f, dtFrames);
+            if (isModel) UpdateChargeRim(f, time); // the rim light pulsing while a smash charges (FighterView.Surge.cs)
             UpdateRope(f);
             UpdateGravityRay(f, partner, time);
             UpdateMorph(f, time);
@@ -2618,6 +2646,41 @@ namespace BrawlCircuit.View
                 u = u * u * (3 - 2 * u);
                 pivot.localRotation = Quaternion.Inverse(yaw) * Quaternion.AngleAxis(-(float)mvRoll.flipTurns * 360 * u * f.facing, Vector3.back) * yaw * pivot.localRotation;
             }
+            // the double jump's front flip (a profile's djumpFlip): over its first 22 frames, fast in the middle, the knees
+            // pulled in by the air-leg layer meanwhile
+            if (djumpFlip)
+            {
+                // a jump used while already airborne (the frame before was AIR, not the squat): a double jump
+                if (f.grounded || !f.IsActive) djumpsSeen = f.jumpsUsed;
+                else if (f.jumpsUsed > djumpsSeen)
+                {
+                    djumpsSeen = f.jumpsUsed;
+                    if (wasAirborne && f.state == FState.AIR && f.vy > 0.5) djumpFlipT = 0;
+                }
+                wasAirborne = f.state == FState.AIR && !f.grounded;
+                if (djumpFlipT >= 0)
+                {
+                    djumpFlipT += dtFrames;
+                    if (djumpFlipT >= DjumpFlipFrames) { djumpFlipT = -1; djumpFlipDeg = 0; djumpFlipSettle = false; }
+                    else if (f.state != FState.AIR) { djumpFlipT = -1; djumpFlipSettle = djumpFlipDeg > 0.5f; } // cut short: ease upright
+                    else
+                    {
+                        float u = djumpFlipT / DjumpFlipFrames;
+                        djumpFlipDeg = 360f * u * u * (3 - 2 * u);
+                    }
+                }
+                // an aerial, dodge or hit mid-flip: the body rolls on to upright (or back, if under halfway) over about
+                // 5 frames, never in one
+                if (djumpFlipSettle)
+                {
+                    float upright = djumpFlipDeg >= 180f ? 360f : 0f;
+                    djumpFlipDeg = Mathf.Lerp(djumpFlipDeg, upright, 1 - Mathf.Pow(0.45f, dtFrames));
+                    if (Mathf.Abs(djumpFlipDeg - upright) < 1.5f || f.grounded) { djumpFlipDeg = 0; djumpFlipSettle = false; }
+                }
+                if (djumpFlipT < 0 && !djumpFlipSettle) djumpFlipDeg = 0;
+                if (djumpFlipDeg != 0)
+                    pivot.localRotation = Quaternion.Inverse(yaw) * Quaternion.AngleAxis(djumpFlipDeg * f.facing, Vector3.back) * yaw * pivot.localRotation;
+            }
             holder.localScale = react.Squash;
             // held upside down by the feet (Freddy's down throw)
             if ((f.state == FState.THROWN || f.state == FState.GRABBED) && f.heldPose == "upsideDown") pivot.localRotation *= Quaternion.Euler(0, 0, 180);
@@ -2644,8 +2707,10 @@ namespace BrawlCircuit.View
             var mv = f.move != null ? def.Move(f.move) : null;
             if (f.mateLock) emission = new Color(0.35f, 0.2f, 0.6f) * (0.7f + 0.3f * Mathf.Sin(Time.unscaledTime * 5)); // Checkmate: a violet hold
             else if (f.invincible > 0 && blink) emission = new Color(0.5f, 0.5f, 0.5f);
-            else if (f.intangible > 0 || f.iframe) emission = new Color(0.45f, 0.55f, 0.65f);
-            else if (f.charging && blink) emission = new Color(0.7f, 0.55f, 0.1f);
+            else if (f.intangible > 0 || f.iframe) emission = new Color(0.22f, 0.28f, 0.34f); // a cool tint: still reads as safe, but the pose shows through
+            // charging: one short gold flash as the charge starts, then the rim light carries it (UpdateChargeRim), not a
+            // whole-body blink that hides the pose
+            else if (f.charging && f.chargeFrames < 5) emission = new Color(0.35f, 0.27f, 0.05f) * (1 - f.chargeFrames / 5f);
             else if (f.state == FState.SPECIAL && mv != null && mv.armorFrom.HasValue && f.stateFrame >= mv.armorFrom && f.stateFrame <= mv.armorTo) emission = new Color(0.6f, 0.25f, 0.05f);
             else if (f.hitlag > 0 && f.pendingLaunch != null) emission = new Color(0.35f, 0.35f, 0.35f);
             else if (f.armorHits > 0) emission = new Color(0.3f, 0.2f, 0.5f) * (0.55f + 0.45f * Mathf.Sin(time * 6)); // Baymax's armour up: a purple glow until a hit uses it

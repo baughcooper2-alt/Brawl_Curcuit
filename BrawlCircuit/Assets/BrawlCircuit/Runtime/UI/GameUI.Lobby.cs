@@ -419,14 +419,14 @@ namespace BrawlCircuit
             }
 
             // PRESS A TO ENTER: fading in, then a gentle pulse every LIdlePulse
-            float pa = P(3.0f, 3.6f), pulse = LCalm ? 1 : 0.8f + 0.2f * Mathf.Cos(t * Mathf.PI * 2 / LIdlePulse);
+            float pa = P(3.0f, 3.6f), pulse = LCalm ? 1 : 0.9f + 0.1f * Mathf.Cos(t * Mathf.PI * 2 / LIdlePulse);
             GUI.color = new Color(c0.r, c0.g, c0.b, c0.a * pa);
             var pr = new Rect(640, 900, 640, 86);
             HTex(new Rect(pr.x - 220, pr.center.y - 1, 200, 2), Tex(Color.white), A(LAmber, 0.9f));
             HTex(new Rect(pr.xMax + 20, pr.center.y - 1, 200, 2), Tex(Color.white), A(LAmber, 0.9f));
-            LPlate(pr, A(LNavy, 0.78f), A(LAmber, 0.9f), 0.25f, 3);
-            var tc = A(LWhite, pulse);
-            bool pads = Controllers.Pads().Count > 0;
+            LPlate(pr, A(LNavy, 0.92f), A(LAmber, 0.6f + 0.4f * pulse), 0.25f, 3); // (a near-solid plate: the prompt reads over the bright arena)
+            var tc = Color.Lerp(LWhite, Color.white, 0.6f) * new Color(1, 1, 1, pulse);
+            bool pads = UsePadGlyphs;
             float x = pr.x + 70;
             HText(new Rect(x, pr.y, 200, pr.height), "PRESS", 52, tc, TextAnchor.MiddleLeft);
             x += 170;
@@ -588,7 +588,7 @@ namespace BrawlCircuit
             foreach (var tid in TauntIds) if (def?.Move(tid) != null) hasEmotes = true;
             bool[] avail = { true, hasColors, hasEmotes, false, true };
             if (!avail[custTab]) custTab = 0;
-            if (custYawFor != customId) { custYawFor = customId; custYaw = custYawVel = 0; custPickAlt = -1; }
+            if (custYawFor != customId) { custYawFor = customId; custYaw = CustFaceYaw; custYawVel = 0; custPickAlt = -1; }
 
             // the heading strip
             LPlate(new Rect(-60, 182, 880, 80), A(LNavy, 0.86f), A(LAmber, 0.9f), 0.25f, 3);
@@ -604,14 +604,16 @@ namespace BrawlCircuit
             pedestals?.SetYaw(5, custYaw); // (after the preview: its pedestal exists by now)
             var hint = new Rect(stage.center.x - 220, stage.yMax - 70, 440, 54);
             LPlate(hint, A(LNavy, 0.75f), A(LCyan, 0.8f), 0.25f, 2);
-            HText(hint, (Controllers.Pads().Count > 0 ? "LB  ◄" : "Q  ◄") + "  ROTATE  " + (Controllers.Pads().Count > 0 ? "►  RB" : "►  E"), 32, LWhite);
+            HText(hint, (UsePadGlyphs ? "LB  ◄" : "Q  ◄") + "  ROTATE  " + (UsePadGlyphs ? "►  RB" : "►  E"), 32, LWhite);
             custHoverAlt = -1;
 
             // which fighter: LEFT / RIGHT
             var fr = new Rect(1040, 186, 820, 84);
             const string fid = "custFighter";
-            HubItem(fid, fr, true);
+            bool fpress = HubItem(fid, fr, true);
             int side = HubSideOf(fid);
+            // a click (or ENTER) on the box steps too: the left arrow's half back, anywhere else forward
+            if (fpress) side = hubMouse && Event.current.mousePosition.x < fr.x + 120 ? -1 : 1;
             float ff = LFocusAmt(fid);
             LPlate(fr, Color.Lerp(A(LNavy, 0.88f), LAmber, ff), A(LCyan, 0.9f * (1 - ff)));
             HTex(new Rect(fr.x + 70, fr.y + 6, 72, 72), HubPortrait(customId), Color.white, ScaleMode.ScaleToFit);
@@ -749,6 +751,9 @@ namespace BrawlCircuit
 
         // CUSTOMIZE's turn: LB / RB or the right stick (Q / E on the keyboard) spin the fighter, a mouse drag over them
         // turns them by hand (nothing turns them on its own); the speed eases in and out.
+        // The turn that has a fighter face the customize camera when they come on (0 left them showing their back).
+        const float CustFaceYaw = -160;
+
         void TurnCustom(Rect stage)
         {
             float dt = Mathf.Min(0.05f, Time.unscaledDeltaTime), want = 0;

@@ -46,6 +46,7 @@ namespace BrawlCircuit.View
         public Dictionary<string, (string clip, float impact)> moves = new Dictionary<string, (string, float)>(); // ...and for some moves' anims (Beast Boy's animal forms)
         public bool runTurnInClip; // the runTurn clip turns the body around itself (the view doesn't spin it)
         public bool turnInClip;    // ...and the turn clip too (Smash Ultimate's: it starts turned back and swings round into the new facing)
+        public bool djumpFlip;     // the double jump adds a front flip (the view turns the whole body over, about its middle)
         public bool fullLanding;   // the land clip plays at its own speed, on past the landing lag while standing still
         public bool crouchPlay;    // the crouch clip plays from the top as they crouch, then holds its last frame (their own squat)
         public Dictionary<string, Vector3> crouchTuck = new Dictionary<string, Vector3>(); // bones shrunk toward their joints while crouched (WALL-E's cube)
@@ -240,6 +241,7 @@ namespace BrawlCircuit.View
                 if (mo2 != null && mo2.Count == 3) p.maskOffset = new Vector3((float)(double)mo2[0], (float)(double)mo2[1], (float)(double)mo2[2]);
                 p.runTurnInClip = Json.Bool(kv.Value, "runTurnInClip");
                 p.turnInClip = Json.Bool(kv.Value, "turnInClip");
+                p.djumpFlip = Json.Bool(kv.Value, "djumpFlip");
                 p.fullLanding = Json.Bool(kv.Value, "fullLanding");
                 p.crouchPlay = Json.Bool(kv.Value, "crouchPlay");
                 var tk = Json.Obj(kv.Value, "crouchTuck");

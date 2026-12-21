@@ -6,6 +6,12 @@
 //     a foot that is down stays where it touched the floor instead of skating with the body (two-bone IK on the leg). If
 //     the body pulls it further than a small slack, the anchor is dragged along, so it never pops. A lifted foot lets go,
 //     and the leg eases back to the clip over a few frames.
+//   * Air legs: in the air the knees come up (two-bone IK on each leg, the knee bending forward): most of the way on
+//     the way up from a jump, less coming down, nearly straight in a fast fall, and into a ball on the double jump. Only
+//     a leg that hangs straight down and isn't already bent is tucked, so a kick (a leg out in front or behind) or a
+//     clip's own bent knee is left as it is. Lets go over a few frames on landing.
+//   * Holding a grab: the chest heaves (a breath about every second) and the shoulders strain a little, so a long hold
+//     isn't a frozen frame.
 //   * Springs: chains of loose parts (Koko's tail, his backpack arms) lag behind the body and overshoot as it stops,
 //     a damped spring per bone on the point its child sits at. The backpack arms let go during moves (their strikes are
 //     the clips' own); the tail keeps half its swing in a move.
@@ -184,6 +190,109 @@ namespace BrawlCircuit.View
             SaveBase(lo);
             up.rotation = Quaternion.FromToRotation(b - a, knee - a) * up.rotation;
             lo.rotation = Quaternion.FromToRotation(end.position - lo.position, (a + dir * d) - lo.position) * lo.rotation;
+        }
+
+        // --- Air legs -----------------------------------------------------------------------------------------------
+        float airTuck; // how far the knees are drawn up now (0..1, eased)
+
+        float AirTuckTarget(Fighter f)
+        {
+            if (f.grounded || f.hitlag > 0 && f.state == FState.HITSTUN) return 0;
+            switch (f.state)
+            {
+                case FState.AIR:
+                    if (curKey == "djump") return 1f;                             // the double jump: a ball
+                    if (f.fastFalling) return 0.15f;
+                    if (f.vy > 0) return Mathf.Lerp(0.45f, 0.8f, Mathf.Clamp01((float)f.vy / 2.5f)); // rising: knees up
+                    return 0.4f;
+                case FState.AIR_ATTACK: return 0.55f;
+                case FState.SPECIAL: return 0.45f;
+                case FState.AIR_DODGE: return 0.6f;
+                case FState.FALL_SPECIAL: return 0.3f;
+                case FState.LEDGE_JUMP: return 0.7f;
+                default: return 0;
+            }
+        }
+
+        void UpdateAirLegs(Fighter f, float dtFrames)
+        {
+            if (!plantFound || plantL == null || plantR == null) return;
+            float target = AirTuckTarget(f);
+            // in fast (a few frames) and out over about five, out faster on landing so the feet meet the floor
+            float rate = target > airTuck ? 1 / 4f : f.grounded ? 1 / 2.5f : 1 / 6f;
+            airTuck = Mathf.MoveTowards(airTuck, target, dtFrames * rate);
+            if (airTuck <= 0.01f) return;
+            var space = root.transform.parent;
+            Vector3 up = space != null ? space.up : Vector3.up;
+            Vector3 fwd = (space != null ? space.right : Vector3.right) * f.facing;
+            AirLeg(plantL, airTuck * 0.85f, up, fwd);
+            AirLeg(plantR, airTuck, up, fwd);
+        }
+
+        void AirLeg(FootLock fl, float w, Vector3 up, Vector3 fwd)
+        {
+            Vector3 a = fl.up.position, b = fl.lo.position, c = fl.end.position;
+            var leg = c - a;
+            float L = leg.magnitude;
+            if (L < 1e-4f) return;
+            // only a leg hanging down, and only as much as the clip hasn't bent it already
+            float hang = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.35f, 0.8f, Vector3.Dot(leg / L, -up)));
+            float bent = Vector3.Angle(b - a, c - b);
+            float eff = w * hang * (1 - Mathf.Clamp01(bent / 110f));
+            if (eff <= 0.01f) return;
+            var target = c + up * (0.45f * L * eff) + fwd * (0.16f * L * eff);
+            TwoBoneToPole(fl.up, fl.lo, fl.end, target, fwd);
+        }
+
+        // As TwoBoneTo, but the knee goes toward `pole` (a straight leg has no bend of its own to follow).
+        void TwoBoneToPole(Transform up, Transform lo, Transform end, Vector3 target, Vector3 pole)
+        {
+            Vector3 a = up.position, b = lo.position, c = end.position;
+            float l1 = (b - a).magnitude, l2 = (c - b).magnitude;
+            if (l1 < 1e-4f || l2 < 1e-4f) return;
+            var toT = target - a;
+            float d = Mathf.Clamp(toT.magnitude, Mathf.Abs(l1 - l2) + 1e-3f, l1 + l2 - 1e-3f);
+            var dir = toT.normalized;
+            var bend = pole - Vector3.Dot(pole, dir) * dir;
+            if (bend.sqrMagnitude < 1e-8f) return;
+            bend.Normalize();
+            float ca = Mathf.Clamp((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1);
+            var knee = a + l1 * (ca * dir + Mathf.Sqrt(Mathf.Max(0, 1 - ca * ca)) * bend);
+            SaveBase(up);
+            SaveBase(lo);
+            up.rotation = Quaternion.FromToRotation(b - a, knee - a) * up.rotation;
+            lo.rotation = Quaternion.FromToRotation(end.position - lo.position, (a + dir * d) - lo.position) * lo.rotation;
+        }
+
+        // --- Grab hold ----------------------------------------------------------------------------------------------
+        Transform breathChest, breathSpine;
+        bool breathFound;
+        float breathW;
+
+        void UpdateHoldBreath(Fighter f, float time, float dtFrames)
+        {
+            bool on = f.state == FState.GRAB_HOLD && f.hitlag == 0;
+            breathW = Mathf.MoveTowards(breathW, on ? 1 : 0, dtFrames / 8f);
+            if (breathW <= 0.001f) return;
+            if (!breathFound)
+            {
+                breathFound = true;
+                bones.TryGetValue("chest", out breathChest);
+                bones.TryGetValue("spine", out breathSpine);
+            }
+            var axis = ScreenPlaneAxis();
+            float breath = Mathf.Sin(time * 5.5f), strain = Mathf.Sin(time * 13f + 0.7f) * Mathf.Sin(time * 2.3f);
+            float a = (3.5f * breath + 1.2f * strain) * breathW * f.facing;
+            if (breathSpine != null)
+            {
+                SaveBase(breathSpine);
+                breathSpine.rotation = Quaternion.AngleAxis(a * 0.4f, axis) * breathSpine.rotation;
+            }
+            if (breathChest != null)
+            {
+                SaveBase(breathChest);
+                breathChest.rotation = Quaternion.AngleAxis(a * 0.6f, axis) * breathChest.rotation;
+            }
         }
 
         // --- Springs ------------------------------------------------------------------------------------------------

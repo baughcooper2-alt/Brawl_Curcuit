@@ -58,5 +58,33 @@ namespace BrawlCircuit.View
             surgeLight.intensity = 1.6f + 1.6f * p;
             return c * (0.16f + 0.28f * p);
         }
+
+        // Charging a smash: the rim light pulses white, quicker and brighter as the charge builds (a light outline, so the
+        // pose stays readable; the swirl round them is kept small and faint: EffectsView.Moves.cs). A full Surge Meter owns
+        // the rim light, so it wins.
+        Color[] chargeRimWas;
+        void UpdateChargeRim(Fighter f, float time)
+        {
+            var mv = f.move != null && f.charging && Swinging(f.state) ? def.Move(f.move) : null;
+            bool on = mv != null && mv.HasCharge && rimWas == null;
+            if (!on)
+            {
+                if (chargeRimWas != null)
+                {
+                    for (int i = 0; i < mats.Count && i < chargeRimWas.Length; i++) if (mats[i] != null) mats[i].SetColor("_Rim", chargeRimWas[i]);
+                    chargeRimWas = null;
+                }
+                return;
+            }
+            if (chargeRimWas == null)
+            {
+                chargeRimWas = new Color[mats.Count];
+                for (int i = 0; i < mats.Count; i++) chargeRimWas[i] = mats[i] != null && mats[i].HasProperty("_Rim") ? mats[i].GetColor("_Rim") : Color.black;
+            }
+            float k = (float)mv.ChargeFraction(f.chargeFrames);
+            float p = 0.5f + 0.5f * Mathf.Sin(time * (10 + 14 * k));
+            var c = Color.Lerp(new Color(1f, 0.95f, 0.75f), Color.white, k) * (0.6f + (0.8f + 0.8f * k) * p);
+            for (int i = 0; i < mats.Count; i++) if (mats[i] != null) mats[i].SetColor("_Rim", Color.Lerp(chargeRimWas[i], c, 0.5f + 0.5f * k));
+        }
     }
 }

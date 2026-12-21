@@ -743,6 +743,7 @@ namespace BrawlCircuit.Sim
             v.lastHitBy = attacker;
             v.ledgeFresh = true;
             v.airdodgeUsed = false;
+            v.airdodges = 0;
             v.usedAir.Clear();
             v.hoverUsed = 0;
             v.fastFalling = false;

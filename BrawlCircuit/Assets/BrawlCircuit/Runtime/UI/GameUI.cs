@@ -927,10 +927,27 @@ namespace BrawlCircuit
 
         void Hints(float y, float centreX, params (string key, string what)[] items)
         {
+            // on the keyboard the hints name its keys, not a controller's buttons
+            if (Event.current.type == EventType.Repaint) TrackInputDevice();
+            if (!UsePadGlyphs)
+                for (int i = 0; i < items.Length; i++) items[i].key = KeyboardHint(items[i].key);
             float total = 0;
             foreach (var (k, t) in items) total += HintWidth(k, t) + 16;
             float x = centreX - (total - 16) / 2;
             foreach (var (k, t) in items) x = HintAt(x, y, k, t) + 16;
+        }
+
+        static string KeyboardHint(string pad)
+        {
+            switch (pad)
+            {
+                case "A": return "ENTER";
+                case "B": return "ESC";
+                case "START": return "ESC";
+                case "D-PAD": return "ARROWS";
+                case "STICK": return "MOUSE";
+                default: return pad;
+            }
         }
 
         // The stage grid (the stage panel on the fighter select opens it): every stage's picture and name, Random

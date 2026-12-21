@@ -106,18 +106,20 @@ class Rig:
         for c in a['channels']:
             if c['target']['path'] != 'rotation': continue
             s = a['samplers'][c['sampler']]
-            # (only linear keys are read right: a cubic spline stores 3 values a key, a step holds; neither is baked here)
-            if s.get('interpolation', 'LINEAR') != 'LINEAR':
-                raise ValueError('%s: %s keys (only LINEAR is supported)' % (clip, s['interpolation']))
+            # (linear keys are blended, step keys held; a cubic spline stores 3 values a key and isn't baked here)
+            interp = s.get('interpolation', 'LINEAR')
+            if interp not in ('LINEAR', 'STEP'):
+                raise ValueError('%s: %s keys (only LINEAR and STEP are supported)' % (clip, interp))
             t = acc(self.j, self.b, s['input'])[:, 0]; q = acc(self.j, self.b, s['output'])
-            tracks[c['target']['node']] = (t, q); dur = max(dur, float(t[-1]))
+            tracks[c['target']['node']] = (t, q, interp == 'STEP'); dur = max(dur, float(t[-1]))
         n = max(2, int(round(dur * 60)) + 1)
         times = np.arange(n) / 60.0
         local = np.repeat(self.rest[None], n, 0)
-        for node, (t, q) in tracks.items():
+        for node, (t, q, step) in tracks.items():
             idx = np.clip(np.searchsorted(t, times) - 1, 0, len(t) - 2) if len(t) > 1 else np.zeros(n, int)
             if len(t) == 1: local[:, node] = q[0]; continue
             u = ((times - t[idx]) / np.maximum(t[idx + 1] - t[idx], 1e-9)).clip(0, 1)[:, None]
+            if step: u = (u >= 1).astype(u.dtype)  # (a step key holds until the next one)
             q0, q1 = q[idx], q[idx + 1]
             q1 = np.where(np.sum(q0 * q1, -1, keepdims=True) < 0, -q1, q1)
             m = q0 * (1 - u) + q1 * u

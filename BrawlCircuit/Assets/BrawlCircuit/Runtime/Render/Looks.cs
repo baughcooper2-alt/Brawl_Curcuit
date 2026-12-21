@@ -41,7 +41,7 @@ namespace BrawlCircuit.Render
                 case "fantasy": soft = 0.14f; band2 = 0.35f; spec = 0.12f; gloss = 36; break;
                 case "plastic": soft = 0.08f; spec = 0.3f; gloss = 60; break;
                 case "pixel": soft = 0; spec = 0; break;
-                case "painted": soft = 0.42f; spec = 0.35f; gloss = 40; metal = 0.7f; outMix = 0.55f; break;
+                case "painted": soft = 0.24f; spec = 0.35f; gloss = 40; metal = 0.7f; outMix = 0.55f; break; // (a firmer step between lit and shade: closer to the key art's cel look)
             }
             bool painted = look == "painted";
             m.SetFloat(Sat, painted ? 1.05f : 1.3f);

@@ -50,6 +50,8 @@ namespace BrawlCircuit
         {
             string net = HudNetworks[HudNetworkIndex];
             if (net != "random") return net;
+            // (training keeps the look of the last match, or the flat BCSN one: the HUD never changes style just for training)
+            if (game.training) return hudRolled ?? "bcsn";
             if (world != hudRolledFor)
             {
                 hudRolledFor = world;

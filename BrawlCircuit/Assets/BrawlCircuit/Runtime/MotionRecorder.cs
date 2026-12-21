@@ -20,6 +20,7 @@ namespace BrawlCircuit
     {
         public static bool Running;
         public int width = 960, height = 540;
+        public bool survey; // Shift+F7: every state and move too (MotionRun.Survey), not only the six runs
 
         public static string OutRoot => Application.isEditor
             ? Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Captures", "MotionRuns"))
@@ -67,9 +68,9 @@ namespace BrawlCircuit
             var summary = new StringBuilder($"Frame Lab recorder: {charId} (dummy {world.fighters[dummy].charId}) on {world.Stage.id}, {System.DateTime.Now:yyyy-MM-dd HH:mm}\n\n");
             game.Toast("Recording the motion runs (F7)...", 2);
 
-            foreach (var id in MotionRun.Ids)
+            foreach (var id in survey ? MotionRun.Survey(GameData.Character(charId)) : new System.Collections.Generic.List<string>(MotionRun.Ids))
             {
-                string dir = Path.Combine(root, id);
+                string dir = Path.Combine(root, id.Replace(':', '_'));
                 Directory.CreateDirectory(dir);
                 foreach (var old in Directory.GetFiles(dir, "*.png")) File.Delete(old);
                 game.SetFrameStep(true);
@@ -83,7 +84,7 @@ namespace BrawlCircuit
                 var subject = world.fighters[run.Subject];
                 float h = (float)GameData.Character(subject.charId).height;
                 float startY = (float)subject.y;
-                bool trackY = id == "hittech" || id == "ledgegetup";
+                float camY = startY;
                 int n = 0;
                 while (!run.Done && run.t < run.MaxTicks + 40)
                 {
@@ -93,8 +94,9 @@ namespace BrawlCircuit
                     var keepPos = cam.transform.position;
                     var keepRot = cam.transform.rotation;
                     var keepRect = cam.rect;
-                    float dist = 1.7f * h / Mathf.Tan(cam.fieldOfView * Mathf.Deg2Rad / 2);
-                    var at = new Vector3((float)subject.x, (trackY ? (float)subject.y : startY) + h * 0.55f, 0);
+                    float dist = 1.2f * h / Mathf.Tan(cam.fieldOfView * Mathf.Deg2Rad / 2);
+                    camY = Mathf.Lerp(camY, (float)subject.y, 0.25f); // (follows jumps and launches, a little behind)
+                    var at = new Vector3((float)subject.x, camY + h * 0.5f, 0);
                     var rot = Quaternion.Euler(6, 0, 0);
                     cam.transform.SetPositionAndRotation(at + rot * new Vector3(0, 0, -dist), rot);
                     cam.rect = new Rect(0, 0, 1, 1);

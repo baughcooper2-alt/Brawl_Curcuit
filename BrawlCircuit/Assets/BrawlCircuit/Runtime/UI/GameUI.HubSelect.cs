@@ -422,7 +422,7 @@ namespace BrawlCircuit
             }
             string line = pick.seats[1].ready ? "READY" : s0.ready ? "P1: PICK THE CPU'S FIGHTER" : "WAITING";
             HBody(new Rect(cr.x - 20, cr.yMax + 6, cr.width + 40, 30), line, 24, pick.seats[1].ready ? HReady : HSilver);
-            bool pads = Controllers.Pads().Count > 0;
+            bool pads = UsePadGlyphs;
             string join = hands[0] != null && hands[0].pad != null ? (Controllers.Pads().Count > 1 ? "PLAYER 2: PRESS A (OR ENTER) TO JOIN" : "PLAYER 2: PRESS ENTER TO JOIN")
                                                                    : pads ? "PLAYER 2: PRESS A TO JOIN" : "";
             if (join.Length > 0) HBody(new Rect(cr.x - 60, cr.yMax + 40, cr.width + 80, 60), join, 24, LCyan);
@@ -708,7 +708,7 @@ namespace BrawlCircuit
             }
             if (cpu)
             {
-                bool pads = Controllers.Pads().Count > 0;
+                bool pads = UsePadGlyphs;
                 string join = hands[0] != null && hands[0].pad != null ? (Controllers.Pads().Count > 1 ? "PLAYER 2: PRESS A (OR ENTER) TO JOIN" : "PLAYER 2: PRESS ENTER TO JOIN")
                                                                        : pads ? "PLAYER 2: PRESS A TO JOIN" : "";
                 if (join.Length > 0) HBody(new Rect(r.x, r.y - 40, r.width, 36), join, 26, HSilver);

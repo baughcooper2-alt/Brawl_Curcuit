@@ -401,6 +401,8 @@ namespace BrawlCircuit.View
             var sway = Json.Obj(cfg, "sway");
             var swayY = Pair(sway, "y", new Vector2(0, 100));
             var water = Shader.Find("BrawlCircuit/Water");
+            // 0 keeps the legacy scenery look; opt in per map while remastering its assets and lighting.
+            float materialDetail = Mathf.Clamp01((float)Json.Num(cfg, "materialDetail", 0));
             foreach (var r in set.GetComponentsInChildren<Renderer>())
             {
                 var ms = r.materials; // (copies: the template's stay as they are)
@@ -415,6 +417,8 @@ namespace BrawlCircuit.View
                     m.SetVector("_MistY", mistY);
                     m.SetVector("_Haze", haze);
                     string mn = m.name;
+                    if (m.HasProperty("_SceneryMaterialDetail"))
+                        m.SetFloat("_SceneryMaterialDetail", mn.StartsWith("hull_") ? 0 : materialDetail);
                     if (mn.StartsWith("hull_"))
                     {
                         // an outline shell: only its far side, flat (no light or cartoon shading on a line)

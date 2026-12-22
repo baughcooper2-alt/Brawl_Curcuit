@@ -245,7 +245,8 @@ namespace BrawlCircuit.View
                 texList[i] = tex;
             }
             var mats = new List<Material>();
-            var bumped = new HashSet<int>(); // materials with a normal map: their meshes need tangents
+            var bumped = new HashSet<int>(); // fighter materials with a normal map: their meshes need tangents
+            var sceneryBumped = new HashSet<int>(); // stage normals keep their authored hard edges
             foreach (var m in Json.Arr(gltf, "materials") ?? new List<object>())
             {
                 var pbr = Json.Obj(m, "pbrMetallicRoughness");
@@ -274,14 +275,56 @@ namespace BrawlCircuit.View
                     int src = ti >= 0 && ti < textures.Count ? Json.Int(textures[ti], "source", -1) : -1;
                     return src >= 0 && src < texList.Length ? texList[src] : null;
                 }
-                var normalTex = TexOf(Json.Obj(m, "normalTexture"));
-                var ormTex = pbr != null ? TexOf(Json.Obj(pbr, "metallicRoughnessTexture")) : null;
-                // no map but a stated roughness / metalness (the v6 fighters' fur, fists and steel): a one-pixel map of those
-                // values, so the "painted" look's gloss and chrome follow them instead of treating the part as full gloss metal
-                if (ormTex == null && pbr != null && (Json.Has(pbr, "roughnessFactor") || Json.Has(pbr, "metallicFactor")))
-                    ormTex = FlatOrm((float)Json.Num(pbr, "roughnessFactor", 1), (float)Json.Num(pbr, "metallicFactor", 1));
-                if (normalTex != null && made.HasProperty("_BumpMap")) { made.SetTexture("_BumpMap", normalTex); bumped.Add(mats.Count); }
-                if (ormTex != null && made.HasProperty("_OrmMap")) made.SetTexture("_OrmMap", ormTex);
+                if (made.HasProperty("_SceneryMaterialDetail"))
+                {
+                    // Stage-only path: retain the existing fighter map import below. The loader currently supports
+                    // UV0 only; ignore maps authored on another UV set rather than applying them to the wrong UVs.
+                    Texture2D TexUv0(object info) => info != null && Json.Int(info, "texCoord", 0) == 0 ? TexOf(info) : null;
+                    var normalInfo = Json.Obj(m, "normalTexture");
+                    var stageNormal = TexUv0(normalInfo);
+                    if (stageNormal != null)
+                    {
+                        made.SetTexture("_BumpMap", stageNormal);
+                        made.SetFloat("_SceneryNormalStrength", Mathf.Clamp((float)Json.Num(normalInfo, "scale", 1), 0, 2));
+                        sceneryBumped.Add(mats.Count);
+                    }
+                    var mr = pbr != null ? TexUv0(Json.Obj(pbr, "metallicRoughnessTexture")) : null;
+                    if (mr != null)
+                    {
+                        made.SetTexture("_OrmMap", mr);
+                        made.SetFloat("_SceneryHasMR", 1);
+                    }
+                    // Preserve explicit glTF factors. A texture uses glTF's default multiplier of 1; legacy untextured
+                    // stage materials without factors use a conservative rough dielectric instead of unintended chrome.
+                    if (pbr != null)
+                    {
+                        made.SetFloat("_SceneryRoughness", Mathf.Clamp01((float)Json.Num(pbr, "roughnessFactor", mr != null ? 1 : 0.8)));
+                        made.SetFloat("_SceneryMetallic", Mathf.Clamp01((float)Json.Num(pbr, "metallicFactor", mr != null ? 1 : 0)));
+                    }
+                    var aoInfo = Json.Obj(m, "occlusionTexture");
+                    var aoTex = TexUv0(aoInfo);
+                    if (aoTex != null)
+                    {
+                        made.SetTexture("_SceneryAoMap", aoTex);
+                        made.SetFloat("_SceneryAoStrength", Mathf.Clamp01((float)Json.Num(aoInfo, "strength", 1)));
+                    }
+                    var emissive = TexUv0(Json.Obj(m, "emissiveTexture"));
+                    if (emissive != null) made.SetTexture("_SceneryEmissionMap", emissive);
+                    var ef = Json.Arr(m, "emissiveFactor");
+                    if (ef != null && ef.Count >= 3)
+                        made.SetColor("_SceneryEmissionColor", new Color((float)(double)ef[0], (float)(double)ef[1], (float)(double)ef[2], 1));
+                }
+                else
+                {
+                    var normalTex = TexOf(Json.Obj(m, "normalTexture"));
+                    var ormTex = pbr != null ? TexOf(Json.Obj(pbr, "metallicRoughnessTexture")) : null;
+                    // no map but a stated roughness / metalness (the v6 fighters' fur, fists and steel): a one-pixel map of those
+                    // values, so the "painted" look's gloss and chrome follow them instead of treating the part as full gloss metal
+                    if (ormTex == null && pbr != null && (Json.Has(pbr, "roughnessFactor") || Json.Has(pbr, "metallicFactor")))
+                        ormTex = FlatOrm((float)Json.Num(pbr, "roughnessFactor", 1), (float)Json.Num(pbr, "metallicFactor", 1));
+                    if (normalTex != null && made.HasProperty("_BumpMap")) { made.SetTexture("_BumpMap", normalTex); bumped.Add(mats.Count); }
+                    if (ormTex != null && made.HasProperty("_OrmMap")) made.SetTexture("_OrmMap", ormTex);
+                }
                 // Transparent materials (decal cards for eyes, mouths...) render as cut-outs.
                 string alphaMode = Json.Str(m, "alphaMode");
                 if ((alphaMode == "MASK" || alphaMode == "BLEND") && made.HasProperty("_Cutoff"))
@@ -334,11 +377,16 @@ namespace BrawlCircuit.View
                     var mesh = ctx.BuildMesh(prim, skinIdx >= 0);
                     var matIdx = Json.Int(prim, "material", 0);
                     var mat = mats[Mathf.Clamp(matIdx, 0, mats.Count - 1)];
-                    if (bumped.Contains(Mathf.Clamp(matIdx, 0, mats.Count - 1)))
+                    int materialIndex = Mathf.Clamp(matIdx, 0, mats.Count - 1);
+                    if (bumped.Contains(materialIndex))
                     {
                         WeldSeamNormals(mesh);
                         if (mesh.tangents == null || mesh.tangents.Length == 0) mesh.RecalculateTangents();
                     }
+                    // Do not apply the fighter UV-seam smoothing to environment meshes: it can soften beveled edges.
+                    else if (sceneryBumped.Contains(materialIndex) && mesh.uv.Length == mesh.vertexCount &&
+                             mesh.normals.Length == mesh.vertexCount && mesh.tangents.Length != mesh.vertexCount)
+                        mesh.RecalculateTangents();
                     var pgo = new GameObject(nodeGo[i].name + "_p" + pi++);
                     if (skinIdx >= 0)
                     {

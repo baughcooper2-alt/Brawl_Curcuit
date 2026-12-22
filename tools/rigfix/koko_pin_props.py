@@ -4,14 +4,27 @@
 # key (servo arms, pack, jaws, fingers...), the blasters held in the claws (Socket_Claw.L/R, the rig's default "C/C"), and
 # the ammo clips in their pouches (Socket_Pouch.L/R).
 #
-#     python -I koko_pin_props.py <in.glb> <out.glb> <idle clip> <clip prefix>
+#     python -I koko_pin_props.py <in.glb> <out.glb> <idle clip> <clip prefix>[,<clip prefix>...] [<plan.json>]
+#
+# With a plan, a clip that clip_fix.py authored from one base clip only (every key's "from" names the same clip) keeps
+# its blasters where the base clip has them instead: on each frame, held by whichever of the claw or the hand holds that
+# blaster in the base clip at that time, in the same place relative to it. So a gun attack remade with a step and a lean
+# keeps the owner's gun motion (raised, brought round to the hands, fired) on the moved body.
+#
+# (Koko's build: prefixes DudDud_ for the retargeted stand-ins and Koko_V5b_ for the clips clip_fix.py authors.)
 import json, struct, sys, os
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from darwin_rig_v3 import save
 import meshy_retarget as M
 
-src, dst, idle_name, prefix = sys.argv[1:5]
+src, dst, idle_name = sys.argv[1:4]
+prefix = tuple(sys.argv[4].split(','))  # one or more clip-name prefixes, comma-separated
+follow = {}  # authored clip -> its one base clip
+if len(sys.argv) > 5:
+    for a in json.load(open(sys.argv[5], encoding='utf-8')).get('author', []):
+        bases = {k['from'][0] for k in a['keys'] if 'from' in k}
+        if len(bases) == 1: follow[a['name']] = bases.pop()
 j, b = M.load(src)
 b = bytearray(b)
 
@@ -69,6 +82,7 @@ pose0 = {}
 for c in idle['channels']:
     pose0[(c['target']['node'], c['target']['path'])] = acc(idle['samplers'][c['sampler']]['output'])[0]
 PIN = {'gun.l': 'Socket_Claw.L', 'gun.r': 'Socket_Claw.R', 'Clip.L': 'Socket_Pouch.L', 'Clip.R': 'Socket_Pouch.R'}
+HOLD = {'gun.l': ('Socket_Claw.L', 'hand.l'), 'gun.r': ('Socket_Claw.R', 'hand.r')}  # who can hold each blaster
 
 
 def world(i, local, cache):
@@ -87,21 +101,41 @@ for an in j['animations']:
     tmax = float(times[-1])
     tin = add(times.reshape(-1, 1), 'SCALAR', True)
     cin = add(np.array([[0.0], [tmax]]), 'SCALAR', True)
-    vals = {}
-    for key, s in have.items():
-        ti = acc(s['input'])[:, 0]; vo = acc(s['output'])
-        vals[key] = np.stack([np.interp(times, ti, vo[:, k]) for k in range(vo.shape[1])], 1)
+    def sample(chans):
+        out = {}
+        for key, s in chans.items():
+            ti = acc(s['input'])[:, 0]; vo = acc(s['output'])
+            if len(vo) == 3 * len(ti): vo = vo[1::3]  # cubic spline: in-tangent, value, out-tangent per key
+            out[key] = np.stack([np.interp(times, ti, vo[:, k]) for k in range(vo.shape[1])], 1)
+        return out
+    vals = sample(have)
+    ref = None
+    if an['name'] in follow:
+        ra = next(a for a in j['animations'] if a['name'] == follow[an['name']])
+        ref = sample({(c['target']['node'], c['target']['path']): ra['samplers'][c['sampler']] for c in ra['channels']
+                      if c['target']['path'] in ('translation', 'rotation', 'scale')})
     for f in range(len(times)):
         def local(i):
             out = []
             for p in ('translation', 'rotation', 'scale'):
                 v = vals.get((i, p)); out.append(v[f] if v is not None else pose0.get((i, p), base[i][p]))
             return out
-        cache = {}
+        def local_ref(i):
+            out = []
+            for p in ('translation', 'rotation', 'scale'):
+                v = ref.get((i, p)); out.append(v[f] if v is not None else pose0.get((i, p), base[i][p]))
+            return out
+        cache, rcache = {}, {}
         for g, sock in PIN.items():
             gi, si = idx[g], idx[sock]
             pw = world(par[gi], local, cache) if gi in par else np.eye(4)
-            L = np.linalg.inv(pw) @ world(si, local, cache)
+            if ref is not None and g in HOLD:
+                # held where the base clip holds it: by the nearer of claw and hand, at the same offset from it
+                Gr = world(gi, local_ref, rcache)
+                h = min((idx[x] for x in HOLD[g]), key=lambda x: np.linalg.norm(world(x, local_ref, rcache)[:3, 3] - Gr[:3, 3]))
+                L = np.linalg.inv(pw) @ world(h, local, cache) @ np.linalg.inv(world(h, local_ref, rcache)) @ Gr
+            else:
+                L = np.linalg.inv(pw) @ world(si, local, cache)
             sc = np.linalg.norm(L[:3, :3], axis=0)
             for p, v in (('translation', L[:3, 3]), ('rotation', mq(L[:3, :3] / sc)), ('scale', sc)):
                 vals.setdefault(('pin', gi, p), []).append(v)

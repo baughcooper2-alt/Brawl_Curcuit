@@ -7,6 +7,10 @@
 #   "copy": [{"from": "<clip>", "to": "<new clip>"}]
 #       A new clip with the same keys, its own copy of the rotation values (so later steps can change one and not the
 #       other). The new values go at the end of the binary buffer; nothing already there moves.
+#   "author": [{"name": "<new clip>", "frames": 30, "keys": [...]}]   (with "hinges" and "scale" at the plan's top level)
+#       A new clip made from key poses by author.py (see there): the base clips' poses with the body turned and the arms
+#       and legs placed by two-bone IK, eased between keys and written down at 60 fps. Runs first, so every later step can
+#       work on it too (a "ground" entry keeps it out of the floor).
 #   "retarget": [{"to": "<idle clip>", "from_ends": {"<old clip>": 0 | -1, ...}, "bones": ["upperarm.l", ...],
 #                 "clips": ["<old clip>", ...]}]
 #       The old clips' pose for each bone is taken as the mean of the listed keys (old clips that start or end standing).
@@ -32,6 +36,7 @@
 #       keys each side, or the clip's own cap in "windows"): the keys in between are re-made as a slerp between the
 #       window's ends. An out-and-back spike disappears; a real fast swing still happens, over a few more frames.
 #       Attacks whose fast swing is the hit itself belong in "skip", so the strike stays on its active frames.
+#       Clips made by "author" are always skipped: they are built continuous, so a fast step in one is the strike.
 #   "pose_from": [{"clip": "<clip>", "bones": [...], "src": ["<clip>", <key>], "env": [0.05, 0.3, 0.75, 0.95]}]
 #       Blends the listed bones toward another clip's pose at one key (a clenched fist from another move) by a trapezoid
 #       over the clip's time: in from env[0] to env[1], held, out from env[2] to env[3]. A channel with too few keys for
@@ -71,6 +76,23 @@
 #       body held forward they would face backward, twisted half a turn at the hip). Bones named in "follow" (below a
 #       "keep" bone) are turned back with the body after all (feet that stepped round with the hips). Runs before "match",
 #       so a "match" entry can then ease the limbs onto the next clip's pose by the end.
+#   "ground": [{"clip": "<clip>", "scale": 25.19, "tol": 0.3, "mode": "lift" | "settle", "skip": ["tail"]}]
+#       Keeps the skinned body out of the floor (world y 0). It poses the mesh at each key of the hips' translation (after
+#       every step above) and finds its lowest point, leaving out vertices led by bones whose names start with a "skip"
+#       entry (Koko's tail). "lift" raises the hips where the body sinks more than `tol` game units (`scale`: game units per
+#       model unit), the lift spread over the keys around (at most `slope` game units a key, default 0.6) so it eases in and out and
+#       never falls short. "settle" lowers the
+#       whole clip so its lowest point over the clip meets the floor (a grounded clip that floats). The hips move in their
+#       parent's space along the world's up, so the root rule keeps the change. A clip with no hips translation gets one.
+#       Runs after "climb", before "retime".
+#   "rehinge": ["<clip>", ...]   (with "hinges" at the plan's top level)
+#       Puts each clip's elbows and knees back on their hinges in place (author.py's rehinge): every joint stays where it
+#       is and every hand and foot faces the same way; only the arm and leg bones' roll about their length changes, so a
+#       joint that bent sideways bends about its hinge. Runs after "ground", before "retime".
+#   "rehinge_joint": ["<clip>", ...]   (with "hinges" at the plan's top level)
+#       For limbs bent against their hinge (a knee bent backward): every shoulder / hip, wrist / ankle and the way each
+#       hand and foot faces stay put, and the elbow / knee moves round to the side its hinge bends to (mirrored across the
+#       hip-ankle line), instead of the bone rolling half a turn. Runs after "rehinge".
 #   "retime": [{"clip": "<clip>", "map": [[0, 0], [12, 3], [20, 11]]}]
 #       Moves a clip's keys in time: "map" is [old frame, new frame] points (60 fps), joined by straight lines and carried on
 #       past the last point at the same speed. Squeezes a still lead-in (frames 0-12 into 0-3 above) so a clip played over a
@@ -95,7 +117,7 @@
 #
 # Apart from "copy", "translate" and "climb", only rotation key values change, in the binary buffer in place: the key times, counts, meshes,
 # skin and every other byte stay as they are. Every change is printed. An output accessor that two channels share is never edited.
-import json, struct, sys
+import json, os, struct, sys
 import numpy as np
 
 
@@ -617,10 +639,75 @@ def climb(g, spec):
         before[:, fw].min() * sc, before[:, fw].max() * sc, rv[:, fw].min() * sc, rv[:, fw].max() * sc))
 
 
+def hips_translation(g, clip, node):
+    """(sampler, times, values) of a node's translation in a clip; adds a channel holding its rest position if it has none."""
+    a = g.anims[clip]
+    ch = [c for c in a['channels'] if c['target']['node'] == node and c['target']['path'] == 'translation']
+    if not ch:
+        ins = max({sm['input'] for sm in a['samplers']}, key=lambda i: g.j['accessors'][i]['count'])
+        like = next(i for i, ac in enumerate(g.j['accessors']) if ac['type'] == 'VEC3' and ac['componentType'] == 5126)
+        n = g.j['accessors'][ins]['count']
+        rest = np.array(g.j['nodes'][node].get('translation', [0, 0, 0.0]))
+        out = g.add_accessor(like, np.repeat(rest[None], n, 0))
+        a['samplers'].append({'input': ins, 'output': out, 'interpolation': 'LINEAR'})
+        a['channels'].append({'sampler': len(a['samplers']) - 1, 'target': {'node': node, 'path': 'translation'}})
+        g.json_dirty = True
+        ch = [a['channels'][-1]]
+    sm = a['samplers'][ch[0]['sampler']]
+    if sm['output'] in g.shared:
+        sm['output'] = g.add_accessor(sm['output'], g.read(sm['output'])); g.json_dirty = True
+        uses = {}
+        for an in g.j['animations']:
+            for x in an['samplers']: uses[x['output']] = uses.get(x['output'], 0) + 1
+        g.shared = {k for k, v in uses.items() if v > 1}
+    return sm, g.read(sm['input'])[:, 0], g.read(sm['output'])
+
+
+def ground(g, spec, poser):
+    clip = spec['clip']; node = g.index[spec.get('node', 'hips')]
+    sc = float(spec['scale']); tol = float(spec.get('tol', 0.3)) / sc; mode = spec.get('mode', 'lift')
+    skip = tuple(spec.get('skip', []))
+    b = poser.body
+    keep = np.array([not g.names[int(d)].startswith(skip) for d in b['dom']]) if skip else np.ones(len(b['pos']), bool)
+    sm, t, v = hips_translation(g, clip, node)
+    T, R, S = poser.local(clip, t); W = poser.world(T, R, S)
+    low = poser.skin(W)[:, keep, 1].min(1)
+    if mode == 'settle':
+        L = np.full(len(t), -max(0.0, low.min()))
+    else:
+        raw = np.maximum(0.0, -tol - low)
+        # the least lift that is never short and changes by at most `slope` game units a key (eases in and out of a dip
+        # without raising the keys around it more than that), then softened a little
+        sl = float(spec.get('slope', 0.6)) / sc; L = raw.copy()
+        for i in range(1, len(L)): L[i] = max(L[i], L[i - 1] - sl)
+        for i in range(len(L) - 2, -1, -1): L[i] = max(L[i], L[i + 1] - sl)
+        for _ in range(2): L = np.maximum(raw, np.convolve(np.r_[L[:1], L, L[-1:]], np.array([1, 2, 1.0]) / 4, 'valid'))
+    p = poser.parent[node]
+    for i in range(len(t)):
+        if abs(L[i]) < 1e-9: continue
+        M = W[i, p, :3, :3] if p >= 0 else np.eye(3)
+        v[i] = v[i] + np.linalg.solve(M, np.array([0, L[i], 0]))
+    g.write(sm['output'], v)
+    T, R, S = poser.local(clip, t); low2 = poser.skin(poser.world(T, R, S))[:, keep, 1].min(1)
+    print('ground %-34s %-6s lowest %.2f -> %.2f, highest low %.2f -> %.2f (game units), %d keys moved' % (
+        clip, mode, low.min() * sc, low2.min() * sc, low.max() * sc, low2.max() * sc, int((np.abs(L) > 1e-9).sum())))
+
+
 def main(src, dst, plan_path):
     g = Glb(src); plan = json.load(open(plan_path, encoding='utf-8'))
     for c in plan.get('copy', []):
         if c['to'] not in g.anims: g.copy_clip(c['from'], c['to']); print('copy %s -> %s' % (c['from'], c['to']))
+    if plan.get('author'):
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from skin_eval import Poser
+        import author as au
+        poser = Poser(g); nodes = sorted({int(n) for n in poser.body['joints']})
+        for spec in plan['author']:
+            spec = dict(spec, hinges=spec.get('hinges') or plan.get('hinges'), scale=spec.get('scale') or plan.get('scale'))
+            T, R = au.author(g, spec, poser)
+            bases = sorted({k['from'][0] for k in spec['keys'] if 'from' in k})
+            au.write_clip(g, spec['name'], T, R, nodes, g.index['hips'], bases, au.author.last_S)
+            print('author %-34s %d frames from %d keys' % (spec['name'], int(spec['frames']), len(spec['keys'])))
     for spec in plan.get('retarget', []): retarget(g, spec)
     for spec in plan.get('hold_start', []): hold_start(g, spec)
     for clip in plan.get('seams', []): seam(g, clip)
@@ -630,7 +717,8 @@ def main(src, dst, plan_path):
     if df:
         clips = list(g.anims) if df.get('clips', '*') == '*' else df['clips']
         for clip in clips:
-            if clip not in df.get('skip', []):
+            # (an authored clip is built continuous: a fast step in it is a strike, not a flip, so deflip leaves it alone)
+            if clip not in df.get('skip', []) and clip not in {sp['name'] for sp in plan.get('author', [])}:
                 deflip(g, clip, float(df.get('limit', 75)), int(df.get('windows', {}).get(clip, df.get('window', 6))))
     for spec in plan.get('chain', []): chain(g, spec)
     for spec in plan.get('pose_from', []): pose_from(g, spec)
@@ -638,6 +726,21 @@ def main(src, dst, plan_path):
     if plan.get('unroll'): unroll(g, plan['unroll'])
     for spec in plan.get('translate', []): translate(g, spec)
     for spec in plan.get('climb', []): climb(g, spec)
+    if plan.get('ground'):
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from skin_eval import Poser
+        poser = Poser(g)
+        for spec in plan['ground']: ground(g, spec, poser)
+    if plan.get('rehinge'):
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from skin_eval import Poser
+        import author as au
+        au.rehinge(g, {'clips': plan['rehinge'], 'hinges': plan['hinges']}, Poser(g))
+    if plan.get('rehinge_joint'):
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from skin_eval import Poser
+        import author as au
+        au.rehinge(g, {'clips': plan['rehinge_joint'], 'hinges': plan['hinges']}, Poser(g), move_joint=True)
     for spec in plan.get('retime', []): retime(g, spec)
     g.save(dst)
 

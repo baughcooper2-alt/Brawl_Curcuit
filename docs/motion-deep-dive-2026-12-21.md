@@ -548,14 +548,112 @@ Script work first (no new art needed), then the list for the model owner.
 - Still open from earlier batches: batch 1 step 4 (the floor-contact rows) and batch 2's hands passing through the
   body on the old `Darwin_*` clips. Neither was done in batch 4.
 
+**Batch 5: new clips made in code, floor contact, joints (in progress 2026-12-22, not committed, awaiting play-test)**
+
+The owner asked for the ART rows to be made rather than waited for. The Move Lab's Bake writes only runtime `custom::`
+clips (to `data/custom_anims`, which can't ship), so the new clips are authored in Python, inside the same byte-exact
+rebuild as every other fix. No outside motion data was used: the key poses are written by hand from how gorillas and
+monkeys move.
+
+- New `tools/rigfix/author.py` and `clip_fix.py` step `author` (runs first). A clip is a list of keys: a base pose
+  (`"from": [clip, frame]`), the hips' offset, body bends (hips, spine, chest, head as pitch, yaw, roll) and where each
+  hand and foot goes, in game units in the fighter's frame. Between keys:
+  - each hand travels on an arc about its shoulder (direction and reach eased apart), not a straight line through the
+    chest; a limb a key leaves out follows the base clip, eased in and out;
+  - each arm and leg is solved on its own hinge (the learned elbow and knee axes in the plan's `hinges`), with no roll
+    about its length beyond the base pose's own, and a soft reach limit so the elbow never snaps straight;
+  - an automatic keep-out pushes each hand and forearm out of the head, chest, hips and legs (capsules fitted to the
+    mesh), never deeper than the base pose already has them, smoothed over the frames so the hand eases round.
+- Authored clips are 1:1 in game frames, so a move's impact in `models.json` is its first active frame over its total.
+- `clip_fix.py` step `ground` (floor contact): lifts the hips where the body sinks under the floor, eased over the keys
+  around. It is used on Koko's four floor rolls (lowest point -5.7 before, -0.3 after). The 2.4 rows for Darwin were
+  fixed by the re-authored clips and `rehinge_joint` (body under the floor 22 to 12, table below), not all of them.
+- `clip_fix.py` step `rehinge`: puts sideways elbows and knees back on their hinges in place (every joint stays put and
+  every hand and foot faces the same way; only the bones' roll changes). Step `rehinge_joint` fixes the backward ones by
+  moving the joint: the hip and ankle stay put and the knee comes round to the front (mirrored across the hip-ankle line,
+  on the rest pose's hinge plane, with the shin untwisted on the thigh), eased in and out over each clip's first and last
+  4 frames so its neighbours still meet it.
+- Darwin, re-authored on the v3 body (`Darwin_V5_*`, in `darwin_v3_cleanup.json`):
+  - utilt (overhead swat beside the brain dome), jab 3 (two-palm shove up), back throw (heave over the shoulder with a
+    turn of the trunk), both getup attacks (swipes on the way up);
+  - nair, dair, bair, uair on the fall pose (guard, then a real strike: double-fist hammer, back fist, two-arm sweep up);
+  - counter hit, Amp neutral, side and down specials and the burst (the old `Darwin_*` clips on the old body);
+  - the Circuit Breaker strikes (palm heel, overhand hammer, push kick, the double-fist launcher) and the amped up
+    special (coil, spring, burst out arms wide) and its air version (two-arm sweep up).
+  - `breakerMate` in `models.json` is never read: the move plays the `breaker` key (`m.anim`), so it was left alone.
+  - The wind-ups of the strikes are kept under 75 degrees a frame: `clip_fix`'s `deflip` (run on every clip) smooths
+    any faster step as a flip and was eating the first frame of a one-frame wind-up.
+- Darwin, fixed in place: `rehinge` on 18 clips (fall, jump, double jump, lying, getup, spot dodge, run start, helpless
+  fall and land, initial dash, fsmash, dsmash, ledge attack, rock volley, both disc supers, banana pickup, emote);
+  `rehinge_joint` on both rolls, both tech rolls, tumble, run turn, dash turn, and the legs of ledge catch and ledge roll
+  (hanging from the ledge the arms point straight up, where the rest roll is undefined, so they stay as they were).
+- Koko: jab 1 and jab 2 are new step-in jabs (`Koko_V5b_jab_1/2`): the lead foot steps, the hips drive forward and turn,
+  the other hand stays up as a guard. `keepLunge` gets jab1 and jab2 so the step shows in game. The inner jab box now
+  has the fist in it on its first frame (gap 5.7 to -0.7); the outer box, placed 12 units out, is still 2.1 beyond a
+  4-unit arm: that is the box, a balance call for the owner. `rehinge` on 18 retargeted `DudDud_*` clips (shield set,
+  spot dodge, parry, hit heavy, tumble, thrown, tech set, run turn, captured set) and `rehinge_joint` on the rolls,
+  dizzy, the v5 sprint and the legs of the lie-down.
+- `author.write_clip` keeps every channel the base clips animate (props, the pack, fingers), and
+  `koko_pin_props.py` takes a comma-separated prefix list. Koko's build is now `clip_fix`, then
+  `koko_pin_props.py <out> <out2> Koko_V5_idle DudDud_,Koko_V5b_`.
+- Results, whole clip sets, against the committed models:
+
+  | Darwin | before | now |
+  |---|---|---|
+  | knees and elbows bent backward (all high) | 14 | 0 |
+  | bent sideways | 60 | 11 |
+  | bones wrung about their length (high) | 79 (41) | 38 (11) |
+  | hand or forearm in the body (high) | 135 (60) | 94 (35) |
+  | body under the floor (high) | 22 (9) | 12 (5) |
+
+  Koko, over the 23 clips repaired in place: sideways 26 to 6, backward 12 to 10, wrung (high) 6 to 3, hand in body
+  (high) 9 to 11 (the lie-down's arms meet the moved legs).
+- Handoffs (`audit.py`): every Darwin move that now starts and ends on the idle went from 95-171 degrees to about 10
+  (Breaker set, Amp specials, counter, jab 3). The aerials and the air up special start and end on the fall pose (0
+  degrees against fall). `lie>getUp` rose from 5 to 35 degrees, the cost of putting the lying pose's elbows and knees on
+  their hinges. Koko's FAIL list is unchanged.
+- Hitboxes: every new Darwin clip has a limb in each box on its first active frame.
+- Second pass (2026-12-22):
+  - Authored keys now land. A check of every authored hand and foot key found 13 Darwin clips more than 1 unit off: `deflip`
+    was smoothing the authored strikes (authored clips are now always skipped by it), some trunk turns had the wrong sign
+    (back throw, bair, the getup swipes), and a few targets were out of reach (dair, counter). All are now within 2.5
+    units and 1.1 of the limb's length. Koko's jab hands were past full reach (129 and 138 degree flips); pulled in, no
+    flips left. Darwin's air up specials now end on the helpless fall.
+  - Koko's shield set, spot dodge and rolls: `rehinge_joint` on the hands with a new per-clip `"ease": 0` (fixed on
+    every frame). Backward elbows and knees over the repaired clips: 12 to 2 (the lie-down's knees on its first frames).
+  - Koko's rolls, tech rolls and air dodge (`Koko_V5b_roll`, `_roll_back`, `_tech_roll`, `_tech_roll_back`,
+    `_air_dodge`) are tucked somersaults: chin and knees in, the hips turning round the ball's centre, the tail curled up
+    along the back (it stays within 1.6 units of the floor), the floor rolls lifted by `ground`. The rolls start from
+    the shield hold and end facing the way they started (the view turns him after, as the sim flips his facing).
+  - Koko's double jump (`Koko_V5b_djump`, a tucked front flip off the jetpack), tumble (`Koko_V5b_tumble`, a windmilling
+    loop) and thrown (`Koko_V5b_thrown`, balled up, then flung open into the tumble).
+  - Koko's gun attacks ftilt, fsmash, jab 3, usmash and utilt (`Koko_V5b_*`) keep the owner's clips as the base and add a
+    step in, a lean into the shot and a recoil (fsmash rocks back to load first; usmash and utilt dip and spring up). The
+    servo arms keep their aim while the trunk leans. `keepLunge` now holds jab1, jab2, jab3, ftilt and fsmash.
+  - `koko_pin_props.py` takes the plan as an optional 5th argument: a clip authored from one base clip keeps its
+    blasters held where that clip holds them (by the claw or the hand, whichever is nearer, at the same offset), instead
+    of always in the claws. Koko's build: `clip_fix`, then
+    `koko_pin_props.py <out> <out2> Koko_V5_idle DudDud_,Koko_V5b_ tools/rigfix/plans/koko_v5_cleanup.json`.
+  - `author.py`: body keys may turn other bones (turned in the body's frame); `rehinge_joint` takes `"ease"`.
+- Checks: both models rebuild byte for byte from the plans. Audit: no clip over the flip limit for either fighter;
+  Koko's handoffs over 30 degrees are 26 of 58, as before, except `shield>roll`, now 86 degrees (a socket bone; the
+  body's own gap is smaller) and `airDodge>fall`, now 3. Renders of the rolls, air dodge, double jump, tumble, thrown and
+  the five gun attacks were checked by eye. In the game's Frame Lab (Shift+F7 survey, recordings in
+  `D:\BrawlCircuit_Captures_2026-12-21\MotionRuns_batch5`): Koko's step-in jabs read with no pop, and Darwin's new
+  utilt, back throw, bair and uair play in game. Not yet seen in game: Koko's new rolls, air dodge, double jump, tumble,
+  thrown and gun attacks.
+- Hitboxes that are a balance call, not a clip fix: Koko's outer jab box (12 units out, 2.4 beyond the fist), usmash
+  box 2 (25 units up, 5.3 above the highest gun), fsmash (1.3 short of the muzzle, about as before).
+- Left: Koko's dizzy sway, parry flinch, bair, dair and the jetpack; Darwin's hunched idle and knuckle walk.
+
 **For the model owner (ART), by priority**
 
 - Darwin: a hunched idle and a knuckle walk (2.1). These change the whole kit's look.
-- Darwin: new utilt, back throw and getup attacks with no flips (2.2).
-- Darwin: nair, dair, bair, uair with a real strike (2.2); jab 3 without the T-pose.
-- Darwin: v3-style replacements for the old `Darwin_*` clips (counter, Amp specials, Breaker set).
-- Koko: rolls, tech rolls and air dodge that tumble instead of spin (3.3).
-- Koko: ground attacks with a step and a lean; usmash and utilt that reach their boxes (3.2, 3.3).
+- ~~Darwin: new utilt, back throw and getup attacks with no flips (2.2).~~ Made in batch 5.
+- ~~Darwin: nair, dair, bair, uair with a real strike (2.2); jab 3 without the T-pose.~~ Made in batch 5.
+- ~~Darwin: v3-style replacements for the old `Darwin_*` clips (counter, Amp specials, Breaker set).~~ Made in batch 5.
+- ~~Koko: rolls, tech rolls and air dodge that tumble instead of spin (3.3).~~ Made in batch 5.
+- ~~Koko: ground attacks with a step and a lean; usmash and utilt that reach their boxes (3.2, 3.3).~~ Made in batch 5 (ftilt, fsmash, jab 3, usmash, utilt; usmash box 2 is out of reach by design).
 - Koko: tumble, thrown, dizzy, parry, double jump and the jetpack up special (3.3).
 
 ## Part 5. Scanner notes (what the counts don't mean)

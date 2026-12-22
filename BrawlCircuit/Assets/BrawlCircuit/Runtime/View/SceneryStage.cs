@@ -329,6 +329,15 @@ namespace BrawlCircuit.View
             for (int i = 0; i < cards.Count; i++) cards[i].make(2600 + 10 * i);
         }
 
+        // A set node's name starts with one of the prefixes in the scenery block's list `key`.
+        bool Prefixed(string name, string key)
+        {
+            var list = Json.Arr(cfg, key);
+            if (list == null) return false;
+            foreach (var o in list) if (o is string pre && name.StartsWith(pre)) return true;
+            return false;
+        }
+
         // The modelled set, its materials all SceneryLit with the stage's mist and haze.
         void BuildSet()
         {
@@ -401,6 +410,8 @@ namespace BrawlCircuit.View
             var sway = Json.Obj(cfg, "sway");
             var swayY = Pair(sway, "y", new Vector2(0, 100));
             var water = Shader.Find("BrawlCircuit/Water");
+            // 0 keeps the legacy scenery look; opt in per map while remastering its assets and lighting.
+            float materialDetail = Mathf.Clamp01((float)Json.Num(cfg, "materialDetail", 0));
             foreach (var r in set.GetComponentsInChildren<Renderer>())
             {
                 var ms = r.materials; // (copies: the template's stay as they are)
@@ -415,6 +426,8 @@ namespace BrawlCircuit.View
                     m.SetVector("_MistY", mistY);
                     m.SetVector("_Haze", haze);
                     string mn = m.name;
+                    if (m.HasProperty("_SceneryMaterialDetail"))
+                        m.SetFloat("_SceneryMaterialDetail", mn.StartsWith("hull_") ? 0 : materialDetail);
                     if (mn.StartsWith("hull_"))
                     {
                         // an outline shell: only its far side, flat (no light or cartoon shading on a line)
@@ -425,6 +438,7 @@ namespace BrawlCircuit.View
                     else if (mn.StartsWith("glow_"))
                     {
                         m.SetFloat("_Shade", 0.35f); // (shines on its own, a little of its shape kept)
+                        m.SetFloat("_Glow", 1);       // (and stays self-lit under a look profile: SceneryLit)
                         m.SetColor("_Warm", Rgb(glow, Color.white));
                     }
                     else if (tint != null) m.SetColor("_Warm", Rgb(tint, Color.white));
@@ -443,8 +457,10 @@ namespace BrawlCircuit.View
                 // the platform takes the fighters' shadows; the far set neither casts nor takes them (cheaper, and
                 // no stray shadow of the palace across the deck)
                 bool deck = r.gameObject.name.StartsWith(Json.Str(cfg, "deck") ?? "platform");
-                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                r.receiveShadows = deck;
+                // "receiveShadows" / "castShadows": more of the set by node-name prefix (Proving's deck, platforms and
+                // pillars take the shadows; its floating platforms cast them on the deck)
+                r.shadowCastingMode = Prefixed(r.gameObject.name, "castShadows") ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
+                r.receiveShadows = deck || Prefixed(r.gameObject.name, "receiveShadows");
             }
             foreach (var mc in Json.Arr(cfg, "movers") ?? new List<object>())
             {

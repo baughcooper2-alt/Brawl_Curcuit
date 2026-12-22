@@ -160,6 +160,7 @@ namespace BrawlCircuit.Render
         public static PostFx post;      // the camera's post-processing stack (null until the camera exists)
         public static Light sun;        // the match's directional light
         public static Camera cam;
+        public static float stageShadowStrength = -1; // a stage's look profile's shadow strength while it's up (StageLighting; -1: the default)
         public static event Action Changed; // after Apply (the game loop maps PARTICLES onto its performance level)
 
         public static bool RenderScaleSupported =>
@@ -235,7 +236,7 @@ namespace BrawlCircuit.Render
             if (sun != null)
             {
                 sun.shadows = s.shadows == ShadowMode.Off ? LightShadows.None : s.shadows == ShadowMode.Hard ? LightShadows.Hard : LightShadows.Soft;
-                sun.shadowStrength = 0.68f;
+                sun.shadowStrength = stageShadowStrength >= 0 ? stageShadowStrength : 0.68f;
                 sun.shadowBias = 0.06f;
                 sun.shadowNormalBias = 0.5f;
                 sun.shadowNearPlane = 0.5f;

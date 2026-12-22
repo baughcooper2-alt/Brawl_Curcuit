@@ -17,6 +17,9 @@ namespace BrawlCircuit.View
         const float Depth = 1.15f;       // its depth against its width (the camera looks down only a little)
         const float FadeHeights = 3.5f;  // gone by this many of the fighter's heights above the floor
         const float Strength = 0.62f;
+        // a stage's look profile (StageLighting): the discs' colour, strength (x the usual) and size (x the usual)
+        public static Color StageColor = new Color(0.02f, 0.03f, 0.08f);
+        public static float StageStrength = 1, StageSize = 1;
 
         readonly Transform parent;
         readonly List<MeshRenderer> discs = new List<MeshRenderer>();
@@ -51,11 +54,11 @@ namespace BrawlCircuit.View
                 float a = Mathf.Clamp01(1 - up);
                 if (a <= 0.01f) { disc.enabled = false; continue; }
                 disc.enabled = true;
-                float w = h * Size * Mathf.Lerp(0.55f, 1f, a);
+                float w = h * Size * StageSize * Mathf.Lerp(0.55f, 1f, a);
                 var t = disc.transform;
                 t.localPosition = new Vector3(p.x, floor + Lift, p.z);
                 t.localScale = new Vector3(w, 1, w * Depth);
-                mats[i].color = new Color(0.02f, 0.03f, 0.08f, Strength * a * a);
+                mats[i].color = new Color(StageColor.r, StageColor.g, StageColor.b, Mathf.Clamp01(Strength * StageStrength * a * a));
             }
             for (int i = views.Count; i < discs.Count; i++) if (discs[i] != null) discs[i].enabled = false;
         }

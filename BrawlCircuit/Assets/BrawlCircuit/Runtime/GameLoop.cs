@@ -556,7 +556,7 @@ namespace BrawlCircuit
             cameraRig.cam.backgroundColor = Mats.Hex(stage.sky);
             RenderSettings.fogColor = Mats.Hex(stage.fog);
             stageView = new StageView(viewRoot, stage, cameraRig.cam.aspect);
-            if (Gfx.post != null) Gfx.post.stage = StageGrade.Parse(stage.grade).Complete(stage, stageView.lighting); // the stage's colour grade (PostFx), its air and tone
+            if (Gfx.post != null) Gfx.post.stage = StageGrade.For(stage, stageView.lighting); // the stage's colour grade (PostFx: its "look" profile, else its "grade"), its air and tone
             if (stageView.living != null) // (its gusts, its waterfall, Gaara's sand)
             {
                 stageView.living.play = (id, v) => PlayUi(id, v);

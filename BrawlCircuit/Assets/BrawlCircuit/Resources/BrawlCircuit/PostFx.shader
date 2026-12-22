@@ -10,7 +10,8 @@
 //   9 sharpen (after FXAA: _Sharpen)
 // The composite also: depth fog toward _FogColor and calm (a softened, less saturated scenery) past the fighters
 // (_FogParams: start, end, fog, calm), + the shafts (_ShaftTex, _ShaftColor, _Shaft.w), split toning (_Tone, _ShadowTint,
-// _HighTint), a colour lookup strip (_LutTex, _LutParams: size, amount, black and white)
+// _HighTint), lift / gamma / gain curves (_Lift, _InvGamma, _Gain; _Gain.w on), a colour lookup strip (_LutTex,
+// _LutParams: size, amount, black and white)
 Shader "BrawlCircuit/PostFx"
 {
     Properties { _MainTex ("Texture", 2D) = "white" {} }
@@ -29,6 +30,7 @@ Shader "BrawlCircuit/PostFx"
         float4 _FogParams, _Shaft, _LutParams;
         fixed4 _FogColor, _ShaftColor, _ShadowTint, _HighTint;
         float _Tone, _Sharpen;
+        float4 _Lift, _InvGamma, _Gain; // a look's curves (_Gain.w: on)
         float SceneDepth(float2 uv2) { return LinearEyeDepth(SAMPLE_DEPTH_TEXTURE(_CameraDepthTexture, uv2)); }
         // a colour through a lookup strip: N slices of N x N (blue picks the slice), green up each slice
         float3 ApplyLut(float3 c)
@@ -174,6 +176,7 @@ Shader "BrawlCircuit/PostFx"
                 float l = Luma(c);
                 c = lerp(float3(l, l, l), c, _GradeA.z);                              // saturation
                 c = lerp(c, 1, _GradeB.x * (1 - saturate(l * 2)));                    // lift: the blacks up a little
+                if (_Gain.w > 0) c = pow(max(c * _Gain.rgb + _Lift.rgb * (1 - c), 0), _InvGamma.rgb); // lift / gamma / gain
                 if (_GradeB.z > 0) c = lerp(c, Shoulder(c, 0.86), _GradeB.z);         // shoulder
                 float2 q = (i.uv - 0.5) * float2(_GradeB.w, 1) * 1.15;
                 c *= 1 - _GradeB.y * smoothstep(0.55, 1.45, length(q));              // vignette

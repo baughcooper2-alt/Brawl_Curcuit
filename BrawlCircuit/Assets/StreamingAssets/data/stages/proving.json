@@ -88,12 +88,6 @@
     "trim": 3070207,
     "platform": 1846613
   },
-  "grade": {
-    "saturation": 1.0,
-    "bloom": 0.5,
-    "bloomThreshold": 0.75,
-    "vignette": 0.1
-  },
   "scenery": {
     "model": "proving",
     "ownPlatforms": true,
@@ -114,18 +108,96 @@
       1.0,
       1.0,
       1.0
+    ],
+    "receiveShadows": [
+      "Deck_",
+      "Plat_",
+      "Pillar_"
+    ],
+    "castShadows": [
+      "Plat_"
     ]
   },
-  "lighting": {
-    "_about": "A warm key from the front, a cool fill, and a strong cyan rim from behind so the fighters stand out of the navy set.",
-    "key": "#fff0dc",
-    "keyIntensity": 1.15,
-    "ambientSky": "#6b80ad",
-    "ambient": "#4d5d82",
-    "ambientGround": "#2c3653",
-    "rim": "#46e8ff",
-    "rimAmt": 1.1,
-    "rimSide": -0.6,
-    "derive": false
+  "look": {
+    "_about": "Navy and cyan test set: a cool key from the front right, a cyan fill and rim from the left, deep-navy shade, a polished deck, haze and height fog so the pillars and wall fall back, a cyan glow band low behind the deck, bloom only on the neon.",
+    "key": {
+      "color": "#eef3ff",
+      "intensity": 0.9,
+      "pitch": 58,
+      "yaw": -20
+    },
+    "fill": {
+      "color": "#5ab8e6",
+      "intensity": 0.12,
+      "dir": [
+        -0.7,
+        0.15,
+        -0.6
+      ]
+    },
+    "ambient": {
+      "sky": "#3c4a66",
+      "equator": "#262f45",
+      "ground": "#141a2a"
+    },
+    "rim": {
+      "color": "#46e8ff",
+      "amount": 1.0,
+      "side": -0.6
+    },
+    "shadows": {
+      "strength": 0.85,
+      "color": "#0a1a44",
+      "tint": 0.5,
+      "contact": 0.75,
+      "contactSize": 1.05
+    },
+    "set": {
+      "shade": 0.85,
+      "gloss": 0.22
+    },
+    "fog": {
+      "color": "#142542",
+      "near": 90,
+      "far": 700,
+      "amount": 0.35,
+      "heightTop": -25,
+      "heightBottom": -230,
+      "heightAmount": 0.65,
+      "glow": "#22c8ff",
+      "glowY": -70,
+      "glowWidth": 60,
+      "glowAmount": 0.14
+    },
+    "bloom": {
+      "threshold": 0.84,
+      "knee": 0.14,
+      "intensity": 0.6,
+      "tint": "#b0f0ff"
+    },
+    "grade": {
+      "contrast": 1.07,
+      "saturation": 1.0,
+      "warmth": -0.04,
+      "vignette": 0.15,
+      "shadows": "#0c1c44",
+      "highlights": "#fff4e8",
+      "tone": 0.06,
+      "lift": [
+        0.0,
+        0.004,
+        0.016
+      ],
+      "gamma": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "gain": [
+        1.0,
+        1.0,
+        1.02
+      ]
+    }
   }
 }

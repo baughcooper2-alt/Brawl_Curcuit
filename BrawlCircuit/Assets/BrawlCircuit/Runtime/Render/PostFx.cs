@@ -4,7 +4,8 @@
 // In order: ambient occlusion (a contact shade from the camera's depth + normals, half resolution, blurred), bloom
 // (the bright pixels, thresholded with a soft knee, blurred down four levels and added back), the grade (exposure,
 // contrast, saturation, warmth, lift, a highlight shoulder so nothing clips to flat white, a faint vignette) and FXAA
-// (when MSAA is off). Each stage can set its grade (StageGrade, stage JSON "grade"); the match hands it over as it
+// (when MSAA is off), with a look profile's lift / gamma / gain curves. Each stage can set its grade (StageGrade: stage
+// JSON "look" or "grade"; the bloom's soft knee is part of it); the match hands it over as it
 // starts. The game's screen is LDR gamma (ProjectSettings: Gamma), and the shader is written for it.
 //
 // Nothing here changes a pixel's place in ordinary play: no blur in motion, no depth of field, no grain (the fighters
@@ -38,6 +39,7 @@ namespace BrawlCircuit.Render
         static readonly int LutId = Shader.PropertyToID("_LutTex"), LutParamsId = Shader.PropertyToID("_LutParams");
         static readonly int ShaftTexId = Shader.PropertyToID("_ShaftTex"), ShaftId = Shader.PropertyToID("_Shaft"), ShaftColId = Shader.PropertyToID("_ShaftColor");
         static readonly int SharpenId = Shader.PropertyToID("_Sharpen");
+        static readonly int LiftId = Shader.PropertyToID("_Lift"), GammaId = Shader.PropertyToID("_InvGamma"), GainId = Shader.PropertyToID("_Gain");
         // F8 in a match: the picture in black and white, to check it reads by light and dark alone (Sakurai's habit)
         public static bool mono;
         // after FXAA, a light sharpen that wins back the crispness it softens (0: off)
@@ -174,7 +176,7 @@ namespace BrawlCircuit.Render
             RenderTexture bloomTex = null;
             if (bloom && g.bloom > 0.001f)
             {
-                mat.SetVector(ParamsId, new Vector4(g.bloomThreshold, 0.5f, 0, 0)); // threshold, knee
+                mat.SetVector(ParamsId, new Vector4(g.bloomThreshold, Mathf.Clamp(g.bloomKnee, 0.02f, 0.5f), 0, 0)); // threshold, knee (a share of the threshold)
                 int cw = w / 2, ch = h / 2;
                 RenderTexture last = null;
                 for (int i = 0; i < BloomLevels && cw >= 8 && ch >= 8; i++)
@@ -227,7 +229,7 @@ namespace BrawlCircuit.Render
             // --- composite: bloom, AO, the grade ---
             bool neutral = !grade;
             mat.SetVector(GradeAId, neutral ? new Vector4(1, 1, 1, 0) : new Vector4(g.exposure, g.contrast, g.saturation, g.warmth));
-            mat.SetVector(ParamsId, new Vector4(g.bloomThreshold, 0.5f, bloomTex != null ? g.bloom : 0, aoTex != null ? 1 : 0));
+            mat.SetVector(ParamsId, new Vector4(g.bloomThreshold, Mathf.Clamp(g.bloomKnee, 0.02f, 0.5f), bloomTex != null ? g.bloom : 0, aoTex != null ? 1 : 0));
             mat.SetColor(BloomTintId, g.bloomTint);
             if (bloomTex != null) mat.SetTexture(BloomTexId, bloomTex);
             if (aoTex != null) mat.SetTexture(AoTexId, aoTex);
@@ -249,6 +251,11 @@ namespace BrawlCircuit.Render
             mat.SetVector(FogId, new Vector4(planeDist + 60, planeDist + 1400, on && depthOn ? Mathf.Clamp01(g.fog) : 0, on && depthOn ? Mathf.Clamp01(g.calm) : 0));
             mat.SetColor(FogColId, g.fogColor);
             mat.SetFloat(ToneId, on ? Mathf.Clamp(g.tone, 0, 0.4f) : 0);
+            // a look's lift / gamma / gain curves (w: on)
+            bool curves = on && g.curves;
+            mat.SetVector(LiftId, new Vector4(g.lift3.x, g.lift3.y, g.lift3.z, 0));
+            mat.SetVector(GammaId, new Vector4(1 / Mathf.Max(0.1f, g.gamma3.x), 1 / Mathf.Max(0.1f, g.gamma3.y), 1 / Mathf.Max(0.1f, g.gamma3.z), 0));
+            mat.SetVector(GainId, new Vector4(g.gain3.x, g.gain3.y, g.gain3.z, curves ? 1 : 0));
             mat.SetColor(ShadowTintId, Norm(g.shadowTint));
             mat.SetColor(HighTintId, Norm(g.highTint));
             var lut = on ? Lut(g.lut) : null;

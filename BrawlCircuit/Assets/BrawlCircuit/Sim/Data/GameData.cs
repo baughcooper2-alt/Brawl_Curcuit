@@ -1964,6 +1964,7 @@ namespace BrawlCircuit.Sim
         // second tile on the stage select, AsBattlefield leaves it as it is.
         public bool fixedForm;
         public object lighting; // presentation: how the stage lights the fighters (stage JSON "lighting": StageLighting)
+        public object look;     // presentation: the stage's whole look profile (stage JSON "look": Runtime/Render/StageLook; over "lighting" / "grade")
         public List<string> replaces = new List<string>(); // the older stages this one takes the place of (stage JSON "replaces")
         public string origin; // presentation: where it's from, when that isn't its series (stage JSON "origin": Microsoft Paint)
         public object atmosphere; // presentation: motes, weather, cloud shadows (stage JSON "atmosphere": StageAtmosphere)
@@ -2107,6 +2108,7 @@ namespace BrawlCircuit.Sim
             s.fixedForm = Json.Bool(o, "fixedForm");
             s.origin = Json.Str(o, "origin");
             s.lighting = Json.Obj(o, "lighting");
+            s.look = Json.Obj(o, "look");
             foreach (var r in Json.Arr(o, "replaces") ?? new List<object>()) if (r is string rs) s.replaces.Add(rs);
             s.atmosphere = Json.Obj(o, "atmosphere");
             s.reflect = Json.Num(o, "reflect", 0);

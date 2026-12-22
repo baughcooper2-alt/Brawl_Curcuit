@@ -92,12 +92,62 @@
       "file": "framelab_backdrop",
       "cover": true,
       "z": 1400
-    }
+    },
+    "receiveShadows": [
+      "FrameLab_"
+    ]
   },
-  "grade": {
-    "saturation": 1.0,
-    "bloom": 0.0,
-    "bloomThreshold": 1.0,
-    "vignette": 0.0
+  "look": {
+    "_about": "A measuring stage: neutral daylight, soft fill, honest grey shadows so the fighters sit on the deck, no bloom, no colour cast, a breath of haze to set the wall back.",
+    "key": {
+      "color": "#fffaf2",
+      "intensity": 1.0,
+      "pitch": 55,
+      "yaw": -20
+    },
+    "fill": {
+      "color": "#e6edff",
+      "intensity": 0.18,
+      "dir": [
+        -0.7,
+        0.2,
+        -0.6
+      ]
+    },
+    "ambient": {
+      "sky": "#9ea6b4",
+      "equator": "#858a94",
+      "ground": "#5e5c5c"
+    },
+    "rim": {
+      "color": "#ffffff",
+      "amount": 0.35,
+      "side": -0.5
+    },
+    "shadows": {
+      "strength": 0.72,
+      "color": "#3a4252",
+      "tint": 0.25,
+      "contact": 0.7,
+      "contactSize": 1.0
+    },
+    "set": {
+      "shade": 0.7,
+      "gloss": 0.0
+    },
+    "fog": {
+      "color": "#d2d4d8",
+      "near": 40,
+      "far": 400,
+      "amount": 0.08
+    },
+    "bloom": {
+      "intensity": 0.0
+    },
+    "grade": {
+      "contrast": 1.03,
+      "saturation": 1.0,
+      "vignette": 0.0
+    }
   }
 }

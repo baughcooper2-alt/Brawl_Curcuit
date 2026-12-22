@@ -15,6 +15,8 @@
 // Painted models (look "painted": the owner's detailed, textured fighters): _Sat 1 keeps their colours as painted (the
 // v1 boost is 1.3), _BumpMap / _BumpAmt bring in their normal map, _OrmMap / _OrmAmt their glTF occlusion / roughness /
 // metal map (shade in the creases; the speculars only where it's glossy, the sheen only where it's metal).
+// A stage's look profile (StageLook) adds its fill light (_BC_FillLight, _BC_FillDir) to the ambient and leans the shade
+// toward its shadow colour (_BC_ShadowTint, a: how far); both 0 off.
 // _Dissolve (the entrances' set pieces: the Hollow Knight's bench, lamp and paving): broken up from the top down along a
 // speckled, glowing edge (DissolveEdge); 0 leaves the shader as it was.
 Shader "BrawlCircuit/Toon"
@@ -167,6 +169,7 @@ Shader "BrawlCircuit/Toon"
             fixed4 _BC_StageRim;
             float4 _BC_StageRimDir;
             float _BC_Fill;
+            float4 _BC_FillLight, _BC_FillDir, _BC_ShadowTint; // a stage's look profile (StageLighting): its fill light, its shade's colour
             fixed4 _DissolveGlow, _SpecCol;
             struct v2f
             {
@@ -245,7 +248,10 @@ Shader "BrawlCircuit/Toon"
                 // the cel step (v1: hard at 0.3); _ShadeSoft widens it; _Band2 drops a darker tone in the deepest shade
                 float band = _ShadeSoft > 0 ? lerp(0.55, 1.0, smoothstep(0.3 - _ShadeSoft, 0.3 + _ShadeSoft, k)) : ((k > 0.3) ? 1.0 : 0.55);
                 if (_Band2 > 0) band *= lerp(1 - 0.22 * _Band2, 1, smoothstep(0.05, 0.12, nl));
-                float3 light = _LightColor0.rgb * band * lerp(1, CloudShade(i.wp), step(0.3, k)) + ShadeSH9(float4(n, 1));
+                // the ambient, plus a look profile's fill (a wrapped light from its side), the shade leaning toward its shadow colour
+                float3 ambT = ShadeSH9(float4(n, 1)) + _BC_FillLight.rgb * saturate(dot(n, _BC_FillDir.xyz) * 0.6 + 0.4);
+                ambT *= lerp(float3(1, 1, 1), _BC_ShadowTint.rgb, _BC_ShadowTint.a * 0.7 * (1 - saturate(k * 3.3)));
+                float3 light = _LightColor0.rgb * band * lerp(1, CloudShade(i.wp), step(0.3, k)) + ambT;
                 if (_TrueColour > 0)
                 {
                     float3 full = _LightColor0.rgb + ShadeSH9(float4(0, 1, 0, 1)); // the sunlit side's light

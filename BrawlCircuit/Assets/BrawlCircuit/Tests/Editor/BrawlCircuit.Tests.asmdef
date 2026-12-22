@@ -3,6 +3,7 @@
     "rootNamespace": "BrawlCircuit.Tests",
     "references": [
         "BrawlCircuit.Sim",
+        "BrawlCircuit.Runtime",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

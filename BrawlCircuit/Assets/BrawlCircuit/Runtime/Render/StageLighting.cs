@@ -11,9 +11,14 @@
 //   * Stage JSON "lighting" sets any of it by hand: "key" (sun colour), "keyIntensity" (x the scene's), "ambientSky",
 //     "ambient", "ambientGround", "rim" (colour), "rimAmt" (0..1.5), "rimSide" (-1 left .. 1 right), "derive" (false: leave
 //     the sun and ambient as they are).
+//   * Stage JSON "look" (StageLook: docs/rendering-look-plan.md) takes the place of all of that when it's there: the sun's
+//     colour, strength and direction, the ambient and the rim as written (nothing bent toward white or grey), a fill light,
+//     the shadows' strength and colour, how the set takes the light and its air (the shader globals below, which the set's
+//     SceneryLit and the fighters' Toon read; all 0 = off, the look of every stage without a profile).
 // Put back as the stage goes (Release). Presentation only.
 // =============================================================================
 using System.Collections.Generic;
+using BrawlCircuit.Render;
 using BrawlCircuit.Sim;
 using BrawlCircuit.View;
 using UnityEngine;
@@ -28,6 +33,14 @@ namespace BrawlCircuit
         Color skyWas, equatorWas, groundWas;
         UnityEngine.Rendering.AmbientMode modeWas;
         bool lightSet;
+        // the look profile's globals (Toon, SceneryLit)
+        static readonly int LookId = Shader.PropertyToID("_BC_Look"), FillLightId = Shader.PropertyToID("_BC_FillLight"), FillDirId = Shader.PropertyToID("_BC_FillDir"),
+            ShadowTintId = Shader.PropertyToID("_BC_ShadowTint"), LookSetId = Shader.PropertyToID("_BC_LookSet"), LookFogId = Shader.PropertyToID("_BC_LookFog"),
+            LookFogColId = Shader.PropertyToID("_BC_LookFogColor"), LookHeightId = Shader.PropertyToID("_BC_LookHeight"), LookGlowId = Shader.PropertyToID("_BC_LookGlow"),
+            LookGlowBandId = Shader.PropertyToID("_BC_LookGlowBand");
+        bool lookSet;
+        Quaternion sunRotWas;
+        float sunShadowWas;
 
         public Color Rim { get; private set; }
         public Color Key { get; private set; } = Color.white;
@@ -36,6 +49,8 @@ namespace BrawlCircuit
         {
             object cfg = stage.lighting;
             var sky = Hex(stage.sky, new Color(0.55f, 0.7f, 0.95f));
+            var look = StageLook.Parse(stage.look);
+            if (look != null) { ApplyLook(look, sky); return; }
             // from the painting, if it's a living stage (its furthest layer or its backdrop)
             Color pSky = sky, pMid = sky, pGround = sky * 0.6f, pKey = Color.white;
             float keySide = 0.4f;
@@ -84,9 +99,83 @@ namespace BrawlCircuit
             lightSet = true;
         }
 
+        // A look profile: everything as written (StageLook).
+        void ApplyLook(StageLook l, Color sky)
+        {
+            sun = Gfx.sun != null && Gfx.sun.enabled ? Gfx.sun : null;
+            if (sun == null)
+                foreach (var li in Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
+                    if (li.type == LightType.Directional && li.enabled) { sun = li; break; }
+            modeWas = RenderSettings.ambientMode;
+            skyWas = RenderSettings.ambientSkyColor; equatorWas = RenderSettings.ambientEquatorColor; groundWas = RenderSettings.ambientGroundColor;
+            if (sun != null)
+            {
+                sunWas = sun.intensity; sunColWas = sun.color; sunRotWas = sun.transform.rotation; sunShadowWas = sun.shadowStrength;
+                if (l.hasKey) { sun.color = l.key; sun.intensity = sunWas * l.keyIntensity; }
+                if (l.hasDir) sun.transform.rotation = Quaternion.Euler(l.pitch, l.yaw, 0);
+                if (l.shadowStrength >= 0) sun.shadowStrength = Mathf.Clamp01(l.shadowStrength);
+                Key = sun.color;
+            }
+            Gfx.stageShadowStrength = l.shadowStrength >= 0 ? Mathf.Clamp01(l.shadowStrength) : -1; // (kept through a settings change)
+            if (l.hasAmbient)
+            {
+                RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+                RenderSettings.ambientSkyColor = l.ambSky; RenderSettings.ambientEquatorColor = l.ambEquator; RenderSettings.ambientGroundColor = l.ambGround;
+            }
+            lightSet = true;
+
+            // the rim (as the plain path's, from the profile)
+            var rim = l.hasRim ? l.rim : Color.Lerp(sky, Color.white, 0.25f);
+            var dir = new Vector3(Mathf.Clamp(l.rimSide, -1, 1) * 0.8f, 0.55f, 0.6f).normalized;
+            Rim = rim;
+            Shader.SetGlobalColor(RimId, new Color(rim.r, rim.g, rim.b, Mathf.Clamp(l.rimAmt, 0, 1.5f)));
+            Shader.SetGlobalVector(RimDirId, new Vector4(dir.x, dir.y, dir.z, 0));
+
+            // fill, shadow colour, the set, the air
+            var fl = l.hasFill ? l.fill * l.fillIntensity : Color.black;
+            Shader.SetGlobalColor(FillLightId, new Color(fl.r, fl.g, fl.b, 0));
+            Shader.SetGlobalVector(FillDirId, new Vector4(l.fillDir.x, l.fillDir.y, l.fillDir.z, 0));
+            // the shade's colour as a multiplier no brighter than 1 (its brightest channel 1): the shade goes darker and
+            // toward it, never lighter
+            var sc = l.shadowColor;
+            float mx = Mathf.Max(0.001f, Mathf.Max(sc.r, Mathf.Max(sc.g, sc.b)));
+            Shader.SetGlobalColor(ShadowTintId, new Color(sc.r / mx, sc.g / mx, sc.b / mx, Mathf.Clamp01(l.shadowTint)));
+            Shader.SetGlobalVector(LookSetId, new Vector4(l.setShade, Mathf.Clamp01(l.gloss), 0, 0));
+            Shader.SetGlobalVector(LookFogId, new Vector4(l.fogNear, Mathf.Max(l.fogNear + 1, l.fogFar), Mathf.Clamp01(l.fogAmt), 0));
+            Shader.SetGlobalColor(LookFogColId, l.fogColor);
+            Shader.SetGlobalVector(LookHeightId, new Vector4(l.heightTop, Mathf.Min(l.heightTop - 1, l.heightBottom), Mathf.Clamp01(l.heightAmt), 0));
+            Shader.SetGlobalColor(LookGlowId, new Color(l.glow.r, l.glow.g, l.glow.b, Mathf.Clamp01(l.glowAmt)));
+            Shader.SetGlobalVector(LookGlowBandId, new Vector4(l.glowY, Mathf.Max(1, l.glowWidth), 0, 0));
+            Shader.SetGlobalFloat(LookId, 1);
+            // the contact shadows in the stage's shade colour
+            ContactShadows.StageColor = Color.Lerp(new Color(0.02f, 0.03f, 0.08f), sc * 0.5f, l.shadowTint);
+            ContactShadows.StageStrength = l.contact >= 0 ? l.contact / 0.62f : 1;
+            ContactShadows.StageSize = Mathf.Clamp(l.contactSize, 0.5f, 2);
+            lookSet = true;
+        }
+
+        static void ClearLookGlobals()
+        {
+            Shader.SetGlobalFloat(LookId, 0);
+            Shader.SetGlobalColor(FillLightId, Color.clear);
+            Shader.SetGlobalColor(ShadowTintId, Color.clear);
+            Shader.SetGlobalVector(LookSetId, new Vector4(-1, 0, 0, 0));
+            Shader.SetGlobalVector(LookFogId, Vector4.zero);
+            Shader.SetGlobalVector(LookHeightId, Vector4.zero);
+            Shader.SetGlobalColor(LookGlowId, Color.clear);
+        }
+
         public void Release()
         {
             Shader.SetGlobalColor(RimId, Color.clear);
+            if (lookSet)
+            {
+                ClearLookGlobals();
+                Gfx.stageShadowStrength = -1;
+                ContactShadows.StageColor = new Color(0.02f, 0.03f, 0.08f); ContactShadows.StageStrength = 1; ContactShadows.StageSize = 1;
+                if (sun != null) { sun.transform.rotation = sunRotWas; sun.shadowStrength = sunShadowWas; }
+                lookSet = false;
+            }
             if (!lightSet) return;
             if (sun != null) { sun.intensity = sunWas; sun.color = sunColWas; }
             RenderSettings.ambientMode = modeWas;

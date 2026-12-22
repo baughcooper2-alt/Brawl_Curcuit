@@ -6,12 +6,26 @@
 // _SwayUV), harder in the gusts (_Wind); the trunk and the ground stay put. _Cutoff > 0: cut out (grass tufts). _Cull Front:
 // an outline shell (a "hull_" part: a copy of a shape a little bigger, only its far side drawn: a black line round it, the
 // drawn cartoon look of Brown Town).
+// Optional scenery material detail (stage JSON materialDetail, 0 by default): glTF UV0 normal, metallic/roughness,
+// separate occlusion and emissive textures. The original shading is retained at 0. This is a stylized material
+// response in the current Built-in/Gamma renderer, not a new render pipeline or an HDR/IBL implementation.
 Shader "BrawlCircuit/SceneryLit"
 {
     Properties
     {
         _MainTex ("Texture", 2D) = "white" {}
         _Color ("Tint", Color) = (1,1,1,1)
+        _BumpMap ("Normal map (glTF RGB)", 2D) = "bump" {}
+        _OrmMap ("Metallic / roughness map (glTF GB)", 2D) = "white" {}
+        _SceneryAoMap ("Occlusion map (glTF R)", 2D) = "white" {}
+        _SceneryEmissionMap ("Emissive map", 2D) = "white" {}
+        _SceneryNormalStrength ("Normal scale (0 off)", Float) = 0
+        _SceneryHasMR ("Use metal/rough texture", Float) = 0
+        _SceneryRoughness ("Roughness factor", Range(0,1)) = 0.8
+        _SceneryMetallic ("Metallic factor", Range(0,1)) = 0
+        _SceneryAoStrength ("Occlusion strength", Range(0,1)) = 0
+        _SceneryEmissionColor ("Emission factor", Color) = (0,0,0,1)
+        _SceneryMaterialDetail ("Remastered material detail", Range(0,1)) = 0
         _Mist ("Mist colour", Color) = (0.94, 0.78, 0.6, 1)
         _MistY ("Mist (start y, full y)", Vector) = (-110, -330, 0, 0)
         _Haze ("Haze (z near, z far, most)", Vector) = (120, 1000, 0.4, 0)
@@ -36,10 +50,15 @@ Shader "BrawlCircuit/SceneryLit"
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile_fwdbase
+            #pragma target 3.0
             #include "UnityCG.cginc"
             #include "Lighting.cginc"
             #include "AutoLight.cginc"
             sampler2D _MainTex;
+            sampler2D _BumpMap, _OrmMap, _SceneryAoMap, _SceneryEmissionMap;
+            float _SceneryNormalStrength, _SceneryHasMR, _SceneryRoughness, _SceneryMetallic;
+            float _SceneryAoStrength, _SceneryMaterialDetail, _BC_Reflect;
+            float4 _SceneryEmissionColor;
             float4 _MainTex_ST;
             fixed4 _Color, _Mist, _Warm;
             float4 _MistY, _Haze;
@@ -49,8 +68,8 @@ Shader "BrawlCircuit/SceneryLit"
             sampler2D _BC_CloudTex;
             float4 _BC_Cloud;
             float CloudShade(float3 wp) { return _BC_Cloud.y > 0 ? 1 - _BC_Cloud.x * smoothstep(0.42, 0.72, tex2D(_BC_CloudTex, wp.xz / _BC_Cloud.y + _BC_Cloud.zw).r) : 1; }
-            struct v2f { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; float3 wn : TEXCOORD1; float3 wp : TEXCOORD2; SHADOW_COORDS(3) };
-            v2f vert (appdata_base v)
+            struct v2f { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; float3 wn : TEXCOORD1; float3 wp : TEXCOORD2; SHADOW_COORDS(3) float4 wt : TEXCOORD4; };
+            v2f vert (appdata_full v)
             {
                 v2f o;
                 float3 wp = mul(unity_ObjectToWorld, v.vertex).xyz;
@@ -68,6 +87,8 @@ Shader "BrawlCircuit/SceneryLit"
                 o.wp = wp;
                 o.pos = mul(UNITY_MATRIX_VP, float4(wp, 1));
                 o.wn = UnityObjectToWorldNormal(v.normal);
+                // Keep the handedness of the GLB tangent through non-uniform/mirrored transforms.
+                o.wt = float4(mul((float3x3)unity_ObjectToWorld, v.tangent.xyz), v.tangent.w * unity_WorldTransformParams.w);
                 o.uv = TRANSFORM_TEX(v.texcoord, _MainTex);
                 TRANSFER_SHADOW(o);
                 return o;
@@ -77,13 +98,62 @@ Shader "BrawlCircuit/SceneryLit"
                 fixed4 t4 = tex2D(_MainTex, i.uv);
                 if (_Cutoff > 0) clip(t4.a - _Cutoff);
                 fixed3 t = t4.rgb * _Color.rgb;
-                float3 n = normalize(i.wn) * (facing > 0 ? 1 : -1);
-                float nl = saturate(dot(n, normalize(_WorldSpaceLightPos0.xyz)));
+                float face = facing > 0 ? 1 : -1;
+                float detail = saturate(_SceneryMaterialDetail);
+                float3 n = normalize(i.wn) * face;
+                // The loader supplies authored or rebuilt tangents. If a mesh has no usable tangent, use its
+                // geometry normal rather than introducing a bogus normal-map direction.
+                if (detail > 0 && _SceneryNormalStrength > 0)
+                {
+                    float3 tangent = i.wt.xyz - n * dot(n, i.wt.xyz);
+                    if (dot(tangent, tangent) > 1e-8 && abs(i.wt.w) > 0.5)
+                    {
+                        tangent = normalize(tangent);
+                        float3 bitangent = cross(n, tangent) * i.wt.w;
+                        float3 mapped = tex2D(_BumpMap, i.uv).rgb * 2 - 1;
+                        mapped.xy *= _SceneryNormalStrength * detail;
+                        n = normalize(tangent * mapped.x + bitangent * mapped.y + n * max(mapped.z, 0.05));
+                    }
+                }
+                float3 lightDir = normalize(_WorldSpaceLightPos0.xyz);
+                float nl = saturate(dot(n, lightDir));
                 float atten = SHADOW_ATTENUATION(i) * CloudShade(i.wp);
                 float k = nl * atten;
                 k = lerp(k, smoothstep(0.28, 0.36, k) * 0.75 + 0.25 * k, _Toon); // cartoon: a lit side and a shaded side
                 float lit = lerp(1, lerp(0.62, 1.12, k), _Shade) * lerp(0.7, 1, atten);
                 float3 c = t * lit * _Warm.rgb;
+                if (detail > 0)
+                {
+                    // glTF packs perceptual roughness in G and metalness in B. Occlusion is a separate R map;
+                    // do not assume the red channel of every metallic/roughness texture contains occlusion.
+                    float rough = _SceneryRoughness;
+                    float metal = _SceneryMetallic;
+                    if (_SceneryHasMR > 0)
+                    {
+                        float2 rm = tex2D(_OrmMap, i.uv).gb;
+                        rough *= rm.x;
+                        metal *= rm.y;
+                    }
+                    rough = clamp(rough, 0.08, 1);
+                    metal = saturate(metal);
+                    float ao = 1;
+                    if (_SceneryAoStrength > 0)
+                        ao = lerp(1, tex2D(_SceneryAoMap, i.uv).r, _SceneryAoStrength);
+                    // Retain texture-painted light and the original shade/toon controls. Add a controlled,
+                    // roughness-dependent highlight and colored grazing sheen, not a second full diffuse light.
+                    float3 v = normalize(_WorldSpaceCameraPos.xyz - i.wp);
+                    float3 halfDir = normalize(lightDir + v + float3(0, 0, 1e-5));
+                    float gloss = 1 - rough;
+                    float spec = pow(saturate(dot(n, halfDir)), lerp(6, 128, gloss * gloss));
+                    float fresnel = pow(1 - saturate(dot(n, v)), 4);
+                    float3 f0 = lerp(float3(0.04, 0.04, 0.04), saturate(t), metal);
+                    float3 lightTint = _LightColor0.rgb / max(1, max(_LightColor0.r, max(_LightColor0.g, _LightColor0.b)));
+                    c *= lerp(1, ao, detail * 0.45);
+                    c += detail * saturate(_BC_Reflect) * saturate(_Shade) * lightTint * f0 *
+                         (spec * nl * atten * lerp(0.15, 1.1, gloss) + fresnel * gloss * (0.06 + metal * 0.24));
+                    if (max(_SceneryEmissionColor.r, max(_SceneryEmissionColor.g, _SceneryEmissionColor.b)) > 0)
+                        c += detail * tex2D(_SceneryEmissionMap, i.uv).rgb * _SceneryEmissionColor.rgb;
+                }
                 float haze = saturate((i.wp.z - _Haze.x) / max(1, _Haze.y - _Haze.x)) * _Haze.z;
                 float mist = pow(saturate((_MistY.x - i.wp.y) / max(1, _MistY.x - _MistY.y)), 1.2);
                 c = lerp(c, _Mist.rgb, max(haze, mist));

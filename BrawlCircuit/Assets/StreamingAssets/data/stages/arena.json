@@ -93,7 +93,8 @@
     "ownPlatforms": true,
     "far": 3000,
     "toon": 0,
-    "shade": 0.55,
+    "shade": 0.67,
+    "materialDetail": 0.85,
     "mist": "#1c1f48",
     "mistY": [
       -200,
@@ -281,9 +282,12 @@
     ]
   },
   "grade": {
-    "saturation": 1.06,
-    "bloom": 0.7,
-    "bloomThreshold": 0.72,
-    "vignette": 0.14
+    "saturation": 1.02,
+    "contrast": 1.06,
+    "bloom": 0.48,
+    "bloomThreshold": 0.82,
+    "vignette": 0.12,
+    "fog": 0.12,
+    "calm": 0.16
   }
 }

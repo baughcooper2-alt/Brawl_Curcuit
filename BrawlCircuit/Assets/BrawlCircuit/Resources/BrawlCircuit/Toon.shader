@@ -170,6 +170,30 @@ Shader "BrawlCircuit/Toon"
             float4 _BC_StageRimDir;
             float _BC_Fill;
             float4 _BC_FillLight, _BC_FillDir, _BC_ShadowTint; // a stage's look profile (StageLighting): its fill light, its shade's colour
+            // a stage's moving spotlights (StageSpots): diffuse light by the surface's facing (toon: stepped; wrap: half-lambert), and through
+            // rimOut a rim on the edges turned toward them
+            float4 _BC_SpotPos[6], _BC_SpotDir[6], _BC_SpotCol[6];
+            float _BC_SpotN;
+            float3 StageSpots(float3 wp, float3 n, float3 v, float toon, float wrap, out float3 rimOut)
+            {
+                float3 d = 0;
+                rimOut = 0;
+                for (int s = 0; s < 6; s++)
+                {
+                    if (s >= (int)_BC_SpotN) break;
+                    float3 L = _BC_SpotPos[s].xyz - wp;
+                    float dist = length(L);
+                    L /= max(dist, 1e-3);
+                    float cosA = dot(-L, _BC_SpotDir[s].xyz);
+                    if (cosA <= _BC_SpotDir[s].w || dist > _BC_SpotPos[s].w) continue; // (outside its cone: most of the screen)
+                    float cone = smoothstep(_BC_SpotDir[s].w, _BC_SpotCol[s].w, cosA);
+                    float nl = saturate(dot(n, L) * (1 - 0.5 * wrap) + 0.5 * wrap); // (wrap: a lamp low over the floor still lights it)
+                    nl = lerp(nl, smoothstep(0.12, 0.28, nl), toon);
+                    d += _BC_SpotCol[s].rgb * cone * nl;
+                    rimOut += _BC_SpotCol[s].rgb * cone * pow(1 - saturate(dot(n, v)), 2.5) * saturate(dot(n, L) * 0.6 + 0.4);
+                }
+                return d;
+            }
             fixed4 _DissolveGlow, _SpecCol;
             struct v2f
             {
@@ -257,6 +281,8 @@ Shader "BrawlCircuit/Toon"
                     float3 full = _LightColor0.rgb + ShadeSH9(float4(0, 1, 0, 1)); // the sunlit side's light
                     light *= 1.1 / max(dot(full, float3(0.299, 0.587, 0.114)), 0.001);
                 }
+                float3 spotRim;
+                light += StageSpots(i.wp, n, normalize(_WorldSpaceCameraPos - i.wp), 1, 0, spotRim);
                 float3 lit = c * light * ao;
                 if (_TrueColour > 0) lit = shoulder(lit);
                 float3 v = normalize(_WorldSpaceCameraPos - i.wp);
@@ -285,6 +311,7 @@ Shader "BrawlCircuit/Toon"
                 lit += _BC_StageRim.rgb * _BC_StageRim.a * pow(fres, 2.0) * face * (1 + 0.8 * _BC_Fill) * atten * 0.5
                      + _BC_StageRim.rgb * _BC_StageRim.a * pow(fres, 3.0) * face * 0.35;
                 lit += _Rim.rgb * rim * 1.1 * (1 + 0.5 * _BC_Fill) + _Emission.rgb;
+                lit += spotRim * 0.7; // (a spotlight on a fighter: its edges catch it)
                 // far out: a little more contrast round the middle tones
                 if (_BC_Fill > 0) lit = lerp(lit, saturate((lit - 0.42) * 1.16 + 0.42), _BC_Fill * 0.6);
                 if (_Dissolve > 0) lit += _DissolveGlow.rgb * (1 - saturate(edge / 0.05)) * 1.5; // the glowing edge

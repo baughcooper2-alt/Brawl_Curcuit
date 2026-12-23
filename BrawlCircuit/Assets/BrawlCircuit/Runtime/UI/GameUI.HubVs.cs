@@ -54,7 +54,8 @@ namespace BrawlCircuit
             {
                 // the asset pack's READY TO BRAWL plate, swiping in from the left with a light streak behind it
                 float kk = game.reducedMotion ? 1 : EaseOutCubic(Mathf.Clamp01((Time.unscaledTime - pickReadyAt) / 0.25f));
-                var pr = new Rect(448 - 1920 * (1 - kk), 600, 1024, 220);
+                // over the stage card, where the roster stood (solo: the left column; versus: the middle)
+                var pr = PickSolo ? new Rect(60 - 1920 * (1 - kk), 190, 800, 140) : new Rect(560 - 1920 * (1 - kk), 215, 800, 140);
                 if (!game.reducedMotion) HTex(new Rect(pr.x - 300, pr.center.y - 40, pr.width + 600, 80), Bc("Effects/light_streak.png"), new Color(1, 1, 1, 0.6f * kk));
                 float pp = game.reducedMotion ? 1 : 1 + 0.02f * Mathf.Sin(Time.unscaledTime * 5);
                 ScaledAbout(pr.center, pp, () => HTex(pr, pack, Color.white, ScaleMode.ScaleToFit));
@@ -63,7 +64,7 @@ namespace BrawlCircuit
             var art = Kit("components/fight-banner.png");
             if (art == null) return;
             float k = EaseOutCubic(Mathf.Clamp01((Time.unscaledTime - pickReadyAt) / 0.25f));
-            var r = new Rect(-1920 * (1 - k), 640, 1920, 140);
+            var r = PickSolo ? new Rect(40 - 1920 * (1 - k), 190, 840, 140) : new Rect(460 - 1920 * (1 - k), 215, 1000, 140);
             HTex(r, art, Color.white, ScaleMode.StretchToFill);
             float pulse = game.reducedMotion ? 1 : 0.85f + 0.15f * Mathf.Sin(Time.unscaledTime * 5);
             HText(new Rect(r.x, r.y, r.width, r.height - 10), "READY TO BRAWL!", 84, new Color(1, 0.85f, 0.3f, pulse), TextAnchor.MiddleCenter);

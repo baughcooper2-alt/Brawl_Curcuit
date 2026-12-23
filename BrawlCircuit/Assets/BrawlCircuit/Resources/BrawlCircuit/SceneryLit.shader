@@ -45,11 +45,17 @@ Shader "BrawlCircuit/SceneryLit"
         _Wind ("Wind (gusts)", Float) = 0.6
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull (Front: an inverted-hull outline)", Float) = 0
         _Glow ("Self-lit (a glow_ part, under a look profile)", Float) = 0
+        _Alpha ("Opacity (a glass_ part: SceneryStage makes it blended)", Range(0,1)) = 1
+        [HideInInspector] _SrcBlend ("", Float) = 1
+        [HideInInspector] _DstBlend ("", Float) = 0
+        [HideInInspector] _ZWrite ("", Float) = 1
     }
     SubShader
     {
         Tags { "Queue"="Geometry" "RenderType"="Opaque" }
         Cull [_Cull]
+        Blend [_SrcBlend] [_DstBlend]
+        ZWrite [_ZWrite]
         Pass
         {
             Tags { "LightMode"="ForwardBase" }
@@ -69,11 +75,35 @@ Shader "BrawlCircuit/SceneryLit"
             float4 _MainTex_ST;
             fixed4 _Color, _Mist, _Warm;
             float4 _MistY, _Haze;
-            float _Shade, _Toon, _Cutoff, _Sway, _SwayUV, _Wind, _Glow;
+            float _Shade, _Toon, _Cutoff, _Sway, _SwayUV, _Wind, _Glow, _Alpha;
             // a stage's look profile (StageLighting)
             float _BC_Look;
             float4 _BC_FillLight, _BC_FillDir, _BC_ShadowTint, _BC_LookSet, _BC_LookFog, _BC_LookFogColor, _BC_LookHeight, _BC_LookGlow, _BC_LookGlowBand;
             float4 _SwayY;
+            // a stage's moving spotlights (StageSpots): diffuse light by the surface's facing (toon: stepped; wrap: half-lambert), and through
+            // rimOut a rim on the edges turned toward them
+            float4 _BC_SpotPos[6], _BC_SpotDir[6], _BC_SpotCol[6];
+            float _BC_SpotN;
+            float3 StageSpots(float3 wp, float3 n, float3 v, float toon, float wrap, out float3 rimOut)
+            {
+                float3 d = 0;
+                rimOut = 0;
+                for (int s = 0; s < 6; s++)
+                {
+                    if (s >= (int)_BC_SpotN) break;
+                    float3 L = _BC_SpotPos[s].xyz - wp;
+                    float dist = length(L);
+                    L /= max(dist, 1e-3);
+                    float cosA = dot(-L, _BC_SpotDir[s].xyz);
+                    if (cosA <= _BC_SpotDir[s].w || dist > _BC_SpotPos[s].w) continue; // (outside its cone: most of the screen)
+                    float cone = smoothstep(_BC_SpotDir[s].w, _BC_SpotCol[s].w, cosA);
+                    float nl = saturate(dot(n, L) * (1 - 0.5 * wrap) + 0.5 * wrap); // (wrap: a lamp low over the floor still lights it)
+                    nl = lerp(nl, smoothstep(0.12, 0.28, nl), toon);
+                    d += _BC_SpotCol[s].rgb * cone * nl;
+                    rimOut += _BC_SpotCol[s].rgb * cone * pow(1 - saturate(dot(n, v)), 2.5) * saturate(dot(n, L) * 0.6 + 0.4);
+                }
+                return d;
+            }
             // cloud shadows drifting over everything (StageAtmosphere: _BC_Cloud x strength, y tile size, zw drift)
             sampler2D _BC_CloudTex;
             float4 _BC_Cloud;
@@ -142,6 +172,8 @@ Shader "BrawlCircuit/SceneryLit"
                     float3 light = _LightColor0.rgb * k + (amb + fill) * shadeMul;
                     shadeAmt = _Glow > 0.5 ? 0.12 : (_BC_LookSet.x >= 0 ? _BC_LookSet.x : _Shade);
                     c = lerp(t * _Warm.rgb, t * light, shadeAmt);
+                    float3 spotRim; // (a pool of spotlight on the deck and the field; not on self-lit parts)
+                    c += t * StageSpots(i.wp, n, normalize(_WorldSpaceCameraPos - i.wp), _Toon, 1, spotRim) * (1 - _Glow) * saturate(shadeAmt + 0.3);
                 }
                 else
                 {
@@ -196,12 +228,12 @@ Shader "BrawlCircuit/SceneryLit"
                     c = lerp(c, _BC_LookFogColor.rgb, max(hz, hf));
                     float gb = (i.wp.y - _BC_LookGlowBand.x) / _BC_LookGlowBand.y;
                     c += _BC_LookGlow.rgb * _BC_LookGlow.a * exp(-gb * gb) * saturate(i.wp.z / max(1, _BC_LookFog.x)); // (only behind the fighters)
-                    return fixed4(c, 1);
+                    return fixed4(c, _Alpha);
                 }
                 float haze = saturate((i.wp.z - _Haze.x) / max(1, _Haze.y - _Haze.x)) * _Haze.z;
                 float mist = pow(saturate((_MistY.x - i.wp.y) / max(1, _MistY.x - _MistY.y)), 1.2);
                 c = lerp(c, _Mist.rgb, max(haze, mist));
-                return fixed4(c, 1);
+                return fixed4(c, _Alpha);
             }
             ENDCG
         }

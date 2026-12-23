@@ -328,10 +328,12 @@ namespace BrawlCircuit
                     if (lc.a > 0) menuWorld.Led(WorldSpot(s), lc);
                 }
 
-            // the tiles come in one after another as the screen opens
-            for (int i = 0; i < PickFlow.Slots; i++)
+            // the tiles come in one after another as the screen opens; once everyone's ready the roster steps aside (back
+            // when anyone un-readies) and its place holds READY TO BRAWL and the stage card, clear of the fighters
+            float rosterA = !pick.AllReady ? 1 : LCalm ? 0 : 1 - Mathf.Clamp01((Time.unscaledTime - pickReadyAt) / 0.15f);
+            for (int i = 0; i < PickFlow.Slots && rosterA > 0.01f; i++)
             {
-                float a = LCalm ? 1 : EaseOutCubic(Mathf.Clamp01((Time.unscaledTime - hubGoT - i * LRosterStagger) / 0.25f));
+                float a = rosterA * (LCalm ? 1 : EaseOutCubic(Mathf.Clamp01((Time.unscaledTime - hubGoT - i * LRosterStagger) / 0.25f)));
                 var m0 = GUI.matrix;
                 var c0 = GUI.color;
                 GUI.matrix = m0 * Matrix4x4.Translate(new Vector3(0, 24 * (1 - a), 0));
@@ -344,7 +346,7 @@ namespace BrawlCircuit
 
             // the status strip: waiting, or everyone's ready (the stage, then A to fight)
             var strip = solo ? new Rect(940, 880, 520, 90) : new Rect(700, 800, 520, 96);
-            if (pick.AllReady) DrawStageCard(solo ? new Rect(880, 650, 660, 380) : new Rect(670, 620, 580, 380));
+            if (pick.AllReady) DrawStageCard(solo ? new Rect(110, 345, 700, 400) : new Rect(650, 370, 620, 410));
             else if (!solo)
             {
                 KitSlice(strip, "button-small-disabled", 0.7f);
@@ -401,11 +403,11 @@ namespace BrawlCircuit
             string p1 = PickShown(0);
             if (BcOn)
             {
-                if (!pick.AllReady) BcNameplate(0, new Rect(960, 880, 500, 98), p1, false);
+                BcNameplate(0, new Rect(1020, 880, 500, 98), p1, false);
             }
-            else if (p1 != null && !pick.AllReady)
+            else if (p1 != null)
             {
-                var nb = new Rect(980, 880, 460, 90);
+                var nb = new Rect(1040, 880, 460, 90);
                 LPlate(nb, new Color(0.62f, 0.08f, 0.12f, 0.95f), HP1);
                 LPlate(new Rect(nb.x - 24, nb.y, 12, nb.height), HP1, Color.clear);
                 HText(nb, FighterName(p1).ToUpperInvariant(), 70, LWhite);

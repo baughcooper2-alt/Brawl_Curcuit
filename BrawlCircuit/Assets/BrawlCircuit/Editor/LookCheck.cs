@@ -34,6 +34,10 @@ namespace BrawlCircuit.EditorTools
         [MenuItem("Brawl Circuit/Look Check")]
         static void Menu() => Start(DefaultStages, null, false);
 
+        // Arena V2's test build in both forms (a stage id with ":flat": its platforms taken away)
+        [MenuItem("Brawl Circuit/Look Check (Arena V2)")]
+        static void MenuArenaV2() => Start(new[] { "arena_v2", "arena_v2:flat", "arena" }, null, false);
+
         public static void Run()
         {
             var args = Environment.GetCommandLineArgs();
@@ -170,7 +174,10 @@ namespace BrawlCircuit.EditorTools
                 (preset, stage) = runs.Dequeue();
                 Gfx.Set(GfxSettings.Preset(preset), false);
                 game.training = true; game.devMode = false; game.teamBattle = false;
-                game.stageId = stage;
+                string sid = stage.Split(':')[0];
+                game.stageId = sid;
+                game.stageFlat = stage.EndsWith(":flat");
+                game.platforms = false;
                 game.players.Clear();
                 game.players.Add(new PlayerSetup { charId = "darwin", control = "cpu", cpuLevel = 0 });
                 game.players.Add(new PlayerSetup { charId = "duddud", control = "cpu", cpuLevel = 0 });
@@ -179,6 +186,17 @@ namespace BrawlCircuit.EditorTools
             }
 
             void Shot()
+            {
+                Capture("");
+                // and the match camera at its widest (fighters out at the edges: ~380 back), the set's edges in view
+                var t = Gfx.cam.transform;
+                var keep = t.position;
+                t.position = new Vector3(0, 45, 0) + t.rotation * new Vector3(0, 0, -380);
+                Capture("_wide");
+                t.position = keep;
+            }
+
+            void Capture(string suffix)
             {
                 var cam = Gfx.cam;
                 const int w = 1920, h = 1080;
@@ -195,7 +213,7 @@ namespace BrawlCircuit.EditorTools
                 tex.Apply();
                 RenderTexture.active = prev;
                 RenderTexture.ReleaseTemporary(rt);
-                string path = Path.Combine(Dir, tag + "_" + preset.ToString().ToLowerInvariant() + "_" + stage + ".png");
+                string path = Path.Combine(Dir, tag + "_" + preset.ToString().ToLowerInvariant() + "_" + stage.Replace(':', '_') + suffix + ".png");
                 File.WriteAllBytes(path, tex.EncodeToPNG());
                 UnityEngine.Object.DestroyImmediate(tex);
                 Debug.Log("[LookCheck] " + path);

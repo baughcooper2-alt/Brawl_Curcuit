@@ -1,0 +1,400 @@
+{
+  "id": "arena_v2",
+  "name": "Brawl Circuit Arena V2",
+  "description": "Test build of the remastered league floor: the stage on the field of an open stadium, the stands in a bowl far back, the big screen over them.",
+  "thumb": "arena_v2",
+  "solids": [
+    {
+      "x1": -78,
+      "x2": 78,
+      "y1": -15,
+      "y2": 0,
+      "ledges": true
+    }
+  ],
+  "platforms": [
+    {
+      "x1": -60,
+      "x2": -24.5,
+      "y": 27
+    },
+    {
+      "x1": 24.5,
+      "x2": 60,
+      "y": 27
+    },
+    {
+      "x1": -17.8,
+      "x2": 17.8,
+      "y": 54
+    }
+  ],
+  "blast": {
+    "left": -235,
+    "right": 235,
+    "top": 200,
+    "bottom": -196
+  },
+  "camera": {
+    "left": -170,
+    "right": 170,
+    "top": 140,
+    "bottom": -141
+  },
+  "spawns": [
+    {
+      "x": -40,
+      "y": 0,
+      "facing": 1
+    },
+    {
+      "x": 40,
+      "y": 0,
+      "facing": -1
+    },
+    {
+      "x": -15,
+      "y": 0,
+      "facing": 1
+    },
+    {
+      "x": 15,
+      "y": 0,
+      "facing": -1
+    }
+  ],
+  "respawn": [
+    {
+      "x": -25,
+      "y": 75
+    },
+    {
+      "x": 25,
+      "y": 75
+    },
+    {
+      "x": -10,
+      "y": 80
+    },
+    {
+      "x": 10,
+      "y": 80
+    }
+  ],
+  "theme": {
+    "sky": 658466,
+    "fog": 1316926,
+    "deck": 3820170,
+    "trim": 3594480,
+    "platform": 6977728
+  },
+  "scenery": {
+    "_about": "Arena V2 test set (tools: scratch build_arena_v2.py): the supplied FBX kit: the deck and platforms at the gameplay sizes, the field at y -70 behind the deck, two tiers of grandstands (x26) in a bowl 700-950 back, the jumbotron (x45) and booth on top, the tunnels on the field; a cartoon fan in every seat (backdrops/crowd/fans-a..d.png, drawn by make_fans.py).",
+    "model": "arena_v2",
+    "ownPlatforms": true,
+    "far": 3000,
+    "toon": 0,
+    "shade": 0.8,
+    "materialDetail": 1.0,
+    "compressTextures": true,
+    "mist": "#141a3c",
+    "mistY": [
+      -200,
+      -420
+    ],
+    "haze": [
+      260,
+      1800,
+      0.2
+    ],
+    "sky": {
+      "file": "arena_v2_sky",
+      "cover": true,
+      "z": 2500
+    },
+    "crowd": {
+      "sheet": "fans-{0}.png",
+      "spec": "fans.json"
+    },
+    "receiveShadows": [
+      "MainDeck",
+      "Platform"
+    ],
+    "castShadows": [
+      "Platform"
+    ],
+    "glassAlpha": 0.4,
+    "actors": [
+      {
+        "model": "props/fx3d/arena_spotlight",
+        "clip": "LightSweepLoop",
+        "at": [
+          -933.5,
+          134.4,
+          753.7
+        ],
+        "yaw": 125,
+        "scale": 60,
+        "phase": 0.0
+      },
+      {
+        "model": "props/fx3d/arena_spotlight",
+        "clip": "LightSweepLoop",
+        "at": [
+          -481.6,
+          134.4,
+          1132.8
+        ],
+        "yaw": 155,
+        "scale": 60,
+        "phase": 0.7
+      },
+      {
+        "model": "props/fx3d/arena_spotlight",
+        "clip": "LightSweepLoop",
+        "at": [
+          481.6,
+          134.4,
+          1132.8
+        ],
+        "yaw": 205,
+        "scale": 60,
+        "phase": 1.4
+      },
+      {
+        "model": "props/fx3d/arena_spotlight",
+        "clip": "LightSweepLoop",
+        "at": [
+          933.5,
+          134.4,
+          753.7
+        ],
+        "yaw": 235,
+        "scale": 60,
+        "phase": 2.1
+      }
+    ],
+    "spots": [
+      {
+        "from": [
+          -481.6,
+          179.4,
+          1132.8
+        ],
+        "aim": [
+          -60,
+          0,
+          0
+        ],
+        "sweep": [
+          140,
+          0,
+          40
+        ],
+        "speed": 0.55,
+        "phase": 0,
+        "angle": 3.0,
+        "color": "#9fe8ff",
+        "intensity": 1.3,
+        "beam": 0.24
+      },
+      {
+        "from": [
+          481.6,
+          179.4,
+          1132.8
+        ],
+        "aim": [
+          60,
+          0,
+          0
+        ],
+        "sweep": [
+          140,
+          0,
+          40
+        ],
+        "speed": 0.5,
+        "phase": 2.1,
+        "angle": 3.0,
+        "color": "#ffd98a",
+        "intensity": 1.2,
+        "beam": 0.24
+      },
+      {
+        "from": [
+          -933.5,
+          179.4,
+          753.7
+        ],
+        "aim": [
+          -200,
+          -70,
+          250
+        ],
+        "sweep": [
+          260,
+          0,
+          150
+        ],
+        "speed": 0.4,
+        "phase": 1.0,
+        "angle": 3.0,
+        "color": "#5ae6ff",
+        "intensity": 1.0,
+        "beam": 0.2
+      },
+      {
+        "from": [
+          933.5,
+          179.4,
+          753.7
+        ],
+        "aim": [
+          200,
+          -70,
+          250
+        ],
+        "sweep": [
+          260,
+          0,
+          150
+        ],
+        "speed": 0.42,
+        "phase": 3.3,
+        "angle": 3.0,
+        "color": "#ffc85a",
+        "intensity": 1.0,
+        "beam": 0.2
+      },
+      {
+        "from": [
+          -430,
+          560,
+          -320
+        ],
+        "aim": [
+          -30,
+          0,
+          0
+        ],
+        "sweep": [
+          50,
+          0,
+          0
+        ],
+        "speed": 0.35,
+        "phase": 0.5,
+        "angle": 6,
+        "color": "#fff2e0",
+        "intensity": 0.22,
+        "shadow": 0.6
+      },
+      {
+        "from": [
+          430,
+          560,
+          -320
+        ],
+        "aim": [
+          30,
+          0,
+          0
+        ],
+        "sweep": [
+          50,
+          0,
+          0
+        ],
+        "speed": 0.33,
+        "phase": 2.6,
+        "angle": 6,
+        "color": "#e8f4ff",
+        "intensity": 0.22,
+        "shadow": 0.6
+      }
+    ]
+  },
+  "look": {
+    "_about": "Stadium night: a warm-white key from the front-right floodlights, a cyan fill from the left, navy shade, the stands and shell falling back into haze, bloom on the cyan / gold emitters only.",
+    "key": {
+      "color": "#fff2e0",
+      "intensity": 1.0,
+      "pitch": 52,
+      "yaw": -18
+    },
+    "fill": {
+      "color": "#46c8ff",
+      "intensity": 0.16,
+      "dir": [
+        -0.7,
+        0.2,
+        -0.6
+      ]
+    },
+    "ambient": {
+      "sky": "#4a5678",
+      "equator": "#2c3450",
+      "ground": "#161b2c"
+    },
+    "rim": {
+      "color": "#5ae6ff",
+      "amount": 1.0,
+      "side": -0.6
+    },
+    "shadows": {
+      "strength": 0.82,
+      "color": "#0b1840",
+      "tint": 0.5,
+      "contact": 0.75,
+      "contactSize": 1.05
+    },
+    "set": {
+      "shade": 0.85,
+      "gloss": 0.2
+    },
+    "fog": {
+      "color": "#18244e",
+      "near": 200,
+      "far": 1800,
+      "amount": 0.34,
+      "heightTop": -75,
+      "heightBottom": -260,
+      "heightAmount": 0.5,
+      "glow": "#2ad0ff",
+      "glowY": 150,
+      "glowWidth": 120,
+      "glowAmount": 0.05
+    },
+    "bloom": {
+      "threshold": 0.86,
+      "knee": 0.12,
+      "intensity": 0.55,
+      "tint": "#c8f4ff"
+    },
+    "grade": {
+      "contrast": 1.06,
+      "saturation": 1.03,
+      "warmth": 0.0,
+      "vignette": 0.14,
+      "shadows": "#0c1a44",
+      "highlights": "#fff2e2",
+      "tone": 0.08,
+      "lift": [
+        0.0,
+        0.003,
+        0.012
+      ],
+      "gamma": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "gain": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  }
+}

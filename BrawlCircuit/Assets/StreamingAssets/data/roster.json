@@ -19,7 +19,8 @@
     "nib"
   ],
   "stages": [
-    "proving"
+    "proving",
+    "arena_v2"
   ],
   "trainingStages": [
     "framelab"

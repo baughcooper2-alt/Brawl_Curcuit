@@ -237,11 +237,20 @@ namespace BrawlCircuit.View
             float ang = (float)e.angle;
             bool left = e.dx < 0;
             float rot = left ? 180 - ang : ang;
-            Sheet(name, at.x, at.y, 14 + 22 * power, Color.white, true, rot, left, 1, -3.7f);
+            // (Darwin's, Koko's and Echo's in their own colour: the greyscale copy, tinted)
+            var tint = Color.white;
+            var by = FxFighter(e.attacker);
+            if (Fx60On && !info.lethal && by != null && OwnColour(by.charId, out var main, out var light, out _))
+            {
+                name = "fx60t:shared/hit-" + name.Substring(10);
+                tint = Color.Lerp(main, light, 0.45f);
+            }
+            Sheet(name, at.x, at.y, 14 + 22 * power, tint, true, rot, left, 1, -3.7f);
             if (power >= 0.3f && !info.multi) Sheet("hit-ring", at.x, at.y, 12 + 26 * power, Color.white, true, 0, false, 1.2f, -3.68f);
             if (info.fx?.spark == "slash") Sheet("hit-slash", at.x, at.y, 16 + 18 * power, Color.white, true, rot, left, 1.2f, -3.69f);
-            if (info.meteor) Sheet("spike-burst", at.x, at.y, 18 + 16 * power, Color.white, true, 180, false, 1, -3.66f);
-            if (info.crit) Sheet("crit-flash", at.x, at.y, 34 + 30 * power, Color.white, true, 0, false, 1, -3.65f);
+            bool own = tint != Color.white;
+            if (info.meteor) Sheet(own ? "fx60t:shared/spike-hit" : "spike-burst", at.x, at.y, 18 + 16 * power, tint, true, 180, false, 1, -3.66f);
+            if (info.crit) Sheet(own ? "fx60t:shared/critical-flash" : "crit-flash", at.x, at.y, (own ? 28 : 34) + 30 * power, tint, true, 0, false, 1, -3.65f);
         }
     }
 }

@@ -20,6 +20,8 @@ s['actors'] = [dict(o, at=at(716, a, 318), scale=30, yaw=180 + a) for o, a in zi
 top = {0: -25, 1: 25, 2: -62, 3: 62}
 for i, a in top.items():
     s['spots'][i]['from'] = at(712, a, 326)
+for i in (0, 1):                                          # (they cross the deck: brighter than this bleaches it)
+    s['spots'][i].update(intensity=.5, beam=.3)
 s['receiveShadows'] = ['MainDeck', 'Platform', 'Field', 'Legs']
 s['castShadows'] = ['Platform', 'MainDeck']
 L = d['look']

@@ -339,6 +339,7 @@ namespace BrawlCircuit.View
                 if (sheet == null || sheet == "-") continue;
                 var v = new Vector2((float)p.vx, (float)p.vy);
                 if (v.sqrMagnitude < 1e-8f) v = new Vector2(p.facing < 0 ? -1 : 1, 0);
+                if (p.charId == "duddud" && KokoShot("kshot:" + p.uid, p.id, (float)p.x, (float)p.y, v, (float)p.big)) continue;
                 float size = sheet.StartsWith("fx60") ? Fx60ShotSize(sheet) * (float)p.big : sheet == "psy-wave-shot" ? 30 : sheet == "slug-shell" ? 15 : 13;
                 KeepShot("shot:" + p.uid, sheet, (float)p.x, (float)p.y, size, v, -3.5f);
             }

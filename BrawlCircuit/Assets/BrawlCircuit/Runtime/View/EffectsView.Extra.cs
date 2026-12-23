@@ -31,6 +31,7 @@ namespace BrawlCircuit.View
 
         Fx MeshFx(Mesh mesh, Color c, bool additive, float life, Action<Fx, float> update, bool owned = false, bool vertexColors = false, bool ice = false)
         {
+            if (additive && !owned && !ice && FancyOn && FancyKind(mesh, out var shape) is int kind && kind > 0) return Fancy(kind, shape, c, life, update);
             if (!owned && meshPool.TryGetValue(mesh, out var free))
                 while (free.Count > 0)
                 {

@@ -198,8 +198,8 @@
         "phase": 0,
         "angle": 3.0,
         "color": "#9fe8ff",
-        "intensity": 1.3,
-        "beam": 0.24
+        "intensity": 0.5,
+        "beam": 0.3
       },
       {
         "from": [
@@ -221,8 +221,8 @@
         "phase": 2.1,
         "angle": 3.0,
         "color": "#ffd98a",
-        "intensity": 1.2,
-        "beam": 0.24
+        "intensity": 0.5,
+        "beam": 0.3
       },
       {
         "from": [

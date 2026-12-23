@@ -23,6 +23,9 @@ namespace BrawlCircuit.View
             public bool tinted;
             public Color tint = Color.white;
             public float whiten, fadeIn, fadeOut;
+            public int fancy;    // drawn by Vfx.shader: its kind (EffectsView.Fancy.cs)
+            public Vector4 shape;
+            public float wait;   // frames before it shows
         }
 
         // The effect preset of the hit being drawn (HitSpark sets it while it draws; Later's actions get the one they were
@@ -105,6 +108,9 @@ namespace BrawlCircuit.View
 
         Fx Spawn(PrimitiveType type, Color c, bool additive, float life, Action<Fx, float> update)
         {
+            // light drawn as a plain ball or bar: a real one (EffectsView.Fancy.cs)
+            if (additive && type == PrimitiveType.Sphere && FancyOn) return Fancy(VBall, Vector4.zero, c, life, update, 0.25f);
+            if (additive && type == PrimitiveType.Cube && FancyOn) return Fancy(VBar, Vector4.zero, c, life, update, 0.3f);
             GameObject go = null;
             Material mat = null;
             if (pool.TryGetValue(type, out var free))
@@ -142,7 +148,7 @@ namespace BrawlCircuit.View
         {
             MeshFx(GlowDiscMesh(), c, true, life, (fx, t) =>
             {
-                fx.go.transform.localPosition = new Vector3(x, y, -2);
+                fx.go.transform.localPosition = new Vector3(x, y, size > 6 ? BehindZ + 0.5f : -2);
                 fx.go.transform.localScale = Vector3.one * size * (0.6f + t * 1.2f) * 1.35f;
                 fx.mat.SetColor("_Color", new Color(c.r, c.g, c.b, Mathf.Min(1, alpha * 1.3f) * (1 - t)));
             }, vertexColors: true);
@@ -282,6 +288,11 @@ namespace BrawlCircuit.View
 
         void Ring(float x, float y, Color c, float size, float life = 16, bool flat = false)
         {
+            if (FancyOn)
+            {
+                EchoRing(x, y, size * 0.35f, size * 1.25f, c, life, flat, 0, 26);
+                return;
+            }
             Spawn(PrimitiveType.Cylinder, c, true, life, (fx, t) =>
             {
                 fx.go.transform.localPosition = new Vector3(x, y, -2);
@@ -888,6 +899,8 @@ namespace BrawlCircuit.View
 
             // 2. the fireball
             Fireball(x, y, r);
+            Blast(x, y, r * 1.15f, FireOrange, 20);
+            for (int i = 0; i < 5; i++) Jet(x, y, UnityEngine.Random.Range(0f, 360f), r * UnityEngine.Random.Range(1.2f, 1.8f), 0.16f, FireOrange, 14, i);
             Sparks(x, y, FireOrange, 14 + (int)(6 * s), 2.8f * s, 22);
             Sparks(x, y, FireHot, 8, 3.6f * s, 12);
 
@@ -1100,6 +1113,7 @@ namespace BrawlCircuit.View
 
         void Sparks(float x, float y, Color c, int count, float speed, float life = 16)
         {
+            if (FancyOn) { Spray(x, y, 90, 180, count, speed * 1.1f, c, life * 1.2f, 0.75f + 0.12f * speed, 0.035f); return; }
             for (int i = 0; i < count; i++)
             {
                 float a = UnityEngine.Random.value * Mathf.PI * 2, v = speed * (0.4f + UnityEngine.Random.value * 0.8f);
@@ -1212,13 +1226,14 @@ namespace BrawlCircuit.View
             Flash(x, y, aura, auraR, 16, 0.22f);
             if (ability)
             {
+                var twinkle = aura == AbilityAura ? AbilityTwinkle : sparkle;
                 int n = UnityEngine.Random.value < 0.5f ? 1 : 2;
                 for (int i = 0; i < n; i++)
                 {
                     float ox = UnityEngine.Random.Range(-0.5f, 0.5f) * size, oy = UnityEngine.Random.Range(-0.5f, 0.5f) * size;
                     float tw = auraR * UnityEngine.Random.Range(1.1f, 1.5f), rot = UnityEngine.Random.Range(-15f, 15f);
-                    if (i == 0) Twinkle(x + ox, y + oy, tw, AbilityTwinkle, 7, rot);
-                    else Later(2, () => Twinkle(x + ox, y + oy, tw * 0.8f, AbilityTwinkle, 6, rot + 20));
+                    if (i == 0) Twinkle(x + ox, y + oy, tw, twinkle, 7, rot);
+                    else Later(2, () => Twinkle(x + ox, y + oy, tw * 0.8f, twinkle, 6, rot + 20));
                 }
             }
             StarBurst(x, y, Color.Lerp(ray, Color.white, 0.5f), size * 0.45f, 9);
@@ -1353,6 +1368,12 @@ namespace BrawlCircuit.View
             {
                 pal.rim = look.rimColor; pal.heart = Color.Lerp(look.burstColor, Color.white, 0.75f); pal.body = look.burstColor; pal.tip = look.tipColor;
                 pal.ink = look.inkColor; pal.needleA = look.lineColor; pal.needleB = look.rimColor; pal.tint = look.washColor;
+            }
+            if (!kill && !blast && striker != null && OwnColour(striker.charId, out var ownMain, out var ownLight, out var ownDeep)) // their own colour, whatever the preset's
+            {
+                c1 = ownLight; c2 = ownMain; c3 = Color.white;
+                pal.rim = ownMain; pal.heart = Color.Lerp(ownLight, Color.white, 0.8f); pal.body = ownLight; pal.tip = ownMain; pal.ink = ownDeep;
+                pal.needleA = Color.Lerp(ownLight, Color.white, 0.35f); pal.needleB = ownMain; pal.tint = ownDeep;
             }
             float scale = (look != null ? look.scale : 1) * (jab || info.launched ? 1 : 0.85f), lag = Mathf.Clamp(e.hitlag, 0, 20);
             if (style == "slash")
@@ -1491,6 +1512,7 @@ namespace BrawlCircuit.View
         // A streak shooting out from (x, y) along dir: a speed line, a blade's slash.
         void Streak(float x, float y, Vector2 dir, float length, float width, Color c, float life, bool additive = true)
         {
+            if (additive && FancyOn) { Spike(x, y, dir, length, width * 1.6f, c, life); return; }
             float ang = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
             var d = new Vector3(dir.x, dir.y, 0).normalized;
             Spawn(PrimitiveType.Cube, c, additive, life, (fx, t) =>
@@ -1704,6 +1726,13 @@ namespace BrawlCircuit.View
                 }
                 case "djump" when FxFighter(e.port)?.charId == "duddud": // Koko: both pistols fired straight down, the recoil his lift
                 {
+                    if (FancyOn) // (his forearm blasters and his pack's jets, straight down)
+                    {
+                        float kh = HeightOf(e.port);
+                        for (int i = -1; i <= 1; i += 2) KitBurst("muzzleDown", x + i * kh * 0.16f, y + kh * 0.1f, kh * 0.6f, i, false);
+                        KitBurst("ring", x, y, kh * 0.32f, 1, false);
+                        break;
+                    }
                     float gx = 2.2f;
                     MuzzleBurst(x - gx, y - 1, Vector2.down, 7, false);
                     MuzzleBurst(x + gx, y - 1, Vector2.down, 7, false);
@@ -1769,7 +1798,11 @@ namespace BrawlCircuit.View
                         float h = HeightOf(e.port), ang = Mathf.Atan2((float)e.dy, (float)e.dx) * Mathf.Rad2Deg;
                         if (Mathf.Abs((float)e.dx) + Mathf.Abs((float)e.dy) < 1e-6f) ang = (float)e.angle;
                         float k = Mathf.Clamp01(((float)e.kb - 100f) / 200f);
-                        Sheet("launch-burst", x, y + h * 0.5f, h * (1.3f + 0.7f * k), Color.white, true, ang, false, 1.2f, -3.64f);
+                        var by = e.attacker >= 0 ? FxFighter(e.attacker) : null;
+                        bool own = Fx60On && by != null && OwnColour(by.charId, out _, out _, out _);
+                        var tint = Color.white;
+                        if (own && OwnColour(by.charId, out var main, out var light, out _)) tint = Color.Lerp(main, light, 0.45f);
+                        Sheet(own ? "fx60t:shared/smash-launch" : "launch-burst", x, y + h * 0.5f, h * (1.3f + 0.7f * k), tint, true, ang, false, 1.2f, -3.64f);
                     }
                     break;
                 // Rick's portals open where the move says (dx / dy from him): ahead of him for
@@ -2340,14 +2373,17 @@ namespace BrawlCircuit.View
                         if (pd.visual == "clone") Smoke(x, y + 4, 14);
                         else if (pd.visual == "kaiser_charge" || pd.visual == "kaiser_flashbang" || e.id == "beeSwarm") { } // thrown by hand (Kaiser), or out of their hive (Grudge)
                         else if (pd.visual == "pvzmelonpultspent" || pd.visual == "pvzmine") { } // set down, not fired (Crazy Dave's catapult, his mine)
+                        else if (shooter.id == K && !lowFx) { } // Koko's blasters: their own flashes (EffectsView.DarwinKoko.cs, EffectsView.Fx60.cs)
                         else if (pd.visual == "slowsign") Smoke(x, y - (float)pd.r / 0.255f * 0.78f, 16); // dirt kicked up where it pops out
                         else
                         {
                             // fired holding an item (Sassy blowing out the smoke of his joint): the glint at the hand holding it
                             var holder = FxFighter(e.port);
+                            Color aura = AbilityAura, ray = AbilityRay, sparkle = AbilitySparkle; // (in their own colour, if they have one)
+                            if (OwnColour(shooter.id, out var own, out var pale, out var deep)) { aura = deep * 1.6f; ray = pale; sparkle = Color.Lerp(own, Color.white, 0.4f); }
                             var hand = holder != null && holder.item != null ? bonePos?.Invoke(e.port, "handslot.r") : null;
-                            if (hand.HasValue) Glint(hand.Value.x, hand.Value.y, 6, AbilityAura, AbilityRay, AbilitySparkle, true);
-                            else Glint(x, y, (6 + (float)pd.r) * 0.7f, AbilityAura, AbilityRay, AbilitySparkle, true);
+                            if (hand.HasValue) Glint(hand.Value.x, hand.Value.y, 6, aura, ray, sparkle, true);
+                            else Glint(x, y, (6 + (float)pd.r) * 0.7f, aura, ray, sparkle, true);
                             // the art pack's: a psychic shot's ring, else a muzzle flash (EffectsView.Sheets.cs)
                             if (e.id.StartsWith("psy")) Sheet("psy-ring", x, y, (float)pd.r * 5, Color.white);
                             else
@@ -3355,6 +3391,7 @@ namespace BrawlCircuit.View
                 fx.age += dtFrames;
                 float t = Mathf.Min(1, fx.age / fx.life);
                 fx.update(fx, t);
+                if (fx.fancy > 0) TickFancy(fx);
                 if (fx.tinted && (fx.fadeIn > 0 || fx.fadeOut > 0)) ApplyTint(fx);
                 if (fx.age >= fx.life)
                 {

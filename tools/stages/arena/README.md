@@ -9,7 +9,7 @@ The main stage in Kaiser's and Grudge's style: sculpted shapes, painted wear, no
 
 Rebuild (Blender 5.2; about 9 minutes; `work` is any empty folder). The logo comes from `../arena_v2/bcsn_display_logo.png`.
 
-    blender -b --python art.py -- <work> <StreamingAssets>
+    python art.py <work> <StreamingAssets>
     blender -b --python fans.py -- <work>/crowd
     blender -b --python build.py -- <work>/arena.glb <work> all
     python stage.py <StreamingAssets>/data/stages/arena_v2.json

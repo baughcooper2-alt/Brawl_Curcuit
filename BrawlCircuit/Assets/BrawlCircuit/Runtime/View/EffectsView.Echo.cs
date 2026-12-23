@@ -35,12 +35,15 @@ namespace BrawlCircuit.View
             return echoArcs[(half, thick)] = MakeMesh(v, tris);
         }
 
+        // Big flashes and rings burst behind the fighters, so whoever's hitting and whoever's hit are never lost in them.
+        const float BehindZ = 8, FloorTilt = 90, FloorDeep = 0.62f; // (a floor ring is squashed front to back, so it stays on a narrow deck)
+
         // An arc of light growing from `from` to `to` across, facing `deg`, sliding `slide` along that way; it starts `wait` frames in.
         void EchoArc(float x, float y, float deg, int half, int thick, float from, float to, Color c, float life, float slide = 0, float wait = 0, float spin = 0, float alpha = 0.9f)
         {
             float w0 = wait / (life + wait);
             var dir = new Vector3(Mathf.Cos(deg * Mathf.Deg2Rad), Mathf.Sin(deg * Mathf.Deg2Rad), 0);
-            MeshFx(EchoArcMesh(half, thick), c, true, life + wait, (fx, t) =>
+            var made = MeshFx(EchoArcMesh(half, thick), c, true, life + wait, (fx, t) =>
             {
                 float u = Mathf.Clamp01((t - w0) / (1 - w0)), e = 1 - (1 - u) * (1 - u);
                 fx.go.transform.localPosition = new Vector3(x, y, -2.7f) + dir * (slide * e);
@@ -48,20 +51,23 @@ namespace BrawlCircuit.View
                 fx.go.transform.localScale = Vector3.one * Mathf.Lerp(from, to, e);
                 fx.mat.SetColor("_Color", new Color(c.r, c.g, c.b, t < w0 ? 0 : alpha * (1 - u * u)));
             });
+            made.wait = wait;
         }
 
         // A whole ring, facing the camera or lying flat (tilted a little to the camera so it reads as a ring on the floor).
         void EchoRing(float x, float y, float from, float to, Color c, float life, bool flat = false, float wait = 0, int thick = 14, float rise = 0)
         {
-            float w0 = wait / (life + wait);
-            MeshFx(EchoArcMesh(180, thick), c, true, life + wait, (fx, t) =>
+            float w0 = wait / (life + wait), z = !flat && Mathf.Max(from, to) > 7 ? BehindZ : -2.7f;
+            var made = MeshFx(EchoArcMesh(180, thick), c, true, life + wait, (fx, t) =>
             {
                 float u = Mathf.Clamp01((t - w0) / (1 - w0)), e = 1 - (1 - u) * (1 - u);
-                fx.go.transform.localPosition = new Vector3(x, y + rise * e, -2.7f);
-                fx.go.transform.localRotation = flat ? Quaternion.Euler(74, 0, 0) : Quaternion.identity;
-                fx.go.transform.localScale = Vector3.one * Mathf.Lerp(from, to, e);
+                fx.go.transform.localPosition = new Vector3(x, y + rise * e, z);
+                fx.go.transform.localRotation = flat ? Quaternion.Euler(FloorTilt, 0, 0) : Quaternion.identity;
+                float s = Mathf.Lerp(from, to, e);
+                fx.go.transform.localScale = new Vector3(s, flat ? s * FloorDeep : s, 1);
                 fx.mat.SetColor("_Color", new Color(c.r, c.g, c.b, t < w0 ? 0 : 0.9f * (1 - u * u)));
             });
+            made.wait = wait;
         }
 
         // A bar of light from the floor up (the belt's equalizer).
@@ -125,7 +131,7 @@ namespace BrawlCircuit.View
                         MeshFx(EchoArcMesh(80, 30 - i * 18), i == 0 ? EchoViolet : EchoPale, true, 15, (fx, t) =>
                         {
                             fx.go.transform.localPosition = new Vector3(x - s * r * 0.7f, Mathf.Max(0.6f, y), -2.7f);
-                            fx.go.transform.localRotation = Quaternion.Euler(72, 0, ahead + s * Mathf.Lerp(60, -30, Mathf.Sqrt(t)));
+                            fx.go.transform.localRotation = Quaternion.Euler(FloorTilt, 0, ahead + s * Mathf.Lerp(60, -30, Mathf.Sqrt(t)));
                             fx.go.transform.localScale = Vector3.one * r * 1.3f;
                             var c = i == 0 ? EchoViolet : EchoPale;
                             fx.mat.SetColor("_Color", new Color(c.r, c.g, c.b, 0.85f * (1 - t * t)));

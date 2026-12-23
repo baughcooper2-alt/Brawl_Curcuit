@@ -11,7 +11,7 @@ from sdf import cone, fbm, frame, noise, smooth
 SKIN, SKIN_HI, SKIN_LO, LINE = K(216, 156, 116), K(238, 188, 150), K(172, 106, 78), K(74, 34, 28)
 FUR, FUR_HI, FUR_LO = K(172, 83, 38), K(208, 118, 62), K(124, 57, 30)
 CREAM, CREAM_HI, CREAM_LO = K(214, 170, 130), K(236, 204, 168), K(160, 110, 78)
-OLIVE, DOLIVE, LEATHER = K(92, 85, 60), K(66, 62, 48), K(62, 55, 54)
+OLIVE, DOLIVE, LEATHER = K(98, 87, 56), K(76, 67, 46), K(62, 55, 54)
 CLEAN = 'eyes', 'teeth'
 SIZE = 2048
 MIR = lambda p: p * np.where(p[:, :1] < 0, A(-1, 1, 1), 1.0)
@@ -43,10 +43,10 @@ def _body():
     s = []
     for g in (1, -1):
         m = A(g, 1, 1)
-        s += [(sculpt.SH * m, sculpt.EL * m, .044), (sculpt.EL * m, sculpt.WR * m, .040), (sculpt.HIP * m, sculpt.KNEE * m, .062), (sculpt.KNEE * m, sculpt.ANK * m, .045)]
-    s += [(A(0, .01, .64), A(0, 0, .32), .085)]
+        s += [(sculpt.SH * m, sculpt.EL * m, .066), (sculpt.EL * m, sculpt.WR * m, .060), (sculpt.HIP * m, sculpt.KNEE * m, .092), (sculpt.KNEE * m, sculpt.ANK * m, .066)]
+    s += [(A(0, .01, .64), A(0, 0, .32), .170)]
     P = curve(TAIL, 9)
-    return s + [(P[i], P[i + 1], .034) for i in range(8)]
+    return s + [(P[i], P[i + 1], .045) for i in range(8)]
 
 
 BODY_FLOW = _body()
@@ -68,7 +68,7 @@ def pelt(p, n, a):
     c, h, r, m = painted(p, n, BODY_FLOW, FUR_LO, FUR, FUR_HI, .0095, .060, .52, 5)
     # bare skin at his throat
     rag = .016 * (noise(np.stack([p[:, 0] * 120, p[:, 1] * 40, p[:, 2] * 45], 1), 8) - .5)
-    k = smooth(.0015, -.0015, np.hypot(p[:, 0] / .85, (p[:, 2] - .625) * .75) - .048 + rag) * (p[:, 1] < -.03)
+    k = smooth(.0015, -.0015, np.hypot(p[:, 0] / 1.0, (p[:, 2] - .660) * .95) - .080 + rag) * (p[:, 1] < -.05)
     sc, sh, sr, _ = skin(p, n, _brush(p, A(0, 0, 1), 4, 300))
     return mix(c, sc, k), np.where(k > .5, sh, h), np.where(k > .5, sr, r), m
 
@@ -135,16 +135,18 @@ def _nails(p, n, c, at, r):
 
 
 def foot(p, n, a):
+    m0 = np.where(p[:, :1] < 0, A(-1, 1, 1), 1.0)
+    p = sculpt.unft(p * m0) * m0
     c, h, r, m = skin(p, n, _brush(p, A(.15, 1, 0), 7, 300))
     d = A(.17, -.985, 0)
     w = A(-d[1], d[0], 0)
-    at = [(A(sculpt.ANK[0], sculpt.ANK[1], 0) + d * (u + rr * .55) + w * x + A(0, 0, rr * 1.75), d, A(0, 0, 1)) for u, x, rr in sculpt.TOES]
+    at = [(A(sculpt.ANK0[0], sculpt.ANK0[1], 0) + d * (u + rr * .55) + w * x + A(0, 0, rr * 1.75), d, A(0, 0, 1)) for u, x, rr in sculpt.TOES]
     return _nails(MIR(p), n * np.where(p[:, :1] < 0, A(-1, 1, 1), 1.0), c, at, .030), h, r, m
 
 
 def hand(p, n, a):
     c, h, r, m = skin(p, n, _brush(p, A(.5, -.2, -.8), 8, 300))
-    q, qn = MIR(p), n * np.where(p[:, :1] < 0, A(-1, 1, 1), 1.0)
+    q, qn = sculpt.unhd(MIR(p)), n * np.where(p[:, :1] < 0, A(-1, 1, 1), 1.0)
     at = []
     for f in ('Index', 'Middle', 'Outer', 'Thumb'):
         t = REST[f + 'Tip.L'][:3, 1]
@@ -152,11 +154,11 @@ def hand(p, n, a):
         up = np.array([1.0, 0, .1]) if f != 'Thumb' else np.array([.25, -1, 0])
         up = up - t * (up @ t)
         up /= np.linalg.norm(up)
-        at.append((J[f + 'Tip.L'] + t * .040 + up * .022, t, up))
+        at.append((sculpt.J0[f + 'Tip.L'] + t * .040 + up * .022, t, up))
     c = _nails(q, qn, c, at, .0215)
     fc, fh, _, _ = painted(p, n, BODY_FLOW, FUR_LO, FUR, FUR_HI, .0095, .060, .52, 5)
     ax = (sculpt.WR - sculpt.EL) / np.linalg.norm(sculpt.WR - sculpt.EL)
-    u = (q - sculpt.WR) @ ax + .022 * (noise(np.stack([np.arctan2(q[:, 1] - sculpt.WR[1], q[:, 0] - sculpt.WR[0]) * 5, 0 * u0(q), 0 * u0(q)], 1), 4) - .5)
+    u = (q - sculpt.WR0) @ ax + .022 * (noise(np.stack([np.arctan2(q[:, 1] - sculpt.WR0[1], q[:, 0] - sculpt.WR0[0]) * 5, 0 * u0(q), 0 * u0(q)], 1), 4) - .5)
     return mix(c, fc, smooth(.012, .006, u)), h, r, m
 
 
@@ -204,7 +206,7 @@ def brows(p, n, a):
 
 
 def belly(p, n, a):
-    c, h, r, m = painted(p, n, [(A(x, -.07, .47), A(x * 1.6, -.07, .29), .04) for x in (-.03, .03)], CREAM_LO, CREAM, CREAM_HI, .008, .050, .55, 9)
+    c, h, r, m = painted(p, n, [(A(x, -.12, .45), A(x * 1.5, -.12, .27), .06) for x in (-.05, .05)], CREAM_LO, CREAM, CREAM_HI, .008, .050, .55, 9)
     return c, h, r, m
 
 
@@ -225,7 +227,7 @@ olive, dark, leather0 = cloth(OLIVE, 5), cloth(DOLIVE, 15), cloth(LEATHER, 25)
 
 def vest(p, n, a):
     c, h, r, m = dark(p, n, a)
-    s = np.minimum(np.abs(p[:, 0]) + 9 * (p[:, 1] > 0), np.abs(p[:, 2] - .478))
+    s = np.minimum(np.abs(p[:, 0]) + 9 * (p[:, 1] > 0), np.abs(p[:, 2] - .474))
     c = mix(c, DOLIVE * .5, .6 * smooth(.0030, .0008, s))
     return mix(c, OLIVE * 1.25, .35 * smooth(.0012, .0004, np.abs(s - .006)) * (np.sin((p[:, 0] + p[:, 2]) * 700) > -.2)), h, r, m
 

@@ -35,7 +35,7 @@ for mv in spec.MOVES:
     if r is None: print("not baked:", mv["move"]); continue
     for key in mv.get("state", []):
         rig["states"][key] = mv["clip"]
-        if "travel" in mv and key in ("walk", "walkSlow", "run", "dash"): prof["strides"][key] = round(mv["travel"] * units / char["height"], 3)
+        if "travel" in mv and key.split(":")[-1] in ("walk", "walkSlow", "run", "dash"): prof["strides"][key] = round(mv["travel"] * units / char["height"], 3)
     if "state" in mv: continue
     clips[mv["move"]] = mv
     m = char["moves"].get(mv["move"])
@@ -52,9 +52,8 @@ for mv in spec.MOVES:
 if who == "darwin":
     char["moves"]["pivotGrab"]["anim"] = "pivotGrab"
     char["cortex"].update(mult=1.3, stun=1); char["gauntlets"]["mult"] = 1.35
-else:
-    for p, c in (("twinBeam", 0xFFB020), ("puff", 0xFFD23C)): char["projectiles"][p]["color"] = c
-for name, mv in clips.items():
+for key, mv in clips.items():
+    name = key.split(":")[-1]  # ("hands:jab1": the same move done in another stance, FighterView.Recon.cs; its rules are the plain one's)
     owner = next((m for m in char["moves"].values() if (m.get("animThen") or {}).get("anim") == name), None)
     users = [(n, m) for n, m in char["moves"].items() if (m.get("anim") or n) == name]
     span = mv["frames"] - 1
@@ -63,13 +62,16 @@ for name, mv in clips.items():
         m = next((m for n, m in users if n == name), users[0][1]); st = first(m); want = (m.get("animThen") or {}).get("from") or m["total"]
         
     else: st, want = -1, span
-    if abs(want - span) > 1: print("  length", name, "clip", span, "move", want)
-    if name == "lair": continue
-    rig["moves"][name] = [mv["clip"], round(st / span, 4) if st >= 0 else 0.3]
+    if abs(want - span) > 1: print("  length", key, "clip", span, "move", want)
+    if key == "lair": continue
+    rig["moves"][key] = [mv["clip"], round(st / span, 4) if st >= 0 else 0.3]
 for name, src in spec.SAME.items():
     if name in rig["moves"]:
         m = char["moves"].get(name); st = first(m) if m else None
         rig["moves"][name] = [clips[src]["clip"], rig["moves"][src][1]]
+        for stance in {k.split(":")[0] for k in clips if ":" in k}:  # (in the other stance: that stance's clip of it, or the "...H" move he does there instead)
+            other = next((k for k in (stance + ":" + src, src + "H") if k in clips), None)
+            if other: rig["moves"][stance + ":" + name] = [clips[other]["clip"], rig["moves"][other][1]]
 now = {m["clip"] for m in spec.MOVES}
 print("still on an old clip:", {k: v for k, v in rig["states"].items() if v not in now}, {k: v for k, v in rig["moves"].items() if v[0] not in now})
 os.makedirs(out + "/characters", exist_ok=True)

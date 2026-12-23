@@ -446,6 +446,9 @@ namespace BrawlCircuit.Audio
                     case "reconOn": Play(File("kaiser/nvg_on"), 0.6f); break;
                     case "reconOff": Play(File("kaiser/nvg_off"), 0.6f); break;
                     case "marked": Play(File("kaiser/mark"), 0.55f); break;
+                    // Koko's blasters changing hands: a clack onto the grips, the catch going home
+                    case "stanceHands": Play(File("kaiser/charge_stick"), 0.7f, 1.25f); Play(File("kaiser/baton"), 0.45f, 1.3f); break;
+                    case "stanceArms": Play(File("kaiser/charge_stick"), 0.7f, 1.0f); break;
                     case "batonOut": Play(File("kaiser/baton"), 0.5f); break;
                     case "chargeStuck": Play(File("kaiser/charge_stick"), 0.7f); break;
                     case "droneOn": Play(File("kaiser/drone_up"), 0.5f); break;

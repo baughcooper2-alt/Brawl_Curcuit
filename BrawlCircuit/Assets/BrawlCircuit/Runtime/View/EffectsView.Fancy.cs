@@ -248,6 +248,7 @@ namespace BrawlCircuit.View
         }
 
         // Koko's shots: balls of fire trailing flame, and his beams (one, or two side by side). true: drawn here.
+        readonly Dictionary<string, Vector2> beamFrom = new Dictionary<string, Vector2>(); // where each of his beams left the barrels
         bool KokoShot(string key, string id, float x, float y, Vector2 v, float big)
         {
             if (!FancyOn || id == null) return false;
@@ -255,10 +256,12 @@ namespace BrawlCircuit.View
             var d = Toward(deg);
             var side = new Vector3(-d.y, d.x, 0);
             var at = new Vector3(x, y, -3.4f);
-            if (id == "twinBeam" || id == "megaBeam")
+            if (id == "twinBeam" || id == "blazeBeam" || id == "megaBeam")
             {
                 bool mega = id == "megaBeam";
-                float len = (mega ? 90 : 40) * big, th = (mega ? 9f : 1.9f) * big, gap = mega ? 0 : 1.7f * big;
+                float len = (mega ? 90 : 40) * big, th = (mega ? 9f : id == "blazeBeam" ? 2.3f : 1.9f) * big, gap = mega ? 0 : id == "blazeBeam" ? 1.2f : 1.7f * big;
+                if (!beamFrom.TryGetValue(key, out var from)) { if (beamFrom.Count > 40) beamFrom.Clear(); beamFrom[key] = from = new Vector2(x, y); }
+                if (!mega) len = Mathf.Min(len, 7 + (new Vector2(x, y) - from).magnitude / 0.82f); // (it grows out of the barrels, never back through him)
                 for (int i = 0; i < (mega ? 1 : 2); i++)
                 {
                     var o = at + side * (gap * (i * 2 - 1)) - d * len * 0.32f;
@@ -268,15 +271,19 @@ namespace BrawlCircuit.View
                 KeepFancy(key + "h", VBlast, Vector4.zero, DkOrange, at + d * len * 0.18f, clock * 9, Vector2.one * th * (mega ? 0.95f : 1.5f), 0.5f);
                 return true;
             }
-            if (id == "bolt" || id.StartsWith("boltUp") || id.StartsWith("cone") || id.StartsWith("ult") || id == "bullet" || id == "bulletDown")
+            if (id == "bolt" || id == "heavyBolt" || LightRound(id) || id.StartsWith("boltUp") || id.StartsWith("cone") || id.StartsWith("ult") || id == "bullet" || id == "bulletDown")
             {
-                float s = (big > 1 ? 1.5f : 1) * (id.StartsWith("ult") ? 1.25f : 1);
+                float s = (big > 1 ? 1.5f : 1) * (id.StartsWith("ult") ? 1.25f : id == "heavyBolt" ? 1.65f : LightRound(id) ? 0.72f : 0.92f);
+                if (id == "heavyBolt") KeepFancy(key + "g", VBlast, Vector4.zero, DkRed, at + new Vector3(0, 0, 0.2f), clock * 7, Vector2.one * 5.5f, 0.45f);
                 KeepFancy(key + "t", VJet, new Vector4(0.2f, 0, 0, 0), DkOrange, at + d * 1.2f * s + new Vector3(0, 0, 0.1f), deg + 180, new Vector2(10.5f, 7) * s);
                 KeepFancy(key + "h", VBall, Vector4.zero, DkYellow, at + d * 0.6f * s, deg, new Vector2(3.6f, 2.7f) * s, 0.4f);
                 return true;
             }
             return false;
         }
+
+        // The quick, light rounds of his Hand Stance.
+        static bool LightRound(string id) => id == "quickBolt" || id.StartsWith("jabBolt") || id.StartsWith("fanBolt") || id.StartsWith("flare");
 
         // Whose blows land in their own colour, and which: Darwin and Echo purple, Koko yellow-orange.
         static bool OwnColour(string charId, out Color main, out Color light, out Color deep)

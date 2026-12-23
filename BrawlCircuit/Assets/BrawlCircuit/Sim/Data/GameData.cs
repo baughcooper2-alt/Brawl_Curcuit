@@ -1426,11 +1426,14 @@ namespace BrawlCircuit.Sim
 
     // Kaiser's Recon Mode ("recon" move event: his goggles down or up): how much slower he moves in it, and what a Mark on
     // someone does to every hit they take (damage and knockback multipliers).
+    // Koko's Hand Stance is the same switch (pose "hands"): both blasters in his own hands instead of on his backpack's arms.
     public class ReconSpec
     {
+        public string pose; // what his clips for it are listed under in models.json ("<pose>:idle")
         public double walk, dash, run, crawl, markDmg, markKb;
         public static ReconSpec From(object o) => o == null ? null : new ReconSpec
         {
+            pose = Json.Str(o, "pose", "recon"),
             walk = Json.Num(o, "walk", 1), dash = Json.Num(o, "dash", 1), run = Json.Num(o, "run", 1), crawl = Json.Num(o, "crawl", 1),
             markDmg = Json.Num(o, "markDmg", 1), markKb = Json.Num(o, "markKb", 1),
         };

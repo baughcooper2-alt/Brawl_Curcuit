@@ -112,7 +112,7 @@ namespace BrawlCircuit.View
                 if (def == null) continue;
                 MarkReticle(w, f, (float)def.height);
                 if (def.drone != null) DroneLoop(w, f);
-                if (def.recon == null) continue;
+                if (def.recon == null || def.recon.pose != "recon") continue;
                 LaserSight(f, (float)def.height);
                 // the baton crackling: a spit of it as the charge nears full, then all along it, held and through the slam
                 if (f.move == "fsmash" && (f.charging || f.stateFrame < 26) && def.Move("fsmash") is MoveDef sm && bonePos?.Invoke(f.port, "handslot.r") is Vector3 hand)

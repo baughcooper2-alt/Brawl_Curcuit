@@ -189,10 +189,14 @@
       "rimAmt": 0.8,
       "credit": "Original Brawl Circuit fighter (owner's design; model sculpted and painted in code to the owner's art, tools/fighters/koko; animations tools/anim/koko_moveset.py, 2026-12-23)",
       "strides": {
-        "walk": 0.61,
-        "walkSlow": 0.36,
-        "run": 1.52,
-        "dash": 1.52
+        "walk": 0.564,
+        "walkSlow": 0.333,
+        "run": 1.407,
+        "dash": 1.407,
+        "hands:walkSlow": 0.333,
+        "hands:walk": 0.564,
+        "hands:run": 1.407,
+        "hands:dash": 1.407
       }
     },
     "kaiser": {
@@ -956,7 +960,67 @@
         "lieFaceDown": "Koko_Lie_Front",
         "getUpDown": "Koko_Get_Up_Front",
         "getUpTrip": "Koko_Get_Up_Trip",
-        "thrownUp": "Koko_Thrown_Up"
+        "thrownUp": "Koko_Thrown_Up",
+        "hands:idle": "Koko_H_Idle",
+        "hands:air": "Koko_H_Air",
+        "hands:walkSlow": "Koko_H_Walk",
+        "hands:walk": "Koko_H_Jog",
+        "hands:run": "Koko_H_Sprint",
+        "hands:dash": "Koko_H_Sprint",
+        "hands:initialDash": "Koko_H_Dash_Start",
+        "hands:runStart": "Koko_H_Run_Start",
+        "hands:dashTurn": "Koko_H_Dash_Turn",
+        "hands:grabHold": "Koko_H_Grab_Hold",
+        "hands:fall": "Koko_H_Fall",
+        "hands:crawl": "Koko_H_Crawl",
+        "hands:jumpSquat": "Koko_H_JumpSquat",
+        "hands:djump": "Koko_H_DoubleJump",
+        "hands:land": "Koko_H_Land",
+        "hands:lie": "Koko_H_Lie",
+        "hands:lieFaceDown": "Koko_H_Lie_Front",
+        "hands:lieDown": "Koko_H_Lie_Fall",
+        "hands:getUp": "Koko_H_Get_Up",
+        "hands:getUpDown": "Koko_H_Get_Up_Front",
+        "hands:getUpTrip": "Koko_H_Get_Up_Trip",
+        "hands:hang": "Koko_H_Hang",
+        "hands:ledgeWait": "Koko_H_Hang",
+        "hands:roll": "Koko_H_Rig_Roll",
+        "hands:rollBack": "Koko_H_Rig_Roll_Back",
+        "hands:techRoll": "Koko_H_Tech_Roll",
+        "hands:techRollBack": "Koko_H_Tech_Roll_Back",
+        "hands:ledgeRoll": "Koko_H_Ledge_Roll",
+        "hands:airDodge": "Koko_H_Jet_Fin_Glide",
+        "hands:shield": "Koko_H_Shield",
+        "hands:shieldHit": "Koko_H_ShieldHit",
+        "hands:shieldOn": "Koko_H_ShieldOn",
+        "hands:shieldOff": "Koko_H_ShieldOff",
+        "hands:shieldBreak": "Koko_H_ShieldBreak",
+        "hands:dizzy": "Koko_H_Dizzy",
+        "hands:spotDodge": "Koko_H_SpotDodge",
+        "hands:parry": "Koko_H_Parry",
+        "hands:hit": "Koko_H_Hit",
+        "hands:hitHeavy": "Koko_H_HitHeavy",
+        "hands:tumble": "Koko_H_Tumble",
+        "hands:thrown": "Koko_H_Thrown",
+        "hands:ledgeTrumped": "Koko_H_LedgeTrumped",
+        "hands:tech": "Koko_H_Tech",
+        "hands:turn": "Koko_H_Turn",
+        "hands:runTurn": "Koko_H_RunTurn",
+        "hands:skid": "Koko_H_Skid",
+        "hands:crouchDown": "Koko_H_CrouchDown",
+        "hands:crouchUp": "Koko_H_CrouchUp",
+        "hands:crouch": "Koko_H_Crouch",
+        "hands:landFallSpecial": "Koko_H_LandFallSpecial",
+        "hands:respawn": "Koko_H_Respawn",
+        "hands:captured": "Koko_H_Captured",
+        "hands:capturedHit": "Koko_H_CapturedHit",
+        "hands:stuck": "Koko_H_Stuck",
+        "hands:ledgeCatch": "Koko_H_LedgeCatch",
+        "hands:ledgeGetup": "Koko_H_LedgeGetup",
+        "hands:ledgeJump": "Koko_H_LedgeJump",
+        "hands:idleFidget": "Koko_H_IdleFidget",
+        "hands:fallSpecial": "Koko_H_Fall_Helpless",
+        "hands:thrownUp": "Koko_H_Thrown_Up"
       },
       "moves": {
         "counterHit": [
@@ -1080,8 +1144,8 @@
           0.4318
         ],
         "nspecial": [
-          "Koko_Shoulder_Volley",
-          0.3871
+          "Koko_Heavy_Shot",
+          0.413
         ],
         "sspecial": [
           "Koko_Servo_Slam",
@@ -1092,16 +1156,16 @@
           0.2292
         ],
         "dspecial": [
-          "Koko_Overcharge",
-          0.3
+          "Koko_Swap_To_Hands",
+          0.5
         ],
         "dspecialTap": [
           "Koko_Core_Shock",
           0.2727
         ],
         "nspecialAmp": [
-          "Koko_Shoulder_Volley",
-          0.3871
+          "Koko_Heavy_Shot",
+          0.413
         ],
         "sspecialAmp": [
           "Koko_Servo_Slam",
@@ -1128,7 +1192,7 @@
           0.3
         ],
         "tauntSide": [
-          "Koko_Emote_Flex",
+          "Koko_Emote_Gunslinger",
           0.2967
         ],
         "tauntLeft": [
@@ -1150,6 +1214,198 @@
         "breaker": [
           "Koko_Full_Arsenal",
           0.2933
+        ],
+        "dspecialH": [
+          "Koko_H_Swap_To_Arms",
+          0.4688
+        ],
+        "nspecialH": [
+          "Koko_H_Rapid_Volley",
+          0.2381
+        ],
+        "sspecialH": [
+          "Koko_H_Slide_Kata",
+          0.1667
+        ],
+        "uspecialH": [
+          "Koko_H_Recoil_Boost",
+          0.2292
+        ],
+        "jab1H": [
+          "Koko_H_Jab_1",
+          0.2667
+        ],
+        "jab2H": [
+          "Koko_H_Jab_2",
+          0.2941
+        ],
+        "jab3H": [
+          "Koko_H_Jab_3",
+          0.2667
+        ],
+        "dashAttackH": [
+          "Koko_H_Dash_Tackle",
+          0.2812
+        ],
+        "ftiltH": [
+          "Koko_H_Tilt_F",
+          0.28
+        ],
+        "utiltH": [
+          "Koko_H_Tilt_U",
+          0.2222
+        ],
+        "fsmashH": [
+          "Koko_H_Smash_F",
+          0.386
+        ],
+        "usmashH": [
+          "Koko_H_Smash_U",
+          0.4082
+        ],
+        "dsmashH": [
+          "Koko_H_Smash_D",
+          0.3125
+        ],
+        "grabH": [
+          "Koko_H_Grab",
+          0.3333
+        ],
+        "dashGrabH": [
+          "Koko_H_Grab_Dash",
+          0.3784
+        ],
+        "pummelH": [
+          "Koko_H_Pummel",
+          0.3684
+        ],
+        "fthrowH": [
+          "Koko_H_Throw_F",
+          0.3404
+        ],
+        "bthrowH": [
+          "Koko_H_Throw_B",
+          0.4048
+        ],
+        "uthrowH": [
+          "Koko_H_Throw_U",
+          0.2364
+        ],
+        "dthrowH": [
+          "Koko_H_Throw_D",
+          0.3542
+        ],
+        "bairH": [
+          "Koko_H_Air_B",
+          0.3333
+        ],
+        "uairH": [
+          "Koko_H_Air_U",
+          0.3125
+        ],
+        "dairH": [
+          "Koko_H_Air_D",
+          0.3077
+        ],
+        "super1H": [
+          "Koko_H_Rapid_Barrage",
+          0.2381
+        ],
+        "tauntUpH": [
+          "Koko_H_Emote_Proud",
+          0.2917
+        ],
+        "tauntSideH": [
+          "Koko_H_Emote_Gunslinger",
+          0.2967
+        ],
+        "tauntDownH": [
+          "Koko_H_Emote_Wrench",
+          0.2982
+        ],
+        "hands:rapidJab": [
+          "Koko_H_Rapid_Jab",
+          0.1667
+        ],
+        "hands:rapidJabFinisher": [
+          "Koko_H_Rapid_Jab_Finish",
+          0.4474
+        ],
+        "hands:dtilt": [
+          "Koko_H_Tilt_D",
+          0.3333
+        ],
+        "hands:nair": [
+          "Koko_H_Air_N",
+          0.3056
+        ],
+        "hands:fair": [
+          "Koko_H_Air_F",
+          0.303
+        ],
+        "hands:dspecialTap": [
+          "Koko_H_Core_Shock",
+          0.2727
+        ],
+        "hands:pivotGrab": [
+          "Koko_H_Grab_Pivot",
+          0.3333
+        ],
+        "hands:getupAttack": [
+          "Koko_H_Getup_Attack",
+          0.3333
+        ],
+        "hands:getupAttackDown": [
+          "Koko_H_Getup_Pushup",
+          0.2895
+        ],
+        "hands:getupAttackTrip": [
+          "Koko_H_Getup_Trip",
+          0.3333
+        ],
+        "hands:ledgeAttack": [
+          "Koko_H_Ledge_Attack",
+          0.4318
+        ],
+        "hands:super2Lunge": [
+          "Koko_H_Servo_Pin",
+          0.3871
+        ],
+        "hands:super2Combo": [
+          "Koko_H_Servo_Pummel",
+          0.7542
+        ],
+        "hands:breaker": [
+          "Koko_H_Full_Arsenal",
+          0.2933
+        ],
+        "hands:tauntLeft": [
+          "Koko_H_Emote_Ping",
+          0.2921
+        ],
+        "hands:counterHit": [
+          "Koko_H_Dash_Tackle",
+          0.2812
+        ],
+        "hands:nspecialAmp": [
+          "Koko_H_Rapid_Volley",
+          0.2381
+        ],
+        "hands:sspecialAmp": [
+          "Koko_H_Slide_Kata",
+          0.1667
+        ],
+        "hands:uspecialAmp": [
+          "Koko_H_Recoil_Boost",
+          0.2292
+        ],
+        "hands:dspecialAmp": [
+          "Koko_H_Core_Shock",
+          0.2727
+        ],
+        "hands:burst": [
+          "Koko_H_Air_D",
+          0.3077
         ]
       }
     },

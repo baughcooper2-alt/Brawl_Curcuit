@@ -1,6 +1,7 @@
-"""Koko's shapes, from his key art (handoff/references-2026-12-23/koko-final.png): a lean, long-limbed monkey with swept hair,
-saucer ears and a crooked grin, in an olive field vest and tool belt; a red pack whose two arms, on ball joints high behind his
-ears, carry his blasters. His hands are empty. His head is made at the size of an older model of him and set on at HK of it (hs)."""
+"""Koko's shapes, from his blasters picture (handoff/koko-2026-12-23/koko-blasters-reference.webp): a short, wide monkey, a big head
+of swept hair, saucer ears and a crooked grin on a barrel of a body, thick arms, in an olive field vest and tool belt; a red pack
+whose two jointed arms end in metal hands, a blaster pistol in each. His head, hands and feet are made at the size of an older model
+of him and set on (hs, hd, ft)."""
 import numpy as np
 
 import rig
@@ -9,9 +10,9 @@ from forms import Hard, X, band, chain, curve, tube
 from pelage import cuff, tufts
 from sdf import *
 
-REACH = 0.10
+REACH = 0.12
 SIDES = ((X, '.l'), (MIRROR, '.r'))
-HK, HO, HN0 = .66, A(0, -.005, .655), A(0, -.022, .662)
+HK, HO, HN0 = 1.04, A(0, -.005, .655), A(0, -.018, .690)
 hs = lambda p: (np.asarray(p, float) - HO) * HK + HN0                               # head space to his own
 un = lambda p: (np.asarray(p, float) - HN0) / HK + HO
 
@@ -136,53 +137,60 @@ def hair():
 # --- Body ---------------------------------------------------------------------------------------------------------------
 SH, EL, WR = J['upperarm.l'], J['lowerarm.l'], J['hand.l']
 HIP, KNEE, ANK = J['upperleg.l'], J['lowerleg.l'], J['foot.l']
+WR0, HAND = A(.337, -.034, .383), 1.25
+EL0 = WR0 - norm(WR - EL) * .174
+hd = lambda p: WR + (np.asarray(p, float) - WR0) * HAND                                 # the older hand's space to his own (his left)
+unhd = lambda p: WR0 + (np.asarray(p, float) - WR) / HAND
+J0 = {n + k + '.L': unhd(J[n + k + '.L']) for n in ('Index', 'Middle', 'Outer', 'Thumb') for k in ('Curl', 'Tip')}
+ANK0, FOOT = A(.156, .022, 0), A(1.30, 1.22, 1.12)
+ft_ = lambda p: A(ANK[0], ANK[1], 0) + (np.asarray(p, float) - ANK0) * FOOT              # ...and the older foot's
+unft = lambda p: ANK0 + (np.asarray(p, float) - A(ANK[0], ANK[1], 0)) / FOOT
 
 
 def _torso(f):
-    f.add(ell((0, .004, .548), (.108, .084, .100)))
+    f.add(ell((0, .004, .560), (.205, .160, .118)))
     for m, _ in SIDES:
-        f.add(ell(A(.046, -.046, .580) * m, (.052, .042, .040)), .018)                                     # chest
-    f.add(ell((0, -.002, .425), (.090, .078, .110)), .04)
-    f.add(ell((0, .004, .345), (.094, .082, .066)), .04)
-    f.add(cone((0, .006, .60), (0, -.012, .70), .050, .052), .03)
+        f.add(ell(A(.085, -.085, .590) * m, (.090, .072, .055)), .03)                                      # chest
+    f.add(ell((0, -.006, .440), (.196, .158, .120)), .05)
+    f.add(ell((0, .004, .350), (.182, .148, .086)), .05)
+    f.add(cone((0, .006, .62), (0, -.012, .74), .095, .095), .04)
     return f
 
 
-def trunk(voxel=.0036, far=.05, tail=True, pad=0.0):
-    f = Field((-.46 - pad, -.17 - pad, .03 - pad), (.46 + pad, .88, .72 + pad), voxel, far) if tail else Field((-.50, -.30, -.10), (.50, .30, .85), voxel, far)
+def trunk(voxel=.0044, far=.07, tail=True, pad=0.0):
+    f = Field((-.60 - pad, -.26 - pad, .03 - pad), (.60 + pad, .72, .80 + pad), voxel, far) if tail else Field((-.60, -.36, -.10), (.60, .36, .95), voxel, far)
     _torso(f)
     for m, s in SIDES:
-        f.add(cone((SH + A(-.012, 0, -.006)) * m, EL * m, .046, .038), .03)
-        f.add(ell((SH + (EL - SH) * .55 + A(.004, -.008, .004)) * m, (.040, .040, .062), frame(norm((EL - SH) * m))), .02)
-        f.add(cone(EL * m, (WR + (EL - WR) * .10) * m, .039, .035), .015)
-        f.add(ell((EL + (WR - EL) * .34) * m, (.043, .044, .070), frame(norm((WR - EL) * m))), .02)                                  # forearm
-        f.add(cone((HIP + A(.008, 0, 0)) * m, KNEE * m, .070, .052), .03)
-        f.add(cone(KNEE * m, (ANK + A(0, 0, .022)) * m, .050, .038), .02)
-        f.add(ell((KNEE + (ANK - KNEE) * .30 + A(0, .012, 0)) * m, (.044, .048, .060)), .02)                                         # calf
+        f.add(cone((SH + A(-.012, 0, -.010)) * m, EL * m, .074, .058), .04)
+        f.add(ell((SH + (EL - SH) * .60 + A(.004, -.010, .004)) * m, (.064, .064, .090), frame(norm((EL - SH) * m))), .03)
+        f.add(cone(EL * m, (WR + (EL - WR) * .10) * m, .058, .050), .02)
+        f.add(ell((EL + (WR - EL) * .40) * m, (.064, .066, .092), frame(norm((WR - EL) * m))), .03)                                  # forearm
+        f.add(cone((HIP + A(.012, 0, 0)) * m, KNEE * m, .102, .080), .04)
+        f.add(cone(KNEE * m, (ANK + A(0, 0, .022)) * m, .076, .058), .03)
+        f.add(ell((KNEE + (ANK - KNEE) * .30 + A(0, .014, 0)) * m, (.066, .070, .066)), .03)                                         # calf
         if tail:
             ax = norm(WR - EL)
-            cuff(f, (WR - ax * .030) * m, frame(ax * m, (0, 1, 0)), ax * m, .030, .030, 7, .040, .013, out=.007)
+            cuff(f, (WR - ax * .034) * m, frame(ax * m, (0, 1, 0)), ax * m, .043, .043, 9, .050, .018, out=.010)
             ax = norm(ANK - KNEE)
-            cuff(f, (ANK + A(0, 0, .040)) * m, frame(ax * m, (0, 1, 0)), ax * m, .032, .032, 7, .038, .013, out=.008)
-            tufts(f, (EL + A(.012, .030, .004)) * m, A(.25, .5, -.9) * m, A(0, .012, 0), .045, .016)                                     # elbow
+            cuff(f, (ANK + A(0, 0, .046)) * m, frame(ax * m, (0, 1, 0)), ax * m, .050, .050, 9, .046, .018, out=.011)
+            tufts(f, (EL + A(.018, .044, .004)) * m, A(.25, .5, -.9) * m, A(0, .016, 0), .058, .022)                                     # elbow
     if tail:
         P = curve(TAIL, 60)
-        f.add(chain(P, curve([.034, .031, .030, .031, .032, .034, .035, .036, .035, .033, .030, .024], 60)), .012)
+        f.add(chain(P, curve([.046, .042, .041, .042, .043, .045, .046, .046, .044, .041, .036, .028], 60)), .016)
     return f
 
 
 def belly():
-    f = Field((-.10, -.16, .24), (.10, .05, .47), .0028)
-    f.add(ell((0, -.030, .385), (.066, .064, .072)))
-    f.add(ell((0, -.026, .345), (.058, .066, .046)), .02)
-    for x, z in ((-.030, .345), (0, .335), (.030, .345), (-.044, .372), (.044, .372)):
-        tufts(f, A(x, -.074, z), A(x * 3, .10, -1), A(0, -.004, 0), .040, .016, .012)
+    f = Field((-.16, -.24, .20), (.16, .05, .47), .0034)
+    f.add(ell((0, -.062, .375), (.112, .106, .074)))
+    f.add(ell((0, -.058, .325), (.095, .108, .050)), .02)
+    for x, z in ((-.050, .322), (0, .310), (.050, .322), (-.076, .350), (.076, .350)):
+        tufts(f, A(x, -.140, z), A(x * 3, .10, -1), A(0, -.006, 0), .050, .021, .014)
     return f
 
 
 def foot(m):
-    a, d = ANK, norm(A(0.17, -0.985, 0))
-    s = A(-d[1], d[0], 0) * -1
+    a, d = ANK0, norm(A(0.17, -0.985, 0))
     f = Field(np.minimum(A(0.0, -0.30, -0.01) * m, A(0.38, 0.15, 0.17) * m), np.maximum(A(0.0, -0.30, -0.01) * m, A(0.38, 0.15, 0.17) * m), 0.0030)
     at = lambda u, w, z: (A(a[0], a[1], 0) + d * u + A(-d[1], d[0], 0) * w + A(0, 0, z)) * m
     f.add(ell(at(-0.035, 0, 0.040), (0.058, 0.066, 0.046)))
@@ -200,14 +208,14 @@ TOES = [(0.176, -0.068, 0.0420), (0.190, -0.004, 0.0385), (0.172, 0.055, 0.0350)
 
 def hand():
     f = Field(A(0.28, -0.24, 0.12), A(0.54, 0.09, 0.47), 0.0026)
-    a, b = J['hand.l'], (J['IndexCurl.L'] + J['MiddleCurl.L'] + J['OuterCurl.L']) / 3
-    f.add(cone(a + (EL - WR) * 0.18, a + (b - a) * 0.2, 0.037, 0.038))
-    k = J['OuterCurl.L'] - J['IndexCurl.L']
+    a, b = WR0, (J0['IndexCurl.L'] + J0['MiddleCurl.L'] + J0['OuterCurl.L']) / 3
+    f.add(cone(a + (EL0 - WR0) * 0.18, a + (b - a) * 0.2, 0.040, 0.040))
+    k = J0['OuterCurl.L'] - J0['IndexCurl.L']
     R = np.stack([norm(k), norm(b - a), np.cross(norm(k), norm(b - a))], 1)
     f.add(ell(a + (b - a) * 0.62, (0.058, 0.064, 0.036), R), 0.02)
-    f.add(chain([a + (b - a) * 0.30 + A(-0.004, -0.028, 0), J['ThumbCurl.L']], (0.034, 0.029)), 0.02)
+    f.add(chain([a + (b - a) * 0.30 + A(-0.004, -0.028, 0), J0['ThumbCurl.L']], (0.034, 0.029)), 0.02)
     for n, r in (('Index', 0.0255), ('Middle', 0.0265), ('Outer', 0.0245), ('Thumb', 0.0260)):
-        p, q = J[n + 'Curl.L'], J[n + 'Tip.L']
+        p, q = J0[n + 'Curl.L'], J0[n + 'Tip.L']
         e = q + REST[n + 'Tip.L'][:3, 1] * 0.036
         f.add(chain([p, q, e], (r * 0.96, r * 0.97, r * 1.04)), 0.0035)
     return f
@@ -216,37 +224,38 @@ def hand():
 # --- What he wears ------------------------------------------------------------------------------------------------------------
 def vest():
     """An open-necked field vest, arms bare, stopping above the belt."""
-    f = Field((-.17, -.16, .43), (.17, .15, .68), .0034)
+    box = A(-.30, -.27, .42), A(.30, .25, .76)
+    f = Field(*box, .0046)
     _torso(f)
-    f.d -= np.float32(.0105)
+    f.d -= np.float32(.0150)
 
     def shape(p):
         x, y, z = np.abs(p[:, 0]), p[:, 1], p[:, 2]
-        hem = .470 - z
-        neck = .050 - np.sqrt((p[:, 0] / 1.0) ** 2 + (np.maximum(0, .640 - z) * .80) ** 2 + (np.minimum(0, .02 - y) * 0) ** 2)    # a scoop at his throat
-        neck = np.where(y < .02, neck, z - .632)
-        arm = .056 - np.sqrt((p[:, 1] - .006) ** 2 + (z - .592) ** 2)
-        arm = np.where(x > .075, arm, -.05)
-        return np.maximum(np.maximum(hem, neck), np.maximum(arm, z - .640))
-    f.keep(shape, .006)
-    inner = Field((-.17, -.16, .43), (.17, .15, .68), .0034)
+        hem = .462 - z
+        neck = .078 - np.sqrt(p[:, 0] ** 2 + (np.maximum(0, .668 - z) * 1.05) ** 2)                          # a scoop at his throat
+        neck = np.where(y < .03, neck, z - .665)
+        arm = .088 - np.sqrt((p[:, 1] - .006) ** 2 + (z - .580) ** 2)
+        arm = np.where(x > .140, arm, -.05)
+        return np.maximum(np.maximum(hem, neck), np.maximum(arm, z - .672))
+    f.keep(shape, .008)
+    inner = Field(*box, .0046)
     _torso(inner)
     g = inner.fn()
-    f.cut(Shape(lambda p: g(p) + .004, A(-.17, -.16, .43), A(.17, .15, .68)), .001)
+    f.cut(Shape(lambda p: g(p) + .004, *box), .001)
     return f
 
 
 def pads():
     """The rolled guards over his shoulders."""
-    f = Field((.02, -.13, .48), (.24, .15, .73), .0032)
-    ax = norm(A(.92, -.02, -.10))
+    f = Field((.08, -.19, .43), (.36, .21, .76), .0042)
+    ax = norm(A(.93, -.02, -.20))
     R = frame(ax, (0, 0, 1))
-    for c, r, w in ((SH + A(-.006, .002, .004), .064, .0165), (SH + A(.020, .002, .000), .068, .0145)):
-        th = np.radians(np.linspace(-128, 128, 26))
+    for c, r, w in ((SH + A(-.004, .002, .000), .091, .0300), (SH + A(.034, .002, -.006), .084, .0260)):
+        th = np.radians(np.linspace(-138, 138, 30))
         k = R[:, 1] if abs(R[2, 1]) > abs(R[2, 0]) else R[:, 0]
         k = k * np.sign(k[2])
         s = np.cross(ax, k)
-        f.add(chain([c + k * np.cos(t) * r * 1.02 + s * np.sin(t) * r for t in th], (w,) * 26), .010)
+        f.add(chain([c + k * np.cos(t) * r * 1.02 + s * np.sin(t) * r for t in th], (w,) * 30), .014)
     return f
 
 
@@ -266,7 +275,7 @@ def on(fn, p):
 
 K = lambda *c: tuple(np.array(c, float) / 255)
 RED, DRED, YEL, GREY, DARK, STEEL, HOLE = K(150, 50, 48), K(108, 34, 36), K(196, 146, 44), K(84, 80, 86), K(56, 53, 60), K(136, 136, 146), K(26, 24, 30)
-GOLD, OLIVE, DOLIVE, LEATHER, BLACK, LIT, LIT_HI, AMBER, CHROME = K(172, 120, 44), K(88, 82, 60), K(66, 62, 48), K(64, 56, 54), K(48, 46, 50), K(255, 176, 26), K(255, 226, 96), K(150, 70, 14), K(158, 160, 170)
+GOLD, OLIVE, DOLIVE, LEATHER, BLACK, LIT, LIT_HI, AMBER, CHROME = K(172, 120, 44), K(94, 84, 56), K(70, 62, 44), K(64, 56, 54), K(48, 46, 50), K(255, 142, 18), K(255, 190, 62), K(150, 62, 12), K(158, 160, 170)
 I = np.eye(3)
 BACK = np.stack([A(-1, 0, 0), A(0, 0, 1), A(0, 1, 0)], 1)                            # looking at his back: x to the right, y up, z toward the viewer
 FRONT = np.stack([A(1, 0, 0), A(0, 0, 1), A(0, -1, 0)], 1)                            # and at his front
@@ -286,78 +295,77 @@ def bolt(g, o, R, r, bone, **P):
 def tool():
     """The wrench, at its own joint: hanging, open jaw down, ring jaw up."""
     g = Hard(NAMES)
-    o = J['wrench']
+    o, k = J['wrench'], 1.18
     R = np.stack([A(1, 0, 0), A(0, 0, 1), A(0, -1, 0)], 1)
     B = 'wrench'
-    g.slab([(-.0085, -.088), (.0085, -.088), (.0100, -.006), (-.0100, -.006)], .0050, .0024, o, R, CHROME, B)
-    g.tube(o + A(0, 0, -.012), o + A(0, 0, .014), .0150, .0150, GOLD, B, n=12, c=.003)
+    s_ = lambda q: [(x * k, y * k) for x, y in q]
+    g.slab(s_([(-.0085, -.088), (.0085, -.088), (.0100, -.006), (-.0100, -.006)]), .0060, .0026, o, R, CHROME, B)
+    g.tube(o + A(0, 0, -.014), o + A(0, 0, .017), .0180, .0180, GOLD, B, n=12, c=.0035)
     for s, z, a0, r in ((1, .038, 90, .0235), (-1, -.108, -90, .0270)):                 # a jaw: a thick C, open away from the shaft
         th = np.radians(a0 + np.linspace(38, 322, 15))
         out = [(np.cos(t) * r, z + np.sin(t) * r) for t in th]
         inn = [(np.cos(t) * r * .46, z + np.sin(t) * r * .46 + s * .002) for t in th[::-1]]
-        g.slab(out + inn, .0064, .0018, o, R, CHROME, B)
+        g.slab(s_(out + inn), .0076, .0021, o, R, CHROME, B)
     return g
+
+
+def flat(n):
+    """Across, up and out of a surface facing n."""
+    U = norm(A(0, 0, 1) - n * n[2])
+    return np.stack([np.cross(U, n), U, n], 1)
 
 
 def kit(fv, ft):
     """What hangs on him in front: buckles, the power cell on his chest, belt things."""
     g = Hard(NAMES)
-    for mi, m in ((False, X), (True, MIRROR)):
-        q, n = on(fv, (.076, -.20, .578))
-        buckle(g, q + n * .0135, n, A(0, 0, 1), .0265, .0290, 'chest', mirror=mi)
-        g.box(q + n * .010, (.0130, .0130, .006), .002, np.stack([np.cross(A(0, 0, 1), n) / np.linalg.norm(np.cross(A(0, 0, 1), n)), np.cross(n, np.cross(A(0, 0, 1), n) / np.linalg.norm(np.cross(A(0, 0, 1), n))), n], 1), OLIVE, 'chest', mirror=mi)
-    q, n = on(fv, (0, -.20, .520))                                                    # the cell
+    for mi in (False, True):
+        q, n = on(fv, (.142, -.32, .600))
+        B = flat(n)
+        g.box(q + n * .018, (.0300, .0400, .010), .004, B, DOLIVE, 'chest', mirror=mi)
+        buckle(g, q + n * .0300, n, A(0, 0, 1), .0440, .0440, 'chest', t=.0115, mirror=mi)
+        g.box(q + n * .030, (.0070, .0400, .006), .002, B, GOLD, 'chest', mirror=mi)
+    q, n = on(fv, (0, -.32, .530))                                                    # the cell
     n = norm(A(0, n[1], n[2] * .5))
-    U = norm(A(0, 0, 1) - n * n[2])
-    B = np.stack([np.cross(U, n), U, n], 1)
-    o = q + n * .012
-    g.slab([(-.041, -.044), (.041, -.044), (.041, .046), (-.041, .046)], .018, .006, o, B, GREY, 'chest', cut=.006)
-    g.slab([(-.031, -.032), (.031, -.032), (.031, .034), (-.031, .034)], .0030, .0014, o + n * .0190, B, DARK, 'chest', cut=.004)
-    for x in (-.0180, 0, .0180):
-        light(g, o + B @ A(x, .001, .0215), B, .0058, .0250, 'chest')
-    for x in (-.035, .035):
-        for y in (-.038, .040):
-            bolt(g, o + B @ A(x, y, .018), B, .0036, 'chest')
-        g.tube(o + B @ A(x * .5, .044, 0), o + B @ A(x * .5, .058, -.004), .0045, .004, DARK, 'chest', n=8, c=.001)
+    B = flat(n)
+    o = q + n * .016
+    g.slab([(-.064, -.060), (.064, -.060), (.064, .062), (-.064, .062)], .026, .008, o, B, GREY, 'chest', cut=.009)
+    g.slab([(-.049, -.045), (.049, -.045), (.049, .047), (-.049, .047)], .0040, .0018, o + n * .0270, B, DARK, 'chest', cut=.006)
+    for x in (-.0280, 0, .0280):
+        light(g, o + B @ A(x, .001, .0305), B, .0090, .0350, 'chest', .0050)
+    for x in (-.054, .054):
+        for y in (-.051, .053):
+            bolt(g, o + B @ A(x, y, .026), B, .0050, 'chest')
+        g.tube(o + B @ A(x * .5, .060, 0), o + B @ A(x * .5, .080, -.006), .0065, .006, DARK, 'chest', n=8, c=.0015)
     # belt
-    q, n = on(ft, (.030, -.20, .432))
-    buckle(g, q + n * .0160, n, A(0, 0, 1), .0280, .0250, 'hips')
-    q, n = on(ft, (-.118, -.10, .428))
-    n = norm(A(n[0], n[1], 0))
-    B = np.stack([np.cross(A(0, 0, 1), n), A(0, 0, 1), n], 1)
-    o = q + n * .024 + A(0, 0, -.012)
-    g.slab([(-.031, -.036), (.031, -.036), (.033, .032), (-.033, .032)], .0190, .006, o, B, OLIVE, 'hips', cut=.005)
-    g.slab([(-.035, .000), (0, -.012), (.035, .000), (.035, .036), (-.035, .036)], .0225, .005, o, B, DOLIVE, 'hips', cut=.003)
-    g.box(o + B @ A(0, -.004, .0235), (.0055, .0050, .003), .001, B, GOLD, 'hips')
-    # shells on a bandolier down his left hip
-    for i in range(4):
-        q, n = on(ft, (.098 + .0065 * i, -.115 + .016 * i, .418 - .014 * i))
-        n = norm(A(n[0], n[1], .0))
-        D = norm(A(.15, .05, -1))
-        o = q + n * .020
-        g.tube(o - D * .024, o + D * .012, .0092, .0092, YEL, 'hips', n=10, c=.0016)
-        g.tube(o + D * .010, o + D * .026, .0096, .0080, GREY, 'hips', n=10, c=.003)
-        g.tube(o - D * .006, o + D * .001, .0108, .0108, LEATHER, 'hips', n=10, c=.0012)
-    q, n = on(ft, (.120, -.030, .400))
-    g.box(q + n * .016, (.012, .030, .020), .004, np.stack([n, np.cross(A(0, 0, 1), n) / np.linalg.norm(np.cross(A(0, 0, 1), n)), np.cross(n, np.cross(A(0, 0, 1), n) / np.linalg.norm(np.cross(A(0, 0, 1), n)))], 1), LEATHER, 'hips')
+    q, n = on(ft, (.085, -.30, .440))
+    buckle(g, q + n * .0230, n, A(0, 0, 1), .0390, .0330, 'hips', t=.0105)
+    g.box(q + n * .0230, (.0060, .0300, .005), .002, flat(n), GOLD, 'hips')
+    for x, y, w in ((-.195, -.20, .043), (.180, -.24, .036), (-.215, .02, .040), (.215, .02, .040)):              # pouches
+        q, n = on(ft, (x, y, .432))
+        n = norm(A(n[0], n[1], 0))
+        B = flat(n)
+        o = q + n * .030 + A(0, 0, -.016)
+        g.slab([(-w, -.044), (w, -.044), (w + .003, .038), (-w - .003, .038)], .0260, .009, o, B, OLIVE, 'hips', cut=.007)
+        g.slab([(-w - .005, .004), (0, -.012), (w + .005, .004), (w + .005, .044), (-w - .005, .044)], .0300, .007, o, B, DOLIVE, 'hips', cut=.004)
+        g.box(o + B @ A(0, -.002, .0310), (.0075, .0070, .004), .0015, B, GOLD, 'hips')
     # the wrench's loop
     o = J['wrench']
-    g.box(o + A(0, .014, .012), (.0175, .006, .020), .003, I, LEATHER, 'hips')
+    g.box(o + A(0, .018, .014), (.0225, .010, .024), .004, I, LEATHER, 'hips')
     return g
 
 
 def straps(fv, ft, fl):
     out = []
     for m, s in SIDES:                                                                 # over his shoulders, down the front, round to the pack
-        P = np.array([(.074, .098, .600), (.078, .070, .645), (.080, .020, .664), (.080, -.036, .650), (.078, -.080, .615), (.076, -.100, .570), (.082, -.098, .525), (.104, -.066, .490), (.122, -.010, .480), (.120, .050, .490)]) * m
-        out.append(('strap' + s, band(fv, P, .0185, .0085, n=44), lambda p: rig.weights(p, ['spine', 'chest'], .03)))
+        P = np.array([(.130, .180, .620), (.138, .130, .680), (.142, .040, .705), (.144, -.070, .690), (.144, -.155, .655), (.142, -.195, .600), (.150, -.190, .540), (.185, -.130, .500), (.215, -.020, .490), (.210, .090, .500)]) * m
+        out.append(('strap' + s, band(fv, P, .0330, .0120, n=48), lambda p: rig.weights(p, ['spine', 'chest'], .03)))
     th = np.linspace(0, 2 * np.pi, 34)
     ring = lambda c, r: np.stack([c[0] + np.sin(th) * r, c[1] - np.cos(th) * r, np.full(34, c[2])], 1)
-    out.append(('girth', band(fv, ring((0, 0, .492), .13), .0120, .0080, n=56), lambda p: rig.weights(p, ['spine', 'chest'], .03)))
-    out.append(('belt', band(ft, ring((0, 0, .432), .13), .0190, .0125, n=56), lambda p: rig.weights(p, ['hips', 'spine'], .03)))
-    c = HIP + (KNEE - HIP) * .52
-    for z, w in ((0, .0200),):
-        out.append(('garter', band(fl, ring((c[0], c[1], c[2] + z), .075), w, .0090, n=34), lambda p: rig.only(p, 'upperleg.l')))
+    out.append(('girth', band(fv, ring((0, 0, .490), .25), .0200, .0110, n=60), lambda p: rig.weights(p, ['spine', 'chest'], .03)))
+    out.append(('belt', band(ft, ring((0, 0, .438), .25), .0260, .0170, n=60), lambda p: rig.weights(p, ['hips', 'spine'], .03)))
+    c = HIP + (KNEE - HIP) * .46
+    for s, m in (('.l', X), ('.r', MIRROR)):
+        out.append(('garter' + s, band(fl, ring((c[0], c[1], c[2]), .13) * m, .0220, .0100, n=38), lambda p, s=s: rig.only(p, 'upperleg' + s)))
     return out
 
 
@@ -366,6 +374,7 @@ oct_ = lambda w, h, c: [(-w + c, -h), (w - c, -h), (w, -h + c), (w, h - c), (w -
 
 
 def pack():
+    """Made at the lean body's size; parts() stretches it over his back (PACK)."""
     g = Hard(NAMES)
     B = 'backpack'
     o = lambda x, y, z: A(-x, z, y)                                                    # BACK's (across, up, out)
@@ -407,107 +416,143 @@ def pack():
     for s in (1, -1):
         g.box(o(s * .034, .700, .176), (.0065, .014, .009), .002, BACK, GREY, B)
     g.box(o(0, .714, .176), (.042, .0068, .0095), .003, BACK, DARK, B)
-    # the arms' seats
-    for mi in (False, True):
-        a, b = J['ServoUpper.L'], J['ServoLower.L']
-        u = norm(b - a)
-        g.box(a - u * .040, (.036, .036, .030), .008, frame(u, (0, 1, 0)), DARK, B, mirror=mi)
-        g.box(a + A(.012, -.004, -.055), (.028, .046, .034), .007, I, RED, B, mirror=mi)
     return g
 
 
-def sphere(c, r, col, n=20):
-    v, f = [], []
-    k = n // 2
-    for i in range(k + 1):
-        for j in range(n):
-            a, b = np.pi * i / k, 2 * np.pi * j / n
-            v.append(np.asarray(c) + r * A(np.sin(a) * np.cos(b), np.sin(a) * np.sin(b), np.cos(a)))
-    for i in range(k):
-        for j in range(n):
-            q = (i * n + j, (i + 1) * n + j, (i + 1) * n + (j + 1) % n, i * n + (j + 1) % n)
-            f.append(q)
-    return np.array(v), f, np.array([(*col, .0)] * len(v))
+PACK = lambda v: np.stack([v[:, 0] * 2.10, .150 + (v[:, 1] - .100) * 1.45, .450 + (v[:, 2] - .392) * 1.24], 1)
 
 
-def arms():
+def seats():
+    """Where the arms leave the pack: a dark block out of each shoulder of it, under a red cowl."""
     g = Hard(NAMES)
-    P = {}
-    a, b, c, d = (J[n + '.L'] for n in ('ServoUpper', 'ServoLower', 'ServoWrist', 'Claw'))
-    for mi, S in ((False, '.L'), (True, '.R')):
-        P = dict(mirror=mi)
-        n1, n2, n3, n4 = ('ServoUpper' + S, 'ServoLower' + S, 'ServoWrist' + S, 'Claw' + S)
-        u, L = norm(b - a), np.linalg.norm(b - a)
-        F = frame(u, (0, 1, 0))
-        g.tube(a - u * .012, a + u * .030, .036, .034, GREY, n1, n=20, c=.005, **P)
-        g.ring(a + u * .040, F, .020, .0410, .0115, YEL, n1, n=24, c=.004, **P)
-        sq = lambda t0, t1, w0, w1, col, cc=.005: g.slab([(-w0, -w0 * .82), (w0, -w0 * .82), (w0, w0 * .82), (-w0, w0 * .82)], L * (t1 - t0) / 2, cc, a + u * L * (t0 + t1) / 2, F, col, n1, cut=.006, top=w1 / w0, **P)
-        sq(.12, .86, .0255, .0235, DARK)
-        sq(.20, .40, .0290, .0285, GREY)
-        sq(.62, .80, .0265, .0290, GREY)
-        for s in (1, -1):
-            g.box(a + u * L * .50 + F[:, 1] * s * .0205, (.0070, .0030, L * .085), .0012, F, BLACK, n1, **P)
-        # past the ball: a thick bent link to the gun
-        h, M = norm(c - b), np.linalg.norm(c - b)
-        H = frame(h, (0, 0, 1))
-        g.ring(b + h * .036, H, .020, .0520, .0130, YEL, n2, n=28, c=.005, **P)
-        for k in range(8):                                                             # notches worn round the ring
-            t = 2 * np.pi * (k + .5) / 8
-            r = H[:, 0] * np.cos(t) + H[:, 1] * np.sin(t)
-            g.box(b + h * .036 + r * .0518, (.0032, .0032, .0060), .0008, H, DARK, n2, **P)
-        g.tube(b + h * .046, b + h * .078, .042, .032, DARK, n2, n=18, c=.005, **P)
-        g.tube(b + h * .070, c - h * .006, .0245, .0245, GREY, n2, n=14, c=.004, **P)
-        g.box(b + h * M * .66, (.0230, .0265, .024), .006, H, DARK, n2, **P)
-        # the wrist: a knuckle over the gun's mount
-        sx = norm(np.cross(h, A(0, 0, 1)))
-        g.tube(c - sx * .027, c + sx * .027, .0285, .0285, GREY, n3, n=18, c=.004, **P)
-        for s in (1, -1):
-            g.tube(c + sx * s * .026, c + sx * s * .031, .015, .014, YEL, n3, n=16, c=.0015, **P)
-        blaster(g, 'gun' + S.lower(), P)
+    a, b = J['ServoUpper.L'], J['ServoLower.L']
+    u = norm(b - a)
+    for mi in (False, True):
+        g.box(a - u * .052, (.060, .060, .046), .014, frame(u, (0, 1, 0)), DARK, 'backpack', mirror=mi)
+        g.box(a + A(-.020, -.004, -.100), (.050, .078, .052), .012, I, RED, 'backpack', mirror=mi)
     return g
 
 
 def gun_axes():
     F = norm(REST['muzzle.l'][:3, 1])
     U = norm(A(0, 0, 1) - F * F[2])
-    return F, U, np.cross(F, U)
+    return F, U, np.cross(U, F)                                                        # ahead, up, outward (his left arm's)
 
 
-BIG = 1.22                                                                             # the blasters, about the joint that carries them
+F_, U_, O_ = gun_axes()
+O_ = O_ * np.sign(O_[0])
+GRIP = J['Claw.L']
+at = lambda u, y, o=0.0: GRIP + F_ * u + U_ * y + O_ * o
+SEEN = np.stack([F_, U_, np.cross(F_, U_)], 1)                                          # an outline seen from the side
+WORN = K(196, 138, 36)
+
+
+def arms():
+    """The pack's arms: jointed links with pistons in them, a yellow collar at each end."""
+    g = Hard(NAMES)
+    a, b, c = (J[n + '.L'] for n in ('ServoUpper', 'ServoLower', 'ServoWrist'))
+    for mi, S in ((False, '.L'), (True, '.R')):
+        P = dict(mirror=mi)
+        n1, n2, n3, r1, r2 = ('ServoUpper' + S, 'ServoLower' + S, 'ServoWrist' + S, 'ServoRod' + S, 'ServoRod2' + S)
+        u, L = norm(b - a), np.linalg.norm(b - a)
+        H = frame(u, (0, 1, 0))
+        g.tube(a - u * .010, a + u * .050, .056, .052, DARK, n1, n=22, c=.007, **P)
+        g.ring(a + u * .062, H, .034, .0660, .0190, WORN, n1, n=30, c=.006, **P)
+        for k in range(8):                                                              # studs round the collar
+            t = 2 * np.pi * (k + .5) / 8
+            r = H[:, 0] * np.cos(t) + H[:, 1] * np.sin(t)
+            g.box(a + u * .062 + r * .0655, (.0040, .0040, .0055), .001, H, DARK, n1, **P)
+        g.tube(a + u * .070, a + u * (L - .036), .0480, .0450, GREY, n1, n=18, c=.006, **P)
+        g.tube(a + u * (L * .52), a + u * (L * .60), .0505, .0500, DARK, n1, n=18, c=.004, **P)
+        g.tube(b - u * (L - .030), b - u * .010, .0300, .0300, STEEL, r1, n=16, c=.003, **P)     # the piston
+        h, M = norm(c - b), np.linalg.norm(c - b)
+        s = norm(np.cross(u, h))
+        g.tube(b - s * .050, b + s * .050, .0470, .0470, DARK, n2, n=22, c=.007, **P)       # the elbow's pin
+        for k in (1, -1):
+            g.tube(b + s * k * .048, b + s * k * .057, .0250, .0220, WORN, n2, n=18, c=.003, **P)
+        g.tube(b + h * .030, c - h * .038, .0420, .0400, GREY, n2, n=18, c=.006, **P)
+        g.tube(b + h * M * .45, b + h * M * .55, .0445, .0440, DARK, n2, n=18, c=.004, **P)
+        g.tube(c - h * (M - .030), c - h * .010, .0260, .0260, STEEL, r2, n=16, c=.003, **P)
+        # the wrist: a dark ball, and the cuff that turns with the hand
+        w = norm(at(-.030, -.010, .040) - c)
+        g.tube(c - w * .026, c + w * .020, .0360, .0400, DARK, n3, n=18, c=.006, **P)
+        g.ring(c + w * .012, frame(w, (0, 0, 1)), .024, .0560, .0170, WORN, n3, n=28, c=.005, **P)
+        metal_hand(g, S, P)
+        blaster(g, 'gun' + S.lower(), P)
+    return g
+
+
+def metal_hand(g, S, P):
+    """A palm down the outside of the grip, a hazard plate on its back; three jointed fingers round the front, a thumb behind."""
+    B, R = 'Claw' + S, np.stack([F_, U_, O_], 1)
+    g.slab([(-.068, -.052), (-.020, -.060), (.014, -.052), (.022, .044), (-.010, .058), (-.058, .052), (-.074, .010)], .0170, .007, at(0, 0, .0440), SEEN, DARK, B, cut=.006, **P)
+    g.slab([(-.062, -.044), (-.030, -.048), (-.030, .048), (-.056, .046), (-.070, .008)], .0260, .008, at(-.018, 0, .0220), SEEN, GREY, B, cut=.005, **P)
+    g.slab([(-.060, -.044), (-.012, -.050), (.008, -.030), (.010, .030), (-.012, .048), (-.054, .042), (-.066, .004)], .0080, .004, at(0, 0, .0680), SEEN, RED, B, cut=.005, **P)
+    for y in (-.022, .012):                                                              # its stripes
+        g.slab([(-.056, y - .012), (.004, y + .010), (.004, y + .026), (-.056, y + .004)], .0014, .0005, at(0, 0, .0768), SEEN, WORN, B, **P)
+    for u, y in ((-.050, .032), (-.050, -.034), (.000, .026), (.000, -.032)):
+        g.tube(at(u, y, .074), at(u, y, .0785), .0040, .0034, STEEL, B, n=8, c=.001, **P)
+    def link(p, q, r, bone, col=GREY):
+        d = norm(np.asarray(q) - np.asarray(p))
+        g.tube(p, q, r, r * .94, col, bone, n=12, c=r * .34, x=U_, **P)
+
+    def pin(p, r, bone):
+        g.tube(np.asarray(p) - U_ * r * .92, np.asarray(p) + U_ * r * .92, r * .98, r * .98, DARK, bone, n=14, c=r * .2, x=F_, **P)
+    for y, r, out in ((.036, .0165, .004), (-.001, .0172, .002), (-.037, .0160, 0)):
+        k, m, f, e = at(.012, y, .050), at(.056 + out, y, .036), at(.057 + out, y, -.018), at(.026 + out, y - .001, -.046)
+        pin(k, r * 1.10, 'JawIn' + S)
+        link(at(.022, y, .048), at(.048 + out, y, .040), r, 'JawIn' + S)
+        pin(m, r * 1.04, 'JawInTip' + S)
+        link(at(.058 + out, y, .026), at(.058 + out, y, -.010), r, 'JawInTip' + S)
+        pin(f, r * .98, 'JawInTip' + S)
+        link(at(.050 + out, y, -.024), e, r * .96, 'JawInTip' + S, DARK)
+    r = .0180
+    pin(at(-.055, .030, .020), r * 1.1, 'JawOut' + S)
+    link(at(-.057, .031, .010), at(-.058, .032, -.020), r, 'JawOut' + S)
+    pin(at(-.058, .032, -.028), r, 'JawOutTip' + S)
+    link(at(-.050, .033, -.036), at(-.006, .037, -.046), r * .94, 'JawOutTip' + S, DARK)
 
 
 def blaster(g, bone, P):
-    """Boxy red housing over a dark underbody, a stubby barrel with a glowing bore, three lit bars a side, a sight lamp on top."""
-    F, U, S = gun_axes()                                                               # S: to his right
-    M = J['Claw.L'] + (J['muzzle.l'] - J['Claw.L']) / BIG
-    side = np.stack([F, U, np.cross(F, U)], 1)                                         # an outline seen from his right
-    R = np.stack([np.cross(U, F), U, F], 1)
-    q = lambda u, y, x=0: M + F * u + U * y + side[:, 2] * x
-    g.slab([(-.198, -.044), (-.066, -.044), (-.058, -.030), (-.058, .018), (-.198, .018), (-.210, .006), (-.210, -.032)], .0330, .007, M, side, DARK, bone, cut=.004, **P)
-    g.slab([(-.182, -.022), (-.172, -.030), (-.088, -.030), (-.074, -.016), (-.074, .030), (-.086, .040), (-.170, .042), (-.182, .032)], .0430, .008, M, side, RED, bone, cut=.004, **P)
-    g.slab([(-.166, .034), (-.090, .032), (-.096, .050), (-.156, .052)], .0260, .005, M, side, DRED, bone, cut=.003, **P)
-    g.slab([(-.090, .028), (-.076, .024), (-.076, .044), (-.090, .046)], .0350, .004, M, side, GREY, bone, **P)
-    g.slab([(-.176, -.058), (-.104, -.058), (-.092, -.040), (-.186, -.040)], .0220, .005, M, side, GREY, bone, cut=.003, **P)
+    """A pistol: a red slab-sided housing with three lit bars a side, a sight lamp on top, a yellow muzzle, trigger and heel."""
+    q = at
+    S_ = SEEN
+    # the grip, raked back
+    g.slab([(-.050, -.098), (.012, -.112), (.036, .046), (-.026, .052)], .0205, .008, GRIP, S_, DARK, bone, cut=.005, **P)
+    for i in range(5):
+        y = -.080 + i * .025
+        c = (.006 + (y + .1) * .150) - .025
+        g.slab([(c - .022, y - .0060), (c + .020, y - .0100), (c + .022, y + .0010), (c - .020, y + .0050)], .0235, .002, GRIP, S_, BLACK, bone, **P)
+    g.slab([(-.058, -.116), (.014, -.132), (.018, -.108), (-.054, -.092)], .0250, .005, GRIP, S_, WORN, bone, cut=.003, **P)
+    # trigger and guard
+    g.slab([(.046, .000), (.056, -.004), (.066, .030), (.064, .050), (.046, .050)], .0080, .003, GRIP, S_, WORN, bone, **P)
+    for p in ([(.036, .010), (.046, -.022), (.052, -.018), (.044, .014)], [(.046, -.022), (.092, -.022), (.092, -.014), (.050, -.014)], [(.092, -.022), (.108, .000), (.108, .050), (.099, .050), (.099, .004), (.088, -.014)]):
+        g.slab(p, .0070, .0020, GRIP, S_, GREY, bone, **P)
+    # housing
+    g.slab([(-.074, .044), (.150, .044), (.150, .072), (-.080, .072)], .0310, .006, GRIP, S_, DARK, bone, cut=.004, **P)
+    g.slab([(-.086, .062), (.020, .058), (.034, .050), (.128, .050), (.146, .066), (.146, .116), (.132, .132), (-.066, .132), (-.086, .108)], .0400, .009, GRIP, S_, RED, bone, cut=.005, **P)
+    g.slab([(-.092, .074), (-.060, .074), (-.056, .118), (-.080, .118)], .0430, .005, GRIP, S_, DRED, bone, cut=.004, **P)
+    g.slab([(-.054, .128), (.090, .128), (.080, .144), (-.040, .144)], .0230, .005, GRIP, S_, GREY, bone, cut=.003, **P)
+    g.slab([(.142, .058), (.158, .064), (.158, .120), (.142, .126)], .0360, .005, GRIP, S_, GREY, bone, cut=.004, **P)
     for s in (1, -1):
-        Q = np.stack([side[:, 0], side[:, 1] * 1.0, side[:, 2] * 1.0], 1) if s > 0 else np.stack([-side[:, 0], side[:, 1], -side[:, 2]], 1)
-        g.box(q(-.122, .006, s * .0430), (.0290, .0220, .0022), .001, Q, DRED, bone, **P)
-        for u in (-.139, -.122, -.105):
-            light(g, q(u, .006, s * .0445), Q, .0052, .0175, bone, .0032, **P)
-        for u, y in ((-.172, .030), (-.172, -.018), (-.086, .024)):
-            bolt(g, q(u, y, s * .0425), Q, .0038, bone, **P)
-        for u in (-.202, -.192):
-            for y in (-.022, -.010, .002):
-                g.box(q(u, y, s * .0330), (.0026, .0030, .0012), .0004, Q, HOLE, bone, **P)
-    T = frame(F, U)
-    g.tube(q(-.080, -.004), q(-.036, -.004), .0375, .0350, GREY, bone, n=20, c=.005, x=U, **P)
-    g.tube(q(-.040, -.004), q(-.018, -.004), .0290, .0290, DARK, bone, n=20, c=.003, x=U, **P)
-    g.ring(q(-.011, -.004), T, .0225, .0330, .0125, K(118, 92, 72), bone, n=28, c=.0035, inner=HOLE, **P)
-    g.tube(q(-.020, -.004), q(-.0065, -.004), .0230, .0205, LIT, bone, n=24, c=.004, x=U, **P)
-    g.tube(q(-.0080, -.004), q(-.0050, -.004), .0120, .0100, LIT_HI, bone, n=18, c=.001, x=U, **P)
-    # lamp
-    g.slab([(-.150, .050), (-.106, .050), (-.102, .056), (-.102, .078), (-.110, .084), (-.142, .084), (-.150, .076)], .0170, .004, M, side, GREY, bone, cut=.003, **P)
-    g.ring(q(-.100, .068), T, .0095, .0145, .0045, K(118, 92, 72), bone, n=18, c=.0015, **P)
-    g.tube(q(-.106, .068), q(-.0985, .068), .0100, .0085, LIT, bone, n=16, c=.0015, x=U, **P)
+        Q = S_ if s > 0 else np.stack([-S_[:, 0], S_[:, 1], -S_[:, 2]], 1)
+        Q = Q if Q[:, 2] @ O_ * s > 0 else np.stack([-Q[:, 0], Q[:, 1], -Q[:, 2]], 1)
+        g.box(q(.082, .090, s * .0400), (.0400, .0290, .0026), .001, Q, DRED, bone, **P)
+        for u in (.058, .082, .106):
+            light(g, q(u, .090, s * .0420), Q, .0068, .0220, bone, .0036, **P)
+        for u, y in ((-.044, .118), (.026, .118), (-.044, .072), (.026, .070), (.134, .062)):
+            g.tube(q(u, y, s * .0385), q(u, y, s * .0435), .0048, .0040, STEEL, bone, n=8, c=.001, **P)
+        g.box(q(-.010, .096, s * .0405), (.0260, .0022, .0010), .0004, Q, HOLE, bone, **P)
+    T = frame(F_, U_)
+    g.tube(q(.154, .090), q(.186, .090), .0330, .0310, DARK, bone, n=22, c=.005, x=U_, **P)
+    g.ring(q(.203, .090), T, .0240, .0420, .0210, WORN, bone, n=30, c=.006, inner=HOLE, **P)
+    g.tube(q(.184, .090), q(.196, .090), .0245, .0225, HOLE, bone, n=22, c=.002, x=U_, **P)
+    g.tube(q(.194, .090), q(.1985, .090), .0130, .0110, LIT, bone, n=18, c=.001, x=U_, **P)
+    # the sight lamp
+    g.slab([(.060, .138), (.118, .138), (.122, .146), (.120, .170), (.108, .178), (.076, .178), (.062, .164)], .0220, .006, GRIP, S_, RED, bone, cut=.004, **P)
+    g.tube(q(.116, .160), q(.127, .160), .0150, .0130, LIT, bone, n=18, c=.003, x=U_, **P)
+    for s in (1, -1):
+        g.tube(q(.092, .160, s * .0205), q(.092, .160, s * .0255), .0110, .0095, LIT, bone, n=16, c=.002, **P)
 
 
 def parts():
@@ -539,11 +584,13 @@ def parts():
         g = Field(A(.08, -.21, .87) * m - .12, A(.08, -.21, .87) * m + .12, .0022)
         g.add(chain([(lid(x, y, z) + A(0, -.006, .001)) * m for x, y, z in ((.024, -.2350, .8650), (.052, -.2400, .8900), (.090, -.2290, .9170), (.124, -.2020, .9360), (.152, -.1700, .9340))], (.0080, .0130, .0145, .0125, .0060)))
         top('brow_' + s[1], 'brows', g, 460, texels=1.4)
-        put('foot_' + s[1], 'foot', *foot(m).mesh(), 2200, skin=lambda p, s=s: rig.weights(p, ['foot' + s, 'lowerleg' + s], .010), texels=1.05)
+        v, f = foot(m).mesh()
+        put('foot_' + s[1], 'foot', ft_(v * m) * m, f, 2200, skin=lambda p, s=s: rig.weights(p, ['foot' + s, 'lowerleg' + s], .014), texels=1.05)
     v, f = hand().mesh()
+    v = hd(v)
     put('hand_l', 'hand', v, f, 3000, skin=lambda p: rig.hand(p, '.l'), texels=1.15, open=.62)
     put('hand_r', 'hand', v * MIRROR, [q[::-1] for q in f], 3000, skin=lambda p: rig.hand(p, '.r'), texels=1.15, open=.62)
-    put('trunk', 'pelt', *trunk().mesh(), 12000, skin=rig.body, texels=1.0)
+    put('trunk', 'pelt', *trunk().mesh(), 14000, skin=rig.body, texels=1.0)
     trunk_w = lambda p: rig.weights(p, ['hips', 'spine', 'chest', 'neck'], .025)
     put('belly', 'belly', *belly().mesh(), 1500, skin=trunk_w, texels=1.0)
     put('vest', 'vest', *vest().mesh(), 4200, skin=lambda p: rig.weights(p, ['spine', 'chest'], .025), texels=1.0)
@@ -551,24 +598,14 @@ def parts():
     pw = lambda s: (lambda p: rig.only(p, 'chest') * .55 + rig.only(p, 'upperarm' + s) * .45)
     put('pad_l', 'olive', v, f, 1500, skin=pw('.l'), texels=1.0)
     put('pad_r', 'olive', v * MIRROR, [q[::-1] for q in f], 1500, skin=pw('.r'), texels=1.0)
-    ft = trunk(.0065, .17, False).fn()
-    big = Field((-.30, -.30, .20), (.30, .30, .85), .006, .17)
+    ft = trunk(.0080, .22, False).fn()
+    big = Field((-.42, -.42, .20), (.42, .42, .95), .008, .22)
     _torso(big)
-    big.d -= np.float32(.0105)
+    big.d -= np.float32(.0150)
     fv = big.fn()
     for n, (v, f, a), w in straps(fv, ft, ft):
         put(n, 'belt' if n in ('belt', 'girth') else 'webbing', v, f, 0, w=w(v), attr=a, texels=1.0)
-    for n, g in (('tool', tool()), ('kit', kit(fv, ft)), ('pack', pack()), ('arms', arms())):
+    for n, g in (('tool', tool()), ('kit', kit(fv, ft)), ('pack', pack()), ('seats', seats()), ('arms', arms())):
         v, f, a, w = g.done()
-        if n == 'arms':
-            for S, m in (('.L', X), ('.R', MIRROR)):
-                for b, k in (('Claw', BIG), ('gun', BIG), ('ServoWrist', 1.15), ('ServoLower', 1.13)):
-                    n1, at = (b + S.lower(), J['Claw.L'] * m) if b == 'gun' else (b + S, J[b + '.L'] * m)
-                    i = w[:, NAMES.index(n1)] > .5
-                    v[i] = at + (v[i] - at) * k
-        put(n, 'gear', v, f, 0, w=w, attr=a, texels={'tool': 1.2, 'kit': 1.2}.get(n, .95))
-    b = J['ServoLower.L']
-    v, f, a = sphere(b, .0575, K(74, 72, 80), 26)
-    put('ball_l', 'gear', v, f, 0, w=rig.only(v, 'ServoLower.L'), attr=a)
-    put('ball_r', 'gear', v * MIRROR, [q[::-1] for q in f], 0, w=rig.only(v, 'ServoLower.R'), attr=a)
+        put(n, 'gear', PACK(v) if n == 'pack' else v, f, 0, w=w, attr=a, texels={'tool': 1.1, 'kit': 1.1, 'pack': .85, 'seats': .8}.get(n, .95))
     return out

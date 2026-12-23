@@ -1,0 +1,28 @@
+# Koko: motion brief
+
+Written 2026-12-23, after his two stances were built (`docs/koko-moveset-2026-12-23-stances.md` has the full kit and the owner's notes).
+
+## Character
+
+- **Said by the owner:** a compact, big-headed mechanic monkey; two blasters; Arm Stance (the backpack's arms hold them) and Hand
+  Stance (his own hands do); a lifted tail in sprint and crawl; a clear hand-off when he swaps; sturdy for his size.
+- **Inferred:** cocky and quick. He leads with the chest, grins at the target, and lets the machine do the heavy work: in Arm Stance the
+  metal arms kick back and his body braces against them; in Hand Stance his shoulders take the recoil and the free claws balance him.
+
+## What makes each stance read
+
+| | Arm Stance | Hand Stance |
+|---|---|---|
+| Outline | blasters high either side of his hair, hands empty | blasters low in front, open claws up behind |
+| Rhythm | slow wind-up, one big shot, long settle | short, even beats; little settle between shots |
+| Neutral special | both barrels at once, thrown back a step | left, right, left, right while he walks |
+| Close hits | fists, wrench and tail | pistol-whips; claws do the grabbing |
+
+## Rules for changing his clips
+
+- A gun in his hand must never drift off it: it rides the metal claw in the skeleton, so `ease_snaps.py` puts it back after smoothing.
+- Reach: his own hands are shorter than the metal arms. Hit places are measured from the clip (`apply_moveset.py`).
+
+## Feedback
+
+- 2026-12-23: the owner wants the guns back (an empty-handed set was made and dropped).

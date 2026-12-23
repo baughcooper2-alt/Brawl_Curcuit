@@ -3,11 +3,13 @@
 # than FLIP degrees in one frame is turned over 3 frames each side instead (props that appear in the hand are left alone). The tail: eased as a whole, just
 # enough that no joint of it whips round (first and last pose kept); LIMBS: these bones turned smoothly from the pose `w` frames before the snap to `w` after it.
 import json, struct, sys, numpy as np
-LIMBS = {"Koko_Air_U": (19, 5), "Koko_Throw_B": (24, 5), "Koko_Emote_Gunslinger": None}
+LIMBS = {}
+PROPS = {"gun.l": "hand.l", "gun.r": "hand.r", "wrench": "hand.r"}  # things he holds: they ride another bone (the metal claw, his belt), so they are put back in the hand that has them after the easing
 d = bytearray(open(sys.argv[1], "rb").read()); n = struct.unpack("<I", d[12:16])[0]; j = json.loads(d[20:20 + n]); base = 28 + n
-def acc(i):
+RAW = bytes(d)
+def acc(i, src=None):
     a = j["accessors"][i]; v = j["bufferViews"][a["bufferView"]]; k = {"SCALAR": 1, "VEC3": 3, "VEC4": 4}[a["type"]]
-    return np.frombuffer(d, "<f4", a["count"] * k, base + v.get("byteOffset", 0) + a.get("byteOffset", 0)).reshape(-1, k)
+    return np.frombuffer(d if src is None else src, "<f4", a["count"] * k, base + v.get("byteOffset", 0) + a.get("byteOffset", 0)).reshape(-1, k)
 def slerp(a, b, u):
     c = float(a @ b)
     if c < 0: b, c = -b, -c
@@ -82,7 +84,7 @@ for a in j["animations"]:
             for i in range(ia + 1, ib):
                 u = (t[i] - t[ia]) / (t[ib] - t[ia]); q[i] = slerp(A, B, u * u * (3 - 2 * u))
             done.add(s["output"])
-FLIP, SKIP = 105, ("tail", "clip", "socket", "slot")
+FLIP, SKIP = 105, ("gun.", "wrench", "tail", "clip", "socket", "slot")
 for a in j["animations"]:
     FLIP = 70 if a["name"] == "Darwin_Tilt_U" else 105
     for ch in a["channels"]:
@@ -101,4 +103,64 @@ for a in j["animations"]:
             for i in range(ia + 1, ib):
                 u = (t[i] - t[ia]) / (t[ib] - t[ia]); q[i] = slerp(A, B, u * u * (3 - 2 * u))
             print("  %s %s frame %d: %.0f -> %.0f" % (a["name"], nm, f, d1[f], step(q).max())); done.add(s["output"])
+nodes = j["nodes"]; PARENT = {c: i for i, n_ in enumerate(nodes) for c in n_.get("children", [])}
+def worlds(a, src, names, times):
+    """Those bones' matrices in the clip, one a time, (and their parents'), read from `src`."""
+    tr = {(c["target"]["node"], c["target"]["path"]): a["samplers"][c["sampler"]] for c in a["channels"]}; memo = {}
+    def val(i, path, rest):
+        s = tr.get((i, path))
+        if s is None: return np.tile(np.array(nodes[i].get(path, rest), float), (len(times), 1))
+        t, v = acc(s["input"], src)[:, 0], acc(s["output"], src).astype(float); k = np.clip(np.searchsorted(t, times - 1e-5), 0, len(t) - 1)
+        return v[k]
+    def world(i):
+        if i in memo: return memo[i]
+        x, y, z, w = val(i, "rotation", [0, 0, 0, 1]).T; m = np.zeros((len(times), 4, 4)); m[:, 3, 3] = 1; m[:, :3, 3] = val(i, "translation", [0, 0, 0])
+        m[:, :3, :3] = np.stack([1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w), 2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w), 2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)], 1).reshape(-1, 3, 3) * val(i, "scale", [1, 1, 1])[:, None, :]
+        memo[i] = m if i not in PARENT else world(PARENT[i]) @ m
+        return memo[i]
+    return [world(i) for i in names]
+def quat(m):
+    m = m / np.linalg.norm(m, axis=0); q = np.array([m[2, 1] - m[1, 2], m[0, 2] - m[2, 0], m[1, 0] - m[0, 1], 1 + np.trace(m)])
+    if q[3] < 1e-3:
+        k = int(np.argmax(np.diag(m))); a_, b_ = (k + 1) % 3, (k + 2) % 3; q = np.zeros(4)
+        q[k] = 1 + m[k, k] - m[a_, a_] - m[b_, b_]; q[a_] = m[a_, k] + m[k, a_]; q[b_] = m[b_, k] + m[k, b_]; q[3] = m[b_, a_] - m[a_, b_]
+    return q / np.linalg.norm(q)
+ID = {n_.get("name"): i for i, n_ in enumerate(nodes)}; held = 0
+# each limb as it shows: easing its joints one by one can make the whole turn faster (one joint's flip undid the other's). Then it's put back as keyed.
+def limb_of(nm):
+    l = nm.lower(); side = next((s for s in (".l", ".r") if l.endswith(s) or s + "." in l), None)
+    if not side or any(z in l for z in ("tail", "gun", "socket", "muzzle", "clip")): return None
+    return (next((g for g, ks in (("servo", ("servo", "claw", "jaw", "tip", "curl")), ("leg", ("leg", "foot", "toe"))) if any(k in l for k in ks)), "arm"), side)
+def fastest(m): m = m[:, :3, :3] / np.linalg.norm(m[:, :3, :3], axis=1, keepdims=True); return np.degrees(np.arccos(np.clip((np.einsum("nij,nij->n", m[1:], m[:-1]) - 1) / 2, -1, 1))).max(initial=0)
+undone = 0
+for a in j["animations"]:
+    limbs = {}
+    for c in a["channels"]:
+        g = limb_of(nodes[c["target"]["node"]].get("name", "")) if c["target"]["path"] == "rotation" else None
+        if g: limbs.setdefault(g, []).append((c["target"]["node"], a["samplers"][c["sampler"]]))
+    for g, tr in limbs.items():
+        if not any(s["output"] in done for _, s in tr): continue
+        t = max((acc(s["input"])[:, 0] for _, s in tr), key=len); ids = [i for i, _ in tr]
+        if max(map(fastest, worlds(a, d, ids, t))) <= max(map(fastest, worlds(a, RAW, ids, t))) + 1: continue
+        for _, s in tr:
+            if s["output"] in done: acc(s["output"])[:] = acc(s["output"], RAW)
+        undone += 1; print("  %s %s%s: left as keyed" % (a["name"], *g))
+print("limbs left as keyed:", undone)
+for a in j["animations"]:
+    ch = {(c["target"]["node"], c["target"]["path"]): a["samplers"][c["sampler"]] for c in a["channels"]}
+    for prop, hand in PROPS.items():
+        if prop not in ID: continue
+        g, h = ID[prop], ID[hand]; sr, sp = ch.get((g, "rotation")), ch.get((g, "translation"))
+        if sr is None or sp is None: continue
+        t = acc(sr["input"])[:, 0]; q, p = acc(sr["output"]), acc(sp["output"])
+        away = np.linalg.norm(p - np.array(nodes[g].get("translation", [0, 0, 0])), axis=1) > 1e-3 if len(p) == len(q) else np.zeros(0, bool)
+        if len(p) != len(q): assert np.linalg.norm(p - p[0], axis=1).max() < 1e-4, (a["name"], prop, len(p), len(q)); continue
+        if not away.any(): continue
+        names = [g, h, PARENT[g]]; g0, h0, _ = worlds(a, RAW, names, t); _, h1, c1 = worlds(a, d, names, t)
+        local = np.linalg.inv(c1) @ h1 @ np.linalg.inv(h0) @ g0
+        for i in np.nonzero(away)[0]: q[i] = quat(local[i, :3, :3]); p[i] = local[i, :3, 3]
+        for i in range(1, len(q)):
+            if q[i] @ q[i - 1] < 0: q[i] = -q[i]
+        held += 1
+print("held things put back in his hands:", held)
 open(sys.argv[2], "wb").write(d); print("eased", len(done), "tracks")

@@ -3,7 +3,7 @@
 from PIL import Image,ImageDraw
 import os,sys,numpy as np
 # the head shot's window (left, top, right, bottom of its 2600 frame): head, shoulders and chest, as far back as Kaiser's and Grudge's
-WIN=dict(darwin=(765,935,2080,2000),koko=(715,952,2077,2010),echo=(430,430,2070,2070))
+WIN=dict(darwin=(765,935,2080,2000),koko=(530,545,2195,1930),echo=(430,430,2070,2070))
 K='C:/Brawl_Curcuit/BrawlCircuit/Assets/StreamingAssets/ui/kit/'; O='kit/'
 def crop(im): return im.crop(im.getbbox())
 def fit(im,w,h,m=.02,bottom=False):

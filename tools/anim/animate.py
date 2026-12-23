@@ -369,24 +369,37 @@ def claw_target(side, v):
 
 
 SERVO_REST = {}
+SERVO_SLIDE = getattr(spec, "SERVO_SLIDE", 0.0)                                          # how much longer an arm's pistons (ServoRod, ServoRod2) make it
 if SERVO:
     for _s in ("l", "r"):
         n = [x + "." + _s.upper() for x in SERVO]
         SERVO_REST[_s] = dict(n=n, a=(REST[n[1]].to_translation() - REST[n[0]].to_translation()).length, b=(REST[n[2]].to_translation() - REST[n[1]].to_translation()).length,
                               hinge=rest_hinge(n[0], n[1]), claw=REST[n[3]].to_translation(), off=REST[n[3]].to_translation() - REST[n[2]].to_translation(),
-                              gun=REST[n[3]].inverted() @ REST["gun." + _s])
+                              gun=REST[n[3]].inverted() @ REST["gun." + _s], rods=[x for x in ("ServoRod." + _s.upper(), "ServoRod2." + _s.upper()) if x in B])
 
 
 def servo(pose, side, to, pole, q):
     r = SERVO_REST[side]; n = r["n"]; a, b = r["a"], r["b"]
+    for x in (n[1], n[2], *r["rods"]): pose.basis[x] = Matrix.Identity(4)
+    pose.cache = {}
     S = pose.head(n[0]); v = W(to) - q @ r["off"] - S
+    more = min(SERVO_SLIDE, max(0.0, v.length / 0.985 - a - b)) / 2                      # further than the links are long: their pistons slide out
+    a += more; b += more
     d = max(abs(a - b) + 1e-3, min((a + b) * 0.995, v.length)); u = v.normalized(); P = W(pole)
     k = P - u * P.dot(u)
     k = k.normalized() if k.length > 1e-5 else u.orthogonal().normalized()
     ca = max(-1, min(1, (a * a + d * d - b * b) / (2 * a * d))); sa = math.sqrt(max(0, 1 - ca * ca))
     E = S + (u * ca + k * sa) * a; T = S + u * d; h = (E - S).cross(T - E)
     if h.length < 1e-7: h = k.cross(u)
-    pose.aim(n[0], E - S, hinge=h, hinge_rest=r["hinge"]); pose.aim(n[1], T - E)
+    pose.aim(n[0], E - S, hinge=h, hinge_rest=r["hinge"])
+    slide = lambda x, d: pose.basis.__setitem__(x, Matrix.Translation(REL[x].to_3x3().inverted() @ Vector((0, d, 0))))
+    if more > 0:
+        for x in (n[1], *r["rods"][:1]): slide(x, more)
+        pose.cache = {}
+    pose.aim(n[1], T - E)
+    if more > 0:
+        for x in (n[2], *r["rods"][1:]): slide(x, more)
+        pose.cache = {}
     pose.set_world_rot(n[2], q @ REST[n[2]].to_quaternion())
 
 
@@ -480,6 +493,7 @@ def normalise(keys):
                 st[n + "/pole"] = rest_pole(n)
                 st[n + "/end"] = Z3
                 st[n + "/rel"] = 0.0
+                if FIT: st[n + "/raw"] = 0.0
                 if n.startswith("leg"): st[n + "/plant"] = 1.0  # (a levitating fighter's planted feet hang instead: hover())
             elif n.startswith("mech") and v.get("grab"):  # the claw's tip on the pistol's grip, wherever the hand is
                 st[n + "/to"] = rest_tip(n)
@@ -492,6 +506,7 @@ def normalise(keys):
                 st[n + "/pole"] = tuple(v.get("pole", rest_pole(n)))
                 st[n + "/end"] = tuple(v.get("hand" if n.startswith("arm") else "foot", Z3))
                 st[n + "/rel"] = float(v.get("rel", 0))
+                if FIT: st[n + "/raw"] = float(v.get("raw", 0))
                 if n.startswith("leg"): st[n + "/plant"] = 0.0
         for s in ("l", "r"):
             if any("arm." + s in k and isinstance(k["arm." + s], dict) and {"palm", "fing", "aim"} & set(k["arm." + s]) for _, k, *_ in keys):
@@ -586,8 +601,10 @@ def build(st):
         to, pole, rel = st[limb + "/to"], st[limb + "/pole"], st[limb + "/rel"]
         spin = Quaternion()
         if FIT and limb[:3] in ("arm", "leg"):
+            own = to
             still = fit_target(Pose() if limb.startswith("arm") else pose, limb, to, Z3)     # as it is in the bind pose: what "rel" carries
             to = still if rel >= 1 or limb.startswith("leg") else tuple(a + (b - a) * rel for a, b in zip(fit_target(pose, limb, to, st.get("hips/at", Z3)), still))
+            to = tuple(a + (b - a) * st.get(limb + "/raw", 0.0) for a, b in zip(to, own))     # ("raw": 1, a place on this body)
         if rel > 0:  # the target turns with the body (spins): given in the bind pose's frame, carried by the chest / hips
             ref = "hips" if limb.startswith("leg") else "chest"
             carry = pose.world(ref) @ REST[ref].inverted()
@@ -626,6 +643,8 @@ def build(st):
                 q = q.slerp(m.to_quaternion() @ REST[SERVO_REST[side]["n"][3]].to_quaternion().inverted(), st[p + "grab"])
             servo(pose, side, F(to), F(pole), q)
             for bn, (ax, deg) in JAWS.get(side, {}).items():
+                if ax == "grip":            # about the upright of the pistol's grip in that hand (+: opening outward, on his left)
+                    ax = REST[bn].to_3x3().inverted() @ (REST["gun." + side].to_3x3() @ Vector((0, 0, 1)))
                 pose.basis[bn] = Quaternion(ax, math.radians(deg * st.get("jaw." + side, 0.0))).to_matrix().to_4x4()
             pose.cache = {}
             pose.guns[side] = (st.get("gun." + side, 1.0), st.get("gspin." + side, 0.0))
@@ -690,6 +709,10 @@ def stance_of(name):
 
 STANCES = {}
 def recovery_base(mv):
+    own = mv.get("base")  # (a fighter with a second stance: the clip to stand like, "hands:idle")
+    if own and (mv.get("stance_end") or not (mv.get("loop") or "state" in mv or mv.get("recover") is False)):
+        if own not in STANCES: STANCES[own] = stance_of(own)
+        return STANCES[own]
     if mv.get("stance_end"):  # a state clip that ends standing (a landing): recovers into the stance
         if "idle" not in STANCES: STANCES["idle"] = stance_of("idle")
         return STANCES["idle"]
@@ -748,8 +771,9 @@ def frames_of(mv):
             keys.append(tuple(item))
     # a key holding STANCE ({"__stance__": True}, states_more.py) is the idle clip's first pose under its other values
     if any(k.get("__stance__") for _, k, *_ in keys):
-        if "idle" not in STANCES: STANCES["idle"] = stance_of("idle")
-        st0 = dict(STANCES["idle"] or {})
+        own = mv.get("base", "idle")
+        if own not in STANCES: STANCES[own] = stance_of(own)
+        st0 = dict(STANCES[own] or {})
         for _, k, *_ in keys:  # (a bone the clip turns that the stance leaves alone goes back to rest in it)
             for n in k:
                 if n != "__stance__" and n not in st0:

@@ -1,17 +1,23 @@
-# Koko's animations, every one keyed from the owner's description of it (docs/koko-moveset-2026-12-23.md), from a blank model:
+# Koko's animations in both his stances, keyed from the owner's description (docs/koko-moveset-2026-12-23-stances.md):
 #   (how to bake and install them: README.md, "A whole new set of clips at once")
 #
-# His hands are empty. The two blasters are the ends of the backpack's arms, and the wrench on his belt comes off into his right hand.
-# He is 1.25 tall to the blasters: shoulders at u 0.60, l +-0.11, arms 0.335 to the wrist and hands 0.11 more; hips at u 0.349, legs 0.30,
-# ankles at u 0.078. His head is as wide as l +-0.23 (the ears) from u 0.74 up: a blaster passes it at l 0.29 or wider.
-# The backpack's arms (servo) are 0.36 to the ball and 0.18 more to the wrist, from f -0.17, u 0.665, l +-0.12: a blaster's middle can be
-# from 0.20 to 0.58 away from there. Its muzzle is 0.20 further on, the way it aims.
+# Arm Stance: the two blasters in the backpack's metal hands, his own hands empty. Hand Stance (the clips named Koko_H_..., the states and
+# moves "hands:..." and "...H"): both blasters in his own hands, the metal hands empty. Down special swaps them over.
+#
+# The older keys were written for a leaner body (FITTED: its joints) and are carried over to the compact one: his hands and feet by animate.py,
+# the backpack's arms by one(). What touches this body (hands on the belt, the chest, a pistol's grip) is keyed on it as it is: own(), gun(), on().
+# He is 1.20 to the hair: shoulders at u 0.585, l +-0.20, arms 0.39 to the wrist; ears out to l +-0.33 from u 0.76 to 1.0. The backpack's arms
+# start at f -0.235, u 0.79, l +-0.275, reach 0.44, and 0.36 more with their pistons out (SERVO_SLIDE); a muzzle is 0.21 past its grip.
 import math
 from loco import gait, TAU
 from posekit import *
 
-HEIGHT = DESIGN_HEIGHT = 15.5
-MODEL_H = 1.25
+HEIGHT = DESIGN_HEIGHT = 14.9
+MODEL_H = 1.35
+FITTED = {"joints": {"hips": (-.008, .349, 0), "spine": (-.007, .440, 0), "chest": (-.012, .546, 0), "upperarm.l": (-.010, .600, .111), "wrist.l": (.034, .383, .337), "upperleg.l": (.014, .343, .073), "foot.l": (-.022, .078, .156)},
+          "arm": 1.17, "leg": (1.0, 1.0, 1.20), "body": 1.0, "head": ((.03, .90, 0), (.25, .26, .37))}
+SERVO_SLIDE = 0.36
+JAWS = {s: {"JawIn." + s.upper(): ("grip", 52 * m), "JawInTip." + s.upper(): ("grip", -46 * m), "JawOut." + s.upper(): ("grip", -48 * m), "JawOutTip." + s.upper(): ("grip", 30 * m)} for s, m in (("l", 1), ("r", -1))}
 RIGID_BELOW = 0
 BODY_FRAME = ("head", "chest", "spine")
 BAD_EDGES = 3600
@@ -23,8 +29,8 @@ _C = {"IndexCurl": 88, "IndexTip": 112, "MiddleCurl": 88, "MiddleTip": 112, "Out
 FINGERS = {s: {"palm": (0, -0.3, -1 if s == "l" else 1), "curl": {k + "." + s.upper(): v for k, v in _C.items()}, "index": ("IndexCurl." + s.upper(), "IndexTip." + s.upper()), "across": {"ThumbCurl." + s.upper(): (-0.80, -0.35, -0.40 if s == "l" else 0.40)}} for s in "lr"}
 FIST_REST = 0.22
 SERVO = ("ServoUpper", "ServoLower", "ServoWrist", "Claw")
-GUN_GRIP = {"l": ((0, 0.1109, 0), (0.2579, -0.1749, 0.7864, -0.5334)), "r": ((0, 0.1109, 0), (0.2579, -0.1749, -0.7864, 0.5334))}   # (how a fist holds a tool: aim ahead, aup past the thumb)
-CLIPS = {"r": ("wrench", "hips", {"at": (0, 0.085, 0)}, ((0, 0, 0), (1, 0, 0, 0)))}
+GUN_GRIP = {"l": ((0, 0.1386, 0), (0.2579, -0.1749, 0.7864, -0.5334)), "r": ((0, 0.1386, 0), (0.2579, -0.1749, -0.7864, 0.5334))}   # (how a fist holds a tool: aim ahead, aup past the thumb)
+CLIPS = {"r": ("wrench", "hips", {"at": (0, 0.106, 0)}, ((0, 0, 0), (1, 0, 0, 0)))}
 TOOL_BIG = 2.1
 TAIL_CURL = (0, 0, 8, 22, 45, 72, 102, 132, 162, 192, 222)
 TAIL_DIRS = ((-1, -0.25, 0), (-0.9, 0.5, 0), (-0.1, 1, 0), (0.9, 0.45, 0))
@@ -35,7 +41,11 @@ L, FL = limb("l", (-0.6, -0.5, 1), (1, 0, 0.3))
 BACK_R, BACK_L = (-1, 0, -0.6), (-1, 0, 0.6)
 CHAR = character("duddud")
 MOVES = []
-mv, st = maker(CHAR, MOVES)
+_mv, st = maker(CHAR, MOVES)
+def mv(name, clip, keys, at=None, **kw):
+    """(a hit place given as numbers here is the old body's: the rules file has this one's, koko_stances.py)"""
+    boxes = CHAR["moves"].get(name, {}).get("hitboxes", [])
+    return _mv(name, clip, keys, at=[("xy", boxes[i]["x"], boxes[i]["y"]) if a[0] == "xy" and i < len(boxes) else a for i, a in enumerate(at or [])], **kw)
 FIST = {"fist.r": 1.0, "fist.l": 1.0}
 OPEN = {"fist.r": 0.05, "fist.l": 0.05}
 LOOSE = {"fist.r": 0.30, "fist.l": 0.30}
@@ -44,11 +54,18 @@ UP, DOWN, FWD, AFT = (0, 1, 0), (0, -1, 0), (1, 0, 0), (-1, 0, 0)
 EVEN = {"cspin.r": 0.0, "toss.r": 0.0}
 
 
-def one(s, f, u, l, aim=FWD, aup=UP, pole=(-0.6, 0.9, 0.35), rel=1):
-    """One backpack arm: where its blaster is and the way it points (l and the sideways parts: outward is +)."""
+def on(s, f, u, l, aim=FWD, aup=UP, pole=(-0.6, 0.9, 0.35), rel=1):
+    """One backpack arm: where its blaster's grip is and the way it points (l and the sideways parts: outward is +)."""
     m = 1 if s == "l" else -1
     return {"servo." + s: {"to": (f, u, l * m), "aim": (aim[0], aim[1], aim[2] * m), "aup": (aup[0], aup[1], aup[2] * m), "pole": (pole[0], pole[1], pole[2] * m), "rel": rel}}
+def pair(f, u, l, **kw): return dict(on("l", f, u, l, **kw), **on("r", f, u, l, **kw))
+def one(s, f, u, l, aim=FWD, aup=UP, pole=(-0.6, 0.9, 0.35), rel=1):
+    """The same in the lean body's places: carried out and up past the bigger head and its ears."""
+    f, u, l = f * 1.05, u * 1.02 if u < 0.7 else 0.714 + (u - 0.7) * 1.55, l * 1.25
+    if -0.18 < f < 0.30 and 0.68 < u < 1.22: l = max(l, 0.42)
+    return on(s, f, u, l, aim, aup, pole, rel)
 def both(f, u, l, aim=FWD, aup=UP, pole=(-0.6, 0.9, 0.35), rel=1): return dict(one("l", f, u, l, aim, aup, pole, rel), **one("r", f, u, l, aim, aup, pole, rel))
+def own(d, f, u, l): return dict(d, to=(f, u, l), raw=1)                                 # a hand's place on this very body
 def tail(*dirs, rel=1, curl=0.75): return {"tail": {"curl": curl, "dirs": [tuple(d) if len(d) == 3 else (d[0], d[1], 0) for d in dirs], "rel": rel}}
 def arms(f, u, w, **kw):
     """Both hands at once, mirrored: w outward; sideways parts of palm / fing / aim / aup / pole: outward is +."""
@@ -73,16 +90,16 @@ def turned(pose, yaw):
 
 
 OUTW = (-0.5, 0.5, 1)                                                                   # the ball swung out to the side, not up behind an ear
-PERCH = both(0.030, 0.965, 0.340, aim=(1, 0.03, 0.14))                                  # high and wide behind his ears, as in the picture
-PERCH2 = both(0.022, 0.985, 0.345, aim=(1, 0.07, 0.14))
-READYGUNS = both(0.09, 0.90, 0.345, aim=(1, -0.02, 0.05))                               # a little further forward: about to fire
+PERCH = pair(-0.020, 1.150, 0.415, aim=(1, 0.03, 0.14))                                  # high and wide behind his ears, as in the picture
+PERCH2 = pair(-0.028, 1.175, 0.420, aim=(1, 0.07, 0.14))
+READYGUNS = pair(0.05, 1.06, 0.425, aim=(1, -0.02, 0.05))                               # a little further forward: about to fire
 OVERHEAD = both(-0.06, 1.05, 0.335, aim=(1, 0.10, 0.05))
 FOLDED = both(-0.30, 0.80, 0.235, aim=(-0.25, 1, 0.12), aup=(-1, -0.25, 0), pole=(-0.8, 0.3, 0.8))     # folded flat against the pack
 FINS = both(-0.46, 0.70, 0.25, aim=(-1, 0.02, 0.10), rel=0, pole=(-0.3, 1, 0.5))
 FLANK = both(-0.24, 0.60, 0.46, aim=(-0.45, 0, 1), pole=(-0.8, 0.8, 0.5))
 CURVE = tail((-1, -0.1), (-0.9, 0.5), (-0.2, 1), (0.7, 0.7))
-SHOT = both(0.33, 0.78, 0.30, rel=0, pole=(-0.3, 0.8, 1))                               # straight ahead past his ears, on the frame they fire
-KICKED = both(0.17, 0.87, 0.32, aim=(1, 0.24, 0), rel=0, pole=(-0.5, 0.9, 0.8))
+SHOT = pair(0.36, 0.735, 0.40, rel=0, pole=(-0.3, 0.8, 1))                               # straight ahead past his ears, on the frame they fire
+KICKED = pair(0.16, 0.84, 0.43, aim=(1, 0.24, 0), rel=0, pole=(-0.5, 0.9, 0.8))
 SKY = dict(aim=UP, aup=AFT)
 
 # --- the stance: the picture's. Knees bent, feet wide, long arms hanging out from his sides, hands open, the blasters up ----------
@@ -101,7 +118,7 @@ TUCK = {"leg.r": FR(0.13, 0.25, -0.12, 14), "leg.l": FL(0.12, 0.24, 0.12, 14)}
 
 
 def _ready(drop, pitch, f, u, g, t, sway=0):      # rocking back and forth on his feet: the hands and the blasters come a little after him
-    return J(STANCE, body(drop, pitch, -10, chest=(3, -4, sway), look=(0, 0), fwd=f), both(0.030 + g, 0.965 + u, 0.340, aim=(1, 0.03 + 1.2 * u, 0.14)),
+    return J(STANCE, body(drop, pitch, -10, chest=(3, -4, sway), look=(0, 0), fwd=f), pair(-0.020 + g, 1.150 + u, 0.415, aim=(1, 0.03 + 1.2 * u, 0.14)),
              tail((-1, -0.25, 0.10 * t), (-0.9, 0.5, 0.16 * t), (-0.1, 1, 0.16 * t), (0.9, 0.45 + 0.2 * t, 0.10 * t)),
              arm_r=R(0.085 + 1.4 * f, 0.390 + 0.6 * u, -0.315, pole=(-0.8, 0.1, -1), **HANG_R), arm_l=L(0.150 + 1.4 * f, 0.400 + 0.6 * u, 0.300, pole=(-0.8, 0.1, 1), **HANG_L))
 st("idle", "Koko_Idle", 73, [(0, STANCE), (18, _ready(-0.066, 10, 0.022, -0.012, 0.012, 1, 1.5)), (36, _ready(-0.045, 7, 0.0, 0.010, 0.0, 0)), (54, _ready(-0.062, 3, -0.024, -0.010, -0.014, -1, -1.5)), (72, STANCE)], loop=True)
@@ -195,14 +212,14 @@ mv("dashAttack", "Koko_Dash_Attack", [
    at=[(10, "handslot.r"), (10, "chest", 0.5)], smooth=False)
 
 # --- tilts ---------------------------------------------------------------------------------------------------------------------------
-TOBELT = R(0.150, 0.435, -0.165, fing=(0.35, -0.55, 0.75), palm=(-0.9, -0.1, 0.4), pole=(-0.5, 0.3, -1))              # his right hand at the wrench
+TOBELT = own(R(0, 0, 0, fing=(0.35, -0.55, 0.75), palm=(-0.9, -0.1, 0.4), pole=(-0.5, 0.3, -1)), 0.180, 0.480, -0.200)     # his right hand at the wrench
 WOUND = R(-0.13, 0.60, -0.36, aim=(0.3, 0.1, -1), aup=(-0.75, 0.6, -0.2), pole=(-1, -0.2, -0.5))
 mv("ftilt", "Koko_Tilt_F", [
     (2, J(body(-0.050, 8, -14, chest=(6, -12, 0), look=(4, 0), fwd=0.0), STAND, {"fist.r": 0.5, "fist.l": 0.7}, READYGUNS, arm_r=TOBELT, arm_l=L(0.24, 0.50, 0.18)), "out"), (3, J(INHAND, {"fist.r": 1.0})),
     (5, J(body(-0.055, 2, -32, chest=(-4, -30, 0), look=(0, 0), fwd=0.02), WIDE, arm_r=WOUND, arm_l=L(0.28, 0.52, 0.14)), "out"),
-    (8, J(body(-0.080, 16, 14, chest=(6, 14, 0), look=(0, 0), fwd=0.13), STEP, arm_r=R(0.46, 0.560, -0.06, aim=(0.5, -0.05, 1), aup=(1, 0.10, -0.35), pole=(-0.2, -0.3, -1)), arm_l=L(0.02, 0.45, 0.22, pole=BACK_L)), "in"),
+    (8, J(body(-0.080, 16, 14, chest=(6, 14, 0), look=(0, 0), fwd=0.13), STEP, arm_r=own(R(0, 0, 0, aim=(0.5, -0.05, 1), aup=(1, 0.10, -0.30), pole=(-0.2, -0.3, -1)), 0.500, 0.560, -0.110), arm_l=L(0.02, 0.45, 0.22, pole=BACK_L)), "in"),
     (11, J(body(-0.080, 16, 34, chest=(6, 32, 0), look=(0, 0), fwd=0.12), arm_r=R(0.30, 0.520, 0.17, aim=(-0.6, 0, 1), aup=(0.7, 0.0, 0.8), pole=(0, -0.4, -1)))),
-    (17, J(body(-0.045, 9, -4, chest=(5, -2, 0), look=(4, 0), fwd=0.02), STAND, arm_r=TOBELT, arm_l=L(0.16, 0.44, 0.27)), "inout"), (18, J(ONBELT, {"fist.r": 0.6})), (23, STANCE, "inout")], at=[("xy", 9.4, 7.2), ("xy", 5.6, 7.4)], smooth=False)
+    (17, J(body(-0.045, 9, -4, chest=(5, -2, 0), look=(4, 0), fwd=0.02), STAND, arm_r=TOBELT, arm_l=L(0.16, 0.44, 0.27)), "inout"), (18, J(ONBELT, {"fist.r": 0.6})), (23, STANCE, "inout")], at=[(8, "wrench", 0.5), (8, "hand.r", 0)], smooth=False)
 mv("utilt", "Koko_Tilt_U", [
     (2, J(body(-0.10, 16, -20, chest=(8, -16, 0), look=(-4, 0)), WIDE, FIST, both(-0.02, 0.86, 0.35), arm_r=R(0.08, 0.34, -0.20, pole=BACK_R), arm_l=L(0.20, 0.48, 0.15)), "out"),
     (5, J(body(0.0, -6, 14, chest=(-8, 14, 0), look=(-10, 0)), STAND, both(-0.10, 0.96, 0.36, **SKY), arm_r=R(0.31, 0.78, -0.10, fing=(-0.1, 1, 0), palm=(-1, 0, 0), pole=(0.6, -1, -0.4)), arm_l=L(0.0, 0.44, 0.23, pole=BACK_L)), "in"),
@@ -214,11 +231,11 @@ mv("dtilt", "Koko_Tilt_D", [(3, turned(SWEEP, -20), "out"), (6, turned(SWEEP, 70
    at=[("xy", 9.0, 2.4), ("xy", 4.8, 2.6)], recover=False, smooth=False, contact=True)
 
 # --- smashes ---------------------------------------------------------------------------------------------------------------------------
-STRAPS = J({"fist.r": 0.75, "fist.l": 0.75}, arms(0.170, 0.440, 0.130, fing=(-0.25, 0.85, -0.45), palm=(-0.95, -0.2, -0.2), pole=(-0.3, -0.5, 1)))   # both hands on the harness
-BRACED = J(body(-0.095, 13, 0, chest=(6, 0, 0), look=(0, 0)), WIDE, STRAPS, both(0.20, 0.80, 0.310, rel=0, pole=(-0.4, 0.8, 1)))
+STRAPS = J({"fist.r": 0.75, "fist.l": 0.75}, {k: own(v, 0.225, 0.395, 0.185 if k[-1] == "l" else -0.185) for k, v in arms(0, 0, 0, fing=(-0.25, 0.85, -0.45), palm=(-0.95, -0.2, -0.2), pole=(-0.3, -0.5, 1)).items()})   # both hands on the harness
+BRACED = J(body(-0.095, 6, 0, chest=(0, 0, 0), look=(0, 0)), WIDE, STRAPS, pair(0.20, 0.79, 0.420, rel=0, pole=(-0.4, 0.8, 1)))
 mv("fsmash", "Koko_Smash_F", [
     (7, J(body(-0.070, 2, 0, chest=(-3, 0, 0), look=(0, 0)), WIDE, STRAPS, both(-0.06, 0.98, 0.34, aim=(1, 0.25, 0))), "out"),
-    (14, BRACED, "inout"), (17, {}), (22, J(BRACED, body(-0.090, 9, 0, chest=(3, 0, 0), look=(0, 0), fwd=0.05), SHOT), "in"),
+    (14, BRACED, "inout"), (17, {}), (22, J(BRACED, body(-0.090, 4, 0, chest=(0, 0, 0), look=(0, 0), fwd=0.05), SHOT), "in"),
     (27, J(body(-0.085, -13, 0, chest=(-10, 0, 0), look=(0, 0), fwd=-0.02), both(0.13, 0.84, 0.32, aim=(1, 0.08, 0), rel=0, pole=(-0.4, 0.8, 1))), "out"),
     (36, J(body(-0.085, -9, 0, chest=(-8, 0, 0), look=(0, 0), fwd=-0.01))), (48, J(STANCE, body(-0.045, 6, -6, chest=(2, -2, 0), look=(0, 0))), "inout")], at=[("xy", 11.5, 9.0)], smooth=False)
 CROUCHED = J(body(-0.155, 26, chest=(10, 0, 0), look=(-6, 0)), WIDE, FIST, ONBELT, arm_r=R(0.17, 0.32, -0.23), arm_l=L(0.19, 0.33, 0.23))
@@ -271,30 +288,26 @@ def _march(p):  # the slow step under the volley: small enough to stand still in
 GUARD = J({"fist.r": 0.45, "fist.l": 0.45}, arms(0.20, 0.52, 0.165, pole=(-0.5, -0.8, 0.9), fing=(0.5, 0.85, -0.1), palm=(0.5, -0.4, -0.7)))   # light, empty hands up by his chest
 def _fire(s, p, kick, base=GUARD):
     r, l = (kick if s == "r" else 0), (kick if s == "l" else 0)
-    g = lambda q, k: one(q, 0.31 - 0.10 * k, 0.80 + 0.03 * k, 0.300, aim=(1, 0.18 * k, 0), rel=0, pole=(-0.3, 0.8, 1))
+    g = lambda q, k: on(q, 0.36 - 0.12 * k, 0.735 + 0.04 * k, 0.400, aim=(1, 0.18 * k, 0), rel=0, pole=(-0.3, 0.8, 1))
     return J(body(-0.065, 7 - 3 * kick, 0, chest=(3 - 3 * kick, 5 * (l - r), 0), look=(0, 0)), base, _march(p), g("r", r), g("l", l))
 VOLLEY = [(22, _fire("r", 0, 0), "inout")] + [k for i, s in enumerate("rlrl") for k in ((24 + 4 * i, _fire(s, (2 + 4 * i) / 16, 0.0), "linear"), (25 + 4 * i, _fire(s, (3 + 4 * i) / 16, 1.0), "linear"), (27 + 4 * i, _fire(s, (5 + 4 * i) / 16, 0.15), "linear"))][:-1] + [(38, _fire("r", 1, 0), "linear")]
-mv("nspecial", "Koko_Shoulder_Volley", [(8, J(body(-0.050, 4, 0, chest=(0, 0, 0), look=(0, 0)), STAND, GUARD, both(0.06, 0.96, 0.33, aim=(1, 0.15, 0))), "out")] + VOLLEY + [(48, J(_fire("r", 1, 0), STAND, body(-0.04, 5, chest=(2, 0, 0), look=(0, 0))))], smooth=False)
-RAM = both(0.38, 0.72, 0.265, aim=(1, 0, -0.05), rel=0, pole=(-0.1, 1, 0.8))
+HIPS = {"arm.r": own(R(0, 0, 0, fing=(0.6, -0.5, 0.75), palm=(0.2, -0.4, 0.9), pole=(-0.6, 0.2, -1)), 0.050, 0.450, -0.275), "arm.l": own(L(0, 0, 0, fing=(0.6, -0.5, -0.75), palm=(0.2, -0.4, -0.9), pole=(-0.6, 0.2, 1)), 0.050, 0.450, 0.275)}
+_LEAN = body(-0.075, -4, 0, chest=(-2, 0, 0), look=(0, 0))                              # feet wide, leaning back a little, his hands easy at his hips
+mv("nspecial", "Koko_Heavy_Shot", [(7, J(body(-0.055, 3, 0, chest=(0, 0, 0), look=(0, 0)), WIDE, LOOSE, HIPS, pair(-0.10, 1.10, 0.44, aim=(1, 0.22, 0))), "out"), (14, J(_LEAN, pair(0.30, 0.76, 0.41, rel=0, pole=(-0.4, 0.8, 1))), "inout"), (17, {}),
+    (19, J(body(-0.080, 1, 0, chest=(0, 0, 0), look=(0, 0), fwd=0.02), SHOT), "in"), (23, J(body(-0.085, -9, 0, chest=(-7, 0, 0), look=(0, 0), fwd=-0.03), pair(0.06, 0.86, 0.45, aim=(1, 0.20, 0), rel=0, pole=(-0.8, 0.7, 0.8))), "out"), (30, J(_LEAN, pair(0.14, 0.82, 0.43, aim=(1, 0.05, 0), rel=0, pole=(-0.7, 0.8, 0.9)))), (38, J(STANCE, body(-0.045, 5, -8, chest=(2, -3, 0), look=(0, 0))), "inout")], smooth=False)
 mv("sspecial", "Koko_Servo_Slam", [
     (8, J(body(-0.070, -6, 0, chest=(-8, 0, 0), look=(0, 0)), WIDE, FIST, both(-0.20, 1.00, 0.33, aim=(0.8, 0.6, 0.1), aup=(-0.6, 0.8, 0)), arms(0.04, 0.42, 0.26)), "out"),
-    (14, J(body(-0.095, 28, 0, chest=(10, 0, 0), look=(0, 0), fwd=0.10), STEP, both(0.52, 0.66, 0.24, aim=(1, -0.04, -0.06), rel=0, pole=(-0.1, 1, 0.8)), arms(-0.06, 0.42, 0.27, pole=BACK_L)), "in"),
-    (17, J(body(-0.100, 30, 0, chest=(12, 0, 0), look=(0, 0), fwd=0.11), both(0.51, 0.62, 0.215, aim=(1, -0.10, -0.10), rel=0, pole=(-0.1, 1, 0.8))), "out"), (22, {}), (33, J(STANCE, body(-0.045, 6, -6, chest=(2, -2, 0), look=(0, 0))), "inout")],
-   at=[("xy", 11.0, 8.2), ("xy", 6.8, 8.4)], smooth=False)
+    (14, J(body(-0.095, 28, 0, chest=(10, 0, 0), look=(0, 0), fwd=0.10), STEP, pair(0.66, 0.600, 0.250, aim=(1, -0.04, -0.06), rel=0, pole=(-0.1, 1, 0.8)), arms(-0.06, 0.42, 0.27, pole=BACK_L)), "in"),
+    (17, J(body(-0.100, 30, 0, chest=(12, 0, 0), look=(0, 0), fwd=0.11), pair(0.64, 0.565, 0.225, aim=(1, -0.10, -0.10), rel=0, pole=(-0.1, 1, 0.8))), "out"), (22, {}), (33, J(STANCE, body(-0.045, 6, -6, chest=(2, -2, 0), look=(0, 0))), "inout")],
+   at=[(14, "gun.l", 0.6), (14, "ServoLower.L", 0.5)], smooth=False)
 def _jet(k): return both(-0.02, 0.48 + k, 0.31, aim=(0.02, -1, 0.05), aup=(1, 0, 0), rel=0, pole=(-1, 0.3, 0.8))
 THRUST = J(body(0.02, -4, chest=(-4, 0, 0), look=(-10, 0)), {"leg.r": FR(0.09, 0.21, -0.12, 26), "leg.l": FL(0.07, 0.19, 0.12, 30)}, FIST, _jet(0), tail((-0.8, -0.8), (-0.3, -1), (0, -1), (-0.3, -1)), arm_r=R(0.14, 0.50, -0.27, pole=(-1, 0, -0.6)), arm_l=L(0.15, 0.51, 0.27, pole=(-1, 0, 0.6)))
 mv("uspecial", "Koko_Jet_Thruster", [(0, STANCE), (8, J(body(-0.11, 24, chest=(8, 0, 0), look=(-4, 0)), TUCK, {"leg.r": FR(0.04, 0.11, -0.15, 10), "leg.l": FL(0.07, 0.11, 0.15, 6)}, FIST, _jet(-0.08), arm_r=R(0.14, 0.36, -0.24), arm_l=L(0.15, 0.37, 0.24)), "out"), (11, THRUST, "in")]
    + [(f, J(THRUST, _jet(0.025 if i % 2 else 0.0), body(0.02, -4 - i % 2, chest=(-4, 0, 0), look=(-10, 0)))) for i, f in enumerate(range(14, 27, 3))] + [(38, FALL, "inout"), (48, FALL2)], at=[("xy", 0, -2.0)], air=True, smooth=False, recover=False)
-CORE = L(0.245, 0.455, 0.055, fing=(-0.75, 0.55, -0.35), palm=(-0.6, -0.8, 0), pole=(0.1, -0.7, 1))                       # his left hand on the cell on his chest
-CORE_UP = L(0.330, 0.470, 0.080, fing=(-0.55, 0.75, -0.35), palm=(-0.8, -0.6, 0), pole=(0.1, -0.7, 1))
+CORE = own(L(0, 0, 0, fing=(-0.75, 0.55, -0.35), palm=(-0.6, -0.8, 0), pole=(0.1, -0.7, 1)), 0.325, 0.450, 0.060)                       # his left hand on the cell on his chest
+CORE_UP = own(L(0, 0, 0, fing=(-0.55, 0.75, -0.35), palm=(-0.8, -0.6, 0), pole=(0.1, -0.7, 1)), 0.375, 0.470, 0.110)
 RAP_UP = R(-0.02, 0.66, -0.38, aim=(-0.6, 0.2, 0.6), aup=(-0.3, 1, -0.3), pole=(-0.4, -0.6, -1))
-RAP = R(-0.10, 0.535, -0.330, aim=(-0.3, -0.3, 1), aup=(-0.75, 0.25, 0.65), pole=(-0.5, -0.4, -1))                        # the wrench on the side of the pack
-mv("dspecial", "Koko_Overcharge", [
-    (7, J(body(-0.050, 9, -6, chest=(6, -6, 0), look=(8, 0)), STAND, {"fist.r": 0.5, "fist.l": 0.35}, both(0.05, 0.92, 0.36), arm_r=TOBELT, arm_l=L(0.17, 0.42, 0.28)), "out"), (9, J(INHAND, {"fist.r": 1.0})),
-    (17, J(body(-0.035, -4, -18, chest=(-4, -14, 0), look=(4, -26)), arm_r=RAP_UP), "inout"), (22, J(body(-0.065, 4, -20, chest=(0, -16, 0), look=(8, -30)), both(-0.01, 0.94, 0.40, aim=(1, 0.12, 0.25)), arm_r=RAP), "in"), (24, {}),
-    (33, J(body(-0.050, 8, -4, chest=(5, -4, 0), look=(8, 0)), both(0.05, 0.92, 0.36), arm_r=TOBELT, arm_l=L(0.24, 0.50, 0.17)), "inout"), (35, J(ONBELT, {"fist.r": 0.5})),
-    (41, J(body(-0.045, 2, 6, chest=(-2, 4, 0), look=(12, 0)), {"fist.l": 0.55, "point.l": 0.9}, arm_l=CORE_UP, arm_r=R(0.08, 0.42, -0.30)), "out"), (46, J(body(-0.070, 10, 4, chest=(6, 4, 0), look=(12, 0)), arm_l=CORE), "in"),
-    (51, J(body(-0.015, -6, 0, chest=(-8, 0, 0), look=(-2, 0)), WIDE, FIST, {"point.l": 0.0}, both(0.02, 1.03, 0.40, aim=(1, 0.30, 0.05)), arm_r=R(0.04, 0.44, -0.33), arm_l=L(0.06, 0.45, 0.33)), "out"), (55, {}), (60, STANCE, "inout")], recover=False)
+RAP = own(R(0, 0, 0, aim=(-0.3, -0.3, 1), aup=(-0.75, 0.25, 0.65), pole=(-0.5, -0.4, -1)), -0.100, 0.530, -0.420)                        # the wrench on the side of the pack
 mv("dspecialTap", "Koko_Core_Shock", [
     (3, J(body(-0.05, 12, chest=(10, 0, 0), look=(6, 0)), WIDE, FIST, both(0.04, 0.88, 0.33), arms(0.19, 0.47, 0.06, pole=(-0.2, -0.6, 1))), "out"),
     (6, J(body(-0.03, -9, chest=(-14, 0, 0), look=(-4, 0)), OPEN, both(-0.04, 0.96, 0.44, aim=(0.6, 0.1, 0.8)), arms(0.02, 0.52, 0.42, pole=(-0.8, -0.3, 0.4))), "in"), (10, {}), (18, J(STANCE, body(-0.04, 7, -8, chest=(3, -3, 0), look=(0, 0))), "inout")], smooth=False)
@@ -374,7 +387,7 @@ mv("ledgeAttack", "Koko_Ledge_Attack", [(0, J(body(-0.08, 52, chest=(8, 0, 0), l
    at=[(19, "handslot.r"), (19, "hand.r", 0)], from_stance=False, smooth=False)
 
 # --- the supers and the final smash ----------------------------------------------------------------------------------------------------------
-CROSSED = J({"fist.r": 0.6, "fist.l": 0.6}, arm_r=R(0.185, 0.525, 0.045, fing=(0.05, 0.25, 1), palm=(-1, 0, 0.1), pole=(-0.1, -0.5, -1)), arm_l=L(0.225, 0.50, -0.045, fing=(0.05, 0.25, -1), palm=(-1, 0, -0.1), pole=(-0.1, -0.5, 1)))
+CROSSED = J({"fist.r": 0.6, "fist.l": 0.6}, arm_r=own(R(0, 0, 0, fing=(0.05, 0.25, 1), palm=(-1, 0, 0.1), pole=(-0.1, -0.5, -1)), 0.255, 0.530, -0.020), arm_l=own(L(0, 0, 0, fing=(0.05, 0.25, -1), palm=(-1, 0, -0.1), pole=(-0.1, -0.5, 1)), 0.300, 0.495, 0.020))
 def _barrage(i):    # arms crossed over his harness while the blasters do the work
     k, s = (1.0 if i % 2 else 0.0), "r" if i % 4 < 2 else "l"
     return J(_fire(s, 0, k, CROSSED), WIDE, body(-0.100, 11 - 4 * k, 0, chest=(5 - 3 * k, 5 * (1 if s == "l" else -1) * k, 0), look=(0, 0)))
@@ -382,7 +395,7 @@ mv("super1", "Koko_Rapid_Barrage", [(10, J(body(-0.08, 0, 0, chest=(-4, 0, 0), l
    + [(20 + 2 * i, _barrage(i), "linear") for i in range(19)] + [(62, J(_barrage(0), body(-0.090, 2, 0, chest=(-2, 0, 0), look=(0, 0)))), (76, STANCE, "inout")], smooth=False)
 mv("super2Lunge", "Koko_Servo_Pin", [(0, STANCE), (4, J(body(-0.10, 14, chest=(4, 0, 0), look=(0, 0)), STAND, FIST, both(-0.18, 0.96, 0.33, aim=(1, 0.4, 0), rel=0), arms(-0.02, 0.42, 0.26)), "out"), (12, J(body(-0.09, 34, chest=(8, 0, 0), look=(0, 0), fwd=0.06), STEP, both(0.50, 0.62, 0.24, aim=(1, -0.04, -0.08), rel=0, pole=(-0.1, 1, 0.8)), arms(-0.06, 0.42, 0.27, pole=BACK_L)), "in"), (15, both(0.48, 0.60, 0.20, aim=(1, -0.06, -0.18), rel=0, pole=(-0.1, 1, 0.8)), "out"), (20, {}), (31, STANCE, "inout")],
    frames=32, kind="special", from_stance=False, recover=False, smooth=False, viewOnly=True)
-PINNED = J(HOLD, FIST, both(0.36, 0.76, 0.27, aim=(1, -0.12, -0.25), rel=0, pole=(-0.2, 1, 0.9)))
+PINNED = J(HOLD, FIST, pair(0.42, 0.745, 0.340, aim=(1, -0.12, -0.25), rel=0, pole=(-0.2, 1, 0.9)))
 def _hitp(s, up=0.0, f=0.43, u=0.55, tool=False):
     y = 24 if s == "r" else -24
     ar = dict(aim=(0.5, 0, 1), aup=(1, 0.3, -0.3)) if tool else KNUCK
@@ -400,13 +413,12 @@ mv("super2Combo", "Koko_Servo_Pummel", _combo + _shots + _flip, from_stance=Fals
 SPREADOUT = both(-0.02, 0.94, 0.50, aim=(1, 0, 0.05), rel=0, pole=(-0.5, 1, 0.4))
 FLEX = J(body(0.0, -6, chest=(-10, 0, 0), look=(0, 0)), FIST, ONBELT, CURVE, arm_r=R(0.04, 0.42, -0.34, pole=(-0.8, 0, -0.8)), arm_l=L(0.05, 0.43, 0.34, pole=(-0.8, 0, 0.8)), leg_r=FR(0.0, 0.10, -0.19, 20), leg_l=FL(0.05, 0.11, 0.19, 14))
 def _bar(i): s = 1 if i % 2 else -1; return J(FLEX, body(0.0, -2 + s, 0, chest=(-4, 3 * s, 0), look=(0, 0)), one("l", 0.06 + 0.05 * s, 0.88, 0.45, aim=(1, 0.05 - 0.05 * s, -0.12), rel=0, pole=(-0.5, 1, 0.6)), one("r", 0.06 - 0.05 * s, 0.88, 0.45, aim=(1, 0.05 + 0.05 * s, -0.12), rel=0, pole=(-0.5, 1, 0.6)))
-MERGED = both(0.35, 0.66, 0.175, aim=(1, 0, -0.02), rel=0, pole=(-0.2, 1, 1))
+MERGED = pair(0.44, 0.560, 0.200, aim=(1, 0, -0.02), rel=0, pole=(-0.2, 1, 1))
 mv("breaker", "Koko_Full_Arsenal", [(0, STANCE), (4, LOW, "out"), (9, RISE_AIR, "in"), (18, J(CURLED, FOLDED, body(0.02, 16, chest=(16, 0, 0), head=(4, 0, 0)), arm_r=R(0.20, 0.42, -0.14), arm_l=L(0.20, 0.42, 0.14), leg_r=FR(0.13, 0.25, -0.13, 14), leg_l=FL(0.12, 0.24, 0.13, 14)), "inout"), (26, J(FLEX, SPREADOUT), "in"), (36, J(FLEX, both(-0.02, 0.955, 0.51, aim=(1, 0, 0.05), rel=0, pole=(-0.5, 1, 0.4))))]
    + [(42 + 2 * i, _bar(i), "linear") for i in range(28)] + [(108, J(FLEX, body(0.0, -8, chest=(-8, 0, 0), look=(0, 0)), both(-0.06, 0.92, 0.42, rel=0)), "inout"), (113, J(FLEX, body(0.0, 10, chest=(6, 0, 0), look=(0, 0)), MERGED, arms(-0.06, 0.42, 0.26, pole=BACK_L)), "in"),
      (118, {}), (121, J(body(0.0, -8, chest=(-8, 0, 0), look=(0, 0)), both(0.22, 0.70, 0.20, aim=(1, 0.04, -0.02), rel=0, pole=(-0.3, 1, 1))), "out"), (127, J(body(0.0, -5, chest=(-6, 0, 0), look=(0, 0)), both(0.25, 0.69, 0.20, aim=(1, 0.02, -0.02), rel=0, pole=(-0.3, 1, 1)))), (136, {}), (150, FALL, "inout")], air=True, from_stance=False, recover=False, smooth=False)
 
 # --- emotes ---------------------------------------------------------------------------------------------------------------------------------------
-HIPS = {"arm.r": R(0.035, 0.40, -0.175, fing=(0.6, -0.3, 0.8), palm=(0.2, -0.4, 0.9), pole=(-0.5, 0.2, -1)), "arm.l": L(0.035, 0.40, 0.175, fing=(0.6, -0.3, -0.8), palm=(0.2, -0.4, -0.9), pole=(-0.5, 0.2, 1))}
 PROUD = J(body(-0.015, -5, 0, chest=(-10, 0, 0), look=(-6, 0)), WIDE, {"fist.r": 0.7, "fist.l": 0.7}, HIPS, tail(*TAIL_DIRS), both(0.0, 1.00, 0.36, aim=FWD))
 SALUTE = both(-0.02, 1.08, 0.33, aim=(0.35, 1, -0.05), aup=(-1, 0.35, 0))
 mv("tauntUp", "Koko_Emote_Proud", [(14, PROUD, "inout"), (22, J(PROUD, both(0.02, 0.93, 0.37, aim=(1, -0.2, 0)))), (30, J(PROUD, body(-0.005, -8, 0, chest=(-12, 0, 0), look=(-8, 0)), SALUTE), "in"), (44, SALUTE), (52, J(PROUD, both(0.03, 0.95, 0.36, aim=(1, -0.1, 0))), "inout"), (58, J(PROUD, body(-0.005, -8, 0, chest=(-12, 0, 0), look=(-8, 0)), SALUTE), "in"), (74, SALUTE), (82, PROUD, "inout"), (96, STANCE, "inout")], recover=False)
@@ -417,9 +429,10 @@ mv("tauntDown", "Koko_Emote_Wrench", [(0, J(STANCE, EVEN)), (12, J(body(-0.030, 
     (49, J(body(-0.020, -4, 0, chest=(-4, 0, 0), look=(-26, 4)), {"toss.r": 0.46, "cspin.r": 540.0}, arm_r=R(0.24, 0.53, -0.20, **UPRIGHT)), "out"), (60, J(body(-0.030, 2, 0, chest=(0, 0, 0), look=(0, 4)), {"toss.r": 0.0, "cspin.r": 1080.0, "fist.r": 0.4}, arm_r=FLIPHAND), "in"),
     (63, J(body(-0.045, 4, 0, chest=(2, 0, 0), look=(4, 4)), {"fist.r": 1.0}, arm_r=R(0.24, 0.46, -0.20, **UPRIGHT)), "out"), (71, J(body(-0.035, -2, -16, chest=(-2, -14, 0), look=(4, -28)), arm_r=RAP_UP), "inout"), (75, J(body(-0.045, 2, -18, chest=(0, -16, 0), look=(8, -30)), arm_r=RAP), "in"), (78, J(arm_r=RAP_UP), "out"), (81, J(arm_r=RAP), "in"),
     (89, J(body(-0.030, 6, -8, chest=(4, -8, 0), look=(14, -8)), arm_r=TOBELT), "inout"), (91, dict(ONBELT)), (93, {"fist.r": 0.4}), (100, STANCE, "inout")], recover=False)
-ARMSX = J(body(-0.020, -4, 0, chest=(-6, 0, 0), look=(-4, 0)), STAND, CROSSED)
-MUSCLE, UNMUSCLE = both(-0.02, 1.08, 0.31, aim=(-0.1, 1, -0.45), aup=(-1, -0.1, 0), pole=(-0.2, 0, 1)), both(-0.05, 0.86, 0.46, aim=(0.2, 1, 0.3), aup=(-1, 0.2, 0), pole=(-0.2, 0.2, 1))
-mv("tauntSide", "Koko_Emote_Flex", [(12, J(ARMSX, UNMUSCLE), "inout"), (22, J(ARMSX, MUSCLE, head={"rot": (6, 0, 8)}), "inout"), (28, {}), (36, J(ARMSX, UNMUSCLE, body(-0.028, -3, 0, chest=(-5, 0, 0), look=(-4, 0))), "inout"), (46, J(ARMSX, MUSCLE, head={"rot": (6, 0, -8)}), "inout"), (52, {}), (60, J(ARMSX, UNMUSCLE), "inout"), (69, J(ARMSX, MUSCLE), "inout"), (77, {}), (91, STANCE, "inout")], recover=False)
+SPIN0 = {"gspin.r": 0.0, "gspin.l": 0.0}
+_flair = J(body(-0.030, -4, 0, chest=(-6, 0, 0), look=(-6, 0)), WIDE, HIPS, LOOSE, pair(-0.04, 1.19, 0.45, aim=(1, 0.15, 0.1)))
+mv("tauntSide", "Koko_Emote_Gunslinger", [(0, J(STANCE, SPIN0)), (12, J(_flair, SPIN0), "inout"), (16, J(_flair, body(-0.045, -1, 0, chest=(-4, 0, 0), look=(-6, 6)))), (34, J(_flair, body(-0.028, -5, 0, chest=(-7, 0, 0), look=(-10, -6)), pair(-0.03, 1.215, 0.46, aim=(1, 0.15, 0.1)))),
+    (56, J(_flair, body(-0.040, -3, 0, chest=(-5, 0, 0), look=(-6, 4)), {"gspin.r": 1440.0, "gspin.l": 1440.0}), "inout"), (62, J(body(-0.060, 9, 0, chest=(4, 0, 0), look=(0, 0)), SHOT, HIPS), "in"), (78, {}), (91, J(STANCE, {"gspin.r": 1440.0, "gspin.l": 1440.0}), "inout")], recover=False)
 PING = {"fist.l": 0.75, "point.l": 1.0, "fist.r": 0.7}
 PINGED = both(0.03, 1.00, 0.36, aim=(1, 0.22, 0.10))
 _tapup = J(body(-0.030, -2, 4, chest=(-4, 4, 0), look=(12, 2)), STAND, PING, PERCH, arm_l=CORE_UP, arm_r=HIPS["arm.r"])
@@ -438,7 +451,7 @@ st("airDodge", "Koko_Jet_Fin_Glide", 31, [(0, AIR), (4, GLIDE, "out"), (20, J(GL
 # --- moves that share a clip, and everything else he does --------------------------------------------------------------------------------------------
 SAME = {"counterHit": "dashAttack", "nspecialAmp": "nspecial", "sspecialAmp": "sspecial", "uspecialAmp": "uspecial", "dspecialAmp": "dspecialTap", "burst": "dair"}
 from states_more import more_states
-ARMS = {"CROSS_R": R(0.21, 0.56, 0.035, pole=(0, -0.7, -1)), "CROSS_L": L(0.25, 0.58, -0.035, pole=(0, -0.7, 1)), "UP_R": R(0.08, 0.80, -0.30, pole=(-0.3, -0.4, -1)), "UP_L": L(0.08, 0.80, 0.30, pole=(-0.3, -0.4, 1)),
+ARMS = {"CROSS_R": own(R(0, 0, 0, pole=(0, -0.7, -1)), 0.28, 0.58, -0.02), "CROSS_L": own(L(0, 0, 0, pole=(0, -0.7, 1)), 0.32, 0.60, 0.02), "UP_R": R(0.08, 0.80, -0.30, pole=(-0.3, -0.4, -1)), "UP_L": L(0.08, 0.80, 0.30, pole=(-0.3, -0.4, 1)),
         "OUT_R": R(-0.06, 0.60, -0.40, pole=(-1, -0.5, -0.3)), "OUT_L": L(-0.06, 0.60, 0.40, pole=(-1, -0.5, 0.3)), "DOWN_R": R(0.05, 0.33, -0.25), "DOWN_L": L(0.07, 0.34, 0.25), "TUCK_R": R(0.18, 0.42, -0.17), "TUCK_L": L(0.20, 0.43, 0.17),
         "PUSH_R": R(0.32, 0.58, -0.14, fing=(0.4, 1, 0), palm=(1, -0.3, 0)), "PUSH_L": L(0.32, 0.58, 0.14, fing=(0.4, 1, 0), palm=(1, -0.3, 0)), "FLOOR_R": R(0.28, 0.13, -0.20, pole=(-0.7, 0.3, -1)), "FLOOR_L": L(0.28, 0.13, 0.20, pole=(-0.7, 0.3, 1))}
 _look = J(body(-0.035, 0, 6, chest=(-4, 6, 0), look=(-8, 24)), one("l", 0.12, 0.93, 0.36, aim=(0.5, 0.2, -0.9)), arm_l=L(0.17, 0.50, 0.21), arm_r=R(0.06, 0.40, -0.26))        # one blaster turns round to look at him; he taps it away
@@ -453,3 +466,173 @@ for nm, cl, n in (("initialDash", "Koko_Dash_Start", 13), ("runStart", "Koko_Run
 st("dashTurn", "Koko_Dash_Turn", 13, [(0, RUNPOSE), (4, J(DASHLOW, body(-0.11, 26, -20, chest=(8, 0, 0), look=(4, 10))), "out"), (12, RUNPOSE, "inout")], from_stance=False)
 MOVES[:] = [m for i, m in enumerate(MOVES) if not ("state" in m and any(set(m["state"]) & set(n.get("state", [])) for n in MOVES[i + 1:]))]
 finish(MOVES, STANCE, AIR)
+
+
+# === Hand Stance: both blasters in his own hands, the backpack's metal hands empty ===========================================================
+def gun(s, f, u, w, aim=FWD, aup=UP, pole=(-0.6, -0.9, 0.7), rel=0):
+    """A hand with its blaster: where the wrist is on this body, the way the blaster points."""
+    m = 1 if s == "l" else -1
+    d = {"arm." + s: {"to": (f, u, w * m), "aim": (aim[0], aim[1], aim[2] * m), "aup": (aup[0], aup[1], aup[2] * m), "pole": (pole[0], pole[1], pole[2] * m), "hand": (0, 0, 0), "rel": rel, "raw": 1}}
+    return d
+def guns(f, u, w, **kw): return dict(gun("l", f, u, w, **kw), **gun("r", f, u, w, **kw))
+def jaw(k): return {"jaw.l": k, "jaw.r": k}
+def claws(f, u, l, point=FWD, face=UP, k=1.0, pole=(-0.3, 1, 0.8), rel=0): return J(pair(f, u, l, aim=point, aup=face, pole=pole, rel=rel), jaw(k))   # the metal hands: the way their fingers point, the way the backs of them face
+def grip(k): return {"servo." + s: {"to": (0.40, 0.55, 0.30 * m), "pole": (-0.2, 0.7, m), "rel": 0, "grab": k} for s, m in (("l", 1), ("r", -1))}      # the metal hands on the blasters in his own hands
+INHANDS = J({"gun.l": 0.0, "gun.r": 0.0}, FIST, ONBELT)
+FREE = claws(-0.13, 1.07, 0.48, point=(-0.15, 1, 0.45), face=FWD, k=0.7, pole=(-0.6, 0.6, 0.6), rel=1)
+FREE2 = claws(-0.14, 1.09, 0.49, point=(-0.20, 1, 0.50), face=FWD, k=0.8, pole=(-0.6, 0.6, 0.6), rel=1)
+BACKC = claws(-0.50, 0.70, 0.40, point=(-1, 0.1, 0.25), face=UP, k=0.6)
+WINGS = claws(-0.16, 1.14, 0.62, point=(-0.1, 0.6, 1), face=FWD, k=1.0, pole=(-0.3, 1, 0.3), rel=1)
+LEVEL = guns(0.285, 0.530, 0.165)                                                        # both straight ahead at chest height, elbows bent
+HIPGUN = J(gun("r", 0.170, 0.415, 0.290, aim=(1, 0.02, -0.06)), gun("l", 0.235, 0.425, 0.270, aim=(1, 0.02, -0.06)))
+HSTANCE = J(body(-0.055, 13, -8, chest=(5, -4, 0), look=(0, 0)), STAND, FREE, tail(*TAIL_DIRS), INHANDS, HIPGUN)
+HAIR = J(AIR, INHANDS, FREE, guns(0.20, 0.47, 0.30, aim=(1, -0.10, 0.05)))
+
+
+def handed(p):
+    """An Arm Stance pose as it is with the blasters in his hands and the metal hands empty."""
+    q = {n: v for n, v in p.items() if not n.startswith(("clip.", "toss.", "cspin.", "gspin.", "point."))}
+    if any(n.startswith("fist.") for n in q): q.update(FIST)
+    if q.get("servo.l") == PERCH["servo.l"]: q.update(FREE)
+    v = q.get("servo.l")
+    if v and v in (SHOT["servo.l"], KICKED["servo.l"], MERGED["servo.l"], _bar(0)["servo.l"], _bar(1)["servo.l"]):         # the metal arms' shots are his own hands' now
+        k = 1.0 if v in (KICKED["servo.l"], _bar(1)["servo.l"]) else 0.0
+        q.update(J(claws(-0.18, 1.02, 0.56, point=(-0.2, 1, 0.7), face=FWD, k=0.8, pole=(-0.5, 0.7, 0.5)), guns(0.305 - 0.06 * k, 0.530 + 0.03 * k, 0.110 if v == MERGED["servo.l"] else 0.160, aim=(1, 0.16 * k, 0))))
+    for s in "lr":
+        a = q.get("arm." + s)
+        if isinstance(a, dict) and (a.get("palm") == DOWN or a["to"][1] < 0.2 and not a.get("raw")) and not a.get("rel"):      # a hand on the floor: the blaster flat along it, clear of it
+            q["arm." + s] = dict({k: v for k, v in a.items() if k not in ("palm", "fing")}, to=(a["to"][0], a["to"][1] + 0.055, a["to"][2]), aim=(1, 0.10, 0), aup=UP)
+        elif isinstance(a, dict) and "fing" in a: q["arm." + s] = {k: v for k, v in a.items() if k not in ("palm", "fing")}
+    return q
+
+
+ARMSET = list(MOVES)
+_ARM = len(MOVES)
+def hst(states, clip, frames, keys, **kw): st(["hands:" + s for s in states], "Koko_H_" + clip, frames, keys, base="hands:idle", **kw)
+def hmv(name, clip, keys, at=None, **kw):
+    """A move of the Hand Stance's own: from his stance and back into it."""
+    last = CHAR["moves"][name]["total"] if "frames" not in kw else kw["frames"] - 1
+    home = HAIR if CHAR["moves"][name].get("kind") == "air" else HSTANCE
+    if keys[0][0] > 0: keys = [(0, home)] + keys
+    if keys[-1][0] < last: keys = keys + [(last, home, "inout")]
+    mv(name, "Koko_H_" + clip, keys, at=at, from_stance=False, recover=False, base="hands:idle", **dict(dict(smooth=False), **kw))
+
+
+def _hready(drop, pitch, f, u, t, sway=0):
+    return J(HSTANCE, body(drop, pitch, -8, chest=(5, -4, sway), look=(0, 0), fwd=f), claws(-0.13 + 0.5 * f, 1.07 + u, 0.48, point=(-0.15, 1, 0.45 + 0.08 * t), face=FWD, k=0.7 + 0.15 * t, pole=(-0.6, 0.6, 0.6), rel=1),
+             tail((-1, -0.25, 0.10 * t), (-0.9, 0.5, 0.16 * t), (-0.1, 1, 0.16 * t), (0.9, 0.45 + 0.2 * t, 0.10 * t)), gun("r", 0.170 + 1.3 * f, 0.415 + 0.7 * u, 0.290, aim=(1, 0.02 + u, -0.06)), gun("l", 0.235 + 1.3 * f, 0.425 + 0.7 * u, 0.270, aim=(1, 0.02 + u, -0.06)))
+hst(["idle"], "Idle", 61, [(0, HSTANCE), (15, _hready(-0.074, 16, 0.024, -0.012, 1, 1.5)), (30, _hready(-0.052, 13, 0.0, 0.012, 0)), (45, _hready(-0.072, 9, -0.020, -0.010, -1, -1.5)), (60, HSTANCE)], loop=True)
+hst(["air"], "Air", 41, [(0, HAIR), (20, J(HAIR, FREE2, guns(0.195, 0.455, 0.31, aim=(1, -0.12, 0.05)))), (40, HAIR)], loop=True, air=True)
+def _hwalk(p):      # both blasters level as he goes, his chest square to them
+    s, c, b = math.sin(TAU * p), math.cos(TAU * p), math.cos(2 * TAU * p - 0.6)
+    return J(INHANDS, claws(-0.13, 1.07 + 0.014 * b, 0.48, point=(-0.15, 1, 0.45 + 0.08 * s), face=FWD, k=0.7, pole=(-0.6, 0.6, 0.6), rel=1), tail((-1, -0.1, 0.12 * s), (-0.9, 0.6, 0.2 * s), (-0.1, 1, 0.2 * s), (0.9, 0.4, 0.1 * s)), chest={"rot": (3, -4 * c, 2 * s)}, head={"rot": (-6, 2 * c, -2 * s)},
+             **{k.replace(".", "_"): v for k, v in J(gun("r", 0.200 - 0.030 * c, 0.440 + 0.012 * b, 0.270), gun("l", 0.200 + 0.030 * c, 0.440 + 0.012 * b, 0.270)).items()})
+def _hjog(p):
+    s, c, b = math.sin(TAU * p), math.cos(TAU * p), math.cos(2 * TAU * p - 0.7)
+    return J(_jog(p), INHANDS, claws(-0.20, 1.02 + 0.022 * b, 0.50, point=(-0.5, 1, 0.45), face=FWD, k=0.7, pole=(-0.6, 0.6, 0.6), rel=1), gun("r", 0.225 - 0.05 * c, 0.470 + 0.018 * b, 0.250, aim=(1, 0.05 * b, 0)), gun("l", 0.225 + 0.05 * c, 0.470 + 0.018 * b, 0.250, aim=(1, 0.05 * b, 0)))
+def _hrun(p):       # low, both blasters out ahead of him
+    s, c = math.sin(TAU * p), math.cos(TAU * p)
+    return J(_run(p), INHANDS, BACKC, chest={"rot": (12, -7 * c, 0)}, **{k.replace(".", "_"): v for k, v in J(gun("r", 0.395 - 0.05 * c, 0.335 + 0.015 * s, 0.215, aim=(1, 0.04, 0)), gun("l", 0.395 + 0.05 * c, 0.335 - 0.015 * s, 0.215, aim=(1, 0.04, 0))).items()})
+def hcycle(states, clip, frames, g, extra, travel=None): hst(states, clip, frames + 1, gait(frames, extra=extra, **g), loop=True, travel=travel or g["stride"] / g["duty"])
+hcycle(["walkSlow"], "Walk", 32, dict(WALK, lean=6, drop=0.030), _hwalk)
+hcycle(["walk"], "Jog", 22, JOG, _hjog)
+hcycle(["run", "dash"], "Sprint", 18, RUN, _hrun, 1.9)
+HRUN = gait(18, extra=_hrun, **RUN)[0][1]
+for nm, cl, n in (("initialDash", "Dash_Start", 13), ("runStart", "Run_Start", 15)): hst([nm], cl, n, [(0, HSTANCE), (5, J(DASHLOW, INHANDS, BACKC, guns(0.30, 0.40, 0.23)), "inout"), (n - 1, HRUN, "inout")], from_stance=False)
+hst(["dashTurn"], "Dash_Turn", 13, [(0, HRUN), (4, J(DASHLOW, INHANDS, BACKC, body(-0.11, 26, -20, chest=(8, 0, 0), look=(4, 10)), guns(0.26, 0.38, 0.27)), "out"), (12, HRUN, "inout")], from_stance=False)
+
+# --- the swap: a crouch, the metal hands bring the blasters down in front of him, his hands snap on, they let go; and back again ------------
+_MEET = guns(0.300, 0.520, 0.190, aim=(1, 0.05, 0))
+_OPENH = J(OPEN, guns(0.185, 0.480, 0.275, aim=(1, 0.35, 0)))                              # his own hands up either side, open, waiting for them
+_DIP = body(-0.095, 8, 0, chest=(2, 0, 0), look=(8, 0))
+mv("dspecial", "Koko_Swap_To_Hands", [(0, J(STANCE, jaw(0.0), {"gun.l": 1.0, "gun.r": 1.0})), (6, J(_DIP, WIDE, OPEN, guns(0.130, 0.440, 0.330, aim=(1, 0.5, 0)), pair(0.30, 0.86, 0.46, rel=0, pole=(-0.3, 0.8, 1))), "inout"),
+    (12, J(_DIP, _OPENH, pair(0.500, 0.590, 0.260, rel=0, pole=(-0.1, 0.8, 1))), "inout"), (14, J(_DIP, _OPENH, pair(0.480, 0.560, 0.225, rel=0, pole=(-0.1, 0.8, 1)))), (17, J(_DIP, FIST, _MEET, grip(1.0)), "in"), (18, {"gun.l": 0.0, "gun.r": 0.0}), (19, {}),
+    (22, J(body(-0.070, 2, 0, chest=(-2, 0, 0), look=(0, 0)), _MEET, claws(0.42, 0.72, 0.44, point=(1, -0.3, 0.5), face=UP, k=1.0)), "out"), (27, J(body(-0.060, 8, -4, chest=(2, -2, 0), look=(0, 0)), claws(0.00, 1.06, 0.52, point=(0.2, 1, 0.6), face=FWD, k=0.9, pole=(-0.5, 0.7, 0.8)))), (34, HSTANCE, "inout")], recover=False, from_stance=False, smooth=False)
+_FLICK = guns(0.170, 0.700, 0.330, aim=(0.15, 1, 0.05), aup=(-1, 0.15, 0), pole=(0.1, -1, 0.7))
+hmv("dspecialH", "Swap_To_Arms", [(0, J(HSTANCE)), (5, J(body(-0.085, 14, 0, chest=(5, 0, 0), look=(4, 0)), WIDE, guns(0.240, 0.420, 0.290, aim=(1, -0.3, 0)), claws(0.05, 1.10, 0.50, point=(0.5, 1, 0.3), face=FWD, k=1.0)), "out"), (10, J(body(-0.045, -2, 0, chest=(-4, 0, 0), look=(-4, 0)), _FLICK, claws(0.26, 0.98, 0.52, point=(-0.2, 0.2, -1), face=UP, k=1.0)), "in"),
+    (15, J(_FLICK, grip(1.0), jaw(0.0)), "in"), (16, {"gun.l": 1.0, "gun.r": 1.0}), (17, {}), (20, J(OPEN, body(-0.050, -4, 0, chest=(-5, 0, 0), look=(-4, 0)), guns(0.150, 0.600, 0.360, aim=(0.6, 1, 0.3)), pair(0.10, 1.05, 0.44, aim=(0.5, 1, 0), aup=(-1, 0.5, 0))), "out"), (26, J(STANCE, body(-0.050, 5, -6, chest=(0, -2, 0), look=(0, 0)), pair(-0.03, 1.20, 0.42, aim=(1, 0.12, 0.10)))), (32, STANCE, "inout")])
+
+# --- specials --------------------------------------------------------------------------------------------------------------------------------------
+def _spray(s, p, k):
+    r, l = (k if s == "r" else 0), (k if s == "l" else 0)
+    g = lambda q, k: gun(q, 0.300 - 0.055 * k, 0.525 + 0.022 * k, 0.160, aim=(1, 0.16 * k, 0))
+    return J(INHANDS, body(-0.060, 13 - 2 * k, 0, chest=(4, 4 * (l - r), 0), look=(0, 0)), _march(p), claws(-0.18, 1.00 + 0.012 * k, 0.56, point=(-0.2, 1, 0.7), face=FWD, k=0.8, pole=(-0.5, 0.7, 0.5)), g("r", r), g("l", l))
+hmv("nspecialH", "Rapid_Volley", [(6, J(_spray("r", 0, 0), STAND), "out"), (8, _spray("r", 0, 0))] + [k for i, s in enumerate("rlrl") for k in ((10 + 4 * i, _spray(s, (2 + 4 * i) / 16, 0.0), "linear"), (11 + 4 * i, _spray(s, (3 + 4 * i) / 16, 1.0), "linear"), (13 + 4 * i, _spray(s, (5 + 4 * i) / 16, 0.15), "linear"))][:-1] + [(24, _spray("r", 1, 0), "linear"), (33, J(_spray("r", 1, 0), STAND, body(-0.050, 11, chest=(4, 0, 0), look=(0, 0))))])
+HSLIDE = {"leg.l": FL(0.30, 0.082, 0.10, -14), "leg.r": FR(-0.10, 0.11, -0.16, 52, pole=(1, -0.5, -0.4))}
+STABLE = claws(-0.52, 0.34, 0.42, point=(-1, -0.25, 0.3), face=UP, k=0.9, pole=(-0.6, 0.9, 0.6))
+def _kata(k, y, a=0.0): return J(HSLIDE, INHANDS, body(-0.150, -14 - 2 * k, y, chest=(8, y * 0.6, 0), look=(0, 0)), STABLE, tail((-1, 0.8), (-0.9, 0.6), (-0.6, 0.8), (0.2, 1)), gun("r", 0.330 - 0.05 * k, 0.420 + 0.02 * k, 0.150 + a, aim=(1, 0.05 + 0.12 * k, 0.8 * a)), gun("l", 0.330 - 0.05 * k, 0.420 + 0.02 * k, 0.150 + a, aim=(1, 0.05 + 0.12 * k, 0.8 * a)))
+hmv("sspecialH", "Slide_Kata", [(4, J(body(-0.090, 20, -14, chest=(6, -10, 0), look=(0, 0)), STEP, guns(0.12, 0.42, 0.33, aim=(1, 0.1, 0.4)), claws(-0.30, 0.80, 0.50, point=(-1, 0.4, 0.4), k=0.8)), "out"), (9, _kata(0, -8, 0.12), "in"), (10, _kata(0, -7, 0.11)), (11, _kata(1, -5, 0.10), "linear"), (13, _kata(0, 0, 0.05)), (14, _kata(1, 1, 0.04), "linear"), (16, _kata(0, 6, 0.0)), (17, _kata(1, 7, 0.0), "linear"), (20, _kata(0, 8, 0.0)), (26, _kata(0, 4, 0.0)),
+    (34, J(body(-0.080, 16, -4, chest=(6, -2, 0), look=(0, 0)), WIDE, FREE, guns(0.24, 0.44, 0.24)), "inout")], at=[(9, "foot.l"), (9, "Claw.L")])
+def _hjet(k, j=0.0): return guns(0.055, 0.345 + 0.030 * k, 0.330, aim=(0.05 + j, -1, 0.06), aup=(1, 0, 0), pole=(-1, 0.2, 0.8))
+HTHRUST = J(THRUST, INHANDS, body(0.02, -2, chest=(-2, 0, 0), look=(-12, 0)), WINGS, _hjet(0))
+hmv("uspecialH", "Recoil_Boost", [(8, J(body(-0.115, 22, chest=(8, 0, 0), look=(-4, 0)), LOW, INHANDS, claws(-0.20, 0.90, 0.46, point=(-0.4, 1, 0.3), face=FWD, k=0.3, rel=1), guns(0.13, 0.36, 0.33, aim=(0.3, -1, 0), aup=(1, 0.3, 0))), "out"), (11, HTHRUST, "in")] + [(f, J(HTHRUST, _hjet(1.0 if i % 2 else 0.0, 0.06 * (i % 2)), claws(-0.16, 1.14 + 0.02 * (i % 2), 0.62, point=(-0.1, 0.6 - 0.15 * (i % 2), 1), face=FWD, k=1.0, pole=(-0.3, 1, 0.3), rel=1))) for i, f in enumerate(range(12, 27, 1))]
+    + [(38, J(FALL, INHANDS, FREE, guns(0.12, 0.60, 0.36, aim=(1, 0.1, 0.4))), "inout"), (48, {})], air=True)
+
+# --- jabs, tilts, the dash attack: the blasters' butts and barrels, and quick shots point-blank ------------------------------------------------------
+hmv("jab1H", "Jab_1", [(2, J(body(-0.050, 8, 20, chest=(2, 18, 0), look=(0, 0)), STEP, gun("l", 0.06, 0.560, 0.360, aim=(0.5, 0.1, 1)), gun("r", 0.14, 0.460, 0.270)), "out"), (4, J(body(-0.060, 14, -22, chest=(4, -22, 0), look=(0, 0), fwd=0.10), gun("l", 0.400, 0.590, 0.050, aim=(1, 0, -0.45), pole=(-0.2, -0.6, 1))), "in"), (5, {}), (6, gun("l", 0.330, 0.545, -0.030, aim=(0.7, 0, -1), pole=(-0.2, -0.6, 1)), "out"), (11, J(body(-0.055, 13, -8, chest=(4, -6, 0), look=(0, 0), fwd=0.04), gun("l", 0.250, 0.470, 0.180)), "inout")], at=[(4, "muzzle.l", 0), (4, "hand.l", 0)])
+hmv("jab2H", "Jab_2", [(0, J(HSTANCE, STEP, body(-0.055, 13, -10, chest=(4, -8, 0), look=(0, 0), fwd=0.04))), (3, J(body(-0.055, 9, -24, chest=(2, -22, 0), look=(0, 0), fwd=0.06), gun("r", 0.05, 0.570, 0.370, aim=(0.5, 0.1, 1)), gun("l", 0.20, 0.460, 0.250)), "out"), (5, J(body(-0.065, 16, 24, chest=(5, 24, 0), look=(0, 0), fwd=0.15), gun("r", 0.440, 0.590, 0.040, aim=(1, 0, -0.45), pole=(-0.2, -0.6, 1))), "in"), (6, {}), (8, gun("r", 0.340, 0.550, -0.050, aim=(0.7, 0, -1), pole=(-0.2, -0.6, 1)), "out"), (13, J(body(-0.055, 13, 0, chest=(4, 0, 0), look=(0, 0), fwd=0.05), HIPGUN), "inout")], at=[(5, "muzzle.r", 0), (5, "hand.r", 0)])
+def _burst(k): return J(INHANDS, body(-0.065, 12 - 5 * k, 0, chest=(3 - 3 * k, 0, 0), look=(0, 0), fwd=-0.02 * k), WIDE, claws(-0.20, 1.00, 0.55, point=(-0.3, 1, 0.6), face=FWD, k=0.8), guns(0.305 - 0.06 * k, 0.530 + 0.03 * k, 0.150, aim=(1, 0.17 * k, 0)))
+hmv("jab3H", "Jab_3", [(4, J(body(0.045, 4, 0, chest=(0, 0, 0), look=(0, 0)), FREE2, guns(0.22, 0.52, 0.21, aim=(1, 0.2, 0)), leg_r=FR(0.02, 0.17, -0.16, 12), leg_l=FL(0.10, 0.18, 0.16, 4)), "out"), (7, _burst(0), "in"), (8, _burst(0)), (9, _burst(1), "linear"), (11, _burst(0), "linear"), (12, _burst(1), "linear"), (14, _burst(0), "linear"), (15, _burst(1.3), "linear"), (20, _burst(0.2))])
+hmv("dashAttackH", "Dash_Tackle", [(0, J(HRUN)), (5, J(SLIDE, INHANDS, body(-0.075, 26, 24, chest=(6, 18, 0), look=(0, 0)), BACKC, gun("r", 0.16, 0.44, 0.24), gun("l", 0.10, 0.46, 0.27)), "out"), (9, J(body(-0.120, 34, -34, chest=(8, -28, 0), look=(0, 0), fwd=0.08), SLIDE, gun("r", 0.24, 0.40, 0.18), gun("l", 0.30, 0.40, 0.16, aim=(1, 0, 0))), "in"), (12, J(body(-0.125, 30, -10, chest=(8, -8, 0), look=(0, 0), fwd=0.08), gun("r", 0.445, 0.430, 0.110)), "in"), (14, gun("r", 0.385, 0.455, 0.120, aim=(1, 0.2, 0)), "out"), (19, {}), (25, J(body(-0.080, 18, -4, chest=(6, -2, 0), look=(0, 0)), STAND, FREE, HIPGUN), "inout")], at=[(9, "chest", 1.0), (9, "chest", 0.0)])
+hmv("ftiltH", "Tilt_F", [(4, J(body(-0.060, 2, 0, chest=(-4, 0, 0), look=(0, 0)), STAND, guns(0.110, 0.490, 0.235)), "out"), (7, J(body(-0.085, 22, 0, chest=(8, 0, 0), look=(0, 0), fwd=0.14), STEP, FREE2, guns(0.480, 0.490, 0.085)), "in"), (9, {}), (12, J(body(-0.080, 18, 0, chest=(6, 0, 0), look=(0, 0), fwd=0.11), guns(0.430, 0.480, 0.110))), (18, J(body(-0.060, 13, -6, chest=(5, -3, 0), look=(0, 0), fwd=0.03), STAND, HIPGUN), "inout")], at=[(7, "muzzle.l", 0), (7, "hand.l", 0)])
+def _flare(s, k): return gun(s, 0.150 - 0.02 * k, 0.760 - 0.05 * k, 0.370, aim=(0.12, 1, 0.02), aup=(-1, 0.12, 0), pole=(0.2, -1, 0.7))
+def _clap(u, l, k): return claws(-0.08, u, l, point=(0.1, 1, -0.35), face=FWD, k=k, pole=(-0.5, 0.2, 1), rel=1)
+hmv("utiltH", "Tilt_U", [(3, J(body(-0.105, 14, 0, chest=(6, 0, 0), look=(-6, 0)), WIDE, guns(0.22, 0.42, 0.27, aim=(1, 0.3, 0)), _clap(1.00, 0.52, 1.0)), "out"), (6, J(body(-0.010, -4, 0, chest=(-6, 0, 0), look=(-14, 0)), STAND, _flare("l", 0), _flare("r", 0.6), _clap(1.18, 0.46, 1.0)), "in"), (7, J(_flare("l", 1), _flare("r", 0.2)), "linear"), (9, J(_flare("l", 0.4), _flare("r", 0)), "linear"), (10, _flare("r", 1), "linear"), (11, J(_clap(1.32, 0.10, 0.2)), "in"), (13, _flare("r", 0.4)), (16, _clap(1.28, 0.16, 0.3), "out"), (21, J(body(-0.050, 8, -6, chest=(3, -2, 0), look=(0, 0)), FREE2, HIPGUN), "inout")])
+
+# --- smashes ------------------------------------------------------------------------------------------------------------------------------------------------
+def _brace(f): return J(pair(f, 0.560, 0.235, aim=(0.2, 1, 0.1), aup=(1, -0.25, -0.35), rel=0, pole=(-0.3, 1, 1)), jaw(0.55))              # the metal hands clamped round his forearms
+hmv("fsmashH", "Smash_F", [(7, J(body(-0.080, 4, 0, chest=(0, 0, 0), look=(0, 0)), WIDE, guns(0.200, 0.470, 0.200, aim=(1, 0.05, 0)), claws(0.05, 0.90, 0.48, point=(1, 0.3, -0.2), k=1.0)), "out"), (14, J(body(-0.105, 12, 0, chest=(4, 0, 0), look=(0, 0)), WIDE, guns(0.250, 0.520, 0.130), _brace(0.205)), "inout"), (17, {}),
+    (22, J(body(-0.110, 20, 0, chest=(7, 0, 0), look=(0, 0), fwd=0.07), guns(0.430, 0.520, 0.090), _brace(0.370)), "in"), (24, {}), (28, J(body(-0.085, -10, 0, chest=(-10, 0, 0), look=(0, 0), fwd=-0.02), guns(0.240, 0.620, 0.170, aim=(1, 0.38, 0)), J(pair(0.17, 0.66, 0.29, aim=(0.2, 1, 0.1), aup=(1, 0.1, -0.35), rel=0, pole=(-0.3, 1, 1)), jaw(0.55))), "out"), (37, J(body(-0.085, -5, 0, chest=(-7, 0, 0), look=(0, 0)), guns(0.240, 0.560, 0.180, aim=(1, 0.15, 0)))), (47, J(HSTANCE, body(-0.055, 9, -6, chest=(3, -2, 0), look=(0, 0)), FREE2), "inout")])
+def _vee(f, u, w): return guns(f, u, w, aim=(0.05, 1, -0.26), aup=(-1, 0.05, 0), pole=(0.1, -1, 0.8))
+HLOW = J(CROUCHED, INHANDS, claws(-0.36, 0.72, 0.42, point=(-1, 0.5, 0.4), k=0.8, pole=(-0.4, 1, 0.5)))
+hmv("usmashH", "Smash_U", [(7, J(HLOW, guns(0.20, 0.36, 0.30, aim=(0.6, 1, 0.1), aup=(-1, 0.6, 0))), "out"), (15, J(HLOW, body(-0.165, 28, chest=(12, 0, 0), look=(-8, 0)), _vee(0.150, 0.530, 0.390))), (17, {}), (20, J(HLOW, body(-0.100, 8, chest=(-2, 0, 0), look=(-18, 0)), _vee(0.110, 0.780, 0.390), claws(-0.34, 0.60, 0.48, point=(-1, -0.2, 0.5), k=1.0)), "in"), (22, J(body(-0.120, 12, chest=(0, 0, 0), look=(-18, 0)), _vee(0.10, 0.720, 0.400)), "out"), (25, _vee(0.105, 0.745, 0.395)), (29, _vee(0.10, 0.725, 0.400)), (41, J(HSTANCE, body(-0.055, 10, -6, chest=(4, 0, 0), look=(0, 0))), "inout")])
+ARMOUT = guns(0.10, 0.300, 0.440, aim=(0, 0.02, 1), aup=UP, pole=(-0.4, 0.8, 0.3))
+def _hspin(y): return turned(J(PALMS, INHANDS, body(-0.165, 40, chest=(6, 0, 0), head=(-38, 0, 0)), ARMOUT, claws(-0.38, 0.62, 0.34, point=(-1, 0.6, 0.2), k=0.4)), y)
+hmv("dsmashH", "Smash_D", [(5, J(_hspin(0), guns(0.18, 0.34, 0.25, aim=(1, 0, 0.3))), "out"), (7, {}), (10, _hspin(-24), "out"), (13, _hspin(40), "in"), (15, _hspin(110), "linear"), (17, _hspin(200), "linear"), (19, _hspin(290), "linear"), (24, _hspin(356), "out"), (30, {}), (40, J(HSTANCE, hips={"at": (0, -0.075, 0), "rot": (15, 352, 0)}), "inout"), (48, J(HSTANCE, hips={"at": (0, -0.055, 0), "rot": (13, 352, 0)}), "inout")], contact=True)
+
+# --- grabs and throws: the metal hands dart out past his shoulders ---------------------------------------------------------------------------------------------
+def _dart(f, u, l, k, tilt=0.0): return claws(f, u, l, point=(1, tilt, -0.12), face=(0, 1, 0.25), k=k, pole=(-0.1, 1, 0.9))
+KEEP = J(gun("r", 0.120, 0.430, 0.290), gun("l", 0.150, 0.440, 0.280))
+hmv("grabH", "Grab", [(5, J(body(-0.060, 0, chest=(-4, 0, 0), look=(0, 0)), WIDE, KEEP, _dart(-0.02, 0.86, 0.47, 1.0)), "out"), (11, J(body(-0.080, 20, chest=(8, 0, 0), look=(0, 0), fwd=0.07), _dart(0.740, 0.600, 0.280, 1.0)), "in"), (14, _dart(0.700, 0.600, 0.200, 0.35), "out"), (19, {}), (26, J(body(-0.060, 12, -6, chest=(4, -3, 0), look=(0, 0)), claws(0.05, 0.96, 0.50, point=(0.6, 1, 0.3), face=FWD, k=0.6)), "inout")], at=[(11, "Claw.L"), (11, "ServoWrist.L")])
+hmv("dashGrabH", "Grab_Dash", [(0, J(HRUN)), (7, J(body(-0.10, 24, chest=(6, 0, 0), look=(0, 0)), SLIDE, INHANDS, KEEP, _dart(0.00, 0.72, 0.48, 1.0)), "out"), (14, J(body(-0.140, 32, chest=(10, 0, 0), look=(-2, 0), fwd=0.05), SLIDE, _dart(0.760, 0.480, 0.290, 1.0)), "in"), (17, _dart(0.720, 0.480, 0.200, 0.35), "out"), (23, {}), (31, J(HSTANCE, body(-0.060, 13, -8, chest=(4, -3, 0), look=(0, 0))), "inout")], at=[(14, "Claw.L"), (14, "ServoWrist.L")])
+HHOLD = J(body(-0.050, 6, 0, chest=(2, 0, 0), look=(0, 0)), WIDE, INHANDS, KEEP, _dart(0.500, 0.620, 0.190, 0.35), tail(*TAIL_DIRS))
+hst(["grabHold"], "Grab_Hold", 41, [(0, HHOLD), (20, J(HHOLD, body(-0.060, 8, 0, chest=(3, 0, 0), look=(1, 0)), _dart(0.505, 0.610, 0.190, 0.35))), (40, HHOLD)], loop=True)
+hmv("pummelH", "Pummel", [(0, HHOLD), (4, J(HHOLD, body(-0.045, 2, -16, chest=(-2, -14, 0), look=(0, 0)), gun("r", 0.02, 0.500, 0.330, aim=(1, 0.7, 0))), "out"), (7, J(HHOLD, body(-0.060, 14, 22, chest=(4, 20, 0), look=(0, 0)), gun("r", 0.385, 0.490, 0.040, aim=(0.5, 1, 0), aup=(-1, 0.5, 0))), "in"), (9, {}), (13, J(HHOLD, gun("r", 0.18, 0.450, 0.240)), "out"), (18, HHOLD, "inout"), (19, HHOLD)])
+hmv("fthrowH", "Throw_F", [(0, HHOLD), (12, J(body(-0.080, -8, 0, chest=(-8, 0, 0), look=(0, 0)), WIDE, _dart(0.260, 0.660, 0.250, 0.35), guns(0.10, 0.46, 0.27)), "inout"), (19, J(body(-0.085, 22, 0, chest=(8, 0, 0), look=(0, 0), fwd=0.08), STEP, _dart(0.780, 0.680, 0.270, 1.0, 0.2), LEVEL), "in"), (23, J(body(-0.080, 14, 0, chest=(4, 0, 0), look=(0, 0), fwd=0.06), guns(0.320, 0.530, 0.140), claws(0.30, 0.86, 0.50, point=(1, 0.6, 0.3), k=1.0)), "in"), (24, guns(0.250, 0.555, 0.150, aim=(1, 0.17, 0)), "linear"), (26, guns(0.320, 0.530, 0.140), "linear"), (27, guns(0.250, 0.555, 0.150, aim=(1, 0.17, 0)), "linear"), (33, J(FREE2, LEVEL)), (43, HSTANCE, "inout")])
+hmv("bthrowH", "Throw_B", [(0, HHOLD), (7, J(body(-0.11, 18, chest=(8, 0, 0), look=(0, 0)), _dart(0.48, 0.50, 0.19, 0.35)), "out"), (14, J(body(-0.02, -8, chest=(-10, 0, 0), look=(-14, 0)), claws(0.06, 1.42, 0.20, point=(0.1, 1, -0.1), face=(-1, 0.1, 0), k=0.35)), "in"), (20, J(body(-0.05, -24, chest=(-14, 0, 0), look=(-10, 0)), claws(-0.66, 1.08, 0.24, point=(-1, 0.4, 0), face=(-0.4, -1, 0), k=1.0), tail((-0.7, -1), (-0.4, -0.8), (0, -1), (0.4, -0.8))), "linear"),
+    (25, J(body(-0.03, 18, chest=(8, 0, 0), look=(4, 0)), claws(-0.40, 0.86, 0.46, point=(-1, 0.4, 0.5), k=0.9), guns(-0.12, 0.520, 0.440, aim=(-1, 0, 0.12), pole=(-0.2, 0.8, 1))), "in"), (28, J(body(-0.06, 22, chest=(8, 0, 0), look=(4, 0)), guns(-0.05, 0.560, 0.450, aim=(-1, 0.3, 0.12), pole=(-0.2, 0.8, 1))), "out"), (40, HSTANCE, "inout")])
+hmv("uthrowH", "Throw_U", [(0, HHOLD), (8, J(body(-0.12, 14, chest=(6, 0, 0), look=(0, 0)), _dart(0.42, 0.46, 0.19, 0.35)), "out"), (15, J(body(0.0, -6, chest=(-6, 0, 0), look=(-22, 0)), claws(0.14, 1.46, 0.20, point=(0.1, 1, 0), face=(-1, 0.1, 0), k=1.0)), "in"), (18, {}), (28, J(body(-0.09, 8, chest=(4, 0, 0), look=(-18, 0)), WINGS, _vee(0.16, 0.560, 0.370)), "inout"), (33, J(body(-0.02, -6, chest=(-6, 0, 0), look=(-24, 0)), _vee(0.12, 0.790, 0.370)), "in"), (36, J(body(-0.06, -2, chest=(-4, 0, 0), look=(-22, 0)), _vee(0.11, 0.720, 0.390)), "out"), (42, {}), (51, HSTANCE, "inout")])
+hmv("dthrowH", "Throw_D", [(0, HHOLD), (10, J(body(0.0, -8, chest=(-8, 0, 0), look=(0, 0)), claws(0.36, 1.20, 0.22, point=(0.7, 1, 0), face=(-1, 0.7, 0), k=0.35)), "inout"), (20, J(body(-0.13, 34, chest=(12, 0, 0), look=(22, 0)), WIDE, claws(0.600, 0.240, 0.200, point=(0.5, -1, 0), face=(1, 0.5, 0), k=0.35), guns(0.10, 0.42, 0.30)), "in"), (23, J(body(-0.10, 24, chest=(10, 0, 0), look=(24, 0)), claws(0.30, 0.80, 0.52, point=(1, 0.4, 0.4), k=1.0), guns(0.330, 0.440, 0.150, aim=(0.55, -1, 0), aup=(1, 0.55, 0))), "out"), (26, J(body(-0.08, 14, chest=(6, 0, 0), look=(20, 0)), guns(0.270, 0.500, 0.170, aim=(0.75, -0.75, 0), aup=(0.75, 0.75, 0))), "out"), (33, {}), (44, HSTANCE, "inout")])
+
+# --- aerials whose shots leave his hands ----------------------------------------------------------------------------------------------------------------------------
+_aft = lambda k: guns(-0.110 + 0.07 * k, 0.520 + 0.05 * k, 0.430, aim=(-1, 0.02 + 0.25 * k, 0.05), aup=UP, pole=(-0.1, 0.7, 1))
+hmv("bairH", "Air_B", [(5, J(HAIR, body(0, 8, chest=(6, 0, 0), look=(0, 0)), TUCK, guns(0.22, 0.50, 0.24)), "out"), (10, J(body(0, 22, chest=(6, 0, 0), look=(0, 0)), _aft(0), claws(-0.62, 0.72, 0.40, point=(-1, -0.05, 0.2), k=1.0), tail((-0.6, -1), (-0.2, -1), (0.2, -1), (0.5, -0.6)), leg_r=FR(0.06, 0.16, -0.14, 20), leg_l=FL(-0.02, 0.14, 0.14, 28)), "in"), (13, J(_aft(1), claws(-0.52, 0.80, 0.44, point=(-1, 0.2, 0.2), k=0.6)), "out"), (17, _aft(0.3))])
+def _up2(k): return J({n: v for n, v in handed(_upside(k)).items()}, claws(-0.30, 0.62, 0.46, point=(-0.6, 0.4, 0.8), k=0.9), guns(0.16, 0.34 + 0.6 * k, 0.34, aim=UP, aup=AFT, pole=(0.3, -1, 0.8)))
+hmv("uairH", "Air_U", [(0, J(carried(HAIR))), (5, J(HAIR, body(0.05, -56, chest=(16, 0, 0), head=(10, 0, 0)), handed(CURLED), FREE), "out"), (10, _up2(0.08), "in"), (11, _up2(0.02)), (13, _up2(0.08)), (15, _up2(0.02)), (17, _up2(0.08)), (23, J(handed(CURLED), FREE, body(0.08, -262, chest=(18, 0, 0), head=(10, 0, 0))), "inout"), (29, J(carried(HAIR), body(0, -354, chest=(4, 0, 0), head=(-6, 0, 0))), "inout"), (32, J(carried(HAIR), hips={"at": (0, 0, 0), "rot": (-354, 0, 0)}))], air=True)
+hmv("dairH", "Air_D", [(7, J(HAIR, body(0, 4, chest=(4, 0, 0), look=(14, 0)), TUCK, guns(0.22, 0.52, 0.27, aim=(1, -0.4, 0))), "out"), (12, J(body(-0.02, 16, chest=(8, 0, 0), look=(34, 0)), WINGS, guns(0.150, 0.250, 0.230, aim=(0.05, -1, -0.05), aup=(1, 0, 0), pole=(-1, 0.3, 0.8)), leg_r=FR(0.10, 0.24, -0.16, 20), leg_l=FL(0.12, 0.25, 0.16, 16)), "in"), (15, J(body(0.07, 8, chest=(4, 0, 0), look=(30, 0)), guns(0.150, 0.380, 0.260, aim=(0.12, -1, -0.05), aup=(1, 0, 0), pole=(-1, 0.3, 0.8))), "out"), (24, {})], air=True)
+
+# --- the barrage and the emotes ----------------------------------------------------------------------------------------------------------------------------------------
+hmv("super1H", "Rapid_Barrage", [(10, J(body(-0.08, 2, 0, chest=(-2, 0, 0), look=(0, 0)), WIDE, WINGS, guns(0.20, 0.50, 0.22, aim=(1, 0.3, 0))), "out"), (17, _burst(0), "inout")] + [(20 + 2 * i, J(_spray("r" if i % 4 < 2 else "l", 0, 1.0 if i % 2 else 0.0), WIDE, body(-0.095, 14 - 3 * (i % 2), 0, chest=(5, 0, 0), look=(0, 0))), "linear") for i in range(19)] + [(62, _burst(0)), (76, HSTANCE, "inout")])
+_twirl = lambda u: guns(0.210, u, 0.260, aim=(1, 0.1, 0.1))
+def _wave(l, u): return claws(0.02, 1.16 + u, 0.44, point=(0.25, 1, l), face=FWD, k=1.0, pole=(-0.5, 0.3, 1), rel=1)
+HPROUD = J(body(-0.020, -5, 0, chest=(-9, 0, 0), look=(-6, 0)), WIDE)
+hmv("tauntUpH", "Emote_Proud", [(0, J(HSTANCE, SPIN0)), (14, J(HPROUD, _twirl(0.50), FREE2), "inout"), (18, SPIN0), (30, J(HPROUD, body(-0.030, -8, 0, chest=(-12, 0, 0), look=(-8, 0)), _twirl(0.53), _wave(-0.3, 0.06)), "in"), (44, _wave(-0.3, 0.06)), (52, J(HPROUD, _twirl(0.50), _wave(0.4, 0.0)), "inout"), (58, J(HPROUD, body(-0.030, -8, 0, chest=(-12, 0, 0), look=(-8, 0)), _twirl(0.53), _wave(-0.3, 0.06)), "in"), (74, {"gspin.r": 2160.0, "gspin.l": 2160.0}), (82, J(HPROUD, HIPGUN, FREE2), "inout"), (96, J(HSTANCE, {"gspin.r": 2160.0, "gspin.l": 2160.0}), "inout")], smooth=True)
+hmv("tauntSideH", "Emote_Gunslinger", [(0, J(HSTANCE, SPIN0)), (12, J(HPROUD, _twirl(0.50), SPIN0, FREE2), "inout"), (14, SPIN0), (34, J(HPROUD, body(-0.040, -7, 0, chest=(-10, 0, 0), look=(-10, -8)), guns(0.200, 0.600, 0.300, aim=(1, 0.2, 0.15)))), (56, J(HPROUD, _twirl(0.48), {"gspin.r": 1800.0, "gspin.l": 1800.0}), "inout"), (62, J(body(-0.070, 12, 0, chest=(5, 0, 0), look=(0, 0)), LEVEL), "in"), (78, {}), (91, J(HSTANCE, {"gspin.r": 1800.0, "gspin.l": 1800.0}), "inout")])
+_give = J(gun("r", 0.200, 0.600, 0.300), {"servo.r": dict(grip(1.0)["servo.r"])}, {"jaw.r": 0.0})                 # the metal hand minds his right blaster while he has the wrench
+_mind = J(on("r", -0.02, 1.15, 0.45), {"jaw.r": 0.0})
+_arm = next(m for m in ARMSET if m["move"] == "tauntDown")["keys"]
+_trick = [(f + 7, dict({n: v for n, v in k.items() if not n.startswith(("servo.", "arm.l", "leg.", "tail", "fist.l", "gun."))}, **(_mind if f == 12 else {})), *e) for f, k, *e in _arm if 12 <= f <= 93]
+hmv("tauntDownH", "Emote_Wrench", [(0, J(HSTANCE, EVEN)), (8, J(HSTANCE, EVEN, _give), "inout"), (9, {"gun.r": 1.0}), (12, J({"fist.r": 0.2}, on("r", 0.12, 1.00, 0.46, rel=0)), "out")] + _trick + [(106, J(HSTANCE, {"gun.r": 1.0, "fist.r": 0.3}, _give), "inout"), (107, {"gun.r": 0.0, "fist.r": 1.0}), (114, HSTANCE, "inout")], smooth=True)
+
+# --- everything else, as the Arm Stance has it but with the blasters in his hands ---------------------------------------------------------------------------------------
+_done = {s for m in MOVES[_ARM:] for s in m.get("state", [])}
+_own = {m["move"][:-1] for m in MOVES[_ARM:] if m["move"].endswith("H")} | {"dspecial"}
+for m in ARMSET:
+    states = ["hands:" + s for s in m.get("state", []) if "hands:" + s not in _done]
+    if ("state" in m and not states) or ("state" not in m and m["move"] in _own): continue
+    n = dict(m, move="hands:" + m["move"], clip="Koko_H_" + m["clip"][5:], base="hands:idle")
+    if states: n["state"] = states
+    n["keys"] = [(f, handed(k), *e) for f, k, *e in m["keys"]]
+    n["keys"][0] = (n["keys"][0][0], dict(J(INHANDS, jaw(0.7)), **n["keys"][0][1]), *n["keys"][0][2:])
+    if m.get("data", {}).get("kind") == "air" or (m.get("data", {}).get("helpless")): n["base"] = "hands:air"
+    MOVES.append(n)

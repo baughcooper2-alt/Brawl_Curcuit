@@ -223,7 +223,11 @@ old set back.
 
 Darwin's emote props (the bulb, the book) come from `..\props\darwin_emote_props.py`.
 
-Koko (new move sheet, `docs/koko-moveset-2026-12-23.md`) fights with empty hands and two blasters on his backpack's arms. His wrench is
+Koko (`docs/koko-moveset-2026-12-23-stances.md`) has two stances. Arm Stance: the backpack's arms hold his blasters. Hand Stance: both
+blasters are in his own hands and the metal claws are free. The rules call it `recon` (Kaiser's goggles switch) with `"pose": "hands"`;
+his Hand Stance moves are the `...H` ones, and any clip listed as `hands:<state or move>` is played instead of the plain one while he's in
+it (`FighterView.Recon.cs`). In `koko_moveset.py`, `handed()` turns an Arm Stance clip into its Hand Stance one unless it has its own.
+`koko_stances.py` wrote those rules into his JSON (once: it refuses to run on a file that already has them). His wrench is
 a bone of its own on his belt: `ONBELT` / `INHAND` (`"clip.r"` 0 / 1) hand it over, drawn bigger while he holds it (`TOOL_BIG`).
 `tail(..., curl=)` winds the end of his tail into its spiral (`TAIL_CURL`, degrees a bone). A finger list's `"across"` lays the thumb
 over a closed fist, and `"sculpted"` closes a hand by the angles it was sculpted shut with (Darwin).

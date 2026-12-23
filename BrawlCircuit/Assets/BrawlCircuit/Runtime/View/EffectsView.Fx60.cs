@@ -116,7 +116,7 @@ namespace BrawlCircuit.View
                     if (mv == null) break;
                     var at = CombatFeel.ContactPoint(w, e);
                     float h = HeightOf(e.port);
-                    if (mv == "proj:twinBeam" || mv == "proj:megaBeam") { Blast(at.x, at.y, h * (mv == "proj:megaBeam" ? 1.2f : 0.7f), DkOrange, 18); Spray(at.x, at.y, 90, 180, 10, h * 0.1f, DkYellow, 20, h * 0.06f); }
+                    if (mv == "proj:twinBeam" || mv == "proj:blazeBeam" || mv == "proj:heavyBolt" || mv == "proj:megaBeam") { Blast(at.x, at.y, h * (mv == "proj:megaBeam" ? 1.2f : 0.7f), DkOrange, 18); Spray(at.x, at.y, 90, 180, 10, h * 0.1f, DkYellow, 20, h * 0.06f); }
                     else if (mv == "proj:bananaLaser" || mv == "proj:discLaser") Sheet("fx60:darwin/banana-laser-impact", at.x, at.y, h * 1.1f, Color.white);
                     else if (mv.StartsWith("proj:rock")) Sheet("fx60:darwin/rock-impact", at.x, at.y, h * 1.4f, Color.white, false);
                     else if (mv == "proj:discShock" || mv == "proj:discTrap") Sheet("fx60:darwin/disc-shock", at.x, at.y, h * 1.4f, Color.white);
@@ -312,10 +312,10 @@ KitBurst("core", (float)f.x, (float)f.y + h * 0.55f, h * 0.9f, f.facing, false);
             if (!Fx60On || id == null) return null;
             if (charId == K)
             {
-                if (id == "twinBeam") return "fx60:koko/twin-plasma-beam-loop";
+                if (id == "twinBeam" || id == "blazeBeam") return "fx60:koko/twin-plasma-beam-loop";
                 if (id == "megaBeam") return "fx60:koko/overdrive-megabeam-loop";
                 if (id == "shockwave" || id == "puff" || id == "burstDown") return "-";
-                if (id == "bolt" || id.StartsWith("boltUp") || id.StartsWith("cone") || id.StartsWith("ult") || id == "bullet" || id == "bulletDown")
+                if (id == "bolt" || id == "heavyBolt" || LightRound(id) || id.StartsWith("boltUp") || id.StartsWith("cone") || id.StartsWith("ult") || id == "bullet" || id == "bulletDown")
                     return overcharged ? "fx60:koko/overcharged-bolt" : "fx60:koko/blaster-bolt";
             }
             if (charId == D && id == "bananaLaser") return "fx60:darwin/banana-laser-loop";

@@ -5,6 +5,8 @@
 //   * The goggles themselves are worn over his eyes in every pose, his shared normals included: the goggles bone is set as his
 //     recon walk wears it, eased down (or back up) as he flips them. The glow they throw ahead shows while he's on the prowl
 //     (standing, moving, crouching), not in the middle of a kick.
+// Koko's Hand Stance (pose "hands") is the same swap, his moves too: a move listed as "hands:<clip key>" is the way he does it with
+// both blasters in his own hands.
 // Presentation only.
 // =============================================================================
 using System.Collections.Generic;
@@ -15,7 +17,6 @@ namespace BrawlCircuit.View
 {
     public partial class FighterView
     {
-        const string ReconPrefix = "recon:";
         RigInfo plainRig, reconRig;
         Dictionary<string, float> plainStrides, reconStrides;
 
@@ -27,11 +28,13 @@ namespace BrawlCircuit.View
             {
                 plainRig = rig;
                 plainStrides ??= strides;
-                reconRig = new RigInfo { anims = rig.anims, rootBone = rig.rootBone, procedural = rig.procedural, moves = rig.moves, hold = rig.hold, limbs = rig.limbs };
+                string prefix = def.recon.pose + ":";
+                reconRig = new RigInfo { anims = rig.anims, rootBone = rig.rootBone, procedural = rig.procedural, moves = new Dictionary<string, (string, float)>(rig.moves), hold = rig.hold, limbs = rig.limbs };
                 reconStrides = new Dictionary<string, float>(plainStrides);
                 foreach (var kv in rig.states) reconRig.states[kv.Key] = kv.Value;
-                foreach (var kv in rig.states) if (kv.Key.StartsWith(ReconPrefix)) reconRig.states[kv.Key.Substring(ReconPrefix.Length)] = kv.Value;
-                foreach (var kv in plainStrides) if (kv.Key.StartsWith(ReconPrefix)) reconStrides[kv.Key.Substring(ReconPrefix.Length)] = kv.Value;
+                foreach (var kv in rig.states) if (kv.Key.StartsWith(prefix)) reconRig.states[kv.Key.Substring(prefix.Length)] = kv.Value;
+                foreach (var kv in rig.moves) if (kv.Key.StartsWith(prefix)) reconRig.moves[kv.Key.Substring(prefix.Length)] = kv.Value;
+                foreach (var kv in plainStrides) if (kv.Key.StartsWith(prefix)) reconStrides[kv.Key.Substring(prefix.Length)] = kv.Value;
             }
             bool recon = f.recon && !puppet; // (a cutscene's puppet wears them, but moves as its script says)
             rig = recon ? reconRig : plainRig;
@@ -47,7 +50,7 @@ namespace BrawlCircuit.View
         // After the pose is set: the goggles over his eyes, whatever clip is playing.
         void WearGoggles(Fighter f, float dtFrames)
         {
-            if (def.recon == null || reconRig == null) return;
+            if (def.recon == null || def.recon.pose != "recon" || reconRig == null) return;
             gogglesDown = Mathf.MoveTowards(gogglesDown, f.recon ? 1 : 0, puppet ? 1 : dtFrames / FlipFrames);
             bool prowling = f.recon && !puppet && (f.state == FState.IDLE || f.state == FState.WALK || f.state == FState.DASH || f.state == FState.RUN || f.state == FState.CROUCH || f.state == FState.TURN);
             gogglesGlow = Mathf.MoveTowards(gogglesGlow, prowling ? 1 : 0, dtFrames / GlowFrames);

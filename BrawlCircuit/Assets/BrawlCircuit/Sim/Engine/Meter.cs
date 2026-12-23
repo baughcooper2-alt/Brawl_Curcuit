@@ -66,7 +66,7 @@ namespace BrawlCircuit.Sim
             // 1 bar: amplify the special just started
             if (f.state == FState.SPECIAL && f.move != null && f.stateFrame <= Mech.AMP_WINDOW && bars >= 1)
             {
-                string amp = AmpOf(f.move);
+                string amp = AmpOf(def, f.move);
                 if (amp != null && def.Move(amp) != null)
                 {
                     Spent(f);
@@ -120,9 +120,14 @@ namespace BrawlCircuit.Sim
         }
 
         // A special's amplified move: "nspecial" -> "nspecialAmp" (a gear or air version keeps its own name: "airNspecialAmp").
-        static string AmpOf(string move)
+        // A stance's own special with no amplified move of its own (Koko's "nspecialH") turns into the plain one's.
+        public static string AmpOf(CharacterDef def, string move)
         {
             if (move.EndsWith("Amp")) return null; // (already amplified)
+            if (def.recon != null && def.Move(move + "Amp") == null)
+                foreach (var kv in def.gearMoves)
+                    foreach (var (gear, own) in kv.Value)
+                        if (System.Array.IndexOf(gear, "recon") >= 0 && own == move) { move = kv.Key; break; }
             foreach (var s in Specials)
                 if (move.IndexOf(s, System.StringComparison.OrdinalIgnoreCase) >= 0) return move + "Amp";
             return null;

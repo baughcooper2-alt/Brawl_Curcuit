@@ -51,12 +51,13 @@ namespace BrawlCircuit.Sim
         }
 
         // --- Kaiser: Recon Mode, Marks and the Recon Drone (CharacterDef.recon / drone) --------------------------------------
-        // "recon": his goggles flip down (or back up).
+        // "recon": his goggles flip down (or back up). Koko: the blasters into his own hands (or back to the backpack's).
         public void ToggleRecon(Fighter f, CharacterDef def)
         {
             if (def.recon == null) return;
             f.recon = !f.recon;
-            events.Add(new SimEvent { type = f.recon ? "reconOn" : "reconOff", port = f.port, x = f.x, y = f.y + def.height * 0.85 });
+            bool hands = def.recon.pose == "hands";
+            events.Add(new SimEvent { type = hands ? (f.recon ? "stanceHands" : "stanceArms") : f.recon ? "reconOn" : "reconOff", port = f.port, x = f.x, y = f.y + def.height * 0.85 });
         }
 
         // v is Marked for `frames` (never cut short by a shorter Mark).

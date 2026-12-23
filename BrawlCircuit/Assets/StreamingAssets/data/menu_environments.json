@@ -24,7 +24,7 @@
       "cyan": "#22F2C8",
       "gold": "#B6FF3B",
       "flood": "#E8FFF6",
-      "rim": "#36FFC6",
+      "rim": "#8A5F46",
       "room": {
         "model": "BC_GeneticsLab",
         "front": "Lab_Front_Podium_UpperRing",

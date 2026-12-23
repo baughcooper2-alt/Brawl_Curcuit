@@ -109,7 +109,7 @@ namespace BrawlCircuit
         List<string> HubRoster()
         {
             var l = new List<string>();
-            foreach (var id in new[] { "darwin", "duddud" }) if (GameData.Characters.ContainsKey(id)) l.Add(id);
+            foreach (var id in new[] { "darwin", "duddud", "kaiser", "grudge" }) if (GameData.Characters.ContainsKey(id)) l.Add(id);
             if (l.Count == 0) foreach (var id in GameData.CharacterOrder) if (l.Count < 2) l.Add(id);
             return l;
         }

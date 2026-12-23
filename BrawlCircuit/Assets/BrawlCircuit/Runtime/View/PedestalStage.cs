@@ -115,6 +115,7 @@ namespace BrawlCircuit.View
 
         void Place(int slot, string id, int facing, int alt)
         {
+            if (id != null && GameData.Characters.TryGetValue(id, out var who)) facing = ModelLibrary.ShowFacing(who, facing);
             if (!spots.TryGetValue(slot, out var s)) spots[slot] = s = new Spot();
             if (s.id == id && s.facing == facing && s.alt == alt && (id == null || s.view != null)) return;
             s.view?.Destroy();
@@ -233,7 +234,7 @@ namespace BrawlCircuit.View
                     }
                     var tr = s.view.root.transform;
                     // in the arena the fighter turns toward the camera itself (on a pedestal its camera swings round)
-                    float turn = s.yaw + (world != null ? s.facing * Turn : 0);
+                    float turn = s.yaw + (world != null ? s.facing * (Turn + ModelLibrary.ShowMore(s.def)) : 0);
                     if (turn != 0) tr.localRotation = Quaternion.AngleAxis(turn, Vector3.up) * tr.localRotation;
                     if (world != null)
                     {

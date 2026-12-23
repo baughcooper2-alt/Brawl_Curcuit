@@ -78,6 +78,7 @@ namespace BrawlCircuit.Sim
             }
             bool crouch = f.state == FState.CROUCH || (f.state == FState.ATTACK && f.move == "dtilt");
             double ys = crouch ? 0.62 : 1, rs = 1;
+            if (def.crawlSpeed > 0 && f.state == FState.CROUCH && Math.Abs(f.vx) > 0.05) ys = def.crawlLow;
             // shrunk down small (Beast Boy's mouse): everything above the floor misses him; or a body of the move's own
             // (his gorilla, bigger than he is; his elephant, long and low)
             var sm = f.state == FState.SPECIAL || f.state == FState.ATTACK || f.state == FState.AIR_ATTACK || f.state == FState.THROW ? Actions.MoveOf(f) : null;
@@ -402,6 +403,11 @@ namespace BrawlCircuit.Sim
             var hb = src.hb;
             var vdef = GameData.Character(v.charId);
             var adef = GameData.Character(a.charId);
+            if (hb.mark > 0 && a.port != v.port)
+            {
+                w.Mark(a.port, v, hb.mark);
+                if (hb.dmg <= 0) return; // only a Mark (Kaiser's laser): no damage, no flinch
+            }
             if (hb.mist && v.state == FState.FROZEN) return; // mist doesn't touch someone already frozen
             v.psyHold = 0; // (a new hit ends a hold)
             v.psyLiftLeft = 0;
@@ -411,6 +417,7 @@ namespace BrawlCircuit.Sim
             if (src.aerial && a.shortHopAerial) dmg *= Mech.SHORT_HOP_AERIAL_DAMAGE;
             if (w.PlayerCount == 2) dmg *= Mech.ONE_V_ONE_DAMAGE_MULT;
             dmg *= HighMult(a, adef);
+            dmg *= SimWorld.TierMult(a, adef); // Grudge: the more she's taken
             dmg *= BuffMult(a);
             dmg *= GauntletMult(w, a, adef, src);
             // Darwin's Exposed Cortex: a blow that lands on the brain on top of his head hurts more and jolts him still a moment
@@ -438,6 +445,11 @@ namespace BrawlCircuit.Sim
                 a.dealBuff = false;
             }
             if (v.curseTimer > 0 && a.port != v.port) dmg *= v.curseMult; // cursed by Jack's Aztec gold: hurt more
+            var mark = a.port != v.port && !hb.exact ? w.MarkOn(v) : null; // Marked by Kaiser: every hit on them lands harder
+            if (mark != null) dmg *= mark.markDmg;
+            if (hb.exact) dmg = hb.dmg;
+            bool shrugged = v.shrug > 0 && v.armorHits > 0 && v.armorFrames == 0 && !src.throwing && a.port != v.port; // Grudge shrugs it off
+            if (shrugged) dmg *= vdef.shrug.take;
             dmg = SimMath.JsRound(dmg * 10) / 10;
             // Club Penguin's Card-Jitsu mallet: a hammer-head hit uses up the element on it (fire: more damage)
             string ench = null;
@@ -466,6 +478,7 @@ namespace BrawlCircuit.Sim
 
             double percentBefore = v.percent;
             bool wasGrounded = v.grounded;
+            w.HoneyBurst(v, vdef, a);
             v.hypnoTimer = 0; // a hit snaps them out of Crazy Dave's hypnosis
             v.pinned = false; // (and out from under Mr. Monopoly's iron)
             if (!src.projectile) StopAt(a, v);
@@ -549,7 +562,7 @@ namespace BrawlCircuit.Sim
             bool armorHit = v.armorFrames == 0 && v.armorHits > 0 && !src.throwing && a.port != v.port;
             bool baymaxArmor = armorHit;
             armorHit |= shieldArmor; // Master Chief's Overshield: a light hit doesn't flinch him
-            if ((fullStun || hb.stun > 0 || hb.hold > 0) && v.armorFrames == 0 && !armorHit && v.grabPartner < 0 && v.state != FState.FROZEN)
+            if ((fullStun || (hb.stun > 0 && !(hb.kneel && v.kneel)) || hb.hold > 0) && v.armorFrames == 0 && !armorHit && v.grabPartner < 0 && v.state != FState.FROZEN)
             {
                 if (v.ledgeId >= 0) Actions.ReleaseLedge(w, v);
                 v.pendingLaunch = null;
@@ -563,6 +576,7 @@ namespace BrawlCircuit.Sim
                 v.EnterStateDeferred(FState.DIZZY);
                 v.subState = hb.hold > 0 ? hb.hold + 10 : hb.stun > 0 ? hb.stun : hb.stunFull;
                 v.loveStun = hb.love;
+                v.kneel = hb.kneel;
                 if (!v.grounded) v.vy = Math.Min(v.vy, 0); // in the air: they drop, still dazed
                 if (hb.hold > 0)
                 {
@@ -580,7 +594,7 @@ namespace BrawlCircuit.Sim
                     return;
                 }
                 w.events.Add(Describe(new SimEvent { type = "hit", port = v.port, attacker = a.port, x = src.hx, y = src.hy, dmg = dmg, kb = 0, angle = 0, hitlag = v.hitlag }, src, wasGrounded));
-                w.events.Add(new SimEvent { type = hb.love ? "love" : "stun", port = v.port, attacker = a.port, x = v.x, y = v.y + vdef.height });
+                w.events.Add(new SimEvent { type = hb.love ? "love" : hb.kneel ? "kneel" : "stun", port = v.port, attacker = a.port, x = v.x, y = v.y + vdef.height });
                 return;
             }
 
@@ -655,6 +669,7 @@ namespace BrawlCircuit.Sim
             }
 
             double kb = ComputeKnockback(hb.fkb, hb.bkb, hb.kbg, v.percent, dmg, vdef.weight) * RageMult(a.percent) * w.launchRate; // (the rules' LAUNCH RATE)
+            if (mark != null) kb *= mark.markKb;
             if (ench == "water") kb *= adef.enchant.waterKb; // water: sent further...
             if (vdef.weights != null && v.weightsOff > 0) kb *= vdef.weights.kbMult; // Rock Lee without his weights flies further
             if (hb.sneaker && adef.sneakers != null && a.sneakers > 0) kb *= adef.sneakers.kbMult; // a kick in Jake's Super Sneakers
@@ -676,8 +691,8 @@ namespace BrawlCircuit.Sim
                 if (!src.projectile) a.hitlag = hl;
                 // (Master Chief's Overshield taking it: id "overshield", its shimmer instead of Baymax's armour spark)
                 w.events.Add(Describe(new SimEvent { type = "armor", port = v.port, attacker = a.port, x = v.x, y = v.y + vdef.height * 0.5, dmg = dmg, kb = kb, hitlag = hl,
-                                                     id = shieldArmor && v.armorFrames == 0 && !baymaxArmor ? "overshield" : null }, src, wasGrounded));
-                if (baymaxArmor && --v.armorHits == 0) w.events.Add(new SimEvent { type = "armorOff", port = v.port, x = v.x, y = v.y + vdef.height * 0.5 });
+                                                     id = shrugged ? "shrug" : shieldArmor && v.armorFrames == 0 && !baymaxArmor ? "overshield" : null }, src, wasGrounded));
+                if (baymaxArmor && --v.armorHits == 0 && !shrugged) w.events.Add(new SimEvent { type = "armorOff", port = v.port, x = v.x, y = v.y + vdef.height * 0.5 });
                 return;
             }
 
@@ -1585,7 +1600,7 @@ namespace BrawlCircuit.Sim
             {
                 var a = fighters[pm.attacker];
                 var v = fighters[pm.victim];
-                double dmg = pm.dmg * (w.PlayerCount == 2 ? Mech.ONE_V_ONE_DAMAGE_MULT : 1);
+                double dmg = pm.dmg * (w.PlayerCount == 2 ? Mech.ONE_V_ONE_DAMAGE_MULT : 1) * (w.MarkOn(v)?.markDmg ?? 1) * SimWorld.TierMult(a, GameData.Character(a.charId));
                 dmg = SimMath.JsRound(dmg * 10) / 10;
                 v.percent = Math.Min(999, v.percent + dmg);
                 v.stats.damageTaken += dmg;

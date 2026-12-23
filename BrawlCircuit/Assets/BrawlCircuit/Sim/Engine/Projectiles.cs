@@ -673,6 +673,12 @@ namespace BrawlCircuit.Sim
                 if (def.homing > 0 && p.age >= 4) Home(w, p, def);
                 else if (def.homeBound > 0 && p.target >= 0) HomeOn(w, p, def.homeBound); // (Bill's eye beam: only at the one he's Bound)
                 if (p.runningBack) { RunBack(w, stage, p, def); continue; }
+                if (def.sticks && p.landed) // stuck where it hit
+                {
+                    p.age++;
+                    if (--p.life <= 0) { p.dead = true; if (def.fuse) Burst(w, p, def); }
+                    continue;
+                }
                 // a trap that keeps hurting (Jonesy's spikes, his zapper): the same fighter again every rehitEvery frames
                 if (def.rehitEvery > 0 && p.age > 0 && p.age % def.rehitEvery == 0) p.hitPorts.Clear();
                 if (def.pad > 0) Bounce(w, p, def);
@@ -825,6 +831,26 @@ namespace BrawlCircuit.Sim
                         break;
                     }
                     if (p.dead) continue;
+                }
+                if (def.sticks)
+                {
+                    foreach (var s in stage.surfaces)
+                        if (p.vy <= 0 && p.x >= s.x1 && p.x <= s.x2 && p.prevY >= s.YAt(p.x) && p.y <= s.YAt(p.x)) { p.y = s.YAt(p.x); p.landed = true; break; }
+                    if (!p.landed)
+                        foreach (var s in stage.solids)
+                            if (p.x > s.x1 && p.x < s.x2 && p.y > s.y1 && p.y < s.y2)
+                            {
+                                // (nx, ny: the way out of what it's on)
+                                if (p.prevX <= s.x1) { p.x = s.x1; p.nx = -1; } else if (p.prevX >= s.x2) { p.x = s.x2; p.nx = 1; } else if (p.prevY <= s.y1) { p.y = s.y1; p.ny = -1; } else { p.y = s.y2; p.ny = 1; }
+                                p.landed = true;
+                                break;
+                            }
+                    if (p.landed)
+                    {
+                        p.vx = p.vy = 0;
+                        w.events.Add(new SimEvent { type = "chargeStuck", port = p.owner, x = p.x, y = p.y, id = p.id });
+                    }
+                    continue;
                 }
                 if (def.pierce) continue; // a blast sits where it is
                 if (def.returnOnHit) // the rocket fist turns back off the stage (and flies home through it)

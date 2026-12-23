@@ -11,7 +11,7 @@ namespace BrawlCircuit.EditorTools
 {
     public static class ModelCheck
     {
-        static readonly string[] Fighters = { "darwin", "duddud" };
+        static readonly string[] Fighters = { "darwin", "duddud", "kaiser", "grudge" };
         static readonly string[] Needed =
         {
             "hips", "spine", "chest", "neck", "head",

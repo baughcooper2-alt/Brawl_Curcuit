@@ -43,6 +43,9 @@ namespace BrawlCircuit.Sim
         public bool trip;           // a grounded target is tripped flat (KNOCKDOWN) instead of launched (Jack Sparrow's scabbard, his banana)
         public int curse;           // >0: the target is cursed this many frames, taking curseMult x damage meanwhile (Jack's cursed Aztec coin)
         public double curseMult = 1.25;
+        public int mark;            // >0: the target is Marked this many frames (Kaiser: ReconSpec); a hit of 0 damage only marks, with no flinch
+        public bool exact;          // lands exactly dmg percent: no stale, 1-on-1 or Mark multipliers (Kaiser's drone)
+        public bool kneel;          // with stun: they sink to their knees for it (Grudge's side special); someone already down is sent flying instead
         public bool airOnly;        // only hits someone off the ground (Master Chief's Grappleshot: it latches onto airborne opponents)
         public int slow;            // >0: the target is slowed this many frames (Jake's spray paint: held on them, they wade through it)
         public bool sneaker;        // a kick his Super Sneakers power up (Jake: x sneakers.kbMult knockback while they're on)
@@ -90,6 +93,9 @@ namespace BrawlCircuit.Sim
                 trip = Json.Bool(o, "trip"),
                 curse = Json.Int(o, "curse"),
                 curseMult = Json.Num(o, "curseMult", 1.25),
+                mark = Json.Int(o, "mark"),
+                exact = Json.Bool(o, "exact"),
+                kneel = Json.Bool(o, "kneel"),
                 airOnly = Json.Bool(o, "airOnly"),
                 slow = Json.Int(o, "slow"),
                 sneaker = Json.Bool(o, "sneaker"),
@@ -483,6 +489,7 @@ namespace BrawlCircuit.Sim
         public List<ViewBone> viewBones = new List<ViewBone>(); // view: bones the move turns / stretches (the crewmate's lid and tongue)
         public SwingSpec swing;                 // view: how its clip plays (ease in / out, wind-up, hold, follow-through, smoothing)
         public List<ReachSpec> reach = new List<ReachSpec>(); // view: hands / feet moved and the limb bent to reach (IK)
+        public string detonate2; // ...or this one (Kaiser's charge once it's stuck on someone)
         public string detonate, detonateMove; // pressing the special again while this projectile of his is out sets it off (Freddy's box), playing detonateMove
         public int balloonCount;           // Freddy's balloons (up special): poppable one by one, each pop slows the rise, none left: he falls
         public double balloonY, balloonR;  // ...where they float (above his feet) and how big a target they make
@@ -560,6 +567,7 @@ namespace BrawlCircuit.Sim
         // view: the always-held item goes on his back (the model profile's "stow": Aang's staff) between these frames, back
         // in his hand after (null: never)
         public int[] stow;
+        public bool propUnfoldLong;        // view: ...along the hand's grip (y: Kaiser's collapsible baton) instead of its span (x)
         public int propUnfold;             // view: the prop opens out over this many frames from propFrom (Aang's glider)
         public int propInflate;            // view: its balloons blow up over this many frames, rising from his hand to the end of their strings (Freddy's)
         public bool propReplacesHeld;      // view: while the prop is out, the always-held item isn't (the staff IS the glider)
@@ -790,7 +798,7 @@ namespace BrawlCircuit.Sim
                     hit = Json.Obj(cg, "hit") is object cgh ? HitboxDef.From(cgh) : null, air = Json.Bool(cg, "air"),
                 };
             var dt = Json.Obj(o, "detonate");
-            if (dt != null) { m.detonate = Json.Str(dt, "proj"); m.detonateMove = Json.Str(dt, "move"); }
+            if (dt != null) { m.detonate = Json.Str(dt, "proj"); m.detonate2 = Json.Str(dt, "proj2"); m.detonateMove = Json.Str(dt, "move"); }
             var bl = Json.Obj(o, "balloons");
             if (bl != null) { m.balloonCount = Json.Int(bl, "count"); m.balloonY = Json.Num(bl, "y"); m.balloonR = Json.Num(bl, "r"); }
             var bo = Json.Obj(o, "boom");
@@ -866,6 +874,7 @@ namespace BrawlCircuit.Sim
             var stw = Json.Arr(o, "stow");
             if (stw != null && stw.Count == 2) m.stow = new[] { (int)(double)stw[0], (int)(double)stw[1] };
             m.propUnfold = Json.Int(o, "propUnfold");
+            m.propUnfoldLong = Json.Bool(o, "propUnfoldLong");
             m.propReplacesHeld = Json.Bool(o, "propReplacesHeld");
             var rl = Json.Arr(o, "reload");
             if (rl != null && rl.Count == 2) { m.reloadFrom = (int)System.Convert.ToDouble(rl[0]); m.reloadTo = (int)System.Convert.ToDouble(rl[1]); }
@@ -1049,6 +1058,7 @@ namespace BrawlCircuit.Sim
         public double explode; // >0: explodes on contact (radius, presentation)
         public PuddleSpec puddle; // spills on the floor, leaving a puddle enemies slip on
         public string burst;   // when it hits someone or something, this projectile appears in its place (an explosion); "a,b": both
+        public bool sticks;       // stops dead on the first floor, wall or platform it meets and stays there (Kaiser's breach charge)
         public string stickBurst; // ...but when it hits someone, this one instead (Master Chief's plasma grenade: stuck on them, its
                                   // latch riding them until its fuse sets off the blast; on the floor its own fuse does)
         public bool pierce;    // hits every opponent it touches once and keeps going (an explosion's blast)
@@ -1413,6 +1423,92 @@ namespace BrawlCircuit.Sim
         public double gap, dmg, launchDmg, bkb, kbg, angle, killAt, slowmo;
     }
 
+    // Kaiser's Recon Mode ("recon" move event: his goggles down or up): how much slower he moves in it, and what a Mark on
+    // someone does to every hit they take (damage and knockback multipliers).
+    public class ReconSpec
+    {
+        public double walk, dash, run, crawl, markDmg, markKb;
+        public static ReconSpec From(object o) => o == null ? null : new ReconSpec
+        {
+            walk = Json.Num(o, "walk", 1), dash = Json.Num(o, "dash", 1), run = Json.Num(o, "run", 1), crawl = Json.Num(o, "crawl", 1),
+            markDmg = Json.Num(o, "markDmg", 1), markKb = Json.Num(o, "markKb", 1),
+        };
+    }
+
+    // Kaiser's Recon Drone ("drone" move event, v: its level): hovers `up` over the stage for frames1 / frames2, keeping every
+    // opponent Marked; at level 2 it also fires projectile `shot` at the nearest one every `every` frames.
+    public class DroneSpec
+    {
+        public int frames1, frames2, every;
+        public double up;
+        public string shot;
+        public static DroneSpec From(object o) => o == null ? null : new DroneSpec
+        {
+            frames1 = Json.Int(o, "frames1", 480), frames2 = Json.Int(o, "frames2", 720), every = Json.Int(o, "every", 240),
+            up = Json.Num(o, "up", 60), shot = Json.Str(o, "shot"),
+        };
+    }
+
+    // Grudge's kit (Engine/Grudge.cs, which says what each of these is).
+    public class GrudgeSpec
+    {
+        public double[] at, dmg;
+        public double armorAt;
+        public static GrudgeSpec From(object o) => o == null ? null : new GrudgeSpec { at = Json.Nums(o, "at"), dmg = Json.Nums(o, "dmg"), armorAt = Json.Num(o, "armorAt", 150) };
+    }
+
+    public class HoneySpec
+    {
+        public double max, cost, heal, regen, swirl, reach;
+        public int swirlFrom, swirlTo, slow;
+        public string dry;
+        public static HoneySpec From(object o) => o == null ? null : new HoneySpec
+        {
+            max = Json.Num(o, "max", 100), cost = Json.Num(o, "cost", 34), heal = Json.Num(o, "heal", 5), regen = Json.Num(o, "regen"), swirl = Json.Num(o, "swirl"), reach = Json.Num(o, "reach", 60),
+            swirlFrom = Json.Int(o, "swirlFrom", 10), swirlTo = Json.Int(o, "swirlTo", 29), slow = Json.Int(o, "slow", 360), dry = Json.Str(o, "dry"),
+        };
+    }
+
+    public class ShrugSpec
+    {
+        public int frames;
+        public double take;
+        public string tired;
+        public static ShrugSpec From(object o) => o == null ? null : new ShrugSpec { frames = Json.Int(o, "frames", 300), take = Json.Num(o, "take", 0.5), tired = Json.Str(o, "tired") };
+    }
+
+    public class ClimbSpec
+    {
+        public int from, frames;                // (from: the first frame of the up special that can dig in)
+        public double speed, jumpX, jumpY, loop; // loop: how far one round of the climbing clips carries her
+        public string wall, roof;
+        public static ClimbSpec From(object o) => o == null ? null : new ClimbSpec
+        {
+            from = Json.Int(o, "from", 9), frames = Json.Int(o, "frames", 150), speed = Json.Num(o, "speed", 0.85), jumpX = Json.Num(o, "jumpX", 1.5), jumpY = Json.Num(o, "jumpY", 2.1),
+            loop = Json.Num(o, "loop", 16), wall = Json.Str(o, "wall"), roof = Json.Str(o, "roof"),
+        };
+    }
+
+    public class LungeSpec
+    {
+        public string move, into;
+        public int at, stop;
+        public static LungeSpec From(object o) => o == null ? null : new LungeSpec { move = Json.Str(o, "move"), into = Json.Str(o, "into"), at = Json.Int(o, "at"), stop = Json.Int(o, "stop") };
+    }
+
+    public class BarrageSpec
+    {
+        public int shots, aim;
+        public double up, side, turn, length, speed;
+        public double[] arc;
+        public string leap, hold, dash, dig;
+        public static BarrageSpec From(object o) => o == null ? null : new BarrageSpec
+        {
+            shots = Json.Int(o, "shots", 2), aim = Json.Int(o, "aim", 300), up = Json.Num(o, "up", 78), side = Json.Num(o, "side", 0.6), turn = Json.Num(o, "turn", 3.6), length = Json.Num(o, "length", 150),
+            speed = Json.Num(o, "speed", 11), arc = Json.Nums(o, "arc"), leap = Json.Str(o, "leap"), hold = Json.Str(o, "hold"), dash = Json.Str(o, "dash"), dig = Json.Str(o, "dig"),
+        };
+    }
+
     public class CharacterDef
     {
         // Smash's jostle strengths follow weight loosely (Pichu 62 -> 1.5, Jigglypuff 68 -> 2.8, Pit 96 -> 5.6, Donkey Kong
@@ -1464,6 +1560,15 @@ namespace BrawlCircuit.Sim
         public OverchargeSpec overcharge;                    // Koko's overcharged shots (null for everyone else)
         public EurekaSpec eureka;                            // Darwin's Eureka stacks (null for everyone else)
         public CortexSpec cortex;                            // Darwin's Exposed Cortex weak spot (null for everyone else)
+        public double crawlLow = 0.62;                       // his height while crawling, as a share of standing (Kaiser: flat on his belly, 0.42)
+        public ReconSpec recon;                              // Kaiser's Recon Mode and Marks (null for everyone else)
+        public DroneSpec drone;                              // ...and his Recon Drone supers
+        public GrudgeSpec grudge;                            // Grudge's kit (Engine/Grudge.cs; null for everyone else)
+        public HoneySpec honey;
+        public ShrugSpec shrug;
+        public ClimbSpec climb;
+        public LungeSpec lunge;
+        public BarrageSpec barrage;
         public double crawlSpeed;                            // >0: crouched, the stick crawls him along this fast (Darwin)
         public int hatRespawn = 300;                         // frames a hat item that broke or left the stage takes to drop back on
         public SoulSpec soul;                                // the Knight's SOUL (null for everyone else)
@@ -1586,7 +1691,7 @@ namespace BrawlCircuit.Sim
                         rehitEvery = Json.Int(kv.Value, "rehitEvery"), shrink = Json.Num(kv.Value, "shrink"), pad = Json.Num(kv.Value, "pad"),
                         trigger = Json.Int(kv.Value, "trigger", -1), deployFor = Json.Int(kv.Value, "deployFor"), rearm = Json.Int(kv.Value, "rearm"),
                         mine = Json.Bool(kv.Value, "mine"), armAfter = Json.Int(kv.Value, "armAfter"), friction = Json.Num(kv.Value, "friction"), itemHp = Json.Num(kv.Value, "itemHp"),
-                        itemLife = Json.Int(kv.Value, "itemLife"), itemThrows = Json.Int(kv.Value, "itemThrows"), detonates = Json.Bool(kv.Value, "detonates"), landBurst = Json.Bool(kv.Value, "landBurst"), landedInert = Json.Bool(kv.Value, "landedInert"), stickBurst = Json.Str(kv.Value, "stickBurst"),
+                        itemLife = Json.Int(kv.Value, "itemLife"), itemThrows = Json.Int(kv.Value, "itemThrows"), sticks = Json.Bool(kv.Value, "sticks"), detonates = Json.Bool(kv.Value, "detonates"), landBurst = Json.Bool(kv.Value, "landBurst"), landedInert = Json.Bool(kv.Value, "landedInert"), stickBurst = Json.Str(kv.Value, "stickBurst"),
                         steer = Json.Num(kv.Value, "steer"), returnOnHit = Json.Bool(kv.Value, "returnOnHit"),
                         hops = Json.Int(kv.Value, "hops"), hopVy = Json.Num(kv.Value, "hopVy"), latch = Json.Str(kv.Value, "latch"),
                         homeBound = Json.Num(kv.Value, "homeBound"), deal = Json.Bool(kv.Value, "deal"),
@@ -1751,6 +1856,15 @@ namespace BrawlCircuit.Sim
             var cx = Json.Obj(o, "cortex");
             if (cx != null) c.cortex = new CortexSpec { top = Json.Num(cx, "top", 0.8), mult = Json.Num(cx, "mult", 1.5), stun = Json.Int(cx, "stun", 12) };
             c.crawlSpeed = Json.Num(o, "crawlSpeed");
+            c.crawlLow = Json.Num(o, "crawlLow", 0.62);
+            c.recon = ReconSpec.From(Json.Obj(o, "recon"));
+            c.drone = DroneSpec.From(Json.Obj(o, "drone"));
+            c.grudge = GrudgeSpec.From(Json.Obj(o, "grudge"));
+            c.honey = HoneySpec.From(Json.Obj(o, "honey"));
+            c.shrug = ShrugSpec.From(Json.Obj(o, "shrug"));
+            c.climb = ClimbSpec.From(Json.Obj(o, "climb"));
+            c.lunge = LungeSpec.From(Json.Obj(o, "lunge"));
+            c.barrage = BarrageSpec.From(Json.Obj(o, "barrage"));
             c.hatRespawn = Json.Int(o, "hatRespawn", 300);
             var so = Json.Obj(o, "soul");
             if (so != null) c.soul = new SoulSpec { max = Json.Num(so, "max", 99), start = Json.Num(so, "start"), perHit = Json.Num(so, "perHit", 11), cost = Json.Num(so, "cost", 33),

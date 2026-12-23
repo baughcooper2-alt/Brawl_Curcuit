@@ -126,6 +126,8 @@ namespace BrawlCircuit.Sim
             return d.TryGetValue(key, out var v) ? v as List<object> : null;
         }
 
+        public static double[] Nums(object o, string key) => Arr(o, key)?.ConvertAll(v => (double)v).ToArray();
+
         public static bool Has(object o, string key)
         {
             return ((Dictionary<string, object>)o).TryGetValue(key, out var v) && v != null;

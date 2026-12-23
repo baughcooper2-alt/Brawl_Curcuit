@@ -1570,6 +1570,8 @@ namespace BrawlCircuit.View
             Fx60Event(w, e); // the new pack's character one-shots, over whatever else plays (EffectsView.Fx60.cs)
             if (BreakerFx(w, e)) return; // the Circuit Breakers' (EffectsView.Breaker.cs)
             if (KnightFx(w, e)) return; // the Knight's own (EffectsView.Extra.cs)
+            if (GrudgeEvent(w, e)) return; // her claws, honey and bees (EffectsView.Grudge.cs)
+            if (KaiserEvent(w, e)) return; // his recon gear (EffectsView.Kaiser.cs)
             if (OnMoveEvent(w, e)) return; // Darwin's and Koko's, the Surge Meter's (EffectsView.Moves.cs)
             float x = (float)e.x, y = (float)e.y;
             if (MotionEvent(e, x, y)) return; // grab releases, platform drops, leaving the respawn platform (EffectsView.Motion.cs)
@@ -2334,6 +2336,7 @@ namespace BrawlCircuit.View
                     if (shooter != null && e.id != null && shooter.projectiles.TryGetValue(e.id, out var pd))
                     {
                         if (pd.visual == "clone") Smoke(x, y + 4, 14);
+                        else if (pd.visual == "kaiser_charge" || pd.visual == "kaiser_flashbang" || e.id == "beeSwarm") { } // thrown by hand (Kaiser), or out of their hive (Grudge)
                         else if (pd.visual == "pvzmelonpultspent" || pd.visual == "pvzmine") { } // set down, not fired (Crazy Dave's catapult, his mine)
                         else if (pd.visual == "slowsign") Smoke(x, y - (float)pd.r / 0.255f * 0.78f, 16); // dirt kicked up where it pops out
                         else
@@ -2906,6 +2909,8 @@ namespace BrawlCircuit.View
         public void OnFighters(SimWorld w)
         {
             UpdateMoveLoops(w); // the move pack's loops: the psychic cage, the dome, the armour's sheen (EffectsView.Moves.cs)
+            GrudgeLoops(w); // pink lightning, the swarm, Dash Barrage's bar (EffectsView.Grudge.cs)
+            KaiserLoops(w); // the Recon Drone, the Marks, his laser sight (EffectsView.Kaiser.cs)
             UpdatePuddles(w);
             UpdateAfflictions(w);
             UpdateBodyFire(w);
@@ -2979,7 +2984,7 @@ namespace BrawlCircuit.View
                 SwimLines(w, f, shown);
                 ReadyGlints(f, shown);
                 // Baymax's armour up: purple lightning streaking across his body now and then, like the shield bubble's
-                if (shown && f.armorHits > 0 && (w.frame * 7 + f.port * 13) % 17 == 0 && UnityEngine.Random.value < 0.6f)
+                if (shown && f.armorHits > 0 && f.shrug <= 0 && (w.frame * 7 + f.port * 13) % 17 == 0 && UnityEngine.Random.value < 0.6f)
                     BodyArc(f.port, (float)GameData.Character(f.charId).height, new Color(0.75f, 0.45f, 1f), new Color(0.6f, 0.25f, 1f), 1.2f);
             }
         }
@@ -3384,6 +3389,8 @@ namespace BrawlCircuit.View
 
         public void Clear()
         {
+            ClearKaiser();
+            ClearGrudge();
             foreach (var fx in live)
             {
                 UnityEngine.Object.Destroy(fx.go);

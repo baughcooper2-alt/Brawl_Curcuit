@@ -423,6 +423,36 @@ namespace BrawlCircuit.Audio
                 {
                     // Brotato: the flamethrower's roar, the mini turret firing (its heal shot a chime) and breaking, his turrets back
                     case "projectile" when e.id == "brFlame": FlameRoar(e.port, true); break;
+                    // Grudge: her tiers (the announcer calls each), claws, honey and bees
+                    case "tierUp": Play(File("grudge/" + (e.level >= 2 ? "unhinged" : "riled")), 0.7f); Announce("grudge_" + (e.level >= 2 ? "unhinged" : "riled")); break;
+                    case "attitudeOn": Play(File("grudge/roar"), 0.9f); break;
+                    case "attitudeOff": case "shrugOff": Play(File("grudge/puff"), 0.6f); break;
+                    case "barrageRoar": Play(File("grudge/roar"), 1f); break;
+                    case "barrageGo": case "grudgeLaunch": Play(File("grudge/launch"), 0.8f); break;
+                    case "kneel": Play(File("grudge/zap"), 0.8f); break;
+                    case "shrugUp": Play(File("grudge/brace"), 0.6f); break;
+                    case "grudgeDirt": Play(Variant("grudge/dig"), Mathf.Clamp(0.35f + 0.3f * (float)e.r, 0.3f, 0.9f)); break;
+                    case "honeySwirl": Play(File("grudge/swirl"), 0.35f); break;
+                    case "honeyFull": Play(File("grudge/jar_full"), 0.6f); break;
+                    case "honeyOut": Play(File("grudge/pop"), 0.5f); break;
+                    case "honeyEat": Play(File("grudge/lick"), 0.7f); break;
+                    case "honeyBurst": Play(File("grudge/splat"), 0.9f); break;
+                    case "hiveSmash": Play(File("grudge/hive"), 0.8f); Play(File("grudge/bees"), 0.6f); break;
+                    case "clawGrip": case "clawOff": Play(Variant("grudge/claw"), 0.6f); break;
+                    case "clawStep": Play(Variant("grudge/claw"), 0.25f, 1.2f); break;
+                    case "stingerFlick": Play(File("grudge/flick"), 0.6f); break;
+                    // Kaiser: his bark, his goggles, the Marks, his gear and his drone
+                    case "kaiserBark": case "kaiserBarkUp": Play(Variant("kaiser/bark"), 0.9f); break;
+                    case "reconOn": Play(File("kaiser/nvg_on"), 0.6f); break;
+                    case "reconOff": Play(File("kaiser/nvg_off"), 0.6f); break;
+                    case "marked": Play(File("kaiser/mark"), 0.55f); break;
+                    case "batonOut": Play(File("kaiser/baton"), 0.5f); break;
+                    case "chargeStuck": Play(File("kaiser/charge_stick"), 0.7f); break;
+                    case "droneOn": Play(File("kaiser/drone_up"), 0.5f); break;
+                    case "droneShot": Play(File("kaiser/drone_shot"), 0.7f); break;
+                    case "droneOff": Play(File("kaiser/drone_off"), 0.45f); break;
+                    case "projectile" when e.id == "k9Flashbang": Play(File("kaiser/pin"), 0.5f); break;
+                    case "explode" when e.id == "flashBurst": Play(File("kaiser/flashbang"), 0.7f); break;
                     case "turretShot": Play(File(e.id == "brShotHeal" ? "brotato/smg" : "brotato/pistol"), 0.45f, e.id == "brShotHeal" ? 1.3f : 1f); break;
                     case "fragileBreak": Play(File("combat/hit_boom_1"), e.id == "brPlank" ? 0.9f : 0.5f, e.id == "brPlank" ? 1f : 1.4f); break;
                     case "usesBack": if (w.fighters[e.port].charId == "brotato") Play(File("brotato/level_up"), 0.6f); break;

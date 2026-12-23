@@ -147,6 +147,20 @@ namespace BrawlCircuit.View
                         e.go.transform.localPosition = new Vector3(x, y, -1);
                         e.go.transform.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(vel.y, vel.x) * Mathf.Rad2Deg - 90);
                         break;
+                    case "kaiser_charge": // tumbling out of his hand; stuck, flat to what it's on (nx, ny; the floor if none), its light blinking faster
+                    {
+                        e.go.transform.localPosition = new Vector3(x, y, p.id == "breachStuck" ? -8 : -1.5f); // (on somebody: on the near side of them)
+                        bool still = p.landed || p.id == "breachStuck";
+                        var n = new Vector2((float)p.nx, (float)p.ny);
+                        e.model.localRotation = !still ? Quaternion.Euler(p.age * 4f, 0, -p.age * 16f * p.facing)
+                            : Quaternion.Euler(0, 0, p.id == "breachStuck" ? 90 : n.sqrMagnitude < 1e-6f ? 0 : Mathf.Atan2(n.y, n.x) * Mathf.Rad2Deg - 90) * Quaternion.Euler(-35, 0, 0);
+                        break;
+                    }
+                    case "kaiser_hook": // prongs first along the line
+                        e.go.transform.localPosition = new Vector3(x, y, -1);
+                        e.model.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(vel.y, vel.x) * Mathf.Rad2Deg) * Quaternion.Euler(p.age * 14f, 0, 0);
+                        break;
+                    case "kaiser_flashbang":
                     case "brick":
                     case "joint":
                     case "mug":
@@ -498,6 +512,7 @@ namespace BrawlCircuit.View
             { "wrench", (0.32f, 2.8f) }, { "idcard", (0.16f, 2.6f) }, { "gascan", (0.24f, 2.6f) }, { "vial", (0.22f, 2.6f) },
             { "handcuffs", (0.37f, 2.4f) }, { "ball", (0.27f, 2.1f) }, { "stud", (0.22f, 2.2f) }, { "flask", (0.2f, 2.4f) }, { "minibrick", (0.22f, 2.2f) },
             { "fourwheeler", (1f, 1.66f) },
+            { "kaiser_flashbang", (0.1f, 2.4f) }, { "kaiser_charge", (0.09f, 1.7f) }, { "kaiser_hook", (0.11f, 2.2f) }, // Kaiser's flashbang, breach charge and grapple hook
             { "explosive_slug", (0.2f, 3f) }, // Koko's Mag-Dump last round (0.2 long, nose along +X)
             { "trash_can", (0.2f, 1.4f) }, { "trash_boot", (0.2f, 1.4f) }, { "trash_fork", (0.2f, 1.4f) }, { "trash_bulb", (0.16f, 1.4f) },
             { "trash_rubik", (0.1f, 1f) }, { "trash_paper", (0.2f, 1.4f) }, { "trash_bottle", (0.2f, 1.4f) },

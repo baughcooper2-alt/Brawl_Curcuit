@@ -245,6 +245,23 @@ namespace BrawlCircuit.Sim
         public int reloadHeld;           // ...frames his reload has been held so far
         public int curseTimer;           // cursed (Jack's Aztec gold coin): frames left, taking curseMult x damage
         public double curseMult = 1;
+        public bool recon;               // Kaiser's Recon Mode: goggles down
+        public int markTimer, markBy = -1; // Marked (ReconSpec): frames left, whose Mark
+        public int droneLeft, droneAge, droneLevel; // Kaiser's Recon Drone while it's up...
+        public double droneX, droneY;               // ...and where it is
+        // Grudge (Engine/Grudge.cs)
+        public int tier;                 // Scrappy 0, Riled 1, Unhinged 2 (as last announced)
+        public int attitude;             // Bad Attitude: frames left at Unhinged
+        public double honey;             // what's in her jar (HoneySpec.max: full)
+        public int honeyEaten = -1;      // ...the move instance that has already licked its honey off
+        public int honeySlow;            // covered in her honey: a quarter slower, frames left
+        public int shrug;                // her armour (Shrug It Off): frames before it wears off
+        public bool shrugOver;           // ...it has, and she's yet to feel it
+        public int climbUsed;            // Claw Climb: frames of it used since she last stood on something
+        public double climbDist;         // ...how far this climb has gone
+        public bool kneel;               // stunned onto their knees (HitboxDef.kneel)
+        public int barShot, barLeft;     // Dash Barrage: which lunge, frames left to aim it...
+        public double barAngle, barX, barY, barLen; // ...where the bar points, where the leap or the lunge began, how far this lunge goes
         public double overshield;        // Master Chief: his shield gauge (CharacterDef.overshield; empty while his Overshield is up)
         public int overshieldTimer;      // ...frames his Overshield has left (0: none)
         public int reelLeft, reelTotal;  // a grab reeling its victim in (MoveDef.reel): frames left of it, out of
@@ -361,6 +378,7 @@ namespace BrawlCircuit.Sim
             paint = def.paint != null ? def.paint.colors.Count - 1 : 0; // (his first spray of a stock takes the first colour)
             hoverUsed = 0;
             dealNext = 0;
+            honey = def.honey?.max ?? 0;
         }
 
         Fighter() { }

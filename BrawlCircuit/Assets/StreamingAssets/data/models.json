@@ -130,7 +130,12 @@
       "rig": "darwin",
       "djumpFlip": true,
       "fit": 1,
-      "keepLunge": ["grab", "dashGrab", "pivotGrab", "dashAttack"],
+      "keepLunge": [
+        "grab",
+        "dashGrab",
+        "pivotGrab",
+        "dashAttack"
+      ],
       "ledgeShift": [
         3.8,
         3.5
@@ -156,7 +161,13 @@
       "file": "assets/models/duddud.glb",
       "rig": "duddud",
       "fit": 1,
-      "keepLunge": ["jab1", "jab2", "jab3", "ftilt", "fsmash"],
+      "keepLunge": [
+        "jab1",
+        "jab2",
+        "jab3",
+        "ftilt",
+        "fsmash"
+      ],
       "ledgeShift": [
         4.4,
         6.5
@@ -171,6 +182,129 @@
         "run": 3.0,
         "dash": 3.0
       }
+    },
+    "kaiser": {
+      "file": "assets/models/kaiser.glb",
+      "rig": "kaiser",
+      "fit": 1,
+      "look": "painted",
+      "tintAmt": 0,
+      "rimAmt": 0.8,
+      "credit": "Original Brawl Circuit fighter (built from the owner's key art by tools/fighters/kaiser)",
+      "strides": {
+        "walkSlow": 0.84,
+        "walk": 1.37,
+        "run": 1.461,
+        "dash": 1.461,
+        "recon:walkSlow": 0.631,
+        "recon:walk": 1.37,
+        "recon:run": 1.218,
+        "recon:dash": 1.218
+      },
+      "keepLunge": [
+        "bair",
+        "breachDetonate",
+        "breaker",
+        "breakerThrow",
+        "bthrow",
+        "dair",
+        "dashAttack",
+        "dashGrab",
+        "dsmash",
+        "dspecial",
+        "dthrow",
+        "dtilt",
+        "fair",
+        "fsmash",
+        "fthrow",
+        "ftilt",
+        "grab",
+        "jab1",
+        "jab2",
+        "jab3",
+        "k9Drag",
+        "nair",
+        "nspecial",
+        "nspecialRecon",
+        "pivotGrab",
+        "pummel",
+        "sspecial",
+        "sspecialRecon",
+        "super1",
+        "super2",
+        "uair",
+        "usmash",
+        "uspecial",
+        "uthrow",
+        "utilt"
+      ],
+      "ledgeShift": [
+        1.7,
+        -0.2
+      ]
+    },
+    "grudge": {
+      "file": "assets/models/grudge.glb",
+      "rig": "grudge",
+      "fit": 1,
+      "look": "painted",
+      "tintAmt": 0,
+      "rimAmt": 0.8,
+      "credit": "Original Brawl Circuit fighter (built from the owner's key art by tools/fighters/grudge)",
+      "strides": {
+        "walkSlow": 0.751,
+        "walk": 1.125,
+        "run": 1.06,
+        "dash": 1.06
+      },
+      "keepLunge": [
+        "bair",
+        "barrageAim",
+        "barrageDash",
+        "barrageDig",
+        "barrageLeap",
+        "breaker",
+        "bthrow",
+        "clawRoof",
+        "clawWall",
+        "dair",
+        "dairDig",
+        "dashAttack",
+        "dashGrab",
+        "dsmash",
+        "dspecial",
+        "dthrow",
+        "dtilt",
+        "fair",
+        "fsmash",
+        "fthrow",
+        "ftilt",
+        "grab",
+        "jab1",
+        "jab2",
+        "jabFinish",
+        "jabRapid",
+        "nair",
+        "nspecial",
+        "nspecialDry",
+        "pivotGrab",
+        "pummel",
+        "shrugTired",
+        "sspecial",
+        "sspecialRun",
+        "super1",
+        "super2",
+        "uair",
+        "usmash",
+        "uspecial",
+        "uthrow",
+        "utilt"
+      ],
+      "ledgeShift": [
+        1.0,
+        0.0
+      ],
+      "goodSide": 1
     }
   },
   "rigs": {
@@ -977,6 +1111,518 @@
         "breaker": [
           "Koko_V5_final_smash_full_arsenal_overdrive",
           0.787
+        ]
+      }
+    },
+    "kaiser": {
+      "anims": null,
+      "rootBone": "hips",
+      "states": {
+        "idle": "Kaiser_Idle",
+        "idleFidget": "Kaiser_IdleFidget",
+        "walkSlow": "Kaiser_Walk",
+        "walk": "Kaiser_Jog",
+        "run": "Kaiser_Sprint",
+        "dash": "Kaiser_Sprint",
+        "initialDash": "Kaiser_InitialDash",
+        "dashTurn": "Kaiser_DashTurn",
+        "skid": "Kaiser_Skid",
+        "runTurn": "Kaiser_RunTurn",
+        "turn": "Kaiser_Turn",
+        "crawl": "Kaiser_Crawl",
+        "crouchDown": "Kaiser_CrouchDown",
+        "crouch": "Kaiser_Crouch",
+        "crouchUp": "Kaiser_CrouchUp",
+        "jumpSquat": "Kaiser_JumpSquat",
+        "air": "Kaiser_Air",
+        "fall": "Kaiser_Fall",
+        "djump": "Kaiser_DoubleJump",
+        "land": "Kaiser_Land",
+        "landFallSpecial": "Kaiser_LandHard",
+        "fallSpecial": "Kaiser_FallSpecial",
+        "airDodge": "Kaiser_AirDodge",
+        "shieldOn": "Kaiser_ShieldOn",
+        "shield": "Kaiser_Shield",
+        "shieldOff": "Kaiser_ShieldOff",
+        "shieldHit": "Kaiser_ShieldHit",
+        "shieldBreak": "Kaiser_ShieldBreak",
+        "dizzy": "Kaiser_Dizzy",
+        "parry": "Kaiser_Parry",
+        "spotDodge": "Kaiser_SpotDodge",
+        "roll": "Kaiser_Roll",
+        "rollBack": "Kaiser_RollBack",
+        "hit": "Kaiser_Hit",
+        "hitHeavy": "Kaiser_HitHeavy",
+        "launch": "Kaiser_Launch",
+        "tumble": "Kaiser_Tumble",
+        "thrown": "Kaiser_Thrown",
+        "captured": "Kaiser_Captured",
+        "capturedHit": "Kaiser_CapturedHit",
+        "stuck": "Kaiser_Stuck",
+        "lieDown": "Kaiser_LieDown",
+        "lie": "Kaiser_Lie",
+        "lieFaceDown": "Kaiser_LieFaceDown",
+        "getUp": "Kaiser_GetUp",
+        "getUpDown": "Kaiser_GetUpDown",
+        "getUpTrip": "Kaiser_GetUpTrip",
+        "tech": "Kaiser_Tech",
+        "techRoll": "Kaiser_TechRoll",
+        "techRollBack": "Kaiser_TechRollBack",
+        "grabHold": "Kaiser_GrabHold",
+        "hang": "Kaiser_LedgeHang",
+        "ledgeWait": "Kaiser_LedgeHang",
+        "ledgeCatch": "Kaiser_LedgeCatch",
+        "ledgeGetup": "Kaiser_LedgeGetup",
+        "ledgeRoll": "Kaiser_LedgeRoll",
+        "ledgeJump": "Kaiser_LedgeJump",
+        "ledgeTrumped": "Kaiser_LedgeTrumped",
+        "respawn": "Kaiser_Respawn",
+        "recon:idle": "Kaiser_ReconIdle",
+        "recon:walkSlow": "Kaiser_ReconWalk",
+        "recon:walk": "Kaiser_ReconJog",
+        "recon:run": "Kaiser_ReconSprint",
+        "recon:dash": "Kaiser_ReconSprint",
+        "recon:initialDash": "Kaiser_ReconDash",
+        "recon:dashTurn": "Kaiser_ReconDashTurn",
+        "recon:skid": "Kaiser_ReconSkid",
+        "recon:runTurn": "Kaiser_ReconRunTurn",
+        "recon:crawl": "Kaiser_ReconCrawl"
+      },
+      "moves": {
+        "jab1": [
+          "Kaiser_Jab1_LeftJab",
+          0.2222
+        ],
+        "jab2": [
+          "Kaiser_Jab2_RightCross",
+          0.2381
+        ],
+        "jab3": [
+          "Kaiser_Jab3_SnappingBite",
+          0.2188
+        ],
+        "dashAttack": [
+          "Kaiser_DashAttack_ShoulderTackle",
+          0.2105
+        ],
+        "ftilt": [
+          "Kaiser_ForwardTilt_BatonThrust",
+          0.2812
+        ],
+        "utilt": [
+          "Kaiser_UpTilt_BatonArc",
+          0.2
+        ],
+        "dtilt": [
+          "Kaiser_DownTilt_AnkleBite",
+          0.24
+        ],
+        "fsmash": [
+          "Kaiser_ForwardSmash_BatonSlam",
+          0.3036
+        ],
+        "usmash": [
+          "Kaiser_UpSmash_FlashbangToss",
+          0.26
+        ],
+        "dsmash": [
+          "Kaiser_DownSmash_PerimeterSweep",
+          0.2
+        ],
+        "nair": [
+          "Kaiser_NeutralAir_SpinKick",
+          0.15
+        ],
+        "fair": [
+          "Kaiser_ForwardAir_BreachKick",
+          0.2619
+        ],
+        "bair": [
+          "Kaiser_BackAir_MuleKick",
+          0.2564
+        ],
+        "uair": [
+          "Kaiser_UpAir_SnappingBite",
+          0.2
+        ],
+        "dair": [
+          "Kaiser_DownAir_TwoBootStomp",
+          0.3125
+        ],
+        "grab": [
+          "Kaiser_Grab_CollarGrab",
+          0.2059
+        ],
+        "dashGrab": [
+          "Kaiser_DashGrab_ArmBite",
+          0.2439
+        ],
+        "pivotGrab": [
+          "Kaiser_PivotGrab_SpinSnap",
+          0.2703
+        ],
+        "pummel": [
+          "Kaiser_Pummel_KneeStrike",
+          0.375
+        ],
+        "fthrow": [
+          "Kaiser_ForwardThrow_HipToss",
+          0.3571
+        ],
+        "bthrow": [
+          "Kaiser_BackThrow_ShakeAndFling",
+          0.5893
+        ],
+        "uthrow": [
+          "Kaiser_UpThrow_HeaveAndBark",
+          0.44
+        ],
+        "dthrow": [
+          "Kaiser_DownThrow_ZipTie",
+          0.66
+        ],
+        "getupAttack": [
+          "Kaiser_GetupAttackFaceUp_BatonSweep",
+          0.3261
+        ],
+        "getupAttackDown": [
+          "Kaiser_GetupAttackFaceDown_SpinningKick",
+          0.3182
+        ],
+        "getupAttackTrip": [
+          "Kaiser_GetupAttackTrip_LowBites",
+          0.2895
+        ],
+        "ledgeAttack": [
+          "Kaiser_LedgeAttack_VaultSwipe",
+          0.4231
+        ],
+        "nspecial": [
+          "Kaiser_NeutralSpecial_BarkCommand",
+          0.3
+        ],
+        "nspecialRecon": [
+          "Kaiser_NeutralSpecialRecon_LaserMark",
+          0.4
+        ],
+        "sspecial": [
+          "Kaiser_SideSpecial_K9Takedown",
+          0.25
+        ],
+        "k9Drag": [
+          "Kaiser_SideSpecial_K9Drag",
+          0.6346
+        ],
+        "sspecialRecon": [
+          "Kaiser_SideSpecialRecon_BreachCharge",
+          0.3333
+        ],
+        "breachDetonate": [
+          "Kaiser_SideSpecialRecon_Detonate",
+          0.2727
+        ],
+        "uspecial": [
+          "Kaiser_UpSpecial_RappelLine",
+          0.2308
+        ],
+        "dspecial": [
+          "Kaiser_DownSpecial_Goggles",
+          0.3125
+        ],
+        "super1": [
+          "Kaiser_Super1_ReconDrone",
+          0.4783
+        ],
+        "super2": [
+          "Kaiser_Super2_ArmedDrone",
+          0.5185
+        ],
+        "breaker": [
+          "Kaiser_FinalSmash_Breach",
+          0.2258
+        ],
+        "breakerThrow": [
+          "Kaiser_FinalSmash_Catch",
+          0.3913
+        ],
+        "tauntUp": [
+          "Kaiser_EmoteUp_SitAndSalute",
+          0.2917
+        ],
+        "tauntDown": [
+          "Kaiser_EmoteDown_BellyRub",
+          0.2976
+        ],
+        "tauntSide": [
+          "Kaiser_EmoteRight_WatchingYou",
+          0.2949
+        ],
+        "tauntLeft": [
+          "Kaiser_EmoteLeft_WetDogShake",
+          0.2976
+        ]
+      }
+    },
+    "grudge": {
+      "anims": null,
+      "rootBone": "hips",
+      "states": {
+        "idle": "Grudge_Idle",
+        "idleFidget": "Grudge_IdleFidget",
+        "walkSlow": "Grudge_Walk",
+        "walk": "Grudge_Jog",
+        "run": "Grudge_Sprint",
+        "dash": "Grudge_Sprint",
+        "initialDash": "Grudge_InitialDash",
+        "dashTurn": "Grudge_DashTurn",
+        "skid": "Grudge_Skid",
+        "runTurn": "Grudge_RunTurn",
+        "turn": "Grudge_Turn",
+        "crawl": "Grudge_Crawl",
+        "crouchDown": "Grudge_CrouchDown",
+        "crouch": "Grudge_Crouch",
+        "crouchUp": "Grudge_CrouchUp",
+        "jumpSquat": "Grudge_JumpSquat",
+        "air": "Grudge_Air",
+        "fall": "Grudge_Fall",
+        "djump": "Grudge_DoubleJump",
+        "land": "Grudge_Land",
+        "landFallSpecial": "Grudge_LandHard",
+        "fallSpecial": "Grudge_FallSpecial",
+        "airDodge": "Grudge_AirDodge",
+        "shieldOn": "Grudge_ShieldOn",
+        "shield": "Grudge_Shield",
+        "shieldOff": "Grudge_ShieldOff",
+        "shieldHit": "Grudge_ShieldHit",
+        "shieldBreak": "Grudge_ShieldBreak",
+        "dizzy": "Grudge_Dizzy",
+        "parry": "Grudge_Parry",
+        "spotDodge": "Grudge_SpotDodge",
+        "roll": "Grudge_Roll",
+        "rollBack": "Grudge_RollBack",
+        "hit": "Grudge_Hit",
+        "hitHeavy": "Grudge_HitHeavy",
+        "launch": "Grudge_Launch",
+        "tumble": "Grudge_Tumble",
+        "thrown": "Grudge_Thrown",
+        "captured": "Grudge_Captured",
+        "capturedHit": "Grudge_CapturedHit",
+        "stuck": "Grudge_Stuck",
+        "lieDown": "Grudge_LieDown",
+        "lie": "Grudge_Lie",
+        "lieFaceDown": "Grudge_LieFaceDown",
+        "getUp": "Grudge_GetUp",
+        "getUpDown": "Grudge_GetUpDown",
+        "getUpTrip": "Grudge_GetUpTrip",
+        "tech": "Grudge_Tech",
+        "techRoll": "Grudge_TechRoll",
+        "techRollBack": "Grudge_TechRollBack",
+        "grabHold": "Grudge_GrabHold",
+        "hang": "Grudge_LedgeHang",
+        "ledgeWait": "Grudge_LedgeHang",
+        "ledgeCatch": "Grudge_LedgeCatch",
+        "ledgeGetup": "Grudge_LedgeGetup",
+        "ledgeRoll": "Grudge_LedgeRoll",
+        "ledgeJump": "Grudge_LedgeJump",
+        "ledgeTrumped": "Grudge_LedgeTrumped",
+        "respawn": "Grudge_Respawn"
+      },
+      "moves": {
+        "jab1": [
+          "Grudge_Jab1_LeftClaw",
+          0.1765
+        ],
+        "jab2": [
+          "Grudge_Jab2_RightClaw",
+          0.2
+        ],
+        "jabRapid": [
+          "Grudge_JabRapid_DiggingFlurry",
+          0.2667
+        ],
+        "jabFinish": [
+          "Grudge_JabRapid_DoubleUppercut",
+          0.1714
+        ],
+        "dashAttack": [
+          "Grudge_DashAttack_HeadfirstTackle",
+          0.175
+        ],
+        "ftilt": [
+          "Grudge_ForwardTilt_BackhandRake",
+          0.2667
+        ],
+        "utilt": [
+          "Grudge_UpTilt_ClawClap",
+          0.1852
+        ],
+        "dtilt": [
+          "Grudge_DownTilt_LowDig",
+          0.2381
+        ],
+        "fsmash": [
+          "Grudge_ForwardSmash_OverheadSlam",
+          0.3333
+        ],
+        "usmash": [
+          "Grudge_UpSmash_RainbowSwipe",
+          0.2708
+        ],
+        "dsmash": [
+          "Grudge_DownSmash_BadgerSpin",
+          0.1875
+        ],
+        "nair": [
+          "Grudge_NeutralAir_SpikyBall",
+          0.1316
+        ],
+        "fair": [
+          "Grudge_ForwardAir_DivingRake",
+          0.25
+        ],
+        "bair": [
+          "Grudge_BackAir_SpinningUppercut",
+          0.2619
+        ],
+        "uair": [
+          "Grudge_UpAir_OverheadArc",
+          0.1667
+        ],
+        "dair": [
+          "Grudge_DownAir_ClawPlummet",
+          0.25
+        ],
+        "dairDig": [
+          "Grudge_DownAir_StuckLanding",
+          0.0278
+        ],
+        "grab": [
+          "Grudge_Grab_CollarGrab",
+          0.1818
+        ],
+        "dashGrab": [
+          "Grudge_DashGrab_LatchOn",
+          0.225
+        ],
+        "pivotGrab": [
+          "Grudge_PivotGrab_OneClawSnatch",
+          0.25
+        ],
+        "pummel": [
+          "Grudge_Pummel_Headbutt",
+          0.375
+        ],
+        "fthrow": [
+          "Grudge_ForwardThrow_TwoClawShove",
+          0.35
+        ],
+        "bthrow": [
+          "Grudge_BackThrow_ClamberFlip",
+          0.5833
+        ],
+        "uthrow": [
+          "Grudge_UpThrow_Backbreaker",
+          0.48
+        ],
+        "dthrow": [
+          "Grudge_DownThrow_TripleStomp",
+          0.3793
+        ],
+        "getupAttack": [
+          "Grudge_GetupAttackFaceUp_SpinningLegs",
+          0.2955
+        ],
+        "getupAttackDown": [
+          "Grudge_GetupAttackFaceDown_BothSides",
+          0.3182
+        ],
+        "getupAttackTrip": [
+          "Grudge_GetupAttackTrip_DiggingSweep",
+          0.2778
+        ],
+        "ledgeAttack": [
+          "Grudge_LedgeAttack_ScrambleSwipe",
+          0.4231
+        ],
+        "nspecial": [
+          "Grudge_NeutralSpecial_HoneyLick",
+          0.6875
+        ],
+        "nspecialDry": [
+          "Grudge_NeutralSpecial_JarEmpty",
+          0.4118
+        ],
+        "sspecial": [
+          "Grudge_SideSpecial_PinkLightning",
+          0.3636
+        ],
+        "sspecialRun": [
+          "Grudge_SideSpecial_ClawPullLunge",
+          0.125
+        ],
+        "uspecial": [
+          "Grudge_UpSpecial_ClawCorkscrew",
+          0.18
+        ],
+        "clawWall": [
+          "Grudge_ClawClimb_Wall",
+          0.3
+        ],
+        "clawRoof": [
+          "Grudge_ClawClimb_Ceiling",
+          0.3
+        ],
+        "dspecial": [
+          "Grudge_DownSpecial_ShrugItOff",
+          0.2308
+        ],
+        "shrugTired": [
+          "Grudge_DownSpecial_Winded",
+          0.375
+        ],
+        "super1": [
+          "Grudge_Super1_BadAttitude",
+          0.4615
+        ],
+        "super2": [
+          "Grudge_Super2_BeeSwarm",
+          0.4333
+        ],
+        "breaker": [
+          "Grudge_FinalSmash_Roar",
+          0.4118
+        ],
+        "barrageLeap": [
+          "Grudge_FinalSmash_Leap",
+          0.1154
+        ],
+        "barrageAim": [
+          "Grudge_FinalSmash_Aim",
+          0.5
+        ],
+        "barrageDash": [
+          "Grudge_FinalSmash_Lunge",
+          0.125
+        ],
+        "barrageDig": [
+          "Grudge_FinalSmash_Impact",
+          0.0385
+        ],
+        "tauntUp": [
+          "Grudge_EmoteUp_Headbang",
+          0.2946
+        ],
+        "tauntDown": [
+          "Grudge_EmoteDown_HoneyFeast",
+          0.3
+        ],
+        "tauntSide": [
+          "Grudge_EmoteRight_BeeStinger",
+          0.2981
+        ],
+        "tauntLeft": [
+          "Grudge_EmoteLeft_ComeOn",
+          0.2946
         ]
       }
     }

@@ -174,7 +174,7 @@ namespace BrawlCircuit.View
         const float TakeoffFrames = 7;
         bool crouchLow;     // crouchPlay: already down (back from a down tilt), so the squat doesn't replay
         float tuck;         // crouchTuck: 0 standing .. 1 folded up
-        readonly Dictionary<string, float> strides = new Dictionary<string, float>(); // this fighter's own walk / run clip strides
+        Dictionary<string, float> strides = new Dictionary<string, float>(); // this fighter's own walk / run clip strides
         bool holdingTurn;   // a run-turn clip is turning the body; the view keeps the old facing
         float turnFrom, yawShown; // the yaw a turn starts from (where the body is on screen), and the yaw shown last frame
         int heldFrame = -1; FState heldState; string heldMove; // the frame of the action subFrame was last drawn in
@@ -340,6 +340,7 @@ namespace BrawlCircuit.View
                 }
                 var model = asset.Instantiate(holder);
                 body = model;
+                Mats.GlowParts(model); // its "glow_" parts drawn as light (Kaiser's goggle lenses and the beam they throw in recon)
                 foreach (var t in model.GetComponentsInChildren<Transform>(true))
                 {
                     string key = Clean(t.name);
@@ -1412,7 +1413,8 @@ namespace BrawlCircuit.View
                 {
                     if (!unfoldBase.TryGetValue(kv.Key, out var ub)) unfoldBase[kv.Key] = ub = kv.Value.transform.localScale;
                     float k = Mathf.SmoothStep(0, 1, Mathf.Clamp01((f.stateFrame + subFrame - mv.propFrom) / mv.propUnfold));
-                    kv.Value.transform.localScale = new Vector3(ub.x * Mathf.Lerp(0.08f, 1, k), ub.y * Mathf.Lerp(0.6f, 1, k), ub.z * Mathf.Lerp(0.7f, 1, k));
+                    if (mv.propUnfoldLong) kv.Value.transform.localScale = new Vector3(ub.x, ub.y * Mathf.Lerp(0.42f, 1, k), ub.z); // (a baton: the handle, then out to its full length)
+                    else kv.Value.transform.localScale = new Vector3(ub.x * Mathf.Lerp(0.08f, 1, k), ub.y * Mathf.Lerp(0.6f, 1, k), ub.z * Mathf.Lerp(0.7f, 1, k));
                 }
                 // a prop that swells as the move charges (Crazy Dave's cherry bomb)
                 if (on && kv.Key == active && mv.propGrow > 0 && mv.HasCharge)
@@ -2348,6 +2350,9 @@ namespace BrawlCircuit.View
                 case FState.SHIELD_BREAK when rig.states.ContainsKey("dizzy"): return State("dizzy", false, Mathf.Min(0.45f, fr / 50f));
                 case FState.GRAB_RELEASE: case FState.SHIELD_BREAK: return State("hitHeavy", false, 0.3f);
                 case FState.DIZZY when f.passedOut && rig.states.ContainsKey("lie"): return State("lie", true, time); // Po asleep
+                // Grudge's side special: slowly down onto their knees, held there, up at the end
+                case FState.DIZZY when f.kneel && rig.states.ContainsKey("crouch"):
+                    return fr < 16 ? State("hitHeavy", false, 0.2f + 0.01f * fr) : fr > f.subState - 10 ? State("hit", false, 0.7f) : State("crouch", false, Mathf.Min(1, (fr - 16) / 26f));
                 case FState.DIZZY when rig.states.ContainsKey("dizzy"): return State("dizzy", false, 0.45f + Mathf.Sin(time * 2.2f) * 0.2f);
                 case FState.DIZZY: return State("hit", false, 0.25f + Mathf.Sin(time * 3) * 0.1f);
                 case FState.CHUTE: return rig.states.ContainsKey("chute") ? State("chute", true, time) : State("air", true, time);
@@ -2505,6 +2510,7 @@ namespace BrawlCircuit.View
             // frozen by Darwin's Checkmate: held on the pose it caught them in, nothing moving, until it launches them
             if (f.mateLock) { if (mateFrozenAt < 0) mateFrozenAt = time; time = mateFrozenAt; dtFrames = 0; alpha = 0; }
             else mateFrozenAt = -1;
+            ReconRig(f); // (Kaiser: his recon stance and movement clips, FighterView.Recon.cs)
             bool hidden = f.state == FState.KO || f.state == FState.ELIMINATED;
             // moves can hide the fighter for a while (Rick inside a portal); the name tag stays
             var hm = (f.state == FState.SPECIAL || f.state == FState.THROW) && f.move != null ? def.Move(f.move) : null;
@@ -2765,6 +2771,9 @@ namespace BrawlCircuit.View
             else if (f.charging && f.chargeFrames < 5) emission = new Color(0.35f, 0.27f, 0.05f) * (1 - f.chargeFrames / 5f);
             else if (f.state == FState.SPECIAL && mv != null && mv.armorFrom.HasValue && f.stateFrame >= mv.armorFrom && f.stateFrame <= mv.armorTo) emission = new Color(0.6f, 0.25f, 0.05f);
             else if (f.hitlag > 0 && f.pendingLaunch != null) emission = new Color(0.35f, 0.35f, 0.35f);
+            else if (f.kneel) emission = EffectsView.GrudgePink * (0.18f + 0.18f * Mathf.Sin(time * 16));
+            else if (f.shrug > 0 && f.armorHits > 0) emission = EffectsView.GrudgePink * (0.28f + 0.14f * Mathf.Sin(time * (f.shrug < 60 ? 24 : 7))); // Grudge shrugging it off (quicker as it wears off)
+            else if (f.honeySlow > 0) emission = new Color(0.34f, 0.17f, 0.01f); // covered in her honey
             else if (f.armorHits > 0) emission = new Color(0.3f, 0.2f, 0.5f) * (0.55f + 0.45f * Mathf.Sin(time * 6)); // Baymax's armour up: a purple glow until a hit uses it
             else if ((f.state == FState.SHIELD || f.state == FState.SHIELD_STUN) && f.shieldHP < Mech.SHIELD_MAX * 0.4)
             {
@@ -3160,6 +3169,8 @@ namespace BrawlCircuit.View
             // Its across motion comes off its parent, so the whole skeleton moves back together: bones beside the hips (Koko's
             // blasters and ammo clips hang off the rig root, not the body) stay where the body puts them.
             RootRule(curClip != null, curKey);
+            LightClaws(f, time, dtFrames); // (Grudge's tiers: FighterView.Grudge.cs)
+            WearGoggles(f, dtFrames); // (Kaiser in recon: FighterView.Recon.cs)
 
             if (limbs.Count > 0 && (curClip == null || sel.key.StartsWith("move")))
             {

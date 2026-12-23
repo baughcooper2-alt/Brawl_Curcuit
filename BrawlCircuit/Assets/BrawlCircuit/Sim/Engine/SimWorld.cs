@@ -1377,6 +1377,12 @@ namespace BrawlCircuit.Sim
             f.hypnoTimer = 0;
             f.reverseTimer = 0;
             f.curseTimer = 0;
+            f.recon = false;     // Kaiser comes back with his goggles up, his drone gone
+            f.markTimer = 0;
+            f.markBy = -1;
+            f.droneLeft = 0;
+            f.tier = f.attitude = f.honeySlow = f.shrug = f.climbUsed = 0; // Grudge starts over Scrappy (and nobody's still sticky)
+            f.shrugOver = f.kneel = false;
             f.boundTimer = 0;    // Bill's Bound and his Power deal end with the stock
             f.boundBy = -1;
             f.dealBuff = false;
@@ -1493,6 +1499,8 @@ namespace BrawlCircuit.Sim
             // Mr. Monopoly's thimble comes off; his jail cell flies on without them
             if (f.reverseTimer > 0 && --f.reverseTimer == 0) events.Add(new SimEvent { type = "reverseOff", port = f.port, x = f.x, y = f.y + cd.height });
             if (f.cageTimer > 0) f.cageTimer--;
+            if (f.kneel && f.state != FState.DIZZY) f.kneel = false;
+            if (f.markTimer > 0 && --f.markTimer == 0) { f.markBy = -1; events.Add(new SimEvent { type = "markOff", port = f.port, x = f.x, y = f.y + cd.height }); }
             // Jack's cursed coin wears off
             if (f.curseTimer > 0 && --f.curseTimer == 0) events.Add(new SimEvent { type = "curseOff", port = f.port, x = f.x, y = f.y + cd.height });
             // Bill's deal: Bound no more
@@ -1809,6 +1817,7 @@ namespace BrawlCircuit.Sim
                     int li = Physics.FindGrabbableLedge(this, f, def, stage);
                     if (li >= 0) Actions.GrabLedge(this, f, def, li);
                 }
+                if (def.climb != null) GrudgeMoved(f, def, stage, res);
             }
             return def;
         }
@@ -1924,6 +1933,12 @@ namespace BrawlCircuit.Sim
                     int period = System.Math.Max(2, 5 - f.freezeHits);
                     if (--f.slowTimer % period == period - 1) continue;
                 }
+                // covered in Grudge's honey: sits out every 4th tick (a quarter slower)
+                if (f.honeySlow > 0)
+                {
+                    if (--f.honeySlow == 0) events.Add(new SimEvent { type = "honeyOff", port = f.port, x = f.x, y = f.y });
+                    if (f.honeySlow % 4 == 3) continue;
+                }
                 // Po, tired: sits out every `slow`th tick (everything he does is slower), until he eats
                 // or sleeps it off.
                 if (Tired(f, def) && def.stamina.slow > 1 && !f.passedOut && frame % def.stamina.slow == 0) continue;
@@ -1932,6 +1947,7 @@ namespace BrawlCircuit.Sim
                 if (f.pendingLaunch != null) Combat.ApplyLaunch(this, f);
                 if (f.crashPending && f.grounded && CrashStates.Contains(f.state)) Crash(f, def);
                 if (def.stamina != null && f.stamina <= 0 && !f.passedOut && f.grounded && CrashStates.Contains(f.state)) PassOut(f, def);
+                if (f.shrugOver) ShrugCatchUp(f, def);
                 def = Advance(f, def, stage);
                 if (def.battery != null) DrainBattery(f, def);
                 // Sped up (Rock Lee with his weights off / gates open): the speed builds up, and each whole tick of it

@@ -57,6 +57,8 @@ namespace BrawlCircuit.View
         // out (cosmetic: it carries on past a short landing lag while they stand still; any action cuts it off). -1: the default.
         public Dictionary<string, float> blends = new Dictionary<string, float>();
         public float landSettle = -1;
+        public int goodSide;        // a face with a side to show (Grudge's grin and plaster): the menus and results turn them as if facing right (1)
+                                    // or left (-1), whichever way their spot faces. 0: either will do
         public Vector2 ledgeShift;  // where the model moves while it hangs on a ledge in its ledgeWait / ledgeCatch clips (game units, x toward
                                     // the ledge): the clip's grip hand onto the ledge (Ultimate's hang grips it elsewhere than its hang pose)
         public HashSet<string> keepLunge = new HashSet<string>(); // rig move keys whose clips keep the hips' forward lunge (FighterView.RootRule)
@@ -203,6 +205,14 @@ namespace BrawlCircuit.View
         }
 
         public static readonly Dictionary<string, ModelProfile> Profiles = new Dictionary<string, ModelProfile>();
+
+        static int GoodSide(CharacterDef def) => Profiles.TryGetValue(def?.modelProfile ?? "", out var p) ? p.goodSide : 0;
+        // The way a fighter faces on a menu spot that asks for `facing`.
+        public static int ShowFacing(CharacterDef def, int facing) { int g = GoodSide(def); return g != 0 ? g : facing; }
+        // ...how much further round to the camera they stand there, degrees...
+        public static float ShowMore(CharacterDef def) => GoodSide(def) != 0 ? 18 : 0;
+        // ...and a yaw on the results (90 the camera, less: turned right): at least a little toward their good side.
+        public static float ShowYaw(CharacterDef def, float yaw) { int g = GoodSide(def); return g != 0 ? 90 - g * Mathf.Max(25, Mathf.Abs(90 - yaw)) : yaw; }
         public static readonly Dictionary<string, RigInfo> Rigs = new Dictionary<string, RigInfo>();
         static readonly Dictionary<string, GlbAsset> cache = new Dictionary<string, GlbAsset>();
         static string root;
@@ -259,6 +269,7 @@ namespace BrawlCircuit.View
                 var bl = Json.Obj(kv.Value, "blends");
                 if (bl != null) foreach (var s in bl) p.blends[s.Key] = (float)(double)s.Value;
                 p.landSettle = (float)Json.Num(kv.Value, "landSettle", -1);
+                p.goodSide = (int)Json.Num(kv.Value, "goodSide", 0);
                 var lsh = Json.Arr(kv.Value, "ledgeShift");
                 if (lsh != null && lsh.Count == 2) p.ledgeShift = new Vector2((float)(double)lsh[0], (float)(double)lsh[1]);
                 var kl = Json.Arr(kv.Value, "keepLunge");

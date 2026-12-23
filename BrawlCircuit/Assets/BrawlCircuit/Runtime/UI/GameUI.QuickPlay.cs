@@ -41,7 +41,7 @@ namespace BrawlCircuit
         static List<string> QuickFighters()
         {
             var l = new List<string>();
-            foreach (var id in new[] { "darwin", "duddud" }) if (GameData.Characters.ContainsKey(id)) l.Add(id);
+            foreach (var id in new[] { "darwin", "duddud", "kaiser", "grudge" }) if (GameData.Characters.ContainsKey(id)) l.Add(id);
             foreach (var id in GameData.CharacterOrder) if (!l.Contains(id)) l.Add(id);
             return l;
         }

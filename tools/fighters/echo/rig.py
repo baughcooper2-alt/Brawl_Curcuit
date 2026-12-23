@@ -3,15 +3,15 @@ import numpy as np
 from anatomy import *
 from forms import by_bone
 
-SHAPES = {'hips': (A(0, -.13, .56), A(0, -.13, .66), .13), 'spine': (A(0, -.13, .74), A(0, -.13, .80), .13), 'chest': (A(0, -.13, .88), A(0, -.13, 1.0), .13),
-          'head': (A(0, -.13, 1.18), A(0, -.13, 1.30), .13)}
+SHAPES = {'hips': (A(0, -.13, .30), A(0, -.13, .35), .14), 'spine': (A(0, -.13, .39), A(0, -.13, .42), .14), 'chest': (A(0, -.13, .465), A(0, -.13, .53), .14),
+          'head': (A(0, -.13, .64), A(0, -.13, .70), .14)}
 for s, m in (('.l', A(1, 1, 1)), ('.r', MIRROR)):
-    SHAPES['upperarm' + s] = ((SH + A(.02, 0, -.014)) * m, EL * m, .050)
-    SHAPES['lowerarm' + s] = (EL * m, WR * m, .060)
-    SHAPES['upperleg' + s] = ((HIP + A(.01, 0, -.04)) * m, KNEE * m, .11)
-    SHAPES['lowerleg' + s] = (KNEE * m, ANK * m, .070)
-    SHAPES['foot' + s] = (A(.215, -.05, .06) * m, A(.250, -.20, .05) * m, .075)
-    SHAPES['toes' + s] = (A(.275, -.29, .04) * m, A(.31, -.40, .04) * m, .070)
+    SHAPES['upperarm' + s] = ((SH + A(.02, 0, -.014)) * m, EL * m, .054)
+    SHAPES['lowerarm' + s] = (EL * m, WR * m, .064)
+    SHAPES['upperleg' + s] = ((HIP + A(.01, 0, -.02)) * m, KNEE * m, .095)
+    SHAPES['lowerleg' + s] = (KNEE * m, ANK * m, .072)
+    SHAPES['foot' + s] = (A(.176, -.08, .05) * m, A(.210, -.195, .04) * m, .080)
+    SHAPES['toes' + s] = (A(.235, -.275, .035) * m, A(.265, -.38, .035) * m, .075)
 
 
 def weights(p, names, soft=0.02):
@@ -41,14 +41,14 @@ def trunk(p):
 def legs(p):
     p = np.asarray(p, float)
     w = weights(p, ['hips'] + [n + s for n in ('upperleg', 'lowerleg') for s in ('.l', '.r')], .025)
-    up = np.clip((p[:, 2] - .55) / .12, 0, 1)[:, None]                          # the waistband stays on his hips
+    up = np.clip((p[:, 2] - .30) / .07, 0, 1)[:, None]                          # the waistband stays on his hips
     return w * (1 - up) + only(p, 'hips') * up
 
 
 def skirt(p):
     """It hangs from his hips and is pushed by his thighs."""
     p = np.asarray(p, float)
-    k = np.clip((.690 - p[:, 2]) / .20, 0, 1) * .75
+    k = np.clip((.345 - p[:, 2]) / .16, 0, 1) * .75
     side = np.clip(p[:, 0] / .16 * .5 + .5, 0, 1)
     side = side * side * (3 - 2 * side)
     return only(p, 'hips') * (1 - k)[:, None] + only(p, 'upperleg.l') * (k * side)[:, None] + only(p, 'upperleg.r') * (k * (1 - side))[:, None]
@@ -56,6 +56,6 @@ def skirt(p):
 
 def wing(p, s):
     p = np.asarray(p, float) * (A(1, 1, 1) if s == '.l' else MIRROR)
-    w = blend(p, 'wing' + s, 'wingtip' + s, (p[:, 0] - .330) / .14)
-    r = np.clip(1 - np.linalg.norm(p - J['wing.l'], axis=1) / .13, 0, 1)[:, None] * .6
+    w = blend(p, 'wing' + s, 'wingtip' + s, (p[:, 0] - .390) / .14)
+    r = np.clip(1 - np.linalg.norm(p - J['wing.l'], axis=1) / .12, 0, 1)[:, None] * .6
     return w * (1 - r) + only(p, 'chest') * r

@@ -23,7 +23,7 @@ namespace BrawlCircuit.View
             else if (stage.scenery != null) scenery = new SceneryStage(root.transform, stage);
             if (stage.glass != null && !stage.battlefieldForm) glass = new GlassWalls(root.transform, stage, scenery); // (Titans Tower: Inside's windows)
             lighting = new StageLighting(stage); // (the fighters lit by the stage: its rim, and a living stage's painted light)
-            atmosphere = new StageAtmosphere(root.transform, stage); // (ledge glints, motes, weather, cloud shadows)
+            atmosphere = new StageAtmosphere(root.transform, stage); // (motes, weather, cloud shadows)
             const float depth = 34;
             var deck = Mats.Toon(Mats.Hex(stage.deck));
             // "tiles": the deck's top is covered in flat Lego tiles (smooth, no studs), the seams between them darker

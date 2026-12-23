@@ -34,8 +34,40 @@ def _sc(o, keys):
             if isinstance(o.get(k), (int, float)) and not isinstance(o.get(k), bool): o[k] = round(o[k] * K, 3)
 
 
+FIT_Y = getattr(spec, "FIT_Y", None)  # (a fighter whose build changed, not only his size: heights by where they are on him)
+
+
+def fit_y(y):
+    if y <= 0: return round(y * K, 3)
+    for (a, b), (c, e) in zip(FIT_Y, FIT_Y[1:]):
+        if y <= c: return round(b + (e - b) * (y - a) / (c - a), 3)
+    return round(FIT_Y[-1][1] + (y - FIT_Y[-1][0]) * K, 3)
+
+
+def fitted(d):
+    """scaled, for a fighter with FIT_Y. The screen-wide boxes and effects of his supers keep their size; speeds are left alone."""
+    def point(o, x="x", y="y"):
+        if not isinstance(o, dict): return
+        if isinstance(o.get(x), (int, float)): o[x] = round(o[x] * K, 3)
+        if isinstance(o.get(y), (int, float)): o[y] = fit_y(o[y])
+    for b in d.get("boxes", []):
+        if b.get("r", 0) >= 12: continue
+        point(b)
+        _sc(b, ("r",))
+    for e in d.get("events", []):
+        if e.get("t") not in ("fx", "proj", "aim"): continue
+        point(e)
+        if e["t"] == "fx" and e.get("v", 0) < 20: _sc(e, ("v",))
+    for h in (d["hold"] if isinstance(d.get("hold"), list) else [d.get("hold")]): point(h)
+    point(d.get("reflect"))
+    _sc(d.get("reflect"), ("r",))
+    point(d.get("throw"), "releaseX", "releaseY")
+    return d
+
+
 def scaled(d):
     d = json.loads(json.dumps(d))
+    if FIT_Y: return fitted(d)
     if K == 1: return d
     for b in d.get("boxes", []): _sc(b, ("r", "x", "y"))
     for e in d.get("events", []): _sc(e, ("x", "y"))

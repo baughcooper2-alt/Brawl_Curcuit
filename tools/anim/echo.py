@@ -12,8 +12,15 @@
 from loco import gait, TAU
 import math
 
-HEIGHT = 18
+HEIGHT = 15
 DESIGN_HEIGHT = 18
+# He was made short and squat on 2026-12-23 (handoff/echo-2026-12-23): the poses below are still those of the tall body above, and
+# animate.py carries each over to the short one (see FIT there). FIT_Y: a height on the tall body (game units) -> on the short one
+# (his shoulders, the top of his head, his ear tips), for the hitboxes and effects given by hand (apply.py).
+FITTED = {"joints": {"hips": (.12, .56, 0), "spine": (.13, .72, 0), "chest": (.13, .86, 0), "upperarm.l": (.12, .965, .195), "wrist.l": (.14, .665, .495),
+                     "upperleg.l": (.12, .55, .14), "foot.l": (.075, .12, .21)},
+          "arm": .80, "reach_low": .085, "leg": (.62, .53, 1.10), "body": .53, "head": ((.15, .88, 0), (.40, .36, .42))}
+FIT_Y = ((0, 0), (8.7, 4.65), (15.3, 10.7), (18, 15))
 RIGID_BELOW = 0
 BONE_LENGTH_FROM_CHILD = True
 BODY_FRAME = ("wing", "wingtip", "ear", "scarf", "head", "chest", "spine")
@@ -134,22 +141,22 @@ def _swept(lean, back, up, lift, sweep, ear, head):
     return f
 
 
-WALK = dict(stride=0.30, duty=0.62, lift=0.07, drop=0.03, bob=0.015, lean=2, yaw=5, arm_swing=0, toe=14, foot_len=0.33, heel_len=0.08)
-JOG = dict(stride=0.40, duty=0.42, lift=0.15, drop=0.06, bob=0.03, lean=17, yaw=6, arm_swing=0, toe=24, foot_len=0.33, heel_len=0.08)
-SPRINT = dict(stride=0.50, duty=0.32, lift=0.23, drop=0.075, bob=0.035, lean=32, yaw=7, arm_swing=0, toe=26, foot_len=0.35, heel_len=0.09)
+WALK = dict(stride=0.32, duty=0.58, lift=0.09, drop=0.03, bob=0.025, lean=2, yaw=7, arm_swing=0, toe=14, foot_len=0.42, heel_len=0.12)
+JOG = dict(stride=0.46, duty=0.32, lift=0.17, drop=0.04, bob=0.06, lean=12, yaw=9, arm_swing=0, toe=22, foot_len=0.42, heel_len=0.12)
+SPRINT = dict(stride=0.50, duty=0.22, lift=0.25, drop=0.05, bob=0.07, lean=24, yaw=10, arm_swing=0, toe=24, foot_len=0.42, heel_len=0.12)
 
 
 def cycle(move, states, clip, frames, g, extra):
-    return {"move": move, "state": states, "clip": clip, "frames": frames + 1, "loop": True, "travel": g["stride"] / g["duty"],
+    return {"move": move, "state": states, "clip": clip, "frames": frames + 1, "loop": True, "travel": g["stride"] / g["duty"] * FITTED["leg"][0],
             "keys": gait(frames, extra=extra, **g)}
 
 
 MOVES += [
     cycle("walkSlow", ["walkSlow"], "Echo_Walk", 32, WALK, _walk),
-    cycle("walk", ["walk"], "Echo_Jog", 24, JOG, _swept(17, -0.13, 0.62, 4, 26, -10, -15)),
-    cycle("run", ["run", "dash"], "Echo_Sprint", 18, SPRINT, _swept(32, -0.24, 0.80, 0, 34, -20, -28)),
+    cycle("walk", ["walk"], "Echo_Jog", 24, JOG, _swept(12, -0.13, 0.62, 4, 26, -10, -10)),
+    cycle("run", ["run", "dash"], "Echo_Sprint", 18, SPRINT, _swept(24, -0.24, 0.80, 0, 34, -20, -21)),
 ]
-RUNPOSE = J(body(-0.09, 32, chest=(0, 0, 0), head=(-28, 0, 0)), wings(0, 34, -4), ears(-20), scarf(28),
+RUNPOSE = J(body(-0.09, 24, chest=(0, 0, 0), head=(-21, 0, 0)), wings(0, 34, -4), ears(-20), scarf(28),
             arm_r=R(-0.24, 0.80, -0.37, pole=(0, 0.4, -1)), arm_l=L(-0.24, 0.80, 0.37, pole=(0, 0.4, 1)))
 
 # --- jumps: five flaps (the first off the floor) --------------------------------------------------------------------------
@@ -632,7 +639,7 @@ own = [
     {"move": "thrownUp", "state": ["thrownUp"], "clip": "Echo_Thrown_Up", "frames": 25, "loop": True, "air": True,
      "keys": [(0, J(body(0, -34, chest=(-14, 0, 0), head=(20, 0, 0)), wings(30, 10), ears(-18), arm_r=R(0.30, 0.62, -0.46, rel=1), arm_l=L(0.30, 0.62, 0.46, rel=1), leg_r=FR(0.30, 0.20, -0.20, 20, rel=1), leg_l=FL(0.22, 0.18, 0.20, 20, rel=1))),
               (12, J(body(0, -40, chest=(-16, 0, 0), head=(22, 0, 0)), wings(40, 12))), (24, J(body(0, -34, chest=(-14, 0, 0), head=(20, 0, 0)), wings(30, 10)))]},
-    {"move": "crawl", "state": ["crawl"], "clip": "Echo_Creep", "frames": 33, "loop": True, "travel": 0.2 / 0.7,
+    {"move": "crawl", "state": ["crawl"], "clip": "Echo_Creep", "frames": 33, "loop": True, "travel": 0.2 / 0.7 * FITTED["leg"][0],
      "keys": gait(32, stride=0.20, duty=0.70, lift=0.05, drop=0.18, bob=0.008, lean=24, yaw=4, arm_swing=0, toe=4, foot_len=0.35, heel_len=0.08,
                   extra=lambda p: J(wings(0, 22), ears(-4), scarf(4), chest={"rot": (12, 0, 0)}, head={"rot": (-30, 0, 0)}, arm_r=R(0.40, 0.44, -0.24), arm_l=L(0.44, 0.48, 0.24)))},
 ]

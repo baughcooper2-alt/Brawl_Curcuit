@@ -191,6 +191,55 @@ def rest_pole(limb):
     return F(p.normalized()) if p.length > 1e-5 else (1, 0, 0)
 
 
+# A spec's FITTED: its keys were written for another build of the same fighter (Echo's tall body); every pose is worked out on that
+# body, then carried over limb by limb, so an elbow bends as it did and a planted foot stays on the floor.
+#   {"joints": {bone: (f, u, l)}      where the old body's joints were
+#    "leg": (f, u, l)                 a leg's reach against the old one's, from the hip, across and up
+#    "arm": k                         an arm's reach against the old one's, from the shoulder
+#    "body": k                        how far the hips drop and rise, against the old body's
+#    "head": ((f, u, l), (rf, ru, rl))   a ball about his head in the bind pose: wrists are pushed out of it}
+FIT = getattr(spec, "FITTED", None)
+if FIT:
+    FIT_J = {n: W(p) for n, p in FIT["joints"].items()}
+    for _n in list(FIT_J):
+        if _n.endswith(".l"): FIT_J[_n[:-2] + ".r"] = Vector((-FIT_J[_n].x, FIT_J[_n].y, FIT_J[_n].z))
+    _new_tip = rest_tip
+
+    def rest_tip(limb):  # (keys' "off" and "plant" are measured on the old body)
+        return F(FIT_J[("wrist." if limb.startswith("arm") else "foot.") + limb[-1]])
+
+
+def fit_target(pose, limb, to, at):
+    """A key's wrist or ankle target on the old body, carried to this one."""
+    s = limb[-1]
+    if limb.startswith("leg"):
+        o, n, k = FIT_J["upperleg." + s], REST["upperleg." + s].to_translation(), FIT["leg"]
+        d = W(to) - o
+        a0, a1 = FIT_J["foot." + s].z, REST["foot." + s].to_translation().z
+        return F(Vector((n.x + d.x * k[2], n.y + d.y * k[0], a1 + (to[1] - a0) * k[1])))
+    p = FIT_J["hips"] + W(at)
+    up = FIT_J["hips"]
+    for b in ("spine", "chest", "upperarm." + s):
+        par = {"spine": "hips", "chest": "spine"}.get(b, "chest")
+        p = p + (pose.world(par) @ REST[par].inverted()).to_quaternion() @ (FIT_J[b] - up)
+        up = FIT_J[b]
+    q = pose.head("upperarm." + s) + (W(to) - p) * FIT["arm"]
+    f, u, l = F(q)
+    fwd = min(1.0, max(0.0, (F(W(to) - p)[0] - .10) / .35))          # a reach forward goes under his chin, not across his face
+    low = FIT.get("reach_low", 0.0) * fwd if u > .30 else 0.0
+    return (f, u - low, l)
+
+
+def clear_head(pose, to):
+    c, r = FIT["head"]
+    h = pose.world("head") @ REST["head"].inverted()
+    v = h.inverted() @ W(to) - W(c)
+    e = Vector((v.x / r[2], v.y / r[0], v.z / r[1]))
+    if e.length >= 1 or e.length < 1e-4: return to
+    e.normalize()
+    return F(h @ (W(c) + Vector((e.x * r[2], e.y * r[0], e.z * r[1]))))
+
+
 SHRUG = getattr(spec, "SHRUG", 0.0)
 
 
@@ -506,7 +555,7 @@ def build(st):
     pose = Pose()
     if "hips/at" in st:
         w0 = pose.world0("hips")
-        pose.basis["hips"] = Matrix.Translation(w0.to_3x3().inverted() @ W(st["hips/at"]))
+        pose.basis["hips"] = Matrix.Translation(w0.to_3x3().inverted() @ W(st["hips/at"]) * (FIT["body"] if FIT else 1.0))
     if "hips/rot" in st:
         pose.turn("hips", st["hips/rot"])
     for n in ORDER:
@@ -536,6 +585,9 @@ def build(st):
         side = limb[-1]
         to, pole, rel = st[limb + "/to"], st[limb + "/pole"], st[limb + "/rel"]
         spin = Quaternion()
+        if FIT and limb[:3] in ("arm", "leg"):
+            still = fit_target(Pose() if limb.startswith("arm") else pose, limb, to, Z3)     # as it is in the bind pose: what "rel" carries
+            to = still if rel >= 1 or limb.startswith("leg") else tuple(a + (b - a) * rel for a, b in zip(fit_target(pose, limb, to, st.get("hips/at", Z3)), still))
         if rel > 0:  # the target turns with the body (spins): given in the bind pose's frame, carried by the chest / hips
             ref = "hips" if limb.startswith("leg") else "chest"
             carry = pose.world(ref) @ REST[ref].inverted()
@@ -546,6 +598,7 @@ def build(st):
             side = limb[-1]
             grip = F(pose.world("hand." + side) @ Vector((0, blen("hand." + side), 0)))
             to = tuple(a + (b - a) * st[limb + "/grab"] for a, b in zip(to, grip))
+        if FIT and limb.startswith("arm"): to = clear_head(pose, to)
         ik(pose, limb, to, pole)
         if limb.startswith("leg"):
             ft = "foot." + side

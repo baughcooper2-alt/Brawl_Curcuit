@@ -11,8 +11,8 @@ FUR, FUR_HI, FUR_LO = K(68, 56, 84), K(112, 92, 128), K(42, 34, 54)
 HAIR, HAIR_HI, HAIR_LO = K(172, 150, 184), K(216, 196, 222), K(116, 94, 130)
 TAN, TAN_HI, TAN_LO, LINE = K(206, 156, 110), K(230, 186, 142), K(160, 108, 76), K(58, 30, 38)
 CORAL, CORAL_HI, CORAL_LO = K(172, 92, 114), K(202, 124, 142), K(118, 56, 82)
-BLACK, PURPLE, PLUM = K(52, 48, 58), K(78, 64, 96), K(118, 62, 82)
-LEATHER, SCARF, WING = K(88, 58, 62), K(116, 42, 57), K(116, 62, 84)
+BLACK, PURPLE, PLUM = K(54, 48, 60), K(76, 57, 84), K(122, 60, 80)
+LEATHER, SCARF, WING = K(80, 60, 60), K(116, 42, 57), K(116, 62, 84)
 CLAW, CLAW_HI, CLAW_LO = K(212, 176, 146), K(240, 212, 184), K(150, 112, 92)
 CLEAN = ('eyes',)
 SIZE = 2048
@@ -46,16 +46,16 @@ def head(p, n, a):
     front = p[:, 1] < -.12
     e = np.linalg.norm((q - sculpt.EYE) / (sculpt.EYE_R + .006), axis=1)
     c = mix(c, K(26, 12, 26), .97 * smooth(1.10, 1.03, e))
-    lash = np.minimum(cone(A(.205, -.300, 1.330), A(.262, -.225, 1.385), .013, .002)(q), np.min([cone(x, y, .007, .007)(q) for x, y in ((A(.030, -.352, 1.262), A(.060, -.372, 1.284)), (A(.060, -.372, 1.284), A(.116, -.366, 1.322)), (A(.116, -.366, 1.322), A(.178, -.328, 1.360)), (A(.178, -.328, 1.360), A(.220, -.280, 1.372)))], 0))
-    c = mix(c, K(26, 12, 26), .8 * smooth(.001, -.003, lash) * (q[:, 0] < .185))
+    lash = np.minimum(cone(A(.217, -.300, 1.330), A(.274, -.225, 1.385), .013, .002)(q), np.min([cone(x, y, .007, .007)(q) for x, y in ((A(.030, -.354, 1.258), A(.066, -.374, 1.284)), (A(.066, -.374, 1.284), A(.128, -.368, 1.324)), (A(.128, -.368, 1.324), A(.192, -.328, 1.364)), (A(.192, -.328, 1.364), A(.232, -.280, 1.376)))], 0))
+    c = mix(c, K(26, 12, 26), .8 * smooth(.001, -.003, lash) * (q[:, 0] < .198))
     # muzzle
     b = _brush(p, A(1, 0, .2), 4, 300)
     t = mix(TAN, TAN_HI, .25 * smooth(.5, .95, b) + .45 * smooth(.1, 1, n[:, 2] * .6 - n[:, 1] * .4))
     t = mix(t, TAN_LO, .18 * smooth(.4, .05, b) + .42 * smooth(0, -.9, n[:, 2]))
     ph = np.arctan2(p[:, 2] - 1.19, q[:, 0])                                       # its edge breaks into points that run outward
     rag = .022 * (noise(np.stack([ph * 5, 0 * ph, np.sign(p[:, 0])], 1) + 3, 8) - .5) + .014 * (noise(np.stack([ph * 17, 0 * ph, np.sign(p[:, 0])], 1) + 9, 9) - .5)
-    top = np.interp(q[:, 0], (0, .03, .10, .17, .21, .26), (1.244, 1.226, 1.216, 1.232, 1.246, 1.236))
-    k = smooth(-.0025, .0025, np.minimum(top - p[:, 2] + .35 * rag, .226 - q[:, 0] - 1.1 * np.maximum(0, 1.17 - p[:, 2]) + 1.6 * rag)) * front * smooth(-.105, -.115, p[:, 1])
+    top = np.interp(q[:, 0], (0, .03, .10, .18, .24, .30), (1.240, 1.220, 1.206, 1.216, 1.232, 1.226))
+    k = smooth(-.0025, .0025, np.minimum(top - p[:, 2] + .35 * rag, .264 - q[:, 0] - 1.1 * np.maximum(0, 1.17 - p[:, 2]) + 1.6 * rag)) * front * smooth(-.105, -.115, p[:, 1])
     c = mix(c, t, k)
     s = sculpt.smile(p) + 1.2 * np.maximum(0, np.abs(p[:, 0] + .003) - .134)
     c = mix(c, LINE, .92 * smooth(.0052, .0018, s) * k)
@@ -93,7 +93,7 @@ HAIRS, CHEEKS = _tuft_flow(sculpt.HAIR, 4), _tuft_flow(sculpt.CHEEK, 2)
 def hair(p, n, a):
     q = sculpt.un(p)
     c, h, r, m = painted(q, n, HAIRS, HAIR_LO, HAIR, HAIR_HI, .020, .22, .62)
-    return mix(c, HAIR_LO, .35 * smooth(1.62, 1.52, q[:, 2])), h, r, m
+    return mix(c, HAIR_LO, .35 * smooth(1.60, 1.50, q[:, 2])), h, r, m
 
 
 def cheek(p, n, a):
@@ -153,10 +153,10 @@ def tunic(p, n, a):
     sg = np.where(p[:, 0] < 0, A(-1, 1, 1)[None].T, 1).T if False else None
     q = MIR(p)
     d = (q - SH) @ ((EL - SH) / np.linalg.norm(EL - SH))
-    c = mix(c, PLUM * .8, .85 * smooth(.040, .043, d) * smooth(.060, .056, d) * (q[:, 0] > .19))                 # the sleeve's hem
+    c = mix(c, PLUM * .8, .85 * smooth(.056, .059, d) * smooth(.076, .072, d) * (q[:, 0] > .20))                 # the sleeve's hem
     seam = np.abs(p[:, 0] - .5 * (p[:, 2] - .80)) if False else np.abs(p[:, 0])
     c = mix(c, PURPLE * .55, .5 * smooth(.0045, .0012, seam) * (p[:, 1] > -.12))
-    fold = np.sin(p[:, 2] * 95 + 5 * p[:, 0] + 3 * np.sin(p[:, 0] * 18)) * smooth(.86, .76, p[:, 2])
+    fold = np.sin(p[:, 2] * 95 + 5 * p[:, 0] + 3 * np.sin(p[:, 0] * 18)) * smooth(.47, .39, p[:, 2])
     return mix(c, PURPLE * .62, .30 * smooth(.3, .95, fold)), h + .0012 * fold, r, m
 
 
@@ -173,14 +173,14 @@ def skirt(p, n, a):
 
 def wrap(p, n, a):
     c, h, r, m = wrap0(p, n, None)
-    w = np.sin(a[:, 0] / a[:, 0].max() * np.pi * 2 * 5.5 + .5 * np.sin(a[:, 1]))
+    w = np.sin(a[:, 0] / a[:, 0].max() * np.pi * 2 * 3.5 + .5 * np.sin(a[:, 1]))
     return mix(c, K(44, 34, 46), .65 * smooth(-.2, -.9, w)), h + .0010 * w, r, m
 
 
 def leather(p, n, a):
     c, h, r, m = leather0(p, n, None)
-    q = MIR(p) - KNEE - A(.004, 0, 0)
-    d = np.hypot(q[:, 0] / .048, q[:, 2] / .056)
+    q = MIR(p) - KNEE - A(.012, 0, .004)
+    d = np.hypot(q[:, 0] / .056, q[:, 2] / .058)
     return mix(mix(c, K(38, 30, 38), .7 * np.exp(-((d - .74) / .05) ** 2)), K(120, 100, 104), .4 * np.exp(-((d - .66) / .05) ** 2)), h, .7 * np.ones(len(p)), m
 
 
@@ -245,15 +245,15 @@ def eyes(p, n, a):
     p = sculpt.un(p)
     q = MIR(p)
     s = np.where(p[:, 0] < 0, -1, 1)
-    x, z = q[:, 0] - .0840, q[:, 2] - 1.2720
+    x, z = q[:, 0] - .0960, q[:, 2] - 1.2700
     f = p[:, 1] < -.24
-    d = np.hypot(x / .0360, z / .0450)
+    d = np.hypot(x / .0460, z / .0540)
     c = np.broadcast_to(K(250, 246, 242), p.shape)
     c = mix(c, K(182, 160, 178), .60 * smooth(.005, .060, z - .55 * (q[:, 0] - .09)))
     ir = mix(K(84, 26, 32), K(168, 76, 66), smooth(.25, -.8, z / .040))
     ir = mix(ir, K(36, 8, 22), smooth(.82, .96, d))
     c = np.where(((d < 1) & f)[:, None], ir, c)
-    c = mix(c, K(12, 4, 10), smooth(.66, .58, np.hypot(x / .0330, z / .0450)) * f)
+    c = mix(c, K(12, 4, 10), smooth(.66, .58, np.hypot(x / .0400, z / .0520)) * f)
     for gx, gz, r, k in ((-.010, .0135, .0085, 1), (.010, -.017, .0035, .6)):
         c = mix(c, K(255, 255, 255), k * smooth(r, r - .0014, np.hypot(x * s - gx, z - gz)) * f)
     return c, np.zeros(len(p)), np.full(len(p), .15), 0.0

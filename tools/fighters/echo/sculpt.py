@@ -1,6 +1,6 @@
-"""Echo's shapes, from his key art (handoff/references-2026-12-23/echo-final.png): a lean bat scout in a purple tunic and wrapped
-leather, tall pointed ears, bronze goggles, wings that stand up off his shoulders, great gauntlets that throw sound, clawed hands and
-feet. His head is made at the size of an older model of him and set on at HK of it (hs)."""
+"""Echo's shapes, from his short picture (handoff/echo-2026-12-23/echo-short-reference.webp): a squat little bat, two thirds of him
+head and ears, in a purple tunic and wrapped leather, bronze goggles, small wings, round lamps on his gauntlets that throw sound, big
+clawed hands and feet. His head is made at the size of an older model of him and set on at HK of it, wider than tall (hs)."""
 import numpy as np
 
 import rig
@@ -10,14 +10,15 @@ from sdf import *
 
 SIDES = ((X, '.l'), (MIRROR, '.r'))
 CY = -.130                                                                         # the plane his spine stands in
-HK, HO, HN0 = .585, A(0, -.130, 1.070), A(0, -.135, 1.078)
+HS = 1.063                                                                         # (goggles are round: they're made at this size, not the head's stretch)
+HK, HO, HN0 = HS * A(1.13, 1.12, 1.0), A(0, -.130, 1.070), A(0, -.150, .588)
 hs = lambda p: (np.asarray(p, float) - HO) * HK + HN0                               # head space to his own
 un = lambda p: (np.asarray(p, float) - HN0) / HK + HO
 
 # --- Head ---------------------------------------------------------------------------------------------------------------
-EYE, EYE_R = A(.112, -.268, 1.285), A(.088, .078, .066)
+EYE, EYE_R = A(.126, -.270, 1.284), A(.096, .080, .071)
 SMILE = np.array([(-.150, 1.186), (-.134, 1.176), (-.112, 1.158), (-.080, 1.147), (-.035, 1.145), (0, 1.149), (.035, 1.146), (.080, 1.149), (.112, 1.161), (.134, 1.180), (.150, 1.190)])
-_M = [ell((0, -.235, 1.166), (.232, .122, .078)), ell((0, -.322, 1.186), (.118, .092, .052)), ell((0, -.262, 1.128), (.142, .122, .056))]
+_M = [ell((0, -.235, 1.166), (.252, .126, .078)), ell((0, -.322, 1.186), (.118, .092, .052)), ell((0, -.262, 1.128), (.142, .122, .056))]
 
 
 def muzzle(p):
@@ -44,8 +45,8 @@ def head():
     for m, _ in SIDES:
         f.cut(ell(EYE * m, EYE_R + .001), .004)
         # brows: heavy, low at the nose, the upper lid under them
-        f.add(chain([A(.024, -.352, 1.280) * m, A(.056, -.362, 1.306) * m, A(.112, -.354, 1.350) * m, A(.172, -.316, 1.388) * m, A(.232, -.245, 1.402) * m], (.014, .024, .029, .026, .012)), .012)
-        f.add(chain([A(.040, -.340, 1.248) * m, A(.092, -.345, 1.236) * m, A(.150, -.324, 1.242) * m, A(.208, -.270, 1.276) * m], (.009, .012, .012, .008)), .014)
+        f.add(chain([A(.024, -.354, 1.276) * m, A(.062, -.366, 1.306) * m, A(.124, -.358, 1.352) * m, A(.186, -.316, 1.392) * m, A(.244, -.240, 1.406) * m], (.014, .024, .029, .026, .012)), .012)
+        f.add(chain([A(.044, -.340, 1.240) * m, A(.102, -.346, 1.226) * m, A(.164, -.322, 1.234) * m, A(.224, -.262, 1.272) * m], (.009, .012, .012, .008)), .014)
     g = lambda p: np.where(p[:, 1] < -.15, np.maximum(smile(p) - .0022, np.maximum(np.abs(p[:, 0] + .003) - .134, muzzle(p) - .02)), .05)
     f.cut(Shape(g, A(-.20, -.44, 1.13), A(.20, -.15, 1.22)), .008)
     for x, z in ((-.142, 1.186), (.140, 1.192)):                                     # dimples, the left one higher: a smirk
@@ -61,11 +62,11 @@ def ear_at(p):
     return h, q[:, 0] - .040 * np.sin(np.pi * np.clip(h, 0, 1)), q[:, 2]
 
 
-EAR, EAR_L = A(.292, -.030, 1.330), .745
-_U = norm(A(.175, .02, .99))
-_N = norm(A(.22, -1, .0) - _U * (A(.22, -1, .0) @ _U))
+EAR, EAR_L = A(.268, -.020, 1.300), .775
+_U = norm(A(.150, .02, .985))
+_N = norm(A(.46, -1, .0) - _U * (A(.46, -1, .0) @ _U))
 EAR_R = np.stack([np.cross(_U, _N), _U, _N], 1)                                    # x across (outward), y up it, z the way it faces
-EAR_W = np.array([(-.12, .054), (0, .116), (.12, .160), (.28, .184), (.44, .170), (.62, .128), (.80, .070), (.92, .028), (.985, .009), (1.0, .003), (1.1, .001)])
+EAR_W = np.array([(-.12, .050), (0, .116), (.12, .164), (.28, .190), (.44, .186), (.62, .148), (.80, .086), (.92, .036), (.985, .010), (1.0, .003), (1.1, .001)])
 
 
 def ear_shell(p, k=1.0, dz=0.0, up=0.0):
@@ -84,22 +85,23 @@ def ear(m):
     f.add(Shape(ear_shell, np.minimum(lo * m, hi * m), np.maximum(lo * m, hi * m)))
     f.add(chain([A(.190, -.090, 1.400) * m, A(.270, -.040, 1.480) * m], (.105, .100)), .05)
     f.cut(Shape(cup, np.minimum(lo * m, hi * m), np.maximum(lo * m, hi * m)), .008)
-    if m is not X:                                                                  # old scraps: two nicks in the right one's edge
-        for h, r in ((.30, .020), (.37, .013)):
-            c = (EAR + EAR_R @ A(np.interp(h, *EAR_W.T) + .040 * np.sin(np.pi * h) + .004, h * EAR_L, 0)) * m
-            f.cut(cone(c + A(-.02, -.1, 0), c + A(-.02, .1, 0), r, r), .003)
+    c = (EAR + EAR_R @ A(np.interp(.27, *EAR_W.T) + .040 * np.sin(np.pi * .27) + .006, .27 * EAR_L, 0)) * m               # an old scrap: a nick in its outer edge
+    f.cut(cone(c + A(0, -.16, 0), c + A(0, .16, 0), .026, .026), .003)
+    f.cut(cone(c - EAR_R[:, 0] * .034 * m + A(0, -.16, 0), c - EAR_R[:, 0] * .034 * m + A(0, .16, 0), .010, .010), .012)
     return f
 
 
-HAIR = [([(.060, -.300, 1.560), (.050, -.260, 1.690), (-.030, -.190, 1.770), (-.150, -.150, 1.810)], (.050, .080, .060, .003)),
-        ([(.080, -.250, 1.580), (.085, -.190, 1.720), (.040, -.110, 1.830), (-.040, -.060, 1.930)], (.060, .080, .056, .003)),
-        ([(-.030, -.290, 1.540), (-.110, -.270, 1.630), (-.200, -.230, 1.660), (-.300, -.200, 1.640)], (.055, .066, .044, .003)),
-        ([(-.060, -.200, 1.580), (-.120, -.160, 1.700), (-.190, -.110, 1.750), (-.260, -.070, 1.760)], (.060, .066, .044, .003)),
-        ([(.100, -.200, 1.570), (.140, -.130, 1.690), (.130, -.040, 1.770), (.080, .040, 1.830)], (.050, .066, .048, .003)),
-        ([(.020, -.120, 1.600), (.020, .000, 1.720), (.000, .090, 1.740), (-.030, .180, 1.720)], (.080, .078, .050, .003)),
-        ([(-.030, -.060, 1.590), (-.050, .060, 1.660), (-.050, .130, 1.610), (-.050, .190, 1.520)], (.080, .070, .046, .003)),
-        ([(.040, .010, 1.570), (.045, .100, 1.580), (.040, .145, 1.500), (.030, .165, 1.390)], (.075, .064, .044, .003)),
-        ([(-.010, .010, 1.500), (-.010, .110, 1.480), (-.012, .140, 1.400), (-.015, .150, 1.300)], (.070, .056, .040, .003))]
+HAIR = [([(.085, -.270, 1.540), (.070, -.290, 1.650), (-.010, -.235, 1.730), (-.090, -.215, 1.780), (-.120, -.205, 1.870)], (.050, .066, .056, .032, .002)),      # the crest
+        ([(.040, -.300, 1.540), (.010, -.310, 1.640), (-.085, -.270, 1.690), (-.165, -.240, 1.705), (-.205, -.225, 1.775)], (.046, .058, .050, .030, .002)),
+        ([(.010, -.310, 1.520), (-.040, -.325, 1.595), (-.130, -.290, 1.630), (-.215, -.255, 1.612), (-.275, -.235, 1.590)], (.042, .052, .046, .028, .002)),      # the front lock, down over the strap
+        ([(.120, -.220, 1.540), (.130, -.210, 1.650), (.105, -.150, 1.730), (.085, -.120, 1.790)], (.046, .058, .038, .002)),
+        ([(.060, -.180, 1.580), (.040, -.130, 1.700), (-.020, -.070, 1.760), (-.060, -.030, 1.830)], (.060, .066, .040, .002)),
+        ([(-.030, -.200, 1.590), (-.080, -.140, 1.680), (-.150, -.080, 1.715), (-.205, -.040, 1.760)], (.056, .056, .034, .002)),
+        ([(.080, -.090, 1.580), (.105, -.010, 1.665), (.120, .070, 1.690), (.140, .120, 1.740)], (.060, .058, .034, .002)),
+        ([(.000, -.080, 1.590), (.000, .030, 1.660), (-.030, .110, 1.660), (-.075, .165, 1.690)], (.070, .062, .038, .002)),
+        ([(.045, .020, 1.560), (.050, .125, 1.560), (.050, .170, 1.470), (.062, .176, 1.350)], (.058, .048, .034, .002)),                                       # down the back of his head
+        ([(-.045, .020, 1.560), (-.050, .125, 1.560), (-.052, .170, 1.480), (-.070, .178, 1.385)], (.058, .048, .034, .002)),
+        ([(.000, .040, 1.560), (.000, .140, 1.550), (.000, .185, 1.440), (-.006, .186, 1.300)], (.060, .048, .036, .002))]
 
 
 def tuft(t, n=16):
@@ -110,7 +112,7 @@ def tuft(t, n=16):
 def hair():
     f = Field((-.34, -.40, 1.26), (.26, .25, 1.96), .0044)
     for t in HAIR:
-        f.add(tuft(t), .007)
+        f.add(tuft(t, 22), .004)
     return f
 
 
@@ -133,36 +135,35 @@ def cheek(m):
 
 # --- Body ---------------------------------------------------------------------------------------------------------------
 def torso(voxel=.0045, far=.05, pad=0.0):
-    """The tunic's top: a trim chest, narrow at the belt, short sleeves."""
-    f = Field((-.33 - pad, -.36 - pad, .58 - pad), (.33 + pad, .10 + pad, 1.12 + pad), voxel, far)
-    f.add(ell((0, CY - .004, .915), (.146, .108, .120)))
+    """The tunic's top: a short barrel of a chest, short sleeves."""
+    f = Field((-.36 - pad, -.38 - pad, .27 - pad), (.36 + pad, .12 + pad, .66 + pad), voxel, far)
+    f.add(ell((0, CY - .006, .470), (.158, .128, .088)))
     for m, _ in SIDES:
-        f.add(ell(A(.064, CY - .052, .935) * m, (.074, .056, .060)), .022)                                                      # chest
-        f.add(cone(A(.05, CY + .010, 1.02) * m, (SH + A(-.010, 0, .012)) * m, .055, .054), .030)
-        f.add(ell((SH + A(.018, 0, -.004)) * m, (.066, .064, .058), frame(norm((EL - SH) * m), (0, 1, 0))), .018)               # sleeve caps
-        f.add(cone((SH + A(.012, 0, -.006)) * m, (SH + (EL - SH) * .30) * m, .058, .062), .010)
-    f.add(cone((0, CY, .86), (0, CY, .70), .112, .106), .040)
-    f.add(ell((0, CY, .655), (.128, .108, .070)), .030)
-    f.add(cone((0, CY, .98), (0, CY + .01, 1.09), .072, .066), .03)
+        f.add(ell(A(.062, CY - .062, .478) * m, (.076, .060, .050)), .026)                                                      # chest
+        f.add(cone(A(.05, CY + .008, .510) * m, (SH + A(-.012, 0, .004)) * m, .062, .060), .030)
+        f.add(ell((SH + A(.014, 0, -.006)) * m, (.068, .068, .062), frame(norm((EL - SH) * m), (0, 1, 0))), .018)               # sleeve caps
+        f.add(cone((SH + A(.010, 0, -.006)) * m, (SH + (EL - SH) * .42) * m, .062, .064), .010)
+    f.add(cone((0, CY, .45), (0, CY, .36), .136, .140), .040)
+    f.add(ell((0, CY, .325), (.158, .138, .056)), .030)
+    f.add(cone((0, CY, .53), (0, CY - .004, .60), .088, .084), .03)
     return f
 
 
 def legs(voxel=.0045, far=.05, pad=0.0):
-    """Trousers to under the knee, loose over the wraps."""
-    f = Field((-.34 - pad, -.34 - pad, .20 - pad), (.34 + pad, .12 + pad, .74 + pad), voxel, far)
-    f.add(ell((0, CY, .610), (.132, .110, .085)))
+    """Short baggy trousers to the shin."""
+    f = Field((-.36 - pad, -.34 - pad, .07 - pad), (.36 + pad, .12 + pad, .40 + pad), voxel, far)
+    f.add(ell((0, CY, .285), (.160, .134, .066)))
     for m, _ in SIDES:
-        f.add(chain([(HIP + A(-.050, -.006, .010)) * m, (HIP + A(-.018, -.012, -.090)) * m, (KNEE + A(0, -.018, .020)) * m], (.084, .088, .066)), .025)
-        f.add(ell((KNEE + A(.002, -.016, -.010)) * m, (.074, .076, .062)), .020)
-        f.add(cone((KNEE + A(.003, -.004, -.030)) * m, (KNEE + A(.008, .004, -.068)) * m, .066, .058), .012)
-        f.add(ell((HIP + A(.012, .030, -.070)) * m, (.070, .060, .090)), .02)
+        f.add(chain([(HIP + A(-.040, -.006, -.010)) * m, (HIP + A(.004, -.014, -.055)) * m, (KNEE + A(.002, -.014, .006)) * m], (.088, .090, .078)), .025)
+        f.add(ell((KNEE + A(.004, -.012, -.004)) * m, (.080, .080, .056)), .020)
+        f.add(cone((KNEE + A(.004, -.004, -.020)) * m, (KNEE + A(.007, .004, -.048)) * m, .072, .064), .012)
     return f
 
 
 def folds(v):
     s = np.abs(v[:, 0])
     o = np.arctan2(v[:, 1] - CY, s - .16)
-    k = smooth(.42, .33, v[:, 2]) * smooth(.24, .28, v[:, 2])
+    k = smooth(.25, .20, v[:, 2]) * smooth(.12, .15, v[:, 2])
     d = np.stack([(s - .175) * np.sign(v[:, 0]), v[:, 1] - CY, 0 * s], 1)
     d /= np.maximum(1e-6, np.linalg.norm(d, axis=1, keepdims=True))
     return v + d * (k * (.0040 * np.sin(v[:, 2] * 150 + 2.0 * np.sin(o * 2)) + .0025 * np.sin(o * 7 + v[:, 2] * 40)))[:, None]
@@ -175,11 +176,11 @@ def skirt():
     u = np.linspace(0, 1, k)
     front = np.abs((th - .28 + np.pi) % (2 * np.pi) - np.pi)                               # 0 in front
     side = np.exp(-((front - np.pi / 2 - .12) / .16) ** 2)
-    hem = np.where(front < np.pi / 2, .455 + .085 * np.minimum(1, front / .95), .470 + .070 * np.minimum(1, (np.pi - front) / .9)) + .055 * side
+    hem = np.where(front < np.pi / 2, .150 + .100 * np.minimum(1, front / .95), .170 + .080 * np.minimum(1, (np.pi - front) / .9)) + .030 * side
     V = []
     for i in range(n):
-        z = .700 + (hem[i] - .700) * u
-        out = .118 + .062 * u ** .8 + .006 * np.sin(5 * th[i] + 1) * u
+        z = .352 + (hem[i] - .352) * u
+        out = .146 + .062 * u ** .8 + .006 * np.sin(5 * th[i] + 1) * u
         x, y = np.sin(th[i]) * out * 1.10, CY - np.cos(th[i]) * out * .98
         V.append(np.stack([np.full(k, x) if np.isscalar(x) else x, y, z], 1))
     P = np.array(V)
@@ -197,25 +198,25 @@ def skirt():
     g = f[0]
     if np.cross(v[g[1]] - v[g[0]], v[g[2]] - v[g[0]]) @ o[0, 0] < 0:
         f = [g[::-1] for g in f]
-    a = np.array([(t, uu, sd, (hem[i] - .700)) for sd in (0, 1) for i, t in enumerate(front) for uu in u], float)
+    a = np.array([(t, uu, sd, (hem[i] - .352)) for sd in (0, 1) for i, t in enumerate(front) for uu in u], float)
     return v, f, a
 
 
 def arm():
     """Under the sleeve: his own furred arm, down into the gauntlet."""
     P = curve([SH + (EL - SH) * .15, SH + (EL - SH) * .55, EL, EL + (WR - EL) * .30], 26)
-    return P, curve([.054, .059, .055, .055], 26)
+    return P, curve([.056, .060, .058, .058], 26)
 
 
 def shin():
-    a, b = KNEE + A(.007, .002, -.050), ANK + A(0, .004, -.018)
+    a, b = KNEE + A(.007, .002, -.030), ANK + A(0, .004, -.012)
     t = np.linspace(0, 1, 40)
-    r = np.interp(t, (0, .05, .30, .62, .90, 1), (.056, .068, .074, .064, .057, .058))
-    r = r + .0035 * np.sin(t * np.pi * 2 * 5.5) * np.where(np.sin(t * np.pi * 2 * 5.5) > 0, 1, .3)       # the wraps
+    r = np.interp(t, (0, .30, .62, .90, 1), (.062, .068, .066, .062, .062))
+    r = r + .0035 * np.sin(t * np.pi * 2 * 3.5) * np.where(np.sin(t * np.pi * 2 * 3.5) > 0, 1, .3)       # the wraps
     return a + (b - a) * t[:, None], r
 
 
-D_FOOT = norm(A(.20, -.98, 0))
+D_FOOT = norm(A(.28, -.96, 0))
 S_FOOT = A(-D_FOOT[1], D_FOOT[0], 0)                                                # to his outside
 FO = A(ANK[0], ANK[1] + .006, 0)
 
@@ -224,15 +225,15 @@ def at_foot(u, w, z, m=X):
     return (FO + D_FOOT * u + S_FOOT * w + A(0, 0, z)) * m
 
 
-TOE = ((-.052, .150, .032), (.002, .172, .034), (.054, .148, .030))
+TOE = ((-.058, .138, .037), (.002, .158, .039), (.060, .136, .035))
 
 
 def shoe(m):
     q = np.array([at_foot(u, w, z, m) for u in (-.12, .28) for w in (-.13, .13) for z in (-.01, .20)])
     f = Field(q.min(0) - .02, q.max(0) + .02, .0038)
-    f.add(ell(at_foot(-.022, 0, .045, m), (.052, .058, .050)))
-    f.add(ell(at_foot(.070, .002, .040, m), (.066, .088, .042)), .03)
-    f.add(cone(at_foot(-.004, 0, .115, m), at_foot(.050, 0, .050, m), .052, .050), .03)
+    f.add(ell(at_foot(-.022, 0, .045, m), (.058, .064, .046)))
+    f.add(ell(at_foot(.070, .002, .040, m), (.074, .088, .044)), .03)
+    f.add(cone(at_foot(-.004, 0, .092, m), at_foot(.050, 0, .048, m), .058, .054), .03)
     for w, u, r in TOE:
         f.add(chain([at_foot(.090, w * .80, .040, m), at_foot(u - .015, w * 1.04, .040, m), at_foot(u + .020, w * 1.12, .030, m)], (r, r * .98, r * .80)), .008)
     f.keep(lambda p: -p[:, 2], .008)
@@ -242,8 +243,8 @@ def shoe(m):
 def toe_claws(m):
     out = []
     for w, u, r in TOE:
-        P = curve([at_foot(u - .002, w * 1.07, .040, m), at_foot(u + .034, w * 1.15, .042, m), at_foot(u + .066, w * 1.22, .026, m), at_foot(u + .088, w * 1.27, .004, m)], 12)
-        out.append(tube(P, np.maximum(.002, curve([.021, .0235, .016, .002], 12)), 12, side=(0, 0, 1)))
+        P = curve([at_foot(u - .002, w * 1.07, .040, m), at_foot(u + .034, w * 1.15, .042, m), at_foot(u + .064, w * 1.20, .028, m), at_foot(u + .084, w * 1.24, .005, m)], 12)
+        out.append(tube(P, np.maximum(.002, curve([.027, .0300, .021, .003], 12)), 12, side=(0, 0, 1)))
     return out
 
 
@@ -252,7 +253,7 @@ HD = norm(A(.40, -.06, -.90))
 HF = norm(A(0, -1, 0) - HD * (A(0, -1, 0) @ HD))
 HN = np.cross(HD, HF)
 HN = HN if HN[0] < 0 else -HN
-BIG = 1.13
+BIG = 1.02
 hp = lambda d, n, f: HA + (HD * d + HN * n + HF * f) * BIG
 FING = ((.046, .0215, .010), (.004, .0225, .016), (-.037, .0205, .006))              # forward, how thick, how much longer
 CLAW_AT = [[hp(.138 + l, .046, w * 1.16), hp(.160 + l, .060, w * 1.20), hp(.176 + l, .083, w * 1.22), hp(.180 + l, .108, w * 1.22)] for w, r, l in FING] + [[hp(.094, .068, .080), hp(.114, .082, .082), hp(.128, .100, .076), hp(.132, .120, .066)]]
@@ -271,18 +272,18 @@ def fist():
 
 
 def hand_claws():
-    return [tube(curve(P, 11), np.maximum(.0016, curve(np.array([.0155, .0165, .0110, .0016]) * k, 11)), 10, side=HF) for P, k in zip(CLAW_AT, (1, 1.05, .95, .95))]
+    return [tube(curve(P, 11), np.maximum(.0016, curve(np.array([.0205, .0220, .0150, .0020]) * k, 11)), 10, side=HF) for P, k in zip(CLAW_AT, (1, 1.05, .95, .95))]
 
 
 def collar():
     """The scarf: loose wraps of dark red cloth with a fold hanging on his chest."""
-    f = Field((-.27, -.40, .86), (.27, .15, 1.15), .0044)
+    f = Field((-.30, -.42, .42), (.30, .16, .70), .0044)
     th = np.linspace(0, 2 * np.pi, 41)
-    for z, rx, ry, r, sag, tilt in ((1.045, .100, .092, .022, .012, .008), (1.018, .124, .110, .029, .022, -.010), (.990, .150, .126, .024, .034, .016)):
+    for z, rx, ry, r, sag, tilt in ((.586, .114, .106, .026, .008, .006), (.556, .140, .128, .031, .016, -.008), (.532, .166, .146, .026, .026, .012)):
         P = np.stack([np.sin(th) * rx, CY - .006 - np.cos(th) * ry, z - sag * np.maximum(0, np.cos(th)) + tilt * np.sin(th)], 1)
         f.add(chain(P, r * (1 + .12 * np.sin(3 * th + z * 40))), .005)
-    f.add(chain([(-.100, -.225, .985), (-.020, -.265, .950), (.060, -.258, .942), (.150, -.205, .972)], (.018, .022, .024, .016)), .012)
-    f.add(ell((.008, .000, 1.050), (.046, .036, .040)), .012)                       # the knot at his nape
+    f.add(chain([(-.110, -.250, .528), (-.020, -.290, .492), (.066, -.282, .486), (.160, -.225, .514)], (.019, .024, .026, .017)), .012)
+    f.add(ell((.008, .022, .568), (.050, .038, .040)), .012)                       # the knot at his nape
     return f
 
 
@@ -323,9 +324,9 @@ def tail_of_scarf(pts, w, twist):
 
 
 # --- Wings: up off his shoulders to a clawed wrist, long fingers down ---------------------------------------------------------------
-W_ROOT, W_BEND, W_TOP = A(.070, .010, .985), A(.170, .085, 1.050), A(.300, .130, 1.130)
-FINGERS = [np.array([W_TOP, (.450, .175, 1.040), (.565, .180, .830), (.630, .140, .490)]), np.array([W_TOP, (.375, .195, .990), (.430, .205, .800), (.445, .165, .560)]),
-           np.array([W_TOP, (.300, .185, .980), (.312, .185, .800), (.290, .140, .610)]), np.array([W_TOP, W_BEND, (.080, .030, .880), (.085, .035, .700)])]
+W_ROOT, W_BEND, W_TOP = A(.060, .000, .490), A(.250, .060, .560), A(.470, .110, .690)
+FINGERS = [np.array([W_TOP, (.690, .200, .620), (.830, .270, .450), (.890, .310, .215)]), np.array([W_TOP, (.560, .200, .560), (.605, .250, .390), (.600, .270, .215)]),
+           np.array([W_TOP, (.440, .165, .560), (.425, .185, .430), (.400, .175, .300)]), np.array([W_TOP, W_BEND, (.080, .020, .440), (.085, .020, .350)])]
 
 
 def wing(m):
@@ -360,11 +361,11 @@ def wing(m):
     v = np.array(V) * m
     if m is not X:
         f = [x[::-1] for x in f]
-    rods = [tube(curve([W_ROOT, W_BEND, W_TOP], 18) * m, curve([.034, .032, .026], 18), 12)]
+    rods = [tube(curve([W_ROOT, W_BEND, W_TOP], 18) * m, curve([.036, .030, .025], 18), 12)]
     for F, r in zip(FINGERS[:3], ((.024, .019, .013, .003), (.017, .013, .009, .003), (.017, .013, .009, .003))):
         rods.append(tube(curve(F, 26) * m, np.maximum(.003, curve(r, 26)), 9))
     c = W_TOP + A(-.004, -.004, .012)
-    claw = tube(curve([c, c + A(-.006, -.010, .030), c + A(.010, -.030, .056), c + A(.034, -.052, .060)], 11) * m, np.maximum(.0018, curve([.019, .0175, .011, .0018], 11)), 10)
+    claw = tube(curve([c, c + A(-.016, -.010, .024), c + A(-.012, -.034, .040), c + A(.010, -.058, .034)], 11) * m, np.maximum(.0018, curve([.024, .0225, .015, .0018], 11)), 10)
     return (v, f, np.array(a, float)), rods, claw
 
 
@@ -372,7 +373,7 @@ def wing(m):
 K = lambda *c: tuple(np.array(c, float) / 255)
 GREY, DARK, STEEL, GOLD, DGOLD = K(74, 70, 75), K(50, 46, 52), K(100, 95, 99), K(150, 112, 56), K(112, 80, 40)
 LEATHER = K(88, 58, 60)
-GLOW, GLOW_HI, GLOW_LO, HOLE = K(150, 40, 232), K(238, 176, 255), K(98, 22, 168), K(40, 32, 42)
+GLOW, GLOW_HI, GLOW_LO, HOLE = K(150, 40, 232), K(222, 140, 250), K(98, 22, 168), K(40, 32, 42)
 
 
 def lens(g, o, R, r, h, bone, P, rim=GREY, lip=STEEL):
@@ -405,24 +406,24 @@ def can(g, c, out, bone, k=.80):
 
 
 def goggles():
-    """In head space."""
     g = Hard(NAMES)
+    k = HS
     for mi, m in ((False, X), (True, MIRROR)):
         P = dict(mirror=mi)
-        ax = norm(A(.34, -.90, .22))
-        o = A(.146, -.312, 1.520)
+        ax = norm(A(.30, -.92, .20))
+        o = hs(A(.146, -.318, 1.532))
         R = frame(ax, (0, 0, 1))
-        g.tube(o - ax * .045, o + ax * .006, .082, .090, DARK, 'head', n=28, c=.006, **P)
-        lens(g, o + ax * .022, R, .096, .026, 'head', P, GOLD, DGOLD)
+        g.tube(o - ax * .060, o + ax * .006, .092, .106, DARK, 'head', n=32, c=.007, **P)
+        lens(g, o + ax * .024, R, .114, .030, 'head', P, GOLD, DGOLD)
         n = norm(A(.93, -.30, .10))
         B = np.stack([norm(np.cross(A(0, 0, 1), n)), A(0, 0, 1), n], 1)
         B[:, 1] = np.cross(B[:, 2], B[:, 0])
-        c = A(.262, -.130, 1.462)
-        g.slab(octagon(.036, .044, .008), .012, .005, c, B, GOLD, 'head', **P)
-        g.tube(c + n * .008, c + n * .017, .011, .009, DGOLD, 'head', n=12, c=.002, **P)
-    g.box(A(0, -.372, 1.512), (.050, .022, .020), .006, np.eye(3), DARK, 'head')
-    b = A(0, .128, 1.420)
-    for x, z, w, h in ((-.040, 0, .009, .042), (.040, 0, .009, .042), (0, .034, .048, .008), (0, -.034, .048, .008)):       # the buckle behind
+        c = hs(A(.262, -.140, 1.464)) + n * .021
+        g.slab(octagon(.040, .046, .009), .013, .005, c, B, GOLD, 'head', **P)
+        g.tube(c + n * .010, c + n * .020, .012, .010, DGOLD, 'head', n=12, c=.002, **P)
+    g.box(hs(A(0, -.376, 1.524)), (.062 * k, .024, .022), .006, np.eye(3), DARK, 'head')
+    b = hs(A(0, .158, 1.420)) + A(0, .020, 0)
+    for x, z, w, h in ((-.044, 0, .009, .046), (.044, 0, .009, .046), (0, .038, .052, .008), (0, -.038, .052, .008)):       # the buckle behind
         g.box(b + A(x, 0, z), (w, .008, h), .003, np.eye(3), GOLD, 'head')
     return g
 
@@ -434,7 +435,7 @@ def buckle(g, q, n, up, w, h, bone, **P):
     B = np.stack([np.cross(up, n), up, n], 1)
     t = w * .20
     for x, y, a, b in ((-w + t / 2, 0, t / 2, h), (w - t / 2, 0, t / 2, h), (0, h - t / 2, w, t / 2), (0, -h + t / 2, w, t / 2)):
-        g.box(q + B @ A(x, y, 0), (a, b, t * .55), t * .22, B, GOLD, bone, **P)
+        g.box(q + B @ A(x, y, 0), (a, b, t * .8), t * .22, B, GOLD, bone, **P)
     g.box(q + B @ A(-w * .15, 0, .001), (w * .80, t * .35, t * .35), t * .12, B, DGOLD, bone, **P)
 
 
@@ -445,15 +446,16 @@ def on(fn, p):
 
 def belt(fn):
     g = Hard(NAMES)
-    q, n = on(fn, (.010, -.300, .700))
-    buckle(g, q + n * .019, n, A(0, 0, 1), .034, .030, 'hips')
-    for x, y in ((-.082, -.240), (-.128, -.205)):
-        q, n = on(fn, (x, y, .700))
+    BZ = .352
+    q, n = on(fn, (-.020, -.330, BZ))
+    buckle(g, q + n * .019, n, A(0, 0, 1), .036, .032, 'hips')
+    for x, y in ((.050, -.320), (.108, -.290)):
+        q, n = on(fn, (x, y, BZ))
         n = norm(A(n[0], n[1], 0))
-        can(g, A(q[0], q[1], .672) + n * .042, n, 'hips')
-        g.box(A(q[0], q[1], .705) + n * .014, (.020, .010, .024), .004, frame(A(0, 0, 1), n) @ np.array([[1, 0, 0], [0, 0, 1], [0, 1, 0.0]]), LEATHER, 'hips')
-    q, n = on(fn, (-.092, -.262, .925))                                             # on the chest strap
-    buckle(g, q + n * .020, n, norm(A(.55, 0, -.80)), .030, .030, 'chest')
+        can(g, A(q[0], q[1], BZ - .012) + n * .046, n, 'hips', .92)
+        g.box(A(q[0], q[1], BZ + .004) + n * .014, (.020, .010, .024), .004, frame(A(0, 0, 1), n) @ np.array([[1, 0, 0], [0, 0, 1], [0, 1, 0.0]]), LEATHER, 'hips')
+    q, n = on(fn, (-.088, -.300, .458))                                             # on the chest strap
+    buckle(g, q + n * .027, n, norm(A(.55, 0, -.80)), .034, .034, 'chest')
     return g
 
 
@@ -467,41 +469,41 @@ def gauntlets():
         P = dict(mirror=mi)
         L = 'lowerarm' + s
         at = lambda t: EL + ax * ln * t
-        g.tube(at(.10), at(.80), .060, .066, DARK, L, n=36, c=.006, x=out, **P)
-        g.tube(at(.06), at(.20), .066, .068, GREY, L, n=36, c=.006, x=out, **P)
-        g.tube(at(.78), at(.90), .068, .064, GREY, L, n=36, c=.007, x=out, **P)
-        g.tube(at(.92), at(1.02), .060, .054, DARK, L, n=36, c=.006, x=out, **P)
+        g.tube(at(.12), at(.84), .068, .072, DARK, L, n=36, c=.006, x=out, **P)
+        g.tube(at(.06), at(.24), .074, .076, GREY, L, n=36, c=.006, x=out, **P)
+        g.tube(at(.80), at(.95), .076, .071, GREY, L, n=36, c=.007, x=out, **P)
+        g.tube(at(.95), at(1.06), .066, .059, DARK, L, n=36, c=.006, x=out, **P)
         B = np.stack([ax, np.cross(out, ax), out], 1)
         c = at(.44)
         Q = frame(out, ax)
-        g.tube(c + out * .020, c + out * .074, .076, .084, DARK, L, n=40, c=.006, x=ax, **P)
-        lens(g, c + out * .088, Q, .090, .022, L, P, GREY, STEEL)
+        g.tube(c + out * .020, c + out * .078, .078, .088, DARK, L, n=40, c=.006, x=ax, **P)
+        lens(g, c + out * .094, Q, .096, .025, L, P, GREY, STEEL)
         for a in (.0, 1.9, 3.3, 4.6):                                               # clamps round the lens
             r = ax * np.cos(a) + np.cross(out, ax) * np.sin(a)
-            g.box(c + r * .088 + out * .080, (.013, .010, .022), .003, np.stack([np.cross(out, r), out, -r], 1) if np.linalg.det(np.stack([np.cross(out, r), out, -r], 1)) > 0 else np.stack([np.cross(r, out), out, -r], 1), GOLD, L, **P)
-        for t, a in ((.85, .5), (.85, 2.3), (.85, -1.4)):
+            g.box(c + r * .094 + out * .086, (.013, .010, .022), .003, np.stack([np.cross(out, r), out, -r], 1) if np.linalg.det(np.stack([np.cross(out, r), out, -r], 1)) > 0 else np.stack([np.cross(r, out), out, -r], 1), GOLD, L, **P)
+        for t, a in ((.87, .5), (.87, 2.3), (.87, -1.4)):
             r = out * np.cos(a) + np.cross(ax, out) * np.sin(a)
-            g.box(at(t) + r * .066, (.022, .020, .009), .003, np.stack([ax, np.cross(r, ax), r], 1), GOLD, L, **P)
-            g.tube(at(t) + r * .072, at(t) + r * .080, .0065, .005, DGOLD, L, n=10, c=.0012, **P)
+            g.box(at(t) + r * .075, (.020, .020, .009), .003, np.stack([ax, np.cross(r, ax), r], 1), GOLD, L, **P)
+            g.tube(at(t) + r * .081, at(t) + r * .089, .0065, .005, DGOLD, L, n=10, c=.0012, **P)
         # strapped shins: a buckle outside the lower strap; the knee's plate
-        k = A(KNEE[0] + .012, ANK[1] - .046, .215)
-        buckle(g, k + A(.010, -.018, 0), norm(A(.35, -.94, 0)), A(0, 0, 1), .024, .020, 'lowerleg' + s, **P)
+        k = A(ANK[0] + .008, ANK[1] - .064, .118)
+        buckle(g, k + A(.010, -.018, 0), norm(A(.35, -.94, 0)), A(0, 0, 1), .027, .023, 'lowerleg' + s, **P)
     return g
 
 
 def straps(ft, fl):
     out = []
     th = np.linspace(0, 2 * np.pi, 34)
-    out.append(('belt', 'strap', band(ft, np.stack([np.sin(th) * .15, CY - np.cos(th) * .15, np.full(34, .705)], 1), .0240, .012, n=56), lambda p: rig.only(p, 'hips')))
+    out.append(('belt', 'strap', band(ft, np.stack([np.sin(th) * .17, CY - np.cos(th) * .17, np.full(34, .352)], 1), .0270, .012, n=56), lambda p: rig.only(p, 'hips')))
     # over his right shoulder, across the chest, under the left arm and round
-    P = [(-.125, -.100, 1.045), (-.130, -.200, 1.000), (-.095, -.262, .930), (-.010, -.275, .865), (.090, -.235, .805), (.150, -.130, .790), (.110, -.010, .830), (.000, .010, .920), (-.095, -.020, 1.005), (-.120, -.060, 1.045)]
+    P = [(-.120, -.100, .560), (-.132, -.200, .520), (-.095, -.285, .466), (-.010, -.300, .430), (.095, -.262, .398), (.160, -.130, .388), (.120, .000, .410), (.000, .030, .452), (-.095, .000, .510), (-.118, -.050, .552)]
     out.append(('sling', 'strap', band(ft, P, (.026, .032, .046, .056, .042, .026, .022, .022, .024, .024), .012, n=70), rig.trunk))
     for m, s in SIDES:
-        for z, w in ((.222, .0150), (.165, .0150)):
+        for z, w in ((.118, .0170),):
             c = KNEE + (ANK - KNEE) * ((KNEE[2] - z) / (KNEE[2] - ANK[2])) + A(.004, .004, 0)
-            r = .076 if z > .2 else .067
+            r = .074
             R = np.stack([c * 1.0 + A(np.sin(t) * r, -np.cos(t) * r, 0) for t in th])
-            f = cone(c + A(0, 0, .06), c - A(0, 0, .06), r - .002, r - .002)
+            f = cone(c + A(0, 0, .05), c - A(0, 0, .05), r - .002, r - .002)
             v, q, a = band(f, R, w, .008, n=30)
             v = v * m
             out.append(('gaiter%d%s' % (int(z * 1000), s), 'strap', (v, q if m is X else [x[::-1] for x in q], a), lambda p, s=s: rig.only(p, 'lowerleg' + s)))
@@ -509,10 +511,10 @@ def straps(ft, fl):
 
 
 def kneepad(m):
-    c = KNEE + A(.004, -.084, .000)
-    f = Field((np.minimum(c * m, c * m) - .10), c * m + .10, .0032)
-    f.add(ell(c * m, (.048, .020, .056)))
-    f.add(ell((c + A(0, -.006, .006)) * m, (.034, .020, .040)), .004)
+    c = KNEE + A(.012, -.090, .004)
+    f = Field(c * m - .11, c * m + .11, .0032)
+    f.add(ell(c * m, (.056, .022, .058)))
+    f.add(ell((c + A(0, -.006, .006)) * m, (.040, .021, .042)), .004)
     return f
 
 
@@ -538,12 +540,12 @@ def parts():
     for m, _ in SIDES:
         g.cut(chain([A(.0190, -.449, 1.234) * m, A(.0230, -.446, 1.222) * m], (.0058, .0070)), .003)
     top('nose', 'nose', g, 700, hd, texels=1.8)
-    for x in (-.088, .088):
+    for x in (-.062,):
         v, f, a = tube(curve([(x, -.372, 1.164), (x * 1.01, -.386, 1.146), (x, -.386, 1.127)], 8), np.array([.0105, .0105, .0096, .0084, .0068, .0050, .0030, .0008]), 10)
         raw('fang%d' % (x > 0), 'claw', (hs(v), f, a), hd, texels=.9)
     for m, s in SIDES:
         top('cheek_' + s[1], 'cheek', cheek(m), 1500, hd, texels=1.3)
-        top('ear_' + s[1], 'ear', ear(m), 3000, lambda p, s=s: rig.blend(p, 'head', 'ear' + s, (np.asarray(p)[:, 2] - 1.285) / .10), texels=1.1)
+        top('ear_' + s[1], 'ear', ear(m), 3000, lambda p, s=s: rig.blend(p, 'head', 'ear' + s, (np.asarray(p)[:, 2] - .980) / .17), texels=1.1)
         g = Field(EYE * m - .105, EYE * m + .105, .0045)
         top('eye_' + s[1], 'eyes', g.add(ell(EYE * m, EYE_R)), 700, hd, texels=2.4)
         P, r = arm()
@@ -569,18 +571,18 @@ def parts():
     v, f = legs().mesh()
     put('legs', 'suit', folds(np.asarray(v, float)), f, 3800, skin=rig.legs, texels=.85)
     raw('skirt', 'skirt', skirt(), rig.skirt, texels=.95)
-    neck = lambda p: rig.blend(p, 'chest', 'head', (np.asarray(p)[:, 2] - 1.055) / .10)
+    neck = lambda p: rig.blend(p, 'chest', 'head', (np.asarray(p)[:, 2] - .560) / .07)
     put('collar', 'scarf', *collar().mesh(), 3200, skin=neck, texels=1.0)
-    for s, pts, w, tw in (('.r', [(-.004, .010, 1.055), (-.030, .075, 1.020), (-.055, .120, .900), (-.075, .135, .760), (-.095, .120, .610)], (.026, .044, .054, .058, .050), .25),
-                          ('.l', [(.014, .010, 1.045), (.040, .080, .990), (.062, .115, .880), (.080, .120, .770), (.092, .105, .670)], (.024, .038, .046, .048, .040), -.25)):
-        raw('scarf' + s, 'scarf', tail_of_scarf(pts, w, tw), lambda p, s=s: rig.blend(p, 'chest', 'scarf' + s, (np.asarray(p)[:, 1] + .02) / .08), texels=.8)
+    for s, pts, w, tw in (('.r', [(-.004, .035, .570), (-.030, .110, .545), (-.055, .160, .460), (-.072, .180, .350), (-.088, .170, .235)], (.028, .048, .058, .062, .054), .25),
+                          ('.l', [(.014, .035, .562), (.034, .110, .525), (.040, .155, .440), (.052, .165, .350), (.060, .155, .270)], (.026, .040, .048, .050, .042), -.25)):
+        raw('scarf' + s, 'scarf', tail_of_scarf(pts, w, tw), lambda p, s=s: rig.blend(p, 'chest', 'scarf' + s, (np.asarray(p)[:, 1] - .01) / .08), texels=.8)
     ft, fl = torso(.006, .12, .06).fn(), legs(.006, .12, .06).fn()
     for n, painter, mesh, w in straps(ft, fl):
         raw(n, painter, mesh, w, texels=.95)
     P = np.array([(np.sin(t) * .27, -.115 - np.cos(t) * .235, 1.505 - .085 * (.5 - .5 * np.cos(t))) for t in np.linspace(0, 2 * np.pi, 40)])
-    v, f, a = band(skull(.007, .15, .06).fn(), P, .0300, .016, n=64)
+    v, f, a = band(skull(.007, .15, .06).fn(), P, .0300, .013, n=64)
     raw('goggle_strap', 'strap', (hs(v), f, a), hd)
     for n, g in (('goggles', goggles()), ('belt_metal', belt(ft)), ('gauntlets', gauntlets())):
         v, f, a, w = g.done()
-        put(n, 'gear', hs(v) if n == 'goggles' else v, f, 0, w=w, attr=a, texels=1.15 if n == 'goggles' else .95)
+        put(n, 'gear', v, f, 0, w=w, attr=a, texels=1.15 if n == 'goggles' else .95)
     return out

@@ -98,7 +98,7 @@ namespace BrawlCircuit
                 var plate = new Rect(nx, 860, 800, 110);
                 HTex(new Rect(plate.x, plate.y + 100, plate.width, 8), Tex(Color.white), col);
                 HText(plate, FighterName(id).ToUpperInvariant(), 96, Color.white, s == 0 ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight);
-                string who = p.control == "cpu" ? "CPU" : !string.IsNullOrEmpty(p.tag) ? p.tag : "P" + (s + 1);
+                string who = p.control == "cpu" ? "CPU  LEVEL " + p.cpuLevel : !string.IsNullOrEmpty(p.tag) ? p.tag : "P" + (s + 1);
                 HText(new Rect(nx, 970, 800, 60), who, 44, col, s == 0 ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight);
             }
             float vk = game.reducedMotion ? 1 : Mathf.Clamp01((t - VsSlide * 0.6f) / 0.2f);
@@ -133,7 +133,7 @@ namespace BrawlCircuit
             for (int s = 0; s < n; s++)
             {
                 var p = game.players[s];
-                string name = FighterName(p.charId).ToUpperInvariant(), who = p.control == "cpu" ? "CPU" : !string.IsNullOrEmpty(p.tag) ? p.tag : "P" + (s + 1);
+                string name = FighterName(p.charId).ToUpperInvariant(), who = p.control == "cpu" ? "CPU  LEVEL " + p.cpuLevel : !string.IsNullOrEmpty(p.tag) ? p.tag : "P" + (s + 1);
                 HText(new Rect(s * w, 850, w, 110), name, HFit(name, 92, w - 50), Color.white);
                 HText(new Rect(s * w, 955, w, 60), who, 44, SeatColor(s));
             }

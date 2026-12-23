@@ -160,6 +160,7 @@ namespace BrawlCircuit
             if (keysFree && keys != null && (keys.enterKey.wasPressedThisFrame || keys.spaceKey.wasPressedThisFrame) && JoinHand(new PickHand())) return false;
             if (TagClaimPad()) return false;
             if (PickSeatsPressed()) return false;
+            PickLevelPressed();
             for (int h = 0; h < pick.Count; h++)
             {
                 var hand = hands[h];
@@ -206,6 +207,7 @@ namespace BrawlCircuit
             int s = pick.Add();
             hands[s] = null;
             pickSkin[s] = -1;
+            PickLevels[s] = PickLevels[s - 1];
             tagMenus[s].open = false;
             HubSfx("pick_select");
         }
@@ -216,7 +218,7 @@ namespace BrawlCircuit
             if (!pick.Remove(seat)) return;
             PickTag(0); // (the names read in)
             int last = PickFlow.MaxSeats - 1;
-            for (int s = seat; s < last; s++) { hands[s] = hands[s + 1]; pickSkin[s] = pickSkin[s + 1]; pickTags[s] = pickTags[s + 1]; }
+            for (int s = seat; s < last; s++) { hands[s] = hands[s + 1]; pickSkin[s] = pickSkin[s + 1]; pickTags[s] = pickTags[s + 1]; PickLevels[s] = PickLevels[s + 1]; }
             hands[last] = null;
             pickSkin[last] = -1;
             pickTags[last] = NameTags.Seat(last);
@@ -247,6 +249,60 @@ namespace BrawlCircuit
             if (remove && PickMany)
                 for (int s = pick.Count - 1; s > 0; s--) if (pick.seats[s].cpu) { PickRemove(s); return true; }
             return false;
+        }
+
+        // --- CPU LEVEL, 1 (gentle) to 9 (as good as it gets), each computer player's own; kept between runs. The arrows on its plate,
+        // or LT / RT, or 1-9 on the keyboard for the CPU P1 is on.
+        const string PrefCpuLevels = "bc.cpuLevels";
+        int[] pickLevels;
+        int[] PickLevels
+        {
+            get
+            {
+                if (pickLevels != null) return pickLevels;
+                pickLevels = new[] { 5, 5, 5, 5 };
+                var saved = PlayerPrefs.GetString(PrefCpuLevels, "").Split(',');
+                for (int s = 0; s < pickLevels.Length && s < saved.Length; s++)
+                    if (int.TryParse(saved[s], out int v)) pickLevels[s] = Mathf.Clamp(v, 1, 9);
+                return pickLevels;
+            }
+        }
+
+        void SetPickLevel(int seat, int level)
+        {
+            level = Mathf.Clamp(level, 1, 9);
+            if (PickLevels[seat] == level) return;
+            PickLevels[seat] = level;
+            PlayerPrefs.SetString(PrefCpuLevels, string.Join(",", PickLevels));
+            HubSfx("pick_move", 0.55f);
+        }
+
+        // The CPU the level buttons change: the one P1 is picking for, else the first (-1: none, or training's dummy).
+        int LevelSeat()
+        {
+            if (pickTraining) return -1;
+            int at = pick.Active(0);
+            if (at > 0 && pick.seats[at].cpu) return at;
+            for (int s = 1; s < pick.Count; s++) if (pick.seats[s].cpu) return s;
+            return -1;
+        }
+
+        void PickLevelPressed()
+        {
+            int s = LevelSeat();
+            if (s < 0) return;
+            var h = hands[0];
+            if (h?.pad != null && !TagMenuOpen(0))
+            {
+                var mi = Controllers.PollMenu(h.pad);
+                if (mi.stocksDown) SetPickLevel(s, PickLevels[s] - 1);
+                if (mi.stocksUp) SetPickLevel(s, PickLevels[s] + 1);
+            }
+            foreach (var m in tagMenus) if (m.open) return; // (numbers go in the name)
+            var kb = Keyboard.current;
+            if (kb == null) return;
+            for (int d = 1; d <= 9; d++)
+                if (kb[Key.Digit1 + (d - 1)].wasPressedThisFrame || kb[Key.Numpad1 + (d - 1)].wasPressedThisFrame) SetPickLevel(s, d);
         }
 
         // One player's input. True: start the match.
@@ -322,7 +378,7 @@ namespace BrawlCircuit
             {
                 bool cpu = pick.seats[s].cpu;
                 game.players.Add(new PlayerSetup { charId = pick.seats[s].pick, control = cpu ? "cpu" : Control(hands[s]), team = s,
-                                                   cpuLevel = pickTraining ? 0 : 5, tag = cpu ? "" : PickTag(s), preset = cpu ? "" : PickTag(s), skin = PickAlt(s) });
+                                                   cpuLevel = pickTraining ? 0 : PickLevels[s], tag = cpu ? "" : PickTag(s), preset = cpu ? "" : PickTag(s), skin = PickAlt(s) });
             }
             game.stageId = st[pickStage % st.Count];
             game.stageBf = false;
@@ -440,11 +496,17 @@ namespace BrawlCircuit
 
             for (int s = 0; s < pick.Count; s++) if (s == 0 || !solo) DrawPickPanel(s, SeatPanel(s));
             // ADD PLAYER: under the CPU (solo), in the middle (versus), in the fourth panel's place (three players)
+            if (solo && pick.seats[1].cpu) DrawLevel(1, new Rect(1545, 878, 330, 60));
             if (PickCanAdd) DrawAddPlayer(solo ? new Rect(1545, 790, 330, 76) : PickMany ? new Rect(SeatPanel(3).x + 10, 826, 420, 112) : new Rect(765, 902, 390, 72));
             for (int s = 0; s < pick.Count; s++)
             {
                 DrawTagPlate(s, SeatPanel(s));
                 if (PickMany && pick.seats[s].cpu) DrawRemove(s, SeatPanel(s));
+                if (!solo && pick.seats[s].cpu)
+                {
+                    var sp = SeatPanel(s);
+                    DrawLevel(s, PickMany ? new Rect(sp.x + 206, sp.y - 58, 224, 50) : new Rect(sp.xMax - 320, sp.y - 58, 300, 50));
+                }
             }
             if (pick == null) return;
             for (int s = 0; s < pick.Count; s++) DrawTagMenu(s, SeatPanel(s));
@@ -483,7 +545,28 @@ namespace BrawlCircuit
         void DrawAddPlayer(Rect r) { if (PickButton(r, "start", "+", "ADD PLAYER", 48)) PickAdd(); }
 
         // A CPU's REMOVE, where a player's NAME plate would be.
-        void DrawRemove(int s, Rect panel) { if (PickButton(new Rect(panel.x + 20, panel.y - 58, 220, 50), "select", "-", "REMOVE", 30)) PickRemove(s); }
+        void DrawRemove(int s, Rect panel) { if (PickButton(new Rect(panel.x + 10, panel.y - 58, 190, 50), "select", "-", "REMOVE", 30)) PickRemove(s); }
+
+        // A CPU's LEVEL plate: an arrow each side for the mouse; brighter on the one the buttons change.
+        void DrawLevel(int s, Rect r)
+        {
+            if (pickTraining) return;
+            var e = Event.current;
+            int lv = PickLevels[s];
+            bool mine = LevelSeat() == s;
+            KitSlice(r, mine ? "button-small-focused" : "button-small-idle", Mathf.Min(0.7f, r.height / 130f));
+            for (int d = -1; d <= 1; d += 2)
+            {
+                bool can = d < 0 ? lv > 1 : lv < 9;
+                var hit = new Rect(d < 0 ? r.x : r.xMax - r.width * 0.3f, r.y, r.width * 0.3f, r.height);
+                float z = r.height * 0.56f * (can && hubMouse && hit.Contains(e.mousePosition) ? 1.2f : 1);
+                HTex(new Rect((d < 0 ? r.x + 30 : r.xMax - 30) - z / 2, r.center.y - z / 2, z, z), KitIcon(d < 0 ? "arrow-left" : "arrow-right", true), can ? Color.white : A(Color.white, 0.25f), ScaleMode.ScaleToFit);
+                if (e.type != EventType.MouseDown || e.button != 0 || !hit.Contains(e.mousePosition)) continue;
+                SetPickLevel(s, lv + d);
+                e.Use();
+            }
+            HText(new Rect(r.x + 48, r.y, r.width - 96, r.height), "LEVEL " + lv, HFit("LEVEL " + lv, 36, r.width - 100), lv >= 8 ? HP1 : lv >= 5 ? LAmber : HReady);
+        }
 
         readonly float[] pickReadyAt2 = { -10, -10, -10, -10 };
 
@@ -846,14 +929,14 @@ namespace BrawlCircuit
                 if (head != null) HTex(new Rect(cr.x, cr.y, 50, 50), head, Color.white, ScaleMode.ScaleToFit);
                 HText(new Rect(cr.x + 54, cr.y, cr.width - 54, cr.height), pal.ToUpperInvariant(), HFit(pal.ToUpperInvariant(), 26, cr.width - 74), Color.white, TextAnchor.MiddleLeft, false);
                 if (!seat.ready && !(cpu && pick.Active(0) != s))
-                    HBody(new Rect(r.x, r.yMax + 2, r.width, 30), "LB / RB  (Q / E):  COLOUR", 22, HSilver);
+                    HBody(new Rect(r.x, r.yMax + 2, r.width, 30), "LB / RB  (Q / E):  COLOUR" + (cpu && !pickTraining ? "     LT / RT  (1 - 9):  LEVEL" : ""), many && cpu ? 18 : 22, HSilver);
             }
             if (cpu && !many)
             {
                 bool pads = UsePadGlyphs;
                 string join = hands[0] != null && hands[0].pad != null ? (Controllers.Pads().Count > 1 ? "PLAYER 2: PRESS A (OR ENTER) TO JOIN" : "PLAYER 2: PRESS ENTER TO JOIN")
                                                                        : pads ? "PLAYER 2: PRESS A TO JOIN" : "";
-                if (join.Length > 0) HBody(new Rect(r.x, r.y - 40, r.width, 36), join, 26, HSilver);
+                if (join.Length > 0) HBody(new Rect(r.x, r.y - 98, r.width, 36), join, 26, HSilver);
             }
         }
     }

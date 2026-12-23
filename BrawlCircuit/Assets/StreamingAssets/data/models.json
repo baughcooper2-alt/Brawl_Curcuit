@@ -337,9 +337,9 @@
       "rimAmt": 0.8,
       "credit": "Original Brawl Circuit fighter (owner's design and moveset; model sculpted and painted in code to the owner's art, tools/fighters/echo; animations tools/anim/echo.py, 2026-12-23)",
       "strides": {
-        "walk": 0.576,
-        "run": 0.946,
-        "dash": 0.946
+        "walk": 0.545,
+        "run": 0.861,
+        "dash": 0.861
       }
     }
   },

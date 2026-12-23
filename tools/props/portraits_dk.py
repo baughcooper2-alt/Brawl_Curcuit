@@ -1,9 +1,9 @@
 # Render first with Blender: portraits_dk_render.py (jobs at its top); then run this from the folder that holds a/.
 # Darwin's, Koko's and Echo's 3D portraits (2026-12-23), cut from renders of their game models (a/<id>_full|head|vs|victory|defeat.png)
 from PIL import Image,ImageDraw
-import os,numpy as np
+import os,sys,numpy as np
 # the head shot's window (left, top, right, bottom of its 2600 frame): head, shoulders and chest, as far back as Kaiser's and Grudge's
-WIN=dict(darwin=(765,935,2080,2000),koko=(715,952,2077,2010),echo=(783,806,1833,1856))
+WIN=dict(darwin=(765,935,2080,2000),koko=(715,952,2077,2010),echo=(430,430,2070,2070))
 K='C:/Brawl_Curcuit/BrawlCircuit/Assets/StreamingAssets/ui/kit/'; O='kit/'
 def crop(im): return im.crop(im.getbbox())
 def fit(im,w,h,m=.02,bottom=False):
@@ -11,7 +11,8 @@ def fit(im,w,h,m=.02,bottom=False):
     o=Image.new('RGBA',(w,h)); o.alpha_composite(im,((w-im.width)//2,h-im.height if bottom else (h-im.height)//2)); return o
 def ends(im,deg): # the bust's cut bottom, rounded
     a=np.array(im); h,w=a.shape[:2]; y,x=np.mgrid[0:h,0:w]; r=h*deg; e=np.minimum(x,w-1-x); a[(y>h-r)&(e<r)&((r-e)**2+(y-(h-r))**2>r*r),3]=0; return Image.fromarray(a)
-for who,N,chest in(('darwin','Darwin',.72),('koko','Koko',.70),('echo','Echo',.72)):
+for who,N,chest in(('darwin','Darwin',.72),('koko','Koko',.70),('echo','Echo',.80)):
+    if sys.argv[1:] and who not in sys.argv[1:]: continue
     P=f'{O}bc/Portraits/{N}/'
     for d in(P,O+'characters',O+'portraits',O+'icons'): os.makedirs(d,exist_ok=True)
     L=lambda n:Image.open(f'a/{who}_{n}.png').convert('RGBA'); S=lambda im,p:im.save(O+p)

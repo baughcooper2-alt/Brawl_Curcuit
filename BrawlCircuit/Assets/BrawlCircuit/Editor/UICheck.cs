@@ -32,7 +32,7 @@ namespace BrawlCircuit.EditorTools
 
         public static void Run() { SessionState.SetInt(Pending + ".quit", 1); Menu(); }
 
-        static readonly string[] SetupKeys = { "bc.setup", "bc.mode", "bc.stageFilter", "bc.randomOff", "bc.seatTags", "bc.hub.stats" };
+        static readonly string[] SetupKeys = { "bc.setup", "bc.mode", "bc.stageFilter", "bc.randomOff", "bc.seatTags", "bc.hub.stats", "bc.cpuLevels" };
 
         [InitializeOnLoadMethod]
         static void Hook()
@@ -92,7 +92,7 @@ namespace BrawlCircuit.EditorTools
                     step = 6;
                 }
                 else if (step == 6 && t > 13) { Shot("select_versus"); Call("PickAdd"); step = 7; }
-                else if (step == 7 && t > 15.5f) { Shot("select_three"); Call("PickAdd"); step = 8; }
+                else if (step == 7 && t > 15.5f) { Shot("select_three"); Call("PickAdd"); Level(1, 2); Level(2, 6); Level(3, 9); step = 8; }
                 else if (step == 8 && t > 18)
                 {
                     var pick = (PickFlow)Field(ui, "pick");
@@ -110,13 +110,15 @@ namespace BrawlCircuit.EditorTools
                     ui.GetType().GetField("vsAt", Any).SetValue(ui, Time.unscaledTime);
                     step = 13;
                 }
-                else if (step == 13 && t > 24.6f) { Shot("vs_four"); step = 14; }
+                else if (step == 13 && t > 24.6f) { Shot("vs_four"); Debug.Log("[UICheck] CPU levels " + string.Join(",", FindAnyObjectByType<GameLoop>().players.ConvertAll(p => p.control + p.cpuLevel))); step = 14; }
                 else if (step == 14 && t > 46) { Shot("match_four"); step = 15; }
                 else if (step == 15 && t > 52) { Shot("match_four_later"); step = 16; }
                 else if (step == 16 && t > 54) { Debug.Log("[UICheck] done"); step = 17; Done(); }
             }
 
             void Call(string method) => typeof(GameUI).GetMethod(method, Any).Invoke(ui, null);
+
+            void Level(int seat, int level) => typeof(GameUI).GetMethod("SetPickLevel", Any).Invoke(ui, new object[] { seat, level });
 
             void ReadyAll()
             {
@@ -126,7 +128,7 @@ namespace BrawlCircuit.EditorTools
 
             void Done()
             {
-                foreach (var k in saved) PlayerPrefs.SetString(k.Key, k.Value);
+                foreach (var k in SetupKeys) if (saved.TryGetValue(k, out var v)) PlayerPrefs.SetString(k, v); else PlayerPrefs.DeleteKey(k);
                 PlayerPrefs.Save();
                 enabled = false;
                 if (SessionState.GetInt(Pending + ".quit", 0) == 1) EditorApplication.Exit(0);

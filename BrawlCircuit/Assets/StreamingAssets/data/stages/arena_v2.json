@@ -1,7 +1,7 @@
 {
   "id": "arena_v2",
-  "name": "Brawl Circuit Arena V2",
-  "description": "The league floor: the stage raised high over the field of an open stadium, the stands in a bowl far back, the big screen over them.",
+  "name": "Brawl Circuit Arena",
+  "description": "The league floor at dusk: the stage held high over the ring, a full bowl of fans all round, the big screen over it all.",
   "thumb": "arena_v2",
   "solids": [
     {
@@ -89,7 +89,7 @@
     "platform": 6977728
   },
   "scenery": {
-    "_about": "Arena V2 test set (tools: scratch build_arena_v2.py): the supplied FBX kit: the deck and platforms at the gameplay sizes, the field at y -125 all round and under the stage (raise_stage.py), two tiers of grandstands (x26) in a bowl 700-950 back, the jumbotron (x45) and booth on top, the tunnels on the field; a cartoon fan in every seat (backdrops/crowd/fans-a..d.png, drawn by make_fans.py).",
+    "_about": "Built in code (tools/stages/arena): sculpted, painted armour in the fighters' own style. The deck and platforms at the gameplay sizes, the field at y -125, a bowl of stands 510-900 back with a fan in every seat (backdrops/crowd/fans-a..d.png, fans.py), the big screen under the roof's arch, two gates.",
     "model": "arena_v2",
     "ownPlatforms": true,
     "far": 3000,
@@ -103,9 +103,9 @@
       -475.0
     ],
     "haze": [
-      260,
-      1800,
-      0.2
+      420,
+      1700,
+      0.16
     ],
     "sky": {
       "file": "arena_v2_sky",
@@ -118,10 +118,13 @@
     },
     "receiveShadows": [
       "MainDeck",
-      "Platform"
+      "Platform",
+      "Field",
+      "Legs"
     ],
     "castShadows": [
-      "Platform"
+      "Platform",
+      "MainDeck"
     ],
     "glassAlpha": 0.4,
     "actors": [
@@ -129,57 +132,57 @@
         "model": "props/fx3d/arena_spotlight",
         "clip": "LightSweepLoop",
         "at": [
-          -933.5,
-          79.4,
-          753.7
+          -632.2,
+          318,
+          336.1
         ],
-        "yaw": 125,
-        "scale": 60,
+        "yaw": 118,
+        "scale": 30,
         "phase": 0.0
       },
       {
         "model": "props/fx3d/arena_spotlight",
         "clip": "LightSweepLoop",
         "at": [
-          -481.6,
-          79.4,
-          1132.8
+          -302.6,
+          318,
+          648.9
         ],
         "yaw": 155,
-        "scale": 60,
+        "scale": 30,
         "phase": 0.7
       },
       {
         "model": "props/fx3d/arena_spotlight",
         "clip": "LightSweepLoop",
         "at": [
-          481.6,
-          79.4,
-          1132.8
+          302.6,
+          318,
+          648.9
         ],
         "yaw": 205,
-        "scale": 60,
+        "scale": 30,
         "phase": 1.4
       },
       {
         "model": "props/fx3d/arena_spotlight",
         "clip": "LightSweepLoop",
         "at": [
-          933.5,
-          79.4,
-          753.7
+          632.2,
+          318,
+          336.1
         ],
-        "yaw": 235,
-        "scale": 60,
+        "yaw": 242,
+        "scale": 30,
         "phase": 2.1
       }
     ],
     "spots": [
       {
         "from": [
-          -481.6,
-          124.4,
-          1132.8
+          -300.9,
+          326,
+          645.3
         ],
         "aim": [
           -60,
@@ -200,9 +203,9 @@
       },
       {
         "from": [
-          481.6,
-          124.4,
-          1132.8
+          300.9,
+          326,
+          645.3
         ],
         "aim": [
           60,
@@ -223,9 +226,9 @@
       },
       {
         "from": [
-          -933.5,
-          124.4,
-          753.7
+          -628.7,
+          326,
+          334.3
         ],
         "aim": [
           -200,
@@ -246,9 +249,9 @@
       },
       {
         "from": [
-          933.5,
-          124.4,
-          753.7
+          628.7,
+          326,
+          334.3
         ],
         "aim": [
           200,
@@ -313,19 +316,28 @@
         "intensity": 0.22,
         "shadow": 0.6
       }
+    ],
+    "scroll": [
+      {
+        "prefix": "glow_ribbon",
+        "uv": [
+          0.012,
+          0
+        ]
+      }
     ]
   },
   "look": {
-    "_about": "Stadium night: a warm-white key from the front-right floodlights, a cyan fill from the left, navy shade, the stands and shell falling back into haze, bloom on the cyan / gold emitters only.",
+    "_about": "An arena at dusk: a warm key from the front floodlights, a cool violet-blue fill, the bowl falling back into haze so the fighters stand out, bloom on the lamps only.",
     "key": {
-      "color": "#fff2e0",
-      "intensity": 1.0,
+      "color": "#ffeeda",
+      "intensity": 1.02,
       "pitch": 52,
       "yaw": -18
     },
     "fill": {
-      "color": "#46c8ff",
-      "intensity": 0.16,
+      "color": "#6f8cff",
+      "intensity": 0.2,
       "dir": [
         -0.7,
         0.2,
@@ -333,9 +345,9 @@
       ]
     },
     "ambient": {
-      "sky": "#4a5678",
-      "equator": "#2c3450",
-      "ground": "#161b2c"
+      "sky": "#5c6690",
+      "equator": "#40425f",
+      "ground": "#2a2432"
     },
     "rim": {
       "color": "#5ae6ff",
@@ -354,16 +366,16 @@
       "gloss": 0.2
     },
     "fog": {
-      "color": "#18244e",
-      "near": 200,
-      "far": 1800,
-      "amount": 0.34,
+      "color": "#2a2c5c",
+      "near": 330,
+      "far": 1300,
+      "amount": 0.36,
       "heightTop": -130.0,
       "heightBottom": -315.0,
       "heightAmount": 0.5,
-      "glow": "#2ad0ff",
-      "glowY": 95.0,
-      "glowWidth": 120,
+      "glow": "#ffb070",
+      "glowY": 60.0,
+      "glowWidth": 170,
       "glowAmount": 0.05
     },
     "bloom": {

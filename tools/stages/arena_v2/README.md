@@ -1,5 +1,7 @@
 # Arena V2 (test stage)
 
+**Replaced on 2026-12-23:** the stage is now built by `tools/stages/arena`. This folder is the older version; its logo is still used.
+
 A separate, selectable stage (`arena_v2`). The original `arena` is untouched. Gameplay (solids, platforms, ledges, spawns, respawns, side and top blast zones) is copied from `arena.json`; the bottom blast line is higher (-120, was -196) and the camera's bottom edge -130 (was -141).
 
 Layout: you fight IN a stadium.

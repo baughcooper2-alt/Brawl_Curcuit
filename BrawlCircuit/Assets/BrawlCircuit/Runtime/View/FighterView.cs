@@ -3674,6 +3674,9 @@ namespace BrawlCircuit.View
             swingAge = 0;
         }
 
+        // How far the swing being drawn has gone across the picture: next to nothing for a thrust at the camera or a short poke.
+        public float SwingSpan => trail != null ? trail.Span : 0;
+
         // The way the strike was moving over its last few frames (false: nothing swinging lately).
         public bool SwingMotion(out Vector2 dir)
         {
@@ -3695,13 +3698,15 @@ namespace BrawlCircuit.View
                 prideScaled = true;
             }
             bool emit = false;
+            float reach = 0; // the hitbox's own size
             Strike st = default;
             if (mv != null)
             {
                 // the hitbox swinging now (or about to), else the throw's release
                 foreach (var hb in mv.hitboxes)
-                    if (!hb.isGrab && f.stateFrame >= hb.start - 2 && f.stateFrame <= hb.end + 1)
+                    if (!hb.isGrab && f.stateFrame >= hb.start - (EffectsView.Fx60On ? 3 : 2) && f.stateFrame <= hb.end + 1)
                     {
+                        reach = (float)hb.r;
                         st = StrikeFor(f, mv, f.move, hb.x, hb.y, (hb.start + hb.end) / 2);
                         emit = true;
                         smearFrom = hb.start - 1;
@@ -3769,6 +3774,15 @@ namespace BrawlCircuit.View
             trail.rim = trailB.rim = trim;
             bool accented = tstyle != "electric" && tstyle != "wind" && tstyle != "flame" && tstyle != "beam";
             bool inner = !jab;
+            // the clean white trail (FX ART: NEW): a swing shows where it goes and no more; its colour comes when it hits
+            bool clean = EffectsView.Fx60On;
+            if (clean)
+            {
+                trail.Style = trailB.Style = "clean";
+                trail.color = Color.white;
+                trail.rim = trailB.rim = trailHit ? EffectsView.HitRim(f.charId) : new Color(0.5f, 0.6f, 0.8f);
+                accented = inner = false;
+            }
             if (st.weapon != null)
             {
                 trail.streak = trail2.streak = false;
@@ -3810,6 +3824,11 @@ namespace BrawlCircuit.View
                 var tip = st.end.position + dir * st.reach;
                 NoteSwing(tip, dtFrames);
                 float w = hgt * (jab ? 0.07f : Mathf.Lerp(0.09f, 0.17f, k)) * big * wideK;
+                if (clean) // as wide as what it hits with, near enough
+                {
+                    w = Mathf.Clamp(reach * (jab ? 0.95f : 1.3f), hgt * 0.12f, hgt * (jab ? 0.24f : 0.42f));
+                    trail.life = jab ? 7 : Mathf.Lerp(9, 12, k);
+                }
                 trail.StepStreak(true, tip, st.from.position, w, dtFrames);
                 trail2.StepStreak(inner, tip, st.from.position, w * 0.38f, dtFrames);
                 Smear(f, st.from.position, tip, k, jab, dtFrames);
@@ -3861,6 +3880,7 @@ namespace BrawlCircuit.View
 
         void Smear(Fighter f, Vector3 pivot, Vector3 tip, float k, bool jab, float dtFrames)
         {
+            if (EffectsView.Fx60On) return; // (the clean white trail shows it)
             string key = f.move + "#" + f.moveInstance;
             if (key != smearKey) { smearKey = key; smearDone = smearHasPrev = false; }
             if (smearDone || jab || k < SmearMinK) return;
@@ -3900,6 +3920,7 @@ namespace BrawlCircuit.View
         void EndStreak()
         {
             trailStreak = false;
+            if (EffectsView.Fx60On) return; // (no flash at the end of a clean trail: a miss is only the trail)
             float hgt = (float)def.height;
             trail.Flash(trailTip, hgt * (trailHit ? 0.06f : 0.04f), trailHit ? Color.white : Color.Lerp(trail.color, Color.white, 0.4f), trailHit ? 6 : 4);
         }

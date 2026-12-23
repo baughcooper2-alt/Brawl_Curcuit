@@ -266,6 +266,7 @@ namespace BrawlCircuit.View
         // Cracks of light running out along the floor from his fist.
         void KitCrack(float x, float y, float r, int s, float wait)
         {
+            if (whiteSwing) return;
             for (int i = 0; i < 6; i++)
             {
                 float side = i % 2 == 0 ? s : -s, len = r * (0.55f + 0.13f * i) * (side == s ? 1 : 0.6f), tilt = (i - 2.5f) * 3;
@@ -368,7 +369,11 @@ namespace BrawlCircuit.View
                         if (f.stateFrame != at) continue;
                         if (Fx60On && System.Array.Exists(Cues, q => !q.loop && q.ch == c.ch && q.move == c.move && System.Math.Abs((q.f < 0 ? at : q.f) - at) <= 2)) continue; // (the art pack draws that one: not both)
                         var p = CueAt(f, c.at, h);
-                        KitBurst(c.kind, p.x, p.y, h * c.size, f.facing < 0 ? -1 : 1, darwin);
+                        bool white = Fx60On && WhiteMove(f.move) && c.kind != "core" && c.kind != "vents"; // (a swing's colour is for when it hits: EffectsView.Anime.cs)
+                        if (white && KitSwing(c.kind, p.x, p.y, h * c.size, f.facing < 0 ? -1 : 1)) continue;
+                        whiteSwing = white;
+                        try { KitBurst(c.kind, p.x, p.y, h * c.size, f.facing < 0 ? -1 : 1, darwin); }
+                        finally { whiteSwing = false; }
                     }
                 }
                 if (f.charging)

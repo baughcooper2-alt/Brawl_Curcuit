@@ -146,6 +146,7 @@ namespace BrawlCircuit.View
         // A flash of light: a soft glow swelling out from (x, y) and fading (bright in the middle, no hard edge).
         void Flash(float x, float y, Color c, float size, float life = 10, float alpha = 0.9f)
         {
+            if (whiteSwing) return; // (a swing: only its white arcs, EffectsView.Anime.cs)
             MeshFx(GlowDiscMesh(), c, true, life, (fx, t) =>
             {
                 fx.go.transform.localPosition = new Vector3(x, y, size > 6 ? BehindZ + 0.5f : -2);
@@ -1113,6 +1114,7 @@ namespace BrawlCircuit.View
 
         void Sparks(float x, float y, Color c, int count, float speed, float life = 16)
         {
+            if (whiteSwing) return; // (a swing: only its white arcs, EffectsView.Anime.cs)
             if (FancyOn) { Spray(x, y, 90, 180, count, speed * 1.1f, c, life * 1.2f, 0.75f + 0.12f * speed, 0.035f); return; }
             for (int i = 0; i < count; i++)
             {
@@ -1306,10 +1308,10 @@ namespace BrawlCircuit.View
             }
             // a hard launch bends the picture: shockwave, colour fringe, an impact frame on a critical / finishing blow (PostFx)
             if (e.type == "hit" && info.launched && info.power >= BrawlCircuit.Render.PostFx.PunchFrom)
-                BrawlCircuit.Render.PostFx.Punch(root.TransformPoint(new Vector3(x, y, 0)), (float)info.power, info.crit || CombatFeel.IsFinisher(e, info));
+                BrawlCircuit.Render.PostFx.Punch(root.TransformPoint(new Vector3(x, y, 0)), (float)info.power, info.crit && !Fx60On || CombatFeel.IsFinisher(e, info)); // (the anime hits keep the black-and-white frame for the blow that ends it)
             var was = look;
             look = VfxPresets.Get(info.fx?.preset);
-            try { DrawHitSpark(x, y, e, info); }
+            try { if (Fx60On) AnimeHit(x, y, e, info); else DrawHitSpark(x, y, e, info); }
             finally { look = was; }
         }
 
@@ -1606,8 +1608,8 @@ namespace BrawlCircuit.View
                     // at the point of contact, in the attack's style, as big as the hit was hard (CombatFeel measured it)
                     if (!CombatFeel.Info(e, out var info)) info = new AttackInfo { power = Mathf.Clamp01((float)e.kb / 200f), fx = HitFx.Empty };
                     var contact = CombatFeel.ContactPoint(w, e);
-                    if (!Fx60On) ShowHit(e, info, contact); // (the new pack's painted flashes stand in for the drawn hit marks)
-                    SheetHit(e, info, contact); // (the art pack's spark over it: EffectsView.Sheets.cs)
+                    ShowHit(e, info, contact); // (FX ART: NEW: the anime shapes, EffectsView.Anime.cs; OLD: the drawn hit marks)
+                    if (!Fx60On) SheetHit(e, info, contact); // (the art pack's spark over it: EffectsView.Sheets.cs)
                     if (info.power >= 0.6f && !Fx60On) PropStar(contact.x, contact.y, (float)info.power); // a hard one: the 3D gold star (EffectsView.Props3D.cs)
                     break;
                 }
@@ -1793,7 +1795,7 @@ namespace BrawlCircuit.View
                 // a launch into tumble: the art pack's burst blasting them away, its streaks along the way they fly
                 case "launch":
                     StartLaunchTrail(w, e); FinishLaunch(e);
-                    if (e.tumble && e.kb >= 100)
+                    if (e.tumble && e.kb >= 100 && !Fx60On) // (the anime hit has its own)
                     {
                         float h = HeightOf(e.port), ang = Mathf.Atan2((float)e.dy, (float)e.dx) * Mathf.Rad2Deg;
                         if (Mathf.Abs((float)e.dx) + Mathf.Abs((float)e.dy) < 1e-6f) ang = (float)e.angle;

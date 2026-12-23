@@ -92,6 +92,7 @@ namespace BrawlCircuit.View
         // A sharp star: pops out to full size at once, spins a little, fades.
         public void StarBurst(float x, float y, Color c, float size, float life, float z = -3.2f)
         {
+            if (whiteSwing) return; // (a swing: only its white arcs, EffectsView.Anime.cs)
             float rot = UnityEngine.Random.Range(0f, 45f), spin = UnityEngine.Random.Range(-40f, 40f);
             MeshFx(StarMesh(), c, true, life, (fx, t) =>
             {

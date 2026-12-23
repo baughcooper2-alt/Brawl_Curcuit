@@ -10,6 +10,8 @@
 // the edge: Lucina), edge (a hard bright rim: Marth's strong tip), heavy (ragged hot streaks: Ike), blunt (rough streaks: a
 // strike more than a cut), twotone (the edge and grip in a second colour: Pit), electric (jagged crackling lines: Shulk),
 // wind (broken wisps in two colours: Bayonetta), flame (a burning tail: Pyra) and beam (a light that doesn't fade: Travis).
+// And clean, which every swing takes now (EffectsView.Anime.cs): flat white with hard edges, a solid leading band and a tail cut
+// into speed lines, its path rounded off between frames; the rim colour tints its outside once the swing has hit.
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -46,7 +48,7 @@ namespace BrawlCircuit.View
         static Shader shader;
 
         // The looks a trail can take (hitfx.json / an effect preset's "trailStyle"), in the Trail shader's order.
-        public static readonly string[] Styles = { "plain", "standard", "edge", "heavy", "blunt", "twotone", "electric", "wind", "flame", "beam" };
+        public static readonly string[] Styles = { "plain", "standard", "edge", "heavy", "blunt", "twotone", "electric", "wind", "flame", "beam", "clean" };
         public static int StyleIndex(string name) => name == null ? -1 : System.Array.IndexOf(Styles, name);
 
         // This trail's look (a Styles name; unknown or null: plain). It applies to the whole trail, the part still fading too.
@@ -186,18 +188,21 @@ namespace BrawlCircuit.View
             tris.Clear();
             mat.SetFloat("_Symmetric", streak ? 1 : 0);
             mat.SetColor("_Rim", rim);
-            for (int i = 0; i < pts.Count; i++)
+            if (style == Clean) Smooth();
+            var line = style == Clean ? smooth : pts;
+            for (int i = 0; i < line.Count; i++)
             {
-                var p = pts[i];
+                var p = line[i];
                 float k = Mathf.Clamp01(1 - p.age / life);
+                float shape = style == Clean ? Taper(i) * Mathf.Sqrt(k) : 0;
                 Vector3 a, b;
                 // (a beam doesn't fade: it's solid until its last stretch)
-                float alpha = (style == 9 ? Mathf.Clamp01(k / 0.3f) : Mathf.Pow(k, 1.4f)) * color.a, inner;
+                float alpha = style == Clean ? color.a : (style == 9 ? Mathf.Clamp01(k / 0.3f) : Mathf.Pow(k, 1.4f)) * color.a, inner;
                 if (streak)
                 {
                     // narrowing to a line behind the fist
                     var mid = (p.a + p.b) * 0.5f;
-                    float w = p.ramp * (0.25f + 0.75f * k);
+                    float w = style == Clean ? shape : p.ramp * (0.25f + 0.75f * k);
                     a = Vector3.Lerp(mid, p.a, w);
                     b = Vector3.Lerp(mid, p.b, w);
                     inner = alpha;
@@ -205,7 +210,7 @@ namespace BrawlCircuit.View
                 else
                 {
                     // the tail thins toward the tip (a crescent) and fades; the grip end is fainter, the edge bright
-                    a = Vector3.Lerp(p.a, p.b, 1 - (1 - (0.1f + 0.5f * (1 - k))) * p.ramp);
+                    a = Vector3.Lerp(p.a, p.b, style == Clean ? 1 - 0.9f * shape : 1 - (1 - (0.1f + 0.5f * (1 - k))) * p.ramp);
                     b = p.b;
                     inner = style > 0 ? alpha : alpha * 0.4f; // (a style shades across the band itself)
                 }
@@ -225,13 +230,73 @@ namespace BrawlCircuit.View
                 }
             }
             mesh.Clear();
-            if (pts.Count < 2) return;
+            if (line.Count < 2) return;
             mesh.SetVertices(verts);
             mesh.SetColors(cols);
             mesh.SetUVs(0, uvs);
             mesh.SetTriangles(tris, 0);
             mesh.RecalculateBounds();
         }
+
+        // The samples with the path rounded between them (a curve through every one), so a fast swing is an arc and not a few
+        // straight runs.
+        const int Clean = 10;
+        readonly List<Sample> smooth = new List<Sample>();
+        void Smooth()
+        {
+            smooth.Clear();
+            for (int i = 0; i < pts.Count; i++)
+            {
+                if (i > 0 && !pts[i].start)
+                {
+                    var p1 = pts[i - 1]; var p2 = pts[i];
+                    var p0 = !p1.start && i > 1 ? pts[i - 2] : p1;
+                    var p3 = i + 1 < pts.Count && !pts[i + 1].start ? pts[i + 1] : p2;
+                    for (int q = 1; q < 4; q++)
+                    {
+                        float t = q / 4f;
+                        smooth.Add(new Sample
+                        {
+                            a = Curve(p0.a, p1.a, p2.a, p3.a, t), b = Curve(p0.b, p1.b, p2.b, p3.b, t), age = Mathf.Lerp(p1.age, p2.age, t),
+                            ramp = Mathf.Lerp(p1.ramp, p2.ramp, t), s = Mathf.Lerp(p1.s, p2.s, t), seed = p2.seed,
+                        });
+                    }
+                }
+                smooth.Add(pts[i]);
+            }
+            // how far along its stroke each one is, measured on the picture (across it: the view looks down z)
+            along.Clear();
+            Span = 0;
+            for (int i = 0; i < smooth.Count;)
+            {
+                int j = i;
+                float len = 0;
+                along.Add(0);
+                for (j = i + 1; j < smooth.Count && !smooth[j].start; j++)
+                {
+                    var d = streak ? (smooth[j].a + smooth[j].b - smooth[j - 1].a - smooth[j - 1].b) * 0.5f : smooth[j].b - smooth[j - 1].b;
+                    len += new Vector2(d.x, d.y).magnitude;
+                    along.Add(len);
+                }
+                for (int q = i; q < j; q++) along[q] = len > 1e-3f ? along[q] / len : 0;
+                Span = len;
+                i = j;
+            }
+        }
+        readonly List<float> along = new List<float>();
+
+        // The clean trail's outline: a needle of a tail filling out to its fattest behind the fist, rounded off at the front.
+        float Taper(int i)
+        {
+            float f = along[i];
+            return Mathf.Pow(Mathf.Clamp01(f / 0.82f), 0.8f) * Mathf.Sqrt(Mathf.Clamp01((1 - f) / 0.14f));
+        }
+
+        // How far the stroke being drawn has gone across the picture (the clean trail only).
+        public float Span { get; private set; }
+
+        static Vector3 Curve(Vector3 a, Vector3 b, Vector3 c, Vector3 d, float t) =>
+            0.5f * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * (t * t) + (3 * b - a - 3 * c + d) * (t * t * t));
 
         // The next sample starts a new swing (a new move): the last one fades on by itself, not joined to it.
         public void Break() => emitting = false;

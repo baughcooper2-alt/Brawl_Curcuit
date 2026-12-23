@@ -41,6 +41,11 @@ namespace BrawlCircuit.View
         // An arc of light growing from `from` to `to` across, facing `deg`, sliding `slide` along that way; it starts `wait` frames in.
         void EchoArc(float x, float y, float deg, int half, int thick, float from, float to, Color c, float life, float slide = 0, float wait = 0, float spin = 0, float alpha = 0.9f)
         {
+            if (whiteSwing) // (the bright thin copy laid over each is left out: one clean arc)
+            {
+                if (thick > 14) WhiteArc(x, y, deg, half, thick / 100f, from, to, life, slide, wait, spin);
+                return;
+            }
             float w0 = wait / (life + wait);
             var dir = new Vector3(Mathf.Cos(deg * Mathf.Deg2Rad), Mathf.Sin(deg * Mathf.Deg2Rad), 0);
             var made = MeshFx(EchoArcMesh(half, thick), c, true, life + wait, (fx, t) =>
@@ -57,6 +62,11 @@ namespace BrawlCircuit.View
         // A whole ring, facing the camera or lying flat (tilted a little to the camera so it reads as a ring on the floor).
         void EchoRing(float x, float y, float from, float to, Color c, float life, bool flat = false, float wait = 0, int thick = 14, float rise = 0)
         {
+            if (whiteSwing)
+            {
+                if (c != EchoPale && c != DkLilac && c != DkYellow && c != EchoDeep) WhiteArc(x, y, 0, 180, thick / 100f, from, to, life, 0, wait, 0, flat, rise);
+                return;
+            }
             float w0 = wait / (life + wait), z = !flat && Mathf.Max(from, to) > 7 ? BehindZ : -2.7f;
             var made = MeshFx(EchoArcMesh(180, thick), c, true, life + wait, (fx, t) =>
             {
@@ -115,6 +125,23 @@ namespace BrawlCircuit.View
             int s = f != null ? f.facing : 1;
             float x = (float)(e.x + e.dx), y = (float)(e.y + e.dy), r = Mathf.Max(1, (float)e.r);
             float ahead = s > 0 ? 0 : 180;
+            // a swing's sound is plain white: the colour is for a hit (his supers keep theirs)
+            if (Fx60On && f != null && WhiteMove(f.move) && e.type != "echoGather")
+            {
+                if (e.type == "echoSpark" || e.type == "echoArc" || e.type == "echoFlash") return true; // (his arm's own trail shows those)
+                if (e.type == "echoArcLow")
+                {
+                    WhiteArc(x - s * r * 0.7f, Mathf.Max(0.6f, y), ahead, 80, 0.2f, r * 1.2f, r * 1.35f, 13, 0, 0, s * 90, true);
+                    return true;
+                }
+                whiteSwing = true;
+            }
+            try { return EchoDraw(e, f, s, x, y, r, ahead); }
+            finally { whiteSwing = false; }
+        }
+
+        bool EchoDraw(SimEvent e, Fighter f, int s, float x, float y, float r, float ahead)
+        {
             switch (e.type)
             {
                 case "echoSpark": // a fist or a palm landing

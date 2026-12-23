@@ -142,6 +142,21 @@ Shader "BrawlCircuit/Trail"
                     float alpha = base.a * (0.55 + 0.45 * core) * smoothstep(0.0, 0.2, e);
                     return float4(c, alpha);
                 }
+                // 10 clean (every swing now): flat white, hard-edged: a solid band at the front of the swing, a see-through one
+                // outside it, the tail cut into speed lines that each end at their own age; the second colour edges it
+                if (style == 10)
+                {
+                    float w = max(fwidth(e), 1e-4), wa = max(fwidth(a), 1e-4);
+                    float lane = noise1(e * 7 + seed * 41) * 0.75 + noise1(e * 17 + seed * 13) * 0.25;
+                    float ends = 0.3 + 0.75 * lane;                              // (each lane's own age to stop at)
+                    float on = saturate((ends - a) / wa + 0.5);
+                    float inner = saturate((e - (0.42 + 0.4 * a)) / w + 0.5);     // the solid white, narrowing with age
+                    float rimK = 1 - saturate((e - 0.13) / w + 0.5);
+                    float3 c = lerp(lerp(float3(0.8, 0.87, 0.97), white, inner), rim, rimK);
+                    float alpha = lerp(0.5, 0.94, inner);
+                    alpha = lerp(alpha, 0.6, rimK) * saturate(e / w);
+                    return float4(c, alpha * on * base.a);
+                }
                 return base;
             }
 

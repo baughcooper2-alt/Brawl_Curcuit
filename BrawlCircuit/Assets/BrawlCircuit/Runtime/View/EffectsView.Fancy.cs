@@ -144,6 +144,7 @@ namespace BrawlCircuit.View
         // A jet out of (x, y) toward deg: a muzzle flash, a vent's puff of flame, exhaust. width: how wide it opens (0.1 thin .. 0.4).
         void Jet(float x, float y, float deg, float length, float width, Color c, float life = 10, float wait = 0, float alpha = 1, float z = -2.8f)
         {
+            if (whiteSwing) return; // (a swing: only its white arcs, EffectsView.Anime.cs)
             if (!FancyOn) { if (wait <= 0) Spike(x, y, Toward(deg), length, length * width, c, life); return; }
             var fx = Fancy(VJet, new Vector4(width, 0, 0, 0), c, life + wait, (f, t) =>
             {
@@ -159,6 +160,7 @@ namespace BrawlCircuit.View
         // An impact's ball: bursts out to r, then is eaten from the middle.
         void Blast(float x, float y, float r, Color c, float life = 16, float wait = 0, float z = BehindZ - 0.5f)
         {
+            if (whiteSwing) return; // (a swing: only its white arcs, EffectsView.Anime.cs)
             if (!FancyOn) { Flash(x, y, c, r, life); return; }
             float rot = Random.Range(0f, 360f);
             var fx = Fancy(VBlast, Vector4.zero, c, life + wait, (f, t) =>
@@ -190,6 +192,7 @@ namespace BrawlCircuit.View
         // Lightning from (x, y) toward deg.
         void Crackle(float x, float y, float deg, float length, Color c, float life = 8, float thick = 0.05f, float wait = 0, float z = -2.9f)
         {
+            if (whiteSwing) return; // (a swing: only its white arcs, EffectsView.Anime.cs)
             if (!FancyOn) { Zap(x, y, deg, length, c, life); return; }
             var fx = Fancy(VBolt, new Vector4(0, thick, 0, 0), c, life + wait, (f, t) =>
             {
@@ -205,6 +208,7 @@ namespace BrawlCircuit.View
         // Sparks thrown toward deg within +/- spread degrees: fast at first, slowing, then falling; long while they're quick.
         void Spray(float x, float y, float deg, float spread, int count, float speed, Color c, float life = 18, float size = 1, float gravity = 0.05f)
         {
+            if (whiteSwing) return; // (a swing: only its white arcs, EffectsView.Anime.cs)
             for (int i = 0; i < count; i++)
             {
                 float a = (deg + Random.Range(-spread, spread)) * Mathf.Deg2Rad, v = speed * Random.Range(0.45f, 1.2f), lf = life * Random.Range(0.6f, 1.15f), w = size * Random.Range(0.6f, 1.15f);

@@ -43,7 +43,7 @@ namespace BrawlCircuit.View
         static readonly (Vector3 pos, Vector3 at)[] Shots =
         {
             (new Vector3(0, 1.8f, -8.6f), new Vector3(0, 1.45f, 0)),
-            (new Vector3(-1.0f, 1.6f, -4.0f), new Vector3(0, 1.2f, 1.5f)),
+            (new Vector3(-1.85f, 1.6f, -4.3f), new Vector3(-0.85f, 1.2f, 1.5f)), // (the fighter right of the middle: HOME's tiles are left)
             (new Vector3(-2.0f, 2.2f, -3.0f), new Vector3(-0.5f, 1.2f, 1.5f)),
             (new Vector3(0, 1.6f, -7.6f), new Vector3(0, 1.2f, 0)),
             (new Vector3(-1.5f, 1.2f, -3.0f), new Vector3(-4.0f, 1.4f, 1.6f)),

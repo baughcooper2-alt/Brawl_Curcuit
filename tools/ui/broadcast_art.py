@@ -1,0 +1,394 @@
+"""Draws the match broadcast's art (ui/kit/broadcast/v5) after the owner's BCSN / CAGE / WAC boards of 2026-12-23, and the
+home screen's tiles (ui/kit/home).
+
+    python -I tools/ui/broadcast_art.py [ui/kit folder to write into]
+
+Panels, icons and the fighters' slanted busts, at twice their size on the 1920 x 1080 canvas. Everything that changes in a
+match (names, damage, stocks, gauges, Surge) is drawn live over them by GameUI.HubHud.cs (the tiles: GameUI.Home.cs), whose measurements match these."""
+import math, os, sys
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageChops
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+KIT = os.path.join(ROOT, 'BrawlCircuit/Assets/StreamingAssets/ui/kit')
+DEST = sys.argv[1] if len(sys.argv) > 1 else KIT
+OUT, HOME = os.path.join(DEST, 'broadcast/v5'), os.path.join(DEST, 'home')
+S, AA = 2, 2                        # pixels per canvas unit, and the extra size it's drawn at before shrinking
+Q = S * AA
+LEAN = 0.42                         # how far a panel's sides lean, per unit of height
+# one on one, and three or four players; "open": with the Surge Meter switched off, so without its part
+SIZE = {'wide': (912, 136), 'slim': (452, 172), 'wide-open': (672, 136), 'slim-open': (452, 132)}
+BUST = {'wide': (172, 136), 'slim': (128, 128)}
+os.makedirs(OUT, exist_ok=True)
+os.makedirs(HOME, exist_ok=True)
+rng = np.random.default_rng(5)
+
+NETS = {
+    # fill top, fill bottom, line, line 2, text rule
+    'bcsn': dict(top=(9, 28, 52), low=(4, 13, 28), line=(40, 224, 246), dim=(32, 104, 148)),
+    'cage': dict(top=(20, 20, 23), low=(9, 9, 11), line=(150, 152, 158), dim=(92, 94, 100)),
+    'wac': dict(top=(26, 24, 58), low=(12, 11, 32), line=(196, 188, 250), dim=(98, 92, 160)),
+    'plain': dict(top=(16, 20, 28), low=(10, 13, 19), line=(120, 130, 146), dim=(70, 78, 92)),
+}
+
+
+def canvas(w, h, pad=0):
+    return Image.new('RGBA', (int((w + 2 * pad) * Q), int((h + 2 * pad) * Q)), (0, 0, 0, 0))
+
+
+def para(x, y, w, h, lean=LEAN):
+    """A parallelogram inside x..x+w: its top is shifted right."""
+    d = h * lean
+    return [(x + d, y), (x + w, y), (x + w - d, y + h), (x, y + h)]
+
+
+def up(pts, pad=0):
+    return [((x + pad) * Q, (y + pad) * Q) for x, y in pts]
+
+
+def rounded(pts, r):
+    """The polygon's corners rounded by r (canvas units), as many short edges."""
+    out, n = [], len(pts)
+    for i, p in enumerate(pts):
+        a, b = pts[i - 1], pts[(i + 1) % n]
+        def to(q):
+            l = math.dist(p, q); t = min(r, l / 2) / l
+            return p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t
+        s, e = to(a), to(b)
+        for k in range(9):
+            t = k / 8
+            out.append(tuple((1 - t) ** 2 * s[j] + 2 * t * (1 - t) * p[j] + t * t * e[j] for j in (0, 1)))
+    return out
+
+
+def mask(size, pts, pad=0):
+    m = Image.new('L', size, 0)
+    ImageDraw.Draw(m).polygon(up(pts, pad), fill=255)
+    return m
+
+
+def gradient(size, top, low, a):
+    w, h = size
+    t = np.linspace(0, 1, h)[:, None, None]
+    c = np.array(top)[None, None] * (1 - t) + np.array(low)[None, None] * t
+    im = np.zeros((h, w, 4), np.uint8)
+    im[..., :3] = np.broadcast_to(c, (h, w, 3)); im[..., 3] = int(a * 255)
+    return Image.fromarray(im)
+
+
+def metal(size, base=112, spread=26):
+    """Worn, brushed steel: long streaks with scratches and dark blotches."""
+    w, h = size
+    s = rng.normal(0, 1, (max(2, h // 3), max(2, w // 260)))
+    streak = np.asarray(Image.fromarray(s.astype('f')).resize((w, h), Image.BICUBIC))
+    b = np.asarray(Image.fromarray(rng.normal(0, 1, (max(2, h // 60), max(2, w // 90))).astype('f')).resize((w, h), Image.BICUBIC))
+    fine = np.asarray(Image.fromarray(rng.normal(0, 1, (h // 3, w // 3)).astype('f')).resize((w, h), Image.BILINEAR))
+    v = np.clip(base + spread * (0.55 * streak + 0.5 * b + 0.5 * fine), 24, 214)
+    im = np.dstack([v, v, np.clip(v + 4, 0, 255), np.full((h, w), 255)]).astype(np.uint8)
+    return Image.fromarray(im)
+
+
+def paste(dst, src, m):
+    dst.alpha_composite(Image.composite(src, Image.new('RGBA', dst.size, (0, 0, 0, 0)), m))
+
+
+def stroke(im, pts, color, width, closed=True, pad=0, glow=0):
+    p = up(pts, pad)
+    if closed: p = p + [p[0], p[1]]
+    if glow:
+        g = Image.new('RGBA', im.size, color[:3] + (0,))
+        ImageDraw.Draw(g).line(p, fill=color[:3] + (150,), width=int(width * 2.4 * Q), joint='curve')
+        im.alpha_composite(g.filter(ImageFilter.GaussianBlur(glow * Q)))
+    ImageDraw.Draw(im).line(p, fill=color if len(color) == 4 else color + (255,), width=max(1, int(width * Q)), joint='curve')
+
+
+def save(im, name, folder=None):
+    im = im.resize((im.width // AA, im.height // AA), Image.LANCZOS)
+    im.save(os.path.join(folder or OUT, name + '.png'), optimize=True)
+
+
+PAD = 8                              # room round a panel for its glow
+
+
+def panel(net, kind):
+    n, (w, h) = NETS[net], SIZE[kind]
+    openish, kind0 = kind.endswith('open'), kind
+    kind = kind.split('-')[0]
+    im = canvas(w, h, PAD)
+    lean = LEAN if kind == 'wide' else 0.2
+    shape = para(0, 0, w, h, lean)
+    if net == 'wac': shape = rounded(shape, 14)
+    if net == 'plain': shape = rounded(shape, 5)
+    m = mask(im.size, shape, PAD)
+    paste(im, gradient(im.size, n['top'], n['low'], 0.95), m)
+
+    if net == 'bcsn':
+        # a lighter slab along the top right, as if lit from there
+        slab = [(w * .60, 3), (w - 14, 3), (w - 34, 30), (w * .575, 30)] if kind0 == 'wide' else [(w * .5, 3), (w - 8, 3), (w - 14, 24), (w * .47, 24)]
+        l = Image.new('RGBA', im.size, (0, 0, 0, 0)); ImageDraw.Draw(l).polygon(up(slab, PAD), fill=(20, 84, 140, 105)); im.alpha_composite(l)
+        stroke(im, shape, n['line'], 2.2, pad=PAD, glow=2.6)
+    elif net == 'cage':
+        # steel rails top and bottom, the corner torn back to red
+        for y0, y1 in ((0, 8), (h - 9, h)):
+            a = [(x, y) for x, y in ((w - y0 * lean - 0, y0), (w - y1 * lean, y1), ((h - y1) * lean, y1), ((h - y0) * lean, y0))]
+            paste(im, metal(im.size), ImageChops.multiply(mask(im.size, a, PAD), m))
+        k = 1 if kind == 'wide' else .62
+        step = [(w * .66, 0), (w, 0), (w - 16 * lean, 16), (w * .66 + 12, 16)]
+        paste(im, metal(im.size), ImageChops.multiply(mask(im.size, step, PAD), m))
+        step = [(w * .63, h), (w * .645 + 6, h - 17), (w, h - 17), (w, h)]
+        paste(im, metal(im.size, 96), ImageChops.multiply(mask(im.size, step, PAD), m))
+        red = Image.new('RGBA', im.size, (226, 24, 36, 255))
+        e = h * lean
+        corner = [(w - e - 54 * k, h), (w - e - 40 * k, h - 17), (w - e + 3, h - 17), (w - e + 22, h - 44), (w - e + 40, h - 44), (w - e, h)]
+        paste(im, red, ImageChops.multiply(mask(im.size, corner, PAD), m))
+        for i in range(3):
+            x = w - (62 - i * 15) * k - 6
+            paste(im, red, ImageChops.multiply(mask(im.size, [(x + 6, 3), (x + 13 * k + 3, 3), (x + 7 * k, 14), (x, 14)], PAD), m))
+        stroke(im, shape, (126, 128, 134), 1.6, pad=PAD)
+    elif net == 'wac':
+        sheen = Image.new('RGBA', im.size, (0, 0, 0, 0))
+        ImageDraw.Draw(sheen).polygon(up([(w * .05, 0), (w, 0), (w, h * .22), (w * .05, h * .30)], PAD), fill=(150, 140, 255, 26))
+        paste(im, sheen, m)
+        stroke(im, shape, n['line'], 1.8, pad=PAD, glow=3.2)
+    else:
+        stroke(im, shape, n['line'], 1.4, pad=PAD)
+
+    # the rules between the parts: under the name and damage, and before the Surge (the wide panel)
+    d = ImageDraw.Draw(im)
+    line = n['line'] if net != 'cage' else (178, 180, 186)
+    def seg(x0, y0, x1, y1, wd, a=255):
+        d.line(up([(x0, y0), (x1, y1)], PAD), fill=tuple(line) + (a,), width=int(wd * Q))
+    if kind == 'wide':
+        seg(200, 70, 602, 70, 1.6, 215)
+        if net == 'bcsn':                      # the gauges' own thin tray
+            stroke(im, [(198, 70), (602, 70), (578, 129), (173, 129)], n['dim'], 1.2, pad=PAD)
+        if not openish: seg(630, 20, 588, 120, 2.6 if net == 'bcsn' else 1.6, 235)
+    else:
+        seg(146, 40, w - 22, 40, 1.4, 190)
+    save(im, f'{net}-{kind0}')
+
+
+def header(net):
+    """The clock's plate, top centre."""
+    n, (w, h) = NETS[net], (260, 78)
+    im = canvas(w, h, PAD)
+    shape = [(0, 0), (w, 0), (w - 26, h), (26, h)]
+    if net in ('wac', 'plain'): shape = rounded(shape, 12 if net == 'wac' else 5)
+    m = mask(im.size, shape, PAD)
+    paste(im, gradient(im.size, n['top'], n['low'], 0.95), m)
+    if net == 'cage':
+        paste(im, metal(im.size), ImageChops.multiply(mask(im.size, [(0, 0), (w, 0), (w, 7), (0, 7)], PAD), m))
+        paste(im, Image.new('RGBA', im.size, (226, 24, 36, 255)), ImageChops.multiply(mask(im.size, [(0, h - 6), (w, h - 6), (w, h), (0, h)], PAD), m))
+    stroke(im, shape, n['line'], 2, pad=PAD, glow=2.4 if net in ('bcsn', 'wac') else 0)
+    save(im, f'{net}-clock')
+
+
+def bug(net):
+    """The network's own tag, top left: its three slashes and plate (its name is live type over it)."""
+    n, (w, h) = NETS[net], (300, 66)
+    im = canvas(w, h, PAD)
+    if net == 'bcsn':
+        shape = para(52, 4, 236, 56, .5)
+        paste(im, gradient(im.size, n['top'], n['low'], 0.95), mask(im.size, shape, PAD)); stroke(im, shape, n['line'], 2.4, pad=PAD, glow=2.4)
+        for i, c in enumerate(((46, 92, 122), (54, 150, 184), (44, 226, 248))):
+            paste(im, Image.new('RGBA', im.size, c + (255,)), mask(im.size, para(4 + i * 18, 4, 40, 56, .5), PAD))
+    elif net == 'cage':
+        shape = [(0, 0), (w, 0), (w - 44, h - 12), (w - 58, h), (0, h)]
+        m = mask(im.size, shape, PAD)
+        paste(im, metal(im.size, 46, 14), m)
+        paste(im, Image.new('RGBA', im.size, (226, 24, 36, 255)), ImageChops.multiply(mask(im.size, [(0, h - 6), (w - 62, h - 6), (w - 24, h - 40), (w - 14, h - 40), (w - 54, h), (0, h)], PAD), m))
+        for i in range(3):
+            paste(im, Image.new('RGBA', im.size, (232, 30, 42, 255)), mask(im.size, para(14 + i * 17, 11, 32, 40, .55), PAD))
+    elif net == 'wac':
+        shape = rounded(para(0, 0, w - 10, h - 4, .4), 12)
+        paste(im, gradient(im.size, n['top'], n['low'], 0.94), mask(im.size, shape, PAD)); stroke(im, shape, n['line'], 1.6, pad=PAD, glow=3)
+        for i, c in enumerate(((104, 82, 214), (132, 108, 238), (168, 146, 255))):
+            paste(im, Image.new('RGBA', im.size, c + (255,)), mask(im.size, para(34 + i * 17, 14, 30, 36, .5), PAD))
+        stroke(im, [(w - 52, h - 8), (w - 26, 6)], (255, 200, 92), 3, closed=False, pad=PAD)
+    save(im, f'{net}-bug')
+
+
+# ---------------------------------------------------------------- the fighters' busts, cut to the panel's slant
+
+# where the face is on ui/kit/portraits/<id>.png (fractions): the centre it's framed on, and how much of it shows
+FACE = {'darwin': (.50, .43, .74), 'koko': (.455, .51, .70), 'echo': (.56, .57, .88), 'kaiser': (.56, .47, .80), 'grudge': (.52, .47, .82)}
+
+
+def busts():
+    for who, (cx, cy, span) in FACE.items():
+        src = Image.open(os.path.join(KIT, 'portraits', who + '.png')).convert('RGBA')
+        for kind, (w, h) in BUST.items():
+            size = (w * Q, h * Q)
+            k = span * src.width * (1.0 if kind == 'wide' else .92)
+            box = (cx * src.width - k / 2, cy * src.height - k * h / w / 2, cx * src.width + k / 2, cy * src.height + k * h / w / 2)
+            im = src.transform(size, Image.EXTENT, box, Image.BICUBIC)
+            lean = LEAN if kind == 'wide' else .2
+            m = Image.new('L', size, 0)
+            ImageDraw.Draw(m).polygon([(x * Q, y * Q) for x, y in para(0, 0, w, h, lean)], fill=255)
+            im.putalpha(ImageChops.multiply(im.getchannel('A'), m))
+            save(im, f'bust-{who}-{kind}')
+
+
+# ---------------------------------------------------------------- icons: white, tinted live, one construction (solid shapes, slanted cuts)
+
+def icon(name, draw, w=64, h=64):
+    im = Image.new('L', (w * 8, h * 8), 0)
+    d = ImageDraw.Draw(im)
+    def P(*pts, f=255): d.polygon([(x * 8, y * 8) for x, y in pts], fill=f)
+    def O(cx, cy, r, f=255, ry=None): d.ellipse([(cx - r) * 8, (cy - (ry or r)) * 8, (cx + r) * 8, (cy + (ry or r)) * 8], fill=f)
+    def L(pts, wd, f=255):
+        d.line([(x * 8, y * 8) for x, y in pts], fill=f, width=int(wd * 8), joint='curve')
+        for x, y in (pts[0], pts[-1]): O(x, y, wd / 2, f)
+    def A(cx, cy, r, a0, a1, wd, f=255): d.arc([(cx - r) * 8, (cy - r) * 8, (cx + r) * 8, (cy + r) * 8], a0, a1, fill=f, width=int(wd * 8))
+    draw(P, O, L, A)
+    a = im.resize((w * 2, h * 2), Image.LANCZOS)
+    out = Image.new('RGBA', a.size, (255, 255, 255, 0)); out.putalpha(a)
+    out.save(os.path.join(OUT, 'icon-' + name + '.png'), optimize=True)
+
+
+def claws(P, O, L, A):
+    for i in range(4):
+        x = 5 + i * 14; t = (6, 0, 3, 9)[i]
+        P((x + 14, 6 + t), (x + 11, 30), (x + 1, 58 - t / 2), (x + 3, 32))
+
+
+def honey(P, O, L, A):
+    P((14, 6), (50, 6), (53, 10), (53, 15), (50, 19), (14, 19), (11, 15), (11, 10))
+    P((15, 22), (49, 22), (56, 32), (56, 50), (50, 59), (14, 59), (8, 50), (8, 32))
+    P((14, 22), (50, 22), (51, 30), (46, 30), (45, 42), (40, 44), (37, 40), (36, 32), (29, 32), (28, 37), (23, 38), (21, 31), (13, 31), f=0)
+
+
+def shield(P, O, L, A):
+    P((32, 4), (56, 12), (55, 34), (47, 49), (32, 60), (17, 49), (9, 34), (8, 12))
+    P((32, 12), (49, 18), (48, 33), (42, 44), (32, 52), f=0)
+
+
+def waves(P, O, L, A):
+    O(48, 32, 7)
+    for r in (17, 28, 39): A(48, 32, r, -42, 42, 5); A(48, 32, r, 138, 222, 5)
+
+
+def target(P, O, L, A):
+    A(32, 32, 18, 0, 360, 4)
+    O(32, 32, 4)
+    for x, y in ((32, 5), (32, 59), (5, 32), (59, 32)): L([(x, y), (32 + (x - 32) * .45, 32 + (y - 32) * .45)], 3.6)
+    for sx in (0, 1):
+        for sy in (0, 1):
+            x, y = 3 + sx * 58, 3 + sy * 58; k = 12
+            L([(x + (k if not sx else -k), y), (x, y), (x, y + (k if not sy else -k))], 3.6)
+
+
+def drone(P, O, L, A):
+    for s in (-1, 1):
+        c = 48
+        L([(c, 25), (c + s * 30, 19)], 5); L([(c + s * 30, 20), (c + s * 30, 12)], 4)
+        O(c + s * 30, 10, 17, ry=3)
+        L([(c + s * 11, 36), (c + s * 17, 50)], 4)
+    P((33, 18), (63, 18), (69, 28), (61, 40), (35, 40), (27, 28))
+    O(48, 31, 7, 0); O(48, 31, 4)
+
+
+def blasters(P, O, L, A):
+    for s in (-1, 1):
+        def X(*pts, f=255): P(*[(64 + s * x, y) for x, y in pts], f=f)
+        X((12, 24), (16, 18), (50, 26), (56, 34), (54, 40), (12, 31))      # barrel and body
+        X((40, 34), (54, 38), (54, 58), (44, 60), (38, 46))                # grip
+        X((24, 34), (36, 37), (34, 46), (26, 43))                          # guard
+        X((20, 23), (34, 26), (33, 29), (20, 26), f=0)
+    P((64, 2), (69, 14), (80, 6), (74, 19), (64, 15), (54, 19), (48, 6), (59, 14))
+
+
+def arms(P, O, L, A):
+    """The blasters up on the backpack's arms."""
+    P((50, 40), (78, 40), (82, 60), (46, 60))
+    for s in (-1, 1):
+        def X(*pts, f=255): P(*[(64 + s * x, y) for x, y in pts], f=f)
+        L([(64 + s * 12, 46), (64 + s * 32, 38), (64 + s * 34, 20)], 6)
+        X((26, 6), (58, 6), (62, 12), (58, 19), (26, 19))
+        X((44, 9), (56, 9), (56, 12), (44, 12), f=0)
+
+
+def fist(P, O, L, A):
+    P((10, 24), (14, 12), (24, 9), (50, 10), (57, 17), (57, 38), (50, 48), (46, 58), (20, 58), (17, 48), (9, 40))
+    for x in (24.5, 35.5, 46.5): L([(x, 9), (x, 27)], 2.6, 0)
+    L([(14, 31), (38, 31), (42, 37), (34, 42), (20, 42)], 2.8, 0)
+
+
+def brain(P, O, L, A):
+    for x, y, r in ((22, 20, 13), (36, 16, 13), (48, 24, 12), (14, 32, 11), (26, 36, 14), (42, 38, 13), (52, 36, 9)): O(x, y, r)
+    P((36, 44), (48, 44), (46, 58), (38, 58))
+    L([(12, 27), (22, 24), (28, 30), (38, 22), (44, 28), (54, 25)], 3, 0)
+    L([(16, 40), (26, 36), (34, 42), (46, 37)], 3, 0)
+
+
+def dot(P, O, L, A): O(32, 32, 29)
+
+
+# ---------------------------------------------------------------- the home screen's tiles: a plate (idle, focused) and the fighters standing in it
+
+TILES = {'play': (760, 276), 'half': (376, 252)}
+TLEAN, TPAD = .16, 14
+
+
+def tile(name):
+    w, h = TILES[name]
+    for state in ('idle', 'focus'):
+        im = canvas(w, h, TPAD)
+        shape = para(0, 0, w, h, TLEAN)
+        m = mask(im.size, shape, TPAD)
+        gold = name == 'play'
+        top, low = ((255, 214, 74), (240, 150, 18)) if gold else ((24, 78, 150), (9, 34, 78)) if state == 'focus' else ((14, 42, 78), (5, 17, 37))
+        paste(im, gradient(im.size, top, low, 1 if gold else .96), m)
+        # two broad slashes, the circuit's own mark, and the lighter slab the match bars carry
+        sl = Image.new('RGBA', im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(sl)
+        c = (255, 240, 170, 105) if gold else (40, 130, 210, 62)
+        for x0, wd in ((.50, .07), (.60, .16)):
+            d.polygon(up([(w * x0 + 90, 0), (w * (x0 + wd) + 90, 0), (w * (x0 + wd) - 50, h), (w * x0 - 50, h)], TPAD), fill=c)
+        paste(im, sl, m)
+        if gold:                                          # printed dots fading off to the left, as on a fight poster
+            dots = Image.new('RGBA', im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(dots)
+            for iy in range(0, 27):
+                for ix in range(0, 34):
+                    x, y = 14 + ix * 11 + (iy % 2) * 5.5, 8 + iy * 10; r = 3.6 * (1 - ix / 34) * (iy / 27)
+                    if r > .5: d.ellipse([(x + TPAD - r) * Q, (y + TPAD - r) * Q, (x + TPAD + r) * Q, (y + TPAD + r) * Q], fill=(196, 96, 0, 120))
+            paste(im, dots, m)
+        if state == 'focus': stroke(im, shape, (255, 255, 255) if gold else (255, 202, 48), 5, pad=TPAD, glow=5)
+        else: stroke(im, shape, (255, 232, 140) if gold else (40, 178, 216), 2, pad=TPAD)
+        save(im, f'tile-{name}-{state}', HOME)
+
+
+def tile_art(name, size, cast, rise=34):
+    """`cast`: (fighter, centre x, width, dy) in the tile's units, back to front; heads may rise above the plate."""
+    w, h = size
+    im = canvas(w, h + rise)
+    for who, cx, wd, dy in cast:
+        src = Image.open(os.path.join(KIT, 'portraits', who + '.png')).convert('RGBA')
+        src = src.crop(src.getbbox())
+        ht = wd * src.height / src.width
+        src = src.resize((int(wd * Q), int(ht * Q)), Image.LANCZOS)
+        # shoulders cut off by the picture's own edge fade out instead of ending in a straight line
+        a = np.asarray(src.getchannel('A')).astype(float); sh, sw = a.shape
+        side = np.clip(np.minimum(np.arange(sw), np.arange(sw)[::-1]) / (sw * .13), 0, 1)[None]
+        low = np.clip((np.arange(sh) / sh - .5) / .12, 0, 1)[:, None]
+        src.putalpha(Image.fromarray((a * (1 - low * (1 - side))).astype(np.uint8)))
+        im.alpha_composite(src, (max(0, int((cx - wd / 2) * Q)), max(0, int((h + rise - ht + dy) * Q))))
+    # kept inside the plate's sides and floor, open at the top
+    d = h * TLEAN; top = d * (h + rise) / h
+    m = Image.new('L', im.size, 0)
+    ImageDraw.Draw(m).polygon([(x * Q, y * Q) for x, y in ((top + 4, 0), (w + top - d - 4, 0), (w - d - 5, h + rise - 5), (4, h + rise - 5))], fill=255)
+    im.putalpha(ImageChops.multiply(im.getchannel('A'), m))
+    save(im, 'art-' + name, HOME)
+
+
+if __name__ == '__main__':
+    for net in NETS:
+        for kind in SIZE: panel(net, kind)
+        header(net)
+        if net != 'plain': bug(net)
+    busts()
+    for f, w in ((claws, 64), (honey, 64), (shield, 64), (waves, 96), (target, 64), (drone, 96), (blasters, 128), (arms, 128), (fist, 64), (brain, 64), (dot, 64)): icon(f.__name__, f, w)
+    for t in TILES: tile(t)
+    tile_art('play', TILES['play'], (('kaiser', 468, 268, 40), ('grudge', 612, 344, 34)), 48)
+    tile_art('local', TILES['half'], (('koko', 270, 210, -40), ('darwin', 142, 222, -44)), 30)
+    tile_art('online', TILES['half'], (('echo', 214, 226, -52),), 30)
+    for o in (OUT, HOME): print(o, len([f for f in os.listdir(o) if f.endswith('.png')]), 'pictures,', sum(os.path.getsize(os.path.join(o, f)) for f in os.listdir(o)) // 1024, 'KB')

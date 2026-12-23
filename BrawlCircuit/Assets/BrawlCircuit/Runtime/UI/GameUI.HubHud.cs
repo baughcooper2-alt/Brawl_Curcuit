@@ -1,20 +1,13 @@
 // =============================================================================
-// GameUI.HubHud.cs - the match HUD as a sports broadcast, from the owner's scoreboard pack (ui/kit/broadcast: design
-// version 4, read from broadcast/scoreboard-layouts.json on the 1920 x 1080 canvas). Four looks: BCSN, CAGE and WAC
-// draw one full-width scorebug (player 1 / the red team left, player 2 / the blue team right, the
-// clock between), PLAIN separate cards either side of its own clock. Every network is laid out the same: its name
-// plate top centre, the scoreboard along the bottom, LIVE and the match rule just above its right end. RANDOM picks one of the four
-// for each match. Chosen in SETTINGS > GRAPHICS > MATCH HUD and kept between runs.
-// Every value is live and fitted to its box: portrait (cut to the network's octagon, circle or rounded square), the
-// player's chip (P1 / CPU / name tag) and the fighter's name, damage (jolting when it goes up), stocks (the fighter's
-// own head, sized to fit the box) or KOs, the Surge Meter (cropped to progress, red or blue, the ready fill once full),
-// the clock and the match mode, LIVE and the match rule (3 STOCK, TIMED, SUDDEN DEATH). One on one uses the solo
-// layout; a 2-vs-2 team battle the duos layout (both teammates side by side on their half, a Surge bar per team and
-// TAG READY when a team can tag); 3 or 4 without teams fill the duos layout's four places. Each fighter's own gauges
-// sit just above their place. The Move Lab arena keeps the old HUD.
+// GameUI.HubHud.cs - the match HUD as a sports broadcast, after the owner's BCSN, CAGE and WAC boards of 2026-12-23. Four
+// looks (and RANDOM, a new one each match): BCSN navy and cyan, CAGE worn steel and red, WAC indigo and lavender, PLAIN.
+// Chosen in SETTINGS > GRAPHICS > MATCH HUD and kept between runs. All four are laid out the same: the network's tag top
+// left, the clock top centre, and a slanted panel a fighter along the bottom, every one reading left to right: portrait
+// with the fighter's stripe, name / damage / stocks, the fighter's own gauges, the Surge Meter's three bars (PWR 1, PWR 2,
+// ULT). One on one: two wide panels; three or four players, or 2 vs 2: slim ones with the Surge along the bottom.
+// Every value is read live from the match. The Move Lab arena keeps the old HUD. See docs/ui-guide.md.
 // =============================================================================
 using System.Collections.Generic;
-using System.IO;
 using BrawlCircuit.Sim;
 using UnityEngine;
 
@@ -61,49 +54,43 @@ namespace BrawlCircuit
             return hudRolled;
         }
 
-        // --- the pack's layout file ------------------------------------------------------------------------------------
-        Dictionary<string, object> boards;
+        // --- the looks ---------------------------------------------------------------------------------------------------
+        // Everything on the 1920 x 1080 canvas; the art (ui/kit/broadcast/v5, twice this size) is drawn by
+        // tools/ui/broadcast_art.py, whose measurements these must match.
+        const float WideW = 912, WideH = 136, WideOpenW = 672, SlimW = 452, SlimH = 172, SlimOpenH = 132;
+        const float WideLean = 0.42f, SlimLean = 0.2f, SegLean = 0.42f, ArtPad = 8;
 
-        Dictionary<string, object> Boards()
+        class NetLook { public Color line, slash, seg, frame, soft; public bool boxed; }
+        static readonly Color HudGold = new Color(1f, 0.79f, 0.2f), HudPercent = new Color(1f, 0.84f, 0.16f);
+        static readonly Dictionary<string, NetLook> NetLooks = new Dictionary<string, NetLook>
         {
-            if (boards != null) return boards;
-            boards = new Dictionary<string, object>();
-            string f = Path.Combine(Application.streamingAssetsPath, "ui", "kit", "broadcast", "scoreboard-layouts.json");
-            try { if (File.Exists(f)) boards = Json.Parse(File.ReadAllText(f)) as Dictionary<string, object> ?? boards; }
-            catch (System.Exception e) { Debug.LogWarning("[BrawlCircuit] scoreboard-layouts.json: " + e.Message); }
-            return boards;
-        }
+            ["bcsn"] = new NetLook { line = Hex("#28E0F6"), slash = Hex("#28E0F6"), seg = Hex("#FFB51F"), frame = Hex("#F4E3B0"), soft = Hex("#A9C6DC") },
+            ["cage"] = new NetLook { line = Hex("#B4B6BC"), slash = Hex("#E8202E"), seg = Hex("#E8202E"), frame = Hex("#9A9CA4"), soft = Hex("#C4C5CA"), boxed = true },
+            ["wac"] = new NetLook { line = Hex("#C4BCFA"), slash = Hex("#A79BF0"), seg = Hex("#B4A2FF"), frame = Hex("#D6CEFF"), soft = Hex("#C6BFEA") },
+            ["plain"] = new NetLook { line = Hex("#8C96A8"), slash = Hex("#8C96A8"), seg = Hex("#E8ECF4"), frame = Hex("#8C96A8"), soft = Hex("#B4BCC8") },
+        };
 
-        static Dictionary<string, object> JObj(object o, string key) =>
-            o is Dictionary<string, object> d && d.TryGetValue(key, out var v) ? v as Dictionary<string, object> : null;
-        static List<object> JList(object o, string key) =>
-            o is Dictionary<string, object> d && d.TryGetValue(key, out var v) ? v as List<object> : null;
-        static float JF(object o) => o is double d ? (float)d : o is long l ? l : o is int i ? i : 0;
-        static Rect JRect(object o) => o is List<object> l && l.Count >= 4 ? new Rect(JF(l[0]), JF(l[1]), JF(l[2]), JF(l[3])) : default;
-        static Vector2 JPt(object o) => o is List<object> l && l.Count >= 2 ? new Vector2(JF(l[0]), JF(l[1])) : default;
-        static float JNum(object o, string key, float def) => o is Dictionary<string, object> d && d.TryGetValue(key, out var v) ? JF(v) : def;
+        // The stripe beside a fighter's portrait and their stock dots, as on the owner's boards.
+        static readonly Color CPink = Hex("#FF2E9A"), CCyan = Hex("#28E0F6"), CLime = Hex("#A8F03C"), CYellow = Hex("#FFC928"), CRed = Hex("#F0263A"),
+            CMagenta = Hex("#E044FF"), CHoney = Hex("#FFA61E");
 
-        Texture2D Board(string net, string piece) => Kit("broadcast/" + net + "/" + piece + ".png");
-
-        // One fighter's place on the board: the layout's local fields and where its (0, 0) lands on the canvas.
-        struct BoardSlot
+        static (Color stripe, Color dots) FighterMarks(string net, string id, Color port)
         {
-            public Dictionary<string, object> f;
-            public Vector2 at;
-            public float k;
-            public bool right;
-            public Rect R(string key) => f.TryGetValue(key, out var v) && v is List<object> ? Map(JRect(v)) : default;
-            public Rect Map(Rect r) => new Rect(at.x + r.x * k, at.y + r.y * k, r.width * k, r.height * k);
-            // A text field less its text_inset either side (the design's interior padding).
-            public Rect Text(string key)
+            var (s, d) = id switch
             {
-                var r = R(key);
-                float i = (f.TryGetValue("text_inset", out var v) && v is double d ? (float)d : f.TryGetValue("text_inset", out v) && v is long l ? l : 0) * k;
-                return new Rect(r.x + i, r.y, Mathf.Max(1, r.width - 2 * i), r.height);
-            }
+                "grudge" => (net == "cage" ? CRed : CPink, CCyan),
+                "kaiser" => (net == "cage" ? CLime : CCyan, CLime),
+                "duddud" => (CYellow, CYellow),
+                "echo" => (CMagenta, CMagenta),
+                "darwin" => (CCyan, CCyan),
+                _ => (port, port),
+            };
+            return (s, net == "cage" ? CRed : d);
         }
 
-        static readonly Color BoardRed = new Color(1f, 0.51f, 0.6f), BoardBlue = new Color(0.5f, 0.84f, 1f);
+        Texture2D V5(string piece) => Kit("broadcast/v5/" + piece + ".png");
+        void V5Art(float x, float y, float w, float h, string piece) => HTex(new Rect(x - ArtPad, y - ArtPad, w + 2 * ArtPad, h + 2 * ArtPad), V5(piece), Color.white);
+        static void Slant(Rect r, float lean, Color c) => Skewed(r, lean, () => HTex(r, Tex(Color.white), c));
 
         // --- the whole broadcast layer ---------------------------------------------------------------------------------
         void DrawBroadcastHud(SimWorld world)
@@ -111,129 +98,356 @@ namespace BrawlCircuit
             var keep = GUI.matrix;
             HubCanvas();
             string net = HudNet(world);
-            var nw = JObj(JObj(Boards(), "networks"), net);
-            if (nw == null) { GUI.matrix = keep; return; }
+            var look = NetLooks[net];
             var fs = world.fighters;
 
-            // a 2-vs-2 team battle: the two teams, in port order
-            List<int>[] teams = null;
+            // who is shown, left to right: everyone, or (2 vs 2) one team after the other
+            var who = new List<int>();
+            bool teams = false;
             if (world.teams && fs.Count == 4)
             {
                 var a = new List<int>(); var b = new List<int>();
                 for (int i = 0; i < 4; i++) (fs[i].team == fs[0].team ? a : b).Add(i);
-                if (a.Count == 2 && b.Count == 2) teams = new[] { a, b };
+                if (teams = a.Count == 2 && b.Count == 2) { who.AddRange(a); who.AddRange(b); }
             }
-            var solo = new List<int>();
-            for (int i = 0; i < fs.Count; i++) if (!fs[i].duoSecond) solo.Add(i);
+            if (!teams) for (int i = 0; i < fs.Count; i++) if (!fs[i].duoSecond) who.Add(i);
 
-            DrawBoardHeader(net);
+            BoardBug(net);
+            BoardClock(net, look, teams ? "DUOS" : who.Count > 2 ? "FREE FOR ALL" : who.Count == 2 ? "SOLO" : "", world);
 
-            bool duos = teams != null || solo.Count > 2;
-            var lay = JObj(nw, duos ? "duos" : "solo");
-            var comps = JObj(nw, "components");
-            var slots = new List<BoardSlot>();
-            var surges = new List<Rect>(); // the two teams' Surge tracks (duos)
-            Rect clock, board;
-            if (lay.TryGetValue("file", out var file))
+            bool wide = who.Count <= 2;
+            float w = wide ? world.surge ? WideW : WideOpenW : SlimW, h = wide ? WideH : world.surge ? SlimH : SlimOpenH;
+            float gap = wide ? world.surge ? 32 : 60 : 18, y = HH - h - 26;
+            float x = (HW - who.Count * w - (who.Count - 1) * gap) / 2;
+            for (int s = 0; s < who.Count; s++, x += w + gap)
             {
-                // one full-width scorebug, its fighters' places at their offsets
-                var scr = Top(JRect(lay["screen"]));
-                var full = Kit("broadcast/" + file);
-                float k = full != null ? scr.width / full.width : scr.width / 1856f;
-                HTex(scr, full, Color.white);
-                board = scr;
-                foreach (var o in JList(lay, "fighter_slots"))
-                {
-                    var sl = (Dictionary<string, object>)o;
-                    var off = JPt(sl["offset"]);
-                    slots.Add(new BoardSlot { f = JObj(sl, "fields"), at = new Vector2(scr.x + off.x * k, scr.y + off.y * k), k = k, right = sl["role"] as string == "p2" });
-                }
-                var cl = JRect(lay["clock"]);
-                clock = new Rect(scr.x + cl.x * k, scr.y + cl.y * k, cl.width * k, cl.height * k);
-                if (JList(lay, "team_surges") is List<object> ts)
-                    foreach (var t in ts) { var r = JRect(t); surges.Add(new Rect(scr.x + r.x * k, scr.y + r.y * k, r.width * k, r.height * k)); }
-            }
-            else
-            {
-                // separate cards either side of the network's own clock
-                clock = Top(JRect(lay["clock"]));
-                HTex(clock, Board(net, duos ? "clock-duos" : "clock-solo"), Color.white);
-                board = Rect.MinMaxRect(JRect(lay["left"]).x, clock.y, JRect(lay["right"]).xMax, clock.yMax);
-                for (int side = 0; side < 2; side++)
-                {
-                    var r = Top(JRect(lay[side == 0 ? "left" : "right"]));
-                    var c = JObj(comps, (duos ? "duos-team-p" : "solo-player-p") + (side + 1));
-                    float k = r.width / JPt(c["size"]).x;
-                    HTex(r, Board(net, (duos ? "duos-team-p" : "solo-player-p") + (side + 1)), Color.white);
-                    var at = new Vector2(r.x, r.y);
-                    if (duos)
-                    {
-                        foreach (var o in JList(c, "fighters")) slots.Add(new BoardSlot { f = (Dictionary<string, object>)o, at = at, k = k, right = side == 1 });
-                        surges.Add(new Rect(r.x + 34 * k, r.y + 166 * k, 740 * k, 6 * k));
-                    }
-                    else slots.Add(new BoardSlot { f = JObj(c, "fields"), at = at, k = k, right = side == 1 });
-                }
-            }
-
-            DrawBoardClock(clock, teams != null ? "DUOS" : duos ? "FREE FOR ALL" : "SOLO", world);
-            DrawBoardLive(net, board, world);
-
-            // who goes where
-            var who = new int[slots.Count];
-            for (int s = 0; s < who.Length; s++) who[s] = -1;
-            if (teams != null) { who[0] = teams[0][0]; who[1] = teams[0][1]; who[2] = teams[1][0]; who[3] = teams[1][1]; }
-            else for (int s = 0; s < who.Length && s < solo.Count; s++) who[s] = solo[s];
-            for (int s = 0; s < slots.Count; s++)
-                if (who[s] >= 0) BoardFighter(net, slots[s], who[s], world);
-
-            if (world.surge && surges.Count == 2)
-            {
-                if (teams != null) for (int t = 0; t < 2; t++) TeamSurge(net, surges[t], teams[t], world, t == 1);
-                else
-                    // 3 or 4 on their own: each half's track split between its two places
-                    for (int s = 0; s < who.Length; s++)
-                    {
-                        if (who[s] < 0 || fs[who[s]].state == FState.ELIMINATED) continue;
-                        var tr = surges[s / 2];
-                        var r = new Rect(tr.x + (s % 2) * tr.width / 2, tr.y, tr.width / 2 - 8, tr.height);
-                        var f = fs[who[s]];
-                        BoardSurge(net, r, world.SurgeOwner(f), world.SurgeReady(f), s >= 2);
-                    }
+                if (wide) WidePanel(net, look, x, y, who[s], world); else SlimPanel(net, look, x, y, h, who[s], world);
+                if (teams && s % 2 == 0 && world.surge && (world.SurgeReady(fs[who[s]]) || world.SurgeReady(fs[who[s + 1]])))
+                    TagReady(look, new Rect(x + w - 204, y - 42, 192, 36));
             }
             GUI.matrix = keep;
         }
 
-        // Every network is laid out the same: its name top centre, the scoreboard along the bottom where the pack puts it
-        // (x 32, y 872, 1856 wide), LIVE and the match rule at the right end just above the scoreboard.
-        static readonly Rect NameplateRect = new Rect(700, 6, 520, 130);
-
-        static Rect Top(Rect r) => r; // (the pack's own placement)
-
-        void DrawBoardHeader(string net)
+        // The network's tag, top left. (PLAIN has none.)
+        void BoardBug(string net)
         {
-            // the network's name plate (PLAIN has no network: just its plate, with BRAWL CIRCUIT on it)
-            var h = NameplateRect;
-            HTex(h, Board(net, "header-center"), Color.white);
-            var logo = Board(net, "network-logo");
-            var inner = new Rect(h.x + h.width * 0.055f, h.y + h.height * 0.0625f, h.width * 0.89f, h.height * 0.8125f);
-            if (logo != null) HTex(inner, logo, Color.white, ScaleMode.ScaleToFit);
-            else FitText(Inset(h, 0.12f, 0.25f), "BRAWL CIRCUIT", h.height * 0.4f, Color.white, TextAnchor.MiddleCenter);
+            if (net == "plain") return;
+            V5Art(32, 20, 300, 66, net + "-bug");
+            var r = net == "bcsn" ? new Rect(112, 24, 148, 56) : net == "cage" ? new Rect(120, 22, 150, 54) : new Rect(124, 20, 160, 62);
+            FitText(r, net.ToUpperInvariant(), 52, Color.white, TextAnchor.MiddleCenter);
         }
 
-        // LIVE and the match rule, bottom right: in the corner beside a compact (solo) board, else just above the board's
-        // right end.
-        void DrawBoardLive(string net, Rect board, SimWorld world)
+        // Top centre: the time left (or how long it's been going with no limit) over the mode, or the rule that matters more.
+        void BoardClock(string net, NetLook look, string mode, SimWorld world)
         {
-            const float lw = 180, lh = 72, rw = 250;
-            bool beside = HW - board.xMax >= lw + 60;
-            var live = beside ? new Rect(HW - 40 - lw, board.yMax - 24 - lh, lw, lh) : new Rect(HW - 40 - 200, board.y - 8 - lh, lw, lh);
-            HTex(live, Board(net, "live-plate"), Color.white);
-            FitText(Inset(live, 0.15f, 0.22f), "LIVE", live.height * 0.42f, Color.white, TextAnchor.MiddleCenter);
-            var rule = beside ? new Rect(HW - 40 - rw, live.y - 10 - 76, rw, 76) : new Rect(live.x - 12 - rw, live.y - 2, rw, 76);
-            if (beside && rule.x < board.xMax + 12) { rule.x = board.xMax + 12; rule.width = HW - 20 - rule.x; } // (clear of a wide board)
-            HTex(rule, Board(net, "rule-plate"), Color.white);
-            string text = world.suddenDeath ? "SUDDEN DEATH" : world.endless ? "ENDLESS" : world.timeBattle ? "TIMED" : world.stocks + " STOCK";
-            FitText(Inset(rule, 0.15f, 0.22f), text, rule.height * 0.42f, world.suddenDeath ? HCoral : Color.white, TextAnchor.MiddleCenter);
+            bool last = false;
+            int secs = Mathf.Max(0, world.frame) / 60;
+            if (world.timeLeft >= 0 && !world.suddenDeath)
+            {
+                secs = Mathf.Max(0, world.timeLeft) / 60;
+                last = secs < 10 && world.phase == "playing";
+            }
+            float x = HW / 2 - 130;
+            V5Art(x, 14, 260, 78, net + "-clock");
+            HText(new Rect(x, 18, 260, 46), (secs / 60).ToString("00") + ":" + (secs % 60).ToString("00"), 46, last ? HCoral : Color.white);
+            string under = world.suddenDeath ? "SUDDEN DEATH" : game.training ? "TRAINING" : world.endless ? "ENDLESS" : mode;
+            HText(new Rect(x, 62, 260, 24), under, 21, world.suddenDeath ? HCoral : look.soft, TextAnchor.MiddleCenter, false);
+        }
+
+        void TagReady(NetLook look, Rect r)
+        {
+            Slant(r, SegLean, new Color(0.04f, 0.05f, 0.1f, 0.94f));
+            Slant(new Rect(r.x, r.yMax - 4, r.width, 4), SegLean, new Color(HudGold.r, HudGold.g, HudGold.b, Pulse));
+            HTex(new Rect(r.x + 18, r.y + 5, 26, 26), Kit("broadcast/tag-icon.png"), Color.white, ScaleMode.ScaleToFit);
+            FitText(new Rect(r.x + 48, r.y, r.width - 62, r.height), "TAG READY", 24, HudGold, TextAnchor.MiddleCenter, false);
+        }
+
+        // --- a fighter's panel -------------------------------------------------------------------------------------------
+
+        // One on one: portrait | NAME / 117% / dots over the fighter's own gauges / Surge.
+        void WidePanel(string net, NetLook look, float x, float y, int i, SimWorld world)
+        {
+            var f = world.fighters[i];
+            bool gone = f.state == FState.ELIMINATED;
+            string id = f.baseChar ?? f.charId;
+            var (stripe, dots) = FighterMarks(net, id, PortColor(i));
+            var old = GUI.color;
+            GUI.color = new Color(1, 1, 1, gone ? 0.5f : 1);
+            PlayerTab(new Rect(x + 62, y - 26, 0, 27), i, world, WideLean);
+            V5Art(x, y, world.surge ? WideW : WideOpenW, WideH, net + (world.surge ? "-wide" : "-wide-open"));
+            var face = new Rect(x + 13, y + 2, 172 * 132f / 136, 132);
+            Slant(new Rect(face.x + 132 * WideLean / 2, face.y, face.width - 132 * WideLean, 132), WideLean, A(stripe, 0.2f)); // (their colour behind them)
+            Bust(face, f, id, "wide");
+            Slant(new Rect(x + WideH * WideLean / 2, y + 2, 13, WideH - 4), WideLean, stripe);
+            FitText(new Rect(x + 188, y + 12, 188, 54), FighterName(GameData.Character(id).id).ToUpperInvariant(), 48, Color.white, TextAnchor.MiddleLeft);
+            Slant(new Rect(x + 384, y + 20, 4, 40), WideLean, look.slash);
+            Percent(new Rect(x + 392, y + 8, 122, 60), i, f, world, 60, TextAnchor.MiddleCenter);
+            if (!world.endless) Slant(new Rect(x + 518, y + 20, 4, 40), WideLean, look.slash);
+            Stocks(new Rect(x + 532, y + 28, 72, 24), f, world, dots);
+            if (!gone) KitState(new Rect(x + 176, y + 77, 408, 46), look, f, world);
+            if (world.surge && !gone)
+            {
+                var owner = world.SurgeOwner(f);
+                var names = SuperNames(owner, world);
+                bool word = net == "bcsn" && names == null;
+                if (word) FitText(new Rect(x + 626, y + 40, 78, 38), "SURGE", 30, Color.white, TextAnchor.MiddleLeft);
+                float sx = word ? x + 712 : x + 636;
+                SurgeSegments(look, new Rect(sx, y + 42, x + 878 - sx, 33), owner, world.SurgeReady(f), names, new Vector2(-17, 40));
+            }
+            GUI.color = old;
+            if (!gone && !HasKitState(id)) HudGauges(new Vector2(x + 150, y - 40), f, world);
+        }
+
+        // Three or four: portrait | NAME, dots / 117%, gauges, the Surge along the bottom.
+        void SlimPanel(string net, NetLook look, float x, float y, float h, int i, SimWorld world)
+        {
+            var f = world.fighters[i];
+            bool gone = f.state == FState.ELIMINATED;
+            string id = f.baseChar ?? f.charId;
+            var (stripe, dots) = FighterMarks(net, id, PortColor(i));
+            var old = GUI.color;
+            GUI.color = new Color(1, 1, 1, gone ? 0.5f : 1);
+            PlayerTab(new Rect(x + 44, y - 26, 0, 27), i, world, SlimLean);
+            V5Art(x, y, SlimW, h, net + (world.surge ? "-slim" : "-slim-open"));
+            float bh = 126, at = x + (h - bh) * SlimLean; // (the portrait's own foot sits on the panel's slanted side)
+            Slant(new Rect(at + 9 + bh * SlimLean / 2, y + 2, 126 - bh * SlimLean, bh), SlimLean, A(stripe, 0.2f));
+            Bust(new Rect(at + 9, y + 2, 126, bh), f, id, "slim");
+            Slant(new Rect(x + h * SlimLean / 2, y + 2, 9, h - 4), SlimLean, stripe);
+            FitText(new Rect(x + 164, y + 4, 176, 36), FighterName(GameData.Character(id).id).ToUpperInvariant(), 34, Color.white, TextAnchor.MiddleLeft);
+            Stocks(new Rect(x + 354, y + 16, 72, 20), f, world, dots);
+            Percent(new Rect(x + 152, y + 48, 122, 72), i, f, world, 66, TextAnchor.MiddleLeft);
+            if (!gone) KitState(new Rect(x + 284, y + 62, 142, 44), look, f, world, true);
+            if (world.surge && !gone)
+            {
+                var owner = world.SurgeOwner(f);
+                SurgeSegments(look, new Rect(x + 28, y + 129, 386, 24), owner, world.SurgeReady(f), SuperNames(owner, world), Vector2.zero);
+            }
+            GUI.color = old;
+            if (!gone && !HasKitState(id)) HudGauges(new Vector2(x + 60, y - 40), f, world);
+        }
+
+        static List<string> SuperNames(Fighter owner, SimWorld world)
+        {
+            var n = world.supers ? GameData.Character(owner.charId)?.supers?.names : null;
+            return n != null && n.Length >= (int)Mech.SURGE_BARS ? new List<string>(n) : null;
+        }
+
+        // P1 / CPU / the player's name tag, in their (or their team's) colour, standing on the panel: two of the same fighter stay apart.
+        void PlayerTab(Rect r, int i, SimWorld world, float lean)
+        {
+            var setup = i < game.players.Count ? game.players[i] : null;
+            string tag = setup != null && setup.control == "cpu" ? "CPU" : setup != null && !string.IsNullOrEmpty(setup.tag) ? setup.tag : "P" + (i + 1);
+            r.width = Mathf.Clamp(TextWidth(tag, 22) + 26, 54, 200);
+            Slant(r, lean, world.teams ? TeamColor(world.fighters[i].team) : PortColor(i));
+            FitText(r, tag, 22, Color.white, TextAnchor.MiddleCenter);
+        }
+
+        // The fighter's face, cut to the panel's slant (a fighter without its own cut: their portrait as it is).
+        void Bust(Rect r, Fighter f, string id, string kind)
+        {
+            var cut = V5("bust-" + KitId(id) + "-" + kind);
+            if (cut != null) { HTex(r, cut, Color.white); return; }
+            var tex = HubPortrait(id) ?? (SkinPortraitId(f) is string spid ? Portrait(spid) : Portrait(id));
+            HTex(new Rect(r.x + 14, r.y, r.width - 28, r.height), tex, Color.white, ScaleMode.ScaleToFit);
+        }
+
+        // The damage, jolting when it goes up.
+        void Percent(Rect r, int i, Fighter f, SimWorld world, float size, TextAnchor a)
+        {
+            if (f.state == FState.ELIMINATED) { FitText(r, "OUT", size * 0.8f, HMuted, a); return; }
+            var cur = f.duoMate >= 0 ? world.Controlled(i) : f;
+            float p = (float)cur.percent;
+            if (p > hudLastPct[i] + 0.5f) hudShakeUntil[i] = Time.unscaledTime + 0.3f;
+            hudLastPct[i] = p;
+            float shake = Mathf.Max(0, hudShakeUntil[i] - Time.unscaledTime) / 0.3f;
+            var jolt = LCalm ? Vector2.zero : new Vector2(Random.Range(-1f, 1f), Random.Range(-1f, 1f)) * 6 * shake;
+            // the boards' yellow, warming to orange and red as they get easier to launch
+            var col = Color.Lerp(HudPercent, DamageColor(p, 1), Mathf.InverseLerp(118, 160, p));
+            if (shake > 0.5f) col = Color.Lerp(col, Color.white, 0.5f);
+            FitText(new Rect(r.x + jolt.x, r.y + jolt.y, r.width, r.height), Mathf.FloorToInt(p) + "%", size, col, a);
+        }
+
+        // Stocks left as round lamps, the lost ones dark; many: one lamp and a number; a time battle: KOs.
+        void Stocks(Rect r, Fighter f, SimWorld world, Color c)
+        {
+            if (world.TimeScoring || world.suddenDeath) { FitText(Grow(r, 6), f.stats.kos + " KO", 28, Color.white, TextAnchor.MiddleCenter); return; }
+            if (world.endless) return;
+            var dot = V5("icon-dot");
+            float d = Mathf.Min(r.height, 22);
+            int total = Mathf.Max(world.stocks, f.stocks);
+            if (total > 3)
+            {
+                HTex(new Rect(r.x, r.center.y - d / 2, d, d), dot, c);
+                FitText(new Rect(r.x + d + 4, r.y - 8, r.width - d, r.height + 16), "×" + f.stocks, 32, Color.white, TextAnchor.MiddleLeft);
+                return;
+            }
+            for (int k = 0; k < total; k++)
+            {
+                var lamp = new Rect(r.x + k * (d + 4), r.center.y - d / 2, d, d);
+                if (k < f.stocks) HTex(lamp, dot, c);
+                else { HTex(lamp, dot, new Color(0.62f, 0.66f, 0.74f, 0.55f)); HTex(Grow(lamp, -3), dot, new Color(0.06f, 0.07f, 0.12f, 1)); }
+            }
+        }
+
+        // The Surge Meter's bars: slanted lamps filling left to right. Each names what it buys: PWR 1 (an amplified special),
+        // PWR 2 (the combo break), ULT (every bar: the Circuit Breaker), or the fighter's own supers. All full: gold, glowing.
+        // `under`: the names below the lamps, moved by this much; zero: inside them.
+        void SurgeSegments(NetLook look, Rect r, Fighter owner, bool ready, List<string> names, Vector2 under)
+        {
+            int n = Mathf.Max(1, (int)Mech.SURGE_BARS);
+            const float gap = 7;
+            float w = (r.width - gap * (n - 1)) / n;
+            double bar = 100.0 / n;
+            bool full = ready || owner.surge >= 99.9;
+            float glow = LCalm ? 1 : Pulse;
+            for (int b = 0; b < n; b++)
+            {
+                var c = new Rect(r.x + b * (w + gap), r.y, w, r.height);
+                float fill = full ? 1 : Mathf.Clamp01((float)((owner.surge - b * bar) / bar));
+                bool lit = fill >= 0.999f;
+                var col = full && !look.boxed ? HudGold : look.seg; // (CAGE's stay red inside the gold)
+                Skewed(c, SegLean, () =>
+                {
+                    var white = Tex(Color.white);
+                    if (full) { HTex(Grow(c, 6), white, A(HudGold, 0.16f * glow)); HTex(Grow(c, 4), white, A(HudGold, 0.3f * glow)); }
+                    HTex(c, white, lit ? full ? look.boxed ? HudGold : new Color(1f, 0.95f, 0.72f) : look.frame : A(look.frame, 0.55f)); // the frame
+                    var inner = Grow(c, -2.5f);
+                    HTex(inner, white, new Color(0.03f, 0.035f, 0.06f, 1)); HTex(inner, white, new Color(1, 1, 1, 0.1f));                                       // the dark lamp
+                    if (fill <= 0) return;
+                    var on = new Rect(inner.x, inner.y, inner.width * fill, inner.height);
+                    HTex(on, white, lit ? col : A(col, 0.72f));
+                    HTex(new Rect(on.x, on.y, on.width, on.height * 0.38f), white, new Color(1, 1, 1, full ? 0.38f : 0.22f)); // its shine
+                    HTex(new Rect(on.x, on.yMax - on.height * 0.22f, on.width, on.height * 0.22f), white, new Color(0, 0, 0, 0.2f));
+                });
+                string label = names != null ? names[b] : b == n - 1 ? "ULT" : "PWR " + (b + 1);
+                if (under != Vector2.zero)
+                    FitText(new Rect(c.x + under.x - 2, c.y + under.y, c.width + 4, 26), label, 21, lit ? Color.white : look.soft, TextAnchor.MiddleCenter, false);
+                else FitText(c, label, 19, lit && !look.boxed ? new Color(0.09f, 0.05f, 0.04f) : fill > 0.35f ? Color.white : lit ? Color.white : look.soft, TextAnchor.MiddleCenter, !lit || look.boxed);
+            }
+            BarFilledSting(r, owner);
+        }
+
+        // --- the fighter's own gauges --------------------------------------------------------------------------------------
+        // Read live from the fighter: lit in its colour while it's in play, grey while it isn't. `small`: no words.
+        static bool HasKitState(string id) => id is "grudge" or "kaiser" or "duddud" or "echo" or "darwin";
+        readonly float[] kitWide = new float[8]; // how wide each fighter's row came out last time: too wide for its place, it's drawn smaller
+
+        void KitState(Rect r, NetLook look, Fighter f, SimWorld world, bool small = false)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            var m = GUI.matrix;
+            float fit = Mathf.Min(1, r.width / Mathf.Max(1, kitWide[f.port % 8]));
+            if (fit < 1) GUI.matrix = m * Matrix4x4.Translate(new Vector3(r.x, r.center.y, 0)) * Matrix4x4.Scale(new Vector3(fit, fit, 1)) * Matrix4x4.Translate(new Vector3(-r.x, -r.center.y, 0));
+            kitWide[f.port % 8] = KitStateRow(r, look, f, world, small);
+            GUI.matrix = m;
+        }
+
+        float KitStateRow(Rect r, NetLook look, Fighter f, SimWorld world, bool small)
+        {
+            var def = GameData.Character(f.charId);
+            float x = r.x;
+            bool first = true;
+            float gap = small ? 7 : 14;
+
+            // the next item's box, `w` wide, with the network's slash before it (or, on CAGE, a frame round it)
+            Rect Next(float w, bool lit, Color c, bool framed = true)
+            {
+                if (!first)
+                {
+                    if (!look.boxed && !small) { Slant(new Rect(x + gap - 1.5f, r.y + 8, 3, r.height - 16), SegLean, A(look.slash, 0.8f)); x += gap; }
+                    x += gap;
+                }
+                first = false;
+                float pad = look.boxed && framed ? small ? 7 : 16 : 0;
+                var box = new Rect(x, r.y, w + pad * 2, r.height);
+                if (pad > 0)
+                {
+                    Slant(box, small ? 0.2f : SegLean, A(lit ? c : look.frame, lit ? 0.95f : 0.4f));
+                    Slant(Grow(box, -2), small ? 0.2f : SegLean, new Color(0.05f, 0.05f, 0.06f, 1));
+                }
+                x += box.width;
+                return new Rect(box.x + pad, box.y, w, box.height);
+            }
+            void Icon(string name, float aspect, bool lit, Color c, string word = null)
+            {
+                float ih = r.height - (small ? look.boxed ? 14 : 8 : 10), iw = ih * aspect;
+                float ww = word != null ? TextWidth(word, small ? 24 : 27) + 8 : 0;
+                float k = small ? Mathf.Min(1, 72 / iw) : 1;
+                var b = Next(iw * k + ww, lit, c);
+                HTex(new Rect(b.x, b.center.y - ih * k / 2, iw * k, ih * k), V5("icon-" + name), lit ? c : A(look.soft, 0.42f));
+                if (word != null) HText(new Rect(b.x + iw * k + 7, b.y, ww, b.height), word, small ? 24 : 27, lit ? Color.white : look.soft, TextAnchor.MiddleLeft);
+            }
+            // a filled, slanted chip: the state itself
+            void Chip(string name, float aspect, bool lit, Color c, string word)
+            {
+                if (small || look.boxed) { Icon(name, aspect, lit, c, small ? null : word); return; } // (CAGE's chips are outlined)
+                float ih = r.height - 16, iw = ih * aspect, tw = TextWidth(word, 27);
+                var b = Next(iw + tw + 38, lit, c, false);
+                var ink = new Color(0.06f, 0.05f, 0.08f);
+                bool dark = lit && c.g > 0.7f; // (dark type on the light colours)
+                Slant(b, SegLean, lit ? c : A(look.frame, 0.5f));
+                if (!lit) Slant(new Rect(b.x + 2, b.y + 2, b.width - 4, b.height - 4), SegLean, ink);
+                var tc = dark ? ink : lit ? Color.white : look.soft;
+                HTex(new Rect(b.x + 15, b.center.y - ih / 2, iw, ih), V5("icon-" + name), tc);
+                HText(new Rect(b.x + 15 + iw + 7, b.y, tw + 4, b.height), word, 27, tc, TextAnchor.MiddleLeft, lit && !dark);
+            }
+
+            switch (f.baseChar ?? f.charId)
+            {
+                case "grudge":
+                {
+                    int tier = SimWorld.Tier(f, def);
+                    Chip("claws", 1, tier > 0, tier == 2 ? CPink : CHoney, tier == 2 ? "UNHINGED" : tier == 1 ? "RILED" : "SCRAPPY");
+                    if (def.honey != null)
+                    {
+                        float fill = Mathf.Clamp01((float)(f.honey / def.honey.max));
+                        bool can = f.honey >= def.honey.cost; // enough for one use
+                        float ih = small ? 30 : 34, bw = small ? 34 : 96;
+                        var b = Next(ih + 8 + bw, can, CHoney);
+                        HTex(new Rect(b.x, b.center.y - ih / 2, ih, ih), V5("icon-honey"), can ? CHoney : A(look.soft, 0.6f));
+                        var track = new Rect(b.x + ih + 8, b.center.y - 8, bw, 16);
+                        Skewed(track, SegLean, () =>
+                        {
+                            HTex(track, Tex(Color.white), A(look.frame, 0.7f));
+                            HTex(Grow(track, -2), Tex(Color.white), new Color(0.04f, 0.04f, 0.07f));
+                            HTex(new Rect(track.x + 2, track.y + 2, (track.width - 4) * fill, track.height - 4), Tex(Color.white), can ? CHoney : A(CHoney, 0.6f));
+                            for (double c = def.honey.cost; c < def.honey.max - 1; c += def.honey.cost)
+                                HTex(new Rect(track.x + track.width * (float)(c / def.honey.max) - 1, track.y + 2, 2, track.height - 4), Tex(Color.white), new Color(0.04f, 0.04f, 0.07f, 0.8f));
+                        });
+                    }
+                    Icon("shield", 1, f.armorHits > 0 || def.grudge != null && f.percent >= def.grudge.armorAt, CCyan);
+                    break;
+                }
+                case "kaiser":
+                {
+                    Chip("waves", 1.5f, f.recon, CLime, "RECON");
+                    bool marked = false;
+                    foreach (var o in world.fighters) marked |= o != f && o.markTimer > 0 && o.markBy == f.port;
+                    Icon("target", 1, marked, CRed);
+                    bool up = f.droneLeft > 0;
+                    Icon("drone", 1.5f, up, CLime, up ? Mathf.CeilToInt(f.droneLeft / 60f) + "s" : null);
+                    break;
+                }
+                case "duddud":
+                    // where his blasters are: on the backpack's arms, or in his hands
+                    if (f.recon) Icon("blasters", 2, true, CYellow, small ? null : "HANDS"); else Icon("arms", 2, true, CYellow, small ? null : "ARMS");
+                    break;
+                case "echo":
+                {
+                    bool disc = false;
+                    foreach (var p in world.projectiles) disc |= p.owner == f.port && p.id == "sonarDisc";
+                    Icon("waves", 1.5f, disc, CMagenta, small ? null : "SONAR");
+                    break;
+                }
+                case "darwin":
+                {
+                    int punches = Mathf.Max(0, f.gauntletR) + Mathf.Max(0, f.gauntletL);
+                    Icon("fist", 1, punches > 0, CMagenta, punches > 0 ? "×" + punches : null);
+                    Icon("brain", 1, f.eureka > 0, CPink, f.eureka > 0 ? "×" + f.eureka : null);
+                    break;
+                }
+            }
+            return x - r.x;
         }
 
         float TextWidth(string s, int size) => HFont(size, TextAnchor.MiddleLeft).CalcSize(new GUIContent(s)).x;
@@ -246,59 +460,6 @@ namespace BrawlCircuit
             int size = Mathf.RoundToInt(Mathf.Min(max, r.height / 1.05f));
             while (size > 12 && TextWidth(s, size) > r.width - 6) size--;
             HText(r, s, size, c, a, shadow);
-        }
-
-        // The clock (time left, or how long it's been going with no limit) over the match mode.
-        void DrawBoardClock(Rect r, string mode, SimWorld world)
-        {
-            bool last = false;
-            int secs;
-            if (world.timeLeft >= 0 && !world.suddenDeath)
-            {
-                secs = Mathf.Max(0, world.timeLeft) / 60;
-                last = secs < 10 && world.phase == "playing";
-            }
-            else secs = Mathf.Max(0, world.frame) / 60;
-            string clock = (secs / 60).ToString("00") + ":" + (secs % 60).ToString("00");
-            FitText(new Rect(r.x + r.width * 0.13f, r.y + r.height * 0.31f, r.width * 0.74f, r.height * 0.38f), clock, r.height * 0.39f, last ? HCoral : Color.white, TextAnchor.MiddleCenter);
-            FitText(new Rect(r.x + r.width * 0.1f, r.y + r.height * 0.693f, r.width * 0.8f, r.height * 0.17f), mode, r.height * 0.17f, new Color(0.75f, 0.82f, 0.91f), TextAnchor.MiddleCenter, false);
-        }
-
-        // The team's Surge (whichever teammate's meter is fuller) and TAG READY over its end once they can tag.
-        void TeamSurge(string net, Rect r, List<int> team, SimWorld world, bool blue)
-        {
-            var a = world.SurgeOwner(world.fighters[team[0]]); var b = world.SurgeOwner(world.fighters[team[1]]);
-            bool ready = world.SurgeReady(world.fighters[team[0]]) || world.SurgeReady(world.fighters[team[1]]);
-            BoardSurge(net, r, b.surge > a.surge ? b : a, ready, blue);
-            if (!ready) return;
-            float h = 36, w = h * 4;
-            var chip = new Rect(blue ? r.x : r.xMax - w, r.y - h - 4, w, h);
-            HTex(chip, Board(net, "tag-status-frame"), new Color(1, 1, 1, Pulse));
-            HTex(new Rect(chip.x + h * 0.25f, chip.y + h * 0.2f, h * 0.6f, h * 0.6f), Kit("broadcast/tag-icon.png"), Color.white, ScaleMode.ScaleToFit);
-            FitText(new Rect(chip.x + h, chip.y, chip.width - h * 1.2f, chip.height), "TAG READY", h * 0.5f, Color.white, TextAnchor.MiddleCenter, false);
-        }
-
-        // The track, the fill cropped to progress in the side's red or blue (the ready fill, pulsing, once full).
-        void BoardSurge(string net, Rect r, Fighter owner, bool ready, bool blue)
-        {
-            float fill = Mathf.Clamp01((float)owner.surge / 100f);
-            bool full = ready || fill >= 0.999f;
-            HTex(r, Board(net, "surge-track"), Color.white);
-            if (Event.current.type != EventType.Repaint) return;
-            DrawBarTicks(r);
-            if (fill <= 0) return;
-            var fr = new Rect(r.x, r.y, r.width * fill, r.height);
-            if (full)
-            {
-                var ft = Board(net, "surge-ready-fill");
-                var o = GUI.color;
-                GUI.color = new Color(o.r, o.g, o.b, o.a * Pulse);
-                if (ft != null) GUI.DrawTextureWithTexCoords(fr, ft, new Rect(0, 0, fill, 1));
-                GUI.color = o;
-            }
-            else HTex(fr, Tex(Color.white), blue ? BoardBlue : BoardRed);
-            DrawBarTicks(r);
-            BarFilledSting(r, owner);
         }
 
         // A Surge bar filling: the move FX pack's bar-filled sting (ui/kit/fx/bar-filled.png, 4 x 4 frames at 30 a
@@ -322,179 +483,6 @@ namespace BrawlCircuit
                 new Rect(col * 0.25f, 1 - (row + 1) * 0.25f, 0.25f, 0.25f));
         }
 
-        // The dividers between the Surge Meter's bars (Mech.SURGE_BARS).
-        void DrawBarTicks(Rect r)
-        {
-            int n = Mathf.Max(1, (int)Mech.SURGE_BARS);
-            float w = Mathf.Max(2, r.height * 0.35f);
-            for (int b = 1; b < n; b++)
-                HTex(new Rect(r.x + r.width * b / n - w / 2, r.y - r.height * 0.3f, w, r.height * 1.6f), Tex(Color.white), new Color(0.05f, 0.06f, 0.1f, 0.85f));
-        }
-
-        // One fighter's live layers in their place: portrait, chip and name, damage (or OUT), stocks or KOs, their own
-        // Surge (solo) and gauges.
-        void BoardFighter(string net, BoardSlot s, int i, SimWorld world)
-        {
-            var f = world.fighters[i];
-            bool gone = f.state == FState.ELIMINATED;
-            var old = GUI.color;
-            GUI.color = new Color(1, 1, 1, gone ? 0.45f : 1);
-            var baseDef = GameData.Character(f.baseChar ?? f.charId);
-            var tex = HubPortrait(baseDef.id) ?? (SkinPortraitId(f) is string spid ? Portrait(spid) : Portrait(baseDef.id));
-            HTex(s.R("portrait"), ShapeCut(tex, s.f.TryGetValue("portrait_shape", out var shp) ? shp as string : null), Color.white, ScaleMode.ScaleToFit);
-
-            // the name box: the player's chip (P1 / CPU / name tag) on its outer end, the fighter's name in the rest
-            var nb = s.Text("name_box");
-            bool nameRight = s.f.TryGetValue("name_align", out var na) && na as string == "right";
-            var setup = i < game.players.Count ? game.players[i] : null;
-            bool cpu = setup != null && setup.control == "cpu";
-            string tag = cpu ? "CPU" : setup != null && !string.IsNullOrEmpty(setup.tag) ? setup.tag : "P" + (i + 1);
-            float chipH = nb.height * 0.9f;
-            int chipPx = Mathf.Max(10, Mathf.RoundToInt(chipH * 0.72f));
-            float chipW = Mathf.Min(TextWidth(tag, chipPx) + chipPx * 0.7f, nb.width * 0.45f);
-            var chip = new Rect(nameRight ? nb.xMax - chipW : nb.x, nb.center.y - chipH / 2, chipW, chipH);
-            HTex(chip, Tex(Color.white), PortColor(i));
-            FitText(chip, tag, chipPx, Color.white, TextAnchor.MiddleCenter, false);
-            var nameBox = nameRight ? new Rect(nb.x, nb.y, nb.width - chipW - 8 * s.k, nb.height) : new Rect(chip.xMax + 8 * s.k, nb.y, nb.width - chipW - 8 * s.k, nb.height);
-            FitText(nameBox, FighterName(baseDef.id).ToUpperInvariant(), JNum(s.f, "name_font_size", 30) * s.k, Color.white, nameRight ? TextAnchor.MiddleRight : TextAnchor.MiddleLeft);
-
-            // stocks: the fighter's own head (else the network's pip), sized to fit the box
-            var sb = s.R("stocks");
-            if (world.TimeScoring || world.suddenDeath)
-                FitText(sb, "KOs  " + f.stats.kos, sb.height * 1.1f, Color.white, TextAnchor.MiddleLeft);
-            else if (f.stocks > 0)
-            {
-                string sid = f.baseChar ?? f.charId;
-                string pal = StockPalette(f, sid);
-                var head = (pal != null ? Kit("icons/stock-" + KitId(sid) + "-" + pal + ".png") : null) ?? Kit("icons/stock-" + KitId(sid) + ".png");
-                var pip = head ?? Board(net, s.right ? "stock-pip-p2" : "stock-pip-p1");
-                int n = Mathf.Min(f.stocks, 6);
-                float gap = sb.height * 0.15f, d = Mathf.Min(sb.height, (sb.width - (n - 1) * gap) / n);
-                if (f.stocks > 6)
-                {
-                    // too many to show: one head and "x N"
-                    HTex(new Rect(sb.x, sb.center.y - sb.height / 2, sb.height, sb.height), pip, Color.white, ScaleMode.ScaleToFit);
-                    FitText(new Rect(sb.x + sb.height + gap, sb.y - sb.height * 0.2f, sb.width - sb.height - gap, sb.height * 1.4f), "x" + f.stocks, sb.height * 1.2f, Color.white, TextAnchor.MiddleLeft);
-                }
-                else for (int k = 0; k < n; k++) HTex(new Rect(sb.x + k * (d + gap), sb.center.y - d / 2, d, d), pip, Color.white, ScaleMode.ScaleToFit);
-            }
-
-            var db = s.Text("damage_box");
-            var dAnchor = s.f.TryGetValue("damage_align", out var da) && da as string == "left" ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight;
-            float dMax = JNum(s.f, "damage_font_size", 56) * s.k;
-            if (gone) FitText(db, "OUT", dMax * 0.8f, HMuted, dAnchor);
-            else
-            {
-                var cur = f.duoMate >= 0 ? world.Controlled(i) : f;
-                float p = (float)cur.percent;
-                if (p > hudLastPct[i] + 0.5f) hudShakeUntil[i] = Time.unscaledTime + 0.3f;
-                hudLastPct[i] = p;
-                float shake = Mathf.Max(0, hudShakeUntil[i] - Time.unscaledTime) / 0.3f;
-                var jolt = new Vector2(Random.Range(-1f, 1f), Random.Range(-1f, 1f)) * 6 * shake;
-                var col = DamageColor(p, 1);
-                if (shake > 0.5f) col = Color.Lerp(col, Color.white, 0.5f);
-                FitText(new Rect(db.x + jolt.x, db.y + jolt.y, db.width, db.height), Mathf.FloorToInt(p) + "%", dMax, col, dAnchor);
-            }
-
-            // the icon slot: how many Surge bars they have to spend (the Surge Meter on)
-            var ib = s.R("icon_box");
-            if (world.surge && !gone && ib.width > 0)
-            {
-                int bars = world.SurgeBars(f);
-                var ic = Kit("broadcast/surge-icon.png");
-                HTex(ib, ic, new Color(1, 1, 1, bars > 0 ? 1 : 0.35f), ScaleMode.ScaleToFit);
-                if (bars > 0)
-                    FitText(new Rect(ib.x + ib.width * 0.45f, ib.y + ib.height * 0.35f, ib.width * 0.8f, ib.height * 0.8f), bars.ToString(), ib.height * 0.8f,
-                        world.SurgeReady(f) ? new Color(1, 0.85f, 0.3f) : Color.white, TextAnchor.MiddleCenter);
-            }
-
-            // a solo place has its own Surge track
-            if (world.surge && !gone && s.f.TryGetValue("surge", out var sr) && sr is List<object>)
-                BoardSurge(net, s.Map(JRect(sr)), world.SurgeOwner(f), world.SurgeReady(f), s.right);
-            GUI.color = old;
-            if (!gone)
-            {
-                var pr = s.R("portrait");
-                bool stages = world.surge;
-                if (stages) SurgeStages(new Rect(s.right ? pr.xMax - StageStripW : pr.x, s.at.y - 8 - StageStripH, StageStripW, StageStripH), world.SurgeOwner(f), s.right, world.supers);
-                HudGauges(new Vector2(s.right ? pr.xMax - 440 : pr.x, s.at.y - 14 - (stages ? StageStripH + 8 : 0)), f, world);
-            }
-        }
-
-        // The Surge Meter's three stages over a fighter's place, beside their portrait and name: SP 1 (one bar: an
-        // amplified special), SP 2 (two bars: the combo break) and ULT (every bar: the Circuit Breaker). Each chip fills
-        // as its bar does, lights in the side's red or blue once it can be spent, and ULT glows gold, pulsing, when full.
-        const float StageStripW = 330, StageStripH = 30;
-
-        void SurgeStages(Rect r, Fighter owner, bool blue, bool supers)
-        {
-            int n = Mathf.Max(1, (int)Mech.SURGE_BARS);
-            float gap = 6, w = (r.width - gap * (n - 1)) / n;
-            double bar = 100.0 / n;
-            var side = blue ? BoardBlue : BoardRed;
-            var gold = new Color(1f, 0.78f, 0.2f);
-            // SUPERS mode: the fighter's own supers on the chips (Darwin: DISC TRAP, TWIN DISCS, PORTAL)
-            var sup = supers ? GameData.Character(owner.charId)?.supers : null;
-            for (int b = 0; b < n; b++)
-            {
-                var c = new Rect(r.x + b * (w + gap), r.y, w, r.height);
-                float fill = Mathf.Clamp01((float)((owner.surge - b * bar) / bar));
-                bool lit = fill >= 0.999f, ult = b == n - 1;
-                var col = ult ? gold : side;
-                HTex(c, Tex(Color.white), new Color(0.04f, 0.05f, 0.09f, 0.85f));                      // the chip
-                if (fill > 0)                                                                          // filling, then lit
-                {
-                    var fc = lit ? col : new Color(col.r, col.g, col.b, 0.45f);
-                    if (lit && ult) fc.a = 0.55f + 0.45f * Pulse;
-                    HTex(new Rect(c.x, c.y, c.width * fill, c.height), Tex(Color.white), fc);
-                }
-                var edge = lit ? Color.white : new Color(1, 1, 1, 0.25f);                              // its outline
-                HTex(new Rect(c.x, c.y, c.width, 2), Tex(Color.white), edge);
-                HTex(new Rect(c.x, c.yMax - 2, c.width, 2), Tex(Color.white), edge);
-                HTex(new Rect(c.x, c.y, 2, c.height), Tex(Color.white), edge);
-                HTex(new Rect(c.xMax - 2, c.y, 2, c.height), Tex(Color.white), edge);
-                string label = sup != null && n == 3 ? sup.names[b] : ult ? "ULT" : "SP " + (b + 1);
-                FitText(c, label, c.height * 0.62f, lit ? (ult ? new Color(0.12f, 0.08f, 0f) : Color.white) : new Color(1, 1, 1, 0.5f), TextAnchor.MiddleCenter, lit && !ult);
-            }
-        }
-
-        // Portraits cut to the network's shape (octagon, circle, rounded square): a copy made once per picture and shape.
-        readonly Dictionary<(Texture2D, string), Texture2D> shapeCuts = new Dictionary<(Texture2D, string), Texture2D>();
-
-        Texture2D ShapeCut(Texture2D t, string shape)
-        {
-            if (t == null || string.IsNullOrEmpty(shape)) return t;
-            if (shapeCuts.TryGetValue((t, shape), out var c) && c != null) return c;
-            c = t;
-            if (t.isReadable)
-            {
-                int w = t.width, h = t.height;
-                var px = t.GetPixels32();
-                float half = Mathf.Min(w, h) / 2f, cx = (w - 1) / 2f, cy = (h - 1) / 2f, edge = Mathf.Max(1.5f, half * 0.012f);
-                for (int y = 0; y < h; y++)
-                    for (int x = 0; x < w; x++)
-                    {
-                        // signed distance inside the shape, in pixels (positive: inside)
-                        float dx = Mathf.Abs(x - cx), dy = Mathf.Abs(y - cy), inside;
-                        if (shape == "circle") inside = half - Mathf.Sqrt(dx * dx + dy * dy);
-                        else if (shape == "hexagon") inside = Mathf.Min(half * 0.866f - dy, half * 0.866f - (dx * 0.866f + dy * 0.5f)); // flat top and bottom, points left and right
-                        else if (shape == "octagon") inside = Mathf.Min(half - dx, half - dy, (half * 1.76f - dx - dy) * 0.7071f); // corners cut at 12%
-                        else
-                        {
-                            float rad = half * 0.3f, qx = Mathf.Max(dx - (half - rad), 0), qy = Mathf.Max(dy - (half - rad), 0);
-                            inside = qx > 0 && qy > 0 ? rad - Mathf.Sqrt(qx * qx + qy * qy) : Mathf.Min(half - dx, half - dy);
-                        }
-                        float a = Mathf.Clamp01(inside / edge);
-                        if (a < 1) { int k = y * w + x; px[k].a = (byte)(px[k].a * a); }
-                    }
-                c = new Texture2D(w, h, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, anisoLevel = 2 };
-                c.SetPixels32(px);
-                c.Apply(true, true);
-            }
-            shapeCuts[(t, shape)] = c;
-            return c;
-        }
-
         // Each fighter's own gauges (shots, stamina, M&M's pair, studs, dumplings, soul / cards), as on the old HUD, in a
         // strip just above their frame.
         void HudGauges(Vector2 at, Fighter f, SimWorld world)
@@ -506,17 +494,6 @@ namespace BrawlCircuit
             if (def.dumplings != null) DrawDumplings(new Vector2(at.x + 20, at.y - 10), f, def);
             if (def.soul != null && def.soul.hud == "cards") DrawCards(new Vector2(at.x + 16, at.y - 30), f, def);
             else if (def.soul != null) DrawSoul(new Vector2(at.x + 40, at.y - 14), f, def);
-        }
-
-        // The palette a fighter is in this match, for its stock heads (ui/kit/icons/stock-<kit>-<palette>.png): "base" for
-        // its own look, a palette skin's name ("cobalt"); null for a fighter without palette skins (its plain head).
-        string StockPalette(Fighter f, string sid)
-        {
-            var def = GameData.Character(sid);
-            if (def == null || f.port >= game.fighterAlts.Length || !View.ModelLibrary.Profiles.TryGetValue(def.modelProfile ?? "", out var prof)) return null;
-            if (prof.skins.Count == 0 || prof.skins[0].texture == null) return null;
-            var skin = prof.SkinAt(game.fighterAlts[f.port]);
-            return skin == null ? "base" : skin.texture != null ? skin.name.ToLowerInvariant() : null;
         }
     }
 }

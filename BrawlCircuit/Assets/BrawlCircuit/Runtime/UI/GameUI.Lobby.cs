@@ -6,11 +6,7 @@
 //   TITLE     the stadium, Darwin stage left and Koko stage right in 3D, the logo scaling up with a glint, PRESS A TO
 //             ENTER pulsing. A 4 s opening (lights rise, fighters step in, logo, prompt) that the first press skips;
 //             the next press goes to HOME, the logo flying up to the corner.
-//   HOME      the top nav (HOME / FIGHTERS / CUSTOMIZE / TRAINING / STATS / SETTINGS: the existing pages), the logo
-//             top left, the player chip top right; PLAY (the existing mode picker), LOCAL MATCH (the character select),
-//             ONLINE MATCH (the existing online page, which says it's coming soon); the active fighter in 3D on their
-//             pedestal (LEFT / RIGHT on their name plate changes them, A opens CUSTOMIZE), an idle fidget every 8-15 s;
-//             P2's pedestal says whether a second player can join.
+//   HOME      the top nav, PLAY / LOCAL MATCH / ONLINE MATCH and the active fighter in 3D: GameUI.Home.cs.
 //   CUSTOMIZE the fighter on the pedestal (LB / RB, Q / E or a mouse drag turn them), SKINS / COLORS / EMOTES / INTRO.
 //             Only what the game has: SKINS shows the one real look; COLORS lists a model's palette skins (models.json
 //             "skins": none right now, so it's greyed); EMOTES previews the fighter's own taunts on the pedestal;
@@ -265,63 +261,10 @@ namespace BrawlCircuit
         Texture2D LogoTex(bool full) => Bc(full ? "Title/logo_full.png" : "Title/logo_compact.png") ?? Kit("logos/brawl-circuit-logo.png");
 
         static readonly string[] NavArt = { "home", "fighters", "customize", "training", "stats", "settings" };
-        float navUnderFrom = -1, navUnderTo = -1, navUnderAt = -10;
-
-        // The asset pack's tab bar: the navigation strip, six tab plates (default / focused / active / disabled: focused and
-        // active kept apart, an active tab that has focus shows the active plate with the cyan brackets), each with its own
-        // icon and live word, the gold underline sliding to the active tab (0.2 s), and the player chip.
-        void LNavPack()
-        {
-            if (Time.unscaledTime - logoFlightT >= LCameraBlend)
-                HTex(NavLogoRect, LogoTex(false), Color.white, ScaleMode.ScaleToFit);
-            var bar = new Rect(300, 34, 1100, 84);
-            HTex(new Rect(bar.x - 20, bar.y - 6, bar.width + 40, bar.height + 12), Bc("Tabs/navigation_strip.png"), A(Color.white, 0.95f), ScaleMode.StretchToFill);
-            float w = (bar.width - 20) / NavTabs.Length;
-            int cur = NavCurrent();
-            for (int i = 0; i < NavTabs.Length; i++)
-            {
-                var r = new Rect(bar.x + 10 + i * w + 3, bar.y + 12, w - 6, bar.height - 24);
-                string id = "nav" + i;
-                bool press = HubItem(id, r);
-                float f = LFocusAmt(id), sq = HubSquish(id);
-                bool active = i == cur;
-                int tab = i;
-                ScaledAbout(r.center, Mathf.Lerp(1, LFocusScale, f) * sq, () =>
-                {
-                    string state = active ? "active" : f > 0.5f ? "focused" : "default";
-                    HTex(r, BcState("Tabs/" + NavArt[tab], state), Color.white, ScaleMode.StretchToFill);
-                    var tc = active ? LNavy : LWhite;
-                    float iz = r.height * 0.56f;
-                    HTex(new Rect(r.x + 18, r.center.y - iz / 2, iz, iz), Bc("Icons/" + NavArt[tab] + ".png"), tc, ScaleMode.ScaleToFit);
-                    HText(new Rect(r.x + 18 + iz + 6, r.y, r.width - iz - 30, r.height), NavTabs[tab], 26, tc, TextAnchor.MiddleLeft, !active);
-                });
-                BcBrackets(r, f, 22);
-                if (press && !active) { HubSfx("menu_select"); BcBurst("Effects/Sheets/press_burst.png", r.center, r.height * 1.8f); NavGo(i); }
-            }
-            // the gold underline, sliding from tab to tab
-            if (cur >= 0)
-            {
-                float target = bar.x + 10 + cur * w + 3;
-                if (navUnderTo < 0 || LCalm) { navUnderFrom = navUnderTo = target; }
-                else if (!Mathf.Approximately(target, navUnderTo))
-                {
-                    navUnderFrom = Mathf.Lerp(navUnderFrom, navUnderTo, EaseOutCubic(Mathf.Clamp01((Time.unscaledTime - navUnderAt) / 0.2f)));
-                    navUnderTo = target;
-                    navUnderAt = Time.unscaledTime;
-                }
-                float ux = Mathf.Lerp(navUnderFrom, navUnderTo, LCalm ? 1 : EaseOutCubic(Mathf.Clamp01((Time.unscaledTime - navUnderAt) / 0.2f)));
-                HTex(new Rect(ux, bar.yMax - 12, w - 6, 12), Bc("Tabs/active_underline.png"), Color.white, ScaleMode.StretchToFill);
-            }
-            var chip = new Rect(1430, 40, 450, 72);
-            ProfileCard(chip, false); // the player's own banner, icon, name and title (GameUI.Profile.cs; CUSTOMIZE > PROFILE)
-            bool keys = hubLastKeys || Controllers.Pads().Count == 0;
-            HTex(new Rect(chip.xMax - 70, chip.y + 16, 40, 40), Bc(keys ? "Icons/keyboard.png" : "Prompts/Gamepad/dpad.png"), keys ? LCyan : Color.white, ScaleMode.ScaleToFit);
-            HBody(new Rect(chip.x + 250, chip.y, 120, chip.height), keys ? "KEYBOARD" : "PAD", 22, LCyan, TextAnchor.MiddleRight);
-        }
 
         void LNav()
         {
-            if (BcOn) { LNavPack(); return; }
+            if (Kit("home/tile-play-idle.png") != null) { LNavStrip(); return; } // (GameUI.Home.cs)
             if (Time.unscaledTime - logoFlightT >= LCameraBlend) HTex(NavLogoRect, LogoTex(false), Color.white, ScaleMode.ScaleToFit);
             var bar = new Rect(330, 40, 1040, 76);
             LPlate(bar, A(LNavy, 0.88f), A(LCyan, 0.9f), 0.25f, 2);
@@ -484,69 +427,7 @@ namespace BrawlCircuit
             return homeId;
         }
 
-        void DrawHubMain()
-        {
-            float now = Time.unscaledTime;
-            if (LButton("play", new Rect(90, 380, 560, 150), "PLAY", "play", 86, true)) HubGo(Screen.HubPlay);
-            if (LButton("local", new Rect(110, 566, 500, 100), "LOCAL MATCH", "teams", 52)) OpenPick(false, Screen.HubMain);
-            if (LButton("onlineMatch", new Rect(110, 690, 500, 100), "ONLINE MATCH", "online", 52)) HubGo(Screen.HubOnline);
-
-            // the active fighter on their pedestal
-            string id = HomeFighter();
-            if (id != null)
-            {
-                LPreview(2, id, -1, new Rect(700, 150, 700, 790), 0, CustomAlt(id));
-                LFidget(2, id);
-                var plate = new Rect(850, 872, 460, 84);
-                const string pid = "homeFighter";
-                bool press = HubItem(pid, plate, true);
-                int side = HubSideOf(pid);
-                float f = LFocusAmt(pid);
-                LPlate(new Rect(plate.x - 112, plate.y, 104, plate.height), HP1, Color.clear);
-                HText(new Rect(plate.x - 112, plate.y, 104, plate.height), "P1", 52, Color.white);
-                LPlate(plate, Color.Lerp(A(LNavy, 0.9f), LAmber, f), A(LCyan, 0.9f * (1 - f)));
-                HText(plate, FighterName(id).ToUpperInvariant(), 62, f > 0.5f ? LNavy : LWhite, TextAnchor.MiddleCenter, f <= 0.5f);
-                if (f > 0.01f)
-                {
-                    var ac = A(f > 0.5f ? LNavy : LWhite, f);
-                    HTex(new Rect(plate.x + 18, plate.center.y - 20, 40, 40), KitIcon("arrow-left", true), ac, ScaleMode.ScaleToFit);
-                    HTex(new Rect(plate.xMax - 58, plate.center.y - 20, 40, 40), KitIcon("arrow-right", true), ac, ScaleMode.ScaleToFit);
-                    HBody(new Rect(plate.x - 112, plate.yMax + 6, plate.width + 112, 34), "◄ ►  CHANGE FIGHTER        A  CUSTOMIZE", 24, A(LCyan, f));
-                }
-                if (side != 0)
-                {
-                    var roster = HubRoster();
-                    int i = Mathf.Max(0, roster.IndexOf(id));
-                    homeId = roster[(i + side + roster.Count) % roster.Count];
-                    PlayerPrefs.SetString("bc.homeFighter", homeId);
-                    PlayerPrefs.Save();
-                    HubMoveSfx();
-                }
-                if (press) { customId = id; HubSfx("menu_select"); HubGo(Screen.HubCustom); }
-            }
-
-            // P2's pedestal: whether a second player has a way to join (they join on the character select)
-            var p2 = new Rect(1490, 560, 360, 260);
-            int pads = Controllers.Pads().Count;
-            bool canJoin = pads >= 2 || (pads >= 1 && hubLastKeys);
-            float glow = canJoin && !LCalm ? 0.75f + 0.25f * Mathf.Sin(now * Mathf.PI * 2 / LIdlePulse) : 0.7f;
-            if (menuWorld == null) HTex(new Rect(p2.x, p2.y + 110, p2.width, p2.width / 3f), Kit("platforms/platform-p2-blue.png"), A(Color.white, glow));
-            else menuWorld.Led(View.MenuWorld.Spot.Side, A(HP2, 1) * glow);
-            LPlate(new Rect(p2.x + 70, p2.y + 20, 220, 58), A(HP2, 0.92f), Color.clear);
-            HText(new Rect(p2.x + 70, p2.y + 20, 220, 58), "P2", 44, Color.white);
-            HBody(new Rect(p2.x - 20, p2.y + 250, p2.width + 40, 70),
-                  canJoin ? "PLAYER 2 CAN JOIN\nIN LOCAL MATCH" : "CONNECT A CONTROLLER\nFOR PLAYER 2", 26, canJoin ? LCyan : HMuted);
-
-            // the logo flying up from the title
-            float lf = (now - logoFlightT) / LCameraBlend;
-            if (lf < 1)
-            {
-                float e = LCalm ? 1 : EaseInOutCubic(lf);
-                var r = new Rect(Mathf.Lerp(TitleLogoRect.x, NavLogoRect.x, e), Mathf.Lerp(TitleLogoRect.y, NavLogoRect.y, e),
-                                 Mathf.Lerp(TitleLogoRect.width, NavLogoRect.width, e), Mathf.Lerp(TitleLogoRect.height, NavLogoRect.height, e));
-                HTex(r, LogoTex(false), Color.white, ScaleMode.ScaleToFit);
-            }
-        }
+        // (its drawing: GameUI.Home.cs)
 
         // ---------------------------------------------------------------- CUSTOMIZE
 

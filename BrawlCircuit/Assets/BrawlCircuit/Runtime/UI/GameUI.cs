@@ -2840,14 +2840,15 @@ namespace BrawlCircuit
         // stage type's emblem, its world's emblem and its name, holding ~2.5 s, sweeping
         // back out. Not in the VFX arena.
         SimWorld titleFor;
-        float titleAt = -99;
+        float titleT; // how long it's been up (a long frame while the match loads doesn't use it up)
         GUIStyle stageTitleStyle;
         void DrawStageTitle(SimWorld world, float w, float h)
         {
             if (game.arena != null || world.stageId == null || GameData.Stage(world.stageId) is not Sim.StageDef st) return;
             bool bf = world.Stage.battlefieldForm;
-            if (titleFor != world) { titleFor = world; titleAt = Time.unscaledTime; }
-            float t = Time.unscaledTime - titleAt;
+            if (titleFor != world) { titleFor = world; titleT = 0; }
+            else if (Event.current.type == EventType.Repaint) titleT += Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+            float t = titleT;
             const float In = 0.4f, Hold = 2.6f, Out = 0.35f;
             if (t < 0 || t > In + Hold + Out || Event.current.type != EventType.Repaint) return;
             float k = t < In ? EaseOutBack(t / In) : t < In + Hold ? 1 : 1 - EaseOutCubic((t - In - Hold) / Out);
@@ -2855,7 +2856,7 @@ namespace BrawlCircuit
             string name = st.name.ToUpper();
             float tw = stageTitleStyle.CalcSize(new GUIContent(name)).x;
             float pw = Mathf.Min(w - 40, tw + 150), ph = 60;
-            var r = new Rect(-pw + (pw + 28) * k, 34, pw, ph);
+            var r = new Rect(-pw + (pw + 28) * k, 70, pw, ph); // (below the network's tag)
             Plate(new Rect(r.x + 6, r.y + 6, r.width, r.height), new Color(0, 0, 0, 0.35f), Color.clear, 0);
             Plate(r, new Color(0.04f, 0.05f, 0.12f, 0.92f), Color.clear, 0);
             Plate(new Rect(r.x, r.yMax - 6, r.width, 6), Accent, Color.clear, 0);

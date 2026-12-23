@@ -1,0 +1,215 @@
+// =============================================================================
+// UIShots.cs - Brawl Circuit > UI Shots (Menu + Broadcast): plays the game and saves Game view pictures to Captures/UIShots of
+// the title, HOME (each button focused), and the match HUD on every network with two and four players, the fighters' gauges
+// set to the states that crowd the bars most. For looking at the UI after a change; see docs/ui-guide.md.
+//   Unity -projectPath <project> -executeMethod BrawlCircuit.EditorTools.UIShots.Run     (a window, not -batchmode; quits when done; -homeOnly: no matches)
+// The player's saved setup is put back at the end.
+// =============================================================================
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Reflection;
+using BrawlCircuit.Sim;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+namespace BrawlCircuit.EditorTools
+{
+    public static class UIShots
+    {
+        const string Pending = "BrawlCircuit.UIShots.pending";
+        static string Dir => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Captures", "UIShots"));
+        static readonly string[] Keys = { "bc.setup", "bc.mode", "bc.stageFilter", "bc.randomOff", "bc.seatTags", "bc.hub.stats", "bc.cpuLevels", "bc.homeFighter" };
+
+        [MenuItem("Brawl Circuit/UI Shots (Menu + Broadcast)")]
+        static void Menu()
+        {
+            if (EditorApplication.isPlaying) { Debug.LogWarning("[UIShots] stop play mode first"); return; }
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            SessionState.SetString(Pending, "1");
+            EditorSceneManager.OpenScene("Assets/BrawlCircuit/Scenes/Main.unity", OpenSceneMode.Single);
+            EditorApplication.EnterPlaymode();
+        }
+
+        public static void Run() { SessionState.SetInt(Pending + ".quit", 1); Menu(); }
+
+        [InitializeOnLoadMethod]
+        static void Hook()
+        {
+            EditorApplication.playModeStateChanged += s =>
+            {
+                if (s != PlayModeStateChange.EnteredPlayMode || SessionState.GetString(Pending, "") == "") return;
+                SessionState.EraseString(Pending);
+                Application.runInBackground = true;
+                new GameObject("[UIShots]").AddComponent<Driver>();
+            };
+        }
+
+        class Driver : MonoBehaviour
+        {
+            const BindingFlags Any = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
+            readonly Dictionary<string, string> saved = new Dictionary<string, string>();
+            object ui;
+            GameLoop game;
+
+            void Start() => StartCoroutine(Guard(Go()));
+
+            // Runs `inner`; an exception is logged and ends the run (never a window left hanging).
+            IEnumerator Guard(IEnumerator inner)
+            {
+                var stack = new Stack<IEnumerator>();
+                stack.Push(inner);
+                while (stack.Count > 0)
+                {
+                    object cur;
+                    try
+                    {
+                        if (!stack.Peek().MoveNext()) { stack.Pop(); continue; }
+                        cur = stack.Peek().Current;
+                    }
+                    catch (Exception e) { Debug.LogError("[UIShots] " + e); break; }
+                    if (cur is IEnumerator sub) stack.Push(sub); else yield return cur;
+                }
+                foreach (var k in Keys) if (saved.TryGetValue(k, out var v)) PlayerPrefs.SetString(k, v); else PlayerPrefs.DeleteKey(k);
+                PlayerPrefs.Save();
+                Debug.Log("[UIShots] done");
+                if (SessionState.GetInt(Pending + ".quit", 0) == 1) EditorApplication.Exit(0); else EditorApplication.ExitPlaymode();
+            }
+
+            void Set(string field, object v) => ui.GetType().GetField(field, Any).SetValue(ui, v);
+            object ScreenOf(string name) => Enum.Parse(typeof(GameUI).GetNestedType("Screen", BindingFlags.NonPublic), name);
+            static WaitForSecondsRealtime Wait(float s) => new WaitForSecondsRealtime(s);
+
+            IEnumerator Shot(string name)
+            {
+                Directory.CreateDirectory(Dir);
+                ScreenCapture.CaptureScreenshot(Path.Combine(Dir, name + ".png"));
+                Debug.Log("[UIShots] " + name);
+                yield return Wait(0.25f);
+            }
+
+            IEnumerator Go()
+            {
+                foreach (var k in Keys) if (PlayerPrefs.HasKey(k)) saved[k] = PlayerPrefs.GetString(k);
+                yield return Wait(2);
+                game = FindAnyObjectByType<GameLoop>();
+                ui = game.GetType().GetField("ui", Any).GetValue(game);
+                yield return Wait(5);
+                yield return Shot("title");
+                Set("hubTitle", false);
+                Set("hubFocus", null);
+                Set("homeId", "darwin");
+                yield return Wait(2);
+                yield return Shot("home");
+                foreach (var id in new[] { "homeFighter" })
+                {
+                    Set("hubFocus", id);
+                    if (id == "homeFighter") Set("homeId", "grudge");
+                    yield return Wait(1.2f);
+                    yield return Shot("home_" + id);
+                }
+                Set("homeId", "echo");
+                yield return Wait(1.2f);
+                yield return Shot("home_echo");
+
+                foreach (var id in new[] { "local", "onlineMatch" })
+                {
+                    for (float t = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t < 0.6f;) // (held: a mouse left over the window would take it)
+                    {
+                        Set("hubMouse", false);
+                        Set("hubFocus", id);
+                        yield return null;
+                    }
+                    yield return Shot("home_" + id);
+                }
+                Moves();
+                if (Array.IndexOf(Environment.GetCommandLineArgs(), "-homeOnly") >= 0)
+                {
+                    foreach (var page in new[] { "HubPlay", "HubOnline", "HubCustom", "HubTraining", "HubStats", "HubSettings" })
+                    {
+                        ui.GetType().GetMethod("HubGo", Any).Invoke(ui, new[] { ScreenOf(page), 1 });
+                        yield return Wait(1.5f);
+                        yield return Shot("page_" + page);
+                    }
+                    yield break;
+                }
+                yield return Match("two", "grudge", "kaiser");
+                yield return Match("mixed", "darwin", "duddud", "echo");
+                yield return Match("team", "grudge", "kaiser", "darwin", "echo");
+                yield return Match("training", "duddud", "darwin");
+                yield return Match("four", "grudge", "kaiser", "duddud", "echo");
+            }
+
+            // Where each direction leads from every box on HOME, to the log: nothing may be out of a controller's reach.
+            void Moves()
+            {
+                var ids = new List<string>();
+                var items = new List<FocusNav.Item>();
+                foreach (var spot in (IEnumerable)ui.GetType().GetField("hubSpots", Any).GetValue(ui))
+                {
+                    var r = (Rect)spot.GetType().GetField("r").GetValue(spot);
+                    ids.Add((string)spot.GetType().GetField("id").GetValue(spot));
+                    items.Add(new FocusNav.Item(r.x, r.y, r.width, r.height));
+                }
+                string To(int i, int x, int y) { int to = FocusNav.Step(items, i, x, y); return to < 0 ? "-" : ids[to]; }
+                for (int i = 0; i < ids.Count; i++) Debug.Log("[UIShots] from " + ids[i] + ": up " + To(i, 0, -1) + ", down " + To(i, 0, 1) + ", left " + To(i, -1, 0) + ", right " + To(i, 1, 0));
+            }
+
+            IEnumerator Match(string name, params string[] who)
+            {
+                game.players.Clear();
+                for (int i = 0; i < who.Length; i++)
+                    game.players.Add(new PlayerSetup { charId = who[i], control = i % 2 == 1 ? "cpu" : "kbA", team = i, cpuLevel = 1 });
+                game.teamBattle = name == "team";
+                game.training = name == "training";
+                if (game.teamBattle) for (int i = 0; i < 4; i++) game.players[i].team = i / 2;
+                game.StartMatch();
+                if (name == "two")
+                {
+                    for (float t = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t < 20 && ui.GetType().GetField("titleFor", Any).GetValue(ui) != game.world;) yield return null;
+                    yield return Wait(1.2f);
+                    yield return Shot("start");
+                } // (the stage's name plate, the entrances)
+                float t0 = Time.realtimeSinceStartup;
+                while ((game.world == null || game.world.phase != "playing" || game.world.fighters.Count != who.Length || game.world.phaseFrame < 90) && Time.realtimeSinceStartup - t0 < 45)
+                {
+                    if (game.InEntrance) game.GetType().GetMethod("SkipEntrances", Any).Invoke(game, null);
+                    yield return null;
+                }
+                for (int net = 0; net < 4; net++)
+                {
+                    if ((name == "team" && net != 2) || (name == "training" && net != 0) || (name == "mixed" && net != 1)) continue;
+                    Set("hudNetwork", net);
+                    Dress(game.world);
+                    yield return Wait(0.6f);
+                    yield return Shot("hud_" + name + "_" + new[] { "bcsn", "cage", "wac", "plain" }[net]);
+                }
+                game.QuitToMenu();
+                yield return Wait(1);
+            }
+
+            // The crowded states: every gauge showing something.
+            static void Dress(SimWorld w)
+            {
+                w.surge = true;
+                double[] pct = { 117, 65, 38, 91 };
+                double[] surge = { 84, 52, 100, 18 };
+                for (int i = 0; i < w.fighters.Count; i++)
+                {
+                    var f = w.fighters[i];
+                    f.percent = pct[i];
+                    f.surge = surge[i];
+                    f.stocks = 3 - i % 2;
+                    f.honey = 58;
+                    f.attitude = 400;
+                    f.gauntletR = 4;
+                    f.eureka = 2;
+                    if (f.charId == "kaiser" || (f.charId == "duddud" && w.fighters.Count == 4)) f.recon = true;
+                    if (f.charId == "kaiser") { f.droneLeft = 360; f.droneLevel = 1; w.fighters[0].markTimer = 400; w.fighters[0].markBy = f.port; }
+                }
+            }
+        }
+    }
+}

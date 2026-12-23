@@ -42,7 +42,8 @@ A new fighter needs a stripe and dot colour (`FighterMarks`), a row in `KitState
 
 ## The menus
 
-- `GameUI.Hub.cs`: screens, focus, input, screen changes, footer. `GameUI.Lobby.cs`: title and CUSTOMIZE.
+- `GameUI.Hub.cs`: screens, focus, input, screen changes, footer. `GameUI.Lobby.cs`: the title.
+  `GameUI.Custom.cs`: CUSTOMIZE.
   `GameUI.Home.cs`: HOME and the strip of pages along the top. `GameUI.HubPages.cs`: PLAY, ONLINE, STATS, SETTINGS.
   `GameUI.HubSelect.cs`: what the character select does; `GameUI.PickLook.cs`: how it looks. `View/MenuWorld.cs`: the 3D arena behind them and its camera per screen.
 - Everything is drawn in code with Unity's IMGUI on a 1920 x 1080 canvas (`HubCanvas`). Stay with it; do not add a second UI system.
@@ -52,6 +53,7 @@ A new fighter needs a stripe and dot colour (`FighterMarks`), a row in `KitState
   foot says who. A new fighter needs a line in `HEX_CAST` (`tools/ui/broadcast_art.py`); without one their plain portrait is used.
 - VS screen (`GameUI.HubVs.cs`): `ui/kit/vs/panel.png` is grey and tinted per player. Fighter pictures (`characters/<id>-vs.png`,
   `-full.png`) must all face right; the code turns the ones on the right side.
+- CUSTOMIZE shows a tab only when there is something in it: COLORS appears by itself once a fighter's model lists skins.
 - Victory and results: `GameUI.Results.cs` is what they do, `GameUI.ResultsLook.cs` how they look. The call along the bottom, a card per
   player with their live fighter (`ResultsStage.cardTex`), then those cards heading the stats table, the best of a row on gold.
   Lettering on a player's colour goes through `ResInk` (dark on yellow).
@@ -70,7 +72,7 @@ baked in.
 - In Unity: **Brawl Circuit > UI Shots (Menu + Broadcast)** plays the game and saves pictures of the title, HOME with each
   button focused, and the bars on every network with two to four players, teams and training, to `Captures/UIShots`.
   From a command line: `-executeMethod BrawlCircuit.EditorTools.UIShots.Run`, plus `-homeOnly` for the menu alone or `-resultsOnly` for
-  the victory, placings and stats (two players, four, teams, and nobody winning).
+  the victory, placings and stats (two players, four, teams, and nobody winning), or `-customOnly` for CUSTOMIZE.
 - **UI Check** does the same for the character select, the VS screen and a match; `-selectOnly` stops before the match, `-vsOnly` shows only the VS and loading screens.
 - Look at them at full size beside the reference: text inside its plate, nothing over the fighters, focus obvious at a glance.
 - Run the rule tests (`SimTests`) if any game code changed.
@@ -78,4 +80,4 @@ baked in.
 
 ## Still to remake in this look
 
-Customise, settings and the STATS page.
+Settings, the STATS page, and PLAY, ONLINE and TRAINING under the strip of pages.

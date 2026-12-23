@@ -106,6 +106,7 @@ namespace BrawlCircuit.EditorTools
                     yield return Results("team", 3, "grudge", "kaiser", "darwin", "echo");
                     yield break;
                 }
+                if (Array.IndexOf(Environment.GetCommandLineArgs(), "-customOnly") >= 0) { yield return Customize(); yield break; }
                 yield return Shot("title");
                 Set("hubTitle", false);
                 Set("hubFocus", null);
@@ -162,7 +163,9 @@ namespace BrawlCircuit.EditorTools
                     ids.Add((string)spot.GetType().GetField("id").GetValue(spot));
                     items.Add(new FocusNav.Item(r.x, r.y, r.width, r.height));
                 }
-                string To(int i, int x, int y) { int to = FocusNav.Step(items, i, x, y); return to < 0 ? "-" : ids[to]; }
+                bool cust = (string)ui.GetType().GetField("screen", Any).GetValue(ui).ToString() == "HubCustom";
+                var across = ui.GetType().GetMethod("CustAcross", Any);
+                string To(int i, int x, int y) { int to = FocusNav.Step(items, i, x, y); if (cust && x != 0) to = (int)across.Invoke(ui, new object[] { i, x, to }); return to < 0 ? "-" : ids[to]; }
                 for (int i = 0; i < ids.Count; i++) Debug.Log("[UIShots] from " + ids[i] + ": up " + To(i, 0, -1) + ", down " + To(i, 0, 1) + ", left " + To(i, -1, 0) + ", right " + To(i, 1, 0));
             }
 
@@ -197,6 +200,46 @@ namespace BrawlCircuit.EditorTools
                 }
                 game.QuitToMenu();
                 yield return Wait(1);
+            }
+
+            // CUSTOMIZE: each tab, an emote part way through, a changed profile, and where the stick leads.
+            IEnumerator Customize()
+            {
+                Set("hubTitle", false);
+                Set("customId", "darwin");
+                ui.GetType().GetMethod("HubGo", Any).Invoke(ui, new[] { ScreenOf("HubCustom"), 1 });
+                yield return Wait(2);
+                yield return Shot("cust_skins");
+                Moves();
+                IEnumerator On(string who, string focus, float wait)
+                {
+                    if (who != null) { Set("customId", who); yield return Wait(1.4f); }
+                    for (float t = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t < wait;) { Set("hubMouse", false); Set("hubFocus", focus); yield return null; }
+                }
+                yield return On("echo", "ctab2", 0.5f);
+                yield return On(null, "emote1", 0.3f);
+                Set("hubPress", "emote1");
+                yield return On(null, "emote1", 0.7f);
+                yield return Shot("cust_emotes");
+                Moves();
+                yield return On("grudge", "ctab3", 0.5f);
+                yield return Shot("cust_profile");
+                Moves();
+                yield return On(null, "prof1", 0.3f);
+                ((int[])ui.GetType().GetField("profPending", Any).GetValue(ui))[1] = 4;
+                yield return On(null, "apply", 0.5f);
+                yield return Shot("cust_apply");
+                yield return On("duddud", "skin0", 0.5f);
+                Set("custTab", 0);
+                yield return On(null, "skin0", 0.4f);
+                yield return Shot("cust_koko");
+                // (no fighter has colours yet: two stand-ins, for this run only, to see the tab)
+                var kp = BrawlCircuit.View.ModelLibrary.Profiles[GameData.Character("kaiser").modelProfile];
+                foreach (var pal in new[] { "Arctic", "Cobalt" }) kp.skins.Add(new BrawlCircuit.View.SkinProfile { name = pal });
+                yield return On("kaiser", "ctab1", 0.4f);
+                yield return On(null, "col0", 0.4f);
+                yield return Shot("cust_colors");
+                kp.skins.Clear();
             }
 
             // A match ended at once with port `win` the winner (-1: nobody): the victory as it lands and as it holds, the way across, the

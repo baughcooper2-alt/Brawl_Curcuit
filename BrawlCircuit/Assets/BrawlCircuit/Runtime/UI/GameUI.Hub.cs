@@ -320,6 +320,7 @@ namespace BrawlCircuit
                     var items = new List<FocusNav.Item>(hubSpots.Count);
                     foreach (var s in hubSpots) items.Add(new FocusNav.Item(s.r.x, s.r.y, s.r.width, s.r.height));
                     int to = FocusNav.Step(items, cur, dir.x, -dir.y);
+                    if (screen == Screen.HubCustom && dir.x != 0 && dir.y == 0) to = CustAcross(cur, dir.x, to); // (GameUI.Custom.cs)
                     if (to >= 0) { hubFocus = hubSpots[to].id; HubMoveSfx(); }
                 }
             }

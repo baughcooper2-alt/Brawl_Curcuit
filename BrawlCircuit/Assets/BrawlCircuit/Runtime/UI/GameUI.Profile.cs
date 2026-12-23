@@ -114,20 +114,22 @@ namespace BrawlCircuit
             var ic = profIcons[pending ? ProfShown(1) : ProfIndex(profIcons, "icon")];
             var ti = profTitles[pending ? ProfShown(2) : ProfIndex(profTitles, "title")];
             if (Event.current.type != EventType.Repaint) return;
-            // the banner: its picture cropped to fill, or the gradient, with a slanted accent stripe
-            var img = bn.image != null ? Kit(bn.image) : null;
-            if (img != null)
+            Slant(Grow(r, 2), CardLean, A(bn.accent, 0.9f));
+            Skewed(r, CardLean, () =>
             {
-                float ta = img.width / (float)img.height, ra = r.width / r.height;
-                var uv = ta > ra ? new Rect((1 - ra / ta) / 2, 0, ra / ta, 1) : new Rect(0, (1 - ta / ra) / 2, 1, ta / ra);
-                GUI.DrawTextureWithTexCoords(r, img, uv, true);
-            }
-            else HTex(r, Grad(bn.c1, bn.c2), Color.white);
-            Skewed(new Rect(r.x + r.width * 0.62f, r.y, r.height * 0.18f, r.height), 0.35f, () => HTex(new Rect(r.x + r.width * 0.62f, r.y, r.height * 0.18f, r.height), Tex(Color.white), A(bn.accent, 0.35f)));
-            // a dark fade from the left, so the name always reads
-            HTex(new Rect(r.x, r.y, r.width * 0.75f, r.height), Grad(new Color(0.02f, 0.06f, 0.12f, 0.85f), new Color(0.02f, 0.06f, 0.12f, 0)), Color.white);
-            HTex(new Rect(r.x, r.y, r.width, Mathf.Max(2, r.height * 0.03f)), Tex(Color.white), A(bn.accent, 0.9f));
-            HTex(new Rect(r.x, r.yMax - Mathf.Max(2, r.height * 0.03f), r.width, Mathf.Max(2, r.height * 0.03f)), Tex(Color.white), A(bn.accent, 0.9f));
+                // the banner: its picture cropped to fill, or the gradient, with a slanted accent stripe
+                var img = bn.image != null ? Kit(bn.image) : null;
+                if (img != null)
+                {
+                    float ta = img.width / (float)img.height, ra = r.width / r.height;
+                    var uv = ta > ra ? new Rect((1 - ra / ta) / 2, 0, ra / ta, 1) : new Rect(0, (1 - ta / ra) / 2, 1, ta / ra);
+                    GUI.DrawTextureWithTexCoords(r, img, uv, true);
+                }
+                else HTex(r, Grad(bn.c1, bn.c2), Color.white);
+                Skewed(new Rect(r.x + r.width * 0.62f, r.y, r.height * 0.18f, r.height), 0, () => HTex(new Rect(r.x + r.width * 0.62f, r.y, r.height * 0.18f, r.height), Tex(Color.white), A(bn.accent, 0.35f)));
+                // a dark fade from the left, so the name always reads
+                HTex(new Rect(r.x, r.y, r.width * 0.75f, r.height), Grad(new Color(0.02f, 0.06f, 0.12f, 0.85f), new Color(0.02f, 0.06f, 0.12f, 0)), Color.white);
+            });
             // the icon in its hexagon
             float hh = r.height * 0.86f, hw = hh * 384f / 332f;
             var hex = new Rect(r.x + r.height * 0.1f, r.center.y - hh / 2, hw, hh);
@@ -159,11 +161,11 @@ namespace BrawlCircuit
         void DrawProfileTab(Rect panel)
         {
             LoadProfileData();
-            ProfileCard(new Rect(panel.x + 24, panel.y + 18, panel.width - 48, 150), true);
+            ProfileCard(new Rect(panel.x + 26, panel.y + 14, panel.width - 52, 160), true);
             string[] names = { "BANNER", "ICON", "TITLE" };
             for (int k = 0; k < 3; k++)
             {
-                var row = new Rect(panel.x + 24, panel.y + 186 + k * 74, panel.width - 48, 64);
+                var row = new Rect(panel.x + 10, panel.y + 204 + k * 108, panel.width - 20, 88);
                 string id = "prof" + k;
                 bool press = HubItem(id, row, true);
                 int side = HubSideOf(id);
@@ -176,12 +178,12 @@ namespace BrawlCircuit
                     HubMoveSfx();
                 }
                 float f = LFocusAmt(id);
-                HTex(row, BcOn ? Bc("Panels/settings_row.png") : Tex(Color.white), BcOn ? A(Color.white, 0.85f + 0.15f * f) : A(LNavy, 0.8f), ScaleMode.StretchToFill);
-                if (BcOn) BcBrackets(row, f, 20);
-                HText(new Rect(row.x + 20, row.y, 150, row.height), names[k], 30, f > 0.5f ? LAmber : LWhite, TextAnchor.MiddleLeft);
+                CustPlate(row, f, CardLean);
+                Slant(new Rect(row.x, row.y, 138, row.height), CardLean, f > 0.5f ? LAmber : LCobalt);
+                HText(new Rect(row.x, row.y, 138, row.height), names[k], 38, f > 0.5f ? TileInk : Color.white, TextAnchor.MiddleCenter, f <= 0.5f);
                 var it = list[cur];
                 // a small preview of the choice
-                var pv = new Rect(row.x + 225, row.y + 8, 110, row.height - 16);
+                var pv = new Rect(row.x + 200, row.y + 14, 90, row.height - 28);
                 if (k == 0)
                 {
                     var img = it.image != null ? Kit(it.image) : null;
@@ -191,12 +193,13 @@ namespace BrawlCircuit
                 else if (k == 1)
                 {
                     float hh = row.height - 12;
-                    DrawProfileIcon(new Rect(pv.x + 22, row.y + 6, hh * 384f / 332f, hh), it);
+                    DrawProfileIcon(new Rect(pv.center.x - hh * 384f / 332f / 2, row.y + 6, hh * 384f / 332f, hh), it);
                 }
-                HTex(new Rect(row.x + 175, row.center.y - 20, 40, 40), BcOn ? Bc("Focus/arrow_left.png") : KitIcon("arrow-left", true), A(Color.white, 0.5f + 0.5f * f), ScaleMode.ScaleToFit);
-                HText(new Rect(row.x + 345, row.y, row.width - 495, row.height), it.name.ToUpperInvariant(), 28, LWhite, TextAnchor.MiddleLeft);
-                HBody(new Rect(row.xMax - 150, row.y, 85, row.height), (cur + 1) + " / " + list.Count, 22, LCyan, TextAnchor.MiddleCenter);
-                HTex(new Rect(row.xMax - 58, row.center.y - 20, 40, 40), BcOn ? Bc("Focus/arrow_right.png") : KitIcon("arrow-right", true), A(Color.white, 0.5f + 0.5f * f), ScaleMode.ScaleToFit);
+                var ac = Color.Lerp(A(Color.white, 0.55f), LAmber, f);
+                HTex(new Rect(row.x + 152, row.center.y - 20, 40, 40), KitIcon("arrow-left", true), ac, ScaleMode.ScaleToFit);
+                FitText(new Rect(row.x + (k == 2 ? 206 : 304), row.y, row.width - (k == 2 ? 326 : 424), row.height), it.name.ToUpperInvariant(), 40, Color.white, TextAnchor.MiddleLeft);
+                HBody(new Rect(row.xMax - 122, row.y, 64, row.height), (cur + 1) + " / " + list.Count, 26, LCyan, TextAnchor.MiddleCenter);
+                HTex(new Rect(row.xMax - 60, row.center.y - 20, 40, 40), KitIcon("arrow-right", true), ac, ScaleMode.ScaleToFit);
             }
         }
     }

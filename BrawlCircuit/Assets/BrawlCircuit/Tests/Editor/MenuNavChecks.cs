@@ -13,6 +13,7 @@ namespace BrawlCircuit.Tests
             yield return ("character select: blank slots are never focused", GridSkipsBlanks);
             yield return ("character select: pick, ready, back steps", PickReadyBack);
             yield return ("character select: P1 picks for the CPU, then starts", CpuPick);
+            yield return ("character select: add and remove players, up to four", AddRemove);
         }
 
         static string ConePick()
@@ -77,6 +78,29 @@ namespace BrawlCircuit.Tests
             if (flow.Confirm(1) != PickFlow.Out.Readied || !flow.AllReady) return "one A picks and readies the CPU";
             if (flow.Confirm(1) != PickFlow.Out.Start) return "A again starts";
             if (flow.Back(1) != PickFlow.Out.Unpicked || flow.seats[1].pick != null) return "B unpicks the CPU";
+            return null;
+        }
+
+        static string AddRemove()
+        {
+            var flow = new PickFlow(new[] { "a", "b", "c" });
+            if (flow.Count != 2) return "two seats to begin with";
+            if (flow.Remove(1)) return "never fewer than two";
+            if (flow.Add() != 2 || flow.Add() != 3 || flow.Add() != -1 || flow.Count != 4) return "two more seats, then no more";
+            flow.Join(3);
+            flow.Confirm(0); flow.Confirm(0);
+            if (flow.Active(0) != 1) return "a ready P1 picks for the first CPU";
+            flow.Confirm(1);
+            if (flow.AllReady || flow.Active(0) != 2) return "then for the next CPU";
+            if (flow.Back(2) != PickFlow.Out.Unpicked || flow.Active(0) != 1) return "B goes back to the CPU before it";
+            flow.Confirm(1); flow.Confirm(2);
+            if (flow.AllReady) return "P4 (a player) hasn't picked";
+            flow.Confirm(3); flow.Confirm(3);
+            if (!flow.AllReady || flow.Confirm(3) != PickFlow.Out.Start) return "all four ready: A starts";
+            var p4 = flow.seats[3];
+            if (!flow.Remove(1) || flow.Count != 3 || flow.seats[2] != p4) return "the seats after a removed one move up";
+            if (!flow.AllReady) return "the ones left are still ready";
+            if (flow.Remove(0)) return "P1 stays";
             return null;
         }
     }

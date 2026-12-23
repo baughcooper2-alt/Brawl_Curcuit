@@ -27,15 +27,19 @@ namespace BrawlCircuit.View
         const float SeatR = 8.56f, SeatScale = 1.35f, Fov = 30, EnvBlend = 0.6f;
 
         // the spots (metres, arena centre at the origin, the camera side -Z)
-        public enum Spot { TitleLeft, TitleRight, Home, Side, Workshop }
+        public enum Spot { TitleLeft, TitleRight, Home, Side, Workshop, InnerLeft, InnerRight }
         static readonly Vector3[] SpotAt =
         {
             new Vector3(-2.6f, 0, 0), new Vector3(2.6f, 0, 0), new Vector3(0, 0, 1.4f), new Vector3(3.2f, 0, 3.4f), new Vector3(-5.6f, 0, 1.6f),
+            new Vector3(-2.0f, 0, 0), new Vector3(2.0f, 0, 0),
         };
+        // Three or four players (Shot.Four): the two title podiums step out and shrink, the two inner ones rise between them.
+        const float FourOuter = 3.12f, FourScale = 0.58f;
+        float four; // 0 the usual podiums .. 1 four in a row
 
         // the camera framings: where it stands, what it looks at (metres; solved so the fighters stand where each
         // screen's interface leaves room for them, all inside the bowl's wall)
-        public enum Shot { Title, Home, Solo, Versus, Customize, Wide }
+        public enum Shot { Title, Home, Solo, Versus, Customize, Wide, Four }
         static readonly (Vector3 pos, Vector3 at)[] Shots =
         {
             (new Vector3(0, 1.8f, -8.6f), new Vector3(0, 1.45f, 0)),
@@ -44,6 +48,7 @@ namespace BrawlCircuit.View
             (new Vector3(0, 1.6f, -7.6f), new Vector3(0, 1.2f, 0)),
             (new Vector3(-1.5f, 1.2f, -3.0f), new Vector3(-4.0f, 1.4f, 1.6f)),
             (new Vector3(1.5f, 3.0f, -8.8f), new Vector3(0, 1.6f, 3.0f)),
+            (new Vector3(0, 1.5f, -8.6f), new Vector3(0, 1.0f, 0)),
         };
 
         enum Slot { Cyan, Gold, Flood }
@@ -52,10 +57,12 @@ namespace BrawlCircuit.View
         public readonly GameObject root;
         public readonly Camera cam;
         public readonly bool arena;            // the FighterSelect arena loaded (else the older set)
-        readonly Transform[] spots = new Transform[5];
-        readonly float[] spotDeck = new float[5];
-        readonly List<Material>[] leds = new List<Material>[5];
-        readonly Color[] ledWant = new Color[5];
+        readonly Transform[] spots = new Transform[7];
+        readonly GameObject[] podiums = new GameObject[7];
+        readonly Vector3[] podiumSize = new Vector3[7];
+        readonly float[] spotDeck = new float[7];
+        readonly List<Material>[] leds = new List<Material>[7];
+        readonly Color[] ledWant = new Color[7];
         readonly List<Glow> glows = new List<Glow>();
         Vector3 fromPos, fromAt, toPos, toAt;
         float blendAt = -10;
@@ -116,7 +123,10 @@ namespace BrawlCircuit.View
                 t.localPosition = new Vector3(p.x, deck, p.z) * M;
                 spots[i] = t;
                 spotDeck[i] = deck;
+                podiums[i] = go;
+                podiumSize[i] = go.transform.localScale;
             }
+            Podiums(0);
 
             var camGo = new GameObject("Menu camera");
             camGo.transform.SetParent(root.transform, false);
@@ -134,6 +144,29 @@ namespace BrawlCircuit.View
             envFrom = envTo = MenuEnvironments.Default;
             motes.Reset(envTo);
             Go(Shot.Title, true);
+        }
+
+        // The podiums on their way (k 0..1) to four in a row.
+        void Podiums(float k)
+        {
+            four = k;
+            float e = Mathf.SmoothStep(0, 1, k);
+            for (int side = 0; side < 2; side++)
+            {
+                var outer = SpotAt[side];
+                outer.x = Mathf.Lerp(outer.x, side == 0 ? -FourOuter : FourOuter, e);
+                Podium(side, outer, Mathf.Lerp(1, FourScale, e));
+                int inner = (int)Spot.InnerLeft + side;
+                podiums[inner].SetActive(k > 0);
+                Podium(inner, SpotAt[inner], FourScale * Mathf.Max(0.01f, e));
+            }
+        }
+
+        void Podium(int i, Vector3 at, float size)
+        {
+            podiums[i].transform.localPosition = at * M;
+            podiums[i].transform.localScale = podiumSize[i] * size;
+            spots[i].localPosition = new Vector3(at.x, spotDeck[i] * size, at.z) * M;
         }
 
         // Where a spot's fighter stands (on its podium's deck), as a transform in the world.
@@ -408,6 +441,8 @@ namespace BrawlCircuit.View
         public void Update(float now, float dt, bool calm)
         {
             if (calm) { blendAt = -10; envAt = -10; }
+            float wantFour = shot == Shot.Four ? 1 : 0;
+            if (four != wantFour) Podiums(calm ? wantFour : Mathf.MoveTowards(four, wantFour, dt / Blend));
             CurrentCam(now, out var pos, out var at);
             camPos = pos;
             camAt = at;

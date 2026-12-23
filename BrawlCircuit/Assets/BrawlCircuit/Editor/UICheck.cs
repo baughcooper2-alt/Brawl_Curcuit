@@ -1,7 +1,9 @@
 // =============================================================================
 // UICheck.cs - Brawl Circuit > UI Check (Ready Up): plays the game, opens the fighter select, picks and readies both seats
 // (solo, then versus) and saves a Game view screenshot of each READY TO BRAWL screen to Captures/UICheck. A look at the
-// ready-up layout without driving the menus by hand.
+// ready-up layout without driving the menus by hand. Then with three and four players: the select, everyone ready, the VS
+// screen and the match itself. The player's saved match setup is put back at the end.
+//   Unity -projectPath <project> -executeMethod BrawlCircuit.EditorTools.UICheck.Run     (a window, not -batchmode; quits when done)
 // =============================================================================
 using System;
 using BrawlCircuit.Sim;
@@ -28,6 +30,10 @@ namespace BrawlCircuit.EditorTools
             EditorApplication.EnterPlaymode();
         }
 
+        public static void Run() { SessionState.SetInt(Pending + ".quit", 1); Menu(); }
+
+        static readonly string[] SetupKeys = { "bc.setup", "bc.mode", "bc.stageFilter", "bc.randomOff", "bc.seatTags", "bc.hub.stats" };
+
         [InitializeOnLoadMethod]
         static void Hook()
         {
@@ -46,11 +52,12 @@ namespace BrawlCircuit.EditorTools
             float t0 = -1;
             int step;
             object ui;
+            readonly System.Collections.Generic.Dictionary<string, string> saved = new System.Collections.Generic.Dictionary<string, string>();
 
             void Update()
             {
                 try { Step(); }
-                catch (Exception e) { Debug.LogError("[UICheck] " + e); EditorApplication.ExitPlaymode(); }
+                catch (Exception e) { Debug.LogError("[UICheck] " + e); Done(); }
             }
 
             object Field(object o, string n) => o.GetType().GetField(n, Any).GetValue(o);
@@ -61,13 +68,15 @@ namespace BrawlCircuit.EditorTools
                 float t = Time.realtimeSinceStartup - t0;
                 if (step == 0 && t > 3)
                 {
+                    foreach (var k in SetupKeys) if (PlayerPrefs.HasKey(k)) saved[k] = PlayerPrefs.GetString(k);
                     var game = FindAnyObjectByType<GameLoop>();
                     ui = Field(game, "ui");
                     var screen = typeof(GameUI).GetNestedType("Screen", BindingFlags.NonPublic);
                     typeof(GameUI).GetMethod("OpenPick", Any).Invoke(ui, new[] { (object)false, Enum.Parse(screen, "Hub") });
                     step = 1;
                 }
-                else if (step == 1 && t > 5) { Ready(false); step = 2; }
+                else if (step == 1 && t > 5) { Shot("select_solo"); step = 20; }
+                else if (step == 20 && t > 5.5f) { Ready(false); step = 2; }
                 else if (step == 2 && t > 7) { Shot("ready_solo"); step = 3; }
                 else if (step == 3 && t > 8)
                 {
@@ -77,7 +86,51 @@ namespace BrawlCircuit.EditorTools
                     step = 4;
                 }
                 else if (step == 4 && t > 10.5f) { Shot("ready_versus"); step = 5; }
-                else if (step == 5 && t > 11.5f) { Debug.Log("[UICheck] done"); EditorApplication.ExitPlaymode(); step = 6; }
+                else if (step == 5 && t > 11.5f)
+                {
+                    foreach (var s in ((PickFlow)Field(ui, "pick")).seats) { s.ready = false; s.pick = null; }
+                    step = 6;
+                }
+                else if (step == 6 && t > 13) { Shot("select_versus"); Call("PickAdd"); step = 7; }
+                else if (step == 7 && t > 15.5f) { Shot("select_three"); Call("PickAdd"); step = 8; }
+                else if (step == 8 && t > 18)
+                {
+                    var pick = (PickFlow)Field(ui, "pick");
+                    pick.seats[0].pick = pick.slots[0]; pick.seats[0].ready = true;
+                    pick.seats[1].pick = pick.slots[1];
+                    pick.seats[2].focus = 0;
+                    step = 9;
+                }
+                else if (step == 9 && t > 19) { Shot("select_four"); step = 10; }
+                else if (step == 10 && t > 20) { ReadyAll(); step = 11; }
+                else if (step == 11 && t > 22) { Shot("ready_four"); step = 12; }
+                else if (step == 12 && t > 23)
+                {
+                    Call("PickStart");
+                    ui.GetType().GetField("vsAt", Any).SetValue(ui, Time.unscaledTime);
+                    step = 13;
+                }
+                else if (step == 13 && t > 24.6f) { Shot("vs_four"); step = 14; }
+                else if (step == 14 && t > 46) { Shot("match_four"); step = 15; }
+                else if (step == 15 && t > 52) { Shot("match_four_later"); step = 16; }
+                else if (step == 16 && t > 54) { Debug.Log("[UICheck] done"); step = 17; Done(); }
+            }
+
+            void Call(string method) => typeof(GameUI).GetMethod(method, Any).Invoke(ui, null);
+
+            void ReadyAll()
+            {
+                var pick = (PickFlow)Field(ui, "pick");
+                for (int s = 0; s < pick.Count; s++) { pick.seats[s].pick = pick.slots[s + 1] ?? pick.slots[0]; pick.seats[s].ready = true; }
+            }
+
+            void Done()
+            {
+                foreach (var k in saved) PlayerPrefs.SetString(k.Key, k.Value);
+                PlayerPrefs.Save();
+                enabled = false;
+                if (SessionState.GetInt(Pending + ".quit", 0) == 1) EditorApplication.Exit(0);
+                else EditorApplication.ExitPlaymode();
             }
 
             void Ready(bool versus)

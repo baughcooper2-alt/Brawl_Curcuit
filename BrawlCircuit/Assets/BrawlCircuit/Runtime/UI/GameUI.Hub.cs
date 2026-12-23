@@ -356,7 +356,7 @@ namespace BrawlCircuit
             switch (screen)
             {
                 case Screen.HubMain: return View.MenuWorld.Shot.Home;
-                case Screen.HubPick: return PickSolo ? View.MenuWorld.Shot.Solo : View.MenuWorld.Shot.Versus;
+                case Screen.HubPick: return PickSolo ? View.MenuWorld.Shot.Solo : PickMany ? View.MenuWorld.Shot.Four : View.MenuWorld.Shot.Versus;
                 case Screen.HubCustom: return View.MenuWorld.Shot.Customize;
                 default: return View.MenuWorld.Shot.Wide;
             }
@@ -380,7 +380,9 @@ namespace BrawlCircuit
             switch (slot)
             {
                 case 0: return PickSolo ? View.MenuWorld.Spot.Home : View.MenuWorld.Spot.TitleLeft;
-                case 1: return PickSolo ? View.MenuWorld.Spot.Side : View.MenuWorld.Spot.TitleRight;
+                case 1: return PickSolo ? View.MenuWorld.Spot.Side : PickMany ? View.MenuWorld.Spot.InnerLeft : View.MenuWorld.Spot.TitleRight;
+                case 6: return View.MenuWorld.Spot.InnerRight; // (the select's players 3 and 4: PedSlot)
+                case 7: return View.MenuWorld.Spot.TitleRight;
                 case 2: return View.MenuWorld.Spot.Home;
                 case 3: return View.MenuWorld.Spot.TitleLeft;
                 case 4: return View.MenuWorld.Spot.TitleRight;
@@ -477,7 +479,7 @@ namespace BrawlCircuit
                 GUI.color = c0;
                 GUI.matrix = canvas;
             }
-            if (!(hubTitle && screen == Screen.HubMain)) HubChrome();
+            if (!(hubTitle && screen == Screen.HubMain) && !(screen == Screen.HubPick && vsAt >= 0)) HubChrome(); // (nothing over the VS screen)
             BcDrawBursts(); // (the asset pack's press bursts and ring pulses, over everything)
             if (e.type == EventType.Repaint && hubSpots.Count > 0 && !hubSpots.Exists(s => s.id == hubFocus))
             {

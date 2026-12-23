@@ -24,7 +24,7 @@ namespace BrawlCircuit
         {
             float t = Time.unscaledTime - vsAt;
             bool skip = false;
-            for (int h = 0; h < 2; h++)
+            for (int h = 0; h < hands.Length; h++)
             {
                 var hand = hands[h];
                 if (hand == null) continue;
@@ -78,6 +78,7 @@ namespace BrawlCircuit
             HTex(new Rect(0, 0, 1920, 1080), Kit("backgrounds/loading.png"), Color.white, ScaleMode.ScaleAndCrop);
             HTex(new Rect(0, 0, 1920, 1080), Tex(Color.white), new Color(0, 0, 0, 0.35f));
             float k = game.reducedMotion ? 1 : EaseOutCubic(Mathf.Clamp01(t / VsSlide));
+            if (game.players.Count > 2) { DrawVsMany(t, k); return; }
             for (int s = 0; s < 2 && s < game.players.Count; s++)
             {
                 var p = game.players[s];
@@ -112,6 +113,33 @@ namespace BrawlCircuit
                 HText(new Rect(0, 20, 1920, 70), StageName(game.stageId).ToUpperInvariant() + (game.stageFlat ? "  ·  FLAT" : "  ·  BATTLEFIELD"), 44, Color.white, TextAnchor.MiddleCenter);
         }
 
+        // Three or four fighters: side by side, each rising into their own column in their colour, their name under them.
+        void DrawVsMany(float t, float k)
+        {
+            int n = game.players.Count;
+            float w = 1920f / n;
+            for (int s = 0; s < n; s++)
+            {
+                var p = game.players[s];
+                float a = game.reducedMotion ? 1 : EaseOutCubic(Mathf.Clamp01((t - s * 0.08f) / VsSlide));
+                float x = s * w, off = (1 - a) * (s % 2 == 0 ? 900 : -900);
+                var col = SeatColor(s);
+                HTex(new Rect(x + 4, 110, w - 8, 970), Tex(Color.white), new Color(col.r, col.g, col.b, 0.16f * a));
+                HTex(new Rect(x + 4, 1072, w - 8, 8), Tex(Color.white), col);
+                var art = Kit("characters/" + KitId(p.charId) + "-full.png");
+                // (the picture's figure stands in its middle, about as tall as the picture)
+                if (art != null) HTex(new Rect(x + w / 2 - 640, 190 + off, 1280, 620), art, Color.white, ScaleMode.ScaleToFit);
+            }
+            for (int s = 0; s < n; s++)
+            {
+                var p = game.players[s];
+                string name = FighterName(p.charId).ToUpperInvariant(), who = p.control == "cpu" ? "CPU" : !string.IsNullOrEmpty(p.tag) ? p.tag : "P" + (s + 1);
+                HText(new Rect(s * w, 850, w, 110), name, HFit(name, 92, w - 50), Color.white);
+                HText(new Rect(s * w, 955, w, 60), who, 44, SeatColor(s));
+            }
+            HText(new Rect(0, 20, 1920, 70), StageName(game.stageId).ToUpperInvariant() + (game.stageFlat ? "  ·  FLAT" : "  ·  BATTLEFIELD"), 44, Color.white, TextAnchor.MiddleCenter);
+        }
+
         // The loading card under the start fade (GameLoop.DrawFade): black, the stage's card faint behind, both fighters'
         // names either side of VS, LOADING with a turning ring of dots. `a`: how far it's shown (0..1).
         public void DrawLoadingCard(float a)
@@ -129,7 +157,15 @@ namespace BrawlCircuit
             var card = (game.stageId == "random" ? null : TryStagePreview(game.stageId) ?? TryStageThumb(game.stageId)) ?? Kit("backgrounds/loading.png");
             HTex(new Rect(0, 0, 1920, 1080), card, new Color(1, 1, 1, 0.22f), ScaleMode.ScaleAndCrop);
             HTex(new Rect(0, 0, 1920, 1080), Tex(Color.white), new Color(0, 0, 0, 0.45f));
-            if (game.players.Count >= 2)
+            if (game.players.Count > 2)
+                for (int s = 0; s < game.players.Count; s++)
+                {
+                    float w = 1720f / game.players.Count;
+                    string name = FighterName(game.players[s].charId).ToUpperInvariant();
+                    HText(new Rect(100 + s * w, 420, w, 120), name, HFit(name, 80, w - 40), Color.white);
+                    HTex(new Rect(120 + s * w, 540, w - 40, 6), Tex(Color.white), SeatColor(s));
+                }
+            else if (game.players.Count == 2)
             {
                 HText(new Rect(160, 420, 700, 120), FighterName(game.players[0].charId).ToUpperInvariant(), 88, Color.white, TextAnchor.MiddleRight);
                 HText(new Rect(1060, 420, 700, 120), FighterName(game.players[1].charId).ToUpperInvariant(), 88, Color.white, TextAnchor.MiddleLeft);

@@ -8,6 +8,7 @@
 // =============================================================================
 using System.Collections.Generic;
 using BrawlCircuit.GameInput;
+using BrawlCircuit.Sim;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -23,7 +24,7 @@ namespace BrawlCircuit
             public string text = "";
         }
 
-        readonly TagMenu[] tagMenus = { new TagMenu(), new TagMenu() };
+        readonly TagMenu[] tagMenus = { new TagMenu(), new TagMenu(), new TagMenu(), new TagMenu() };
         string[] pickTags; // the name each seat wears ("" none)
 
         // the on-screen keyboard: four rows of ten letters, then DEL / SPACE / DONE
@@ -33,7 +34,7 @@ namespace BrawlCircuit
 
         string PickTag(int seat)
         {
-            if (pickTags == null) pickTags = new[] { NameTags.Seat(0), NameTags.Seat(1) };
+            if (pickTags == null) pickTags = new[] { NameTags.Seat(0), NameTags.Seat(1), NameTags.Seat(2), NameTags.Seat(3) };
             if (seat >= pickTags.Length) return "";
             if (pickTags[seat].Length > 0 && !NameTags.All.Contains(pickTags[seat])) pickTags[seat] = ""; // (deleted on the Controls screen)
             return pickTags[seat];
@@ -77,7 +78,7 @@ namespace BrawlCircuit
             if (hands[0] == null || hands[0].pad != null) return false;
             foreach (var d in Controllers.Pads())
             {
-                if (hands[1] != null && hands[1].pad == d) continue;
+                if (HandOf(d) >= 0) continue;
                 if (!PadY(d)) continue;
                 hands[0].pad = d;
                 hubLastPad = d;
@@ -103,7 +104,7 @@ namespace BrawlCircuit
                 {
                     string gone = NameTags.All[m.idx - 1];
                     NameTags.Remove(gone);
-                    for (int s = 0; s < 2; s++) if (PickTag(s) == gone) SetPickTag(s, "");
+                    for (int s = 0; s < PickFlow.MaxSeats; s++) if (PickTag(s) == gone) SetPickTag(s, "");
                     m.idx = Mathf.Min(m.idx, NameTags.All.Count + 1);
                     HubSfx("menu_back", 0.6f);
                 }
@@ -189,7 +190,7 @@ namespace BrawlCircuit
         void DrawTagPlate(int seat, Rect panel)
         {
             var hand = hands[seat];
-            if (hand == null || (seat == 1 && pick.seats[1].cpu)) return;
+            if (hand == null || pick.seats[seat].cpu) return;
             var r = new Rect(panel.x + 20, panel.y - 58, 380, 50);
             string tag = PickTag(seat);
             KitSlice(r, tagMenus[seat].open ? "button-small-focused" : "button-small-idle", 0.4f);

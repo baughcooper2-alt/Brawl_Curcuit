@@ -231,6 +231,7 @@ namespace BrawlCircuit.View
         // cone on a meteor.
         void SheetHit(SimEvent e, Feel.AttackInfo info, Vector2 at)
         {
+            if (ClawHit(e, info, at)) return; // Grudge's: three pink cuts instead (EffectsView.Grudge.cs)
             float power = (float)info.power;
             string name = power < 0.3f ? "hit-spark-light" : power < 0.65f ? "hit-spark-medium" : "hit-spark-heavy";
             float ang = (float)e.angle;

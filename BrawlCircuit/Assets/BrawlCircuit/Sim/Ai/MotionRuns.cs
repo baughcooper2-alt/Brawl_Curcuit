@@ -138,7 +138,7 @@ namespace BrawlCircuit.Sim
                     }
                 case "jab3":
                     {
-                        bool third = seenMove == "jab3";
+                        bool third = seenMove == LastJab(def);
                         if (!third && pt < 60) mine = pt % 4 == 0 ? I(0, 0, Btn.Attack) : InputFrame.Neutral;
                         else if (me.state == FState.IDLE) End();
                         if (pt > 120) failure = "never got back to standing after the jabs";
@@ -247,6 +247,10 @@ namespace BrawlCircuit.Sim
         }
 
         // What the run should show (TrainingChecks and the recorder's summary): null if it did, else what's missing.
+        // The end of the jab chain: a third jab, or the rapid jab for whoever goes straight into it (Grudge).
+        string lastJab = "jab3";
+        string LastJab(CharacterDef def) => lastJab = def.Move("jab3") == null && def.Move("jabRapid") != null ? "jabRapid" : "jab3";
+
         public string Verdict()
         {
             if (failure != null) return failure;
@@ -254,7 +258,7 @@ namespace BrawlCircuit.Sim
             switch (id)
             {
                 case "dashdance": return Count("DASH") >= 3 ? null : $"{Count("DASH")} dashes, expected 3 or more";
-                case "jab3": return InOrder("ATTACK jab1", "ATTACK jab2", "ATTACK jab3") ? null : "the jab chain didn't reach jab3";
+                case "jab3": return InOrder("ATTACK jab1", "ATTACK jab2", "ATTACK " + lastJab) ? null : "the jab chain didn't reach " + lastJab;
                 case "runturnskid": return InOrder("RUN", "RUN_TURN", "SKID", "IDLE") ? null : "not run > run turn > skid > standing";
                 case "shorthopfair": return InOrder("JUMP_SQUAT", "AIR_ATTACK fair", "LANDING") ? null : "not jump squat > forward air > landing";
                 case "hittech": return InOrder("HITSTUN|TUMBLE", "TECH|TECH_ROLL", "IDLE") ? null : "not launched > tech > standing";

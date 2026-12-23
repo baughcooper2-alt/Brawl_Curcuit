@@ -212,6 +212,7 @@ namespace BrawlCircuit
             // scene's TV static, a white flash out as it ends
             if (world.breakerScene != null)
             {
+                if (game.breakerScene?.def?.bodyCam != null) { DrawBodyCam(world, f, w, h); return; } // (Kaiser's: GameUI.BodyCam.cs)
                 Letterbox(w, h, 1);
                 if (f < 8) Fill(new Rect(0, 0, w, h), new Color(0, 0, 0, 1 - f / 8f), false);
                 float st = game.breakerScene?.Static(f / 60f) ?? 0;
@@ -252,7 +253,7 @@ namespace BrawlCircuit
         // every frame). A catch's slow motion before its cutscene: the letterbox closing in.
         void BreakerAfterglow(SimWorld world, float w, float h)
         {
-            bool on = world.breakerBy >= 0 && world.breakerScene != "call";
+            bool on = world.breakerBy >= 0 && world.breakerScene != "call" && BreakerScenes.For(world.breakerScene)?.bodyCam == null; // (footage cuts straight back)
             if (breakerWas && !on) breakerFlashAt = Time.unscaledTime;
             breakerWas = on;
             if (world.slowTicks > 0 && world.breakerBy < 0)

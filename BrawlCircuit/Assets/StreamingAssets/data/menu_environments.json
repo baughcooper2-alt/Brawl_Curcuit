@@ -347,6 +347,20 @@
       "fidget": "tauntSide",
       "ready": "tauntUp",
       "emote": "tauntLeft"
+    },
+    "grudge": {
+      "environment": "ember_glow",
+      "entrance": "tauntUp",
+      "fidget": "tauntSide",
+      "ready": "tauntLeft",
+      "emote": "tauntDown"
+    },
+    "kaiser": {
+      "environment": "stealth_dojo",
+      "entrance": "tauntUp",
+      "fidget": "tauntSide",
+      "ready": "tauntUp",
+      "emote": "tauntDown"
     }
   }
 }

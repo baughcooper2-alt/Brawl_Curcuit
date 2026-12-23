@@ -10,11 +10,15 @@
     { "id": "stadium", "name": "Stadium Lights", "image": "backgrounds/menu-stadium.png", "accent": "#FFCE32" },
     { "id": "tunnel", "name": "Tunnel Glow", "image": "backgrounds/tunnel-glow.png", "accent": "#31DAFF" },
     { "id": "darwin_lab", "name": "Darwin's Lab", "image": "bc/Fighter_Select/Backgrounds/darwin_background.png", "accent": "#BA70FF" },
-    { "id": "koko_garage", "name": "Koko's Garage", "image": "bc/Fighter_Select/Backgrounds/koko_background.png", "accent": "#FF9A3C" }
+    { "id": "koko_garage", "name": "Koko's Garage", "image": "bc/Fighter_Select/Backgrounds/koko_background.png", "accent": "#FF9A3C" },
+    { "id": "kaiser_nightwatch", "name": "Kaiser's Night Watch", "image": "bc/Fighter_Select/Backgrounds/kaiser_background.png", "accent": "#52FF6A" },
+    { "id": "grudge_alley", "name": "Grudge's Back Alley", "image": "bc/Fighter_Select/Backgrounds/grudge_background.png", "accent": "#FF409E" }
   ],
   "icons": [
     { "id": "darwin", "name": "Darwin", "image": "bc/Portraits/Darwin/head.png" },
     { "id": "koko", "name": "Koko", "image": "bc/Portraits/Koko/head.png" },
+    { "id": "kaiser", "name": "Kaiser", "image": "bc/Portraits/Kaiser/head.png" },
+    { "id": "grudge", "name": "Grudge", "image": "bc/Portraits/Grudge/head.png" },
     { "id": "bolt", "name": "Bolt", "image": "bc/Icons/bolt.png", "color": "#FFCE32" },
     { "id": "star", "name": "Star", "image": "bc/Icons/star.png", "color": "#31DAFF" },
     { "id": "trophy", "name": "Trophy", "image": "bc/Icons/trophy.png", "color": "#FFCE32" },

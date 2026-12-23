@@ -2590,6 +2590,26 @@ namespace BrawlCircuit
                     : Color.Lerp(new Color(1f, 0.82f, 0.2f), new Color(0.42f, 0.86f, 0.3f), Mathf.InverseLerp(0.3f, 0.7f, k));
                 Fill(new Rect(r.x, r.y, r.width * k, r.height), c, false);
             }
+            else if (def.honey != null) // Grudge's honey jar: a notch for every lick; under it her tier, a pip each
+            {
+                float k = Mathf.Clamp01((float)(f.honey / def.honey.max));
+                Fill(r, new Color(0, 0, 0, 0.6f), false);
+                bool ready = f.honey >= def.honey.cost;
+                Fill(new Rect(r.x, r.y, r.width * k, r.height), ready ? new Color(1f, 0.70f, 0.12f) : new Color(0.62f, 0.42f, 0.16f), false);
+                for (double n = def.honey.cost; n < def.honey.max; n += def.honey.cost)
+                    Fill(new Rect(r.x + r.width * (float)(n / def.honey.max) - 1, r.y, 2, r.height), new Color(0.05f, 0.03f, 0.02f), false);
+                if (def.grudge != null)
+                {
+                    int tier = SimWorld.Tier(f, def);
+                    var pink = View.EffectsView.GrudgePink;
+                    float w = (r.width - 6) / 3, ph = Mathf.Max(3, r.height * 0.6f);
+                    for (int i = 0; i < 3; i++)
+                    {
+                        var c = i > tier ? new Color(0, 0, 0, 0.55f) : tier == 2 ? Color.Lerp(pink, Color.white, 0.25f + 0.25f * Mathf.Sin(Time.unscaledTime * 12)) : tier == 1 ? pink : new Color(0.75f, 0.45f, 0.58f);
+                        Fill(new Rect(r.x + i * (w + 3), r.y - ph - 2, w, ph), c, false);
+                    }
+                }
+            }
             else if (def.terraria != null) // Terraria Guy's rocket fuel
             {
                 float k = Mathf.Clamp01(f.tgFuel / (float)Mathf.Max(1, def.terraria.fuelFrames));

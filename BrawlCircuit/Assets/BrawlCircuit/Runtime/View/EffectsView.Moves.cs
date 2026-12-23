@@ -280,7 +280,7 @@ namespace BrawlCircuit.View
                 }
                 // dazed (a broken shield, a stun): the stars and sparks circling over their head (its art sits in the
                 // sheet's top half, so the pivot goes a little below the head); love-stun hearts stay FighterView's
-                if (((f.state == FState.DIZZY && !f.passedOut) || f.state == FState.SHIELD_BREAK) && !f.loveStun)
+                if (((f.state == FState.DIZZY && !f.passedOut) || f.state == FState.SHIELD_BREAK) && !f.loveStun && !f.kneel)
                     KeepLoop("dizzy:" + f.port, "dizzy-stars", x, y + h * 0.84f, h * 0.9f, Color.white, false, -3.7f);
                 // shielding: the pack's see-through hexagon bubble in their colour, as big as the sim's shield (shrinking as it
                 // wears down), out in front of the body like FighterView's (which it replaces)

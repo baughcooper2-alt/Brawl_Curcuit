@@ -452,7 +452,7 @@ namespace BrawlCircuit.View
                     s.view.Update(f, 1, time, dtFrames);
                 }
                 // turned mostly to the camera, toward the losers (on the podium, with guests either side: to the camera)
-                s.view.root.transform.localRotation = Quaternion.Euler(0, HasSet && guests.Count > 1 ? 90 : 112, 0);
+                s.view.root.transform.localRotation = Quaternion.Euler(0, ModelLibrary.ShowYaw(s.def, HasSet && guests.Count > 1 ? 90 : 112), 0);
             }
             // the guests on the other podiums applaud, turned toward the winner
             for (int i = 0; i < guests.Count; i++)
@@ -461,7 +461,7 @@ namespace BrawlCircuit.View
                 s.view.showClip = s.view.HasClip("Brawl_Applause") ? "Brawl_Applause" : s.view.HasClip("Brawl_Clap") ? "Brawl_Clap" : null;
                 s.view.showClipTime = t + 0.21f + i * 0.13f;
                 s.view.Update(s.fake, 1, time, dtFrames);
-                s.view.root.transform.localRotation = Quaternion.Euler(0, s.fake.x < 0 ? 112 : 68, 0);
+                s.view.root.transform.localRotation = Quaternion.Euler(0, ModelLibrary.ShowYaw(s.def, s.fake.x < 0 ? 112 : 68), 0);
             }
             if (HasSet && ++settle == 12) GroundOnPodiums();
             fx.Update(dtFrames);
@@ -474,7 +474,7 @@ namespace BrawlCircuit.View
                 s.view.showClip = s.view.HasClip("Brawl_Applause") ? "Brawl_Applause" : s.view.HasClip("Brawl_Clap") ? "Brawl_Clap" : null;
                 s.view.showClipTime = t + i * 0.13f;
                 s.view.Update(s.fake, 1, time, dtFrames);
-                s.view.root.transform.localRotation = Quaternion.Euler(0, 72, 0); // to the camera, toward the winner
+                s.view.root.transform.localRotation = Quaternion.Euler(0, ModelLibrary.ShowYaw(s.def, 72), 0); // to the camera, toward the winner
             }
         }
 

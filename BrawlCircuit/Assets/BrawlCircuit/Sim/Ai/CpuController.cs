@@ -138,6 +138,7 @@ namespace BrawlCircuit.Sim
             }
             if (MeterTime(w, me)) return InputFrame.Make(0, 0, 0, 0, w.frame % 2 == 0 ? Btn.Amp | Btn.Grab : 0); // (both bumpers)
             if (BreakerTime(w, me)) return InputFrame.Make(0, 0, 0, 0, w.frame % 2 == 0 ? Btn.Amp | Btn.Grab : 0); // (both bumpers, a fresh press every other frame)
+            if (me.state == FState.SPECIAL && GameData.Character(me.charId).barrage?.hold == me.move) return AimBar(w, me); // Grudge's Dash Barrage
             if (w.outageBy == me.port && Seek(w, me, out var seek)) return seek; // Freddy's Power Outage: off to find them
             var o = me.possessing >= 0 ? PossessDrive(w, me) : Decide(w, me);
             return InputFrame.Make(o.lx, o.ly, 0, 0, o.b);
@@ -194,6 +195,22 @@ namespace BrawlCircuit.Sim
             bool up = t.y > me.y + 14 && me.vy <= 0 && w.frame % 12 < 2;
             inp = InputFrame.Make(Math.Abs(dx) < 2 ? 0 : Math.Sign(dx), 0, 0, 0, up ? Btn.Jump : 0);
             return true;
+        }
+
+        // Grudge on her perch (SimWorld.Barrage): the bar turned onto the nearest rival within its length, and down it once it's on
+        // them (the weaker the CPU, the longer it dithers and the looser its aim).
+        InputFrame AimBar(SimWorld w, Fighter me)
+        {
+            var b = GameData.Character(me.charId).barrage;
+            var t = Actions.Nearest(w, me);
+            if (t == null) return InputFrame.Neutral;
+            double dx = t.x - me.x, dy = t.y - me.y;
+            var (bx, by) = SimWorld.BarDir(me);
+            double off = Math.Abs(SimMath.Atan2(bx * dy - by * dx, bx * dx + by * dy)) * 180 / Math.PI;
+            int waited = b.aim - me.barLeft;
+            bool go = off < 4 + (9 - Math.Min(9, level)) && SimMath.Hypot(dx, dy) < b.length + 8 && waited > 24 + Math.Max(0, 9 - level) * 6;
+            double len = Math.Max(1e-6, SimMath.Hypot(dx, dy));
+            return InputFrame.Make(dx / len, dy / len, 0, 0, go && w.frame % 2 == 0 ? Btn.Attack : 0);
         }
 
         // Bill inside someone's body (SimWorld.Possess): his stick walks it to the nearer edge of the floor it's on, making it

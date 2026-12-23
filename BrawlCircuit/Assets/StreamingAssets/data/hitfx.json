@@ -298,6 +298,348 @@
           "layer2Volume": 0.3
         }
       }
+    },
+    "grudge": {
+      "_note": "Grudge: claws (Claw_ presets: pink marks and trails); her tackle, headbutt and stomps are blunt but still pink.",
+      "attack": {
+        "preset": "Claw_Medium",
+        "trail": "#ff298f",
+        "trailRim": "#ffccea",
+        "trailStyle": "twotone",
+        "glint": "#ff409e"
+      },
+      "moves": {
+        "jab1": {
+          "preset": "Claw_Light"
+        },
+        "jab2": {
+          "preset": "Claw_Light"
+        },
+        "jabRapid": {
+          "preset": "Claw_Light",
+          "trailBoth": true
+        },
+        "dashAttack": {
+          "preset": "Claw_Medium",
+          "layer": "mat_cartoon",
+          "layerVolume": 0.4,
+          "trailStyle": "heavy",
+          "impact": "whack"
+        },
+        "ftilt": {
+          "preset": "Claw_Medium",
+          "trailScale": 1.3
+        },
+        "utilt": {
+          "preset": "Claw_Medium",
+          "trailBoth": true
+        },
+        "dtilt": {
+          "preset": "Claw_Light"
+        },
+        "fsmash": {
+          "preset": "Claw_Heavy",
+          "impact": "kraack",
+          "trailScale": 1.6,
+          "critHitboxes": [
+            0
+          ],
+          "trailBoth": true
+        },
+        "usmash": {
+          "preset": "Claw_Heavy",
+          "impact": "kraack",
+          "trailScale": 1.7,
+          "trailArms": true
+        },
+        "dsmash": {
+          "preset": "Claw_Heavy",
+          "impact": "kraack",
+          "trailScale": 1.5,
+          "trailBoth": true,
+          "trailArms": true
+        },
+        "nair": {
+          "preset": "Claw_Medium",
+          "layer": "mat_spin",
+          "layerVolume": 0.4,
+          "trailBoth": true
+        },
+        "fair": {
+          "preset": "Claw_Heavy",
+          "trailScale": 1.4,
+          "trailBoth": true
+        },
+        "bair": {
+          "preset": "Claw_Heavy",
+          "impact": "kraack",
+          "trailScale": 1.5,
+          "trailArms": true
+        },
+        "uair": {
+          "preset": "Claw_Medium",
+          "trailScale": 1.3
+        },
+        "dair": {
+          "preset": "Claw_Heavy",
+          "impact": "meteor",
+          "trailBoth": true
+        },
+        "dairDig": {
+          "preset": "Claw_Heavy"
+        },
+        "sspecial": {
+          "preset": "Claw_Heavy",
+          "trailScale": 1.6,
+          "trailBoth": true
+        },
+        "sspecialRun": {
+          "preset": "Claw_Heavy",
+          "impact": "kraack",
+          "trailBoth": true
+        },
+        "uspecial": {
+          "preset": "Claw_Medium",
+          "trailScale": 1.4,
+          "trailBoth": true
+        },
+        "grab": {
+          "preset": "Claw_Light"
+        },
+        "dashGrab": {
+          "preset": "Claw_Light"
+        },
+        "pivotGrab": {
+          "preset": "Claw_Light"
+        },
+        "pummel": {
+          "preset": "Claw_Light",
+          "layer": "mat_cartoon",
+          "layerVolume": 0.4,
+          "trailStyle": "heavy",
+          "impact": "smack"
+        },
+        "fthrow": {
+          "preset": "Claw_Medium"
+        },
+        "bthrow": {
+          "preset": "Claw_Medium",
+          "layer": "mat_cartoon",
+          "layerVolume": 0.4,
+          "trailStyle": "heavy"
+        },
+        "uthrow": {
+          "preset": "Claw_Medium",
+          "layer": "mat_cartoon",
+          "layerVolume": 0.4,
+          "trailStyle": "heavy"
+        },
+        "dthrow": {
+          "preset": "Claw_Medium",
+          "layer": "mat_cartoon",
+          "layerVolume": 0.4,
+          "trailStyle": "heavy"
+        },
+        "getupAttack": {
+          "preset": "Claw_Medium",
+          "layer": "mat_cartoon",
+          "layerVolume": 0.4,
+          "trailStyle": "heavy",
+          "swing": "swing_kick"
+        },
+        "getupAttackDown": {
+          "preset": "Claw_Medium",
+          "trailBoth": true
+        },
+        "getupAttackTrip": {
+          "preset": "Claw_Medium"
+        },
+        "ledgeAttack": {
+          "preset": "Claw_Medium"
+        },
+        "super2": {
+          "preset": "Claw_Medium",
+          "layer": "mat_cartoon",
+          "layerVolume": 0.4,
+          "trailStyle": "heavy"
+        },
+        "barrageDash": {
+          "preset": "Claw_Heavy",
+          "impact": "kraack",
+          "trailScale": 2,
+          "crit": true,
+          "trailBoth": true
+        },
+        "barrageDig": {
+          "preset": "Claw_Heavy"
+        },
+        "proj:beeSwarm": {
+          "preset": "Normal_Light",
+          "layer": "none"
+        }
+      }
+    },
+    "kaiser": {
+      "_note": "Kaiser: fists, boots, teeth (mat_bite) and a steel baton; the armed drone's shot is electric.",
+      "attack": {
+        "preset": "Normal_Medium",
+        "swing": "swing_strike"
+      },
+      "moves": {
+        "jab1": {
+          "preset": "Normal_Light",
+          "swing": "swing_light"
+        },
+        "jab2": {
+          "preset": "Normal_Light",
+          "swing": "swing_light"
+        },
+        "jab3": {
+          "preset": "Normal_Medium",
+          "impact": "whack",
+          "layer": "mat_bite",
+          "layerVolume": 0.6
+        },
+        "dashAttack": {
+          "preset": "Normal_Medium"
+        },
+        "ftilt": {
+          "preset": "Normal_Medium",
+          "layer": "mat_metal",
+          "layerVolume": 0.4
+        },
+        "utilt": {
+          "preset": "Normal_Medium",
+          "layer": "mat_metal",
+          "layerVolume": 0.4,
+          "swing": "swing_heavy"
+        },
+        "dtilt": {
+          "preset": "Normal_Light",
+          "layer": "mat_bite",
+          "layerVolume": 0.6
+        },
+        "fsmash": {
+          "preset": "Normal_Heavy",
+          "impact": "kraack",
+          "critHitboxes": [
+            0,
+            2
+          ],
+          "layer": "mat_metal",
+          "layerVolume": 0.4,
+          "swing": "swing_heavy"
+        },
+        "dsmash": {
+          "preset": "Normal_Heavy",
+          "impact": "kraack",
+          "layer": "mat_metal",
+          "layerVolume": 0.4,
+          "swing": "swing_heavy"
+        },
+        "nair": {
+          "preset": "Normal_Medium",
+          "swing": "swing_kick"
+        },
+        "fair": {
+          "preset": "Normal_Heavy",
+          "impact": "kraack",
+          "swing": "swing_kick"
+        },
+        "bair": {
+          "preset": "Normal_Heavy",
+          "impact": "kraack",
+          "swing": "swing_kick"
+        },
+        "uair": {
+          "preset": "Normal_Medium",
+          "layer": "mat_bite",
+          "layerVolume": 0.6
+        },
+        "dair": {
+          "preset": "Normal_Heavy",
+          "impact": "meteor",
+          "swing": "swing_kick"
+        },
+        "nspecial": {
+          "preset": "Normal_Light"
+        },
+        "sspecial": {
+          "preset": "Normal_Medium",
+          "layer": "mat_bite",
+          "layerVolume": 0.6
+        },
+        "k9Drag": {
+          "preset": "Normal_Medium",
+          "layer": "mat_bite",
+          "layerVolume": 0.6
+        },
+        "grab": {
+          "preset": "Normal_Medium"
+        },
+        "dashGrab": {
+          "preset": "Normal_Medium",
+          "layer": "mat_bite",
+          "layerVolume": 0.6
+        },
+        "pivotGrab": {
+          "preset": "Normal_Medium",
+          "layer": "mat_bite",
+          "layerVolume": 0.6
+        },
+        "pummel": {
+          "preset": "Normal_Light",
+          "swing": "swing_kick"
+        },
+        "fthrow": {
+          "preset": "Normal_Medium"
+        },
+        "bthrow": {
+          "preset": "Normal_Medium",
+          "layer": "mat_bite",
+          "layerVolume": 0.6
+        },
+        "uthrow": {
+          "preset": "Normal_Medium"
+        },
+        "dthrow": {
+          "preset": "Normal_Medium"
+        },
+        "getupAttack": {
+          "preset": "Normal_Medium",
+          "layer": "mat_metal",
+          "layerVolume": 0.4
+        },
+        "getupAttackDown": {
+          "preset": "Normal_Medium",
+          "swing": "swing_kick"
+        },
+        "getupAttackTrip": {
+          "preset": "Normal_Light",
+          "layer": "mat_bite",
+          "layerVolume": 0.6
+        },
+        "ledgeAttack": {
+          "preset": "Normal_Medium",
+          "layer": "mat_metal",
+          "layerVolume": 0.4
+        },
+        "breaker": {
+          "preset": "Normal_Heavy",
+          "layer": "mat_bite",
+          "layerVolume": 0.6
+        },
+        "proj:droneShot": {
+          "preset": "Electric_Light",
+          "layer": "mat_laser",
+          "layerVolume": 0.4
+        },
+        "proj:rappelHook": {
+          "preset": "Normal_Medium",
+          "layer": "mat_metal",
+          "layerVolume": 0.4
+        }
+      }
     }
   }
 }

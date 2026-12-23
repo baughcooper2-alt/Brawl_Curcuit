@@ -227,6 +227,7 @@ namespace BrawlCircuit.Sim
                 case "onearm": return f.armOut;
                 case "ninja": return f.ninjaTimer > 0; // Club Penguin with his black belt
                 case "air": return !f.grounded;
+                case "recon": return f.recon; // Kaiser with his goggles down
             }
             if (tag.StartsWith("grip:")) return f.grabPartner >= 0 && f.grabMove == tag.Substring(5); // held by that move's grab (Darwin's Gravity Slam)
             if (tag.StartsWith("chest:")) return f.tgChest == tag.Substring(6); // Terraria Guy's chest weapon
@@ -364,7 +365,7 @@ namespace BrawlCircuit.Sim
             // Freddy's box: while it's out, the special presses its button instead (it opens right away)
             if (m.detonate != null)
             {
-                var placed = w.projectiles.Find(p => p.owner == f.port && p.id == m.detonate && !p.dead);
+                var placed = w.projectiles.Find(p => p.owner == f.port && !p.dead && (p.id == m.detonate || p.id == m.detonate2));
                 if (placed != null)
                 {
                     Projectiles.Detonate(w, placed);
@@ -1139,6 +1140,22 @@ namespace BrawlCircuit.Sim
                     case "mateLaunch": // ...and the finish that launches them all
                         w.MateLaunch(f, def);
                         break;
+                    case "recon": // Kaiser's goggles down, or back up
+                        w.ToggleRecon(f, def);
+                        break;
+                    case "honey": // Grudge's neutral special: the lick (Grudge.cs)
+                        w.EatHoney(f, def);
+                        break;
+                    case "shrug": // ...Shrug It Off: her armour's up
+                        w.ShrugUp(f, def);
+                        break;
+                    case "attitude": // ...Bad Attitude: Unhinged for v frames
+                        f.attitude = (int)e.v;
+                        w.events.Add(new SimEvent { type = "attitudeOn", port = f.port, x = f.x, y = f.y + def.height * 0.5, level = e.v });
+                        break;
+                    case "drone": // Kaiser's Recon Drone up out of his hand, level v
+                        w.LaunchDrone(f, def, (int)e.v, e.x ?? 0, e.y ?? 0);
+                        break;
                     case "intangible":
                         f.intangible = Math.Max(f.intangible, (int)e.v);
                         break;
@@ -1331,7 +1348,7 @@ namespace BrawlCircuit.Sim
                 f.EnterState(FState.TURN);
                 return;
             }
-            f.vx = SimMath.Approach(f.vx, SimMath.Sign(x) * WalkFraction(Math.Abs(x)) * def.walkSpeed, def.walkAccel);
+            f.vx = SimMath.Approach(f.vx, SimMath.Sign(x) * WalkFraction(Math.Abs(x)) * def.walkSpeed * (f.recon ? def.recon.walk : 1), def.walkAccel);
             f.noFriction = true;
         }
 
@@ -1409,7 +1426,7 @@ namespace BrawlCircuit.Sim
                 return;
             }
             if (OnPlatform(w, f) && SmashY(f, 1) < 0 && Ly(f) <= Mech.PLATFORM_DROP_Y) { DropThroughPlatform(w, f); return; }
-            f.vx = f.facing * def.initialDash;
+            f.vx = f.facing * def.initialDash * (f.recon ? def.recon.dash : 1);
             f.noFriction = true;
             if (f.stateFrame >= def.dashFrames)
             {
@@ -1426,7 +1443,7 @@ namespace BrawlCircuit.Sim
             if (Ly(f) <= Mech.CROUCH_Y && Math.Abs(Ly(f)) > Math.Abs(x)) { f.EnterState(FState.CROUCH); return; }
             if (Math.Abs(x) >= RUN_HOLD && SimMath.Sign(x) == -f.facing) { f.EnterState(FState.RUN_TURN); return; }
             if (Math.Abs(x) < RUN_HOLD) { f.EnterState(FState.SKID); return; }
-            f.vx = SimMath.Approach(f.vx, f.facing * def.runSpeed, def.runAccel);
+            f.vx = SimMath.Approach(f.vx, f.facing * def.runSpeed * (f.recon ? def.recon.run : 1), def.runAccel);
             f.noFriction = true;
         }
 
@@ -1440,7 +1457,7 @@ namespace BrawlCircuit.Sim
                 return;
             }
             if (f.Consume(BI.Special) && DoSpecial(w, f, def)) return;
-            f.vx = SimMath.Approach(f.vx, f.facing * def.runSpeed, def.traction * 1.5);
+            f.vx = SimMath.Approach(f.vx, f.facing * def.runSpeed * (f.recon ? def.recon.run : 1), def.traction * 1.5);
             f.noFriction = true;
             if (f.stateFrame >= Mech.RUN_TURN_FRAMES)
             {
@@ -1469,7 +1486,7 @@ namespace BrawlCircuit.Sim
             {
                 int s = SimMath.Sign(Lx(f));
                 f.facing = s;
-                f.vx = s * (def.crawlSpeed + def.traction);
+                f.vx = s * (def.crawlSpeed * (f.recon ? def.recon.crawl : 1) + def.traction);
             }
         }
 
@@ -1998,6 +2015,7 @@ namespace BrawlCircuit.Sim
                 f.EnterState(FState.SPECIAL, Rel(f.move, m.next), true);
                 return;
             }
+            if (w.GrudgeSpecial(f, def, m)) return; // Grudge's jar, lunge, climbing and Dash Barrage (Grudge.cs)
             RunMoveEvents(w, f, def, m);
             if (MoveOf(f) != m) return; // an event moved him on to his next move (Ralph letting go of his kart): it runs now
             // Jonesy's chug jug: every frame of the drink window heals him and empties the jug a little; empty, he stops
@@ -3379,6 +3397,7 @@ namespace BrawlCircuit.Sim
                 case FState.SPECIAL:
                 {
                     var m = MoveOf(f);
+                    if (def.climb != null && f.move == def.climb.wall) return f.vy > 0; // (Grudge climbing up a wall to it)
                     if (m != null && m.ledgeGrabFrom.HasValue) return f.stateFrame >= m.ledgeGrabFrom.Value;
                     return vy <= 0 && m != null && m.kind == "special" && f.stateFrame > 10;
                 }

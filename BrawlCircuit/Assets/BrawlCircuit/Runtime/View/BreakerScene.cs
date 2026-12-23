@@ -16,6 +16,10 @@
 //            Hulkbuster suiting up and throwing its uppercut)
 //   bg       the colour behind everything; static [from, to]: TV static over the screen (GameUI); hud [from, to]: the one caught's
 //            damage card shown over it (the crewmate's: their % climbing out in space); silent [from, to]: the music off; then
+//   bodyCam  a caption ("K9 UNIT 07"): the shot is footage off somebody's chest (GameUI.Breaker draws its recording overlay, the
+//            banners as captions, and cuts out on static instead of a white flash). The camera keys can then have "hand" (how
+//            unsteadily it's carried: sway and jitter) and "step" (the jolt of each running footfall), 0 up
+//   white    [[t, seconds]...]: the screen washed out white, clearing over that long (a flashbang through a lens)
 // The clock is the sim's (breakerFrame), so the cutscene holds with the pause and plays the same every time. Everything it made
 // goes when it's over (Destroy).
 // =============================================================================
@@ -46,6 +50,8 @@ namespace BrawlCircuit.View
         public VictoryDef seq;
         public List<SetPieceDef> set = new List<SetPieceDef>();
         public Color bg = Color.black;
+        public string bodyCam;
+        public List<(float t, float dur)> white = new List<(float, float)>();
         public float static0 = -1, static1 = -1;
         public float hud0 = -1, hud1 = -1, silent0 = -1, silent1 = -1;
     }
@@ -86,6 +92,9 @@ namespace BrawlCircuit.View
                 var d = new BreakerSceneDef { id = kv.Key, seq = VictoryData.ParseSequence(kv.Key, o), bg = VictoryData.Col(Json.Str(o, "bg"), Color.black) };
                 var st = Json.Arr(o, "static");
                 if (st != null && st.Count >= 2) { d.static0 = (float)(double)st[0]; d.static1 = (float)(double)st[1]; }
+                d.bodyCam = Json.Str(o, "bodyCam");
+                foreach (var wh in Json.Arr(o, "white") ?? new List<object>())
+                    if (wh is List<object> wl) d.white.Add((N(wl, 0, 0), N(wl, 1, 0.5f)));
                 var hud = Json.Arr(o, "hud");
                 if (hud != null && hud.Count >= 2) { d.hud0 = (float)(double)hud[0]; d.hud1 = (float)(double)hud[1]; }
                 var sil = Json.Arr(o, "silent");
@@ -149,7 +158,7 @@ namespace BrawlCircuit.View
             this.reducedMotion = reducedMotion;
             root = new GameObject("Circuit Breaker cutscene " + id);
             root.transform.SetParent(parent, false);
-            root.transform.position = new Vector3(0, -40000, 0);
+            root.transform.position = new Vector3(0, -50000, 0); // (clear of the menus' arena, MenuWorld, at -40000)
             fx = new EffectsView(root.transform) { lowFx = lowFx };
             audio = root.AddComponent<AudioSource>();
             audio.playOnAwake = false;
@@ -182,6 +191,7 @@ namespace BrawlCircuit.View
             new Fighter(src.port, def, new SpawnPoint { x = 0, y = 0, facing = 1 }, 1, false)
             {
                 grounded = true, duoSecond = src.duoSecond, player = src.player,
+                recon = src.recon, // (Kaiser's goggles as he had them)
                 endoStage = def.id == src.charId ? src.endoStage : 0, // (Freddy's mask, Iron Man's armour as the match has them)
             };
 
@@ -267,12 +277,23 @@ namespace BrawlCircuit.View
             float shake = seq != null ? seq.Shake(s) : 0;
             if (shake > 0)
                 pos += new Vector3(Mathf.PerlinNoise(time * 30, 0.3f) - 0.5f, Mathf.PerlinNoise(0.7f, time * 30) - 0.5f, 0) * 2 * shake * H * 0.04f;
+            float hand = C("hand", 0) * (reducedMotion ? 0.2f : 1), step = C("step", 0) * (reducedMotion ? 0.2f : 1);
+            var tilt = Vector3.zero;
+            if (hand > 0 || step > 0) // carried on somebody's chest: breathing sway, a nervous jitter, and each footfall
+            {
+                float Nz(float rate, float seed) => Mathf.PerlinNoise(s * rate + seed, seed * 3.7f) - 0.5f;
+                float foot = Mathf.Repeat(s * 3.1f, 1), thud = Mathf.Exp(-foot * 5) * Mathf.Sin(foot * 18);
+                float side = Mathf.Sin(s * 3.1f * Mathf.PI);
+                pos += new Vector3(Nz(1.3f, 1) * 0.16f * hand + side * 0.035f * step, Nz(1.7f, 2) * 0.12f * hand - thud * 0.075f * step, 0) * H;
+                tilt = new Vector3((Nz(1.9f, 3) * 5 + Nz(9, 4) * 1.6f) * hand + thud * 5.5f * step, (Nz(1.6f, 5) * 6 + Nz(8, 6) * 1.6f) * hand + side * 2.2f * step,
+                                   (Nz(1.1f, 7) * 7 + Nz(7, 8) * 1.5f) * hand + side * 2.6f * step);
+            }
             var wp = root.transform.TransformPoint(pos);
             var dir = root.transform.TransformPoint(at) - wp;
             if (dir.sqrMagnitude < 1e-6f) dir = Vector3.forward;
             // straight down (or up): "up" on the screen is the scene's far side
             var up = Mathf.Abs(Vector3.Dot(dir.normalized, Vector3.up)) > 0.98f ? Vector3.forward : Vector3.up;
-            var rot = Quaternion.LookRotation(dir, up) * Quaternion.Euler(0, 0, C("roll", 0));
+            var rot = Quaternion.LookRotation(dir, up) * Quaternion.Euler(tilt.x, tilt.y, C("roll", 0) + tilt.z);
             cam.transform.SetPositionAndRotation(wp, rot);
             cam.fieldOfView = C("fov", 40);
         }
@@ -290,6 +311,13 @@ namespace BrawlCircuit.View
 
         // TV static over the screen now (0-1; GameUI draws it): the scene's static window.
         public float Static(float s) => def != null && def.static0 >= 0 && s >= def.static0 && s < def.static1 ? 1 : 0;
+        // The screen washed out white (0-1): its "white" flashes, full for a moment and then clearing.
+        public float White(float s)
+        {
+            float a = 0;
+            if (def != null) foreach (var (t, dur) in def.white) if (s >= t && s < t + dur) a = Mathf.Max(a, Mathf.Min(1, 1.35f * (1 - (s - t) / dur)));
+            return reducedMotion ? a * 0.5f : a;
+        }
         // the one caught's damage card over the scene (GameUI.Breaker), the music silenced (GameLoop): its "hud" / "silent" windows
         public bool HudOn(float s) => def != null && def.hud0 >= 0 && s >= def.hud0 && s < def.hud1;
         public bool Silent(float s) => def != null && def.silent0 >= 0 && s >= def.silent0 && s < def.silent1;

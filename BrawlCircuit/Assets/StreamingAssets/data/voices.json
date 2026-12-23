@@ -4,11 +4,15 @@
   "cooldowns": {},
   "entry": {
     "darwin": "darwin_spawn",
-    "duddud": "duddud_spawn"
+    "duddud": "duddud_spawn",
+    "kaiser": "kaiser_spawn",
+    "grudge": "grudge_spawn"
   },
   "victory": {
     "darwin": "darwin_victory",
-    "duddud": "duddud_victory"
+    "duddud": "duddud_victory",
+    "kaiser": "kaiser_victory",
+    "grudge": "grudge_victory"
   },
   "counter": {
     "darwin": [

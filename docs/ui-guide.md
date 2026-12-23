@@ -52,6 +52,9 @@ A new fighter needs a stripe and dot colour (`FighterMarks`), a row in `KitState
   foot says who. A new fighter needs a line in `HEX_CAST` (`tools/ui/broadcast_art.py`); without one their plain portrait is used.
 - VS screen (`GameUI.HubVs.cs`): `ui/kit/vs/panel.png` is grey and tinted per player. Fighter pictures (`characters/<id>-vs.png`,
   `-full.png`) must all face right; the code turns the ones on the right side.
+- Victory and results: `GameUI.Results.cs` is what they do, `GameUI.ResultsLook.cs` how they look. The call along the bottom, a card per
+  player with their live fighter (`ResultsStage.cardTex`), then those cards heading the stats table, the best of a row on gold.
+  Lettering on a player's colour goes through `ResInk` (dark on yellow).
 - Timing: focus 120 ms, press 80 ms down and 130 ms back, screens 300 ms. Motion never holds back input.
 - `LCalm` is the player's reduced-motion setting: no slides, glints, pulses or jolts when it is on.
 - Sounds: `HubSfx("menu_move" / "menu_select" / "menu_back")`.
@@ -66,7 +69,8 @@ baked in.
 
 - In Unity: **Brawl Circuit > UI Shots (Menu + Broadcast)** plays the game and saves pictures of the title, HOME with each
   button focused, and the bars on every network with two to four players, teams and training, to `Captures/UIShots`.
-  From a command line: `-executeMethod BrawlCircuit.EditorTools.UIShots.Run`, plus `-homeOnly` for the menu alone.
+  From a command line: `-executeMethod BrawlCircuit.EditorTools.UIShots.Run`, plus `-homeOnly` for the menu alone or `-resultsOnly` for
+  the victory, placings and stats (two players, four, teams, and nobody winning).
 - **UI Check** does the same for the character select, the VS screen and a match; `-selectOnly` stops before the match, `-vsOnly` shows only the VS and loading screens.
 - Look at them at full size beside the reference: text inside its plate, nothing over the fighters, focus obvious at a glance.
 - Run the rule tests (`SimTests`) if any game code changed.
@@ -74,4 +78,4 @@ baked in.
 
 ## Still to remake in this look
 
-Customise, victory and results, settings and stats.
+Customise, settings and the STATS page.

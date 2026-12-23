@@ -23,7 +23,7 @@ namespace BrawlCircuit
         void SelStyles()
         {
             if (selHead != null) return;
-            LoadMenu();
+            if (titleFont == null) titleFont = Resources.Load<Font>("BrawlCircuit/Fonts/PassionOne-Bold"); // (not LoadMenu: that goes looking for the old main menu's pictures)
             GUIStyle S(int size, TextAnchor a) => new GUIStyle(GUI.skin.label)
             {
                 font = LookFont, fontSize = size, alignment = a, clipping = TextClipping.Overflow, wordWrap = false,

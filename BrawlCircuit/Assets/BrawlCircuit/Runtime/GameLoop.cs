@@ -1311,7 +1311,6 @@ namespace BrawlCircuit
 
             if (mode == Mode.Menu && ui.StartPressedOnPad()) RequestStart();
             if (mode == Mode.Menu) ui.RenderBackdrop(); // (the fighter select's background, into its texture)
-            else if (mode == Mode.Match && resultsShown) ui.RenderResultsBackdrop(); // (the same, behind the results' cards)
             TickStartFade();
             if (mode != Mode.Match || world == null) return;
             bool pauseToggled = AnyPausePressed() && world.phase != "gameover" && !(arena != null && arena.typing);

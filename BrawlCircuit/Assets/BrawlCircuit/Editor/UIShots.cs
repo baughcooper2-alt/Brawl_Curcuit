@@ -2,7 +2,8 @@
 // UIShots.cs - Brawl Circuit > UI Shots (Menu + Broadcast): plays the game and saves Game view pictures to Captures/UIShots of
 // the title, HOME (each button focused), and the match HUD on every network with two and four players, the fighters' gauges
 // set to the states that crowd the bars most. For looking at the UI after a change; see docs/ui-guide.md.
-//   Unity -projectPath <project> -executeMethod BrawlCircuit.EditorTools.UIShots.Run     (a window, not -batchmode; quits when done; -homeOnly: no matches)
+//   Unity -projectPath <project> -executeMethod BrawlCircuit.EditorTools.UIShots.Run     (a window, not -batchmode; quits when done; -homeOnly: no matches;
+//   -resultsOnly: just the victory, placements and stats after a match)
 // The player's saved setup is put back at the end.
 // =============================================================================
 using System;
@@ -97,6 +98,14 @@ namespace BrawlCircuit.EditorTools
                 game = FindAnyObjectByType<GameLoop>();
                 ui = game.GetType().GetField("ui", Any).GetValue(game);
                 yield return Wait(5);
+                if (Array.IndexOf(Environment.GetCommandLineArgs(), "-resultsOnly") >= 0)
+                {
+                    yield return Results("two", 0, "grudge", "kaiser");
+                    yield return Results("four", 2, "darwin", "kaiser", "duddud", "echo");
+                    yield return Results("none", -1, "kaiser", "echo", "grudge");
+                    yield return Results("team", 3, "grudge", "kaiser", "darwin", "echo");
+                    yield break;
+                }
                 yield return Shot("title");
                 Set("hubTitle", false);
                 Set("hubFocus", null);
@@ -188,6 +197,58 @@ namespace BrawlCircuit.EditorTools
                 }
                 game.QuitToMenu();
                 yield return Wait(1);
+            }
+
+            // A match ended at once with port `win` the winner (-1: nobody): the victory as it lands and as it holds, the way across, the
+            // placements, the stats (with nobody's OK, then player 1's).
+            IEnumerator Results(string name, int win, params string[] who)
+            {
+                game.players.Clear();
+                for (int i = 0; i < who.Length; i++)
+                    game.players.Add(new PlayerSetup { charId = who[i], control = i % 2 == 1 ? "cpu" : "kbA", team = name == "team" ? i / 2 : i, cpuLevel = 1, tag = i == 2 ? "COOP" : "" });
+                game.teamBattle = name == "team";
+                game.training = false;
+                game.StartMatch();
+                float t0 = Time.realtimeSinceStartup;
+                while ((game.world == null || game.world.phase != "playing" || game.world.fighters.Count != who.Length) && Time.realtimeSinceStartup - t0 < 45)
+                {
+                    if (game.InEntrance) game.GetType().GetMethod("SkipEntrances", Any).Invoke(game, null);
+                    yield return null;
+                }
+                var w = game.world;
+                for (int i = 0; i < w.fighters.Count; i++)
+                {
+                    var s = w.fighters[i].stats;
+                    bool won = i == win;
+                    s.kos = won ? 3 : i; s.falls = won ? 1 : 3; s.selfDestructs = i == 1 ? 1 : 0;
+                    s.damageDealt = 312.4 - i * 41; s.damageTaken = 154.2 + i * 38; s.healing = i * 12.5; s.peakDamage = 141 + i * 9; s.launchDistance = 2210 - i * 300;
+                    s.groundFrames = 5400; s.airFrames = 2950; s.attacks = 84 + i * 7; s.attacksLanded = 41 - i * 3; s.grabs = 6; s.throws = 5; s.ledgeGrabs = 3; s.projectiles = i * 8;
+                    w.fighters[i].stocks = won ? 2 : 0;
+                    if (!won) w.fighters[i].outAt = 1000 + i * 100;
+                }
+                w.GetType().GetMethod("EndMatch", Any).Invoke(w, new object[] { win });
+                while (!game.resultsShown || game.resultsStage == null || !game.resultsStage.WinsShown) yield return null;
+                yield return Wait(0.12f);
+                yield return Shot("res_" + name + "_1call");
+                while (!game.resultsStage.Holding) yield return null;
+                yield return Wait(1);
+                yield return Shot("res_" + name + "_2hold");
+                Set("sweepAt", Time.unscaledTime);
+                yield return Wait(0.2f);
+                yield return Shot("res_" + name + "_3across");
+                yield return Wait(1.6f);
+                yield return Shot("res_" + name + "_4placed");
+                Set("resPrev", 2); Set("resPhase", 3); Set("resPhaseAt", Time.unscaledTime);
+                var ready = (bool[])ui.GetType().GetField("ready", Any).GetValue(ui);
+                for (int i = 0; i < ready.Length; i++) ready[i] = i % 2 == 1;
+                yield return Wait(1.6f);
+                yield return Shot("res_" + name + "_5stats");
+                ready[0] = true;
+                Set("resScroll", 4);
+                yield return Wait(0.4f);
+                yield return Shot("res_" + name + "_6ok");
+                game.QuitToMenu();
+                yield return Wait(0.6f);
             }
 
             // The crowded states: every gauge showing something.

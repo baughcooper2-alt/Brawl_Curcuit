@@ -53,6 +53,7 @@ namespace BrawlCircuit.View
         public bool HasSet => victorySet != null;
         static GlbAsset setAsset, trophyAsset;
         const float SetPerHeight = 0.366f;           // the set's scale per fighter height: the podiums 1.5 heights apart
+        const int CardPx = 720; // (the card pictures: square, as tall as the biggest card draws them)
         public RenderTexture winnerTex;                                          // the winners' shot, the whole screen
         public readonly Dictionary<int, RenderTexture> loserTex = new Dictionary<int, RenderTexture>(); // by port
         public readonly Dictionary<int, RenderTexture> cardTex = new Dictionary<int, RenderTexture>();  // every player's card picture, by port
@@ -162,14 +163,14 @@ namespace BrawlCircuit.View
             {
                 if (w.fighters[s.port].duoSecond) continue; // (in her leader's window)
                 float h = (float)s.def.height;
-                loserTex[s.port] = cardTex[s.port] = MakeCamera("Results P" + (s.port + 1), main, new Vector3((float)s.fake.x, h * 0.55f, 0), h * 1.25f, 400, 330);
+                loserTex[s.port] = cardTex[s.port] = MakeCamera("Results P" + (s.port + 1), main, new Vector3((float)s.fake.x, h * 0.55f, 0), h * 1.25f, CardPx, CardPx);
             }
             // the winners' cards: each filmed where they stand on the stage, the stage itself left out
             foreach (var s in winners)
             {
                 if (w.fighters[s.port].duoSecond || cardTex.ContainsKey(s.port)) continue;
                 float h = (float)s.def.height;
-                cardTex[s.port] = MakeCamera("Results card P" + (s.port + 1), main, new Vector3((float)s.fake.x, (float)s.fake.y + h * 0.55f, 0), h * 1.3f, 400, 330);
+                cardTex[s.port] = MakeCamera("Results card P" + (s.port + 1), main, new Vector3((float)s.fake.x, (float)s.fake.y + h * 0.55f, 0), h * 1.3f, CardPx, CardPx);
             }
         }
 

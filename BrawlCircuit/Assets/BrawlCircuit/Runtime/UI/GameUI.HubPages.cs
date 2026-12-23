@@ -1,14 +1,12 @@
 // =============================================================================
-// GameUI.HubPages.cs - the main menu's pages, from the owner's UI kit (GameUI.Hub.cs has the kit and the focus rules):
+// GameUI.HubPages.cs - the main menu's mode pages in the broadcast look: home's fighter on their podium on the left, the
+// modes on the right, the one that can be played on the big gold tile.
 //   PLAY       BRAWL (the character select) / STORY (coming soon)
-//   ONLINE     SOLO / TEAMS / SQUADS / TEAM SQUADS and FIND MATCH (online play is coming soon: FIND MATCH says so)
-//   CUSTOMIZE  GameUI.Lobby.cs (the fighter in 3D, SKINS / COLORS / EMOTES / INTRO)
-//   SETTINGS   GameUI.Settings.cs; STATS GameUI.StatsPage.cs
+//   ONLINE     SOLO / TEAMS / SQUADS / TEAM SQUADS and FIND MATCH (online play is coming soon, and is marked so)
 //   TRAINING   DUMMY MODE (the character select, then a match against a standing dummy) / HOME-RUN (coming soon)
-// Rectangles are the kit's screen-layouts.json (1920 x 1080).
+// CUSTOMIZE is GameUI.Custom.cs, SETTINGS GameUI.Settings.cs, STATS GameUI.StatsPage.cs, button mapping GameUI.Controls.cs.
 // =============================================================================
 using System.Collections.Generic;
-using BrawlCircuit.Render;
 using BrawlCircuit.Sim;
 using UnityEngine;
 
@@ -18,55 +16,68 @@ namespace BrawlCircuit
     {
         void Soon(string what) => game.Toast(what + " is coming soon");
 
-        // A mode card (PLAY, TRAINING): the art in its window (cut to it by the installer), the frame for its state, the
-        // icon and the live label and line in its strip.
-        bool HubCard(string id, Rect r, string art, string icon, string name, string line, bool soon = false)
+        void SoonChip(Rect r, int size = 34)
         {
-            bool press = HubItem(id, r);
-            bool on = HubOn(id);
-            float squish = HubSquish(id);
-            ScaledAbout(r.center, (on ? 1.025f : 1) * squish, () =>
+            Slant(r, CardLean, LAmber);
+            HText(r, "SOON", size, TileInk, TextAnchor.MiddleCenter, false);
+        }
+
+        // The mode to play: HOME's gold tile, larger, its name beside `who` (the second one turned to face the first).
+        bool HeroTile(string id, string name, int size, params string[] who) =>
+            HomeTile(id, "play", null, new Rect(PageX, 196, PageW, 392), 0, 0, (r, f) =>
             {
-                HTex(r, Kit("card-art/" + art + ".png"), Color.white);
-                float u = r.width / 960f;
-                var window = new Rect(r.x + 22 * u, r.y + 22 * u, 916 * u, 438 * u);
-                if (soon)
+                float h = 440 * (1 + 0.03f * f);
+                for (int i = 0; i < who.Length; i++)
                 {
-                    HTex(window, Tex(Color.white), new Color(0, 0.03f, 0.1f, 0.5f));
-                    var tag = new Rect(window.center.x - 190, window.center.y - 50, 380, 100);
-                    KitSlice(tag, "button-small-primary", 0.6f);
-                    HText(tag, "COMING SOON", 50, HNavy, TextAnchor.MiddleCenter, false);
+                    var t = Kit("characters/" + KitId(who[i]) + "-full.png");
+                    if (t == null || Event.current.type != EventType.Repaint) continue;
+                    float w = h * t.width / t.height, cx = r.x + (who.Length == 1 ? 800 : 620 + i * 250);
+                    GUI.DrawTextureWithTexCoords(new Rect(cx - w / 2, r.yMax - 12 - h, w, h), t, i == 1 ? new Rect(1, 0, -1, 1) : new Rect(0, 0, 1, 1));
                 }
-                KitDraw(r, "mode-card-" + (squish < 0.995f ? "pressed" : on ? "focused" : "idle"));
-                var strip = new Rect(r.x + 22 * u, r.y + 460 * u, 916 * u, 158 * u);
-                HTex(new Rect(strip.x + 30, strip.y + 18, 80, 80), KitIcon(icon), Color.white, ScaleMode.ScaleToFit);
-                HText(new Rect(strip.x + 130, strip.y + 2, strip.width - 160, 84), name, 76, Color.white, TextAnchor.MiddleLeft);
-                HBody(new Rect(strip.x + 132, strip.y + 74, strip.width - 160, 40), line, 30, HSilver, TextAnchor.MiddleLeft);
+                FitText(new Rect(r.x + 74, r.y + 60, who.Length == 1 ? 520 : 335, 272), name, size, TileInk, TextAnchor.MiddleLeft, false);
+            });
+
+        // A mode still to come: its picture, dimmed, its name on a band across the foot.
+        bool SoonTile(string id, string art, string name)
+        {
+            var r = new Rect(PageX + 22, 632, PageW - 44, 270);
+            bool press = HubItem(id, r);
+            float f = LFocusAmt(id);
+            ScaledAbout(r.center, Mathf.Lerp(1, 1.02f, f) * HubSquish(id), () =>
+            {
+                Slant(Grow(r, Mathf.Lerp(2, 5, f)), TileLean, Color.Lerp(A(LCyan, 0.7f), Color.white, f));
+                var pic = Kit("card-art/" + art + ".png");
+                if (pic != null && Event.current.type == EventType.Repaint) Skewed(r, TileLean, () =>
+                {
+                    // (the picture's window in its file: 916 x 438 at 24, 24 of 960 x 640; as much of its height as fits)
+                    float v = 912 * r.height / r.width / 640, mid = 1 - 243f / 640;
+                    var was = GUI.color;
+                    GUI.color = was * Color.Lerp(new Color(0.5f, 0.55f, 0.65f), new Color(0.8f, 0.82f, 0.88f), f);
+                    GUI.DrawTextureWithTexCoords(r, pic, new Rect(24f / 960, mid - v / 2, 912f / 960, v));
+                    GUI.color = was;
+                });
+                var band = new Rect(r.x - (r.height - 80) / 2 * TileLean, r.yMax - 80, r.width, 80);
+                Slant(band, TileLean, Color.Lerp(Hex("#07162C"), LAmber, f));
+                HText(new Rect(band.x + 34, band.y, 700, band.height), name, 60, f > 0.5f ? TileInk : Color.white, TextAnchor.MiddleLeft, f <= 0.5f);
+                SoonChip(new Rect(r.x + 44, r.y + 18, 120, 46));
             });
             if (press) HubSfx("menu_select");
             return press;
         }
 
-        // The gold call-to-action under the focused card.
-        void HubCta(Rect card, string text)
-        {
-            var r = new Rect(card.center.x - 220, card.yMax + 30, 440, 100);
-            KitSlice(r, "button-small-primary", 0.7f);
-            HText(r, text, 50, HNavy, TextAnchor.MiddleCenter, false);
-        }
-
-        // ---------------------------------------------------------------- PLAY
-
         void DrawHubPlay()
         {
-            var brawl = new Rect(200, 250, 700, 467);
-            var story = new Rect(1020, 250, 700, 467);
-            if (HubCard("brawl", brawl, "brawl", "brawl", "BRAWL", "Local battles. Your rules.")) OpenPick(false, Screen.HubPlay);
-            if (HubCard("story", story, "story", "story", "STORY", "Fight your way through the league.", true)) Soon("Story mode");
-            if (HubOn("brawl")) HubCta(brawl, "SELECT MODE");
+            PageShade();
+            if (HeroTile("brawl", "BRAWL", 170, "darwin", "duddud")) OpenPick(false, Screen.HubPlay);
+            if (SoonTile("story", "story", "STORY")) Soon("Story mode");
         }
 
-        // ---------------------------------------------------------------- ONLINE
+        void DrawHubTraining()
+        {
+            PageShade();
+            if (HeroTile("dummy", "DUMMY MODE", 130, "kaiser")) OpenPick(true, Screen.HubTraining);
+            if (SoonTile("homerun", "home-run", "HOME-RUN")) Soon("Home-Run");
+        }
 
         int onlineMode;
         static readonly string[] OnlineModes = { "SOLO", "TEAMS", "SQUADS", "TEAM SQUADS" };
@@ -74,33 +85,39 @@ namespace BrawlCircuit
 
         void DrawHubOnline()
         {
-            var chip = new Rect(1580, 136, 300, 70);
-            KitSlice(chip, "button-small-disabled", 0.5f);
-            HTex(new Rect(chip.x + 26, chip.y + 23, 24, 24), KitIcon("connected", true), HMuted, ScaleMode.ScaleToFit);
-            HText(new Rect(chip.x + 64, chip.y, chip.width - 80, chip.height), "OFFLINE", 36, HMuted, TextAnchor.MiddleLeft);
-            Rect[] rects = { new Rect(250, 215, 650, 290), new Rect(1020, 215, 650, 290), new Rect(250, 535, 650, 290), new Rect(1020, 535, 650, 290) };
+            PageShade();
             for (int i = 0; i < 4; i++)
             {
-                var r = rects[i];
                 string id = "online" + i;
-                bool press = HubItem(id, r);
-                bool on = HubOn(id);
-                float squish = HubSquish(id);
+                var r = new Rect(PageX + 16 + i % 2 * 534, 196 + i / 2 * 244, 514, 220);
+                bool press = HubItem(id, r), chosen = onlineMode == i;
+                float f = LFocusAmt(id);
                 int mode = i;
-                ScaledAbout(r.center, (on ? 1.025f : 1) * squish, () =>
+                ScaledAbout(r.center, Mathf.Lerp(1, 1.02f, f) * HubSquish(id), () =>
                 {
-                    KitSlice(r, "button-main-" + (squish < 0.995f ? "pressed" : on ? "focused" : "idle"));
-                    ButtonMotion(id, r, on, press);
-                    HTex(new Rect(r.x + 50, r.y + 50, 200, r.height - 100), KitIcon(OnlineIcons[mode]), Color.white, ScaleMode.ScaleToFit);
-                    HText(new Rect(r.x + 280, r.y, r.width - 310, r.height), OnlineModes[mode], mode == 3 ? 72 : 90, Color.white, TextAnchor.MiddleLeft);
-                    if (onlineMode == mode) HTex(new Rect(r.xMax - 90, r.y + 34, 54, 54), KitIcon("check"), Color.white, ScaleMode.ScaleToFit);
+                    CustPlate(r, f, TileLean);
+                    var block = new Rect(r.x, r.y, 170, r.height);
+                    Slant(block, TileLean, chosen ? LAmber : LCobalt);
+                    HTex(new Rect(block.center.x - 52, block.center.y - 52, 104, 104), KitIcon(OnlineIcons[mode], true), chosen ? TileInk : Color.white, ScaleMode.ScaleToFit);
+                    FitText(new Rect(r.x + 196, r.y, r.width - 230, r.height), OnlineModes[mode], 72, Color.white, TextAnchor.MiddleLeft);
+                    if (chosen) CustCheck(new Rect(r.xMax - 82, r.y + 16, 64, 40));
                 });
-                if (press) { onlineMode = mode; HubSfx("menu_select"); }
+                if (press) { onlineMode = i; HubSfx("menu_select"); }
             }
-            if (HubButton("find", new Rect(700, 852, 520, 104), "FIND MATCH", "online", 60, false, true, 0.8f)) Soon("Online play");
+            const string find = "find";
+            var b = new Rect(PageX + 16, 700, PageW - 32, 150);
+            bool go = HubItem(find, b);
+            float ff = LFocusAmt(find);
+            ScaledAbout(b.center, Mathf.Lerp(1, 1.012f, ff) * HubSquish(find), () =>
+            {
+                CustPlate(b, ff, CardLean);
+                HText(b, "FIND MATCH", 84, Color.white);
+                SoonChip(new Rect(b.xMax - 190, b.center.y - 25, 132, 50));
+            });
+            if (go) { HubSfx("menu_select"); Soon("Online play"); }
         }
 
-        // ---------------------------------------------------------------- CUSTOMIZE
+        // ---------------------------------------------------------------- the fighters
 
         string customId;
 
@@ -148,17 +165,6 @@ namespace BrawlCircuit
                     HTex(new Rect(area.center.x - w / 2, feetY - fh * 0.97f, w, fh), full, Color.white);
                 }
             }
-        }
-
-        // ---------------------------------------------------------------- TRAINING
-
-        void DrawHubTraining()
-        {
-            var dummy = new Rect(200, 250, 700, 467);
-            var homerun = new Rect(1020, 250, 700, 467);
-            if (HubCard("dummy", dummy, "dummy-mode", "training", "DUMMY MODE", "Practice attacks and perfect your combos.")) OpenPick(true, Screen.HubTraining);
-            if (HubCard("homerun", homerun, "home-run", "home-run", "HOME-RUN", "Build damage. Launch for distance.", true)) Soon("Home-Run");
-            if (HubOn("dummy")) HubCta(dummy, "START TRAINING");
         }
     }
 }

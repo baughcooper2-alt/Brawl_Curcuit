@@ -35,14 +35,14 @@ namespace BrawlCircuit
             ScaledAbout(r.center, Mathf.Lerp(1, 1.025f, f) * HubSquish(id), () =>
             {
                 Slant(new Rect(r.x + 10, r.y + 12, r.width - r.height * TileLean, r.height), TileLean, new Color(0, 0.02f, 0.08f, 0.35f)); // its shadow
-                var pr = Grow(r, TileArtPad);
+                var pr = Grow(r, plate == "play" ? TileArtPad * r.width / 760 : TileArtPad); // (its glow grows with it)
                 HTex(pr, Kit("home/tile-" + plate + "-idle.png"), Color.white);
                 if (f > 0.01f) HTex(pr, Kit("home/tile-" + plate + "-focus.png"), A(Color.white, f));
                 LGlintBar(new Rect(r.x + 30, r.y + 3, r.width - 60, r.height - 6), LGlint(id), TileLean, 0.4f);
                 // the fighters, a step up while it's focused (their feet stay behind the plate's edge)
                 var ar = new Rect(r.x, r.y - rise, r.width, r.height + rise);
                 float k = 1 + 0.035f * f;
-                HTex(new Rect(ar.center.x - ar.width * k / 2, ar.yMax - ar.height * k, ar.width * k, ar.height * k), Kit("home/art-" + art + ".png"), Color.white);
+                if (art != null) HTex(new Rect(ar.center.x - ar.width * k / 2, ar.yMax - ar.height * k, ar.width * k, ar.height * k), Kit("home/art-" + art + ".png"), Color.white);
                 words(r, f);
             });
             GUI.color = c;

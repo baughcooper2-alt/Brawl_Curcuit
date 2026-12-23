@@ -214,6 +214,7 @@ namespace BrawlCircuit.GameInput
             if (vid == 0x057e && pid == 0x2006) return "Joy-Con (L)";
             if (vid == 0x057e && pid == 0x2007) return "Joy-Con (R)";
             if (vid == 0x057e && pid == 0x200e) return "Joy-Con (L+R) grip";
+            if (vid == 0x2dc8) return "8BitDo controller"; // (some give only their numbers as a name)
             string n = d.description.product;
             if (string.IsNullOrEmpty(n)) n = d.displayName;
             return n.Length > 30 ? n.Substring(0, 30) + "…" : n;

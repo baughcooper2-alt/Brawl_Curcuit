@@ -71,42 +71,6 @@ namespace BrawlCircuit
                               new Rect(us[i], vs[j + 1], us[i + 1] - us[i], vs[j] - vs[j + 1]), tint);
         }
 
-        // --- Buttons ------------------------------------------------------------------------------------------------
-        // A main button's moving light, drawn after its frame (in the same scaling): `on` it has the focus, `pressed` it
-        // was pressed this frame. sliceScale: KitSlice's scale for its frame.
-        void ButtonMotion(string id, Rect r, bool on, bool pressed, float sliceScale = 1)
-        {
-            if (pressed) btnPressAt[id] = Time.unscaledTime;
-            if (Event.current.type != EventType.Repaint || game.reducedMotion) return;
-            float now = Time.unscaledTime;
-            // the focus arriving (this button wasn't focused the last time it was drawn): the shine sweeps across
-            bool was = btnSeen.TryGetValue(id, out int seen) && seen == 1;
-            btnSeen[id] = on ? 1 : 0;
-            if (on && !was) btnFocusAt[id] = now;
-            if (on && btnFocusAt.TryGetValue(id, out float fa))
-            {
-                float age = now - fa;
-                int sf = (int)(age * 30);
-                if (sf < 16) LightSliced(r, Kit("components/button-shine.png"), CellUV(2, 8, sf), 48, 48, sliceScale, Color.white);
-                // the pulses round the border, fading up as the shine goes
-                var charge = Kit("components/button-charge.png");
-                float ca = Mathf.Clamp01((age - 0.15f) / 0.3f);
-                if (ca > 0) LightSliced(r, charge, CellUV(2, 8, (int)(age * 24) % 16), 48, 48, sliceScale, new Color(1, 1, 1, ca));
-            }
-            if (btnPressAt.TryGetValue(id, out float pa))
-            {
-                int pf = (int)((now - pa) * 30);
-                if (pf >= 8) btnPressAt.Remove(id);
-                else
-                {
-                    // its cell: the button in the middle, room round it for the sparks (128 px each side, 144 above and below)
-                    float gx = 128 * sliceScale, gy = 144 * sliceScale;
-                    var big = new Rect(r.x - gx, r.y - gy, r.width + 2 * gx, r.height + 2 * gy);
-                    LightSliced(big, Kit("components/button-press.png"), CellUV(2, 4, pf), 176, 192, sliceScale, Color.white);
-                }
-            }
-        }
-
         // --- The stadium --------------------------------------------------------------------------------------------
         struct CrowdFlash { public Vector2 at; public float t0, size; }
         readonly List<CrowdFlash> crowdFlashes = new List<CrowdFlash>();

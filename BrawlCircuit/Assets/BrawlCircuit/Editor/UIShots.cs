@@ -3,7 +3,7 @@
 // the title, HOME (each button focused), and the match HUD on every network with two and four players, the fighters' gauges
 // set to the states that crowd the bars most. For looking at the UI after a change; see docs/ui-guide.md.
 //   Unity -projectPath <project> -executeMethod BrawlCircuit.EditorTools.UIShots.Run     (a window, not -batchmode; quits when done; -homeOnly: no matches;
-//   -resultsOnly: just the victory, placements and stats after a match; -customOnly, -pagesOnly: CUSTOMIZE, SETTINGS and STATS)
+//   -resultsOnly: just the victory, placements and stats after a match; -customOnly, -pagesOnly, -modesOnly: CUSTOMIZE; SETTINGS and STATS; PLAY, ONLINE, TRAINING and button mapping)
 // The player's saved setup is put back at the end.
 // =============================================================================
 using System;
@@ -107,6 +107,7 @@ namespace BrawlCircuit.EditorTools
                     yield break;
                 }
                 bool pages = Array.IndexOf(Environment.GetCommandLineArgs(), "-pagesOnly") >= 0, custom = Array.IndexOf(Environment.GetCommandLineArgs(), "-customOnly") >= 0;
+                if (Array.IndexOf(Environment.GetCommandLineArgs(), "-modesOnly") >= 0) { yield return Modes(); yield break; }
                 if (pages) yield return Pages();
                 if (custom) yield return Customize();
                 if (pages || custom) yield break;
@@ -202,6 +203,85 @@ namespace BrawlCircuit.EditorTools
                 }
                 game.QuitToMenu();
                 yield return Wait(1);
+            }
+
+            // PLAY, ONLINE, TRAINING, then button mapping with a made-up controller and name (both gone again at the end).
+            IEnumerator Modes()
+            {
+                object Get(string f) => ui.GetType().GetField(f, Any).GetValue(ui);
+                IEnumerator On(string focus, float wait, string press = null)
+                {
+                    if (press != null) Set("hubPress", press);
+                    for (float t = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t < wait;) { Set("hubMouse", false); Set("hubLastInput", 1); if (focus != null) Set("hubFocus", focus); yield return null; }
+                }
+                Set("hubTitle", false);
+                Set("homeId", "grudge");
+                foreach (var (page, focus) in new[] { ("HubPlay", "brawl"), ("HubOnline", "online1"), ("HubTraining", "homerun") })
+                {
+                    ui.GetType().GetMethod("HubGo", Any).Invoke(ui, new[] { ScreenOf(page), 1 });
+                    yield return On(focus, 1.6f);
+                    yield return Shot("mode_" + page);
+                    Moves();
+                }
+                ui.GetType().GetMethod("HubGo", Any).Invoke(ui, new[] { ScreenOf("HubSettings"), 1 });
+                var pad = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Gamepad>();
+                yield return On(null, 0.3f);
+                ui.GetType().GetMethod("OpenControls", Any).Invoke(ui, new[] { ScreenOf("HubSettings") });
+                yield return On("ml0", 0.6f);
+                yield return Shot("map_keyboard");
+                Moves();
+                int pads = BrawlCircuit.GameInput.Controllers.Pads().Count; // (the made-up one is the last)
+                for (int i = 0; i < pads - 1; i++)
+                {
+                    yield return On("ml" + (i + 1), 0.5f);
+                    yield return Shot("map_real" + i);
+                    Moves();
+                }
+                yield return On("ml" + pads, 0.4f);
+                yield return On("mapbuttonNorth", 0.4f);
+                yield return Shot("map_pad");
+                Moves();
+                yield return On(null, 0.5f, "mapbuttonNorth");
+                yield return Shot("map_jobs");
+                Moves();
+                Set("popupPath", null);
+                BrawlCircuit.GameInput.Controllers.SaveMap(pad, BrawlCircuit.GameInput.Controllers.Standard.Clone());
+                yield return On("reset", 0.3f);
+                yield return On(null, 0.4f, "reset");
+                Debug.Log("[UIShots] from reset: its own buttons gone " + !BrawlCircuit.GameInput.Controllers.HasCustomMap(pad) + ", still open " + ((int)Get("controlsDevice") == pad.deviceId) + ", focus " + Get("hubFocus"));
+                var name = new BrawlCircuit.GameInput.ControlPreset { name = "UI SHOTS", map = BrawlCircuit.GameInput.Controllers.Standard.Clone() };
+                BrawlCircuit.GameInput.ControlPresets.All.Add(name);
+                yield return On("ml" + (BrawlCircuit.GameInput.ControlPresets.All.Count + pads), 0.4f);
+                Debug.Log("[UIShots] from list opens " + ((BrawlCircuit.GameInput.ControlPreset)Get("controlsPreset"))?.name);
+                yield return On("opt1", 0.4f, "opt1");
+                yield return On(null, 0.2f, "mapbuttonNorth");
+                yield return On(null, 0.3f, "job4");
+                Debug.Log("[UIShots] from name: right stick " + name.rightStick + " (2), Y does " + name.map.ActionOf("buttonNorth") + " (4), list closed " + (Get("popupPath") == null) + ", focus " + Get("hubFocus"));
+                yield return On("opt1", 0.4f);
+                yield return Shot("map_name");
+                Moves();
+                yield return On("rename", 0.5f, "rename");
+                yield return Shot("map_typing");
+                var typing = Get("mapName");
+                typing.GetType().GetField("typing").SetValue(typing, false);
+                yield return On("delete", 0.3f, "delete");
+                yield return Shot("map_delete");
+                yield return On(null, 0.4f, "delete");
+                Debug.Log("[UIShots] from delete: gone " + !BrawlCircuit.GameInput.ControlPresets.All.Contains(name) + ", focus " + Get("hubFocus"));
+                BrawlCircuit.GameInput.ControlPresets.All.Remove(name);
+                BrawlCircuit.GameInput.ControlPresets.Save();
+                UnityEngine.InputSystem.InputSystem.RemoveDevice(pad);
+                yield return On(null, 0.4f);
+                ui.GetType().GetMethod("HubBack", Any).Invoke(ui, null);
+                ui.GetType().GetMethod("HubBack", Any).Invoke(ui, null);
+                Debug.Log("[UIShots] from back: on " + Get("screen"));
+                // the character select's names, whose typing is shared with RENAME
+                ui.GetType().GetMethod("OpenPick", Any).Invoke(ui, new[] { false, ScreenOf("HubPlay") });
+                yield return Wait(1.5f);
+                var menu = ((Array)Get("tagMenus")).GetValue(0);
+                foreach (var f in new[] { "open", "typing" }) menu.GetType().GetField(f).SetValue(menu, true);
+                yield return Wait(0.4f);
+                yield return Shot("map_select");
             }
 
             // SETTINGS and STATS: each tab, a volume stepped (and put back), no matches and made-up ones (never saved).

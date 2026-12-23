@@ -39,7 +39,7 @@ namespace BrawlCircuit.View
 
         // the camera framings: where it stands, what it looks at (metres; solved so the fighters stand where each
         // screen's interface leaves room for them, all inside the bowl's wall)
-        public enum Shot { Title, Home, Solo, Versus, Customize, Wide, Four, Page }
+        public enum Shot { Title, Home, Solo, Versus, Customize, Four, Page }
         static readonly (Vector3 pos, Vector3 at)[] Shots =
         {
             (new Vector3(0, 1.8f, -8.6f), new Vector3(0, 1.45f, 0)),
@@ -47,7 +47,6 @@ namespace BrawlCircuit.View
             (new Vector3(-2.0f, 2.2f, -3.0f), new Vector3(-0.5f, 1.2f, 1.5f)),
             (new Vector3(0, 1.6f, -7.6f), new Vector3(0, 1.2f, 0)),
             (new Vector3(-1.5f, 1.2f, -3.0f), new Vector3(-4.66f, 1.26f, 1.17f)), // (the fighter over their name plate, between the roster and the tabs)
-            (new Vector3(1.5f, 3.0f, -8.8f), new Vector3(0, 1.6f, 3.0f)),
             (new Vector3(0, 1.5f, -8.6f), new Vector3(0, 1.0f, 0)),
             (new Vector3(-1.2f, 1.25f, -6.2f), new Vector3(-0.68f, 1.25f, 1.78f)), // (SETTINGS, STATS: one fighter left of the page's column)
         };

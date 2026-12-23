@@ -45,7 +45,7 @@ A new fighter needs a stripe and dot colour (`FighterMarks`), a row in `KitState
 - `GameUI.Hub.cs`: screens, focus, input, screen changes, footer. `GameUI.Lobby.cs`: the title.
   `GameUI.Custom.cs`: CUSTOMIZE.
   `GameUI.Home.cs`: HOME and the strip of pages along the top. `GameUI.HubPages.cs`: PLAY, ONLINE, TRAINING.
-  `GameUI.Settings.cs`: SETTINGS, and the tab strip and rows other pages share. `GameUI.StatsPage.cs`: STATS.
+  `GameUI.Settings.cs`: SETTINGS, and the tab strip and rows other pages share. `GameUI.StatsPage.cs`: STATS. `GameUI.Controls.cs`: button mapping.
   `GameUI.HubSelect.cs`: what the character select does; `GameUI.PickLook.cs`: how it looks. `View/MenuWorld.cs`: the 3D arena behind them and its camera per screen.
 - Everything is drawn in code with Unity's IMGUI on a 1920 x 1080 canvas (`HubCanvas`). Stay with it; do not add a second UI system.
 - `HubItem(id, rect)` makes a box focusable by stick, keys and mouse at once and returns true when pressed. `LFocusAmt(id)` is its
@@ -73,12 +73,8 @@ baked in.
 - In Unity: **Brawl Circuit > UI Shots (Menu + Broadcast)** plays the game and saves pictures of the title, HOME with each
   button focused, and the bars on every network with two to four players, teams and training, to `Captures/UIShots`.
   From a command line: `-executeMethod BrawlCircuit.EditorTools.UIShots.Run`, plus `-homeOnly` for the menu alone or `-resultsOnly` for
-  the victory, placings and stats (two players, four, teams, and nobody winning), `-customOnly` for CUSTOMIZE, or `-pagesOnly` for SETTINGS and STATS.
+  the victory, placings and stats (two players, four, teams, and nobody winning), `-customOnly` for CUSTOMIZE, `-pagesOnly` for SETTINGS and STATS, or `-modesOnly` for PLAY, ONLINE, TRAINING and button mapping.
 - **UI Check** does the same for the character select, the VS screen and a match; `-selectOnly` stops before the match, `-vsOnly` shows only the VS and loading screens.
 - Look at them at full size beside the reference: text inside its plate, nothing over the fighters, focus obvious at a glance.
 - Run the rule tests (`SimTests`) if any game code changed.
 - Pictures cannot show how it feels: play it with a controller as well.
-
-## Still to remake in this look
-
-PLAY, ONLINE and TRAINING under the strip of pages, and the button mapping screen SETTINGS opens.

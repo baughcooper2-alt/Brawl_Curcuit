@@ -300,14 +300,6 @@ namespace BrawlCircuit
             navFocus = null;
         }
 
-        void OpenControls(Screen back)
-        {
-            settingsBack = back;
-            screen = Screen.Controls;
-            controlsDevice = FirstPadId();
-            controlsPreset = null;
-        }
-
         void OpenSound(Screen back)
         {
             settingsBack = back;

@@ -178,7 +178,7 @@ namespace BrawlCircuit
                 case Screen.HubCustom: return 2;
                 case Screen.HubTraining: return 3;
                 case Screen.HubStats: return 4;
-                case Screen.HubSettings: return 5;
+                case Screen.HubSettings: case Screen.HubControls: return 5;
                 default: return 0;
             }
         }

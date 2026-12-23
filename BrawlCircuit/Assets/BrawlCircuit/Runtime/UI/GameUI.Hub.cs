@@ -263,6 +263,7 @@ namespace BrawlCircuit
                     hubFocus = "tab" + hubTab; // (B in the settings panel: back to its tab first)
                     HubSfx("menu_back", 0.6f);
                     return;
+                case Screen.HubControls: ControlsBack(); HubSfx("menu_back", 0.6f); return;
                 case Screen.HubPick: HubGo(pickBack, -1); break;
                 default: HubGo(Screen.HubMain, -1); break;
             }
@@ -286,6 +287,7 @@ namespace BrawlCircuit
             if (kb != null && kb.f1Key.wasPressedThisFrame) { HubLeave(); OpenQuick(); return false; }
             HubPedestals();
             if (screen == Screen.HubPick) return TickPick();
+            if (screen == Screen.HubControls && mapName.typing) { TickRename(); return false; } // (letters are for the name)
 
             var (dir, confirm, back) = MenuInputAll();
             if (dir != Vector2Int.zero || confirm || back) hubMouse = false;
@@ -359,8 +361,7 @@ namespace BrawlCircuit
                 case Screen.HubMain: return View.MenuWorld.Shot.Home;
                 case Screen.HubPick: return PickSolo ? View.MenuWorld.Shot.Solo : PickMany ? View.MenuWorld.Shot.Four : View.MenuWorld.Shot.Versus;
                 case Screen.HubCustom: return View.MenuWorld.Shot.Customize;
-                case Screen.HubSettings: case Screen.HubStats: return View.MenuWorld.Shot.Page;
-                default: return View.MenuWorld.Shot.Wide;
+                default: return View.MenuWorld.Shot.Page;
             }
         }
 
@@ -420,20 +421,13 @@ namespace BrawlCircuit
             }
         }
 
-        // The wide-shot screens (PLAY, TRAINING, STATS, SETTINGS, ONLINE) look over the whole bowl: the roster stands on the
-        // two front podiums instead of leaving them empty behind the cards.
-        void DrawWideCrowd()
+        // The fighter beside a page's column: STATS' most played one, else home's.
+        void DrawPageFighter()
         {
-            if (screen == Screen.HubSettings || screen == Screen.HubStats)
-            {
-                // (one fighter, beside the page: the most played one, or home's)
-                string who = screen == Screen.HubStats && statsTop != null ? statsTop : HomeFighter();
-                if (who != null) { LPreview(3, who, 1, new Rect(40, 240, 660, 800), 0); LFidget(3, who); }
-                return;
-            }
-            var roster = HubRoster();
-            if (roster.Count > 0) { LPreview(3, roster[0], 1, new Rect(40, 240, 660, 800), 0); LFidget(3, roster[0]); }
-            if (roster.Count > 1) { LPreview(4, roster[1], -1, new Rect(1240, 300, 620, 740), 1); LFidget(4, roster[1]); }
+            string who = screen == Screen.HubStats && statsTop != null ? statsTop : HomeFighter();
+            if (who == null) return;
+            LPreview(3, who, 1, new Rect(40, 240, 660, 800), 0);
+            LFidget(3, who);
         }
 
         // ---------------------------------------------------------------- drawing
@@ -472,9 +466,10 @@ namespace BrawlCircuit
                 case Screen.HubSettings: DrawHubSettings(); break;
                 case Screen.HubStats: DrawHubStats(); break;
                 case Screen.HubTraining: DrawHubTraining(); break;
+                case Screen.HubControls: DrawHubControls(); break;
                 case Screen.HubPick: DrawPick(); break;
             }
-            if (menuWorld != null && !(hubTitle && screen == Screen.HubMain) && WorldShot() is View.MenuWorld.Shot.Wide or View.MenuWorld.Shot.Page) DrawWideCrowd();
+            if (menuWorld != null && !(hubTitle && screen == Screen.HubMain) && WorldShot() == View.MenuWorld.Shot.Page && screen != Screen.HubControls) DrawPageFighter();
             GUI.matrix = canvas;
             if (u < 1 && e.type == EventType.Repaint && menuWorld == null)
             {
@@ -490,10 +485,11 @@ namespace BrawlCircuit
             }
             if (!(hubTitle && screen == Screen.HubMain) && !(screen == Screen.HubPick && vsAt >= 0)) HubChrome(); // (nothing over the VS screen)
             BcDrawBursts(); // (the asset pack's press bursts and ring pulses, over everything)
-            if (e.type == EventType.Repaint && hubSpots.Count > 0 && !hubSpots.Exists(s => s.id == hubFocus))
+            bool typing = screen == Screen.HubControls && (mapName.typing || remapDevice != null); // (the box it came from is back after)
+            if (e.type == EventType.Repaint && !typing && hubSpots.Count > 0 && !hubSpots.Exists(s => s.id == hubFocus))
             {
                 // always something focused: where this screen last was, else its first box
-                string mem = hubMem.TryGetValue(screen, out var m) ? m : null;
+                string mem = screen == Screen.HubControls ? "ml" + MapOpen() : hubMem.TryGetValue(screen, out var m) ? m : null;
                 hubFocus = mem != null && hubSpots.Exists(s => s.id == mem) ? mem : hubSpots[0].id;
             }
             GUI.matrix = keep;
@@ -503,7 +499,7 @@ namespace BrawlCircuit
         {
             { Screen.HubMain, "MAIN MENU" }, { Screen.HubPlay, "MAIN MENU / PLAY" }, { Screen.HubOnline, "MAIN MENU / ONLINE" },
             { Screen.HubCustom, "MAIN MENU / CUSTOMIZE" }, { Screen.HubSettings, "MAIN MENU / SETTINGS" }, { Screen.HubStats, "MAIN MENU / STATS" },
-            { Screen.HubTraining, "MAIN MENU / TRAINING" }, { Screen.HubPick, "CHARACTER SELECT" },
+            { Screen.HubTraining, "MAIN MENU / TRAINING" }, { Screen.HubControls, "MAIN MENU / SETTINGS / BUTTON MAPPING" }, { Screen.HubPick, "CHARACTER SELECT" },
         };
 
         // The header plate (where you are), the logo, the player chip, and the footer's button prompts.
@@ -567,30 +563,6 @@ namespace BrawlCircuit
             }
             HText(new Rect(r.xMax + 14, y - 4, 240, 64), what, 40, Color.white, TextAnchor.MiddleLeft);
             return r.xMax + 24 + what.Length * 21;
-        }
-
-        // A main-menu style button: the kit's button frame (idle / focused / pressed / disabled), the icon and its word.
-        bool HubButton(string id, Rect r, string label, string icon, int size = 76, bool dim = false, bool primary = false, float sliceScale = 1)
-        {
-            bool press = HubItem(id, r);
-            bool on = HubOn(id);
-            float squish = HubSquish(id);
-            string state = squish < 0.995f ? "pressed" : dim ? "disabled" : primary && !on ? "primary" : on ? "focused" : "idle";
-            ScaledAbout(r.center, (on ? 1.03f : 1) * squish, () =>
-            {
-                KitSlice(r, (r.height < 130 ? "button-small-" : "button-main-") + state, sliceScale);
-                if (r.height >= 130 && !dim) ButtonMotion(id, r, on, press, sliceScale); // its shine, pulses and press burst (GameUI.Motion.cs)
-                float iz = Mathf.Min(100, r.height * 0.58f);
-                float lx = r.x + 52;
-                if (icon != null)
-                {
-                    HTex(new Rect(lx, r.center.y - iz / 2, iz, iz), KitIcon(icon, dim), dim ? HMuted : Color.white, ScaleMode.ScaleToFit);
-                    lx += iz + 32;
-                }
-                HText(new Rect(lx, r.y, r.xMax - lx - 30, r.height), label, size, primary && !on ? HNavy : dim ? HMuted : Color.white, TextAnchor.MiddleLeft, !(primary && !on));
-            });
-            if (press) HubSfx("menu_select");
-            return press;
         }
 
         // ---------------------------------------------------------------- MAIN MENU (screen-layouts.json "main")

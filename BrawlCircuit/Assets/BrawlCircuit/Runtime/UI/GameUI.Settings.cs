@@ -60,8 +60,33 @@ namespace BrawlCircuit
         int PageStep(int from, int dx, int dy, int to)
         {
             string open = screen == Screen.HubCustom ? "ctab" + custTab : screen == Screen.HubSettings ? "tab" + hubTab : screen == Screen.HubStats ? "stab" + statsTab : null;
-            if (open == null || (dx != 0 && dy != 0)) return to;
+            if (dx != 0 && dy != 0) return to;
             string id = hubSpots[from].id, dest = to >= 0 ? hubSpots[to].id : "";
+            int page = hubSpots.FindIndex(s => s.id == "nav" + NavCurrent());
+            if (screen == Screen.HubControls)
+            {
+                int list = hubSpots.FindIndex(s => s.id == "ml" + MapOpen());
+                bool inList = id.StartsWith("ml"), toList = dest.StartsWith("ml");
+                if (popupPath != null) return dest.StartsWith("job") ? to : -1;
+                if (IsNavId(id)) return dy > 0 ? list : IsNavId(dest) ? to : -1;
+                if (dx == 0) return dy < 0 && (to < 0 || IsNavId(dest)) ? page : toList == inList && !IsNavId(dest) ? to : -1;
+                if (inList) return dx < 0 ? -1 : to >= 0 && !toList && !IsNavId(dest) ? to : hubSpots.FindIndex(s => !IsNavId(s.id) && !s.id.StartsWith("ml"));
+                // across the picture: RENAME to DELETE, a job to the one level with it on the other side
+                if (id == "rename" && dx > 0) return hubSpots.FindIndex(s => s.id == "delete");
+                if (id == "delete") return dx < 0 ? hubSpots.FindIndex(s => s.id == "rename") : -1;
+                if (id.StartsWith("map"))
+                {
+                    int over = -1;
+                    for (int i = 0; i < hubSpots.Count; i++)
+                        if (hubSpots[i].id.StartsWith("map") && (hubSpots[i].r.x - hubSpots[from].r.x) * dx > 100
+                            && (over < 0 || Mathf.Abs(hubSpots[i].r.y - hubSpots[from].r.y) < Mathf.Abs(hubSpots[over].r.y - hubSpots[from].r.y))) over = i;
+                    return over >= 0 || dx > 0 ? over : list;
+                }
+                return dx < 0 && (to < 0 || IsNavId(dest) || toList) ? list : IsNavId(dest) ? -1 : to;
+            }
+            if (screen == Screen.HubPlay || screen == Screen.HubOnline || screen == Screen.HubTraining)
+                return IsNavId(id) == IsNavId(dest) ? to : dx != 0 ? -1 : dy < 0 && to >= 0 ? page : to;
+            if (open == null) return to;
             if (dx != 0)
             {
                 if (IsNavId(id)) return IsNavId(dest) ? to : -1;
@@ -70,7 +95,7 @@ namespace BrawlCircuit
                 int next = from + dx; // (the tabs are drawn left to right)
                 return next >= 0 && next < hubSpots.Count && IsTabId(hubSpots[next].id) ? next : -1;
             }
-            if (dy < 0 && IsTabId(id)) return hubSpots.FindIndex(s => s.id == (screen == Screen.HubCustom ? "nav2" : screen == Screen.HubStats ? "nav4" : "nav5"));
+            if (dy < 0 && IsTabId(id)) return page;
             bool fromNav = dy > 0 && IsNavId(id) && !dest.StartsWith("cf");
             if (fromNav || (!IsTabId(id) && IsTabId(dest))) return hubSpots.FindIndex(s => s.id == open);
             return to;
@@ -191,19 +216,9 @@ namespace BrawlCircuit
                 var c = new Rect(PageX + 10 + i / 5 * (cw + 20), 460 + i % 5 * 92, cw, 76);
                 Slant(c, CardLean, A(Hex("#0D2547"), 0.95f));
                 HText(new Rect(c.x + 30, c.y, 200, c.height), rows[i].what, 42, Color.white, TextAnchor.MiddleLeft);
-                float x = c.xMax - 30;
                 var caps = new List<string>();
                 if (rows[i].keys == null) caps.Add("ARROWS"); else foreach (var key in rows[i].keys) caps.Add(KeyName(key));
-                for (int j = caps.Count - 1; j >= 0; j--)
-                {
-                    float w = Mathf.Max(52, 28 + TextWidth(caps[j], 30));
-                    x -= w;
-                    var cap = new Rect(x, c.center.y - 25, w, 50);
-                    HTex(cap, Tex(Color.white), HSilver);
-                    HTex(Grow(cap, -2), Tex(Color.white), Hex("#081A33"));
-                    HText(cap, caps[j], 30, Color.white, TextAnchor.MiddleCenter, false);
-                    x -= 10;
-                }
+                KeyCaps(c.xMax - 30, c.center.y, caps); // (GameUI.Controls.cs)
             }
         }
 

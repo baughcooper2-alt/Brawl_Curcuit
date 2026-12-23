@@ -59,7 +59,7 @@ for o in list(bpy.data.objects):
     if o.type == "MESH" and o.parent is None:  # the importer's bone-shape sphere
         bpy.data.objects.remove(o)
 arm = next(o for o in bpy.data.objects if o.type == "ARMATURE")
-body = next(o for o in bpy.data.objects if o.type == "MESH")
+body = max((o for o in bpy.data.objects if o.type == "MESH"), key=lambda o: len(o.data.vertices))  # (a model of several meshes: its body)
 for a in list(bpy.data.actions):
     bpy.data.actions.remove(a)
 scene = bpy.context.scene
@@ -265,6 +265,138 @@ def place_gun(pose, side, k, grab=0.0):
     pose.cache = {}
 
 
+# --- hands, claws, tails and brains (the v5 rigs' own controls) --------------------------------------------------------------
+#   an arm's "palm": (f, u, l), "fing": (f, u, l)   the way the open hand faces and its fingers point, in the world (carried by
+#                                          the body with "rel"), in place of "hand"; "aim": (f, u, l) with "aup": where a pistol in
+#                                          that hand points, and its top
+#   "fist.r" / "fist.l": 0..1              the fingers curled shut (a little under 0: spread flat)
+#   "point.r" / "point.l": 0..1            the index finger kept out of the curl
+#   "servo.r" / "servo.l": {"to", "aim", "aup", "pole", "rel"}   a backpack arm: the claw's place and where the pistol in it
+#                                          points; "grab": 1 puts the claw on the pistol in his hand
+#   "jaw.r" / "jaw.l": 0..1                the claw opened
+#   "gun.r" / "gun.l": "claw" | "hand" | 0..1
+#   "tail": {"dirs": [4 x (f, u, l)], "rel"}   the way the tail runs, root to tip, carried by the hips with "rel"
+#   "<bone>": {"scale": k}                 for a spec's SCALE_BONES (the exposed brain)
+FINGERS = getattr(spec, "FINGERS", {})          # {side: {"palm": (f, u, l) in the bind pose, "curl": {bone: degrees}, "index": (bones)}}
+SERVO = getattr(spec, "SERVO", None)            # (upper, lower, wrist, claw) name stems, sides .L / .R
+GUN_GRIP = getattr(spec, "GUN_GRIP", {})        # {side: (loc, quat)}: the pistol in the hand bone's own frame
+JAWS = getattr(spec, "JAWS", {})                # {side: {bone: (axis, degrees)}}
+CLIPS = getattr(spec, "CLIPS", {})              # {side: (ammo clip bone, what carries it in its pouch, (hand loc, quat), (gun loc, quat))}
+#   "clip.r": 0 in its pouch, 1 in his hand, 2 in the pistol; "toss.r": metres thrown up off the hand; "cspin.r", "gspin.r": degrees
+#   the clip / the pistol is spun about its own side axis
+#   (a tool that hangs on him, Koko's wrench: its "hand" is {"at": where the fist holds it, in the hand bone's own frame})
+SCALE_BONES = tuple(getattr(spec, "SCALE_BONES", ()))
+TAIL_CURL = getattr(spec, "TAIL_CURL", (0,))    # degrees each tail bone is turned on past its "dirs" by the tail's "curl": 1 (a spiral at the tip)
+TAIL = [n for n in ORDER if n.startswith("tail.")] if getattr(spec, "TAIL_DIRS", None) else []
+
+
+def frame3(a, b):  # first axis a, second toward b
+    a = Vector(a).normalized(); b = Vector(b); b = (b - a * b.dot(a))
+    b = b.normalized() if b.length > 1e-6 else a.orthogonal().normalized()
+    return Matrix((a, b, a.cross(b))).transposed()
+
+
+def turn_between(a0, b0, a1, b1): return (frame3(a1, b1) @ frame3(a0, b0).inverted()).to_quaternion()
+
+
+def finger_dir(side): return REST["hand." + side].to_3x3() @ Vector((0, 1, 0))
+
+
+def hand_target(side, v):
+    """The hand's turn from its bind pose for a key's "palm" / "fing" or "aim" (None: neither given)."""
+    if "aim" in v:
+        g = REST["hand." + side].to_quaternion() @ Quaternion(GUN_GRIP[side][1])  # the pistol as the bind pose's hand would hold it
+        g0 = REST["gun." + side].to_quaternion()
+        up0 = g @ g0.inverted() @ Vector((0, 0, 1))
+        return turn_between(g @ Vector((0, 1, 0)), up0, W(v["aim"]), W(v.get("aup", (0, 1, 0))))
+    if "fing" in v or "palm" in v:
+        return turn_between(finger_dir(side), W(FINGERS[side]["palm"]), W(v.get("fing", (1, 0, 0))), W(v.get("palm", (0, -1, 0))))
+    return None
+
+
+def claw_target(side, v):
+    g = REST["gun." + side]
+    return turn_between(g.to_3x3() @ Vector((0, 1, 0)), Vector((0, 0, 1)), W(v.get("aim", (1, 0, 0))), W(v.get("aup", (0, 1, 0))))
+
+
+SERVO_REST = {}
+if SERVO:
+    for _s in ("l", "r"):
+        n = [x + "." + _s.upper() for x in SERVO]
+        SERVO_REST[_s] = dict(n=n, a=(REST[n[1]].to_translation() - REST[n[0]].to_translation()).length, b=(REST[n[2]].to_translation() - REST[n[1]].to_translation()).length,
+                              hinge=rest_hinge(n[0], n[1]), claw=REST[n[3]].to_translation(), off=REST[n[3]].to_translation() - REST[n[2]].to_translation(),
+                              gun=REST[n[3]].inverted() @ REST["gun." + _s])
+
+
+def servo(pose, side, to, pole, q):
+    r = SERVO_REST[side]; n = r["n"]; a, b = r["a"], r["b"]
+    S = pose.head(n[0]); v = W(to) - q @ r["off"] - S
+    d = max(abs(a - b) + 1e-3, min((a + b) * 0.995, v.length)); u = v.normalized(); P = W(pole)
+    k = P - u * P.dot(u)
+    k = k.normalized() if k.length > 1e-5 else u.orthogonal().normalized()
+    ca = max(-1, min(1, (a * a + d * d - b * b) / (2 * a * d))); sa = math.sqrt(max(0, 1 - ca * ca))
+    E = S + (u * ca + k * sa) * a; T = S + u * d; h = (E - S).cross(T - E)
+    if h.length < 1e-7: h = k.cross(u)
+    pose.aim(n[0], E - S, hinge=h, hinge_rest=r["hinge"]); pose.aim(n[1], T - E)
+    pose.set_world_rot(n[2], q @ REST[n[2]].to_quaternion())
+
+
+def grip_gun(pose, side, k, spin=0.0):
+    h, g = "hand." + side, "gun." + side
+    a = pose.world(h) @ Matrix.Translation(GUN_GRIP[side][0]) @ Quaternion(GUN_GRIP[side][1]).to_matrix().to_4x4()
+    b = pose.world(SERVO_REST[side]["n"][3]) @ SERVO_REST[side]["gun"]
+    k = max(0.0, min(1.0, k))
+    m = Matrix.Translation(a.to_translation().lerp(b.to_translation(), k)) @ a.to_quaternion().slerp(b.to_quaternion(), k).to_matrix().to_4x4()
+    if spin: m = m @ Matrix.Rotation(math.radians(spin), 4, "X")
+    pose.basis[g] = pose.world0(g).inverted() @ m
+    pose.cache = {}
+    return a
+
+
+def tool_hold(side, bn, at):
+    """A tool in the fist: its hanging end out past the thumb, its flat side along the way the hand "aims"."""
+    q = Quaternion(GUN_GRIP[side][1])
+    ahead, up = q @ Vector((0, 1, 0)), q @ (REST["gun." + side].to_quaternion().inverted() @ Vector((0, 0, 1)))
+    m = turn_between(Vector((0, 0, -1)), Vector((1 if side == "l" else -1, 0, 0)), up, ahead)
+    return Vector(at), m @ REST[bn].to_quaternion()
+
+
+def carry_clip(pose, side, k, toss, spin):
+    bn, home, hand, bay = CLIPS[side]
+    if isinstance(hand, dict): hand = tool_hold(side, bn, hand["at"])
+    def at(b, o): return pose.world(b) @ Matrix.Translation(o[0]) @ Quaternion(o[1]).to_matrix().to_4x4()
+    a = pose.world(home) @ REST[home].inverted() @ REST[bn]
+    h, g = at("hand." + side, hand), at("gun." + side, bay)
+    p, q, u = (a, h, k) if k <= 1 else (h, g, k - 1)
+    m = Matrix.Translation(p.to_translation().lerp(q.to_translation(), u) + Vector((0, 0, toss))) @ p.to_quaternion().slerp(q.to_quaternion(), u).to_matrix().to_4x4()
+    if spin: m = m @ Matrix.Rotation(math.radians(spin), 4, "X")
+    m = m @ Matrix.Scale(1 + (getattr(spec, "TOOL_BIG", 1.0) - 1) * max(0.0, min(1.0, k)), 4)      # drawn bigger while he swings it, to be seen
+    pose.basis[bn] = pose.world0(bn).inverted() @ m
+    pose.cache = {}
+
+
+def carry_props(pose):
+    for side, (k, spin) in getattr(pose, "guns", {}).items(): grip_gun(pose, side, k, spin)
+    for side, v in getattr(pose, "clips", {}).items(): carry_clip(pose, side, *v)
+
+
+def curl(pose, side, fist, point):
+    fg = FINGERS[side]; palm = W(fg["palm"])
+    for bn, deg in fg["curl"].items():
+        am = fist * (1 - point) if bn in fg["index"] else fist
+        m = REST[bn].to_3x3(); ax = (m @ Vector((0, 1, 0))).cross(palm)
+        if fg.get("sculpted"):                      # a hand sculpted shut: about the very axis (its left hand's bones' own x) that shuts it as it was made
+            ax = REST[bn[:-1] + "l"].to_3x3() @ Vector((1, 0, 0))
+            if side == "r": ax = Vector((ax.x, -ax.y, -ax.z))
+        if ax.length < 1e-6: continue
+        pose.basis[bn] = Quaternion(m.inverted() @ ax.normalized(), math.radians(deg * am)).to_matrix().to_4x4()
+    for bn, d in fg.get("across", {}).items():      # a thumb laid over the closed fingers: the way it points then, in the bind pose
+        m = REST[bn].to_3x3()
+        q = (m.inverted() @ W(d)).normalized()
+        pose.basis[bn] = Quaternion().slerp(Vector((0, 1, 0)).rotation_difference(q), max(0.0, fist)).to_matrix().to_4x4()
+    pose.cache = {}
+
+
 # --- states: a key's pose as numbers, so frames between keys can be eased ------------------------------------------------
 Z3 = (0.0, 0.0, 0.0)
 
@@ -275,7 +407,8 @@ def normalise(keys):
     for _, k, *_ in keys:
         for n, v in k.items():
             if n in LIMBS: used_limb.add(n)
-            elif n.startswith("gun."): guns.add(n)
+            elif n.startswith(("gun.", "fist.", "point.", "jaw.", "clip.", "toss.", "cspin.", "gspin.")): guns.add(n)
+            elif n.startswith("servo.") or (n == "tail" and TAIL): pass
             elif isinstance(v, dict): used_rot.add(n)
     out, cur = [], {}
     for item in keys:
@@ -288,6 +421,7 @@ def normalise(keys):
         for n in used_rot:
             v = cur.get(n) or {}
             st[n + "/rot"] = tuple(v.get("rot", Z3))
+            if n in SCALE_BONES: st[n + "/scale"] = float(v.get("scale", 1.0))
             if n == "hips": st["hips/at"] = tuple(v.get("at", Z3))
         for n in used_limb:
             v = cur.get(n)
@@ -310,14 +444,36 @@ def normalise(keys):
                 st[n + "/end"] = tuple(v.get("hand" if n.startswith("arm") else "foot", Z3))
                 st[n + "/rel"] = float(v.get("rel", 0))
                 if n.startswith("leg"): st[n + "/plant"] = 0.0
+        for s in ("l", "r"):
+            if any("arm." + s in k and isinstance(k["arm." + s], dict) and {"palm", "fing", "aim"} & set(k["arm." + s]) for _, k, *_ in keys):
+                v = cur.get("arm." + s)
+                q = hand_target(s, v) if isinstance(v, dict) else None
+                st["arm.%s/hq" % s], st["arm.%s/hw" % s] = q, 0.0 if q is None else 1.0
+            if SERVO:
+                v = cur.get("servo." + s) or getattr(spec, "SERVO_REST_KEY", {}).get(s) or {}
+                p = "servo.%s/" % s
+                st[p + "to"] = tuple(v.get("to", F(SERVO_REST[s]["claw"])))
+                st[p + "pole"] = tuple(v.get("pole", (-0.6, 0.9, 0.35 if s == "l" else -0.35)))
+                st[p + "q"] = claw_target(s, v) if ("aim" in v or "aup" in v) else Quaternion()
+                st[p + "rel"] = float(v.get("rel", 0 if "to" in v else 1)); st[p + "grab"] = float(v.get("grab", 0))
+        if TAIL:
+            v = cur.get("tail") or {}
+            for i, d in enumerate(v.get("dirs", spec.TAIL_DIRS)): st["tail/%d" % i] = tuple(d)
+            st["tail/rel"] = float(v.get("rel", 1)); st["tail/curl"] = float(v.get("curl", 0))
         for n in used_limb:
             if n.startswith("mech"):
                 v = cur.get(n)
                 st[n + "/grab"] = float(v.get("grab", 0)) if isinstance(v, dict) else 0.0
         for g in guns:
-            v = cur.get(g, "hand")
+            v = cur.get(g, {"gun": "claw" if SERVO else "hand", "fist": getattr(spec, "FIST_REST", 0.0)}.get(g.split(".")[0], 0.0))
+            if v == {} or v is None: v = {"gun": "claw" if SERVO else "hand", "fist": getattr(spec, "FIST_REST", 0.0)}.get(g.split(".")[0], 0.0)
             st[g] = {"hand": 0.0, "claw": 1.0}.get(v, v) if isinstance(v, str) else float(v)
         out.append((f, st, ease))
+    # a hand with no turn of its own at a key borrows the nearest key's that has one (its weight fades it in and out)
+    for n in [x for x in (out[0][1] if out else {}) if x.endswith("/hq")]:
+        have = [i for i, o in enumerate(out) if o[1][n] is not None]
+        for i, o in enumerate(out):
+            if o[1][n] is None: o[1][n] = out[min(have, key=lambda j: abs(out[j][0] - o[0]))][1][n]
     return out
 
 
@@ -336,9 +492,14 @@ def state_at(keys, f):
             s = {}
             for n in a:
                 x, y = a[n], b[n]
-                s[n] = x + (y - x) * u if isinstance(x, float) else tuple(p + (q - p) * u for p, q in zip(x, y))
+                s[n] = x + (y - x) * u if isinstance(x, float) else x.slerp(y, u) if isinstance(x, Quaternion) else tuple(p + (q - p) * u for p, q in zip(x, y))
             return s
     return keys[-1][1]
+
+
+# A spec's BODY_FRAME = ("wing", "ear", ...): bones (by the name before the dot) whose turns are given in the frame of the
+# bone they hang off, not the world's, so a wing spreads the same way through a spin, a flip or lying down (Echo's).
+BODY_FRAME = tuple(getattr(spec, "BODY_FRAME", ()))
 
 
 def build(st):
@@ -350,7 +511,23 @@ def build(st):
         pose.turn("hips", st["hips/rot"])
     for n in ORDER:
         if n != "hips" and n + "/rot" in st:
-            pose.turn(n, st[n + "/rot"])
+            if n.split(".")[0] in BODY_FRAME and B[n].parent:  # turned in the body's own frame, however the body itself is turned
+                up = B[n].parent.name
+                carry = (pose.world(up) @ REST[up].inverted()).to_quaternion()
+                pose.set_world_rot(n, carry @ Rot(st[n + "/rot"]) @ REST[n].to_quaternion())
+            else:
+                pose.turn(n, st[n + "/rot"])
+    for n in SCALE_BONES:
+        if n + "/scale" in st:
+            pose.basis[n] = pose.basis[n] @ Matrix.Scale(st[n + "/scale"], 4); pose.cache = {}
+    if "tail/0" in st:
+        carry = (pose.world("hips") @ REST["hips"].inverted()).to_quaternion()
+        spin = Quaternion().slerp(carry, st["tail/rel"])
+        for i, n in enumerate(TAIL):
+            x = 3 * i / (len(TAIL) - 1); j = min(2, int(x))
+            d = Vector(st["tail/%d" % j]).lerp(Vector(st["tail/%d" % (j + 1)]), x - j)
+            a = -math.radians(TAIL_CURL[min(i, len(TAIL_CURL) - 1)] * st["tail/curl"])
+            pose.aim(n, spin @ W(Vector((d.x * math.cos(a) - d.y * math.sin(a), d.x * math.sin(a) + d.y * math.cos(a), d.z))))
     if "tail/rot" in st:
         for n in ORDER:
             if n.startswith("tail."): pose.turn(n, st["tail/rot"])
@@ -375,6 +552,32 @@ def build(st):
             if ft in B: pose.set_world_rot(ft, spin @ Rot(st[limb + "/end"]) @ REST[ft].to_quaternion())
         elif limb.startswith("arm") and any(st[limb + "/end"]):
             pose.turn("hand." + side, st[limb + "/end"])
+        if limb.startswith("arm") and st.get(limb + "/hw", 0) > 0:
+            h = "hand." + side
+            pose.set_world_rot(h, pose.world0(h).to_quaternion().slerp(spin @ st[limb + "/hq"] @ REST[h].to_quaternion(), st[limb + "/hw"]))
+    for side in FINGERS:
+        curl(pose, side, st.get("fist." + side, getattr(spec, "FIST_REST", 0.0)), st.get("point." + side, 0.0))
+    if SERVO:
+        pose.guns = {}
+        chest = pose.world("chest") @ REST["chest"].inverted()
+        for side in ("l", "r"):
+            p = "servo.%s/" % side
+            if p + "to" not in st: continue
+            to, q, pole, rel = W(st[p + "to"]), st[p + "q"], W(st[p + "pole"]), st[p + "rel"]
+            to = to.lerp(chest @ to, rel); pole = pole.lerp(chest.to_3x3() @ pole, rel)
+            q = Quaternion().slerp(chest.to_quaternion(), rel) @ q
+            if st[p + "grab"] > 0:  # the claw round the grip of the pistol in his hand
+                h = pose.world("hand." + side) @ Matrix.Translation(GUN_GRIP[side][0]) @ Quaternion(GUN_GRIP[side][1]).to_matrix().to_4x4()
+                m = h @ SERVO_REST[side]["gun"].inverted()
+                to = to.lerp(m.to_translation(), st[p + "grab"])
+                q = q.slerp(m.to_quaternion() @ REST[SERVO_REST[side]["n"][3]].to_quaternion().inverted(), st[p + "grab"])
+            servo(pose, side, F(to), F(pole), q)
+            for bn, (ax, deg) in JAWS.get(side, {}).items():
+                pose.basis[bn] = Quaternion(ax, math.radians(deg * st.get("jaw." + side, 0.0))).to_matrix().to_4x4()
+            pose.cache = {}
+            pose.guns[side] = (st.get("gun." + side, 1.0), st.get("gspin." + side, 0.0))
+        pose.clips = {s: (st.get("clip." + s, 0.0), st.get("toss." + s, 0.0), st.get("cspin." + s, 0.0)) for s in CLIPS}
+        carry_props(pose)
     for side in GUN_HAND:
         k = st.get("gun." + side)
         if k is not None: place_gun(pose, side, k, st.get("mech.%s/grab" % side, 0.0))
@@ -497,7 +700,7 @@ def frames_of(mv):
         for _, k, *_ in keys:  # (a bone the clip turns that the stance leaves alone goes back to rest in it)
             for n in k:
                 if n != "__stance__" and n not in st0:
-                    st0[n] = "plant" if n in LIMBS else ("hand" if n.startswith("gun.") else {})
+                    st0[n] = "plant" if n in LIMBS else ("hand" if n.startswith("gun.") and not SERVO else {})
         keys = [(f, dict(st0, **{n: v for n, v in k.items() if n != "__stance__"}) if k.get("__stance__") else k) + tuple(rest)
                 for f, k, *rest in keys]
     base = recovery_base(mv)
@@ -524,7 +727,7 @@ def frames_of(mv):
         rest = {}
         for _, k, *_ in keys:
             for n in k:
-                rest[n] = "plant" if n in LIMBS else ("hand" if n.startswith("gun.") else {})
+                rest[n] = "plant" if n in LIMBS else ("hand" if n.startswith("gun.") and not SERVO else {})
         keys.append((last, rest, mv.get("end_ease", "inout")))
     if mv.get("loop"):  # a cycle: its last frame is its first, so it repeats without a jump
         if keys[-1][0] < last: keys.append((last, {}, "linear"))
@@ -573,6 +776,7 @@ def smooth(mv, poses):
     for p in poses:
         q = Pose()
         q.basis = {k: m.copy() for k, m in p.basis.items()}
+        if hasattr(p, "guns"): q.guns, q.clips = p.guns, p.clips
         out.append(q)
     dt = 1.0 / SMOOTH_SUB
     hit_frames = sorted({h["frame"] for h in mv.get("hits", [])})
@@ -612,6 +816,7 @@ def write_action(name, poses):
         pb.rotation_quaternion = (1, 0, 0, 0); pb.location = (0, 0, 0)
         pb.keyframe_insert("rotation_quaternion", frame=0, group=pb.name)
         pb.keyframe_insert("location", frame=0, group=pb.name)
+        if pb.name in SCALE_BONES: pb.scale = (1, 1, 1); pb.keyframe_insert("scale", frame=0, group=pb.name)
     fcs = {}
     for fc in all_fcurves(act):
         fcs[(fc.data_path, fc.array_index)] = fc
@@ -626,6 +831,7 @@ def write_action(name, poses):
             fill(fcs[('pose.bones["%s"].rotation_quaternion' % n, i)], [q[i] for q in qs])
         for i in range(3):
             fill(fcs[('pose.bones["%s"].location' % n, i)], [l[i] for l in ls])
+            if n in SCALE_BONES: fill(fcs[('pose.bones["%s"].scale' % n, i)], [p.basis[n].to_scale()[i] for p in poses])
     track = arm.animation_data.nla_tracks.new()
     track.name = name
     track.strips.new(name, 0, act)
@@ -847,7 +1053,7 @@ ISLAND_WEIGHTS = getattr(spec, "ISLAND_WEIGHTS", "average")
 JOINT_BAND = getattr(spec, "JOINT_BAND", 0.045)  # metres either side of a joint where a piece shares the two bones
 
 
-SOLO = set(getattr(spec, "SOLO_BONES", ("gun.l", "gun.r")))  # props: their pieces never take a body bone's weights
+SOLO = set(getattr(spec, "SOLO_BONES", ("gun.l", "gun.r", "wrench")))  # props: their pieces never take a body bone's weights
 
 
 def rigid_islands():
@@ -974,6 +1180,7 @@ def apply(pose):
     for n in ORDER:
         PB[n].rotation_quaternion = pose.basis[n].to_quaternion()
         PB[n].location = pose.basis[n].to_translation()
+        if n in SCALE_BONES: PB[n].scale = pose.basis[n].to_scale()
     bpy.context.view_layer.update()
 
 
@@ -990,6 +1197,12 @@ apply(Pose())
 REST_CO = deformed()
 REST_LEN = np.linalg.norm(REST_CO[EDGES[:, 0]] - REST_CO[EDGES[:, 1]], axis=1)
 KEEP = REST_LEN > 0.002
+# (a piece that rides one bone alone can't tear: when that bone swells, as Darwin's brain does, it is meant to)
+_one = np.full(len(body.data.vertices), -1)
+for v in body.data.vertices:
+    g = max(v.groups, key=lambda x: x.weight, default=None)
+    if g and g.weight > 0.99: _one[v.index] = g.group
+KEEP &= ~((_one[EDGES[:, 0]] >= 0) & (_one[EDGES[:, 0]] == _one[EDGES[:, 1]]))
 # The under-coat skins (UNDERCOAT) are hidden under the fur and stretch at the joints like any skin: their edges only
 # count as torn past SKIN_STRETCH / SKIN_SQUASH (a fold-through or a tear you would see), the rest by STRETCH / SQUASH.
 SKIN_STRETCH, SKIN_SQUASH = 4.0, 0.1
@@ -999,7 +1212,7 @@ if getattr(spec, "UNDERCOAT", None):
     for p in body.data.polygons:
         if p.material_index in mi: _skin[list(p.vertices)] = True
 SKIN_EDGE = _skin[EDGES[:, 0]] & _skin[EDGES[:, 1]]
-H = float(REST_CO[:, 2].max())
+H = getattr(spec, "MODEL_H", None) or float(REST_CO[:, 2].max())  # (MODEL_H: a model whose tallest part is a mesh of its own)
 UNITS = spec.HEIGHT / H  # game units per metre (the view fits the model to the fighter's height)
 
 
@@ -1015,7 +1228,7 @@ if SHEETS:
     scene.render.engine = "BLENDER_WORKBENCH"
     scene.display.shading.light = "STUDIO"
     scene.display.shading.color_type = "TEXTURE"
-    scene.render.resolution_x = scene.render.resolution_y = 420
+    scene.render.resolution_x = scene.render.resolution_y = int(os.environ.get("ANIM_SHEET_PX", 420))
     scene.world = bpy.data.worlds.new("w"); scene.world.color = (0.35, 0.38, 0.42)
     cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
     scene.collection.objects.link(cam); scene.camera = cam
@@ -1057,7 +1270,7 @@ def floor_mask():
 
 def measure(mv, poses):
     """The clip's worst frame: torn edges, the most folded elbow / knee, the lowest point under the floor."""
-    worst = {"bad": 0, "bad_frame": 0, "max_stretch": 1.0, "min_squash": 1.0, "fold": 0.0, "floor": 0.0}
+    worst = {"wrist": 0.0, "bad": 0, "bad_frame": 0, "max_stretch": 1.0, "min_squash": 1.0, "fold": 0.0, "floor": 0.0}
     for f, pose in enumerate(poses):
         apply(pose)
         co = deformed()
@@ -1070,6 +1283,10 @@ def measure(mv, poses):
         if bad > worst["bad"]: worst["bad"], worst["bad_frame"] = bad, f
         for limb, (u, l) in LIMBS.items():
             if not limb.startswith("mech"): worst["fold"] = max(worst["fold"], fold(pose, u, l))
+        for s in ("l", "r"):
+            if "hand." + s in B:
+                a = (pose.world("lowerarm." + s).to_3x3() @ Vector((0, 1, 0))).angle(pose.world("hand." + s).to_3x3() @ Vector((0, 1, 0)))
+                worst["wrist"] = max(worst["wrist"], math.degrees(a))
         z = np.where(floor_mask(), co[:, 2], np.inf)
         if not mv.get("air") and float(z.min()) < worst["floor"]:
             i = int(z.argmin())
@@ -1077,6 +1294,36 @@ def measure(mv, poses):
             vgs = body.data.vertices[i].groups  # which bone pushed through the floor, to know what to fix
             worst["floor_at"] = [f, body.vertex_groups[max(vgs, key=lambda g: g.weight).group].name if len(vgs) else "?"]
     return worst
+
+
+# A spec's FLOOR_FIT = True: on a frame where anything (FLOOR_SKIP's bones aside) pokes through the floor, the whole body is
+# lifted by just that much; a move's own "contact": True (a roll) sets him down on the floor as well, so whatever part of him
+# is lowest rides along it.
+FLOOR_FIT = getattr(spec, "FLOOR_FIT", False)
+
+
+def fit_floor(mv, poses):
+    if not FLOOR_FIT or mv.get("air"): return poses
+    low = []
+    for pose in poses:
+        apply(pose)
+        low.append(float(np.where(floor_mask(), deformed()[:, 2], np.inf).min()))
+    lift = [-z if mv.get("contact") else max(0.0, -z) for z in low]
+    n = len(lift)
+    if mv.get("contact"):  # evened out over its neighbours, never left under the floor
+        soft = [sum(lift[max(0, min(n - 1, i + d))] * w for d, w in ((-1, 0.25), (0, 0.5), (1, 0.25))) for i in range(n)]
+        lift = [max(a, b) for a, b in zip(lift, soft)]
+    for pose, up in zip(poses, lift):
+        if abs(up) < 1e-4: continue
+        pose.basis["hips"] = Matrix.Translation(pose.world0("hips").to_3x3().inverted() @ Vector((0, 0, up))) @ pose.basis["hips"]
+        pose.cache = {}
+    return poses
+
+
+def regrip(poses):  # the pistols back on the hands and claws that carry them, once those have been smoothed or lifted
+    for p in poses:
+        carry_props(p)
+    return poses
 
 
 def passes(w): return w["bad"] <= BAD_EDGES and w["fold"] <= FOLD and w["floor"] > -0.02
@@ -1101,13 +1348,13 @@ def attempt(mv):
     for tb, tl in (STEPS if FULL and mv.get("exaggerate") is not False and (mv.get("hits") or mv.get("data")) else ((0.0, 0.0),)):
         AMP = {k: 1 + (v - 1) * (tb if k in BODY else tl) for k, v in FULL.items()} if FULL and (tb or tl) else None
         poses, keyframes = frames_of(mv)
-        poses = smooth(mv, poses)
+        poses = regrip(fit_floor(mv, smooth(mv, poses)))
         worst = measure(mv, poses)
         if not (tb or tl): break
         if passes(worst): break
         if base is None:
             AMP = None
-            base = measure(mv, smooth(mv, frames_of(mv)[0]))
+            base = measure(mv, fit_floor(mv, smooth(mv, frames_of(mv)[0])))
         if not passes(base) and no_worse(worst, base): break
     worst["amp"] = [tb, tl]
     return poses, keyframes, worst

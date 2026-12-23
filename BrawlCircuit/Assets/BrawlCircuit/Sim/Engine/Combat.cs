@@ -1420,6 +1420,7 @@ namespace BrawlCircuit.Sim
                     if (pdef.pierce)
                     {
                         p.hitPorts.Add(v.port); // an explosion's blast: keeps hitting everyone else it touches
+                        if (pdef.returnAfterHit > 0 && p.turnAt == 0) p.turnAt = Math.Min(pdef.returnAt, p.age + pdef.returnAfterHit); // (Echo's disc: on past them, then home)
                         if (p.group != 0) // (one of a set: Aang's earth spikes: none of the others hits them now)
                             foreach (var q in w.projectiles) if (q.group == p.group && !q.hitPorts.Contains(v.port)) q.hitPorts.Add(v.port);
                         continue;

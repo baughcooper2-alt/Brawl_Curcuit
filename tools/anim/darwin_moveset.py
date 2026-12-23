@@ -1,0 +1,402 @@
+# Darwin's animations, every one keyed from the owner's description of it (docs/darwin-koko-moveset-2026-12-22.md), from a blank model:
+#   (how to bake and install them: README.md, "A whole new set of clips at once")
+#
+# He is 0.95 tall with his brain (0.79 to the top of the collar): shoulders at f -0.04, u 0.58, l +-0.185, arms 0.38 to the wrist and
+# hands 0.17 more; hips at u 0.275, legs 0.26, ankles at u 0.043, l +-0.114. The brain is a ball 0.13 across the middle standing on
+# the collar (u 0.76): anything raised past it goes by at l 0.22 or wider. Only "brain_dome" ever changes size.
+import math
+from loco import gait, TAU
+from posekit import *
+
+HEIGHT = DESIGN_HEIGHT = 24
+MODEL_H = 0.953
+RIGID_BELOW = 0
+BODY_FRAME = ("head", "chest", "spine")
+BAD_EDGES = 3600   # (his fur's fine triangles: the pictures are the judge)
+FLOOR_FIT = True
+FLOOR_SKIP = ("thumb", "index", "middle", "ring", "pinky")
+SMOOTH = {"freq": 0.75, "damp": 0.75, "lead": 2}
+SCALE_BONES = ("brain_dome",)
+FOLD_MAX = {"arm": 143, "leg": 145}
+_C = {k + str(j + 1): d[j] for k, d in dict(index=(28, 34), middle=(28, 34), ring=(28, 34), pinky=(28, 34), thumb=(19, 31)).items() for j in (0, 1)}     # (CURL in fighters/darwin/sculpt.py: his fist as it was sculpted)
+FINGERS = {s: {"palm": (0.1, 0, -1 if s == "l" else 1), "curl": {k + "." + s: v for k, v in _C.items()}, "index": ("index1." + s, "index2." + s), "sculpted": True} for s in "lr"}
+FIST_REST = 0.15
+P = "plant"
+FEET = {"leg.l": P, "leg.r": P}
+R, FR = limb("r", (-0.5, -0.5, -1), (1, 0, -0.35))
+L, FL = limb("l", (-0.5, -0.5, 1), (1, 0, 0.35))
+BACK_R, BACK_L = (-1, 0.1, -0.7), (-1, 0.1, 0.7)
+CHAR = character("darwin")
+MOVES = []
+mv, st = maker(CHAR, MOVES)
+FIST = {"fist.r": 1.0, "fist.l": 1.0}
+OPEN = {"fist.r": -0.12, "fist.l": -0.12}
+LOOSE = {"fist.r": 0.8, "fist.l": 0.8}
+POINT = {"fist.r": 0.95, "point.r": 1.0}
+NOPOINT = {"point.r": 0.0}
+def brain(k): return {"brain_dome": {"scale": k}}
+
+# --- the stance: a heavy gorilla on two feet, fists low and ready ---------------------------------------------------------------
+STAND = {"leg.l": FL(0.045, 0.043, 0.135), "leg.r": FR(-0.075, 0.043, -0.140)}
+WIDE = {"leg.l": FL(0.03, 0.043, 0.185), "leg.r": FR(-0.05, 0.043, -0.185)}
+STEP = {"leg.l": FL(0.12, 0.043, 0.135), "leg.r": FR(-0.13, 0.043, -0.150)}     # weight on the lead (left) foot
+STEP_R = {"leg.l": FL(-0.12, 0.043, 0.145), "leg.r": FR(0.10, 0.043, -0.135)}
+# (his key art: leaning in, the near fist hung low in front of his knee, the far one cocked before his chest; he rocks to and fro)
+GR, GL = R(0.215, 0.235, -0.285, pole=(-0.7, 0.1, -1)), L(0.250, 0.395, 0.275, pole=(-0.1, -1, 0.75))
+STANCE = J(body(-0.022, 13, -10, chest=(4, -4, 0), look=(4, 0)), STAND, LOOSE, brain(1.0), {"fist.r": 1.0, "fist.l": 1.0, "point.r": 0.0}, arm_r=GR, arm_l=GL)
+BREATH = J(STANCE, body(-0.036, 16, -8, chest=(8, -4, 0), look=(4, 0)), arm_r=R(0.225, 0.205, -0.295, pole=(-0.7, 0.1, -1)), arm_l=L(0.240, 0.365, 0.290, pole=(-0.1, -1, 0.75)))
+ROCK = J(STANCE, body(-0.012, 9, -12, chest=(2, -4, 0), look=(4, 0)), arm_r=R(0.200, 0.255, -0.290, pole=(-0.7, 0.1, -1)), arm_l=L(0.255, 0.420, 0.270, pole=(-0.1, -1, 0.75)))
+AIR = J(body(0.0, 4, chest=(4, 0, 0), look=(4, 0)), LOOSE, brain(1.0), {"point.r": 0.0}, arm_r=R(0.10, 0.40, -0.40), arm_l=L(0.13, 0.42, 0.40), leg_r=FR(0.05, 0.095, -0.125, 18), leg_l=FL(-0.01, 0.080, 0.125, 24))
+AIR2 = J(AIR, arm_r=R(0.095, 0.38, -0.41), arm_l=L(0.125, 0.40, 0.41), leg_r=FR(0.04, 0.085, -0.125, 22), leg_l=FL(0.0, 0.09, 0.125, 20))
+FALL = J(AIR, body(0.0, 2, chest=(2, 0, 0), look=(10, 0)), arm_r=R(0.02, 0.60, -0.50, pole=(-0.6, -0.6, -0.4)), arm_l=L(0.03, 0.61, 0.50, pole=(-0.6, -0.6, 0.4)), leg_r=FR(0.06, 0.075, -0.14, 12), leg_l=FL(0.0, 0.065, 0.14, 16))
+FALL2 = J(FALL, arm_r=R(0.02, 0.575, -0.51, pole=(-0.6, -0.6, -0.4)), arm_l=L(0.03, 0.585, 0.51, pole=(-0.6, -0.6, 0.4)), leg_r=FR(0.04, 0.07, -0.14, 16), leg_l=FL(0.02, 0.075, 0.14, 12))
+TUCK = {"leg.r": FR(0.10, 0.17, -0.11, 14), "leg.l": FL(0.09, 0.16, 0.11, 14)}
+KNEEL_BACK = {"leg.r": FR(-0.12, 0.12, -0.11, 50), "leg.l": FL(-0.09, 0.11, 0.11, 50)}
+
+st("idle", "Darwin_Idle", 73, [(0, STANCE), (18, BREATH), (36, STANCE), (54, ROCK), (72, STANCE)], loop=True)
+st("air", "Darwin_Air", 41, [(0, AIR), (20, AIR2), (40, AIR)], loop=True, air=True)
+st("fall", "Darwin_Fall", 31, [(0, FALL), (15, FALL2), (30, FALL)], loop=True, air=True)
+
+# --- walk, jog, the all-fours sprint, the crawl --------------------------------------------------------------------------------------
+def _walk(p):   # rolling upright stride; elbows 15-20 degrees off his ribs, forearms well clear of his thighs; the brain level
+    s, c = math.sin(TAU * p), math.cos(TAU * p)
+    return J(LOOSE, chest={"rot": (4, -6 * c, 2.5 * s)}, head={"rot": (-7, 3 * c, -1.5 * s)},
+             arm_r=R(0.05 - 0.13 * c, 0.262 + 0.012 * abs(c), -0.375, pole=(-0.8, 0, -0.9)), arm_l=L(0.05 + 0.13 * c, 0.262 + 0.012 * abs(c), 0.375, pole=(-0.8, 0, 0.9)))
+def _jog(p):    # fists pumped slowly, one ahead of his waist and one behind
+    c = math.cos(TAU * p)
+    return J(FIST, chest={"rot": (5, -10 * c, 3 * math.sin(TAU * p))}, head={"rot": (-15, 6 * c, 0)},
+             arm_r=R(0.10 - 0.17 * c, 0.33 + 0.05 * -c, -0.32, pole=(-1, -0.1, -0.7)), arm_l=L(0.10 + 0.17 * c, 0.33 + 0.05 * c, 0.32, pole=(-1, -0.1, 0.7)))
+WALK = dict(stride=0.21, duty=0.62, lift=0.045, drop=0.018, bob=0.012, lean=4, yaw=6, arm_swing=0, toe=14, foot_len=0.14, heel_len=0.05)
+JOG = dict(stride=0.24, duty=0.46, lift=0.075, drop=0.026, bob=0.018, lean=12, yaw=7, arm_swing=0, toe=18, foot_len=0.14, heel_len=0.05)
+def cycle(states, clip, frames, g, extra):
+    st(states, clip, frames + 1, gait(frames, extra=extra, **g), loop=True, travel=g["stride"] / g["duty"])
+cycle(["walkSlow"], "Darwin_Walk", 40, WALK, _walk)
+cycle(["walk"], "Darwin_Jog", 30, JOG, _jog)
+
+FI = (0.15, -1, 0)      # a fist's knuckles into the floor
+def four(up, pitch, fr, fl, lr, ll, look=4, chest=0):  # on all fours: hands (f, u), feet (f, u, toe)
+    return J(body(up, pitch, chest=(chest, 0, 0), look=(look, 0)), FIST,
+             arm_r=R(fr[0], fr[1], -0.27, fing=FI, palm=(-1, -0.15, 0), pole=(-0.7, 0.2, -1)), arm_l=L(fl[0], fl[1], 0.27, fing=FI, palm=(-1, -0.15, 0), pole=(-0.7, 0.2, 1)),
+             leg_r=FR(lr[0], lr[1], -0.125, lr[2]), leg_l=FL(ll[0], ll[1], 0.125, ll[2]))
+RUN = [(0, four(-0.045, 46, (0.42, 0.125), (0.40, 0.125), (-0.27, 0.12, 60), (-0.25, 0.10, 55))),
+       (3, four(-0.055, 48, (0.31, 0.125), (0.29, 0.125), (-0.20, 0.16, 62), (-0.17, 0.15, 58))),
+       (6, four(-0.050, 47, (0.18, 0.125), (0.16, 0.125), (-0.06, 0.15, 30), (-0.03, 0.14, 26), chest=4)),
+       (9, four(-0.045, 44, (0.07, 0.14), (0.05, 0.145), (0.05, 0.075, 4), (0.08, 0.065, 2), chest=8)),
+       (12, four(-0.050, 42, (0.10, 0.22), (0.08, 0.23), (0.00, 0.045, 0), (0.03, 0.045, 0), chest=6)),
+       (15, four(-0.025, 41, (0.26, 0.27), (0.24, 0.28), (-0.11, 0.05, 12), (-0.08, 0.045, 6), chest=0)),
+       (18, four(0.010, 42, (0.40, 0.21), (0.38, 0.22), (-0.23, 0.08, 45), (-0.21, 0.07, 38), chest=-4))]
+RUN.append((21, RUN[0][1]))
+st(["run", "dash"], "Darwin_Sprint", 22, [(f, k, "linear") for f, k in RUN], loop=True, travel=1.05)
+RUNPOSE = RUN[0][1]
+
+FLAT = (-0.12, -1, 0)
+def _crawl(p):  # flat on his front: one forearm pulls while the other reaches, the opposite knee pushing a little
+    def arm(q):
+        if q < 0.6: return 0.47 - 0.26 * (q / 0.6), 0.045
+        u = (q - 0.6) / 0.4; return 0.21 + 0.26 * (u * u * (3 - 2 * u)), 0.045 + 0.05 * math.sin(math.pi * u)
+    def leg(q): return -0.36 + 0.07 * (0.5 - 0.5 * math.cos(TAU * q))
+    (ar, hr), (al, hl) = arm(p), arm((p + 0.5) % 1)
+    w = math.sin(TAU * p)
+    return J(body(-0.150, 84, 0, 0, chest=(-10, 2 * w, 0), head=(-52, 0, 0)), OPEN,
+             arm_r=R(ar, hr, -0.30, palm=(0, -1, 0), fing=(1, -0.1, 0.1), pole=(-0.3, 0.25, -1)), arm_l=L(al, hl, 0.30, palm=(0, -1, 0), fing=(1, -0.1, -0.1), pole=(-0.3, 0.25, 1)),
+             leg_r=FR(leg(p + 0.5), 0.10, -0.15, 78, pole=(0.3, -0.3, -1)), leg_l=FL(leg(p), 0.10, 0.15, 78, pole=(0.3, -0.3, 1)))
+st("crawl", "Darwin_Crawl", 41, [(f, _crawl(f / 40), "linear") for f in range(0, 40, 2)] + [(40, _crawl(0), "linear")], loop=True, contact=True, travel=0.26 / 0.6)
+
+# --- jumps and landings ------------------------------------------------------------------------------------------------------------------
+LOW = J(body(-0.085, 26, chest=(8, 0, 0), look=(2, 0)), STAND, FIST, arm_r=R(-0.06, 0.27, -0.38, pole=BACK_R), arm_l=L(-0.04, 0.28, 0.38, pole=BACK_L))
+st("jumpSquat", "Darwin_JumpSquat", 12, [(0, STANCE), (4, LOW, "out"), (5, {}), (8, J(body(0.01, -2, look=(-6, 0)), arm_r=R(0.18, 0.66, -0.36), arm_l=L(0.20, 0.68, 0.36), leg_r=FR(-0.02, 0.06, -0.12, 30), leg_l=FL(0.02, 0.06, 0.12, 30)), "in"), (11, AIR, "out")], air=True)
+st("djump", "Darwin_DoubleJump", 25, [(0, AIR), (4, J(body(0, 22, chest=(12, 0, 0), look=(10, 0)), TUCK, FIST, arm_r=R(0.16, 0.30, -0.26), arm_l=L(0.18, 0.31, 0.26)), "out"),
+     (10, J(body(0, -6, chest=(-6, 0, 0), look=(-10, 0)), arm_r=R(0.10, 0.88, -0.34, pole=(-0.3, -0.5, -1)), arm_l=L(0.12, 0.89, 0.34, pole=(-0.3, -0.5, 1)), leg_r=FR(-0.03, 0.06, -0.12, 34), leg_l=FL(-0.01, 0.06, 0.12, 34)), "in"), (24, AIR, "inout")], air=True)
+SQUASH = J(body(-0.095, 26, chest=(10, 0, 0), look=(4, 0)), WIDE, FIST, arm_r=R(0.14, 0.17, -0.34, pole=(-0.6, 0.2, -1)), arm_l=L(0.17, 0.18, 0.34, pole=(-0.6, 0.2, 1)))
+st("land", "Darwin_Land", 17, [(0, J(FALL, STAND, body(-0.01, 6, look=(6, 0)))), (3, SQUASH, "out")], stance_end=True)
+
+# --- jabs: two open-hand slaps and the clap ----------------------------------------------------------------------------------------------------
+mv("jab1", "Darwin_Jab_1", [
+    (3, J(body(-0.03, 4, 24, chest=(0, 20, 0), look=(2, 0)), STAND, {"fist.l": -0.12, "fist.r": 0.6}, arm_l=L(-0.02, 0.50, 0.50, palm=(1, 0, -0.3), fing=(-0.2, 0.1, 1), pole=(-1, -0.4, 0.2)), arm_r=R(0.16, 0.36, -0.27)), "out"),
+    (5, J(body(-0.04, 10, -14, chest=(4, -14, 0), look=(2, 0)), STEP, arm_l=L(0.34, 0.50, 0.12, palm=(0.1, 0, -1), fing=(1, 0.1, 0), pole=(-0.3, -0.5, 1)), arm_r=R(-0.02, 0.32, -0.34, pole=BACK_R)), "in"),
+    (8, J(body(-0.04, 11, -26, chest=(4, -24, 0), look=(2, 0)), arm_l=L(0.24, 0.47, -0.10, palm=(-0.6, 0, -1), fing=(0.9, 0, -0.6), pole=(0.3, -0.5, 1))), "out"),
+    (12, {})], at=[(5, "handslot.l"), (5, "hand.l", 0)])
+mv("jab2", "Darwin_Jab_2", [
+    (0, J(body(-0.035, 10, -18, chest=(4, -14, 0), look=(2, 0)), STAND, OPEN)),
+    (3, J(body(-0.03, 5, -28, chest=(0, -24, 0), look=(2, 0)), {"fist.r": -0.12}, arm_r=R(-0.02, 0.50, -0.50, palm=(1, 0, 0.3), fing=(-0.2, 0.1, -1), pole=(-1, -0.4, -0.2)), arm_l=L(0.18, 0.37, 0.27)), "out"),
+    (6, J(body(-0.045, 13, 16, chest=(5, 16, 0), look=(2, 0)), STEP, arm_r=R(0.35, 0.49, -0.12, palm=(0.1, 0, 1), fing=(1, 0.05, 0), pole=(-0.3, -0.5, -1)), arm_l=L(-0.02, 0.33, 0.35, pole=BACK_L)), "in"),
+    (9, J(body(-0.045, 14, 28, chest=(5, 26, 0), look=(2, 0)), arm_r=R(0.25, 0.46, 0.10, palm=(-0.6, 0, 1), fing=(0.9, 0, 0.6), pole=(0.3, -0.5, -1))), "out"),
+    (13, {})], at=[(6, "handslot.r"), (6, "hand.r", 0)])
+CLAP = J(body(-0.05, 15, 0, chest=(8, 0, 0), look=(2, 0)), STEP, arm_r=R(0.34, 0.48, -0.075, palm=(0, 0, 1), fing=(1, 0.12, 0.05), pole=(-0.2, -0.5, -1)), arm_l=L(0.34, 0.48, 0.075, palm=(0, 0, -1), fing=(1, 0.12, -0.05), pole=(-0.2, -0.5, 1)))
+mv("jab3", "Darwin_Jab_3", [
+    (6, J(body(-0.02, -8, 0, chest=(-14, 0, 0), look=(0, 0)), WIDE, OPEN, arm_r=R(-0.08, 0.60, -0.55, palm=(1, 0, 0), fing=(-0.1, 0.1, -1), pole=(-1, -0.4, -0.1)), arm_l=L(-0.08, 0.60, 0.55, palm=(1, 0, 0), fing=(-0.1, 0.1, 1), pole=(-1, -0.4, 0.1))), "out"),
+    (9, CLAP, "in"), (15, J(CLAP, body(-0.055, 17, chest=(9, 0, 0), look=(2, 0)))),
+    (22, J(body(-0.03, 8, chest=(2, 0, 0), look=(2, 0)), arm_r=R(0.24, 0.42, -0.24), arm_l=L(0.25, 0.43, 0.24)), "inout")],
+   at=[(9, "handslot.r"), (9, "hand.r", 0)])
+
+# --- dash attack: the chest slam ----------------------------------------------------------------------------------------------------------------------
+CHEST = J(body(0.10, -10, chest=(-20, 0, 0), look=(-2, 0)), FIST, arm_r=R(-0.26, 0.42, -0.40, pole=(-0.6, 0.4, -1)), arm_l=L(-0.26, 0.42, 0.40, pole=(-0.6, 0.4, 1)), leg_r=FR(-0.17, 0.13, -0.13, 46), leg_l=FL(-0.12, 0.12, 0.13, 40))
+BRACE = J(body(-0.105, 40, chest=(12, 0, 0), look=(8, 0)), WIDE, FIST, arm_r=R(0.26, 0.125, -0.27, fing=FI, palm=(-1, 0, 0), pole=(-0.6, 0.3, -1)), arm_l=L(0.28, 0.125, 0.27, fing=FI, palm=(-1, 0, 0), pole=(-0.6, 0.3, 1)))
+mv("dashAttack", "Darwin_Dash_Attack", [
+    (0, J(RUNPOSE)), (4, J(BRACE, body(-0.09, 40, chest=(6, 0, 0), look=(4, 0)), STEP), "out"), (8, CHEST, "in"),
+    (15, J(CHEST, body(0.075, -4, chest=(-20, 0, 0), look=(0, 0)))), (19, J(body(0.03, 14, chest=(-8, 0, 0), look=(4, 0)), arm_r=R(0.12, 0.44, -0.40), arm_l=L(0.14, 0.45, 0.40), leg_r=FR(0.0, 0.10, -0.15, 10), leg_l=FL(0.06, 0.10, 0.15, 6)), "in"),
+    (23, BRACE, "in"), (28, {})], at=[(8, "chest", 0.3), (8, "spine", 0.3), (14, "chest", 0.3), (14, "spine", 0.3)], smooth=False)
+
+# --- tilts ---------------------------------------------------------------------------------------------------------------------------------------------
+mv("ftilt", "Darwin_Tilt_F", [
+    (5, J(body(-0.02, -6, 10, chest=(-10, 6, 0), look=(4, 0)), WIDE, {"fist.l": -0.12, "fist.r": 0.7}, arm_l=L(0.03, 0.90, 0.31, palm=(1, 0, 0), fing=(-0.1, 1, 0.15), pole=(-0.4, -0.4, 1)), arm_r=R(0.10, 0.34, -0.32)), "out"),
+    (8, J(body(-0.10, 38, -12, chest=(16, -8, 0), look=(14, 0)), STEP, arm_l=L(0.37, 0.085, 0.13, palm=(0, -1, 0), fing=(1, -0.05, 0), pole=(-0.3, 0.3, 1)), arm_r=R(-0.14, 0.40, -0.36, pole=(-0.8, 0.4, -1))), "in"),
+    (14, {}), (22, J(body(-0.04, 16, -4, chest=(6, 0, 0), look=(4, 0)), arm_r=GR, arm_l=L(0.25, 0.30, 0.27)), "inout")], at=[(8, "handslot.l"), (8, "lowerarm.l", 0.5)], smooth=False)
+STAR = {"arm.r": R(-0.02, 0.80, -0.44, palm=(1, 0, 0), fing=(0, 0.6, -0.8), pole=(-1, 0, 0), rel=1), "arm.l": L(-0.02, 0.80, 0.44, palm=(1, 0, 0), fing=(0, 0.6, 0.8), pole=(-1, 0, 0), rel=1),
+        "leg.r": FR(-0.02, 0.065, -0.21, 10, rel=1), "leg.l": FL(-0.02, 0.065, 0.21, 10, rel=1)}
+def _wheel(up, roll, yaw=-88): return {"hips": {"at": (0, up, 0), "rot": (0, yaw, roll)}}
+mv("utilt", "Darwin_Tilt_U", [
+    (0, J(carried(STANCE))), (4, J(carried(dict(STAND)), body(-0.10, 34, -40, 0, chest=(14, 0, 0), head=(-10, 0, 0)), OPEN, arm_r=R(0.24, 0.16, -0.26, rel=1), arm_l=L(0.26, 0.16, 0.26, rel=1)), "out"),
+    (7, J(STAR, body(0.02, 0, -88, 60, head=(6, 0, 0))), "in"), (9, _wheel(0.22, 115), "linear"), (12, _wheel(0.38, 200), "linear"), (15, _wheel(0.26, 285), "linear"),
+    (19, J(_wheel(0.0, 352), {"leg.r": FR(-0.02, 0.06, -0.17, 0, rel=1), "leg.l": FL(-0.02, 0.06, 0.17, 0, rel=1)}), "linear"),
+    (23, J(SQUASH, body(-0.085, 22, -50, 360, chest=(8, 0, 0), head=(-14, 20, 0))), "out"), (32, J(STANCE, hips={"at": (0, -0.022, 0), "rot": (9, -6, 360)}), "inout")],
+   at=[("xy", 7.5, 12.0), ("xy", 0.0, 27.0), ("xy", -7.0, 15.0)], smooth=False, recover=False, air=True)
+TAP = {"arm.r": R(0.235, 0.62, -0.10, fing=(-0.45, 0.88, 0.1), palm=(-0.88, -0.45, 0), pole=(0.1, -0.7, -1))}
+mv("dtilt", "Darwin_Tilt_D", [
+    (4, J(body(-0.055, 16, -4, chest=(8, 0, 0), head=(6, 0, 0)), STAND, POINT, TAP, arm_l=L(0.16, 0.26, 0.32)), "out"),
+    (6, J(body(-0.075, 24, -4, chest=(14, 0, 0), head=(12, 0, 0)), brain(1.62), arm_r=R(0.27, 0.54, -0.12, fing=(-0.4, 0.9, 0.1), palm=(-0.9, -0.4, 0), pole=(0.1, -0.7, -1))), "in"),
+    (9, brain(1.55)), (15, J(brain(1.0), body(-0.05, 14, -4, chest=(6, 0, 0), head=(-10, 0, 0)), {"point.r": 0.3}, arm_r=R(0.20, 0.42, -0.25)), "inout")],
+   at=[("xy", 9.0, 7.0), ("xy", 5.5, 12.5)])
+
+# --- smashes ----------------------------------------------------------------------------------------------------------------------------------------------
+mv("fsmash", "Darwin_Smash_F", [
+    (7, J(body(-0.10, 34, -22, chest=(10, -20, 0), look=(2, 0)), WIDE, FIST, arm_r=R(-0.20, 0.27, -0.30, pole=(-1, 0.4, -0.5)), arm_l=L(0.24, 0.20, 0.24, fing=(0.3, -1, 0), palm=(-1, -0.3, 0))), "out"),
+    (10, {}), (12, J(body(0.09, 8, -10, chest=(-6, -10, 0), look=(8, 0)), arm_r=R(-0.02, 0.86, -0.30, pole=(-0.8, -0.2, -1)), arm_l=L(0.20, 0.44, 0.30), leg_r=FR(-0.10, 0.12, -0.13, 40), leg_l=FL(0.06, 0.14, 0.13, 20)), "inout"),
+    (14, J(body(-0.115, 44, 14, chest=(18, 14, 0), look=(16, 0)), STEP, arm_r=R(0.38, 0.115, -0.10, fing=(0.15, -1, 0), palm=(-1, -0.15, 0), pole=(-0.4, 0.3, -1)), arm_l=L(-0.14, 0.34, 0.38, pole=(-0.8, 0.4, 1))), "in"),
+    (30, {}), (46, J(body(-0.05, 18, 0, chest=(6, 0, 0), look=(4, 0)), STAND, arm_r=R(0.22, 0.24, -0.28), arm_l=GL), "inout")],
+   at=[("xy", 13.5, 5.5), (14, "handslot.r")], patch={"+events": [{"f": 11, "t": "vel", "x": 2.0}, {"f": 14, "t": "velMul", "x": 0.25}]}, smooth=False)
+TEMPLES = {"arm.r": R(0.055, 0.665, -0.265, fing=(-0.1, 0.75, 0.6), palm=(0.1, -0.5, 0.8), pole=(-0.2, -0.6, -1)), "arm.l": L(0.055, 0.665, 0.265, fing=(-0.1, 0.75, -0.6), palm=(0.1, -0.5, -0.8), pole=(-0.2, -0.6, 1))}
+mv("usmash", "Darwin_Smash_U", [
+    (6, J(body(-0.06, 12, chest=(6, 0, 0), look=(2, 0)), WIDE, {"fist.r": 0.05, "fist.l": 0.05}, TEMPLES, brain(1.15)), "out"),
+    (9, brain(1.22)), (13, J(body(-0.09, 18, chest=(8, 0, 0), look=(8, 0)), brain(1.1)), "inout"),
+    (16, J(body(0.0, -4, chest=(-6, 0, 0), look=(-6, 0)), brain(1.95), arm_r=R(0.02, 0.62, -0.48, palm=(0, 0.4, -1), fing=(0, 1, -0.3), pole=(-0.6, -0.8, -0.4)), arm_l=L(0.02, 0.62, 0.48, palm=(0, 0.4, 1), fing=(0, 1, 0.3), pole=(-0.6, -0.8, 0.4))), "in"),
+    (22, brain(1.85)), (38, J(brain(1.0), body(-0.035, 10, chest=(4, 0, 0), look=(2, 0)), arm_r=R(0.10, 0.38, -0.38), arm_l=L(0.12, 0.39, 0.38)), "inout")],
+   at=[("xy", 0.0, 22.5), ("xy", 0.0, 28.0), ("xy", 3.5, 18.0)])
+mv("dsmash", "Darwin_Smash_D", [
+    (7, J(body(0.0, -6, -62, chest=(-10, 0, 0), head=(-4, 44, 0)), carried(WIDE), FIST, arm_r=R(-0.02, 0.91, -0.29, pole=(-0.4, -0.3, -1), rel=1), arm_l=L(-0.02, 0.91, 0.29, pole=(-0.4, -0.3, 1), rel=1)), "out"),
+    (10, {}), (15, J(body(-0.135, 26, -78, chest=(10, 0, 0), head=(-20, 40, 0)), {"leg.r": FR(0.02, 0.043, -0.17, rel=0, yaw=-60), "leg.l": FL(0.10, 0.043, -0.02, rel=0, yaw=-60)}), "in"),
+    (15, J(arm_r=R(-0.34, 0.115, -0.13, fing=(-0.1, -1, 0), palm=(0, 0, 1), pole=(-0.8, 0.5, -0.3)), arm_l=L(0.36, 0.115, -0.13, fing=(0.1, -1, 0), palm=(0, 0, 1), pole=(0.8, 0.5, -0.3))), "in"),
+    (28, {}), (42, J(body(-0.05, 14, -20, chest=(4, 0, 0), look=(4, 0)), STAND, arm_r=GR, arm_l=GL), "inout")],
+   at=[(15, "handslot.l"), (15, "handslot.r"), ("xy", 12.5, 3.0), ("xy", -12.0, 3.0)], smooth=False)
+
+# --- aerials ------------------------------------------------------------------------------------------------------------------------------------------------
+SIDE_TAP = {"arm.r": R(0.06, 0.62, -0.30, fing=(-0.05, 0.72, 0.68), palm=(0.1, -0.68, 0.72), pole=(-0.2, -0.7, -1))}
+NAIR = [(4, J(body(0, 8, chest=(6, 0, 0), look=(4, 0)), TUCK, POINT, SIDE_TAP, brain(1.12), arm_l=L(0.14, 0.40, 0.34)), "out"),
+        (6, brain(1.3), "in"), (19, brain(1.2)), (26, J(AIR, brain(1.0), {"point.r": 0.4}), "inout")]
+mv("nair", "Darwin_Air_N", NAIR, air=True)
+mv("fair", "Darwin_Air_F", [
+    (8, J(body(0, -12, chest=(-10, 0, 0), look=(4, 0)), KNEEL_BACK, {"fist.r": -0.05, "fist.l": -0.05}, arm_r=R(-0.03, 0.91, -0.27, palm=(1, 0, 0.2), fing=(-0.1, 1, 0), pole=(-0.3, -0.4, -1)), arm_l=L(-0.03, 0.91, 0.27, palm=(1, 0, -0.2), fing=(-0.1, 1, 0), pole=(-0.3, -0.4, 1))), "out"),
+    (11, J(body(0, 6, chest=(4, 0, 0), look=(8, 0)), arm_r=R(0.24, 0.80, -0.24, palm=(0.6, -0.8, 0), fing=(0.8, 0.6, 0), pole=(-0.2, -0.3, -1)), arm_l=L(0.24, 0.80, 0.24, palm=(0.6, -0.8, 0), fing=(0.8, 0.6, 0), pole=(-0.2, -0.3, 1))), "in"),
+    (14, J(body(0, 34, chest=(16, 0, 0), look=(20, 0)), arm_r=R(0.36, 0.26, -0.12, palm=(-0.3, -1, 0), fing=(0.9, -0.5, 0), pole=(0, 0.3, -1)), arm_l=L(0.36, 0.26, 0.12, palm=(-0.3, -1, 0), fing=(0.9, -0.5, 0), pole=(0, 0.3, 1))), "linear"),
+    (20, J(arm_r=R(0.24, 0.17, -0.15, palm=(-0.8, -0.5, 0), fing=(0.5, -1, 0), pole=(0, 0.3, -1)), arm_l=L(0.24, 0.17, 0.15, palm=(-0.8, -0.5, 0), fing=(0.5, -1, 0), pole=(0, 0.3, 1)))), (32, AIR, "inout")],
+   at=[(11, "handslot.r"), (14, "handslot.r"), (14, "hand.r", 0)], air=True, smooth=False)
+mv("bair", "Darwin_Air_B", [
+    (5, J(body(0, 10, 28, chest=(4, 26, 0), look=(0, 6)), TUCK, FIST, arm_r=R(0.22, 0.44, 0.02, pole=(0.4, -0.5, -1)), arm_l=L(0.16, 0.45, 0.16, pole=(-0.4, -0.6, 1))), "out"),
+    (9, J(body(0, 8, -30, chest=(2, -30, 0), look=(4, -30)), {"leg.r": FR(-0.04, 0.10, -0.12, 26), "leg.l": FL(0.06, 0.12, 0.12, 16)}, arm_r=R(-0.36, 0.42, -0.22, pole=(-0.2, -0.3, -1), hand=(0, 0, 0)), arm_l=L(0.13, 0.46, 0.10, pole=(-0.2, -0.6, 1))), "in"),
+    (15, J(body(0, 8, -36, chest=(2, -34, 0), look=(4, -30)))), (26, AIR, "inout")], at=[(9, "hand.r", 1.0), (9, "lowerarm.r", 0.4)], air=True, smooth=False)
+mv("uair", "Darwin_Air_U", [
+    (4, J(body(0, 10, -14, chest=(6, -12, 0), look=(-8, 0)), TUCK, FIST, arm_r=R(0.10, 0.30, -0.30, pole=(-1, -0.2, -0.5)), arm_l=L(0.17, 0.44, 0.24)), "out"),
+    (7, J(body(0, 2, 0, chest=(-2, 0, 0), look=(-16, 0)), arm_r=R(0.18, 0.76, -0.26, fing=(0.1, 1, 0), palm=(-1, 0.1, 0), pole=(0.2, -0.6, -1))), "in"),
+    (9, J(body(0.01, -4, 8, chest=(-6, 8, 0), look=(-24, 0)), {"leg.r": FR(-0.04, 0.07, -0.12, 34), "leg.l": FL(0.0, 0.07, 0.12, 34)}, arm_r=R(0.035, 0.945, -0.235, fing=(0, 1, 0), palm=(-1, 0, 0.2), pole=(0.3, -0.4, -1)), arm_l=L(0.02, 0.30, 0.34)), "linear"),
+    (16, {}), (26, AIR, "inout")], at=[(7, "handslot.r"), (9, "handslot.r")], air=True, smooth=False)
+DOWNFISTS = {"arm.r": R(0.15, 0.145, -0.085, fing=(0, -1, 0.05), palm=(0, 0.05, 1), pole=(0.2, 0.2, -1)), "arm.l": L(0.15, 0.145, 0.085, fing=(0, -1, -0.05), palm=(0, 0.05, -1), pole=(0.2, 0.2, 1))}
+mv("dair", "Darwin_Air_D", [
+    (9, J(body(0, -4, chest=(-6, 0, 0), look=(10, 0)), TUCK, FIST, arm_r=R(0.02, 0.88, -0.30, pole=(-0.3, -0.4, -1)), arm_l=L(0.02, 0.88, 0.30, pole=(-0.3, -0.4, 1))), "out"),
+    (15, J(body(0, 22, chest=(16, 0, 0), look=(30, 0)), DOWNFISTS, leg_r=FR(-0.20, 0.17, -0.11, 60), leg_l=FL(-0.17, 0.16, 0.11, 60)), "in"), (30, {}), (42, AIR, "inout")],
+   at=[(15, "handslot.r"), (15, "hand.r", 0)], air=True, smooth=False)
+
+# --- specials -------------------------------------------------------------------------------------------------------------------------------------------------
+GUN = {"arm.r": R(0.215, 0.44, -0.13, fing=(0.35, -1, 0.05), palm=(0, 0.05, 1), pole=(-0.6, 0.1, -1)), "arm.l": L(0.27, 0.43, 0.03, fing=(0.4, -0.35, -1), palm=(-0.5, 0.8, -0.4), pole=(0, -0.5, 1)), "fist.r": 0.62, "fist.l": 0.35}
+KICK = J(GUN, arm_r=R(0.15, 0.475, -0.14, fing=(0.35, -1, 0.05), palm=(0, 0.05, 1), pole=(-0.6, 0.1, -1)), arm_l=L(0.21, 0.465, 0.03, fing=(0.4, -0.35, -1), palm=(-0.5, 0.8, -0.4), pole=(0, -0.5, 1)))
+mv("nspecial", "Darwin_Banana_Laser", [
+    (6, J(body(-0.03, 6, -14, chest=(2, -14, 0), look=(2, 0)), STAND, {"fist.r": 0.62}, arm_r=R(-0.08, 0.27, -0.30, pole=(-1, 0.2, -0.6)), arm_l=L(0.18, 0.38, 0.24)), "out"),
+    (14, J(body(-0.045, 10, 6, chest=(4, 6, 0), look=(4, 0)), WIDE, GUN), "inout"), (24, J(body(-0.055, 12, 6, chest=(6, 6, 0), look=(4, 0)))),
+    (31, {}), (34, J(body(-0.045, 0, 6, chest=(-6, 6, 0), look=(2, 0)), KICK), "in"), (41, J(body(-0.045, 9, 6, chest=(4, 6, 0), look=(4, 0)), GUN), "inout")], smooth=False)
+mv("sspecial", "Darwin_Banana_Toss", [
+    (11, J(body(-0.035, -4, -34, chest=(-4, -26, 0), look=(0, 0)), STEP, {"fist.r": 0.6}, arm_r=R(-0.17, 0.70, -0.44, pole=(-0.8, -0.8, -0.4)), arm_l=L(0.32, 0.46, 0.16)), "out"),
+    (17, J(body(-0.05, 18, 22, chest=(8, 22, 0), look=(4, 0)), {"fist.r": -0.1}, arm_r=R(0.36, 0.52, -0.08, fing=(1, -0.1, 0.1), palm=(0, -1, 0.3), pole=(-0.1, -0.4, -1)), arm_l=L(-0.06, 0.34, 0.36, pole=BACK_L)), "in"),
+    (22, J(body(-0.055, 22, 30, chest=(10, 26, 0), look=(4, 0)), arm_r=R(0.26, 0.32, 0.10, pole=(0, -0.2, -1))), "out")])
+PUNCHDOWN = J(body(-0.13, 42, 10, chest=(20, 10, 0), look=(20, 0)), WIDE, FIST, arm_r=R(0.27, 0.115, -0.12, fing=(0.1, -1, 0), palm=(-1, 0, 0), pole=(-0.5, 0.4, -1)), arm_l=L(0.05, 0.30, 0.38, pole=BACK_L))
+SPIKE = J(body(0.02, -12, chest=(-14, 0, 0), look=(-26, 0)), {"fist.r": 0.0, "fist.l": 0.0}, arm_r=R(0.13, 0.93, -0.24, fing=(-0.4, 1, 0), palm=(0.3, 1, 0), pole=(0.3, -0.4, -1)), arm_l=L(0.13, 0.93, 0.24, fing=(-0.4, 1, 0), palm=(0.3, 1, 0), pole=(0.3, -0.4, 1)),
+          leg_r=FR(-0.06, 0.07, -0.12, 38), leg_l=FL(-0.02, 0.065, 0.12, 36))
+ROCK = [(6, J(body(-0.02, 0, -16, chest=(-6, -14, 0), look=(10, 0)), FIST, arm_r=R(-0.06, 0.84, -0.34, pole=(-0.8, -0.3, -1)), arm_l=L(0.20, 0.42, 0.26)), "out"),
+        (13, PUNCHDOWN, "in"), (15, {}), (17, J(body(-0.10, 26, chest=(10, 0, 0), look=(0, 0)), {"fist.r": 0.1, "fist.l": 0.1}, arm_r=R(0.26, 0.30, -0.20, fing=(1, 0.4, 0), palm=(0, 1, 0)), arm_l=L(0.26, 0.30, 0.20, fing=(1, 0.4, 0), palm=(0, 1, 0))), "out"), (20, SPIKE, "in"), (30, {})]
+ROCK_EV = [{"f": 1, "t": "vel", "x": 0.0}, {"f": 14, "t": "proj", "id": "rock", "x": 9.0, "y": 4.0}, {"f": 19, "t": "vel", "y": 3.25}]
+mv("uspecial", "Darwin_Rock_Vault", ROCK + [(47, FALL, "inout")], at=[(13, "handslot.r")], patch={"helpless": True, "ledgeGrabFrom": 20, "airDrift": 0.6, "events": ROCK_EV}, smooth=False, recover=False, air=True)
+mv("uspecialAir", "Darwin_Rock_Vault_Air", [(0, AIR)] + [(f, J(k, {"leg.r": FR(0.03, 0.12, -0.14, 20), "leg.l": FL(0.06, 0.13, 0.14, 16)}) if f == 13 else k, *e) for f, k, *e in ROCK] + [(43, FALL, "inout")], at=[("xy", 6.0, 3.0)],
+   patch={"airDrift": 0.6, "ledgeGrabFrom": 20, "punch": True, "hitboxes": [dict(CHAR["moves"]["uspecial"]["hitboxes"][0])],
+          "events": [{"f": 1, "t": "vel", "x": 0.0, "y": 0.0}, {"f": 1, "t": "gravity", "v": 0.15}] + ROCK_EV[1:] + [{"f": 19, "t": "gravity", "v": 1}]}, smooth=False, recover=False, air=True)
+# the forge: down on one knee, the other fist hammering the gauntlet shut round the hand held out in front of him
+def flip(k):  # the pose in a mirror
+    out = {}
+    def m(v): return (v[0], v[1], -v[2])
+    for n, v in k.items():
+        o = n[:-1] + {"l": "r", "r": "l"}[n[-1]] if n.endswith((".l", ".r")) else n
+        if isinstance(v, dict):
+            v = dict(v)
+            for q in ("to", "pole", "palm", "fing", "aim", "aup"):
+                if q in v: v[q] = m(v[q])
+            if "rot" in v: v["rot"] = (v["rot"][0], -v["rot"][1], -v["rot"][2])
+            if "foot" in v: v["foot"] = (v["foot"][0], -v["foot"][1], -v["foot"][2])
+        out[o] = v
+    return out
+KNEE = {"leg.r": FR(-0.17, 0.085, -0.12, 55, pole=(1, -0.6, -0.2)), "leg.l": FL(0.15, 0.043, 0.15)}
+FORGE = J(body(-0.120, 20, 6, chest=(12, 4, 0), look=(26, 0)), KNEE, FIST, arm_r=R(0.23, 0.235, -0.13, fing=(1, 0.0, 0.25), palm=(-0.2, 0, 1), pole=(-0.6, -0.2, -1)))
+HI = J(FORGE, body(-0.115, 14, 12, chest=(6, 10, 0), look=(24, 0)), arm_l=L(0.20, 0.58, 0.22, pole=(-0.5, -0.3, 1)))
+HIT = J(FORGE, body(-0.125, 24, 0, chest=(16, 0, 0), look=(30, 0)), arm_l=L(0.27, 0.355, -0.02, fing=(0.5, -1, -0.2), palm=(-1, -0.4, 0), pole=(-0.1, 0.1, 1)))
+_BEATS = [20 + 16 * i for i in range(7)]
+_FORGE = [(0, STANCE), (8, HI, "inout")] + [k for b in _BEATS for k in ((b - 5, HI, "out"), (b, HIT, "in"), (b + 3, {}))] + [(120, HIT)]
+FORGE_PATCH = {"total": 157, "animAt": 120, "propFrom": 10, "propUntil": 119, "events": [{"f": 1, "t": "vel", "x": 0.0}, {"f": 120, "t": "gauntlet"}] + [{"f": b, "t": "fx", "id": "darwinForge", "x": 6.4, "y": 7.0, "v": 3} for b in _BEATS]}
+SHOW = [(0, HIT), (10, J(body(-0.02, -4, 10, chest=(-6, 8, 0), look=(-4, -8)), STAND, FIST, arm_r=R(0.14, 0.72, -0.34, pole=(-0.3, -1, -0.8)), arm_l=L(0.12, 0.32, 0.32)), "out"), (18, J(arm_r=R(0.17, 0.75, -0.33, pole=(-0.3, -1, -0.8)))), (36, STANCE, "inout")]
+def _then(p, a): return dict(p, animThen={"anim": a, "from": 120})
+mv("dspecial", "Darwin_Forge_R", _FORGE, frames=121, patch=_then(FORGE_PATCH, "dspecialEquip"), recover=False)
+mv("dspecialLeft", "Darwin_Forge_L", [(f, flip(k), *e) for f, k, *e in _FORGE], frames=121, patch=_then(FORGE_PATCH, "dspecialLeftEquip"), recover=False)
+mv("dspecialEquip", "Darwin_Forge_R_On", SHOW, frames=37, kind="special", from_stance=False, recover=False, viewOnly=True)
+mv("dspecialLeftEquip", "Darwin_Forge_L_On", [(f, flip(k) if f < 36 else k, *e) for f, k, *e in SHOW], frames=37, kind="special", from_stance=False, recover=False, viewOnly=True)
+PICK = J(body(-0.125, 44, 8, chest=(18, 8, 0), look=(26, 0)), WIDE, {"fist.r": 0.2}, arm_r=R(0.29, 0.13, -0.10, fing=(0.4, -1, 0.1), palm=(-0.3, 0, 1), pole=(-0.5, 0.3, -1)), arm_l=L(0.08, 0.22, 0.32))
+mv("hatPickup", "Darwin_Gun_Pickup", [(9, PICK, "inout"), (13, J({"fist.r": 0.62})), (22, J(body(-0.03, 6, 0, chest=(2, 0, 0), look=(2, 0)), STAND, arm_r=R(0.20, 0.44, -0.24, pole=(-0.5, -0.5, -1)), arm_l=GL), "inout")])
+
+# --- grabs and throws ----------------------------------------------------------------------------------------------------------------------------------------------
+HUG = {"arm.r": R(0.33, 0.44, -0.15, fing=(0.9, 0, 0.5), palm=(-0.5, 0, 1), pole=(-0.2, -0.4, -1)), "arm.l": L(0.33, 0.44, 0.15, fing=(0.9, 0, -0.5), palm=(-0.5, 0, -1), pole=(-0.2, -0.4, 1))}
+REACH = {"arm.r": R(0.37, 0.47, -0.20, fing=(1, 0, 0.1), palm=(0, 0, 1), pole=(-0.2, -0.4, -1)), "arm.l": L(0.37, 0.47, 0.20, fing=(1, 0, -0.1), palm=(0, 0, -1), pole=(-0.2, -0.4, 1))}
+SPREAD = {"arm.r": R(0.06, 0.46, -0.46, fing=(0.6, 0, -0.8), palm=(0.8, 0, 0.6), pole=(-1, -0.4, -0.2)), "arm.l": L(0.06, 0.46, 0.46, fing=(0.6, 0, 0.8), palm=(0.8, 0, -0.6), pole=(-1, -0.4, 0.2))}
+HOLDL = L(0.32, 0.46, 0.08, fing=(1, 0.1, -0.3), palm=(-0.3, 0, -1), pole=(-0.2, -0.5, 1))
+HOLD = J(body(-0.035, 6, -4, chest=(0, -2, 0), look=(2, 0)), WIDE, {"fist.l": 0.45, "fist.r": 0.2}, arm_l=HOLDL, arm_r=R(0.20, 0.38, -0.28))
+def grab(name, clip, pre, f, lean, legs, x, y, first=None, w=None):
+    keys = [] if first is None else [(0, first)]
+    keys += [(pre, J(body(-0.04 if first is None else -0.09, 6 if first is None else 26, 0, chest=(0, 0, 0), look=(2, 0)), WIDE if first is None else STEP, OPEN, SPREAD), "out"),
+             (f, J(body(-0.06 if first is None else -0.10, lean, 0, chest=(6, 0, 0), look=(2, 0)), legs, REACH), "in"), (f + 3, J(HUG, {"fist.r": 0.35, "fist.l": 0.35}), "out"),
+             (f + 11, J(body(-0.06, lean - 8, 0, chest=(6, 0, 0), look=(2, 0)))), (f + 19, J(body(-0.03, 10, -6, chest=(4, 0, 0), look=(2, 0)), STAND, LOOSE, arm_r=GR, arm_l=GL), "inout")]
+    mv(name, clip, keys, at=[("xy", x - 2.5, y), ("xy", x + 1.5, y)])
+grab("grab", "Darwin_Grab", 4, 7, 20, WIDE, 11.0, 12.0)
+grab("dashGrab", "Darwin_Grab_Dash", 5, 9, 30, STEP, 13.0, 11.0, RUNPOSE)
+grab("pivotGrab", "Darwin_Grab_Pivot", 4, 7, 26, WIDE, 11.5, 10.5, J(RUNPOSE, FEET))
+st("grabHold", "Darwin_Grab_Hold", 41, [(0, HOLD), (20, J(HOLD, body(-0.045, 8, -4, chest=(2, -2, 0), look=(3, 0)))), (40, HOLD)], loop=True)
+mv("pummel", "Darwin_Pummel", [(0, HOLD), (2, J(body(-0.035, 2, -20, chest=(-2, -14, 0), look=(2, 0)), {"fist.r": -0.12}, arm_r=R(0.04, 0.42, -0.42, palm=(1, 0, 0.3), fing=(0.1, 0, -1), pole=(-1, -0.3, -0.2))), "out"),
+    (4, J(body(-0.045, 11, 10, chest=(4, 10, 0), look=(4, 0)), arm_r=R(0.33, 0.37, -0.07, palm=(0.1, 0, 1), fing=(1, 0, 0.1), pole=(-0.2, -0.4, -1))), "in"), (7, J(arm_r=R(0.27, 0.36, 0.05, palm=(-0.4, 0, 1), fing=(1, 0, 0.5), pole=(0, -0.4, -1)))), (16, HOLD, "inout")], from_stance=False, recover=False)
+PH = {"f": 1, "x": 10.8, "y": 11.0, "vh": -0.5}
+def hold(*p): return [PH] + [{"f": f, "x": x, "y": y, "vh": -0.5} for f, x, y in p]
+FT = [(0, HOLD), (6, J(body(-0.05, 0, -30, chest=(-4, -24, 0), look=(2, 0)), STEP, {"fist.r": 1.0}, arm_r=R(-0.20, 0.38, -0.34, pole=(-1, 0.1, -0.5)), arm_l=L(0.32, 0.47, 0.12, fing=(1, 0.1, -0.3), palm=(-0.3, 0, -1))), "out"),
+      (10, J(body(-0.06, 18, 24, chest=(8, 24, 0), look=(2, 0)), arm_r=R(0.38, 0.48, -0.06, fing=(1, 0, 0), palm=(0, -1, 0), pole=(-0.2, -0.3, -1)), arm_l=L(0.02, 0.38, 0.38, pole=BACK_L), **{}), "in"), (18, {})]
+mv("fthrow", "Darwin_Throw_F", FT, from_stance=False, patch={"hold": hold((6, 11.0, 11.5), (10, 13.0, 11.8))})
+OVER = {"arm.r": R(-0.02, 0.93, -0.235, rel=1, pole=(0.2, -0.3, -1)), "arm.l": L(-0.02, 0.93, 0.235, rel=1, pole=(0.2, -0.3, 1))}
+SUPLEX = [(0, HOLD), (5, J(body(-0.11, 30, chest=(8, 0, 0), look=(6, 0)), WIDE, {"fist.r": 0.45, "fist.l": 0.45}, HUG), "out"),
+          (9, J(body(0.03, -28, chest=(-10, 0, 0), head=(-10, 0, 0)), OVER), "in"), (12, J(body(-0.06, -92, chest=(-14, 0, 0), head=(-14, 0, 0)), leg_r=FR(0.0, 0.05, -0.13, 30, rel=1), leg_l=FL(0.02, 0.05, 0.13, 30, rel=1)), "linear"),
+          (14, J(body(0.05, -128, chest=(6, 0, 0), head=(26, 0, 0)), leg_r=FR(0.08, 0.14, -0.12, 10, rel=1), leg_l=FL(0.09, 0.14, 0.12, 10, rel=1)), "linear"),
+          (20, J(body(0.13, -196, chest=(24, 0, 0), head=(30, 0, 0)), carried(TUCK), arm_r=R(0.20, 0.40, -0.26, rel=1), arm_l=L(0.20, 0.40, 0.26, rel=1)), "inout"),
+          (25, J(body(-0.10, -290, chest=(20, 0, 0), head=(14, 0, 0))), "linear"), (30, J(SQUASH, body(-0.10, -334, chest=(10, 0, 0), head=(-18, 0, 0))), "out"),
+          (40, J(STANCE, hips={"at": (0, -0.022, 0), "rot": (-351, -6, 0)}), "inout")]
+mv("bthrow", "Darwin_Throw_B", SUPLEX, from_stance=False, recover=False, smooth=False, contact=False, patch={"hold": hold((5, 10.0, 10.0), (9, 1.5, 25.0), (12, -9.5, 13.0), (14, -11.0, 3.0))})
+mv("uthrow", "Darwin_Throw_U", [(0, HOLD), (8, J(body(-0.13, 26, chest=(8, 0, 0), look=(0, 0)), WIDE, HUG, {"fist.r": 0.3, "fist.l": 0.3}), "out"),
+    (13, J(body(0.0, -6, chest=(-6, 0, 0), look=(-22, 0)), OPEN, arm_r=R(0.06, 0.93, -0.25, fing=(-0.5, 0.8, 0.3), palm=(0.2, 1, 0), pole=(0.2, -0.4, -1)), arm_l=L(0.06, 0.93, 0.25, fing=(-0.5, 0.8, -0.3), palm=(0.2, 1, 0), pole=(0.2, -0.4, 1))), "in"), (22, {}),
+    (31, J(body(-0.03, 8, chest=(4, 0, 0), look=(0, 0)), arm_r=R(0.10, 0.45, -0.40), arm_l=L(0.12, 0.46, 0.40)), "inout")], from_stance=False, patch={"hold": hold((8, 9.0, 8.5), (13, 3.0, 27.0), (16, 2.5, 30.0))})
+SLAM = J(body(-0.13, 42, chest=(18, 0, 0), look=(20, 0)), WIDE, arm_r=R(0.33, 0.16, -0.14, fing=(0.6, -1, 0.2), palm=(-0.4, -0.4, 1), pole=(-0.3, 0.3, -1)), arm_l=L(0.33, 0.16, 0.14, fing=(0.6, -1, -0.2), palm=(-0.4, -0.4, -1), pole=(-0.3, 0.3, 1)))
+mv("dthrow", "Darwin_Throw_D", [(0, HOLD), (4, J(body(-0.02, 0, -14, chest=(-4, -10, 0), look=(6, 0)), {"fist.r": 1.0}, arm_r=R(-0.02, 0.78, -0.36, pole=(-0.8, -0.3, -1))), "out"), (8, J(PUNCHDOWN, arm_l=L(0.33, 0.46, 0.16, fing=(1, 0.1, -0.3), palm=(-0.3, 0, -1))), "in"),
+    (14, J(body(0.17, 2, chest=(-4, 0, 0), look=(10, 0)), {"fist.r": 0.4, "fist.l": 0.4}, arm_r=R(0.24, 0.84, -0.22, pole=(0, -0.4, -1)), arm_l=L(0.24, 0.84, 0.22, pole=(0, -0.4, 1)), leg_r=FR(0.04, 0.22, -0.12, 24), leg_l=FL(0.02, 0.21, 0.12, 24)), "inout"),
+    (19, SLAM, "in"), (25, {}), (32, J(body(0.03, 4, chest=(0, 0, 0), look=(6, 0)), arm_r=R(0.12, 0.44, -0.40), arm_l=L(0.14, 0.45, 0.40), leg_r=FR(-0.03, 0.09, -0.13, 14), leg_l=FL(0.03, 0.09, 0.13, 14)), "out"), (39, SQUASH, "in")],
+   from_stance=False, smooth=False, patch={"total": 48, "hold": hold((8, 11.0, 12.0), (14, 8.5, 22.0), (19, 9.5, 0.6)), "throw": dict(CHAR["moves"]["dthrow"]["throw"], frame=19, releaseX=9.5, bury={"frames": 34, "perPercent": 0.15})})
+
+# --- down and back up ------------------------------------------------------------------------------------------------------------------------------------------------
+BACK = J(body(-0.17, -86, chest=(4, 0, 0), head=(20, 0, 0)), LOOSE, arm_r=R(0.02, 0.40, -0.46, pole=(-0.8, 0, -0.8), rel=1), arm_l=L(0.02, 0.40, 0.46, pole=(-0.8, 0, 0.8), rel=1),
+         leg_r=FR(0.05, 0.075, -0.15, 0, rel=1), leg_l=FL(0.03, 0.065, 0.15, 0, rel=1))
+FRONT = J(body(-0.15, 84, chest=(-6, 0, 0), head=(-44, 0, 0)), LOOSE, arm_r=R(0.33, 0.05, -0.34, palm=(0, -1, 0), fing=(1, 0, 0.4), pole=(-0.2, 0.2, -1)), arm_l=L(0.33, 0.05, 0.34, palm=(0, -1, 0), fing=(1, 0, -0.4), pole=(-0.2, 0.2, 1)),
+          leg_r=FR(-0.29, 0.10, -0.14, 78, pole=(0.3, -0.4, -1)), leg_l=FL(-0.28, 0.10, 0.14, 78, pole=(0.3, -0.4, 1)))
+SEATED = J(body(-0.185, -16, chest=(14, 0, 0), look=(4, 0)), LOOSE, arm_r=R(-0.15, 0.10, -0.30, palm=(0, -1, 0), fing=(-0.4, 0, -1), pole=(-1, 0.3, -0.4)), arm_l=L(-0.15, 0.10, 0.30, palm=(0, -1, 0), fing=(-0.4, 0, 1), pole=(-1, 0.3, 0.4)), leg_r=FR(0.20, 0.05, -0.15, -6), leg_l=FL(0.18, 0.05, 0.15, -6))
+PUSHUP = J(body(-0.05, 58, chest=(-4, 0, 0), look=(8, 0)), FIST, arm_r=R(0.33, 0.115, -0.24, fing=FI, palm=(-1, 0, 0), pole=(-0.8, 0.2, -1)), arm_l=L(0.33, 0.115, 0.24, fing=FI, palm=(-1, 0, 0), pole=(-0.8, 0.2, 1)), leg_r=FR(-0.20, 0.09, -0.14, 45), leg_l=FL(-0.18, 0.09, 0.14, 45))
+RISE = J(SQUASH, STAND)
+FLIPUP = [(0, BACK), (6, J(BACK, body(-0.10, -122, chest=(22, 0, 0), head=(34, 0, 0)), leg_r=FR(0.13, 0.18, -0.12, 0, rel=1), leg_l=FL(0.12, 0.18, 0.12, 0, rel=1), arm_r=R(0.14, 0.40, -0.30, rel=1), arm_l=L(0.14, 0.40, 0.30, rel=1)), "inout"),
+          (11, J(body(0.10, -190, chest=(30, 0, 0), head=(34, 0, 0))), "linear"), (15, J(carried(TUCK), body(0.10, -280, chest=(20, 0, 0), head=(10, 0, 0))), "linear")]
+def swipe(f0, f1):  # knuckles swept low across in front of him, out of a crouch he lands the roll in
+    return [(f0 - 2, J(carried(SQUASH), body(-0.105, -334, -26, chest=(10, -26, 0), head=(-16, 24, 0)), FIST, arm_r=R(0.02, 0.16, -0.44, pole=(-0.8, 0.2, -0.8), rel=0), arm_l=L(0.16, 0.18, 0.30, rel=0), leg_r=FR(-0.05, 0.043, -0.185), leg_l=FL(0.05, 0.043, 0.185)), "out"),
+            (f0, J(body(-0.115, -328, 14, chest=(16, 14, 0), head=(-16, -14, 0)), arm_r=R(0.36, 0.125, -0.10, pole=(0, 0.2, -1), rel=0)), "in"), (f1 + 3, J(body(-0.11, -330, 34, chest=(14, 30, 0), head=(-14, -34, 0)), arm_r=R(0.22, 0.14, 0.16, pole=(0.3, 0.2, -1), rel=0)), "out")]
+END = J(STANCE, hips={"at": (0, -0.022, 0), "rot": (-351, -6, 0)})
+mv("getupAttack", "Darwin_Getup_Attack", FLIPUP + swipe(18, 20) + [(50, END, "inout")], at=[(18, "handslot.r"), ("xy", -6.0, 5.0)], from_stance=False, recover=False, smooth=False)
+mv("getupAttackTrip", "Darwin_Getup_Trip", [(0, SEATED), (3, J(BACK, body(-0.13, -80, chest=(20, 0, 0), head=(34, 0, 0)), leg_r=FR(0.13, 0.18, -0.12, 0, rel=1), leg_l=FL(0.12, 0.18, 0.12, 0, rel=1)), "inout"),
+    (7, J(body(0.09, -186, chest=(30, 0, 0), head=(34, 0, 0)), arm_r=R(0.14, 0.40, -0.30, rel=1), arm_l=L(0.14, 0.40, 0.30, rel=1)), "linear"), (10, J(carried(TUCK), body(0.08, -286, chest=(20, 0, 0), head=(10, 0, 0))), "linear")] + swipe(13, 15) + [(46, END, "inout")],
+   at=[(13, "handslot.r"), ("xy", -8.0, 4.8)], from_stance=False, recover=False, smooth=False)
+mv("getupAttackDown", "Darwin_Getup_Pushup", [(0, FRONT), (8, J(FRONT, body(-0.15, 80, chest=(-2, 0, 0), head=(-46, 0, 0)), OPEN, arm_r=R(0.27, 0.06, -0.26, palm=(0, -1, 0), fing=(1, -0.1, 0.1), pole=(-0.6, 0.5, -1)), arm_l=L(0.27, 0.06, 0.26, palm=(0, -1, 0), fing=(1, -0.1, -0.1), pole=(-0.6, 0.5, 1))), "out"),
+    (14, J(PUSHUP, body(0.06, 54, chest=(-10, 0, 0), look=(4, 0)), arm_r=R(0.30, 0.22, -0.25), arm_l=L(0.30, 0.22, 0.25)), "inout"), (18, PUSHUP, "in"), (24, {}), (32, RISE, "inout"), (50, STANCE, "inout")],
+   at=[("xy", 3.0, 6.0)], from_stance=False, smooth=False)
+st("lie", "Darwin_Lie", 61, [(0, BACK), (30, J(BACK, chest={"rot": (8, 0, 0)})), (60, BACK)], loop=True, contact=True)
+st("lieFaceDown", "Darwin_Lie_Front", 61, [(0, FRONT), (30, J(FRONT, chest={"rot": (-2, 0, 0)})), (60, FRONT)], loop=True, contact=True)
+st("lieDown", "Darwin_Lie_Fall", 27, [(0, J(BACK, body(-0.03, -34, chest=(4, 0, 0), head=(16, 0, 0)))), (8, J(BACK, body(-0.18, -74, chest=(10, 0, 0), head=(28, 0, 0))), "in"), (13, J(BACK, body(-0.13, -84, chest=(4, 0, 0), head=(22, 0, 0))), "out"), (18, BACK, "in"), (26, BACK)], from_stance=False, recover=False, smooth=False)
+st("getUp", "Darwin_Get_Up", 27, [(0, BACK), (9, SEATED, "inout"), (17, RISE, "inout"), (26, STANCE, "out")], from_stance=False)
+st("getUpDown", "Darwin_Get_Up_Front", 27, [(0, FRONT), (8, PUSHUP, "inout"), (16, RISE, "inout"), (26, STANCE, "out")], from_stance=False)
+st("getUpTrip", "Darwin_Get_Up_Trip", 23, [(0, SEATED), (12, RISE, "inout"), (22, STANCE, "out")], from_stance=False)
+
+# --- the ledge --------------------------------------------------------------------------------------------------------------------------------------------------------
+HANG = J(body(0, -2, chest=(-4, 0, 0), look=(-14, 0)), {"fist.r": 0.55, "fist.l": 0.55}, brain(1.0), arm_r=R(0.17, 0.83, -0.20, fing=(1, 0.2, 0), palm=(0, -1, 0), pole=(-0.2, -0.6, -1)), arm_l=L(0.17, 0.83, 0.20, fing=(1, 0.2, 0), palm=(0, -1, 0), pole=(-0.2, -0.6, 1)), leg_r=FR(0.04, 0.09, -0.11, 24), leg_l=FL(-0.02, 0.065, 0.11, 34))
+HANG2 = J(HANG, body(-0.008, 0, chest=(-3, 0, 0), look=(-15, 0)), leg_r=FR(0.0, 0.07, -0.11, 32), leg_l=FL(0.02, 0.085, 0.11, 26))
+st(["hang", "ledgeWait"], "Darwin_Hang", 41, [(0, HANG), (20, HANG2), (40, HANG)], loop=True, air=True)
+mv("ledgeAttack", "Darwin_Ledge_Attack", [(0, J(body(-0.06, 54, chest=(8, 0, 0), look=(-6, 0)), FIST, arm_r=R(0.40, 0.18, -0.22), arm_l=L(0.40, 0.18, 0.22), leg_r=FR(0.0, 0.12, -0.13, 20), leg_l=FL(0.02, 0.12, 0.13, 20))),
+    (10, J(body(0.10, 30, chest=(8, 0, 0), look=(4, 0)), TUCK, arm_r=R(0.24, 0.22, -0.26), arm_l=L(0.26, 0.22, 0.26)), "inout"), (16, J(body(0.12, -4, -12, chest=(-8, -14, 0), look=(10, 0)), arm_r=R(-0.06, 0.88, -0.32, pole=(-0.8, -0.3, -1)), arm_l=L(0.20, 0.44, 0.28), leg_r=FR(0.0, 0.15, -0.13, 20), leg_l=FL(0.06, 0.16, 0.13, 14)), "out"),
+    (21, PUNCHDOWN, "in"), (32, {})], at=[(21, "handslot.r"), (21, "lowerarm.r", 0.3)], from_stance=False, smooth=False)
+
+# --- the supers and the portal ------------------------------------------------------------------------------------------------------------------------------------------
+DISC_R = [(12, J(body(-0.05, 8, 34, chest=(4, 30, 0), look=(8, 0)), STEP_R, {"fist.r": 0.3}, arm_r=R(0.20, 0.34, 0.12, fing=(0.6, 0, 1), palm=(0, -1, 0), pole=(0.4, -0.2, -1)), arm_l=L(0.04, 0.34, 0.38)), "out"),
+          (21, J(body(-0.08, 26, -10, chest=(12, -14, 0), look=(12, 0)), {"fist.r": -0.12}, arm_r=R(0.33, 0.28, -0.26, fing=(1, 0, -0.3), palm=(0, -1, 0), pole=(-0.2, 0, -1)), arm_l=L(-0.08, 0.36, 0.38, pole=BACK_L)), "in"), (30, {})]
+mv("super1", "Darwin_Super_Disc", DISC_R)
+mv("super2", "Darwin_Super_Twin_Discs", [(12, J(body(-0.04, 6, 0, chest=(2, 0, 0), look=(6, 0)), WIDE, {"fist.r": 0.3, "fist.l": 0.3}, arm_r=R(0.22, 0.38, -0.12, fing=(1, 0, 0.6), palm=(0, 0.6, 1)), arm_l=L(0.22, 0.38, 0.12, fing=(1, 0, -0.6), palm=(0, 0.6, -1))), "out"),
+    (17, J(body(-0.05, 4, -22, chest=(0, -20, 0), look=(6, 0)), arm_r=R(-0.02, 0.26, -0.38, pole=BACK_R), arm_l=L(0.24, 0.38, 0.18)), "out"),
+    (23, J(body(-0.07, 24, 16, chest=(10, 16, 0), look=(10, 0)), {"fist.r": -0.12}, arm_r=R(0.36, 0.34, -0.10, fing=(1, 0, 0), palm=(0, -1, 0), pole=(-0.1, 0, -1)), arm_l=L(0.02, 0.32, 0.36, pole=BACK_L)), "in"),
+    (36, J(body(-0.05, 6, 26, chest=(0, 22, 0), look=(6, 0)), arm_r=R(0.20, 0.36, -0.22), arm_l=L(-0.04, 0.26, 0.38, pole=BACK_L)), "inout"),
+    (44, J(body(-0.07, 24, -16, chest=(10, -16, 0), look=(10, 0)), {"fist.l": -0.12}, arm_l=L(0.36, 0.34, 0.10, fing=(1, 0, 0), palm=(0, -1, 0), pole=(-0.1, 0, 1)), arm_r=R(0.02, 0.32, -0.36, pole=BACK_R)), "in"), (54, {})])
+PORTAL = [(10, J(body(-0.02, 2, chest=(0, 0, 0), look=(2, 0)), STAND, POINT, TAP), "inout"), (14, J(brain(1.12), arm_r=R(0.24, 0.625, -0.10, fing=(-0.45, 0.88, 0.1), palm=(-0.88, -0.45, 0), pole=(0.1, -0.7, -1))), "in"),
+          (18, J(brain(1.0), body(-0.03, 0, -14, chest=(-4, -12, 0), look=(2, 0)), {"point.r": 0.0, "fist.r": -0.12}, arm_r=R(0.02, 0.56, -0.42)), "out"),
+          (22, J(body(-0.05, 14, 14, chest=(6, 14, 0), look=(2, 0)), STEP, arm_r=R(0.37, 0.56, -0.12, fing=(0.5, 1, 0), palm=(1, -0.4, 0), pole=(-0.2, -0.5, -1)), arm_l=L(-0.02, 0.34, 0.36, pole=BACK_L)), "in"), (44, {})]
+mv("breaker", "Darwin_Portal_Cast", PORTAL)
+mv("breakerThrow", "Darwin_Portal_Hold", [(0, J(PORTAL[-2][1]))], frames=45, from_stance=False)
+def _laugh(f0, f1, base, n, amp=0.012):
+    out, k = [], 0
+    for f in range(f0, f1, n):
+        out.append((f, J(base, body(base["hips"]["at"][1] + (amp if k % 2 else -amp), base["hips"]["rot"][0] + (-5 if k % 2 else 3), base["hips"]["rot"][1], chest=(-10 if k % 2 else -2, 0, 0), head=(-12 if k % 2 else -4, 0, 0))))); k += 1
+    return out
+EVIL = J(body(-0.02, -4, chest=(-6, 0, 0), head=(-8, 0, 0)), STAND, LOOSE, brain(1.0), arm_r=R(0.13, 0.45, -0.30), arm_l=L(0.24, 0.44, 0.17))
+LEVER = R(0.33, 0.555, -0.29, fing=(1, 0.2, 0), palm=(0, -1, 0.2), pole=(-0.3, -0.5, -1))
+MOVES.append({"move": "lair", "clip": "Darwin_Lair", "frames": 176, "from_stance": False, "recover": False, "viewOnly": True, "keys": [(0, EVIL)] + _laugh(6, 56, EVIL, 5) + [(68, J(body(-0.02, 6, 6, chest=(2, 6, 0), look=(4, -10)), {"fist.r": 0.1}, arm_r=LEVER), "inout"), (78, {"fist.r": 0.7}),
+    (92, J(body(-0.06, 20, 10, chest=(10, 8, 0), look=(10, -4)), arm_r=R(0.31, 0.37, -0.29, fing=(1, -0.2, 0), palm=(0, -1, 0.2), pole=(-0.3, 0, -1))), "in"), (108, {}), (118, J(EVIL, body(-0.01, -8, chest=(-10, 0, 0), head=(-12, 0, 0)), arm_r=R(0.08, 0.40, -0.40), arm_l=L(0.10, 0.41, 0.40)), "inout")] + _laugh(124, 172, J(EVIL, arm_r=R(0.08, 0.40, -0.40), arm_l=L(0.10, 0.41, 0.40)), 5) + [(175, {})]})
+
+# --- emotes ---------------------------------------------------------------------------------------------------------------------------------------------------------------
+CHIN = J(body(-0.01, 2, 8, chest=(0, 6, 0), look=(2, -14)), STAND, {"fist.l": 0.4, "fist.r": 0.45}, arm_l=L(0.19, 0.40, -0.10, fing=(0.2, 0.1, -1), palm=(-1, 0, 0), pole=(-0.2, -0.6, 1)), arm_r=R(0.255, 0.475, -0.02, fing=(-0.35, 0.8, 0.25), palm=(-0.9, -0.3, 0), pole=(0.1, -1, -0.5)))
+STROKE = J(CHIN, body(-0.01, 2, 8, chest=(0, 6, 0), look=(4, -14)), arm_r=R(0.27, 0.435, -0.02, fing=(-0.35, 0.8, 0.25), palm=(-0.9, -0.3, 0), pole=(0.1, -1, -0.5)))
+def tilt(p, r): return J(p, head={"rot": (p["head"]["rot"][0], p["head"]["rot"][1], r)})
+mv("tauntUp", "Darwin_Emote_Ponder", [(12, CHIN, "inout"), (19, STROKE, "inout"), (26, tilt(CHIN, 9), "inout"), (33, tilt(STROKE, 9), "inout"), (40, tilt(CHIN, 9), "inout"), (47, tilt(STROKE, 4), "inout")])
+mv("tauntDown", "Darwin_Emote_Eureka", [(8, J(body(-0.05, 14, chest=(8, 0, 0), look=(12, 0)), STAND, FIST), "inout"), (15, J(body(0.01, -6, chest=(-8, 0, 0), look=(-8, 0)), POINT, arm_r=R(0.10, 0.92, -0.25, fing=(0.05, 1, 0), palm=(-0.6, 0, 0.8), pole=(0.2, -0.6, -1)), arm_l=L(0.02, 0.30, 0.34)), "in"),
+    (24, J(arm_r=R(0.10, 0.90, -0.25, fing=(0.05, 1, 0), palm=(-0.6, 0, 0.8), pole=(0.2, -0.6, -1)))), (32, J(arm_r=R(0.10, 0.925, -0.25, fing=(0.05, 1, 0), palm=(-0.6, 0, 0.8), pole=(0.2, -0.6, -1)))), (42, {})], patch={"prop": "darwin_bulb", "propBone": "brain_dome", "propFrom": 14, "propUntil": 46})
+PNT = J(body(-0.01, -10, 6, chest=(-6, 6, 0), look=(-4, 0)), STAND, POINT, {"fist.l": 0.3}, arm_r=R(0.33, 0.56, -0.16, fing=(1, 0, 0), palm=(0, -1, 0.3), pole=(-0.2, -0.6, -1)), arm_l=L(0.17, 0.34, 0.14, fing=(0.2, 0, -1), palm=(-1, 0, 0), pole=(-0.4, -0.3, 1)))
+mv("tauntSide", "Darwin_Emote_Laugh", [(10, PNT, "inout")] + _laugh(14, 47, PNT, 4, 0.010))
+BOOK = J(body(-0.02, 6, chest=(4, 0, 0), look=(26, 0)), STAND, {"fist.l": 0.35, "fist.r": 0.1}, arm_l=L(0.24, 0.42, 0.10, fing=(0.6, 0.5, -0.5), palm=(-0.6, 0.8, 0), pole=(-0.2, -0.8, 1)), arm_r=R(0.24, 0.45, -0.13, fing=(0.6, 0.4, 0.7), palm=(0, -0.8, 0.6), pole=(-0.2, -0.6, -1)))
+mv("tauntLeft", "Darwin_Emote_Book", [(9, J(body(-0.01, 4, 14, chest=(0, 12, 0), look=(4, 0)), STAND, {"fist.l": 0.4}, arm_l=L(-0.18, 0.30, 0.24, pole=(-0.8, 0.2, 1)), arm_r=GR), "inout"), (20, BOOK, "inout"), (34, J(arm_r=R(0.26, 0.47, -0.02, fing=(0.5, 0.3, 0.9), palm=(0, -0.9, 0.4), pole=(-0.2, -0.6, -1)))),
+    (40, J(BOOK, body(-0.02, 8, chest=(6, 0, 0), look=(32, 0))), "inout"), (58, {}), (69, J(body(-0.01, 4, 14, chest=(0, 12, 0), look=(2, 0)), arm_l=L(-0.18, 0.30, 0.24, pole=(-0.8, 0.2, 1)), arm_r=GR), "inout")], patch={"prop": "darwin_book", "propBone": "hand.l", "propFrom": 9, "propUntil": 68})
+
+# --- dodges -----------------------------------------------------------------------------------------------------------------------------------------------------------------
+BALL = J(FIST, brain(1.0), arm_r=R(0.17, 0.33, -0.23, pole=(-0.3, 0, -1), rel=1), arm_l=L(0.18, 0.34, 0.23, pole=(-0.3, 0, 1), rel=1), leg_r=FR(0.13, 0.19, -0.13, 16, rel=1), leg_l=FL(0.12, 0.18, 0.13, 16, rel=1))
+PATH = {45: -0.06, 90: 0.14, 135: 0.27, 180: 0.24, 225: 0.06, 270: -0.06}
+TU = (-0.10, 30, dict(chest=(24, 0, 0), spine=(14, 0, 0), head=(16, 0, 0)))
+for nm, cl, n, s in (("roll", "Darwin_Tuck_Roll", 31, 1), ("rollBack", "Darwin_Tuck_Roll_Back", 31, -1), ("techRoll", "Darwin_Tech_Roll", 31, 1), ("techRollBack", "Darwin_Tech_Roll_Back", 31, -1), ("ledgeRoll", "Darwin_Ledge_Roll", 33, 1)):
+    MOVES.append(somersault(nm, [nm], cl, n, s, STANCE, BALL, J(SQUASH, STAND), PATH, TU))
+PHASE = J(body(0, 10, chest=(8, 0, 0), look=(6, 0)), FIST, arm_r=R(0.06, 0.30, -0.30, pole=(-1, 0, -0.7)), arm_l=L(0.08, 0.31, 0.30, pole=(-1, 0, 0.7)), leg_r=FR(0.11, 0.19, -0.11, 16), leg_l=FL(0.10, 0.18, 0.11, 16))
+st("airDodge", "Darwin_Phase_Shift", 31, [(0, AIR), (4, PHASE, "out"), (20, J(PHASE, body(0, 7, chest=(6, 0, 0), look=(6, 0)))), (30, FALL, "inout")], air=True)
+
+# --- the moves no input reaches any more, and the ones that share a clip ------------------------------------------------------------------------------------------------
+SAME = {"nairPlain": "nair", "gsFThrow": "fthrow", "gsBThrow": "bthrow", "gsUThrow": "uthrow", "gsDThrow": "dthrow", "counterHit": "jab2", "breakerPalm": "jab2", "breakerKick": "jab1", "breakerChop": "ftilt",
+        "breakerFinish": "jab3", "breakerMate": "breaker", "nspecialAmp": "jab3", "sspecialAmp": "breaker", "uspecialAmp": "usmash", "dspecialAmp": "nair", "burst": "usmash"}
+
+# --- everything else he does ----------------------------------------------------------------------------------------------------------------------------------------------
+from states_more import more_states
+ARMS = {"CROSS_R": R(0.22, 0.50, 0.05, pole=(0, -0.7, -1)), "CROSS_L": L(0.27, 0.52, -0.05, pole=(0, -0.7, 1)), "UP_R": R(0.02, 0.90, -0.29, pole=(-0.3, -0.4, -1)), "UP_L": L(0.02, 0.90, 0.29, pole=(-0.3, -0.4, 1)),
+        "OUT_R": R(-0.05, 0.56, -0.52, pole=(-1, -0.5, -0.3)), "OUT_L": L(-0.05, 0.56, 0.52, pole=(-1, -0.5, 0.3)), "DOWN_R": R(0.08, 0.25, -0.35), "DOWN_L": L(0.10, 0.26, 0.35), "TUCK_R": R(0.17, 0.32, -0.25), "TUCK_L": L(0.19, 0.33, 0.25),
+        "PUSH_R": R(0.33, 0.52, -0.17, fing=(0.4, 1, 0), palm=(1, -0.3, 0)), "PUSH_L": L(0.33, 0.52, 0.17, fing=(0.4, 1, 0), palm=(1, -0.3, 0)), "FLOOR_R": R(0.28, 0.115, -0.26, pole=(-0.7, 0.3, -1)), "FLOOR_L": L(0.28, 0.115, 0.26, pole=(-0.7, 0.3, 1))}
+FIDGET = (71, [(14, J(body(-0.02, 4, chest=(-2, 0, 0), look=(2, 0)), FIST, arm_r=R(0.20, 0.44, -0.07, fing=(0.2, 0, 1), palm=(-1, 0, 0.2)), arm_l=L(0.17, 0.44, 0.24)), "inout"), (20, J(arm_r=R(0.24, 0.46, -0.13, fing=(0.2, 0, 1), palm=(-1, 0, 0.2)), arm_l=L(0.20, 0.45, 0.07, fing=(0.2, 0, -1), palm=(-1, 0, -0.2)))),
+    (26, J(arm_r=R(0.20, 0.44, -0.07, fing=(0.2, 0, 1), palm=(-1, 0, 0.2)), arm_l=L(0.24, 0.46, 0.13, fing=(0.2, 0, -1), palm=(-1, 0, -0.2)))), (32, J(arm_r=R(0.24, 0.46, -0.13, fing=(0.2, 0, 1), palm=(-1, 0, 0.2)), arm_l=L(0.20, 0.45, 0.07, fing=(0.2, 0, -1), palm=(-1, 0, -0.2)))), (46, J(body(-0.02, 2, chest=(-4, 0, 0), look=(-4, 0)), GR and {}, arm_r=GR, arm_l=GL), "inout"), (70, STANCE, "inout")])
+_mine = {s for m in MOVES for s in m.get("state", [])}
+for m in more_states("Darwin", ARMS, 1.25, base=J(LOOSE, brain(1.0), head={"rot": (-4, 0, 0)}), hang=HANG, fidget=FIDGET):
+    if not set(m["state"]) & _mine: MOVES.append(m)
+st("fallSpecial", "Darwin_Fall_Helpless", 31, [(0, FALL), (15, J(FALL2, body(0, 6, chest=(8, 0, 0), look=(18, 0)))), (30, FALL)], loop=True, air=True)
+MOVES[:] = [m for i, m in enumerate(MOVES) if not ("state" in m and any(set(m["state"]) & set(n.get("state", [])) for n in MOVES[i + 1:]))]
+st("thrownUp", "Darwin_Thrown_Up", 25, [(0, J(body(0, -30, chest=(-12, 0, 0), head=(16, 0, 0)), LOOSE, arm_r=R(0.10, 0.30, -0.42, rel=1), arm_l=L(0.10, 0.30, 0.42, rel=1), leg_r=FR(0.08, 0.08, -0.13, 20, rel=1), leg_l=FL(0.04, 0.07, 0.13, 20, rel=1))), (12, body(0, -36, chest=(-14, 0, 0), head=(20, 0, 0))), (24, body(0, -30, chest=(-12, 0, 0), head=(16, 0, 0)))], loop=True, air=True)
+st("initialDash", "Darwin_Dash_Start", 13, [(0, STANCE), (4, J(BRACE, STAND, body(-0.07, 32, chest=(8, 0, 0), look=(4, 0))), "inout"), (8, RUN[5][1], "inout"), (12, RUN[0][1], "in")], from_stance=False)
+st("runStart", "Darwin_Run_Start", 15, [(0, STANCE), (5, J(BRACE, STAND, body(-0.07, 32, chest=(8, 0, 0), look=(4, 0))), "inout"), (10, RUN[5][1], "inout"), (14, RUN[0][1], "in")], from_stance=False)
+st("dashTurn", "Darwin_Dash_Turn", 13, [(0, RUN[2][1]), (3, J(BRACE, body(-0.09, 30, -20, chest=(8, 0, 0), look=(4, 10))), "out"), (8, RUN[5][1], "inout"), (12, RUN[0][1], "in")], from_stance=False)
+MOVES[:] = [m for i, m in enumerate(MOVES) if not ("state" in m and any(set(m["state"]) & set(n.get("state", [])) for n in MOVES[i + 1:]))]
+finish(MOVES, STANCE, AIR, keep=("breakerThrow",))

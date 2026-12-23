@@ -640,6 +640,76 @@
           "layerVolume": 0.4
         }
       }
+    },
+    "echo": {
+      "_note": "Echo: everything he lands is sound, violet (docs/echo-moveset.md); his arcs and rings are drawn in EffectsView.Echo.cs.",
+      "attack": {
+        "spark": "magic",
+        "glint": "#e6c8ff",
+        "trail": "#a64dff",
+        "trailRim": "#e6c8ff",
+        "trailStyle": "twotone",
+        "swing": "swing_strike"
+      },
+      "moves": {
+        "jab1": {
+          "spark": "magic",
+          "swing": "swing_light"
+        },
+        "jab2": {
+          "spark": "magic",
+          "swing": "swing_light"
+        },
+        "dtilt": {
+          "spark": "magic",
+          "swing": "swing_light"
+        },
+        "fsmash": {
+          "spark": "magic",
+          "layer": "mat_magic",
+          "layerVolume": 0.5
+        },
+        "usmash": {
+          "spark": "magic",
+          "layer": "mat_magic",
+          "layerVolume": 0.5
+        },
+        "dsmash": {
+          "spark": "magic",
+          "layer": "mat_magic",
+          "layerVolume": 0.5
+        },
+        "dair": {
+          "spark": "magic",
+          "layer": "mat_magic",
+          "layerVolume": 0.5
+        },
+        "dspecial": {
+          "spark": "magic",
+          "layer": "mat_magic",
+          "layerVolume": 0.5
+        },
+        "proj:sonicBeam": {
+          "spark": "magic",
+          "layer": "mat_magic",
+          "layerVolume": 0.5
+        },
+        "proj:barrageWave": {
+          "spark": "magic",
+          "layer": "mat_magic",
+          "layerVolume": 0.5
+        },
+        "super2Slam": {
+          "spark": "magic",
+          "layer": "mat_magic",
+          "layerVolume": 0.5
+        },
+        "breaker": {
+          "spark": "magic",
+          "layer": "mat_magic",
+          "layerVolume": 0.5
+        }
+      }
     }
   }
 }

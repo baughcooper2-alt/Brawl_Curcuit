@@ -257,13 +257,15 @@ Shader "BrawlCircuit/Toon"
                     tn.xy *= _BumpAmt;
                     n = normalize(tn.x * normalize(i.wt) + tn.y * normalize(i.wb) + max(tn.z, 0.05) * n);
                 }
-                float ao = 1, gloss = 1, metalMap = 1;
+                float ao = 1, gloss = 1, metalMap = 1, lamp = 0;
                 if (_OrmAmt > 0)
                 {
                     float3 orm = tex2D(_OrmMap, i.uv).rgb; // r occlusion, g roughness, b metal (glTF)
                     ao = lerp(1, orm.r, _OrmAmt);
                     gloss = lerp(1, saturate(1.15 - orm.g), _OrmAmt);
                     metalMap = lerp(1, orm.b, _OrmAmt);
+                    // full metal with no roughness at all, which no painted surface is: a lamp, giving its own light
+                    lamp = smoothstep(0.86, 0.96, orm.b) * (1 - smoothstep(0.05, 0.14, orm.g)) * _OrmAmt;
                 }
                 float3 L = normalize(_WorldSpaceLightPos0.xyz);
                 float nl = saturate(dot(n, L));
@@ -312,6 +314,7 @@ Shader "BrawlCircuit/Toon"
                      + _BC_StageRim.rgb * _BC_StageRim.a * pow(fres, 3.0) * face * 0.35;
                 lit += _Rim.rgb * rim * 1.1 * (1 + 0.5 * _BC_Fill) + _Emission.rgb;
                 lit += spotRim * 0.7; // (a spotlight on a fighter: its edges catch it)
+                if (lamp > 0) lit = lerp(lit, c * (1.45 + 0.2 * sin(_Time.y * 3.1)) + 0.06, lamp); // (breathing slowly)
                 // far out: a little more contrast round the middle tones
                 if (_BC_Fill > 0) lit = lerp(lit, saturate((lit - 0.42) * 1.16 + 0.42), _BC_Fill * 0.6);
                 if (_Dissolve > 0) lit += _DissolveGlow.rgb * (1 - saturate(edge / 0.05)) * 1.5; // the glowing edge

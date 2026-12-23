@@ -453,6 +453,7 @@ namespace BrawlCircuit.View
                         e.halo.SetColor("_Color", new Color(e.color.r, e.color.g, e.color.b, 0.3f + 0.15f * Mathf.Sin(time * 9)));
                         break;
                     }
+                    case string v when EchoShot(v): MoveEchoShot(e, p, pd, x, y, time); break; // Echo's
                     case "smokering":
                     {
                         // faces the camera, turned a little the way it's going; widens and thins out as it drifts
@@ -746,6 +747,7 @@ namespace BrawlCircuit.View
                 Mats.Primitive(PrimitiveType.Sphere, e.go.transform, e.core).transform.localScale = Vector3.one * e.r * 1.1f;
                 return e;
             }
+            if (EchoShot(e.visual)) { MakeEchoShot(e, p); return e; } // Echo's (ProjectilesView.Echo.cs)
             if (e.visual == "smokering")
             {
                 e.halo = Mats.Unlit(new Color(e.color.r, e.color.g, e.color.b, 0.75f));

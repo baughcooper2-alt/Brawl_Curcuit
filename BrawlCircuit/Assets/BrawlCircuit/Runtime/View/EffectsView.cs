@@ -1572,6 +1572,8 @@ namespace BrawlCircuit.View
             if (KnightFx(w, e)) return; // the Knight's own (EffectsView.Extra.cs)
             if (GrudgeEvent(w, e)) return; // her claws, honey and bees (EffectsView.Grudge.cs)
             if (KaiserEvent(w, e)) return; // his recon gear (EffectsView.Kaiser.cs)
+            if (EchoFx(e)) return; // Echo's (EffectsView.Echo.cs)
+            if (KitFx(e)) return; // Darwin's and Koko's colours (EffectsView.DarwinKoko.cs)
             if (OnMoveEvent(w, e)) return; // Darwin's and Koko's, the Surge Meter's (EffectsView.Moves.cs)
             float x = (float)e.x, y = (float)e.y;
             if (MotionEvent(e, x, y)) return; // grab releases, platform drops, leaving the respawn platform (EffectsView.Motion.cs)
@@ -2612,6 +2614,13 @@ namespace BrawlCircuit.View
             var view = PlaceKoLayer();
             float h = view.height / 2, halfW = view.width / 2 / h;
             var at = new Vector2(Mathf.Clamp(((float)e.x - view.center.x) / h, -halfW + 0.1f, halfW - 0.1f), Mathf.Clamp(((float)e.y - view.center.y) / h, -0.9f, 0.9f));
+
+            if (Ko3D(at, back, halfW)) // the 3D bursts (EffectsView.Ko3D.cs); the flat blast below only without their shader
+            {
+                if (VoidBody(f)) VoidKo(at);
+                shakeRequest = 6;
+                return;
+            }
 
             // Impact: a hot white pop fading out through the player's colour (stacked
             // discs make a soft-edged glow), then shock rings.

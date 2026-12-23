@@ -3,7 +3,8 @@
     "darwin",
     "duddud",
     "kaiser",
-    "grudge"
+    "grudge",
+    "echo"
   ],
   "extras": [
     "vanta",
@@ -50,5 +51,5 @@
     "redrock",
     "nightshift"
   ],
-  "_hiddenStages": "The real maps, taken out of the stage select for now (still loaded through extraStages): move them back into 'stages' to bring them back."
+  "_hiddenStages": "The real maps, taken out of the game while they are being upgraded (their files are kept, still loaded through extraStages so saved setups resolve): move them back into 'stages' to bring them back."
 }

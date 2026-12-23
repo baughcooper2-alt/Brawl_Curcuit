@@ -1,1577 +1,1753 @@
 {
  "clips": {
-  "DudDud_Air": {
-   "flip": 4.4,
-   "flip_at": 12,
-   "flip_bone": "tail.05",
-   "jolt": 0.7,
-   "jolt_at": 24,
-   "jolt_bone": "tail.05"
+  "Koko_Air": {
+   "flip": 0.5,
+   "flip_at": 10,
+   "flip_bone": "upperleg.r",
+   "jolt": 0.1,
+   "jolt_at": 20,
+   "jolt_bone": "upperleg.r"
   },
-  "DudDud_AirDodge": {
-   "flip": 33.6,
-   "flip_at": 14,
-   "flip_bone": "hand.l",
-   "jolt": 22.3,
-   "jolt_at": 22,
-   "jolt_bone": "gun.r"
-  },
-  "DudDud_BAir": {
-   "flip": 172.2,
-   "flip_at": 3,
-   "flip_bone": "mech_forearm.l",
-   "jolt": 180.0,
-   "jolt_at": 3,
-   "jolt_bone": "mech_claw.l"
-  },
-  "DudDud_BThrow": {
-   "flip": 95.8,
-   "flip_at": 24,
-   "flip_bone": "mech_upper.l",
-   "jolt": 93.5,
-   "jolt_at": 3,
-   "jolt_bone": "mech_upper.r"
-  },
-  "DudDud_Breaker": {
-   "flip": 102.6,
-   "flip_at": 9,
-   "flip_bone": "mech_upper.l",
-   "jolt": 102.5,
-   "jolt_at": 10,
-   "jolt_bone": "mech_upper.l"
-  },
-  "DudDud_BreakerCall": {
-   "flip": 37.3,
-   "flip_at": 11,
-   "flip_bone": "mech_claw.r",
-   "jolt": 37.3,
-   "jolt_at": 12,
-   "jolt_bone": "mech_forearm.r"
-  },
-  "DudDud_BreakerShot": {
-   "flip": 46.2,
+  "Koko_Air_B": {
+   "flip": 86.1,
    "flip_at": 0,
-   "flip_bone": "lowerarm.r",
-   "jolt": 32.5,
+   "flip_bone": "OuterTip.R",
+   "jolt": 97.2,
+   "jolt_at": 9,
+   "jolt_bone": "Socket_ClipBay.L"
+  },
+  "Koko_Air_D": {
+   "flip": 54.4,
+   "flip_at": 0,
+   "flip_bone": "OuterTip.L",
+   "jolt": 59.4,
+   "jolt_at": 12,
+   "jolt_bone": "ServoLower.L"
+  },
+  "Koko_Air_F": {
+   "flip": 112.6,
+   "flip_at": 8,
+   "flip_bone": "ServoUpper.L",
+   "jolt": 109.3,
+   "jolt_at": 9,
+   "jolt_bone": "foot.r"
+  },
+  "Koko_Air_N": {
+   "flip": 111.3,
+   "flip_at": 0,
+   "flip_bone": "OuterTip.L",
+   "jolt": 102.8,
+   "jolt_at": 8,
+   "jolt_bone": "Socket_ClipBay.L"
+  },
+  "Koko_Air_U": {
+   "flip": 89.6,
+   "flip_at": 20,
+   "flip_bone": "tail.11",
+   "jolt": 83.1,
+   "jolt_at": 21,
+   "jolt_bone": "tail.11"
+  },
+  "Koko_Captured": {
+   "flip": 5.7,
+   "flip_at": 28,
+   "flip_bone": "upperarm.l",
+   "jolt": 1.6,
+   "jolt_at": 20,
+   "jolt_bone": "upperarm.l"
+  },
+  "Koko_CapturedHit": {
+   "flip": 16.3,
+   "flip_at": 0,
+   "flip_bone": "upperarm.r",
+   "jolt": 9.9,
    "jolt_at": 1,
    "jolt_bone": "upperarm.r"
   },
-  "DudDud_BreakerThrow": {
-   "flip": 38.1,
-   "flip_at": 14,
-   "flip_bone": "mech_forearm.l",
-   "jolt": 41.9,
-   "jolt_at": 15,
-   "jolt_bone": "mech_forearm.l"
-  },
-  "DudDud_Burst": {
-   "flip": 96.9,
-   "flip_at": 0,
-   "flip_bone": "upperarm.l",
-   "jolt": 90.4,
-   "jolt_at": 1,
-   "jolt_bone": "upperarm.l"
-  },
-  "DudDud_Captured": {
-   "flip": 5.5,
-   "flip_at": 8,
-   "flip_bone": "upperarm.l",
-   "jolt": 6.0,
-   "jolt_at": 9,
-   "jolt_bone": "lowerarm.l"
-  },
-  "DudDud_CapturedHit": {
-   "flip": 16.9,
-   "flip_at": 0,
-   "flip_bone": "mech_claw.r",
-   "jolt": 10.7,
-   "jolt_at": 1,
-   "jolt_bone": "mech_upper.r"
-  },
-  "DudDud_CounterHit": {
-   "flip": 129.8,
-   "flip_at": 4,
-   "flip_bone": "mech_upper.l",
-   "jolt": 129.8,
+  "Koko_Core_Shock": {
+   "flip": 174.5,
+   "flip_at": 5,
+   "flip_bone": "OuterTip.L",
+   "jolt": 237.1,
    "jolt_at": 5,
-   "jolt_bone": "mech_upper.l"
+   "jolt_bone": "OuterTip.R"
   },
-  "DudDud_Crouch": {
+  "Koko_Crawl": {
+   "flip": 9.6,
+   "flip_at": 30,
+   "flip_bone": "upperarm.r",
+   "jolt": 7.8,
+   "jolt_at": 16,
+   "jolt_bone": "lowerleg.r"
+  },
+  "Koko_Crouch": {
    "flip": 0.2,
    "flip_at": 10,
-   "flip_bone": "upperarm.l",
+   "flip_bone": "upperarm.r",
    "jolt": 0.0,
    "jolt_at": 20,
-   "jolt_bone": "upperarm.l"
-  },
-  "DudDud_CrouchDown": {
-   "flip": 22.7,
-   "flip_at": 0,
-   "flip_bone": "lowerarm.r",
-   "jolt": 6.5,
-   "jolt_at": 1,
-   "jolt_bone": "lowerarm.r"
-  },
-  "DudDud_CrouchUp": {
-   "flip": 27.5,
-   "flip_at": 0,
-   "flip_bone": "gun.l",
-   "jolt": 14.4,
-   "jolt_at": 1,
-   "jolt_bone": "upperarm.l"
-  },
-  "DudDud_DAir": {
-   "flip": 178.5,
-   "flip_at": 12,
-   "flip_bone": "tail.02",
-   "jolt": 204.5,
-   "jolt_at": 12,
-   "jolt_bone": "tail.02"
-  },
-  "DudDud_DJump": {
-   "flip": 72.8,
-   "flip_at": 0,
-   "flip_bone": "tail.05",
-   "jolt": 53.7,
-   "jolt_at": 6,
-   "jolt_bone": "tail.05"
-  },
-  "DudDud_DSmash": {
-   "flip": 130.4,
-   "flip_at": 12,
-   "flip_bone": "mech_upper.r",
-   "jolt": 146.3,
-   "jolt_at": 13,
-   "jolt_bone": "mech_upper.r"
-  },
-  "DudDud_DSpecial": {
-   "flip": 135.0,
-   "flip_at": 0,
-   "flip_bone": "tail.05",
-   "jolt": 143.5,
-   "jolt_at": 1,
-   "jolt_bone": "mech_upper.l"
-  },
-  "DudDud_DThrow": {
-   "flip": 92.7,
-   "flip_at": 1,
-   "flip_bone": "gun.r",
-   "jolt": 85.9,
-   "jolt_at": 1,
-   "jolt_bone": "gun.r"
-  },
-  "DudDud_DTilt": {
-   "flip": 81.4,
-   "flip_at": 0,
-   "flip_bone": "mech_upper.l",
-   "jolt": 61.5,
-   "jolt_at": 1,
-   "jolt_bone": "mech_forearm.l"
-  },
-  "DudDud_DashAttack": {
-   "flip": 105.2,
-   "flip_at": 0,
-   "flip_bone": "gun.r",
-   "jolt": 97.3,
-   "jolt_at": 1,
-   "jolt_bone": "gun.r"
-  },
-  "DudDud_DashGrab": {
-   "flip": 78.1,
-   "flip_at": 8,
-   "flip_bone": "mech_upper.l",
-   "jolt": 78.0,
-   "jolt_at": 9,
-   "jolt_bone": "mech_upper.l"
-  },
-  "DudDud_DashTurn": {
-   "flip": 147.0,
-   "flip_at": 0,
-   "flip_bone": "tail.05",
-   "jolt": 129.2,
-   "jolt_at": 1,
-   "jolt_bone": "tail.05"
-  },
-  "DudDud_Dizzy": {
-   "flip": 6.8,
-   "flip_at": 9,
-   "flip_bone": "gun.r",
-   "jolt": 6.8,
-   "jolt_at": 9,
-   "jolt_bone": "hand.r"
-  },
-  "DudDud_FAir": {
-   "flip": 115.7,
-   "flip_at": 12,
-   "flip_bone": "mech_upper.l",
-   "jolt": 133.4,
-   "jolt_at": 13,
-   "jolt_bone": "mech_forearm.l"
-  },
-  "DudDud_FSmash": {
-   "flip": 167.5,
-   "flip_at": 2,
-   "flip_bone": "mech_forearm.l",
-   "jolt": 169.6,
-   "jolt_at": 2,
-   "jolt_bone": "mech_upper.l"
-  },
-  "DudDud_FThrow": {
-   "flip": 92.7,
-   "flip_at": 1,
-   "flip_bone": "gun.r",
-   "jolt": 99.9,
-   "jolt_at": 3,
-   "jolt_bone": "mech_upper.r"
-  },
-  "DudDud_FTilt": {
-   "flip": 134.3,
-   "flip_at": 9,
-   "flip_bone": "mech_claw.r",
-   "jolt": 158.1,
-   "jolt_at": 10,
-   "jolt_bone": "mech_upper.r"
-  },
-  "DudDud_Fall": {
-   "flip": 2.1,
-   "flip_at": 8,
-   "flip_bone": "tail.05",
-   "jolt": 0.5,
-   "jolt_at": 18,
-   "jolt_bone": "tail.05"
-  },
-  "DudDud_FallSpecial": {
-   "flip": 3.3,
-   "flip_at": 2,
-   "flip_bone": "upperarm.l",
-   "jolt": 2.7,
-   "jolt_at": 10,
-   "jolt_bone": "lowerleg.r"
-  },
-  "DudDud_GetUp": {
-   "flip": 111.1,
-   "flip_at": 9,
-   "flip_bone": "gun.r",
-   "jolt": 108.5,
-   "jolt_at": 9,
    "jolt_bone": "upperarm.r"
   },
-  "DudDud_GetupAttack": {
-   "flip": 112.2,
-   "flip_at": 12,
-   "flip_bone": "upperarm.r",
-   "jolt": 103.0,
-   "jolt_at": 13,
-   "jolt_bone": "gun.r"
-  },
-  "DudDud_GetupAttackDown": {
-   "flip": 144.8,
-   "flip_at": 14,
-   "flip_bone": "upperarm.r",
-   "jolt": 144.8,
-   "jolt_at": 15,
-   "jolt_bone": "upperarm.r"
-  },
-  "DudDud_GetupAttackTrip": {
-   "flip": 145.9,
-   "flip_at": 15,
-   "flip_bone": "upperleg.l",
-   "jolt": 177.6,
-   "jolt_at": 16,
-   "jolt_bone": "upperleg.l"
-  },
-  "DudDud_Grab": {
-   "flip": 106.7,
-   "flip_at": 0,
-   "flip_bone": "upperarm.r",
-   "jolt": 93.1,
-   "jolt_at": 1,
-   "jolt_bone": "upperarm.r"
-  },
-  "DudDud_GrabHold": {
-   "flip": 0.0,
-   "flip_at": 0,
-   "flip_bone": "mech_claw.r",
-   "jolt": 0.0,
-   "jolt_at": 1,
-   "jolt_bone": "hips"
-  },
-  "DudDud_Hang": {
-   "flip": 3.7,
-   "flip_at": 30,
-   "flip_bone": "tail.05",
-   "jolt": 0.7,
-   "jolt_at": 20,
-   "jolt_bone": "tail.05"
-  },
-  "DudDud_Hit": {
-   "flip": 46.1,
-   "flip_at": 0,
-   "flip_bone": "upperarm.r",
-   "jolt": 32.8,
-   "jolt_at": 1,
-   "jolt_bone": "upperarm.r"
-  },
-  "DudDud_HitHeavy": {
-   "flip": 38.5,
-   "flip_at": 0,
-   "flip_bone": "upperarm.r",
-   "jolt": 29.3,
-   "jolt_at": 1,
-   "jolt_bone": "lowerarm.r"
-  },
-  "DudDud_Idle": {
-   "flip": 4.7,
-   "flip_at": 22,
-   "flip_bone": "tail.05",
-   "jolt": 1.7,
-   "jolt_at": 70,
-   "jolt_bone": "tail.05"
-  },
-  "DudDud_IdleFidget": {
-   "flip": 28.3,
-   "flip_at": 26,
-   "flip_bone": "gun.r",
-   "jolt": 19.9,
-   "jolt_at": 24,
-   "jolt_bone": "hand.r"
-  },
-  "DudDud_InitialDash": {
-   "flip": 92.0,
-   "flip_at": 0,
-   "flip_bone": "tail.05",
-   "jolt": 79.2,
-   "jolt_at": 1,
-   "jolt_bone": "tail.05"
-  },
-  "DudDud_Jab1": {
-   "flip": 154.0,
-   "flip_at": 5,
-   "flip_bone": "tail.05",
-   "jolt": 154.0,
-   "jolt_at": 6,
-   "jolt_bone": "tail.05"
-  },
-  "DudDud_Jab2": {
-   "flip": 124.2,
-   "flip_at": 5,
-   "flip_bone": "lowerarm.r",
-   "jolt": 148.9,
-   "jolt_at": 5,
-   "jolt_bone": "gun.r"
-  },
-  "DudDud_Jab3": {
-   "flip": 99.9,
-   "flip_at": 16,
-   "flip_bone": "mech_upper.r",
-   "jolt": 99.9,
-   "jolt_at": 16,
-   "jolt_bone": "mech_upper.r"
-  },
-  "DudDud_JumpSquat": {
-   "flip": 82.1,
-   "flip_at": 8,
-   "flip_bone": "tail.05",
-   "jolt": 41.2,
-   "jolt_at": 8,
-   "jolt_bone": "hand.r"
-  },
-  "DudDud_Land": {
-   "flip": 42.2,
-   "flip_at": 0,
-   "flip_bone": "tail.05",
-   "jolt": 26.7,
-   "jolt_at": 1,
-   "jolt_bone": "tail.05"
-  },
-  "DudDud_LandFallSpecial": {
-   "flip": 32.3,
-   "flip_at": 0,
-   "flip_bone": "upperarm.r",
-   "jolt": 21.4,
-   "jolt_at": 1,
-   "jolt_bone": "gun.r"
-  },
-  "DudDud_LedgeAttack": {
-   "flip": 166.1,
-   "flip_at": 29,
-   "flip_bone": "mech_forearm.l",
-   "jolt": 165.4,
-   "jolt_at": 30,
-   "jolt_bone": "mech_upper.l"
-  },
-  "DudDud_LedgeCatch": {
-   "flip": 7.5,
-   "flip_at": 0,
-   "flip_bone": "upperarm.l",
-   "jolt": 6.3,
-   "jolt_at": 3,
-   "jolt_bone": "mech_upper.l"
-  },
-  "DudDud_LedgeGetup": {
-   "flip": 70.5,
-   "flip_at": 1,
-   "flip_bone": "gun.r",
-   "jolt": 47.4,
-   "jolt_at": 1,
-   "jolt_bone": "upperarm.r"
-  },
-  "DudDud_LedgeJump": {
-   "flip": 15.5,
-   "flip_at": 8,
-   "flip_bone": "upperarm.r",
-   "jolt": 13.6,
-   "jolt_at": 6,
-   "jolt_bone": "upperarm.r"
-  },
-  "DudDud_LedgeRoll": {
-   "flip": 36.8,
-   "flip_at": 19,
-   "flip_bone": "mech_forearm.l",
-   "jolt": 39.1,
-   "jolt_at": 19,
-   "jolt_bone": "mech_forearm.l"
-  },
-  "DudDud_LedgeTrumped": {
-   "flip": 43.4,
-   "flip_at": 0,
-   "flip_bone": "upperarm.l",
-   "jolt": 26.1,
-   "jolt_at": 1,
-   "jolt_bone": "lowerarm.r"
-  },
-  "DudDud_Lie": {
-   "flip": 2.9,
-   "flip_at": 45,
-   "flip_bone": "tail.05",
-   "jolt": 0.4,
-   "jolt_at": 30,
-   "jolt_bone": "tail.05"
-  },
-  "DudDud_LieDown": {
-   "flip": 95.3,
-   "flip_at": 12,
-   "flip_bone": "mech_forearm.l",
-   "jolt": 88.7,
-   "jolt_at": 13,
-   "jolt_bone": "mech_claw.l"
-  },
-  "DudDud_NAir": {
-   "flip": 109.7,
-   "flip_at": 0,
-   "flip_bone": "upperarm.l",
-   "jolt": 120.5,
-   "jolt_at": 1,
-   "jolt_bone": "gun.l"
-  },
-  "DudDud_NSpecial": {
-   "flip": 67.1,
-   "flip_at": 0,
-   "flip_bone": "upperarm.r",
-   "jolt": 56.9,
-   "jolt_at": 1,
-   "jolt_bone": "upperarm.r"
-  },
-  "DudDud_Parry": {
-   "flip": 56.7,
-   "flip_at": 2,
-   "flip_bone": "upperarm.r",
-   "jolt": 56.7,
-   "jolt_at": 3,
-   "jolt_bone": "upperarm.r"
-  },
-  "DudDud_Pummel": {
-   "flip": 103.9,
-   "flip_at": 2,
-   "flip_bone": "mech_upper.r",
-   "jolt": 104.5,
-   "jolt_at": 3,
-   "jolt_bone": "mech_upper.r"
-  },
-  "DudDud_Respawn": {
-   "flip": 1.6,
-   "flip_at": 42,
-   "flip_bone": "hand.r",
-   "jolt": 1.1,
-   "jolt_at": 19,
-   "jolt_bone": "gun.r"
-  },
-  "DudDud_Roll": {
-   "flip": 33.6,
-   "flip_at": 13,
-   "flip_bone": "upperleg.r",
-   "jolt": 18.2,
-   "jolt_at": 22,
-   "jolt_bone": "gun.r"
-  },
-  "DudDud_RollBack": {
-   "flip": 33.6,
-   "flip_at": 14,
-   "flip_bone": "lowerarm.r",
-   "jolt": 8.7,
-   "jolt_at": 2,
-   "jolt_bone": "lowerarm.r"
-  },
-  "DudDud_Run": {
-   "flip": 66.6,
-   "flip_at": 0,
-   "flip_bone": "lowerleg.r",
-   "jolt": 70.5,
-   "jolt_at": 8,
-   "jolt_bone": "lowerleg.l"
-  },
-  "DudDud_RunStart": {
-   "flip": 42.8,
-   "flip_at": 0,
-   "flip_bone": "hand.r",
-   "jolt": 29.8,
-   "jolt_at": 1,
-   "jolt_bone": "gun.r"
-  },
-  "DudDud_RunTurn": {
-   "flip": 32.4,
-   "flip_at": 18,
-   "flip_bone": "upperarm.l",
-   "jolt": 26.9,
-   "jolt_at": 18,
-   "jolt_bone": "upperarm.l"
-  },
-  "DudDud_SSpecial": {
-   "flip": 95.7,
-   "flip_at": 0,
-   "flip_bone": "upperarm.r",
-   "jolt": 89.5,
-   "jolt_at": 1,
-   "jolt_bone": "upperarm.r"
-  },
-  "DudDud_Shield": {
-   "flip": 0.3,
-   "flip_at": 22,
-   "flip_bone": "upperarm.r",
-   "jolt": 0.1,
-   "jolt_at": 15,
-   "jolt_bone": "upperarm.r"
-  },
-  "DudDud_ShieldBreak": {
-   "flip": 36.0,
-   "flip_at": 1,
-   "flip_bone": "gun.r",
-   "jolt": 35.1,
-   "jolt_at": 2,
-   "jolt_bone": "gun.r"
-  },
-  "DudDud_ShieldHit": {
-   "flip": 23.7,
-   "flip_at": 0,
-   "flip_bone": "gun.r",
-   "jolt": 15.5,
-   "jolt_at": 1,
-   "jolt_bone": "hand.r"
-  },
-  "DudDud_ShieldOff": {
-   "flip": 25.2,
-   "flip_at": 0,
-   "flip_bone": "gun.r",
-   "jolt": 6.5,
-   "jolt_at": 2,
-   "jolt_bone": "gun.r"
-  },
-  "DudDud_ShieldOn": {
-   "flip": 57.5,
-   "flip_at": 0,
-   "flip_bone": "lowerarm.r",
-   "jolt": 38.1,
-   "jolt_at": 1,
-   "jolt_bone": "lowerarm.r"
-  },
-  "DudDud_Skid": {
-   "flip": 8.7,
-   "flip_at": 8,
-   "flip_bone": "upperarm.l",
-   "jolt": 6.8,
-   "jolt_at": 13,
-   "jolt_bone": "hand.r"
-  },
-  "DudDud_SpotDodge": {
-   "flip": 37.9,
+  "Koko_CrouchDown": {
+   "flip": 21.6,
    "flip_at": 0,
    "flip_bone": "lowerarm.l",
-   "jolt": 27.9,
+   "jolt": 9.3,
    "jolt_at": 1,
    "jolt_bone": "lowerarm.l"
   },
-  "DudDud_Stuck": {
-   "flip": 1.3,
-   "flip_at": 30,
-   "flip_bone": "gun.l",
-   "jolt": 0.3,
-   "jolt_at": 20,
-   "jolt_bone": "lowerleg.l"
-  },
-  "DudDud_TauntUp": {
-   "flip": 78.6,
-   "flip_at": 13,
-   "flip_bone": "tail.05",
-   "jolt": 78.6,
-   "jolt_at": 14,
-   "jolt_bone": "tail.05"
-  },
-  "DudDud_Tech": {
-   "flip": 32.3,
+  "Koko_CrouchUp": {
+   "flip": 22.1,
    "flip_at": 0,
-   "flip_bone": "gun.r",
-   "jolt": 22.3,
-   "jolt_at": 1,
-   "jolt_bone": "gun.r"
-  },
-  "DudDud_TechRoll": {
-   "flip": 33.6,
-   "flip_at": 14,
-   "flip_bone": "hand.r",
-   "jolt": 15.4,
-   "jolt_at": 22,
-   "jolt_bone": "gun.r"
-  },
-  "DudDud_TechRollBack": {
-   "flip": 33.6,
-   "flip_at": 14,
-   "flip_bone": "lowerarm.r",
-   "jolt": 8.7,
-   "jolt_at": 2,
-   "jolt_bone": "lowerarm.r"
-  },
-  "DudDud_Thrown": {
-   "flip": 32.7,
-   "flip_at": 0,
-   "flip_bone": "upperleg.r",
-   "jolt": 24.5,
-   "jolt_at": 1,
-   "jolt_bone": "gun.r"
-  },
-  "DudDud_Tumble": {
-   "flip": 7.2,
-   "flip_at": 33,
-   "flip_bone": "lowerleg.r",
-   "jolt": 6.2,
-   "jolt_at": 5,
-   "jolt_bone": "lowerleg.r"
-  },
-  "DudDud_Turn": {
-   "flip": 13.0,
-   "flip_at": 0,
-   "flip_bone": "gun.r",
-   "jolt": 4.8,
-   "jolt_at": 5,
-   "jolt_bone": "hand.r"
-  },
-  "DudDud_UAir": {
-   "flip": 110.7,
-   "flip_at": 3,
    "flip_bone": "upperarm.r",
-   "jolt": 110.7,
-   "jolt_at": 3,
+   "jolt": 11.0,
+   "jolt_at": 1,
    "jolt_bone": "upperarm.r"
   },
-  "DudDud_USmash": {
-   "flip": 132.6,
-   "flip_at": 0,
-   "flip_bone": "mech_forearm.l",
-   "jolt": 132.6,
-   "jolt_at": 1,
-   "jolt_bone": "mech_forearm.l"
-  },
-  "DudDud_USpecial": {
-   "flip": 155.6,
-   "flip_at": 2,
-   "flip_bone": "tail.05",
-   "jolt": 155.6,
-   "jolt_at": 3,
-   "jolt_bone": "tail.05"
-  },
-  "DudDud_UThrow": {
-   "flip": 35.8,
-   "flip_at": 11,
+  "Koko_Dash_Attack": {
+   "flip": 114.2,
+   "flip_at": 9,
    "flip_bone": "upperarm.r",
-   "jolt": 33.4,
-   "jolt_at": 13,
-   "jolt_bone": "lowerarm.l"
-  },
-  "DudDud_UTilt": {
-   "flip": 140.5,
-   "flip_at": 8,
-   "flip_bone": "mech_upper.l",
-   "jolt": 162.0,
+   "jolt": 122.0,
    "jolt_at": 9,
-   "jolt_bone": "mech_upper.l"
+   "jolt_bone": "lowerarm.r"
   },
-  "DudDud_Walk": {
-   "flip": 23.0,
+  "Koko_Dash_Start": {
+   "flip": 84.7,
+   "flip_at": 2,
+   "flip_bone": "ServoWrist.L",
+   "jolt": 120.3,
+   "jolt_at": 2,
+   "jolt_bone": "ServoWrist.L"
+  },
+  "Koko_Dash_Turn": {
+   "flip": 66.9,
+   "flip_at": 0,
+   "flip_bone": "lowerleg.r",
+   "jolt": 51.0,
+   "jolt_at": 1,
+   "jolt_bone": "lowerleg.r"
+  },
+  "Koko_Dizzy": {
+   "flip": 1.2,
+   "flip_at": 45,
+   "flip_bone": "Socket_ClipHand.R",
+   "jolt": 0.2,
+   "jolt_at": 30,
+   "jolt_bone": "OuterCurl.L"
+  },
+  "Koko_DoubleJump": {
+   "flip": 102.0,
+   "flip_at": 0,
+   "flip_bone": "OuterTip.L",
+   "jolt": 60.8,
+   "jolt_at": 10,
+   "jolt_bone": "tail.08"
+  },
+  "Koko_Emote_Flex": {
+   "flip": 17.5,
+   "flip_at": 5,
+   "flip_bone": "OuterTip.L",
+   "jolt": 6.0,
+   "jolt_at": 60,
+   "jolt_bone": "ServoLower.R"
+  },
+  "Koko_Emote_Ping": {
+   "flip": 32.9,
+   "flip_at": 37,
+   "flip_bone": "OuterTip.L",
+   "jolt": 16.2,
+   "jolt_at": 35,
+   "jolt_bone": "OuterCurl.L"
+  },
+  "Koko_Emote_Proud": {
+   "flip": 33.8,
+   "flip_at": 57,
+   "flip_bone": "ServoWrist.L",
+   "jolt": 33.6,
+   "jolt_at": 58,
+   "jolt_bone": "ServoWrist.L"
+  },
+  "Koko_Emote_Wrench": {
+   "flip": 121.2,
+   "flip_at": 37,
+   "flip_bone": "OuterTip.R",
+   "jolt": 121.4,
+   "jolt_at": 38,
+   "jolt_bone": "OuterTip.R"
+  },
+  "Koko_Fall": {
+   "flip": 0.8,
+   "flip_at": 22,
+   "flip_bone": "upperleg.l",
+   "jolt": 0.2,
+   "jolt_at": 15,
+   "jolt_bone": "upperleg.l"
+  },
+  "Koko_Fall_Helpless": {
+   "flip": 1.2,
+   "flip_at": 22,
+   "flip_bone": "neck",
+   "jolt": 0.3,
+   "jolt_at": 15,
+   "jolt_bone": "ServoUpper.R"
+  },
+  "Koko_Full_Arsenal": {
+   "flip": 94.9,
+   "flip_at": 8,
+   "flip_bone": "upperarm.l",
+   "jolt": 102.0,
+   "jolt_at": 9,
+   "jolt_bone": "upperarm.l"
+  },
+  "Koko_Get_Up": {
+   "flip": 78.4,
+   "flip_at": 4,
+   "flip_bone": "tail.11",
+   "jolt": 58.2,
+   "jolt_at": 4,
+   "jolt_bone": "tail.11"
+  },
+  "Koko_Get_Up_Front": {
+   "flip": 41.4,
    "flip_at": 12,
-   "flip_bone": "lowerleg.l",
-   "jolt": 23.9,
+   "flip_bone": "tail.11",
+   "jolt": 29.9,
+   "jolt_at": 13,
+   "jolt_bone": "tail.11"
+  },
+  "Koko_Get_Up_Trip": {
+   "flip": 20.8,
+   "flip_at": 5,
+   "flip_bone": "lowerleg.r",
+   "jolt": 12.8,
    "jolt_at": 12,
+   "jolt_bone": "ServoLower.L"
+  },
+  "Koko_Getup_Attack": {
+   "flip": 103.4,
+   "flip_at": 12,
+   "flip_bone": "tail.11",
+   "jolt": 90.2,
+   "jolt_at": 9,
+   "jolt_bone": "upperleg.r"
+  },
+  "Koko_Getup_Pushup": {
+   "flip": 54.7,
+   "flip_at": 18,
+   "flip_bone": "tail.11",
+   "jolt": 40.4,
+   "jolt_at": 11,
+   "jolt_bone": "ServoUpper.R"
+  },
+  "Koko_Getup_Trip": {
+   "flip": 104.4,
+   "flip_at": 10,
+   "flip_bone": "upperarm.r",
+   "jolt": 104.2,
+   "jolt_at": 11,
+   "jolt_bone": "upperarm.r"
+  },
+  "Koko_Grab": {
+   "flip": 81.0,
+   "flip_at": 8,
+   "flip_bone": "OuterTip.R",
+   "jolt": 65.9,
+   "jolt_at": 8,
+   "jolt_bone": "upperarm.l"
+  },
+  "Koko_Grab_Dash": {
+   "flip": 84.7,
+   "flip_at": 0,
+   "flip_bone": "OuterTip.R",
+   "jolt": 66.1,
+   "jolt_at": 12,
+   "jolt_bone": "OuterTip.R"
+  },
+  "Koko_Grab_Hold": {
+   "flip": 0.3,
+   "flip_at": 30,
+   "flip_bone": "lowerleg.r",
+   "jolt": 0.1,
+   "jolt_at": 39,
+   "jolt_bone": "lowerleg.r"
+  },
+  "Koko_Grab_Pivot": {
+   "flip": 135.7,
+   "flip_at": 7,
+   "flip_bone": "lowerarm.r",
+   "jolt": 168.9,
+   "jolt_at": 7,
+   "jolt_bone": "lowerarm.r"
+  },
+  "Koko_Hang": {
+   "flip": 1.6,
+   "flip_at": 30,
+   "flip_bone": "upperleg.l",
+   "jolt": 0.3,
+   "jolt_at": 39,
+   "jolt_bone": "upperleg.l"
+  },
+  "Koko_Hit": {
+   "flip": 38.3,
+   "flip_at": 0,
+   "flip_bone": "lowerarm.l",
+   "jolt": 24.8,
+   "jolt_at": 1,
+   "jolt_bone": "hand.l"
+  },
+  "Koko_HitHeavy": {
+   "flip": 46.3,
+   "flip_at": 0,
+   "flip_bone": "upperarm.r",
+   "jolt": 20.7,
+   "jolt_at": 1,
+   "jolt_bone": "upperarm.r"
+  },
+  "Koko_Idle": {
+   "flip": 2.3,
+   "flip_at": 45,
+   "flip_bone": "tail.11",
+   "jolt": 0.5,
+   "jolt_at": 54,
+   "jolt_bone": "tail.11"
+  },
+  "Koko_IdleFidget": {
+   "flip": 52.7,
+   "flip_at": 32,
+   "flip_bone": "OuterTip.L",
+   "jolt": 49.9,
+   "jolt_at": 34,
+   "jolt_bone": "muzzle.l"
+  },
+  "Koko_Jab_1": {
+   "flip": 118.5,
+   "flip_at": 0,
+   "flip_bone": "OuterTip.R",
+   "jolt": 103.8,
+   "jolt_at": 1,
+   "jolt_bone": "OuterTip.R"
+  },
+  "Koko_Jab_2": {
+   "flip": 81.7,
+   "flip_at": 5,
+   "flip_bone": "upperarm.r",
+   "jolt": 83.3,
+   "jolt_at": 6,
+   "jolt_bone": "upperarm.r"
+  },
+  "Koko_Jab_3": {
+   "flip": 60.4,
+   "flip_at": 0,
+   "flip_bone": "OuterTip.L",
+   "jolt": 53.7,
+   "jolt_at": 9,
+   "jolt_bone": "ServoLower.L"
+  },
+  "Koko_Jet_Fin_Glide": {
+   "flip": 81.5,
+   "flip_at": 0,
+   "flip_bone": "Socket_Grab.L",
+   "jolt": 58.6,
+   "jolt_at": 2,
+   "jolt_bone": "ServoLower.R"
+  },
+  "Koko_Jet_Thruster": {
+   "flip": 78.2,
+   "flip_at": 10,
+   "flip_bone": "tail.11",
+   "jolt": 61.4,
+   "jolt_at": 10,
+   "jolt_bone": "tail.11"
+  },
+  "Koko_Jog": {
+   "flip": 19.1,
+   "flip_at": 4,
+   "flip_bone": "upperarm.l",
+   "jolt": 13.4,
+   "jolt_at": 10,
    "jolt_bone": "lowerleg.l"
   },
-  "DudDud_WalkSlow": {
-   "flip": 9.3,
-   "flip_at": 10,
-   "flip_bone": "tail.05",
-   "jolt": 8.4,
+  "Koko_JumpSquat": {
+   "flip": 95.7,
+   "flip_at": 7,
+   "flip_bone": "tail.11",
+   "jolt": 169.0,
+   "jolt_at": 8,
+   "jolt_bone": "tail.11"
+  },
+  "Koko_Land": {
+   "flip": 55.7,
+   "flip_at": 0,
+   "flip_bone": "OuterTip.R",
+   "jolt": 33.7,
+   "jolt_at": 1,
+   "jolt_bone": "tail.11"
+  },
+  "Koko_LandFallSpecial": {
+   "flip": 29.0,
+   "flip_at": 0,
+   "flip_bone": "upperarm.r",
+   "jolt": 13.7,
+   "jolt_at": 1,
+   "jolt_bone": "upperarm.r"
+  },
+  "Koko_LedgeCatch": {
+   "flip": 4.7,
+   "flip_at": 0,
+   "flip_bone": "lowerleg.l",
+   "jolt": 0.7,
+   "jolt_at": 1,
+   "jolt_bone": "lowerleg.l"
+  },
+  "Koko_LedgeGetup": {
+   "flip": 53.3,
+   "flip_at": 0,
+   "flip_bone": "upperarm.l",
+   "jolt": 30.2,
+   "jolt_at": 1,
+   "jolt_bone": "upperarm.l"
+  },
+  "Koko_LedgeJump": {
+   "flip": 17.3,
+   "flip_at": 0,
+   "flip_bone": "upperarm.l",
+   "jolt": 8.7,
+   "jolt_at": 1,
+   "jolt_bone": "upperarm.l"
+  },
+  "Koko_LedgeTrumped": {
+   "flip": 54.6,
+   "flip_at": 0,
+   "flip_bone": "lowerarm.l",
+   "jolt": 34.2,
+   "jolt_at": 1,
+   "jolt_bone": "lowerarm.l"
+  },
+  "Koko_Ledge_Attack": {
+   "flip": 76.3,
+   "flip_at": 18,
+   "flip_bone": "upperarm.r",
+   "jolt": 76.3,
+   "jolt_at": 19,
+   "jolt_bone": "upperarm.r"
+  },
+  "Koko_Ledge_Roll": {
+   "flip": 89.1,
+   "flip_at": 20,
+   "flip_bone": "tail.11",
+   "jolt": 59.8,
+   "jolt_at": 18,
+   "jolt_bone": "ServoUpper.L"
+  },
+  "Koko_Lie": {
+   "flip": 0.2,
+   "flip_at": 44,
+   "flip_bone": "upperarm.l",
+   "jolt": 0.0,
+   "jolt_at": 30,
+   "jolt_bone": "upperarm.r"
+  },
+  "Koko_Lie_Fall": {
+   "flip": 19.2,
+   "flip_at": 7,
+   "flip_bone": "ServoUpper.L",
+   "jolt": 17.7,
+   "jolt_at": 8,
+   "jolt_bone": "ServoUpper.L"
+  },
+  "Koko_Lie_Front": {
+   "flip": 0.2,
+   "flip_at": 44,
+   "flip_bone": "Face_CTRL",
+   "jolt": 0.0,
+   "jolt_at": 30,
+   "jolt_bone": "shoulder.l"
+  },
+  "Koko_Overcharge": {
+   "flip": 75.8,
+   "flip_at": 34,
+   "flip_bone": "wrench",
+   "jolt": 76.9,
+   "jolt_at": 35,
+   "jolt_bone": "wrench"
+  },
+  "Koko_Parry": {
+   "flip": 46.2,
+   "flip_at": 0,
+   "flip_bone": "OuterCurl.R",
+   "jolt": 24.7,
+   "jolt_at": 3,
+   "jolt_bone": "OuterTip.R"
+  },
+  "Koko_Pummel": {
+   "flip": 111.5,
+   "flip_at": 6,
+   "flip_bone": "upperarm.r",
+   "jolt": 111.5,
+   "jolt_at": 7,
+   "jolt_bone": "upperarm.r"
+  },
+  "Koko_Rapid_Barrage": {
+   "flip": 38.7,
+   "flip_at": 0,
+   "flip_bone": "OuterTip.L",
+   "jolt": 19.9,
+   "jolt_at": 1,
+   "jolt_bone": "upperarm.r"
+  },
+  "Koko_Rapid_Jab": {
+   "flip": 100.3,
+   "flip_at": 1,
+   "flip_bone": "upperarm.l",
+   "jolt": 100.3,
+   "jolt_at": 2,
+   "jolt_bone": "upperarm.l"
+  },
+  "Koko_Rapid_Jab_Finish": {
+   "flip": 78.8,
+   "flip_at": 5,
+   "flip_bone": "OuterTip.L",
+   "jolt": 79.3,
+   "jolt_at": 5,
+   "jolt_bone": "OuterTip.R"
+  },
+  "Koko_Respawn": {
+   "flip": 1.3,
+   "flip_at": 36,
+   "flip_bone": "upperarm.r",
+   "jolt": 1.1,
+   "jolt_at": 25,
+   "jolt_bone": "upperarm.r"
+  },
+  "Koko_Rig_Roll": {
+   "flip": 94.2,
+   "flip_at": 0,
+   "flip_bone": "OuterTip.R",
+   "jolt": 59.8,
+   "jolt_at": 17,
+   "jolt_bone": "ServoUpper.L"
+  },
+  "Koko_Rig_Roll_Back": {
+   "flip": 84.3,
+   "flip_at": 4,
+   "flip_bone": "tail.11",
+   "jolt": 90.9,
+   "jolt_at": 19,
+   "jolt_bone": "ServoUpper.R"
+  },
+  "Koko_RunTurn": {
+   "flip": 69.7,
+   "flip_at": 19,
+   "flip_bone": "Socket_ClipHand.R",
+   "jolt": 43.8,
+   "jolt_at": 19,
+   "jolt_bone": "Socket_ClipHand.R"
+  },
+  "Koko_Run_Start": {
+   "flip": 84.7,
+   "flip_at": 2,
+   "flip_bone": "ServoWrist.L",
+   "jolt": 120.3,
+   "jolt_at": 2,
+   "jolt_bone": "ServoWrist.L"
+  },
+  "Koko_Servo_Pin": {
+   "flip": 100.2,
+   "flip_at": 8,
+   "flip_bone": "OuterTip.L",
+   "jolt": 90.7,
+   "jolt_at": 9,
+   "jolt_bone": "upperarm.l"
+  },
+  "Koko_Servo_Pummel": {
+   "flip": 146.1,
+   "flip_at": 51,
+   "flip_bone": "ServoLower.R",
+   "jolt": 172.8,
+   "jolt_at": 52,
+   "jolt_bone": "ServoLower.R"
+  },
+  "Koko_Servo_Slam": {
+   "flip": 60.6,
+   "flip_at": 13,
+   "flip_bone": "lowerarm.l",
+   "jolt": 48.5,
+   "jolt_at": 14,
+   "jolt_bone": "lowerarm.l"
+  },
+  "Koko_Shield": {
+   "flip": 0.3,
+   "flip_at": 22,
+   "flip_bone": "OuterCurl.R",
+   "jolt": 0.1,
+   "jolt_at": 15,
+   "jolt_bone": "Socket_ClipHand.R"
+  },
+  "Koko_ShieldBreak": {
+   "flip": 63.7,
+   "flip_at": 0,
+   "flip_bone": "Socket_ClipHand.R",
+   "jolt": 33.3,
+   "jolt_at": 1,
+   "jolt_bone": "Socket_ClipHand.R"
+  },
+  "Koko_ShieldHit": {
+   "flip": 18.9,
+   "flip_at": 0,
+   "flip_bone": "ServoUpper.R",
+   "jolt": 11.6,
+   "jolt_at": 1,
+   "jolt_bone": "ServoUpper.R"
+  },
+  "Koko_ShieldOff": {
+   "flip": 62.3,
+   "flip_at": 0,
+   "flip_bone": "Socket_ClipHand.R",
+   "jolt": 31.6,
+   "jolt_at": 1,
+   "jolt_bone": "Socket_ClipHand.R"
+  },
+  "Koko_ShieldOn": {
+   "flip": 78.2,
+   "flip_at": 0,
+   "flip_bone": "hand.r",
+   "jolt": 47.5,
+   "jolt_at": 1,
+   "jolt_bone": "hand.r"
+  },
+  "Koko_Shoulder_Volley": {
+   "flip": 43.2,
+   "flip_at": 0,
+   "flip_bone": "hand.l",
+   "jolt": 35.5,
+   "jolt_at": 48,
+   "jolt_bone": "Socket_ClipHand.L"
+  },
+  "Koko_Skid": {
+   "flip": 8.3,
+   "flip_at": 6,
+   "flip_bone": "hand.l",
+   "jolt": 1.4,
+   "jolt_at": 2,
+   "jolt_bone": "hand.l"
+  },
+  "Koko_Smash_D": {
+   "flip": 79.2,
+   "flip_at": 0,
+   "flip_bone": "ServoLower.L",
+   "jolt": 79.5,
+   "jolt_at": 1,
+   "jolt_bone": "ServoLower.L"
+  },
+  "Koko_Smash_F": {
+   "flip": 74.3,
+   "flip_at": 0,
+   "flip_bone": "OuterTip.R",
+   "jolt": 38.2,
+   "jolt_at": 22,
+   "jolt_bone": "upperarm.r"
+  },
+  "Koko_Smash_U": {
+   "flip": 44.0,
+   "flip_at": 0,
+   "flip_bone": "OuterTip.R",
+   "jolt": 47.2,
+   "jolt_at": 20,
+   "jolt_bone": "ServoLower.L"
+  },
+  "Koko_SpotDodge": {
+   "flip": 35.5,
+   "flip_at": 0,
+   "flip_bone": "Socket_ClipBay.L",
+   "jolt": 18.7,
+   "jolt_at": 1,
+   "jolt_bone": "upperarm.l"
+  },
+  "Koko_Sprint": {
+   "flip": 32.9,
+   "flip_at": 15,
+   "flip_bone": "upperarm.l",
+   "jolt": 32.9,
+   "jolt_at": 16,
+   "jolt_bone": "upperarm.l"
+  },
+  "Koko_Stuck": {
+   "flip": 1.7,
+   "flip_at": 12,
+   "flip_bone": "OuterTip.L",
+   "jolt": 0.5,
+   "jolt_at": 20,
+   "jolt_bone": "lowerarm.l"
+  },
+  "Koko_Tech": {
+   "flip": 44.7,
+   "flip_at": 0,
+   "flip_bone": "upperarm.l",
+   "jolt": 20.2,
+   "jolt_at": 1,
+   "jolt_bone": "upperarm.l"
+  },
+  "Koko_Tech_Roll": {
+   "flip": 94.2,
+   "flip_at": 0,
+   "flip_bone": "OuterTip.R",
+   "jolt": 59.8,
+   "jolt_at": 17,
+   "jolt_bone": "ServoUpper.L"
+  },
+  "Koko_Tech_Roll_Back": {
+   "flip": 84.3,
+   "flip_at": 4,
+   "flip_bone": "tail.11",
+   "jolt": 90.9,
+   "jolt_at": 19,
+   "jolt_bone": "ServoUpper.R"
+  },
+  "Koko_Throw_B": {
+   "flip": 145.3,
+   "flip_at": 24,
+   "flip_bone": "OuterTip.R",
+   "jolt": 137.1,
+   "jolt_at": 25,
+   "jolt_bone": "OuterTip.R"
+  },
+  "Koko_Throw_D": {
+   "flip": 118.4,
+   "flip_at": 20,
+   "flip_bone": "ServoLower.R",
+   "jolt": 174.4,
+   "jolt_at": 20,
+   "jolt_bone": "ServoLower.R"
+  },
+  "Koko_Throw_F": {
+   "flip": 91.5,
+   "flip_at": 22,
+   "flip_bone": "OuterTip.L",
+   "jolt": 104.3,
+   "jolt_at": 23,
+   "jolt_bone": "upperarm.l"
+  },
+  "Koko_Throw_U": {
+   "flip": 72.9,
+   "flip_at": 32,
+   "flip_bone": "OuterTip.L",
+   "jolt": 77.2,
+   "jolt_at": 33,
+   "jolt_bone": "OuterTip.R"
+  },
+  "Koko_Thrown": {
+   "flip": 37.5,
+   "flip_at": 0,
+   "flip_bone": "lowerarm.l",
+   "jolt": 18.8,
+   "jolt_at": 1,
+   "jolt_bone": "lowerleg.r"
+  },
+  "Koko_Thrown_Up": {
+   "flip": 1.0,
+   "flip_at": 18,
+   "flip_bone": "ServoWrist.R",
+   "jolt": 0.3,
    "jolt_at": 12,
-   "jolt_bone": "toes.l"
+   "jolt_bone": "upperarm.r"
+  },
+  "Koko_Tilt_D": {
+   "flip": 163.5,
+   "flip_at": 0,
+   "flip_bone": "tail.09",
+   "jolt": 200.1,
+   "jolt_at": 1,
+   "jolt_bone": "tail.09"
+  },
+  "Koko_Tilt_F": {
+   "flip": 126.7,
+   "flip_at": 3,
+   "flip_bone": "OuterTip.R",
+   "jolt": 178.2,
+   "jolt_at": 3,
+   "jolt_bone": "OuterTip.R"
+  },
+  "Koko_Tilt_U": {
+   "flip": 173.2,
+   "flip_at": 4,
+   "flip_bone": "OuterCurl.R",
+   "jolt": 173.2,
+   "jolt_at": 5,
+   "jolt_bone": "Socket_ClipHand.R"
+  },
+  "Koko_Tumble": {
+   "flip": 12.2,
+   "flip_at": 34,
+   "flip_bone": "upperarm.r",
+   "jolt": 10.3,
+   "jolt_at": 35,
+   "jolt_bone": "upperarm.r"
+  },
+  "Koko_Turn": {
+   "flip": 8.7,
+   "flip_at": 8,
+   "flip_bone": "OuterTip.L",
+   "jolt": 3.6,
+   "jolt_at": 11,
+   "jolt_bone": "OuterTip.L"
+  },
+  "Koko_Walk": {
+   "flip": 9.7,
+   "flip_at": 24,
+   "flip_bone": "upperleg.r",
+   "jolt": 9.1,
+   "jolt_at": 20,
+   "jolt_bone": "upperleg.r"
   }
  },
  "handoffs": {
   "idle>walk": {
-   "gap": 63.7,
-   "gap_bone": "tail.05",
-   "break": 22.9,
+   "gap": 72.9,
+   "gap_bone": "Socket_ClipHand.L",
+   "break": 10.4,
    "exempt": false
   },
   "walk>idle": {
-   "gap": 105.2,
-   "gap_bone": "tail.05",
-   "break": 16.9,
+   "gap": 72.9,
+   "gap_bone": "Socket_ClipHand.L",
+   "break": 5.8,
    "exempt": false
   },
   "idle>initialDash": {
-   "gap": 103.2,
-   "gap_bone": "tail.05",
-   "break": 92.0,
+   "gap": 27.3,
+   "gap_bone": "tail.11",
+   "break": 31.6,
    "exempt": false
   },
   "initialDash>run": {
    "gap": 0.0,
-   "gap_bone": "mech_claw.r",
-   "break": 63.6,
+   "gap_bone": "upperarm.l",
+   "break": 35.1,
    "exempt": false
   },
   "initialDash>dashTurn": {
    "gap": 0.0,
-   "gap_bone": "mech_claw.r",
-   "break": 141.3,
+   "gap_bone": "foot.l",
+   "break": 74.1,
    "exempt": false
   },
   "dashTurn>run": {
    "gap": 0.0,
-   "gap_bone": "mech_claw.r",
-   "break": 63.6,
+   "gap_bone": "upperarm.l",
+   "break": 33.0,
    "exempt": false
   },
   "idle>runStart": {
-   "gap": 103.2,
-   "gap_bone": "tail.05",
-   "break": 42.0,
+   "gap": 27.3,
+   "gap_bone": "tail.11",
+   "break": 31.6,
    "exempt": false
   },
   "runStart>run": {
-   "gap": 92.2,
-   "gap_bone": "tail.05",
-   "break": 66.8,
+   "gap": 0.0,
+   "gap_bone": "upperarm.l",
+   "break": 32.3,
    "exempt": false
   },
   "run>skid": {
-   "gap": 97.8,
-   "gap_bone": "tail.05",
-   "break": 17.5,
+   "gap": 176.8,
+   "gap_bone": "ServoLower.R",
+   "break": 16.0,
    "exempt": false
   },
   "run>runTurn": {
-   "gap": 99.6,
-   "gap_bone": "tail.05",
-   "break": 17.8,
+   "gap": 175.2,
+   "gap_bone": "tail.11",
+   "break": 29.5,
    "exempt": false
   },
   "runTurn>run": {
-   "gap": 118.2,
-   "gap_bone": "tail.05",
-   "break": 68.2,
+   "gap": 176.6,
+   "gap_bone": "tail.10",
+   "break": 82.1,
    "exempt": false
   },
   "runTurn>skid": {
-   "gap": 64.3,
-   "gap_bone": "upperarm.l",
-   "break": 31.5,
+   "gap": 98.5,
+   "gap_bone": "lowerarm.r",
+   "break": 67.7,
    "exempt": false
   },
   "skid>idle": {
    "gap": 0.0,
-   "gap_bone": "mech_claw.r",
-   "break": 1.7,
+   "gap_bone": "muzzle.r",
+   "break": 0.6,
    "exempt": false
   },
   "idle>turn": {
-   "gap": 103.2,
-   "gap_bone": "tail.05",
-   "break": 14.3,
+   "gap": 40.4,
+   "gap_bone": "OuterTip.L",
+   "break": 5.0,
    "exempt": false
   },
   "turn>idle": {
    "gap": 0.0,
-   "gap_bone": "mech_claw.r",
-   "break": 2.9,
+   "gap_bone": "muzzle.r",
+   "break": 2.2,
    "exempt": false
   },
   "walk>turn": {
-   "gap": 105.2,
-   "gap_bone": "tail.05",
-   "break": 18.3,
+   "gap": 72.9,
+   "gap_bone": "OuterCurl.L",
+   "break": 7.1,
    "exempt": false
   },
   "idle>jumpSquat": {
-   "gap": 60.7,
-   "gap_bone": "tail.05",
-   "break": 37.0,
+   "gap": 27.3,
+   "gap_bone": "tail.11",
+   "break": 39.1,
    "exempt": false
   },
   "jumpSquat>air": {
-   "gap": 46.8,
-   "gap_bone": "upperleg.r",
-   "break": 82.0,
+   "gap": 0.0,
+   "gap_bone": "Socket_ClipHand.R",
+   "break": 3.9,
    "exempt": false
   },
   "air>fall": {
-   "gap": 140.2,
-   "gap_bone": "tail.05",
-   "break": 0.3,
+   "gap": 69.3,
+   "gap_bone": "upperarm.r",
+   "break": 0.1,
    "exempt": false
   },
   "djump>fall": {
-   "gap": 116.4,
-   "gap_bone": "tail.05",
-   "break": 0.2,
+   "gap": 66.9,
+   "gap_bone": "upperarm.r",
+   "break": 1.5,
    "exempt": false
   },
   "air>djump": {
-   "gap": 99.4,
-   "gap_bone": "tail.05",
-   "break": 72.7,
+   "gap": 7.2,
+   "gap_bone": "upperleg.r",
+   "break": 101.9,
    "exempt": false
   },
   "fall>land": {
-   "gap": 64.4,
-   "gap_bone": "tail.05",
-   "break": 42.3,
+   "gap": 60.7,
+   "gap_bone": "upperleg.r",
+   "break": 55.6,
    "exempt": false
   },
   "air>land": {
-   "gap": 93.8,
-   "gap_bone": "tail.05",
-   "break": 42.0,
+   "gap": 78.4,
+   "gap_bone": "upperleg.r",
+   "break": 55.7,
    "exempt": false
   },
   "land>idle": {
    "gap": 0.0,
-   "gap_bone": "mech_claw.r",
-   "break": 4.9,
+   "gap_bone": "muzzle.r",
+   "break": 1.1,
    "exempt": false
   },
   "land>walk": {
-   "gap": 47.9,
-   "gap_bone": "lowerarm.l",
-   "break": 22.9,
+   "gap": 72.9,
+   "gap_bone": "Socket_ClipHand.L",
+   "break": 11.3,
    "exempt": false
   },
   "land>run": {
-   "gap": 87.6,
-   "gap_bone": "tail.05",
-   "break": 66.5,
+   "gap": 179.7,
+   "gap_bone": "ServoWrist.L",
+   "break": 28.7,
    "exempt": false
   },
   "idle>crouchDown": {
-   "gap": 103.2,
-   "gap_bone": "tail.05",
-   "break": 21.8,
+   "gap": 40.4,
+   "gap_bone": "OuterTip.L",
+   "break": 21.6,
    "exempt": false
   },
   "crouchDown>crouch": {
-   "gap": 61.9,
-   "gap_bone": "tail.05",
-   "break": 0.1,
+   "gap": 17.2,
+   "gap_bone": "Face_CTRL",
+   "break": 0.3,
    "exempt": false
   },
   "crouch>crouchUp": {
-   "gap": 3.0,
-   "gap_bone": "upperarm.l",
-   "break": 27.6,
+   "gap": 3.1,
+   "gap_bone": "upperarm.r",
+   "break": 22.2,
    "exempt": false
   },
   "crouchUp>idle": {
    "gap": 0.0,
-   "gap_bone": "mech_claw.r",
-   "break": 6.0,
+   "gap_bone": "muzzle.r",
+   "break": 5.4,
    "exempt": false
   },
   "idle>shieldOn": {
-   "gap": 103.2,
-   "gap_bone": "tail.05",
-   "break": 56.5,
+   "gap": 40.4,
+   "gap_bone": "OuterTip.L",
+   "break": 78.2,
    "exempt": false
   },
   "shieldOn>shield": {
-   "gap": 61.9,
-   "gap_bone": "tail.05",
-   "break": 0.9,
+   "gap": 17.2,
+   "gap_bone": "Face_CTRL",
+   "break": 1.1,
    "exempt": false
   },
   "shield>shieldOff": {
-   "gap": 3.1,
-   "gap_bone": "upperarm.r",
-   "break": 25.2,
+   "gap": 3.0,
+   "gap_bone": "OuterTip.R",
+   "break": 62.3,
    "exempt": false
   },
   "shieldOff>idle": {
    "gap": 0.0,
-   "gap_bone": "mech_claw.r",
-   "break": 1.3,
+   "gap_bone": "muzzle.r",
+   "break": 0.4,
    "exempt": false
   },
   "shield>spotDodge": {
-   "gap": 78.2,
-   "gap_bone": "lowerarm.r",
-   "break": 37.9,
+   "gap": 130.8,
+   "gap_bone": "hand.r",
+   "break": 35.5,
    "exempt": false
   },
   "spotDodge>idle": {
    "gap": 0.0,
-   "gap_bone": "mech_claw.r",
-   "break": 4.4,
+   "gap_bone": "muzzle.r",
+   "break": 3.8,
    "exempt": false
   },
   "shield>roll": {
-   "gap": 85.1,
-   "gap_bone": "gun.r",
-   "break": 28.6,
+   "gap": 130.8,
+   "gap_bone": "hand.r",
+   "break": 94.2,
    "exempt": false
   },
   "roll>idle": {
-   "gap": 65.7,
-   "gap_bone": "gun.r",
-   "break": 1.4,
+   "gap": 0.0,
+   "gap_bone": "head",
+   "break": 0.3,
    "exempt": false
   },
   "rollBack>idle": {
-   "gap": 65.7,
-   "gap_bone": "lowerarm.r",
-   "break": 1.4,
+   "gap": 0.0,
+   "gap_bone": "ServoLower.R",
+   "break": 0.4,
    "exempt": false
   },
   "parry>idle": {
    "gap": 0.0,
-   "gap_bone": "mech_claw.r",
-   "break": 4.1,
+   "gap_bone": "muzzle.r",
+   "break": 6.1,
    "exempt": false
   },
   "hit>idle": {
    "gap": 0.0,
-   "gap_bone": "mech_claw.r",
-   "break": 2.1,
+   "gap_bone": "muzzle.r",
+   "break": 0.7,
    "exempt": true
   },
   "hitHeavy>tumble": {
-   "gap": 72.1,
-   "gap_bone": "upperarm.r",
-   "break": 0.9,
-   "exempt": true
-  },
-  "tumble>fall": {
-   "gap": 61.4,
+   "gap": 95.8,
    "gap_bone": "upperarm.r",
    "break": 0.8,
    "exempt": true
   },
+  "tumble>fall": {
+   "gap": 56.3,
+   "gap_bone": "upperarm.r",
+   "break": 0.7,
+   "exempt": true
+  },
   "tumble>lie": {
-   "gap": 164.3,
-   "gap_bone": "upperarm.l",
-   "break": 1.8,
+   "gap": 176.0,
+   "gap_bone": "tail.03",
+   "break": 2.7,
    "exempt": true
   },
   "lie>getUp": {
-   "gap": 58.1,
-   "gap_bone": "tail.05",
-   "break": 4.2,
+   "gap": 4.0,
+   "gap_bone": "OuterCurl.L",
+   "break": 10.5,
    "exempt": false
   },
   "getUp>idle": {
-   "gap": 56.6,
-   "gap_bone": "tail.05",
-   "break": 2.0,
+   "gap": 0.0,
+   "gap_bone": "muzzle.r",
+   "break": 0.2,
    "exempt": false
   },
   "tech>idle": {
    "gap": 0.0,
-   "gap_bone": "mech_claw.r",
-   "break": 1.7,
+   "gap_bone": "muzzle.r",
+   "break": 0.8,
    "exempt": false
   },
   "techRoll>idle": {
-   "gap": 65.7,
-   "gap_bone": "gun.r",
-   "break": 1.4,
+   "gap": 0.0,
+   "gap_bone": "head",
+   "break": 0.3,
    "exempt": false
   },
   "fall>fallSpecial": {
-   "gap": 59.8,
-   "gap_bone": "upperarm.r",
-   "break": 0.5,
+   "gap": 7.6,
+   "gap_bone": "upperleg.l",
+   "break": 0.2,
    "exempt": false
   },
   "fallSpecial>landFallSpecial": {
-   "gap": 65.0,
-   "gap_bone": "upperarm.r",
-   "break": 32.3,
+   "gap": 105.6,
+   "gap_bone": "OuterTip.L",
+   "break": 28.9,
    "exempt": false
   },
   "landFallSpecial>idle": {
    "gap": 0.0,
-   "gap_bone": "mech_claw.r",
-   "break": 1.3,
+   "gap_bone": "muzzle.r",
+   "break": 0.7,
    "exempt": false
   },
   "ledgeCatch>ledgeWait": {
    "gap": 0.0,
-   "gap_bone": "mech_claw.r",
-   "break": 0.4,
+   "gap_bone": "hand.l",
+   "break": 0.2,
    "exempt": false
   },
   "ledgeWait>ledgeGetup": {
-   "gap": 49.6,
-   "gap_bone": "tail.05",
-   "break": 32.0,
+   "gap": 21.2,
+   "gap_bone": "upperleg.l",
+   "break": 53.4,
    "exempt": false
   },
   "ledgeGetup>idle": {
    "gap": 0.0,
-   "gap_bone": "mech_claw.r",
-   "break": 3.3,
+   "gap_bone": "muzzle.r",
+   "break": 1.6,
    "exempt": false
   },
   "ledgeWait>ledgeRoll": {
-   "gap": 49.6,
-   "gap_bone": "tail.05",
-   "break": 27.3,
+   "gap": 122.3,
+   "gap_bone": "tail.09",
+   "break": 76.3,
    "exempt": false
   },
   "ledgeRoll>idle": {
-   "gap": 119.3,
-   "gap_bone": "tail.05",
-   "break": 1.4,
+   "gap": 0.0,
+   "gap_bone": "tail.11",
+   "break": 0.3,
    "exempt": false
   },
   "ledgeWait>ledgeJump": {
-   "gap": 49.6,
-   "gap_bone": "tail.05",
-   "break": 12.8,
+   "gap": 21.2,
+   "gap_bone": "upperleg.l",
+   "break": 17.3,
    "exempt": false
   },
   "ledgeJump>fall": {
-   "gap": 121.0,
+   "gap": 115.6,
    "gap_bone": "tail.05",
-   "break": 0.2,
+   "break": 0.1,
    "exempt": false
   },
   "fall>ledgeCatch": {
-   "gap": 129.8,
+   "gap": 119.6,
    "gap_bone": "tail.05",
-   "break": 7.4,
+   "break": 4.7,
    "exempt": false
   },
   "airDodge>fall": {
-   "gap": 70.5,
-   "gap_bone": "upperarm.r",
-   "break": 0.2,
+   "gap": 0.0,
+   "gap_bone": "OuterTip.L",
+   "break": 4.2,
    "exempt": false
   },
   "respawn>fall": {
-   "gap": 73.2,
-   "gap_bone": "hand.r",
+   "gap": 138.9,
+   "gap_bone": "OuterTip.R",
    "break": 0.2,
    "exempt": false
   },
   "dizzy>idle": {
-   "gap": 62.3,
-   "gap_bone": "tail.05",
-   "break": 1.9,
+   "gap": 51.4,
+   "gap_bone": "OuterTip.R",
+   "break": 0.3,
    "exempt": false
   },
   "idle>move:bair": {
-   "gap": 178.7,
-   "gap_bone": "tail.05",
-   "break": 46.6,
+   "gap": 62.3,
+   "gap_bone": "upperleg.r",
+   "break": 86.1,
    "exempt": true
   },
   "move:bair>idle": {
-   "gap": 134.5,
-   "gap_bone": "tail.05",
-   "break": 2.7,
+   "gap": 58.7,
+   "gap_bone": "upperleg.r",
+   "break": 0.2,
    "exempt": true
   },
   "idle>move:breaker": {
-   "gap": 60.7,
-   "gap_bone": "tail.05",
-   "break": 52.9,
+   "gap": 27.3,
+   "gap_bone": "tail.11",
+   "break": 50.0,
    "exempt": true
   },
   "move:breaker>idle": {
-   "gap": 56.6,
-   "gap_bone": "tail.05",
-   "break": 1.4,
-   "exempt": true
-  },
-  "idle>move:breakerThrow": {
-   "gap": 118.8,
-   "gap_bone": "mech_upper.r",
-   "break": 15.4,
-   "exempt": true
-  },
-  "move:breakerThrow>idle": {
-   "gap": 56.6,
-   "gap_bone": "tail.05",
-   "break": 2.2,
+   "gap": 107.4,
+   "gap_bone": "hand.r",
+   "break": 2.6,
    "exempt": true
   },
   "idle>move:bthrow": {
-   "gap": 137.2,
-   "gap_bone": "gun.r",
-   "break": 26.4,
+   "gap": 112.3,
+   "gap_bone": "upperarm.r",
+   "break": 11.2,
    "exempt": true
   },
   "move:bthrow>idle": {
-   "gap": 56.6,
-   "gap_bone": "tail.05",
-   "break": 2.2,
+   "gap": 0.0,
+   "gap_bone": "head",
+   "break": 0.2,
    "exempt": true
   },
   "idle>move:burst": {
-   "gap": 151.3,
-   "gap_bone": "tail.05",
-   "break": 97.5,
+   "gap": 62.3,
+   "gap_bone": "upperleg.r",
+   "break": 54.4,
    "exempt": true
   },
   "move:burst>idle": {
-   "gap": 110.0,
-   "gap_bone": "tail.05",
-   "break": 5.1,
+   "gap": 58.7,
+   "gap_bone": "upperleg.r",
+   "break": 0.2,
    "exempt": true
   },
   "idle>move:counterHit": {
-   "gap": 138.8,
-   "gap_bone": "tail.05",
-   "break": 106.7,
+   "gap": 179.8,
+   "gap_bone": "ServoWrist.L",
+   "break": 74.6,
    "exempt": true
   },
   "move:counterHit>idle": {
-   "gap": 39.4,
-   "gap_bone": "tail.05",
-   "break": 3.4,
+   "gap": 0.0,
+   "gap_bone": "tail.11",
+   "break": 1.8,
    "exempt": true
   },
   "idle>move:dair": {
-   "gap": 178.7,
-   "gap_bone": "tail.05",
-   "break": 121.2,
+   "gap": 62.3,
+   "gap_bone": "upperleg.r",
+   "break": 54.4,
    "exempt": true
   },
   "move:dair>idle": {
-   "gap": 134.5,
-   "gap_bone": "tail.05",
-   "break": 6.7,
+   "gap": 58.7,
+   "gap_bone": "upperleg.r",
+   "break": 0.2,
    "exempt": true
   },
   "idle>move:dashAttack": {
-   "gap": 118.2,
-   "gap_bone": "tail.05",
-   "break": 104.4,
+   "gap": 179.8,
+   "gap_bone": "ServoWrist.L",
+   "break": 74.6,
    "exempt": true
   },
   "move:dashAttack>idle": {
-   "gap": 17.8,
-   "gap_bone": "tail.05",
-   "break": 3.8,
+   "gap": 0.0,
+   "gap_bone": "tail.11",
+   "break": 1.8,
    "exempt": true
   },
   "idle>move:dashGrab": {
-   "gap": 60.7,
-   "gap_bone": "tail.05",
-   "break": 40.0,
+   "gap": 179.8,
+   "gap_bone": "ServoWrist.L",
+   "break": 84.7,
    "exempt": true
   },
   "move:dashGrab>idle": {
-   "gap": 56.6,
-   "gap_bone": "tail.05",
-   "break": 1.4,
+   "gap": 0.0,
+   "gap_bone": "foot.l",
+   "break": 0.9,
    "exempt": true
   },
   "idle>move:dsmash": {
-   "gap": 136.8,
-   "gap_bone": "tail.05",
-   "break": 64.7,
+   "gap": 27.3,
+   "gap_bone": "tail.11",
+   "break": 79.1,
    "exempt": true
   },
   "move:dsmash>idle": {
-   "gap": 39.4,
-   "gap_bone": "tail.05",
-   "break": 3.1,
+   "gap": 0.0,
+   "gap_bone": "ServoLower.R",
+   "break": 0.6,
    "exempt": true
   },
   "idle>move:dspecial": {
-   "gap": 126.7,
-   "gap_bone": "tail.05",
-   "break": 135.3,
+   "gap": 27.3,
+   "gap_bone": "tail.11",
+   "break": 31.4,
    "exempt": true
   },
   "move:dspecial>idle": {
-   "gap": 27.6,
-   "gap_bone": "tail.05",
-   "break": 4.2,
+   "gap": 0.0,
+   "gap_bone": "muzzle.r",
+   "break": 12.0,
    "exempt": true
   },
   "idle>move:dspecialAmp": {
-   "gap": 126.7,
-   "gap_bone": "tail.05",
-   "break": 135.3,
+   "gap": 27.3,
+   "gap_bone": "tail.11",
+   "break": 99.3,
    "exempt": true
   },
   "move:dspecialAmp>idle": {
-   "gap": 27.6,
-   "gap_bone": "tail.05",
-   "break": 4.2,
+   "gap": 0.0,
+   "gap_bone": "foot.l",
+   "break": 0.5,
+   "exempt": true
+  },
+  "idle>move:dspecialTap": {
+   "gap": 27.3,
+   "gap_bone": "tail.11",
+   "break": 99.3,
+   "exempt": true
+  },
+  "move:dspecialTap>idle": {
+   "gap": 0.0,
+   "gap_bone": "foot.l",
+   "break": 0.5,
    "exempt": true
   },
   "idle>move:dthrow": {
-   "gap": 137.2,
-   "gap_bone": "gun.r",
-   "break": 26.4,
+   "gap": 112.3,
+   "gap_bone": "upperarm.r",
+   "break": 1.6,
    "exempt": true
   },
   "move:dthrow>idle": {
-   "gap": 56.6,
-   "gap_bone": "tail.05",
-   "break": 4.1,
+   "gap": 0.0,
+   "gap_bone": "head",
+   "break": 0.2,
    "exempt": true
   },
   "idle>move:dtilt": {
-   "gap": 103.2,
-   "gap_bone": "tail.05",
-   "break": 81.2,
+   "gap": 27.3,
+   "gap_bone": "tail.11",
+   "break": 163.4,
    "exempt": true
   },
   "move:dtilt>idle": {
-   "gap": 31.8,
-   "gap_bone": "gun.r",
-   "break": 3.2,
+   "gap": 0.0,
+   "gap_bone": "ServoLower.R",
+   "break": 11.5,
    "exempt": true
   },
   "idle>move:fair": {
-   "gap": 178.7,
-   "gap_bone": "tail.05",
-   "break": 54.6,
+   "gap": 62.3,
+   "gap_bone": "upperleg.r",
+   "break": 89.7,
    "exempt": true
   },
   "move:fair>idle": {
-   "gap": 134.5,
-   "gap_bone": "tail.05",
-   "break": 1.5,
+   "gap": 58.7,
+   "gap_bone": "upperleg.r",
+   "break": 0.2,
    "exempt": true
   },
   "idle>move:fsmash": {
-   "gap": 136.8,
-   "gap_bone": "tail.05",
-   "break": 41.0,
+   "gap": 27.3,
+   "gap_bone": "tail.11",
+   "break": 74.3,
    "exempt": true
   },
   "move:fsmash>idle": {
-   "gap": 39.4,
-   "gap_bone": "tail.05",
-   "break": 3.1,
+   "gap": 0.0,
+   "gap_bone": "tail.07",
+   "break": 1.8,
    "exempt": true
   },
   "idle>move:fthrow": {
-   "gap": 137.2,
-   "gap_bone": "gun.r",
-   "break": 26.4,
+   "gap": 112.3,
+   "gap_bone": "upperarm.r",
+   "break": 1.0,
    "exempt": true
   },
   "move:fthrow>idle": {
-   "gap": 56.6,
-   "gap_bone": "tail.05",
-   "break": 4.1,
+   "gap": 0.0,
+   "gap_bone": "head",
+   "break": 0.2,
    "exempt": true
   },
   "idle>move:ftilt": {
-   "gap": 136.8,
-   "gap_bone": "tail.05",
-   "break": 51.3,
+   "gap": 27.3,
+   "gap_bone": "tail.11",
+   "break": 70.1,
    "exempt": true
   },
   "move:ftilt>idle": {
-   "gap": 39.4,
-   "gap_bone": "tail.05",
-   "break": 3.9,
+   "gap": 0.0,
+   "gap_bone": "head",
+   "break": 0.2,
    "exempt": true
   },
   "idle>move:getupAttack": {
-   "gap": 178.3,
-   "gap_bone": "gun.r",
-   "break": 106.3,
+   "gap": 174.6,
+   "gap_bone": "tail.02",
+   "break": 52.7,
    "exempt": true
   },
   "move:getupAttack>idle": {
-   "gap": 7.9,
-   "gap_bone": "tail.05",
-   "break": 3.4,
+   "gap": 0.0,
+   "gap_bone": "head",
+   "break": 1.8,
    "exempt": true
   },
   "idle>move:getupAttackDown": {
-   "gap": 178.3,
-   "gap_bone": "gun.r",
-   "break": 106.3,
+   "gap": 142.3,
+   "gap_bone": "OuterTip.L",
+   "break": 28.7,
    "exempt": true
   },
   "move:getupAttackDown>idle": {
-   "gap": 7.9,
-   "gap_bone": "tail.05",
-   "break": 2.7,
+   "gap": 0.0,
+   "gap_bone": "head",
+   "break": 0.4,
    "exempt": true
   },
   "idle>move:getupAttackTrip": {
-   "gap": 177.4,
-   "gap_bone": "lowerarm.r",
-   "break": 30.9,
+   "gap": 112.0,
+   "gap_bone": "tail.11",
+   "break": 19.1,
    "exempt": true
   },
   "move:getupAttackTrip>idle": {
    "gap": 0.0,
-   "gap_bone": "mech_claw.r",
-   "break": 3.1,
+   "gap_bone": "head",
+   "break": 0.2,
    "exempt": true
   },
   "idle>move:grab": {
-   "gap": 60.7,
-   "gap_bone": "tail.05",
-   "break": 106.6,
+   "gap": 27.3,
+   "gap_bone": "tail.11",
+   "break": 68.0,
    "exempt": true
   },
   "move:grab>idle": {
-   "gap": 56.6,
-   "gap_bone": "tail.05",
-   "break": 1.4,
+   "gap": 0.0,
+   "gap_bone": "head",
+   "break": 0.6,
    "exempt": true
   },
   "idle>move:jab1": {
-   "gap": 136.8,
-   "gap_bone": "tail.05",
-   "break": 110.3,
+   "gap": 27.3,
+   "gap_bone": "tail.11",
+   "break": 118.5,
    "exempt": true
   },
   "move:jab1>idle": {
-   "gap": 39.4,
-   "gap_bone": "tail.05",
-   "break": 4.8,
+   "gap": 0.0,
+   "gap_bone": "muzzle.r",
+   "break": 11.2,
    "exempt": true
   },
   "idle>move:jab2": {
-   "gap": 136.8,
-   "gap_bone": "tail.05",
-   "break": 83.4,
+   "gap": 126.2,
+   "gap_bone": "OuterTip.R",
+   "break": 47.6,
    "exempt": true
   },
   "move:jab2>idle": {
-   "gap": 39.4,
-   "gap_bone": "tail.05",
-   "break": 13.8,
+   "gap": 0.0,
+   "gap_bone": "muzzle.r",
+   "break": 8.0,
    "exempt": true
   },
   "idle>move:jab3": {
-   "gap": 136.8,
-   "gap_bone": "tail.05",
-   "break": 4.9,
+   "gap": 27.3,
+   "gap_bone": "tail.11",
+   "break": 60.4,
    "exempt": true
   },
   "move:jab3>idle": {
-   "gap": 39.4,
-   "gap_bone": "tail.05",
-   "break": 6.3,
+   "gap": 0.0,
+   "gap_bone": "muzzle.r",
+   "break": 3.5,
    "exempt": true
   },
   "idle>move:ledgeAttack": {
-   "gap": 167.3,
-   "gap_bone": "tail.05",
-   "break": 38.0,
+   "gap": 133.3,
+   "gap_bone": "ServoLower.L",
+   "break": 4.4,
    "exempt": true
   },
   "move:ledgeAttack>idle": {
-   "gap": 39.4,
-   "gap_bone": "tail.05",
-   "break": 3.1,
+   "gap": 0.0,
+   "gap_bone": "tail.11",
+   "break": 0.8,
    "exempt": true
   },
   "idle>move:nair": {
-   "gap": 178.7,
-   "gap_bone": "tail.05",
-   "break": 110.0,
+   "gap": 62.3,
+   "gap_bone": "upperleg.r",
+   "break": 111.3,
    "exempt": true
   },
   "move:nair>idle": {
-   "gap": 143.5,
-   "gap_bone": "tail.05",
-   "break": 2.7,
+   "gap": 52.4,
+   "gap_bone": "upperleg.r",
+   "break": 0.3,
    "exempt": true
   },
   "idle>move:nspecial": {
-   "gap": 136.8,
-   "gap_bone": "tail.05",
-   "break": 67.0,
+   "gap": 27.3,
+   "gap_bone": "tail.11",
+   "break": 43.2,
    "exempt": true
   },
   "move:nspecial>idle": {
-   "gap": 39.4,
-   "gap_bone": "tail.05",
-   "break": 4.8,
+   "gap": 0.0,
+   "gap_bone": "head",
+   "break": 1.1,
    "exempt": true
   },
   "idle>move:nspecialAmp": {
-   "gap": 136.8,
-   "gap_bone": "tail.05",
-   "break": 67.0,
+   "gap": 27.3,
+   "gap_bone": "tail.11",
+   "break": 43.2,
    "exempt": true
   },
   "move:nspecialAmp>idle": {
-   "gap": 39.4,
-   "gap_bone": "tail.05",
-   "break": 4.8,
+   "gap": 0.0,
+   "gap_bone": "head",
+   "break": 1.1,
    "exempt": true
   },
   "idle>move:pivotGrab": {
-   "gap": 60.7,
-   "gap_bone": "tail.05",
-   "break": 106.6,
+   "gap": 180.0,
+   "gap_bone": "foot.r",
+   "break": 53.9,
    "exempt": true
   },
   "move:pivotGrab>idle": {
-   "gap": 56.6,
-   "gap_bone": "tail.05",
-   "break": 1.4,
+   "gap": 0.0,
+   "gap_bone": "head",
+   "break": 0.2,
    "exempt": true
   },
   "idle>move:pummel": {
-   "gap": 137.2,
-   "gap_bone": "gun.r",
-   "break": 65.3,
+   "gap": 112.3,
+   "gap_bone": "upperarm.r",
+   "break": 86.7,
    "exempt": true
   },
   "move:pummel>idle": {
-   "gap": 133.5,
-   "gap_bone": "gun.r",
-   "break": 2.9,
+   "gap": 108.6,
+   "gap_bone": "upperarm.r",
+   "break": 0.2,
+   "exempt": true
+  },
+  "idle>move:rapidJab": {
+   "gap": 171.2,
+   "gap_bone": "tail.11",
+   "break": 17.3,
+   "exempt": true
+  },
+  "move:rapidJab>idle": {
+   "gap": 158.9,
+   "gap_bone": "tail.11",
+   "break": 0.8,
+   "exempt": true
+  },
+  "idle>move:rapidJabFinisher": {
+   "gap": 171.2,
+   "gap_bone": "tail.11",
+   "break": 75.7,
+   "exempt": true
+  },
+  "move:rapidJabFinisher>idle": {
+   "gap": 0.0,
+   "gap_bone": "head",
+   "break": 4.0,
    "exempt": true
   },
   "idle>move:sspecial": {
-   "gap": 136.8,
-   "gap_bone": "tail.05",
-   "break": 95.6,
+   "gap": 27.3,
+   "gap_bone": "tail.11",
+   "break": 38.2,
    "exempt": true
   },
   "move:sspecial>idle": {
-   "gap": 39.4,
-   "gap_bone": "tail.05",
-   "break": 4.8,
+   "gap": 0.0,
+   "gap_bone": "head",
+   "break": 1.8,
    "exempt": true
   },
   "idle>move:sspecialAmp": {
-   "gap": 136.8,
-   "gap_bone": "tail.05",
-   "break": 95.6,
+   "gap": 27.3,
+   "gap_bone": "tail.11",
+   "break": 38.2,
    "exempt": true
   },
   "move:sspecialAmp>idle": {
-   "gap": 39.4,
-   "gap_bone": "tail.05",
-   "break": 4.8,
+   "gap": 0.0,
+   "gap_bone": "head",
+   "break": 1.8,
+   "exempt": true
+  },
+  "idle>move:super1": {
+   "gap": 27.3,
+   "gap_bone": "tail.11",
+   "break": 38.7,
+   "exempt": true
+  },
+  "move:super1>idle": {
+   "gap": 0.0,
+   "gap_bone": "head",
+   "break": 1.8,
+   "exempt": true
+  },
+  "idle>move:super2Combo": {
+   "gap": 112.3,
+   "gap_bone": "upperarm.r",
+   "break": 0.5,
+   "exempt": true
+  },
+  "move:super2Combo>idle": {
+   "gap": 0.0,
+   "gap_bone": "ServoLower.R",
+   "break": 2.2,
+   "exempt": true
+  },
+  "idle>move:super2Lunge": {
+   "gap": 27.3,
+   "gap_bone": "tail.11",
+   "break": 69.7,
+   "exempt": true
+  },
+  "move:super2Lunge>idle": {
+   "gap": 0.0,
+   "gap_bone": "head",
+   "break": 3.5,
+   "exempt": true
+  },
+  "idle>move:tauntDown": {
+   "gap": 27.3,
+   "gap_bone": "tail.11",
+   "break": 4.1,
+   "exempt": true
+  },
+  "move:tauntDown>idle": {
+   "gap": 0.0,
+   "gap_bone": "wrench",
+   "break": 3.9,
+   "exempt": true
+  },
+  "idle>move:tauntLeft": {
+   "gap": 27.3,
+   "gap_bone": "tail.11",
+   "break": 8.9,
+   "exempt": true
+  },
+  "move:tauntLeft>idle": {
+   "gap": 0.0,
+   "gap_bone": "muzzle.r",
+   "break": 1.1,
+   "exempt": true
+  },
+  "idle>move:tauntSide": {
+   "gap": 27.3,
+   "gap_bone": "tail.11",
+   "break": 8.5,
+   "exempt": true
+  },
+  "move:tauntSide>idle": {
+   "gap": 0.0,
+   "gap_bone": "muzzle.r",
+   "break": 2.1,
    "exempt": true
   },
   "idle>move:tauntUp": {
-   "gap": 136.8,
-   "gap_bone": "tail.05",
-   "break": 25.4,
+   "gap": 27.3,
+   "gap_bone": "tail.11",
+   "break": 3.7,
    "exempt": true
   },
   "move:tauntUp>idle": {
-   "gap": 39.4,
-   "gap_bone": "tail.05",
-   "break": 7.1,
-   "exempt": true
-  },
-  "idle>move:uair": {
-   "gap": 178.7,
-   "gap_bone": "tail.05",
-   "break": 46.6,
-   "exempt": true
-  },
-  "move:uair>idle": {
-   "gap": 134.5,
-   "gap_bone": "tail.05",
+   "gap": 0.0,
+   "gap_bone": "muzzle.r",
    "break": 1.5,
    "exempt": true
   },
+  "idle>move:uair": {
+   "gap": 56.1,
+   "gap_bone": "upperleg.r",
+   "break": 76.0,
+   "exempt": true
+  },
+  "move:uair>idle": {
+   "gap": 52.4,
+   "gap_bone": "upperleg.r",
+   "break": 1.0,
+   "exempt": true
+  },
   "idle>move:usmash": {
-   "gap": 136.8,
-   "gap_bone": "tail.05",
-   "break": 132.4,
+   "gap": 27.3,
+   "gap_bone": "tail.11",
+   "break": 44.0,
    "exempt": true
   },
   "move:usmash>idle": {
-   "gap": 39.4,
-   "gap_bone": "tail.05",
-   "break": 4.8,
+   "gap": 0.0,
+   "gap_bone": "head",
+   "break": 1.8,
    "exempt": true
   },
   "idle>move:uspecial": {
-   "gap": 75.1,
-   "gap_bone": "upperarm.r",
-   "break": 8.2,
+   "gap": 27.3,
+   "gap_bone": "tail.11",
+   "break": 50.6,
    "exempt": true
   },
   "move:uspecial>idle": {
-   "gap": 74.4,
-   "gap_bone": "upperarm.r",
-   "break": 3.2,
+   "gap": 103.9,
+   "gap_bone": "hand.r",
+   "break": 0.2,
    "exempt": true
   },
   "idle>move:uspecialAmp": {
-   "gap": 75.1,
-   "gap_bone": "upperarm.r",
-   "break": 8.2,
+   "gap": 27.3,
+   "gap_bone": "tail.11",
+   "break": 50.6,
    "exempt": true
   },
   "move:uspecialAmp>idle": {
-   "gap": 74.4,
-   "gap_bone": "upperarm.r",
-   "break": 3.2,
+   "gap": 103.9,
+   "gap_bone": "hand.r",
+   "break": 0.2,
    "exempt": true
   },
   "idle>move:uthrow": {
-   "gap": 137.2,
-   "gap_bone": "gun.r",
-   "break": 18.9,
+   "gap": 112.3,
+   "gap_bone": "upperarm.r",
+   "break": 12.4,
    "exempt": true
   },
   "move:uthrow>idle": {
-   "gap": 56.6,
-   "gap_bone": "tail.05",
-   "break": 1.4,
+   "gap": 0.0,
+   "gap_bone": "head",
+   "break": 0.2,
    "exempt": true
   },
   "idle>move:utilt": {
-   "gap": 136.8,
-   "gap_bone": "tail.05",
-   "break": 61.7,
+   "gap": 27.3,
+   "gap_bone": "tail.11",
+   "break": 116.1,
    "exempt": true
   },
   "move:utilt>idle": {
-   "gap": 39.4,
-   "gap_bone": "tail.05",
-   "break": 5.4,
+   "gap": 0.0,
+   "gap_bone": "tail.11",
+   "break": 0.9,
    "exempt": true
   }
  }

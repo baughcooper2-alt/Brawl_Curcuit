@@ -1,0 +1,1710 @@
+{
+ "clips": {
+  "Echo_Air": {
+   "flip": 1.2,
+   "flip_at": 30,
+   "flip_bone": "wingtip.l",
+   "jolt": 0.2,
+   "jolt_at": 20,
+   "jolt_bone": "wingtip.l"
+  },
+  "Echo_Air_B": {
+   "flip": 83.2,
+   "flip_at": 5,
+   "flip_bone": "lowerleg.r",
+   "jolt": 113.4,
+   "jolt_at": 6,
+   "jolt_bone": "upperarm.l"
+  },
+  "Echo_Air_D": {
+   "flip": 56.2,
+   "flip_at": 12,
+   "flip_bone": "upperleg.r",
+   "jolt": 56.2,
+   "jolt_at": 13,
+   "jolt_bone": "upperleg.r"
+  },
+  "Echo_Air_D_Land": {
+   "flip": 28.3,
+   "flip_at": 0,
+   "flip_bone": "upperarm.r",
+   "jolt": 20.2,
+   "jolt_at": 8,
+   "jolt_bone": "wingtip.l"
+  },
+  "Echo_Air_F": {
+   "flip": 74.4,
+   "flip_at": 7,
+   "flip_bone": "wingtip.r",
+   "jolt": 46.4,
+   "jolt_at": 8,
+   "jolt_bone": "wingtip.r"
+  },
+  "Echo_Air_N": {
+   "flip": 43.7,
+   "flip_at": 0,
+   "flip_bone": "hand.r",
+   "jolt": 22.2,
+   "jolt_at": 1,
+   "jolt_bone": "hand.r"
+  },
+  "Echo_Air_U": {
+   "flip": 48.9,
+   "flip_at": 9,
+   "flip_bone": "upperleg.r",
+   "jolt": 48.8,
+   "jolt_at": 10,
+   "jolt_bone": "upperleg.r"
+  },
+  "Echo_Captured": {
+   "flip": 5.4,
+   "flip_at": 12,
+   "flip_bone": "upperarm.l",
+   "jolt": 1.9,
+   "jolt_at": 20,
+   "jolt_bone": "upperarm.l"
+  },
+  "Echo_CapturedHit": {
+   "flip": 15.6,
+   "flip_at": 0,
+   "flip_bone": "wingtip.l",
+   "jolt": 9.6,
+   "jolt_at": 1,
+   "jolt_bone": "wing.l"
+  },
+  "Echo_Creep": {
+   "flip": 8.3,
+   "flip_at": 11,
+   "flip_bone": "upperleg.l",
+   "jolt": 5.3,
+   "jolt_at": 16,
+   "jolt_bone": "lowerleg.l"
+  },
+  "Echo_Crouch": {
+   "flip": 0.3,
+   "flip_at": 10,
+   "flip_bone": "wrist.l",
+   "jolt": 0.1,
+   "jolt_at": 20,
+   "jolt_bone": "hand.l"
+  },
+  "Echo_CrouchDown": {
+   "flip": 28.8,
+   "flip_at": 0,
+   "flip_bone": "lowerarm.l",
+   "jolt": 12.4,
+   "jolt_at": 1,
+   "jolt_bone": "hand.l"
+  },
+  "Echo_CrouchUp": {
+   "flip": 33.2,
+   "flip_at": 0,
+   "flip_bone": "hand.l",
+   "jolt": 20.8,
+   "jolt_at": 1,
+   "jolt_bone": "hand.l"
+  },
+  "Echo_Dash_Attack": {
+   "flip": 88.2,
+   "flip_at": 5,
+   "flip_bone": "lowerarm.r",
+   "jolt": 88.4,
+   "jolt_at": 6,
+   "jolt_bone": "lowerarm.r"
+  },
+  "Echo_Dash_Bump": {
+   "flip": 17.2,
+   "flip_at": 12,
+   "flip_bone": "wing.l",
+   "jolt": 15.0,
+   "jolt_at": 12,
+   "jolt_bone": "wingtip.l"
+  },
+  "Echo_Dash_Start": {
+   "flip": 99.5,
+   "flip_at": 0,
+   "flip_bone": "lowerarm.l",
+   "jolt": 56.0,
+   "jolt_at": 1,
+   "jolt_bone": "lowerarm.l"
+  },
+  "Echo_Dash_Turn": {
+   "flip": 73.0,
+   "flip_at": 11,
+   "flip_bone": "lowerleg.r",
+   "jolt": 51.4,
+   "jolt_at": 11,
+   "jolt_bone": "lowerleg.r"
+  },
+  "Echo_Dizzy": {
+   "flip": 2.3,
+   "flip_at": 14,
+   "flip_bone": "upperarm.r",
+   "jolt": 0.3,
+   "jolt_at": 56,
+   "jolt_bone": "upperarm.r"
+  },
+  "Echo_Emote_Belt": {
+   "flip": 21.9,
+   "flip_at": 57,
+   "flip_bone": "hand.l",
+   "jolt": 10.1,
+   "jolt_at": 72,
+   "jolt_bone": "lowerleg.l"
+  },
+  "Echo_Emote_Flex": {
+   "flip": 34.8,
+   "flip_at": 32,
+   "flip_bone": "wingtip.l",
+   "jolt": 34.8,
+   "jolt_at": 33,
+   "jolt_bone": "wingtip.l"
+  },
+  "Echo_Emote_Goggles": {
+   "flip": 23.9,
+   "flip_at": 60,
+   "flip_bone": "upperarm.r",
+   "jolt": 10.4,
+   "jolt_at": 58,
+   "jolt_bone": "upperarm.l"
+  },
+  "Echo_Emote_Salute": {
+   "flip": 25.9,
+   "flip_at": 60,
+   "flip_bone": "upperarm.r",
+   "jolt": 10.9,
+   "jolt_at": 59,
+   "jolt_bone": "upperarm.r"
+  },
+  "Echo_Fall": {
+   "flip": 1.0,
+   "flip_at": 22,
+   "flip_bone": "upperleg.l",
+   "jolt": 0.3,
+   "jolt_at": 29,
+   "jolt_bone": "upperleg.l"
+  },
+  "Echo_Fall_Helpless": {
+   "flip": 3.9,
+   "flip_at": 9,
+   "flip_bone": "wingtip.r",
+   "jolt": 2.4,
+   "jolt_at": 12,
+   "jolt_bone": "wingtip.l"
+  },
+  "Echo_Fall_Tired": {
+   "flip": 0.9,
+   "flip_at": 10,
+   "flip_bone": "wrist.r",
+   "jolt": 0.2,
+   "jolt_at": 20,
+   "jolt_bone": "hand.r"
+  },
+  "Echo_Final_Cataclysm": {
+   "flip": 86.5,
+   "flip_at": 117,
+   "flip_bone": "upperarm.l",
+   "jolt": 86.5,
+   "jolt_at": 118,
+   "jolt_bone": "upperarm.l"
+  },
+  "Echo_Flap": {
+   "flip": 54.5,
+   "flip_at": 8,
+   "flip_bone": "wingtip.l",
+   "jolt": 53.9,
+   "jolt_at": 9,
+   "jolt_bone": "wingtip.l"
+  },
+  "Echo_Flap_Last": {
+   "flip": 52.9,
+   "flip_at": 14,
+   "flip_bone": "wingtip.l",
+   "jolt": 52.9,
+   "jolt_at": 15,
+   "jolt_bone": "wingtip.l"
+  },
+  "Echo_Get_Up": {
+   "flip": 30.5,
+   "flip_at": 12,
+   "flip_bone": "lowerleg.r",
+   "jolt": 14.5,
+   "jolt_at": 12,
+   "jolt_bone": "upperleg.r"
+  },
+  "Echo_Get_Up_Down": {
+   "flip": 104.2,
+   "flip_at": 0,
+   "flip_bone": "hand.r",
+   "jolt": 45.1,
+   "jolt_at": 1,
+   "jolt_bone": "hand.r"
+  },
+  "Echo_Get_Up_Trip": {
+   "flip": 20.7,
+   "flip_at": 5,
+   "flip_bone": "lowerleg.r",
+   "jolt": 9.0,
+   "jolt_at": 12,
+   "jolt_bone": "lowerleg.r"
+  },
+  "Echo_Getup_Kick": {
+   "flip": 61.9,
+   "flip_at": 15,
+   "flip_bone": "lowerleg.l",
+   "jolt": 81.1,
+   "jolt_at": 13,
+   "jolt_bone": "upperleg.l"
+  },
+  "Echo_Getup_Pulse": {
+   "flip": 71.0,
+   "flip_at": 0,
+   "flip_bone": "upperarm.l",
+   "jolt": 64.3,
+   "jolt_at": 1,
+   "jolt_bone": "lowerleg.r"
+  },
+  "Echo_Getup_Swipe": {
+   "flip": 89.5,
+   "flip_at": 0,
+   "flip_bone": "wrist.r",
+   "jolt": 47.6,
+   "jolt_at": 1,
+   "jolt_bone": "wrist.r"
+  },
+  "Echo_Grab": {
+   "flip": 52.9,
+   "flip_at": 0,
+   "flip_bone": "upperarm.l",
+   "jolt": 29.4,
+   "jolt_at": 1,
+   "jolt_bone": "upperarm.l"
+  },
+  "Echo_Grab_Dash": {
+   "flip": 58.0,
+   "flip_at": 0,
+   "flip_bone": "lowerarm.r",
+   "jolt": 31.6,
+   "jolt_at": 7,
+   "jolt_bone": "upperarm.r"
+  },
+  "Echo_Grab_Hold": {
+   "flip": 0.5,
+   "flip_at": 8,
+   "flip_bone": "lowerleg.r",
+   "jolt": 0.1,
+   "jolt_at": 39,
+   "jolt_bone": "lowerleg.r"
+  },
+  "Echo_Grab_Pivot": {
+   "flip": 92.3,
+   "flip_at": 9,
+   "flip_bone": "upperarm.r",
+   "jolt": 93.0,
+   "jolt_at": 10,
+   "jolt_bone": "upperarm.r"
+  },
+  "Echo_Hang": {
+   "flip": 1.8,
+   "flip_at": 8,
+   "flip_bone": "upperleg.l",
+   "jolt": 0.4,
+   "jolt_at": 39,
+   "jolt_bone": "upperleg.l"
+  },
+  "Echo_Hit": {
+   "flip": 94.7,
+   "flip_at": 0,
+   "flip_bone": "lowerarm.l",
+   "jolt": 57.3,
+   "jolt_at": 1,
+   "jolt_bone": "wrist.l"
+  },
+  "Echo_HitHeavy": {
+   "flip": 82.9,
+   "flip_at": 0,
+   "flip_bone": "hand.l",
+   "jolt": 45.3,
+   "jolt_at": 1,
+   "jolt_bone": "wrist.l"
+  },
+  "Echo_IdleFidget": {
+   "flip": 16.9,
+   "flip_at": 59,
+   "flip_bone": "upperarm.l",
+   "jolt": 4.9,
+   "jolt_at": 62,
+   "jolt_bone": "upperarm.l"
+  },
+  "Echo_Jab_1": {
+   "flip": 71.3,
+   "flip_at": 3,
+   "flip_bone": "wing.r",
+   "jolt": 72.3,
+   "jolt_at": 4,
+   "jolt_bone": "upperarm.l"
+  },
+  "Echo_Jab_2": {
+   "flip": 87.4,
+   "flip_at": 4,
+   "flip_bone": "upperarm.r",
+   "jolt": 90.2,
+   "jolt_at": 5,
+   "jolt_bone": "upperarm.r"
+  },
+  "Echo_Jab_3": {
+   "flip": 53.6,
+   "flip_at": 12,
+   "flip_bone": "wingtip.l",
+   "jolt": 52.5,
+   "jolt_at": 13,
+   "jolt_bone": "wingtip.l"
+  },
+  "Echo_Jog": {
+   "flip": 10.0,
+   "flip_at": 4,
+   "flip_bone": "upperleg.l",
+   "jolt": 10.2,
+   "jolt_at": 10,
+   "jolt_bone": "upperleg.r"
+  },
+  "Echo_JumpSquat": {
+   "flip": 81.0,
+   "flip_at": 7,
+   "flip_bone": "wingtip.l",
+   "jolt": 119.9,
+   "jolt_at": 8,
+   "jolt_bone": "wingtip.l"
+  },
+  "Echo_LandFallSpecial": {
+   "flip": 117.0,
+   "flip_at": 0,
+   "flip_bone": "hand.l",
+   "jolt": 73.2,
+   "jolt_at": 1,
+   "jolt_bone": "hand.l"
+  },
+  "Echo_Land_Soft": {
+   "flip": 35.3,
+   "flip_at": 0,
+   "flip_bone": "lowerleg.r",
+   "jolt": 26.0,
+   "jolt_at": 1,
+   "jolt_bone": "lowerleg.r"
+  },
+  "Echo_LedgeCatch": {
+   "flip": 6.4,
+   "flip_at": 0,
+   "flip_bone": "lowerleg.l",
+   "jolt": 0.9,
+   "jolt_at": 1,
+   "jolt_bone": "upperleg.r"
+  },
+  "Echo_LedgeGetup": {
+   "flip": 66.2,
+   "flip_at": 0,
+   "flip_bone": "upperarm.l",
+   "jolt": 38.6,
+   "jolt_at": 1,
+   "jolt_bone": "upperarm.l"
+  },
+  "Echo_LedgeJump": {
+   "flip": 29.0,
+   "flip_at": 0,
+   "flip_bone": "upperleg.l",
+   "jolt": 12.4,
+   "jolt_at": 1,
+   "jolt_bone": "upperleg.l"
+  },
+  "Echo_LedgeTrumped": {
+   "flip": 90.2,
+   "flip_at": 0,
+   "flip_bone": "wrist.l",
+   "jolt": 53.7,
+   "jolt_at": 1,
+   "jolt_bone": "lowerarm.l"
+  },
+  "Echo_Ledge_Claw": {
+   "flip": 88.7,
+   "flip_at": 14,
+   "flip_bone": "lowerarm.r",
+   "jolt": 82.5,
+   "jolt_at": 15,
+   "jolt_bone": "upperarm.r"
+  },
+  "Echo_Ledge_Roll": {
+   "flip": 87.1,
+   "flip_at": 0,
+   "flip_bone": "upperarm.r",
+   "jolt": 88.5,
+   "jolt_at": 1,
+   "jolt_bone": "upperarm.r"
+  },
+  "Echo_Lie": {
+   "flip": 0.2,
+   "flip_at": 44,
+   "flip_bone": "ear.r",
+   "jolt": 0.0,
+   "jolt_at": 30,
+   "jolt_bone": "scarf.r"
+  },
+  "Echo_Lie_Down": {
+   "flip": 0.2,
+   "flip_at": 45,
+   "flip_bone": "ear.r",
+   "jolt": 0.0,
+   "jolt_at": 30,
+   "jolt_bone": "wingtip.l"
+  },
+  "Echo_Lie_Fall": {
+   "flip": 58.4,
+   "flip_at": 7,
+   "flip_bone": "lowerleg.r",
+   "jolt": 51.6,
+   "jolt_at": 8,
+   "jolt_bone": "lowerleg.r"
+  },
+  "Echo_Parry": {
+   "flip": 37.6,
+   "flip_at": 0,
+   "flip_bone": "upperarm.l",
+   "jolt": 20.2,
+   "jolt_at": 3,
+   "jolt_bone": "upperarm.r"
+  },
+  "Echo_Phase_Glide": {
+   "flip": 40.6,
+   "flip_at": 0,
+   "flip_bone": "upperleg.l",
+   "jolt": 19.5,
+   "jolt_at": 1,
+   "jolt_bone": "upperleg.l"
+  },
+  "Echo_Pummel": {
+   "flip": 52.8,
+   "flip_at": 0,
+   "flip_bone": "lowerarm.l",
+   "jolt": 34.3,
+   "jolt_at": 7,
+   "jolt_bone": "scarf.l"
+  },
+  "Echo_Resonance": {
+   "flip": 75.5,
+   "flip_at": 0,
+   "flip_bone": "hand.r",
+   "jolt": 41.9,
+   "jolt_at": 1,
+   "jolt_bone": "hand.l"
+  },
+  "Echo_Respawn": {
+   "flip": 2.3,
+   "flip_at": 51,
+   "flip_bone": "upperarm.l",
+   "jolt": 1.8,
+   "jolt_at": 10,
+   "jolt_bone": "upperarm.l"
+  },
+  "Echo_RunStart": {
+   "flip": 34.6,
+   "flip_at": 0,
+   "flip_bone": "lowerarm.r",
+   "jolt": 21.4,
+   "jolt_at": 1,
+   "jolt_bone": "lowerarm.r"
+  },
+  "Echo_RunTurn": {
+   "flip": 53.7,
+   "flip_at": 19,
+   "flip_bone": "hand.r",
+   "jolt": 35.0,
+   "jolt_at": 19,
+   "jolt_bone": "hand.r"
+  },
+  "Echo_Shield": {
+   "flip": 0.3,
+   "flip_at": 22,
+   "flip_bone": "hand.r",
+   "jolt": 0.1,
+   "jolt_at": 15,
+   "jolt_bone": "lowerarm.r"
+  },
+  "Echo_ShieldBreak": {
+   "flip": 48.1,
+   "flip_at": 0,
+   "flip_bone": "hand.r",
+   "jolt": 26.5,
+   "jolt_at": 1,
+   "jolt_bone": "hand.r"
+  },
+  "Echo_ShieldHit": {
+   "flip": 22.8,
+   "flip_at": 0,
+   "flip_bone": "wrist.r",
+   "jolt": 13.8,
+   "jolt_at": 1,
+   "jolt_bone": "wrist.r"
+  },
+  "Echo_ShieldOff": {
+   "flip": 74.9,
+   "flip_at": 0,
+   "flip_bone": "upperarm.l",
+   "jolt": 40.6,
+   "jolt_at": 1,
+   "jolt_bone": "upperarm.l"
+  },
+  "Echo_ShieldOn": {
+   "flip": 96.0,
+   "flip_at": 0,
+   "flip_bone": "hand.r",
+   "jolt": 61.6,
+   "jolt_at": 1,
+   "jolt_bone": "hand.r"
+  },
+  "Echo_Skid": {
+   "flip": 9.6,
+   "flip_at": 4,
+   "flip_bone": "upperarm.l",
+   "jolt": 2.8,
+   "jolt_at": 1,
+   "jolt_bone": "upperarm.r"
+  },
+  "Echo_Smash_D": {
+   "flip": 56.8,
+   "flip_at": 0,
+   "flip_bone": "upperleg.r",
+   "jolt": 53.9,
+   "jolt_at": 15,
+   "jolt_bone": "upperarm.r"
+  },
+  "Echo_Smash_F": {
+   "flip": 65.0,
+   "flip_at": 17,
+   "flip_bone": "upperarm.l",
+   "jolt": 66.8,
+   "jolt_at": 18,
+   "jolt_bone": "upperarm.l"
+  },
+  "Echo_Smash_U": {
+   "flip": 98.2,
+   "flip_at": 14,
+   "flip_bone": "upperarm.l",
+   "jolt": 100.4,
+   "jolt_at": 15,
+   "jolt_bone": "upperarm.l"
+  },
+  "Echo_Sonar_Disc": {
+   "flip": 38.3,
+   "flip_at": 11,
+   "flip_bone": "upperarm.r",
+   "jolt": 27.9,
+   "jolt_at": 10,
+   "jolt_bone": "upperarm.r"
+  },
+  "Echo_Sonic_Ascent": {
+   "flip": 75.9,
+   "flip_at": 10,
+   "flip_bone": "wingtip.l",
+   "jolt": 75.4,
+   "jolt_at": 11,
+   "jolt_bone": "wingtip.l"
+  },
+  "Echo_SpotDodge": {
+   "flip": 52.2,
+   "flip_at": 0,
+   "flip_bone": "upperarm.l",
+   "jolt": 32.3,
+   "jolt_at": 1,
+   "jolt_bone": "upperarm.l"
+  },
+  "Echo_Sprint": {
+   "flip": 23.5,
+   "flip_at": 12,
+   "flip_bone": "lowerleg.r",
+   "jolt": 21.5,
+   "jolt_at": 6,
+   "jolt_bone": "upperleg.r"
+  },
+  "Echo_Stance": {
+   "flip": 1.3,
+   "flip_at": 26,
+   "flip_bone": "scarf.l",
+   "jolt": 0.3,
+   "jolt_at": 18,
+   "jolt_bone": "scarf.l"
+  },
+  "Echo_Stuck": {
+   "flip": 1.2,
+   "flip_at": 10,
+   "flip_bone": "lowerarm.l",
+   "jolt": 0.2,
+   "jolt_at": 20,
+   "jolt_bone": "wingtip.l"
+  },
+  "Echo_Super_Barrage": {
+   "flip": 66.5,
+   "flip_at": 37,
+   "flip_bone": "hand.r",
+   "jolt": 67.2,
+   "jolt_at": 38,
+   "jolt_bone": "hand.r"
+  },
+  "Echo_Super_Lockdown": {
+   "flip": 103.0,
+   "flip_at": 22,
+   "flip_bone": "hand.r",
+   "jolt": 111.4,
+   "jolt_at": 63,
+   "jolt_bone": "hand.r"
+  },
+  "Echo_Super_Slam": {
+   "flip": 33.2,
+   "flip_at": 0,
+   "flip_bone": "hand.l",
+   "jolt": 22.8,
+   "jolt_at": 3,
+   "jolt_bone": "hand.l"
+  },
+  "Echo_Tech": {
+   "flip": 44.4,
+   "flip_at": 0,
+   "flip_bone": "upperarm.l",
+   "jolt": 27.3,
+   "jolt_at": 1,
+   "jolt_bone": "upperarm.l"
+  },
+  "Echo_Tech_Roll": {
+   "flip": 126.5,
+   "flip_at": 0,
+   "flip_bone": "toes.r",
+   "jolt": 162.7,
+   "jolt_at": 1,
+   "jolt_bone": "toes.r"
+  },
+  "Echo_Tech_Roll_Back": {
+   "flip": 92.5,
+   "flip_at": 0,
+   "flip_bone": "toes.r",
+   "jolt": 143.4,
+   "jolt_at": 1,
+   "jolt_bone": "toes.r"
+  },
+  "Echo_Throw_B": {
+   "flip": 24.5,
+   "flip_at": 14,
+   "flip_bone": "upperarm.l",
+   "jolt": 24.5,
+   "jolt_at": 15,
+   "jolt_bone": "upperarm.l"
+  },
+  "Echo_Throw_D": {
+   "flip": 33.3,
+   "flip_at": 14,
+   "flip_bone": "hand.r",
+   "jolt": 25.8,
+   "jolt_at": 16,
+   "jolt_bone": "scarf.l"
+  },
+  "Echo_Throw_F": {
+   "flip": 105.4,
+   "flip_at": 13,
+   "flip_bone": "lowerarm.l",
+   "jolt": 95.8,
+   "jolt_at": 12,
+   "jolt_bone": "wrist.l"
+  },
+  "Echo_Throw_U": {
+   "flip": 42.0,
+   "flip_at": 13,
+   "flip_bone": "upperarm.r",
+   "jolt": 34.8,
+   "jolt_at": 15,
+   "jolt_bone": "upperleg.l"
+  },
+  "Echo_Thrown": {
+   "flip": 61.6,
+   "flip_at": 0,
+   "flip_bone": "upperarm.l",
+   "jolt": 37.8,
+   "jolt_at": 1,
+   "jolt_bone": "lowerleg.r"
+  },
+  "Echo_Thrown_Up": {
+   "flip": 1.5,
+   "flip_at": 18,
+   "flip_bone": "wingtip.l",
+   "jolt": 0.5,
+   "jolt_at": 12,
+   "jolt_bone": "wing.l"
+  },
+  "Echo_Thunder_Drop": {
+   "flip": 74.9,
+   "flip_at": 21,
+   "flip_bone": "upperleg.r",
+   "jolt": 103.9,
+   "jolt_at": 8,
+   "jolt_bone": "wingtip.l"
+  },
+  "Echo_Thunder_Drop_Land": {
+   "flip": 47.5,
+   "flip_at": 0,
+   "flip_bone": "upperarm.r",
+   "jolt": 27.9,
+   "jolt_at": 1,
+   "jolt_bone": "upperarm.r"
+  },
+  "Echo_Tilt_D": {
+   "flip": 60.3,
+   "flip_at": 6,
+   "flip_bone": "wingtip.r",
+   "jolt": 28.9,
+   "jolt_at": 8,
+   "jolt_bone": "wingtip.r"
+  },
+  "Echo_Tilt_F": {
+   "flip": 87.2,
+   "flip_at": 6,
+   "flip_bone": "upperleg.r",
+   "jolt": 87.7,
+   "jolt_at": 7,
+   "jolt_bone": "upperleg.r"
+  },
+  "Echo_Tilt_U": {
+   "flip": 80.3,
+   "flip_at": 4,
+   "flip_bone": "hand.r",
+   "jolt": 87.9,
+   "jolt_at": 5,
+   "jolt_bone": "upperarm.l"
+  },
+  "Echo_Tuck_Roll": {
+   "flip": 126.5,
+   "flip_at": 0,
+   "flip_bone": "toes.r",
+   "jolt": 162.7,
+   "jolt_at": 1,
+   "jolt_bone": "toes.r"
+  },
+  "Echo_Tuck_Roll_Back": {
+   "flip": 92.5,
+   "flip_at": 0,
+   "flip_bone": "toes.r",
+   "jolt": 143.4,
+   "jolt_at": 1,
+   "jolt_bone": "toes.r"
+  },
+  "Echo_Tumble": {
+   "flip": 13.2,
+   "flip_at": 33,
+   "flip_bone": "upperarm.r",
+   "jolt": 8.3,
+   "jolt_at": 34,
+   "jolt_bone": "upperarm.r"
+  },
+  "Echo_Turn": {
+   "flip": 5.1,
+   "flip_at": 0,
+   "flip_bone": "upperarm.l",
+   "jolt": 2.6,
+   "jolt_at": 1,
+   "jolt_bone": "upperarm.r"
+  },
+  "Echo_Walk": {
+   "flip": 7.4,
+   "flip_at": 8,
+   "flip_bone": "upperleg.l",
+   "jolt": 4.8,
+   "jolt_at": 16,
+   "jolt_bone": "lowerleg.l"
+  }
+ },
+ "handoffs": {
+  "idle>walk": {
+   "gap": 141.1,
+   "gap_bone": "lowerarm.l",
+   "break": 9.1,
+   "exempt": false
+  },
+  "walk>idle": {
+   "gap": 139.8,
+   "gap_bone": "lowerarm.l",
+   "break": 8.9,
+   "exempt": false
+  },
+  "idle>initialDash": {
+   "gap": 15.8,
+   "gap_bone": "scarf.l",
+   "break": 99.5,
+   "exempt": false
+  },
+  "initialDash>run": {
+   "gap": 0.0,
+   "gap_bone": "lowerleg.r",
+   "break": 91.7,
+   "exempt": false
+  },
+  "initialDash>dashTurn": {
+   "gap": 0.0,
+   "gap_bone": "lowerleg.r",
+   "break": 106.0,
+   "exempt": false
+  },
+  "dashTurn>run": {
+   "gap": 0.0,
+   "gap_bone": "lowerleg.r",
+   "break": 91.7,
+   "exempt": false
+  },
+  "idle>runStart": {
+   "gap": 19.8,
+   "gap_bone": "scarf.l",
+   "break": 34.6,
+   "exempt": false
+  },
+  "runStart>run": {
+   "gap": 129.1,
+   "gap_bone": "lowerarm.l",
+   "break": 19.0,
+   "exempt": false
+  },
+  "run>skid": {
+   "gap": 130.2,
+   "gap_bone": "wrist.r",
+   "break": 23.2,
+   "exempt": false
+  },
+  "run>runTurn": {
+   "gap": 173.5,
+   "gap_bone": "wrist.r",
+   "break": 23.9,
+   "exempt": false
+  },
+  "runTurn>run": {
+   "gap": 136.4,
+   "gap_bone": "lowerarm.l",
+   "break": 54.4,
+   "exempt": false
+  },
+  "runTurn>skid": {
+   "gap": 138.7,
+   "gap_bone": "upperarm.r",
+   "break": 54.2,
+   "exempt": false
+  },
+  "skid>idle": {
+   "gap": 0.0,
+   "gap_bone": "hand.l",
+   "break": 0.8,
+   "exempt": false
+  },
+  "idle>turn": {
+   "gap": 19.8,
+   "gap_bone": "scarf.l",
+   "break": 5.2,
+   "exempt": false
+  },
+  "turn>idle": {
+   "gap": 0.0,
+   "gap_bone": "hand.l",
+   "break": 0.6,
+   "exempt": false
+  },
+  "walk>turn": {
+   "gap": 139.8,
+   "gap_bone": "lowerarm.l",
+   "break": 9.5,
+   "exempt": false
+  },
+  "idle>jumpSquat": {
+   "gap": 15.8,
+   "gap_bone": "scarf.l",
+   "break": 63.8,
+   "exempt": false
+  },
+  "jumpSquat>air": {
+   "gap": 0.0,
+   "gap_bone": "hand.l",
+   "break": 2.2,
+   "exempt": false
+  },
+  "air>fall": {
+   "gap": 48.5,
+   "gap_bone": "hand.l",
+   "break": 0.2,
+   "exempt": false
+  },
+  "djump>fall": {
+   "gap": 48.5,
+   "gap_bone": "hand.l",
+   "break": 2.2,
+   "exempt": false
+  },
+  "air>djump": {
+   "gap": 16.0,
+   "gap_bone": "wingtip.r",
+   "break": 44.6,
+   "exempt": false
+  },
+  "fall>land": {
+   "gap": 47.6,
+   "gap_bone": "upperleg.r",
+   "break": 35.3,
+   "exempt": false
+  },
+  "air>land": {
+   "gap": 62.5,
+   "gap_bone": "upperleg.r",
+   "break": 35.3,
+   "exempt": false
+  },
+  "land>idle": {
+   "gap": 0.0,
+   "gap_bone": "hand.l",
+   "break": 1.3,
+   "exempt": false
+  },
+  "land>walk": {
+   "gap": 140.3,
+   "gap_bone": "lowerarm.l",
+   "break": 8.3,
+   "exempt": false
+  },
+  "land>run": {
+   "gap": 167.5,
+   "gap_bone": "lowerarm.l",
+   "break": 19.5,
+   "exempt": false
+  },
+  "idle>crouchDown": {
+   "gap": 19.8,
+   "gap_bone": "scarf.l",
+   "break": 28.8,
+   "exempt": false
+  },
+  "crouchDown>crouch": {
+   "gap": 0.0,
+   "gap_bone": "lowerarm.l",
+   "break": 0.1,
+   "exempt": false
+  },
+  "crouch>crouchUp": {
+   "gap": 4.2,
+   "gap_bone": "lowerarm.l",
+   "break": 33.3,
+   "exempt": false
+  },
+  "crouchUp>idle": {
+   "gap": 0.0,
+   "gap_bone": "wrist.r",
+   "break": 7.2,
+   "exempt": false
+  },
+  "idle>shieldOn": {
+   "gap": 19.8,
+   "gap_bone": "scarf.l",
+   "break": 96.0,
+   "exempt": false
+  },
+  "shieldOn>shield": {
+   "gap": 15.2,
+   "gap_bone": "ear.l",
+   "break": 1.3,
+   "exempt": false
+  },
+  "shield>shieldOff": {
+   "gap": 15.2,
+   "gap_bone": "ear.l",
+   "break": 75.0,
+   "exempt": false
+  },
+  "shieldOff>idle": {
+   "gap": 0.0,
+   "gap_bone": "wrist.r",
+   "break": 0.7,
+   "exempt": false
+  },
+  "shield>spotDodge": {
+   "gap": 151.2,
+   "gap_bone": "hand.r",
+   "break": 52.3,
+   "exempt": false
+  },
+  "spotDodge>idle": {
+   "gap": 0.0,
+   "gap_bone": "hand.l",
+   "break": 5.0,
+   "exempt": false
+  },
+  "shield>roll": {
+   "gap": 151.2,
+   "gap_bone": "hand.r",
+   "break": 126.5,
+   "exempt": false
+  },
+  "roll>idle": {
+   "gap": 8.0,
+   "gap_bone": "wingtip.l",
+   "break": 0.4,
+   "exempt": false
+  },
+  "rollBack>idle": {
+   "gap": 8.0,
+   "gap_bone": "wingtip.l",
+   "break": 0.4,
+   "exempt": false
+  },
+  "parry>idle": {
+   "gap": 0.0,
+   "gap_bone": "hand.l",
+   "break": 5.9,
+   "exempt": false
+  },
+  "hit>idle": {
+   "gap": 0.0,
+   "gap_bone": "wrist.r",
+   "break": 0.9,
+   "exempt": true
+  },
+  "hitHeavy>tumble": {
+   "gap": 159.1,
+   "gap_bone": "wrist.l",
+   "break": 2.6,
+   "exempt": true
+  },
+  "tumble>fall": {
+   "gap": 122.7,
+   "gap_bone": "upperarm.r",
+   "break": 1.2,
+   "exempt": true
+  },
+  "tumble>lie": {
+   "gap": 127.4,
+   "gap_bone": "lowerleg.l",
+   "break": 7.5,
+   "exempt": true
+  },
+  "lie>getUp": {
+   "gap": 4.0,
+   "gap_bone": "wrist.l",
+   "break": 9.7,
+   "exempt": false
+  },
+  "getUp>idle": {
+   "gap": 0.0,
+   "gap_bone": "hand.l",
+   "break": 0.2,
+   "exempt": false
+  },
+  "tech>idle": {
+   "gap": 0.0,
+   "gap_bone": "hand.l",
+   "break": 1.0,
+   "exempt": false
+  },
+  "techRoll>idle": {
+   "gap": 8.0,
+   "gap_bone": "wingtip.l",
+   "break": 0.4,
+   "exempt": false
+  },
+  "fall>fallSpecial": {
+   "gap": 10.4,
+   "gap_bone": "upperleg.l",
+   "break": 0.4,
+   "exempt": false
+  },
+  "fallSpecial>landFallSpecial": {
+   "gap": 123.6,
+   "gap_bone": "hand.l",
+   "break": 117.0,
+   "exempt": false
+  },
+  "landFallSpecial>idle": {
+   "gap": 0.0,
+   "gap_bone": "hand.l",
+   "break": 1.1,
+   "exempt": false
+  },
+  "ledgeCatch>ledgeWait": {
+   "gap": 0.0,
+   "gap_bone": "lowerarm.r",
+   "break": 0.3,
+   "exempt": false
+  },
+  "ledgeWait>ledgeGetup": {
+   "gap": 24.4,
+   "gap_bone": "upperleg.l",
+   "break": 66.2,
+   "exempt": false
+  },
+  "ledgeGetup>idle": {
+   "gap": 0.0,
+   "gap_bone": "hand.l",
+   "break": 2.0,
+   "exempt": false
+  },
+  "ledgeWait>ledgeRoll": {
+   "gap": 144.5,
+   "gap_bone": "upperarm.l",
+   "break": 87.0,
+   "exempt": false
+  },
+  "ledgeRoll>idle": {
+   "gap": 8.0,
+   "gap_bone": "wingtip.l",
+   "break": 0.3,
+   "exempt": false
+  },
+  "ledgeWait>ledgeJump": {
+   "gap": 24.4,
+   "gap_bone": "upperleg.l",
+   "break": 28.6,
+   "exempt": false
+  },
+  "ledgeJump>fall": {
+   "gap": 119.4,
+   "gap_bone": "upperarm.r",
+   "break": 0.2,
+   "exempt": false
+  },
+  "fall>ledgeCatch": {
+   "gap": 144.9,
+   "gap_bone": "upperarm.r",
+   "break": 6.7,
+   "exempt": false
+  },
+  "airDodge>fall": {
+   "gap": 0.0,
+   "gap_bone": "wrist.r",
+   "break": 3.0,
+   "exempt": false
+  },
+  "respawn>fall": {
+   "gap": 77.3,
+   "gap_bone": "wingtip.r",
+   "break": 0.5,
+   "exempt": false
+  },
+  "dizzy>idle": {
+   "gap": 57.0,
+   "gap_bone": "upperarm.r",
+   "break": 0.5,
+   "exempt": false
+  },
+  "idle>move:bair": {
+   "gap": 60.8,
+   "gap_bone": "wingtip.l",
+   "break": 50.4,
+   "exempt": true
+  },
+  "move:bair>idle": {
+   "gap": 52.2,
+   "gap_bone": "hand.l",
+   "break": 0.1,
+   "exempt": true
+  },
+  "idle>move:breaker": {
+   "gap": 101.9,
+   "gap_bone": "wrist.l",
+   "break": 50.5,
+   "exempt": true
+  },
+  "move:breaker>idle": {
+   "gap": 75.2,
+   "gap_bone": "wingtip.l",
+   "break": 0.8,
+   "exempt": true
+  },
+  "idle>move:bthrow": {
+   "gap": 96.2,
+   "gap_bone": "hand.l",
+   "break": 10.6,
+   "exempt": true
+  },
+  "move:bthrow>idle": {
+   "gap": 101.4,
+   "gap_bone": "wrist.l",
+   "break": 3.6,
+   "exempt": true
+  },
+  "idle>move:dair": {
+   "gap": 60.8,
+   "gap_bone": "wingtip.l",
+   "break": 25.3,
+   "exempt": true
+  },
+  "move:dair>idle": {
+   "gap": 52.2,
+   "gap_bone": "hand.l",
+   "break": 1.5,
+   "exempt": true
+  },
+  "idle>move:dairLand": {
+   "gap": 83.3,
+   "gap_bone": "wingtip.l",
+   "break": 28.3,
+   "exempt": true
+  },
+  "move:dairLand>idle": {
+   "gap": 0.0,
+   "gap_bone": "hand.l",
+   "break": 1.3,
+   "exempt": true
+  },
+  "idle>move:dashAttack": {
+   "gap": 164.4,
+   "gap_bone": "wrist.l",
+   "break": 9.0,
+   "exempt": true
+  },
+  "move:dashAttack>idle": {
+   "gap": 0.0,
+   "gap_bone": "wrist.r",
+   "break": 2.1,
+   "exempt": true
+  },
+  "idle>move:dashBump": {
+   "gap": 69.3,
+   "gap_bone": "upperarm.r",
+   "break": 15.8,
+   "exempt": true
+  },
+  "move:dashBump>idle": {
+   "gap": 0.0,
+   "gap_bone": "hand.l",
+   "break": 1.3,
+   "exempt": true
+  },
+  "idle>move:dashGrab": {
+   "gap": 164.4,
+   "gap_bone": "wrist.l",
+   "break": 58.0,
+   "exempt": true
+  },
+  "move:dashGrab>idle": {
+   "gap": 101.4,
+   "gap_bone": "wrist.l",
+   "break": 2.2,
+   "exempt": true
+  },
+  "idle>move:dsmash": {
+   "gap": 15.8,
+   "gap_bone": "scarf.l",
+   "break": 56.8,
+   "exempt": true
+  },
+  "move:dsmash>idle": {
+   "gap": 0.0,
+   "gap_bone": "hand.l",
+   "break": 1.3,
+   "exempt": true
+  },
+  "idle>move:dspecial": {
+   "gap": 15.8,
+   "gap_bone": "scarf.l",
+   "break": 55.2,
+   "exempt": true
+  },
+  "move:dspecial>idle": {
+   "gap": 93.9,
+   "gap_bone": "wing.l",
+   "break": 0.1,
+   "exempt": true
+  },
+  "idle>move:dspecialLand": {
+   "gap": 84.2,
+   "gap_bone": "wingtip.l",
+   "break": 47.5,
+   "exempt": true
+  },
+  "move:dspecialLand>idle": {
+   "gap": 0.0,
+   "gap_bone": "hand.l",
+   "break": 0.6,
+   "exempt": true
+  },
+  "idle>move:dthrow": {
+   "gap": 96.2,
+   "gap_bone": "hand.l",
+   "break": 32.6,
+   "exempt": true
+  },
+  "move:dthrow>idle": {
+   "gap": 101.4,
+   "gap_bone": "wrist.l",
+   "break": 5.5,
+   "exempt": true
+  },
+  "idle>move:dtilt": {
+   "gap": 15.8,
+   "gap_bone": "scarf.l",
+   "break": 48.4,
+   "exempt": true
+  },
+  "move:dtilt>idle": {
+   "gap": 0.0,
+   "gap_bone": "hand.l",
+   "break": 2.6,
+   "exempt": true
+  },
+  "idle>move:fair": {
+   "gap": 60.8,
+   "gap_bone": "wingtip.l",
+   "break": 37.3,
+   "exempt": true
+  },
+  "move:fair>idle": {
+   "gap": 51.9,
+   "gap_bone": "wingtip.l",
+   "break": 0.1,
+   "exempt": true
+  },
+  "idle>move:fsmash": {
+   "gap": 15.8,
+   "gap_bone": "scarf.l",
+   "break": 31.4,
+   "exempt": true
+  },
+  "move:fsmash>idle": {
+   "gap": 0.0,
+   "gap_bone": "hand.l",
+   "break": 1.3,
+   "exempt": true
+  },
+  "idle>move:fthrow": {
+   "gap": 96.2,
+   "gap_bone": "hand.l",
+   "break": 76.9,
+   "exempt": true
+  },
+  "move:fthrow>idle": {
+   "gap": 101.4,
+   "gap_bone": "wrist.l",
+   "break": 5.2,
+   "exempt": true
+  },
+  "idle>move:ftilt": {
+   "gap": 15.8,
+   "gap_bone": "scarf.l",
+   "break": 67.2,
+   "exempt": true
+  },
+  "move:ftilt>idle": {
+   "gap": 0.0,
+   "gap_bone": "wrist.r",
+   "break": 2.1,
+   "exempt": true
+  },
+  "idle>move:getupAttack": {
+   "gap": 129.0,
+   "gap_bone": "lowerleg.r",
+   "break": 48.9,
+   "exempt": true
+  },
+  "move:getupAttack>idle": {
+   "gap": 0.0,
+   "gap_bone": "lowerleg.r",
+   "break": 3.7,
+   "exempt": true
+  },
+  "idle>move:getupAttackDown": {
+   "gap": 148.0,
+   "gap_bone": "toes.r",
+   "break": 71.0,
+   "exempt": true
+  },
+  "move:getupAttackDown>idle": {
+   "gap": 0.0,
+   "gap_bone": "hand.l",
+   "break": 0.3,
+   "exempt": true
+  },
+  "idle>move:getupAttackTrip": {
+   "gap": 110.1,
+   "gap_bone": "upperleg.r",
+   "break": 89.5,
+   "exempt": true
+  },
+  "move:getupAttackTrip>idle": {
+   "gap": 0.0,
+   "gap_bone": "hand.l",
+   "break": 0.2,
+   "exempt": true
+  },
+  "idle>move:grab": {
+   "gap": 101.9,
+   "gap_bone": "wrist.l",
+   "break": 52.9,
+   "exempt": true
+  },
+  "move:grab>idle": {
+   "gap": 101.4,
+   "gap_bone": "wrist.l",
+   "break": 4.1,
+   "exempt": true
+  },
+  "idle>move:jab1": {
+   "gap": 15.8,
+   "gap_bone": "scarf.l",
+   "break": 46.2,
+   "exempt": true
+  },
+  "move:jab1>idle": {
+   "gap": 0.0,
+   "gap_bone": "hand.l",
+   "break": 2.0,
+   "exempt": true
+  },
+  "idle>move:jab2": {
+   "gap": 15.8,
+   "gap_bone": "scarf.l",
+   "break": 37.8,
+   "exempt": true
+  },
+  "move:jab2>idle": {
+   "gap": 0.0,
+   "gap_bone": "hand.l",
+   "break": 2.0,
+   "exempt": true
+  },
+  "idle>move:jab3": {
+   "gap": 15.8,
+   "gap_bone": "scarf.l",
+   "break": 39.4,
+   "exempt": true
+  },
+  "move:jab3>idle": {
+   "gap": 0.0,
+   "gap_bone": "hand.l",
+   "break": 1.3,
+   "exempt": true
+  },
+  "idle>move:ledgeAttack": {
+   "gap": 79.8,
+   "gap_bone": "upperarm.l",
+   "break": 2.2,
+   "exempt": true
+  },
+  "move:ledgeAttack>idle": {
+   "gap": 0.0,
+   "gap_bone": "upperleg.l",
+   "break": 2.1,
+   "exempt": true
+  },
+  "idle>move:nair": {
+   "gap": 60.8,
+   "gap_bone": "wingtip.l",
+   "break": 43.7,
+   "exempt": true
+  },
+  "move:nair>idle": {
+   "gap": 52.2,
+   "gap_bone": "hand.l",
+   "break": 0.1,
+   "exempt": true
+  },
+  "idle>move:nairPlain": {
+   "gap": 60.8,
+   "gap_bone": "wingtip.l",
+   "break": 43.7,
+   "exempt": true
+  },
+  "move:nairPlain>idle": {
+   "gap": 52.2,
+   "gap_bone": "hand.l",
+   "break": 0.1,
+   "exempt": true
+  },
+  "idle>move:nspecial": {
+   "gap": 15.8,
+   "gap_bone": "scarf.l",
+   "break": 75.5,
+   "exempt": true
+  },
+  "move:nspecial>idle": {
+   "gap": 0.0,
+   "gap_bone": "hand.l",
+   "break": 2.0,
+   "exempt": true
+  },
+  "idle>move:pivotGrab": {
+   "gap": 164.4,
+   "gap_bone": "wrist.l",
+   "break": 10.6,
+   "exempt": true
+  },
+  "move:pivotGrab>idle": {
+   "gap": 101.4,
+   "gap_bone": "wrist.l",
+   "break": 3.6,
+   "exempt": true
+  },
+  "idle>move:pummel": {
+   "gap": 96.2,
+   "gap_bone": "hand.l",
+   "break": 52.8,
+   "exempt": true
+  },
+  "move:pummel>idle": {
+   "gap": 93.7,
+   "gap_bone": "hand.l",
+   "break": 1.7,
+   "exempt": true
+  },
+  "idle>move:sspecial": {
+   "gap": 15.8,
+   "gap_bone": "scarf.l",
+   "break": 24.9,
+   "exempt": true
+  },
+  "move:sspecial>idle": {
+   "gap": 0.0,
+   "gap_bone": "hand.l",
+   "break": 2.0,
+   "exempt": true
+  },
+  "idle>move:super1": {
+   "gap": 15.8,
+   "gap_bone": "scarf.l",
+   "break": 30.1,
+   "exempt": true
+  },
+  "move:super1>idle": {
+   "gap": 0.0,
+   "gap_bone": "wrist.r",
+   "break": 1.3,
+   "exempt": true
+  },
+  "idle>move:super2": {
+   "gap": 101.9,
+   "gap_bone": "wrist.l",
+   "break": 55.2,
+   "exempt": true
+  },
+  "move:super2>idle": {
+   "gap": 104.6,
+   "gap_bone": "lowerarm.r",
+   "break": 0.1,
+   "exempt": true
+  },
+  "idle>move:super2Slam": {
+   "gap": 93.2,
+   "gap_bone": "wrist.r",
+   "break": 33.2,
+   "exempt": true
+  },
+  "move:super2Slam>idle": {
+   "gap": 0.0,
+   "gap_bone": "hand.l",
+   "break": 0.4,
+   "exempt": true
+  },
+  "idle>move:tauntDown": {
+   "gap": 15.8,
+   "gap_bone": "scarf.l",
+   "break": 6.4,
+   "exempt": true
+  },
+  "move:tauntDown>idle": {
+   "gap": 0.0,
+   "gap_bone": "hand.l",
+   "break": 0.9,
+   "exempt": true
+  },
+  "idle>move:tauntLeft": {
+   "gap": 15.8,
+   "gap_bone": "scarf.l",
+   "break": 6.2,
+   "exempt": true
+  },
+  "move:tauntLeft>idle": {
+   "gap": 0.0,
+   "gap_bone": "hand.l",
+   "break": 0.6,
+   "exempt": true
+  },
+  "idle>move:tauntSide": {
+   "gap": 15.8,
+   "gap_bone": "scarf.l",
+   "break": 9.4,
+   "exempt": true
+  },
+  "move:tauntSide>idle": {
+   "gap": 0.0,
+   "gap_bone": "hand.l",
+   "break": 0.6,
+   "exempt": true
+  },
+  "idle>move:tauntUp": {
+   "gap": 15.8,
+   "gap_bone": "scarf.l",
+   "break": 7.9,
+   "exempt": true
+  },
+  "move:tauntUp>idle": {
+   "gap": 0.0,
+   "gap_bone": "hand.l",
+   "break": 0.6,
+   "exempt": true
+  },
+  "idle>move:uair": {
+   "gap": 60.8,
+   "gap_bone": "wingtip.l",
+   "break": 44.7,
+   "exempt": true
+  },
+  "move:uair>idle": {
+   "gap": 52.2,
+   "gap_bone": "hand.l",
+   "break": 0.1,
+   "exempt": true
+  },
+  "idle>move:usmash": {
+   "gap": 15.8,
+   "gap_bone": "scarf.l",
+   "break": 28.3,
+   "exempt": true
+  },
+  "move:usmash>idle": {
+   "gap": 0.0,
+   "gap_bone": "hand.l",
+   "break": 2.0,
+   "exempt": true
+  },
+  "idle>move:uspecial": {
+   "gap": 84.2,
+   "gap_bone": "wingtip.l",
+   "break": 40.4,
+   "exempt": true
+  },
+  "move:uspecial>idle": {
+   "gap": 81.4,
+   "gap_bone": "wingtip.l",
+   "break": 0.6,
+   "exempt": true
+  },
+  "idle>move:uthrow": {
+   "gap": 96.2,
+   "gap_bone": "hand.l",
+   "break": 24.0,
+   "exempt": true
+  },
+  "move:uthrow>idle": {
+   "gap": 101.4,
+   "gap_bone": "wrist.l",
+   "break": 5.2,
+   "exempt": true
+  },
+  "idle>move:utilt": {
+   "gap": 15.8,
+   "gap_bone": "scarf.l",
+   "break": 41.5,
+   "exempt": true
+  },
+  "move:utilt>idle": {
+   "gap": 0.0,
+   "gap_bone": "hand.l",
+   "break": 7.4,
+   "exempt": true
+  }
+ }
+}

@@ -1,10 +1,10 @@
 # Arena V2 (test stage)
 
-A separate, selectable stage (`arena_v2`). The original `arena` is untouched. Gameplay (solids, platforms, ledges, spawns, respawns, blast zones, camera bounds) is copied from `arena.json` unchanged.
+A separate, selectable stage (`arena_v2`). The original `arena` is untouched. Gameplay (solids, platforms, ledges, spawns, respawns, side and top blast zones) is copied from `arena.json`; the bottom blast line is higher (-120, was -196) and the camera's bottom edge -130 (was -141).
 
 Layout: you fight IN a stadium.
 - The supplied deck and floating platforms are at gameplay size.
-- They stand on an open field at y -70. The field starts behind the deck (z 40), and a dark pit face drops away in front of it, so a falling fighter never passes through the floor.
+- They hang high over the field at y -125 (since 2026-12-23). The floor runs all the way under the stage and out past the camera, and the bottom blast line (-120) meets it, so a falling fighter is KO'd as they reach the floor.
 - Two tiers of the supplied grandstand (x26, decimated to 35%) form a bowl 1000-1240 units back, ±80 degrees.
 - The jumbotron (x45, the Brawl Circuit logo) and the booth sit on top. The tunnel arches stand on the field.
 - The sky is a starry night, and four sweeping floodlights stand on the upper tier.
@@ -22,3 +22,7 @@ Rebuild (Blender 5.2, then python):
     python make_stage.py <folder holding layout.json> <StreamingAssets>
 
 Copy `arena_v2.glb` to `models/stages/`, and `arena_v2_sky.png` to `backdrops/`. `make_stage.py` writes `data/stages/arena_v2.json`.
+
+Last step, after the build and `make_stage.py` (they still make the old low field with a pit):
+
+    python -I raise_stage.py <arena_v2.glb in> <arena_v2.glb out> <arena_v2.json in> <arena_v2.json out>

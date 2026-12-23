@@ -48,7 +48,7 @@ namespace BrawlCircuit.View
                 float rim = sy.x + spec.seat * (sy.y - sy.x);
                 var centre = new Vector3((sx.x + sx.y) / 2, rim, (sz.x + sz.y) / 2);
                 var radii = new Vector3((sx.y - sx.x) / 2 * spec.pad, (sy.y - rim) * spec.pad, (sz.y - sz.x) / 2 * spec.pad);
-                var dome = domeMesh = HalfEllipsoid(centre, radii, mesh.bindposes[bi]);
+                var dome = domeMesh = Ellipsoid(centre, radii, spec.under, mesh.bindposes[bi]);
                 var go = new GameObject("glass_dome");
                 go.transform.SetParent(smr.bones[bi], false); // (bone space: the bind pose's matrix took it there)
                 go.AddComponent<MeshFilter>().sharedMesh = dome;
@@ -68,13 +68,14 @@ namespace BrawlCircuit.View
             Debug.LogWarning("[BrawlCircuit] No vertices on bone " + spec.bone + " for the glass dome");
         }
 
-        // The top half of an ellipsoid (centre at its rim, radii x / height / z), carried into bone space by `toBone`.
-        static Mesh HalfEllipsoid(Vector3 c, Vector3 r, Matrix4x4 toBone, int rings = 12, int segs = 32)
+        // The top of an ellipsoid (radii x / height / z), from `under` of its height below its middle (0: the top half; Darwin's
+        // bowl goes on down past its widest line to the collar), carried into bone space by `toBone`.
+        static Mesh Ellipsoid(Vector3 c, Vector3 r, float under, Matrix4x4 toBone, int rings = 12, int segs = 32)
         {
             var v = new List<Vector3>(); var n = new List<Vector3>(); var t = new List<int>();
             for (int i = 0; i <= rings; i++)
             {
-                float th = i / (float)rings * Mathf.PI / 2, cy = Mathf.Cos(th), sy = Mathf.Sin(th);
+                float th = Mathf.Lerp(-Mathf.Asin(Mathf.Clamp(under, 0f, 0.95f)), Mathf.PI / 2, i / (float)rings), cy = Mathf.Cos(th), sy = Mathf.Sin(th);
                 for (int j = 0; j <= segs; j++)
                 {
                     float ph = j / (float)segs * Mathf.PI * 2;

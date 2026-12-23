@@ -1,0 +1,26 @@
+# Fighters built in code
+
+Every fighter here is sculpted, painted and rigged by Python in Blender 5.2, from the owner's pictures.
+
+- `kaiser/`, `grudge/`: built whole, animations included (see their READMEs).
+- `darwin/`, `koko/` (`duddud` in the game's files), `echo/`: a new body (2026-12-23) on the skeleton they already moved with.
+  Their pictures: `handoff/references-2026-12-23/*-final.png`. Their animations: `../anim/{darwin_moveset,koko_moveset,echo}.py`.
+
+## A new body for Darwin, Koko or Echo
+
+In each folder: `anatomy.py` (joints, read from the rig GLB), `sculpt.py` (shapes, as distance fields), `paint.py` (colours, height,
+roughness, metal), `rig.py` (which bone moves what), and for Koko and Echo `reskeleton.py` (moves the old skeleton's joints to fit).
+
+    python reskeleton.py <old.glb> <rig.glb>                              # Koko, Echo only: then KOKO_RIG / ECHO_RIG = that file
+    sh kit/try.sh <fighter> <rig.glb> <work folder> full <shots ...>      # builds <work>/<fighter>.glb and takes pictures (kit/look.py)
+
+Any GLB of theirs from before will do as `<old.glb>` (git history has them); Darwin's own live GLB works as his rig.
+Then bake his clips on the new body, put them in and check them: `../anim/README.md`, "A whole new set of clips at once".
+
+- `kit/rebody.py` does the building; `kit/graft.py` puts the mesh on the skeleton; `kit/pelage.py` is the short painted fur;
+  `kit/forms.py` the hard gear; `kit/surface.py` worn paint and leather.
+- Lamps: a surface painted metal 1, roughness 0 gives its own light in the game (`Toon.shader`). `kit/lamps.py` does the same in previews.
+- Darwin's fists are sculpted shut (`CURL` in his `sculpt.py`); his animations close them by those same angles (`FINGERS`, "sculpted").
+- Darwin's glass dome is the game's (`models.json` "dome", `FighterView.Dome.cs`), not in the GLB.
+
+Portraits for all three: `sh ../props/portraits_dk.sh <work> darwin koko echo`, then `portraits_dk.py` from `<work>`, then copy `kit/`.

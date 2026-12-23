@@ -1,7 +1,7 @@
 {
   "id": "arena_v2",
   "name": "Brawl Circuit Arena V2",
-  "description": "Test build of the remastered league floor: the stage on the field of an open stadium, the stands in a bowl far back, the big screen over them.",
+  "description": "The league floor: the stage raised high over the field of an open stadium, the stands in a bowl far back, the big screen over them.",
   "thumb": "arena_v2",
   "solids": [
     {
@@ -33,13 +33,13 @@
     "left": -235,
     "right": 235,
     "top": 200,
-    "bottom": -196
+    "bottom": -120.0
   },
   "camera": {
     "left": -170,
     "right": 170,
     "top": 140,
-    "bottom": -141
+    "bottom": -130.0
   },
   "spawns": [
     {
@@ -89,7 +89,7 @@
     "platform": 6977728
   },
   "scenery": {
-    "_about": "Arena V2 test set (tools: scratch build_arena_v2.py): the supplied FBX kit: the deck and platforms at the gameplay sizes, the field at y -70 behind the deck, two tiers of grandstands (x26) in a bowl 700-950 back, the jumbotron (x45) and booth on top, the tunnels on the field; a cartoon fan in every seat (backdrops/crowd/fans-a..d.png, drawn by make_fans.py).",
+    "_about": "Arena V2 test set (tools: scratch build_arena_v2.py): the supplied FBX kit: the deck and platforms at the gameplay sizes, the field at y -125 all round and under the stage (raise_stage.py), two tiers of grandstands (x26) in a bowl 700-950 back, the jumbotron (x45) and booth on top, the tunnels on the field; a cartoon fan in every seat (backdrops/crowd/fans-a..d.png, drawn by make_fans.py).",
     "model": "arena_v2",
     "ownPlatforms": true,
     "far": 3000,
@@ -99,8 +99,8 @@
     "compressTextures": true,
     "mist": "#141a3c",
     "mistY": [
-      -200,
-      -420
+      -255.0,
+      -475.0
     ],
     "haze": [
       260,
@@ -130,7 +130,7 @@
         "clip": "LightSweepLoop",
         "at": [
           -933.5,
-          134.4,
+          79.4,
           753.7
         ],
         "yaw": 125,
@@ -142,7 +142,7 @@
         "clip": "LightSweepLoop",
         "at": [
           -481.6,
-          134.4,
+          79.4,
           1132.8
         ],
         "yaw": 155,
@@ -154,7 +154,7 @@
         "clip": "LightSweepLoop",
         "at": [
           481.6,
-          134.4,
+          79.4,
           1132.8
         ],
         "yaw": 205,
@@ -166,7 +166,7 @@
         "clip": "LightSweepLoop",
         "at": [
           933.5,
-          134.4,
+          79.4,
           753.7
         ],
         "yaw": 235,
@@ -178,7 +178,7 @@
       {
         "from": [
           -481.6,
-          179.4,
+          124.4,
           1132.8
         ],
         "aim": [
@@ -201,7 +201,7 @@
       {
         "from": [
           481.6,
-          179.4,
+          124.4,
           1132.8
         ],
         "aim": [
@@ -224,12 +224,12 @@
       {
         "from": [
           -933.5,
-          179.4,
+          124.4,
           753.7
         ],
         "aim": [
           -200,
-          -70,
+          -125.0,
           250
         ],
         "sweep": [
@@ -247,12 +247,12 @@
       {
         "from": [
           933.5,
-          179.4,
+          124.4,
           753.7
         ],
         "aim": [
           200,
-          -70,
+          -125.0,
           250
         ],
         "sweep": [
@@ -358,11 +358,11 @@
       "near": 200,
       "far": 1800,
       "amount": 0.34,
-      "heightTop": -75,
-      "heightBottom": -260,
+      "heightTop": -130.0,
+      "heightBottom": -315.0,
       "heightAmount": 0.5,
       "glow": "#2ad0ff",
-      "glowY": 150,
+      "glowY": 95.0,
       "glowWidth": 120,
       "glowAmount": 0.05
     },

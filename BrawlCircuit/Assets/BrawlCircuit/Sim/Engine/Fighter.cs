@@ -119,6 +119,7 @@ namespace BrawlCircuit.Sim
         public int overcharge;           // Koko: overcharged shots left (OverchargeSpec)
         public int landedAt = -9999;     // the frame (SimWorld.frame) this fighter last landed a hit on someone
         public int gauntletR, gauntletL; // Darwin's gauntlets: punches left on each (0: none on that hand; GauntletSpec)
+        public int forgeR, forgeL;       // ...how far a build called off or knocked out of him had got (move frames), kept for the next try
         public bool gauntletDone;        // ...this build's gauntlet is on (past the point its shield cancel works)
         public int eureka;               // Darwin's Eureka stacks (EurekaSpec)
         public int eurekaLive, eurekaInst = -1; // ...stacks a physical strike is spending, and its move instance

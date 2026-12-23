@@ -343,6 +343,8 @@ namespace BrawlCircuit.View
                 KeepShot("shot:" + p.uid, sheet, (float)p.x, (float)p.y, size, v, -3.5f);
             }
             Props3DLoops(w); // the 3D effect props' loops: barrier, orb, brain glow, gripping hand, Koko's rounds (EffectsView.Props3D.cs)
+            EchoTrails(w); // Echo's rolls (EffectsView.Echo.cs)
+            KitTrails(w); // Darwin's and Koko's cues and trails (EffectsView.DarwinKoko.cs)
             Fx60Loops(w); // the new pack's character loops and move cues (EffectsView.Fx60.cs)
             lastTrailFrame = w.frame;
             // whatever isn't wanted now ends at once

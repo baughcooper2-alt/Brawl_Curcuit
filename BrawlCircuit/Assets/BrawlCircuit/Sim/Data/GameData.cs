@@ -1065,6 +1065,7 @@ namespace BrawlCircuit.Sim
         public string item;    // when it stops (lands, hits something, runs out) it lies there as this world item (the Lego arm)
         public int returnAt;   // >0: a boomerang (Perry's hat): from this age it flies back to its thrower at returnSpeed, who catches it
         public double returnSpeed;
+        public int returnAfterHit; // >0 (with pierce and returnAt): once it hits someone it flies on this many frames past them, then turns back early, pulling them in on its way home (Echo's disc)
         public bool rope;      // a rope is drawn from the thrower to it (Perry's grappling hook)
         public string pullMove; // when it hits someone, the thrower goes into this move, pulled to them (Perry's hook -> flying kick)
         public int hitFrames;  // >0: only hits during its first hitFrames frames, then it's just scenery (Mike Nolan's SLOW sign)
@@ -1680,7 +1681,7 @@ namespace BrawlCircuit.Sim
                         burst = Json.Str(kv.Value, "burst"), pierce = Json.Bool(kv.Value, "pierce"),
                         hitFrames = Json.Int(kv.Value, "hitFrames"),
                         item = Json.Str(kv.Value, "item"),
-                        returnAt = Json.Int(kv.Value, "returnAt"), returnSpeed = Json.Num(kv.Value, "returnSpeed"),
+                        returnAt = Json.Int(kv.Value, "returnAt"), returnSpeed = Json.Num(kv.Value, "returnSpeed"), returnAfterHit = Json.Int(kv.Value, "returnAfterHit"),
                         rope = Json.Bool(kv.Value, "rope"), pullMove = Json.Str(kv.Value, "pullMove"),
                         inert = Json.Bool(kv.Value, "inert"), sits = Json.Bool(kv.Value, "sits"), fuse = Json.Bool(kv.Value, "fuse"), sound = Json.Str(kv.Value, "sound"), spawnY = Json.Num(kv.Value, "spawnY"),
                         block = Json.Obj(kv.Value, "block") is object bk ? new BlockSpec { w = Json.Num(bk, "w"), h = Json.Num(bk, "h"), life = Json.Int(bk, "life") } : null,

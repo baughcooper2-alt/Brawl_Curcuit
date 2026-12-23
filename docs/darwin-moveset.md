@@ -1,5 +1,14 @@
 # Darwin: the new moveset
 
+> **2026-12-22: every clip remade.** The owner asked for all of Darwin's animations to be scrapped and made again from
+> `darwin-koko-moveset-2026-12-22.md`. The clips are now `Darwin_*`, posed from scratch in `tools/anim/darwin_moveset.py`;
+> none of the older clips described below are in the model any more. Rules that changed with it: Exposed Cortex 1.3x with
+> next to no extra hitstun, gauntlets 1.35x and 2 s a hand (an interrupted build is kept), up special lifts him as well as
+> the rock, on the ground and in the air (then he falls helpless; he can grab a ledge), down throw plants the rival for a
+> moment. Effects: `EffectsView.DarwinKoko.cs`.
+
+> **2026-12-23: new model** (`tools/fighters/darwin`), the same clips fitted to it.
+
 Darwin's moveset is being rebuilt around the Meshy model and its motion packs, one batch at a time. This file holds the
 design (from the owner, 2026-12-18) and, per move, where it stands in the game.
 

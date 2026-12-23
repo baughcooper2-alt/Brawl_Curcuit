@@ -361,6 +361,13 @@
       "fidget": "tauntSide",
       "ready": "tauntUp",
       "emote": "tauntDown"
+    },
+    "echo": {
+      "environment": "stealth_dojo",
+      "entrance": "tauntSide",
+      "fidget": "tauntUp",
+      "ready": "tauntLeft",
+      "emote": "tauntDown"
     }
   }
 }

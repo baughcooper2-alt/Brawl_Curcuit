@@ -121,7 +121,7 @@ namespace BrawlCircuit.View
     public class DomeSpec
     {
         public string bone;
-        public float pad = 1.06f, seat = 0.12f, rim = 2.4f;
+        public float pad = 1.06f, seat = 0.12f, rim = 2.4f, under = 0f;
         public Color color = new Color(0.82f, 0.94f, 1f, 0.1f);
     }
 
@@ -343,7 +343,7 @@ namespace BrawlCircuit.View
                 p.bulbBone = Json.Str(kv.Value, "bulbBone");
                 if (Json.Obj(kv.Value, "dome") is Dictionary<string, object> dm)
                 {
-                    p.dome = new DomeSpec { bone = Json.Str(dm, "bone"), pad = (float)Json.Num(dm, "pad", 1.06), seat = (float)Json.Num(dm, "seat", 0.12) };
+                    p.dome = new DomeSpec { bone = Json.Str(dm, "bone"), pad = (float)Json.Num(dm, "pad", 1.06), seat = (float)Json.Num(dm, "seat", 0.12), under = (float)Json.Num(dm, "under", 0) };
                     if (Json.Arr(dm, "color") is List<object> dc && dc.Count == 4)
                         p.dome.color = new Color(System.Convert.ToSingle(dc[0]), System.Convert.ToSingle(dc[1]), System.Convert.ToSingle(dc[2]), System.Convert.ToSingle(dc[3]));
                     if (Json.Num(dm, "rim", 0) > 0) p.dome.rim = (float)Json.Num(dm, "rim", 2.4);

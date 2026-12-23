@@ -9,6 +9,8 @@ tools shared by every fighter are in `../kit`; run them from this folder.
     python3 ../kit/verify.py kaiser.glb                            # skins the finished GLB: floor, loops, stretch, budget
     blender -b --python ../kit/sheet.py -- kaiser.glb out.png Kaiser_Walk:s,Kaiser_Crawl:q   # contact sheets
 
+Then take the one-frame arm snaps out: `python3 ../kit/unflip.py kaiser.glb kaiser.glb <models.json> kaiser`, and check with `../../anim/audit.py`.
+
 Then copy `kaiser.glb` to `BrawlCircuit/Assets/StreamingAssets/models/`. If a clip's travel changes, update his `strides`
 in `models.json` (travel in metres / 1.095, his height with ears).
 

@@ -2042,7 +2042,8 @@ namespace BrawlCircuit.View
 
         // This model has a clip for that state (its own or a shared one).
         bool HasState(string key) => rig.states.TryGetValue(key, out var c) && ClipOf(c) != null;
-        float DjumpLen() => Mathf.Max(22, (rig.states.TryGetValue("djump", out var c) ? ClipOf(c)?.duration ?? 0 : 0) * 60);
+        static bool OutOfJumps(Fighter f) => f.jumpsUsed > 1 && f.jumpsUsed >= 1 + GameData.Character(f.charId).doubleJumps;
+        float DjumpLen(string key = "djump") => Mathf.Max(22, (rig.states.TryGetValue(key, out var c) ? ClipOf(c)?.duration ?? 0 : 0) * 60);
 
         // Through the jump's arc by vertical speed (Brawl_Air_Arc): 0 rising at a full jump's take-off speed, 0.5 the apex,
         // 1 falling as fast. A short hop reaches the apex sooner; walking off an edge starts at the apex, no take-off.
@@ -2278,6 +2279,9 @@ namespace BrawlCircuit.View
                     return State("jumpSquat", false, 0.42f + 0.58f * Mathf.Min(1, fr / TakeoffFrames));
                 case FState.LANDING: return State("land", false, Mathf.Min(1, fr / (float)Mathf.Max(2, f.landLag)));
                 case FState.AIR when f.hovering && rig.states.ContainsKey("hover"): return State("hover", true, time); // Bill hanging in the air
+                // his last wing flap, slow and heavy, then the tired fall it leaves him in (Echo)
+                case FState.AIR when OutOfJumps(f) && f.stateFrame < DjumpLen("djumpLast") && HasState("djumpLast"): return State("djumpLast", false, fr / DjumpLen("djumpLast"));
+                case FState.AIR when OutOfJumps(f) && HasState("fallTired"): return State("fallTired", true, time);
                 case FState.AIR when f.jumpsUsed > 1 && f.stateFrame < DjumpLen() && rig.states.ContainsKey("djump"): return State("djump", false, fr / DjumpLen()); // own double jump (a flipper flap), at its own length
                 case FState.AIR when f.vy < 0 && rig.states.ContainsKey("fall"): return State("fall", true, time); // own falling clip
                 // the jump's arc by vertical speed (unless the fighter has its own air clip): rising, apex, falling, never

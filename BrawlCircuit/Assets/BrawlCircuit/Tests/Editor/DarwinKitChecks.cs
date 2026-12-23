@@ -55,7 +55,7 @@ namespace BrawlCircuit.Tests
             f.vx = 0;
         }
 
-        // Neutral special: the banana gun's laser flies straight ahead. In the air his up special is still the levitation.
+        // Neutral special: the banana gun's laser flies straight ahead. In the air his up special still vaults him up off a rock.
         public static string LaserAndLevitation()
         {
             var w = World();
@@ -81,9 +81,17 @@ namespace BrawlCircuit.Tests
             b.groundId = -1;
             b.EnterState(FState.AIR);
             double y0 = b.y;
-            Drive(w2, 14, k => k == 0 ? I(0, 1, Btn.Special) : I(0, 0.8, 0));
-            if (b.move != "uspecialAir") return "up special in the air isn't the levitation (" + b.move + ")";
-            if (b.y <= y0 + 5) return "the levitation didn't rise: " + (b.y - y0);
+            bool rock = false;
+            double top = y0;
+            for (int k = 0; k < 44; k++)
+            {
+                Drive(w2, 1, j => k == 0 ? I(0, 1, Btn.Special) : I(0, 0.8, 0));
+                if (k == 10 && b.move != "uspecialAir") return "up special in the air isn't his vault (" + b.move + ")";
+                rock |= w2.projectiles.Exists(p => p.owner == b.port && p.id == "rock");
+                top = Math.Max(top, b.y);
+            }
+            if (!rock) return "no rock came out of the vault in the air";
+            if (top <= y0 + 12) return "the vault didn't lift him: " + (top - y0);
             return null;
         }
 
@@ -109,6 +117,15 @@ namespace BrawlCircuit.Tests
             double h = GameData.Character("darwin").height;
             if (top - floor < 1.5 * h || top - floor > 2.6 * h) return $"the rock rose {(top - floor) / h:0.00} heights, expected about 2";
             if (!gone) return "the rock never broke";
+
+            // ...and it lifts him too
+            var w2 = World();
+            var b = w2.fighters[0];
+            Run(w2, 30);
+            double y0 = b.y, up = y0;
+            Drive(w2, 1, k => I(0, 1, Btn.Special));
+            for (int k = 0; k < 40; k++) { Run(w2, 1); up = Math.Max(up, b.y); }
+            if (up < y0 + 12) return "the ground vault didn't lift him: " + (up - y0);
             return null;
         }
 
@@ -154,8 +171,8 @@ namespace BrawlCircuit.Tests
             return null;
         }
 
-        // Down special: 5 seconds' build, then the right gauntlet's on (the next one the left); a punch with one hits 1.5x as hard
-        // and wears it, the fifth breaking it; shield calls a build off.
+        // Down special: 2 seconds' build, then the right gauntlet's on (the next one the left); a punch with one hits 1.35x as hard
+        // and wears it, the fifth breaking it; shield calls a build off, and the next try goes on from where it got to.
         public static string Gauntlets()
         {
             var w = World();
@@ -163,13 +180,20 @@ namespace BrawlCircuit.Tests
             Run(w, 30);
             Drive(w, 1, k => I(0, -1, Btn.Special));
             if (a.move != "dspecial") return "down special isn't the right gauntlet's build (" + a.move + ")";
-            Run(w, 340);
-            if (a.gauntletR != 5) return "no right gauntlet after the build: " + a.gauntletR;
+            Run(w, 115);
+            if (a.gauntletR != 0) return "the gauntlet came too soon";
+            Run(w, 12);
+            if (a.gauntletR != 5) return "no right gauntlet after 2 seconds: " + a.gauntletR;
+            Run(w, 60);
             Drive(w, 1, k => I(0, -1, Btn.Special));
             if (a.move != "dspecialLeft") return "the second build isn't the left's (" + a.move + ")";
-            Drive(w, 30, k => k == 20 ? I(0, 0, Btn.Shield) : InputFrame.Neutral);
+            Drive(w, 90, k => k == 80 ? I(0, 0, Btn.Shield) : InputFrame.Neutral);
             if (a.state == FState.SPECIAL) return "shield didn't call the build off";
             if (a.gauntletL != 0) return "a cancelled build still gave a gauntlet";
+            Run(w, 20);
+            Drive(w, 1, k => I(0, -1, Btn.Special));
+            Run(w, 48);
+            if (a.gauntletL != 5) return "the build didn't go on from where it was called off (frame " + a.stateFrame + ")";
 
             double Jab(int gauntlet)
             {
@@ -187,7 +211,7 @@ namespace BrawlCircuit.Tests
             }
             double bare = Jab(0), armed = Jab(5);
             if (bare <= 0) return "the jab didn't land";
-            if (Math.Abs(armed / bare - 1.5) > 0.12) return $"gauntlet jab {armed} vs bare {bare}: expected 1.5x";
+            if (Math.Abs(armed / bare - 1.35) > 0.1) return $"gauntlet jab {armed} vs bare {bare}: expected 1.35x";
             if (Jab(1) < 0) return "the last punch didn't break the gauntlet";
             return null;
         }
@@ -294,7 +318,7 @@ namespace BrawlCircuit.Tests
             return null;
         }
 
-        // Exposed Cortex: a shot to the brain on top of his head does 1.5x; Eureka: his laser hitting someone is a stack, spent
+        // Exposed Cortex: a shot to the brain on top of his head does 1.3x; Eureka: his laser hitting someone is a stack, spent
         // on his next physical strike.
         public static string CortexAndEureka()
         {
@@ -311,7 +335,7 @@ namespace BrawlCircuit.Tests
             }
             double body = Shot(10), head = Shot(GameData.Character("darwin").height * 0.92);
             if (body <= 0 || head <= 0) return $"the test shots missed (body {body}, head {head})";
-            if (Math.Abs(head / body - 1.5) > 0.12) return $"head shot {head} vs body {body}: expected 1.5x";
+            if (Math.Abs(head / body - 1.3) > 0.1) return $"head shot {head} vs body {body}: expected 1.3x";
 
             var v = World();
             var a = v.fighters[0];
@@ -352,14 +376,14 @@ namespace BrawlCircuit.Tests
 
         public static IEnumerable<(string, Func<string>)> All()
         {
-            yield return ("darwin: the laser flies ahead; in the air up special still levitates", LaserAndLevitation);
+            yield return ("darwin: the laser flies ahead; in the air up special vaults him up", LaserAndLevitation);
             yield return ("darwin: the rock volley pops a rock about two heights up, breaking where it lands", RockVolley);
             yield return ("darwin: the thrown banana gun is picked back up, or broken and back 3 s later", BananaGun);
-            yield return ("darwin: gauntlets build in 5 s, hit 1.5x, break on the fifth punch, shield cancels", Gauntlets);
+            yield return ("darwin: gauntlets build in 2 s (kept if stopped), hit 1.35x, break on the fifth punch, shield cancels", Gauntlets);
             yield return ("darwin: SUPERS mode disc trap stuns 3 s, twin discs hold and lift, down saves bars", Supers);
             yield return ("darwin: the portal catches them 5 heights ahead, the lair, then a launch", Portal);
             yield return ("darwin: the neutral air forcefield has a 1 s lockout", NairLockout);
-            yield return ("darwin: Exposed Cortex 1.5x on the head; Eureka stacks spent on a strike", CortexAndEureka);
+            yield return ("darwin: Exposed Cortex 1.3x on the head; Eureka stacks spent on a strike", CortexAndEureka);
             yield return ("darwin: crouch crawl; d-pad left taunt (side taunt for others)", CrawlAndLeftTaunt);
         }
     }

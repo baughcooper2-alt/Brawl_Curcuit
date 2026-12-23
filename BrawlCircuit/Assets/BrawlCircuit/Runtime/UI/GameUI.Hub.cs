@@ -320,7 +320,7 @@ namespace BrawlCircuit
                     var items = new List<FocusNav.Item>(hubSpots.Count);
                     foreach (var s in hubSpots) items.Add(new FocusNav.Item(s.r.x, s.r.y, s.r.width, s.r.height));
                     int to = FocusNav.Step(items, cur, dir.x, -dir.y);
-                    if (screen == Screen.HubCustom && dir.x != 0 && dir.y == 0) to = CustAcross(cur, dir.x, to); // (GameUI.Custom.cs)
+                    to = PageStep(cur, dir.x, -dir.y, to); // (GameUI.Settings.cs)
                     if (to >= 0) { hubFocus = hubSpots[to].id; HubMoveSfx(); }
                 }
             }
@@ -359,6 +359,7 @@ namespace BrawlCircuit
                 case Screen.HubMain: return View.MenuWorld.Shot.Home;
                 case Screen.HubPick: return PickSolo ? View.MenuWorld.Shot.Solo : PickMany ? View.MenuWorld.Shot.Four : View.MenuWorld.Shot.Versus;
                 case Screen.HubCustom: return View.MenuWorld.Shot.Customize;
+                case Screen.HubSettings: case Screen.HubStats: return View.MenuWorld.Shot.Page;
                 default: return View.MenuWorld.Shot.Wide;
             }
         }
@@ -423,6 +424,13 @@ namespace BrawlCircuit
         // two front podiums instead of leaving them empty behind the cards.
         void DrawWideCrowd()
         {
+            if (screen == Screen.HubSettings || screen == Screen.HubStats)
+            {
+                // (one fighter, beside the page: the most played one, or home's)
+                string who = screen == Screen.HubStats && statsTop != null ? statsTop : HomeFighter();
+                if (who != null) { LPreview(3, who, 1, new Rect(40, 240, 660, 800), 0); LFidget(3, who); }
+                return;
+            }
             var roster = HubRoster();
             if (roster.Count > 0) { LPreview(3, roster[0], 1, new Rect(40, 240, 660, 800), 0); LFidget(3, roster[0]); }
             if (roster.Count > 1) { LPreview(4, roster[1], -1, new Rect(1240, 300, 620, 740), 1); LFidget(4, roster[1]); }
@@ -466,7 +474,7 @@ namespace BrawlCircuit
                 case Screen.HubTraining: DrawHubTraining(); break;
                 case Screen.HubPick: DrawPick(); break;
             }
-            if (menuWorld != null && !(hubTitle && screen == Screen.HubMain) && WorldShot() == View.MenuWorld.Shot.Wide) DrawWideCrowd();
+            if (menuWorld != null && !(hubTitle && screen == Screen.HubMain) && WorldShot() is View.MenuWorld.Shot.Wide or View.MenuWorld.Shot.Page) DrawWideCrowd();
             GUI.matrix = canvas;
             if (u < 1 && e.type == EventType.Repaint && menuWorld == null)
             {

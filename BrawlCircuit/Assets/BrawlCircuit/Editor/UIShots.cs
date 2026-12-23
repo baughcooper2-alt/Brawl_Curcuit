@@ -3,7 +3,7 @@
 // the title, HOME (each button focused), and the match HUD on every network with two and four players, the fighters' gauges
 // set to the states that crowd the bars most. For looking at the UI after a change; see docs/ui-guide.md.
 //   Unity -projectPath <project> -executeMethod BrawlCircuit.EditorTools.UIShots.Run     (a window, not -batchmode; quits when done; -homeOnly: no matches;
-//   -resultsOnly: just the victory, placements and stats after a match)
+//   -resultsOnly: just the victory, placements and stats after a match; -customOnly, -pagesOnly: CUSTOMIZE, SETTINGS and STATS)
 // The player's saved setup is put back at the end.
 // =============================================================================
 using System;
@@ -106,7 +106,10 @@ namespace BrawlCircuit.EditorTools
                     yield return Results("team", 3, "grudge", "kaiser", "darwin", "echo");
                     yield break;
                 }
-                if (Array.IndexOf(Environment.GetCommandLineArgs(), "-customOnly") >= 0) { yield return Customize(); yield break; }
+                bool pages = Array.IndexOf(Environment.GetCommandLineArgs(), "-pagesOnly") >= 0, custom = Array.IndexOf(Environment.GetCommandLineArgs(), "-customOnly") >= 0;
+                if (pages) yield return Pages();
+                if (custom) yield return Customize();
+                if (pages || custom) yield break;
                 yield return Shot("title");
                 Set("hubTitle", false);
                 Set("hubFocus", null);
@@ -163,9 +166,8 @@ namespace BrawlCircuit.EditorTools
                     ids.Add((string)spot.GetType().GetField("id").GetValue(spot));
                     items.Add(new FocusNav.Item(r.x, r.y, r.width, r.height));
                 }
-                bool cust = (string)ui.GetType().GetField("screen", Any).GetValue(ui).ToString() == "HubCustom";
-                var across = ui.GetType().GetMethod("CustAcross", Any);
-                string To(int i, int x, int y) { int to = FocusNav.Step(items, i, x, y); if (cust && x != 0) to = (int)across.Invoke(ui, new object[] { i, x, to }); return to < 0 ? "-" : ids[to]; }
+                var step = ui.GetType().GetMethod("PageStep", Any);
+                string To(int i, int x, int y) { int to = (int)step.Invoke(ui, new object[] { i, x, y, FocusNav.Step(items, i, x, y) }); return to < 0 ? "-" : ids[to]; }
                 for (int i = 0; i < ids.Count; i++) Debug.Log("[UIShots] from " + ids[i] + ": up " + To(i, 0, -1) + ", down " + To(i, 0, 1) + ", left " + To(i, -1, 0) + ", right " + To(i, 1, 0));
             }
 
@@ -200,6 +202,59 @@ namespace BrawlCircuit.EditorTools
                 }
                 game.QuitToMenu();
                 yield return Wait(1);
+            }
+
+            // SETTINGS and STATS: each tab, a volume stepped (and put back), no matches and made-up ones (never saved).
+            IEnumerator Pages()
+            {
+                object Get(string f) => ui.GetType().GetField(f, Any).GetValue(ui);
+                IEnumerator On(string focus, float wait)
+                {
+                    for (float t = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t < wait;) { Set("hubMouse", false); Set("hubFocus", focus); yield return null; }
+                }
+                Set("hubTitle", false);
+                Set("homeId", "kaiser");
+                ui.GetType().GetMethod("HubGo", Any).Invoke(ui, new[] { ScreenOf("HubSettings"), 1 });
+                yield return On("tab0", 2);
+                yield return Shot("set_display");
+                Moves();
+                bool calm = game.reducedMotion;
+                Set("hubPress", "calm");
+                yield return On("calm", 0.3f);
+                Debug.Log("[UIShots] from reduced motion " + calm + " to " + game.reducedMotion);
+                game.SetReducedMotion(calm);
+                yield return On("tab1", 0.4f);
+                yield return On("gfx0", 0.5f);
+                yield return Shot("set_quality");
+                Moves();
+                yield return On("tab2", 0.4f);
+                float was = game.crowdVolume;
+                Set("hubSide", was > 0.5f ? -1 : 1);
+                Set("hubSideId", "vol4");
+                yield return On("vol4", 0.5f);
+                Debug.Log("[UIShots] from crowd volume " + was + " to " + game.crowdVolume + ", kept as " + PlayerPrefs.GetFloat("bc.crowdVolume", -1));
+                yield return Shot("set_audio");
+                game.crowdVolume = was;
+                game.ApplySound();
+                yield return On("tab3", 0.5f);
+                yield return On("mapping", 0.4f);
+                yield return Shot("set_controls");
+                Moves();
+                var hs = ui.GetType().GetField("hubStats", Any);
+                var kept = Get("hubStats");
+                hs.SetValue(ui, JsonUtility.FromJson("{}", hs.FieldType));
+                ui.GetType().GetMethod("HubGo", Any).Invoke(ui, new[] { ScreenOf("HubStats"), 1 });
+                yield return On("stab0", 1.5f);
+                yield return Shot("stats_none");
+                string M(string mode, string who, bool win, int kos) => "{\"mode\":\"" + mode + "\",\"fighter\":\"" + who + "\",\"win\":" + (win ? "true" : "false") + ",\"kos\":" + kos + "}";
+                hs.SetValue(ui, JsonUtility.FromJson("{\"matches\":[" + string.Join(",", M("BRAWL", "grudge", true, 3), M("BRAWL", "darwin", false, 1), M("TRAINING", "echo", true, 4),
+                    M("BRAWL", "grudge", true, 3), M("BRAWL", "duddud", false, 0), M("BRAWL", "kaiser", true, 12), M("BRAWL", "grudge", false, 2), M("TRAINING", "echo", true, 5)) + "]}", hs.FieldType));
+                yield return On("stab0", 2);
+                yield return Shot("stats_all");
+                Moves();
+                yield return On("stab2", 2);
+                yield return Shot("stats_training");
+                hs.SetValue(ui, kept);
             }
 
             // CUSTOMIZE: each tab, an emote part way through, a changed profile, and where the stick leads.

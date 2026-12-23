@@ -169,11 +169,12 @@ namespace BrawlCircuit
                 string id = "prof" + k;
                 bool press = HubItem(id, row, true);
                 int side = HubSideOf(id);
+                if (side == 0) side = RowPress(press, row.x + 330); // (a click on the left arrow: the one before)
                 var list = ProfList(k);
                 int cur = ProfShown(k);
-                if (side != 0 || press)
+                if (side != 0)
                 {
-                    profPending[k] = (cur + (side != 0 ? side : 1) + list.Count) % list.Count;
+                    profPending[k] = (cur + side + list.Count) % list.Count;
                     cur = profPending[k];
                     HubMoveSfx();
                 }

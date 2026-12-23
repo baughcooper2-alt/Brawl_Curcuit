@@ -79,7 +79,8 @@ namespace BrawlCircuit
 
             CustRoster(roster);
             CustName();
-            CustTabBar(tabs);
+            int tab = TabStrip(new Rect(CustX, 176, CustW, 68), "ctab", tabs, CustTabs, custTab);
+            if (tab != custTab) { custTab = tab; custPickAlt = -1; custPlay = null; }
             switch (custTab)
             {
                 case CustSkins: CustSkin(); break;
@@ -152,28 +153,6 @@ namespace BrawlCircuit
             Slant(new Rect(r.x, r.y, 18, r.height), CardLean, FighterMarks("bcsn", customId, LCyan).stripe);
             float w = LCalm ? 1 : EaseOutCubic(Mathf.Clamp01(LSwapAge(5) / 0.22f));
             FitText(new Rect(r.x + 40 + 40 * (1 - w), r.y, r.width - 70, r.height), FighterName(customId).ToUpperInvariant(), 84, A(Color.white, w), TextAnchor.MiddleCenter);
-        }
-
-        // The tabs, as the strip of pages is: gold on the open one. Focusing one opens it.
-        void CustTabBar(List<int> tabs)
-        {
-            var bar = new Rect(CustX, 176, CustW, 68);
-            Slant(Grow(bar, 2), CardLean, A(LCyan, 0.85f));
-            Slant(bar, CardLean, Hex("#081A33"));
-            float w = bar.width / tabs.Count;
-            for (int i = 0; i < tabs.Count; i++)
-            {
-                int tab = tabs[i];
-                var r = new Rect(bar.x + i * w, bar.y, w, bar.height);
-                string id = "ctab" + tab;
-                HubItem(id, r);
-                float f = LFocusAmt(id);
-                if (HubOn(id) && custTab != tab) { custTab = tab; custPickAlt = -1; custPlay = null; }
-                bool on = custTab == tab;
-                if (on) { Slant(r, CardLean, LAmber); LGlintBar(r, LGlint(id), CardLean); }
-                if (f > 0.01f) Slant(new Rect(r.x - 9, r.yMax - 6, r.width, 6), CardLean, A(Color.white, f));
-                HText(r, CustTabs[tab], 38, on ? TileInk : Color.white, TextAnchor.MiddleCenter, !on);
-            }
         }
 
         // A row or card's plate: a cyan line, gold and lit when focused.

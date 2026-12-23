@@ -9,8 +9,6 @@ import bpy  # noqa: E402
 bpy.ops.wm.read_factory_settings(use_empty=True)
 from stagekit import A, Field, K, Shape, fbm, load, make, np, norm, png_save, prism, rod, smooth  # noqa: E402,F401
 
-out = sys.argv[sys.argv.index('--') + 1]
-only = sys.argv[sys.argv.index('--') + 2:]
 FRAMES, W, H = 16, 64, 128
 DIM = .82                                                                   # the stands are darker than the ring: the fighters stand out
 SKIN = [K(236, 188, 156), K(214, 158, 120), K(178, 118, 82), K(128, 82, 58), K(92, 58, 44), K(224, 172, 134)]
@@ -89,6 +87,7 @@ class Fan:
         skin, hair = SKIN[rng.integers(len(SKIN))], HAIR[rng.integers(len(HAIR))]
         cl = CLOTH[(i * 5 + rng.integers(9)) % len(CLOTH)]
         cl2 = CLOTH[(i * 5 + 3 + rng.integers(9)) % len(CLOTH)]
+        self.skin_ = skin
         self.w = rng.uniform(.92, 1.14)
         w = self.w
         T = Field((-.44, -.26, -.10), (.44, .28, .86), .020)
@@ -278,55 +277,63 @@ class Fan:
             self.strip(np.array(V), [(2 * k, 2 * k + 1, 2 * k + 3, 2 * k + 2) for k in range(n)] + [(m_, m_ + 1, m_ + 2, m_ + 3)], col)
 
 
-sc = bpy.context.scene
-sc.render.engine = 'BLENDER_EEVEE'
-sc.render.film_transparent = True
-sc.view_settings.view_transform = 'Standard'
-sc.render.resolution_x, sc.render.resolution_y = W * 8 * 2, H * 2
-sc.render.image_settings.file_format = 'PNG'
-sc.render.image_settings.color_mode = 'RGBA'
-cam = bpy.data.objects.new('c', bpy.data.cameras.new('c'))
-sc.collection.objects.link(cam)
-sc.camera = cam
-cam.data.type = 'ORTHO'
-cam.data.ortho_scale = 8 * .86
-cam.location, cam.rotation_euler = (3.5 * .86, -6, .84), (np.pi / 2, 0, 0)
-w = bpy.data.worlds.new('w')
-sc.world = w
-w.use_nodes = True
-w.node_tree.nodes['Background'].inputs[0].default_value = (.36, .40, .62, 1)
-w.node_tree.nodes['Background'].inputs[1].default_value = .75
-from mathutils import Vector  # noqa: E402
-for d, e, c in (((-.5, -.8, 1.1), 2.6, (1, .92, .80)), ((.7, .55, .9), 2.6, (.55, .74, 1)), ((-.9, .6, .5), 1.4, (1, .62, .36))):
-    s = bpy.data.objects.new('s', bpy.data.lights.new('s', 'SUN'))
-    s.data.energy, s.data.color, s.data.angle = e, c, .2
-    s.rotation_euler = (-Vector(d)).to_track_quat('-Z', 'Y').to_euler()
-    sc.collection.objects.link(s)
-tmp = os.path.join(bpy.app.tempdir, 'f.png')
-sc.render.filepath = tmp
-for k, sh in enumerate('abcd'):
-    if only and sh not in only:
-        continue
-    rng = np.random.default_rng(100 + k)
-    keep = {cam, *[o for o in bpy.data.objects if o.type == 'LIGHT']}
-    fans = [Fan(i, i * .86, rng) for i in range(8)]
-    sheet = np.zeros((H * 4, W * 8 * 4, 4), np.float32)
-    for fr in range(FRAMES):
-        for f in fans:
-            f.pose(fr)
-        bpy.ops.render.render(write_still=True)
-        a = load(tmp)
-        rgb, al = a[..., :3] * a[..., 3:], a[..., 3:]
-        q = lambda z: z.reshape(H, 2, W * 8, 2, -1).mean((1, 3))
-        rgb, al = q(rgb), q(al)
-        rgb = rgb / np.maximum(al, 1e-4)
-        y, x = fr // 4 * H, fr % 4 * W * 8
-        sheet[y:y + H, x:x + W * 8] = np.concatenate([rgb * DIM, al], 2)
-    m = sheet[..., 3] > .02                                                     # colour under the clear parts too, for clean edges when small
-    from stagekit import finish
-    sheet[..., :3] = finish.spread(sheet[..., :3], m, 6)
-    png_save(sheet, os.path.join(out, f'fans-{sh}.png'))
-    print('sheet', sh)
-    for o in list(bpy.data.objects):
-        if o not in keep:
-            bpy.data.objects.remove(o)
+SUNS = (((-.5, -.8, 1.1), 2.6, (1, .92, .80)), ((.7, .55, .9), 2.6, (.55, .74, 1)), ((-.9, .6, .5), 1.4, (1, .62, .36)))
+
+
+def render(out, name='fans', sheets='abcd', person=Fan, seed=100, w_=W, h=H, mid=.84, pitch=0.0, dim=DIM, sky=(.36, .40, .62, 1), amb=.75, suns=SUNS):
+    """The sheets: 16 frames of 8 people side by side. mid: the height the picture is centred on; pitch: how far it looks down."""
+    sc = bpy.context.scene
+    sc.render.engine = 'BLENDER_EEVEE'
+    sc.render.film_transparent = True
+    sc.view_settings.view_transform = 'Standard'
+    sc.render.resolution_x, sc.render.resolution_y = w_ * 8 * 2, h * 2
+    sc.render.image_settings.file_format = 'PNG'
+    sc.render.image_settings.color_mode = 'RGBA'
+    cam = bpy.data.objects.new('c', bpy.data.cameras.new('c'))
+    sc.collection.objects.link(cam)
+    sc.camera = cam
+    cam.data.type = 'ORTHO'
+    cam.data.ortho_scale = 8 * .86
+    cam.location, cam.rotation_euler = (3.5 * .86, -6, mid + 6 * np.tan(pitch)), (np.pi / 2 - pitch, 0, 0)
+    wd = bpy.data.worlds.new('w')
+    sc.world = wd
+    wd.use_nodes = True
+    wd.node_tree.nodes['Background'].inputs[0].default_value = sky
+    wd.node_tree.nodes['Background'].inputs[1].default_value = amb
+    from mathutils import Vector
+    for d, e, c in suns:
+        s = bpy.data.objects.new('s', bpy.data.lights.new('s', 'SUN'))
+        s.data.energy, s.data.color, s.data.angle = e, c, .2
+        s.rotation_euler = (-Vector(d)).to_track_quat('-Z', 'Y').to_euler()
+        sc.collection.objects.link(s)
+    tmp = os.path.join(bpy.app.tempdir, 'f.png')
+    sc.render.filepath = tmp
+    for k, sh in enumerate(sheets):
+        rng = np.random.default_rng(seed + k)
+        keep = {cam, *[o for o in bpy.data.objects if o.type == 'LIGHT']}
+        fans = [person(i, i * .86, rng) for i in range(8)]
+        sheet = np.zeros((h * 4, w_ * 8 * 4, 4), np.float32)
+        for fr in range(FRAMES):
+            for f in fans:
+                f.pose(fr)
+            bpy.ops.render.render(write_still=True)
+            a = load(tmp)
+            rgb, al = a[..., :3] * a[..., 3:], a[..., 3:]
+            q = lambda z: z.reshape(h, 2, w_ * 8, 2, -1).mean((1, 3))
+            rgb, al = q(rgb), q(al)
+            rgb = rgb / np.maximum(al, 1e-4)
+            y, x = fr // 4 * h, fr % 4 * w_ * 8
+            sheet[y:y + h, x:x + w_ * 8] = np.concatenate([rgb * dim, al], 2)
+        m = sheet[..., 3] > .02                                                     # colour under the clear parts too, for clean edges when small
+        from stagekit import finish
+        sheet[..., :3] = finish.spread(sheet[..., :3], m, 6)
+        png_save(sheet, os.path.join(out, f'{name}-{sh}.png'))
+        print('sheet', sh)
+        for o in list(bpy.data.objects):
+            if o not in keep:
+                bpy.data.objects.remove(o)
+
+
+if __name__ == '__main__':
+    argv = sys.argv[sys.argv.index('--') + 1:]
+    render(argv[0], sheets=argv[1] if len(argv) > 1 else 'abcd')

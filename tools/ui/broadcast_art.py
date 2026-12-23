@@ -1,7 +1,7 @@
 """Draws the match broadcast's art (ui/kit/broadcast/v5) after the owner's BCSN / CAGE / WAC boards of 2026-12-23, and the
-home screen's tiles (ui/kit/home), and the character select's hexagons (ui/kit/pick).
+home screen's tiles (ui/kit/home), the character select's hexagons (ui/kit/pick) and the VS screen's panel (ui/kit/vs).
 
-    python -I tools/ui/broadcast_art.py [ui/kit folder to write into] [--only=match|home|pick]
+    python -I tools/ui/broadcast_art.py [ui/kit folder to write into] [--only=match|home|pick|vs]
 
 Panels, icons and the fighters' slanted busts, at twice their size on the 1920 x 1080 canvas. Everything that changes in a
 match (names, damage, stocks, gauges, Surge) is drawn live over them by GameUI.HubHud.cs (the tiles: GameUI.Home.cs, the hexagons: GameUI.PickLook.cs), whose measurements match these."""
@@ -11,9 +11,9 @@ from PIL import Image, ImageDraw, ImageFilter, ImageChops
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 KIT = os.path.join(ROOT, 'BrawlCircuit/Assets/StreamingAssets/ui/kit')
-ONLY = next((a[7:] for a in sys.argv[1:] if a.startswith('--only=')), '')   # match, home or pick; all of them without it
+ONLY = next((a[7:] for a in sys.argv[1:] if a.startswith('--only=')), '')   # match, home, pick or vs; all of them without it
 DEST = next((a for a in sys.argv[1:] if not a.startswith('--')), KIT)
-OUT, HOME, PICK = (os.path.join(DEST, d) for d in ('broadcast/v5', 'home', 'pick'))
+OUT, HOME, PICK, VS = (os.path.join(DEST, d) for d in ('broadcast/v5', 'home', 'pick', 'vs'))
 S, AA = 2, 2                        # pixels per canvas unit, and the extra size it's drawn at before shrinking
 Q = S * AA
 LEAN = 0.42                         # how far a panel's sides lean, per unit of height
@@ -23,6 +23,7 @@ BUST = {'wide': (172, 136), 'slim': (128, 128)}
 os.makedirs(OUT, exist_ok=True)
 os.makedirs(HOME, exist_ok=True)
 os.makedirs(PICK, exist_ok=True)
+os.makedirs(VS, exist_ok=True)
 rng = np.random.default_rng(5)
 
 NETS = {
@@ -424,6 +425,25 @@ def hexagons():
         im.putalpha(ImageChops.multiply(im.getchannel('A'), keep)); save(im, 'hex-' + who, PICK)
 
 
+# ---------------------------------------------------------------- the VS screen: one player's panel, grey, tinted live in their colour and leant by the game
+
+def versus():
+    w, h = 960, 1080
+    y, x = np.mgrid[0:h, 0:w].astype(float)
+    u, v = x / w, y / h
+    # lit from behind the fighter, falling away to the edges and to the names' end
+    g = 74 + 128 * np.exp(-(((u - .5) / .52) ** 2 + ((v - .42) / .44) ** 2))
+    for x0, wd, k in ((.10, .035, 20), (.17, .11, 26), (.72, .15, 24), (.90, .04, 18)): g += k * ((u > x0) & (u < x0 + wd))
+    g *= 1 - .62 * np.clip((v - .62) / .38, 0, 1) ** 1.2
+    # printed dots growing toward the foot, as on HOME's tile
+    cell = 20
+    row = np.floor(y / cell); cx = (x + (row % 2) * cell / 2) % cell - cell / 2; cy = y % cell - cell / 2
+    r = cell * .46 * np.clip((v - .46) / .54, 0, 1)
+    g *= 1 - .30 * np.clip(r - np.hypot(cx, cy) + .5, 0, 1)
+    g = np.clip(g + rng.normal(0, 1.2, g.shape), 0, 255).astype(np.uint8)
+    Image.fromarray(np.dstack([g, g, g])).save(os.path.join(VS, 'panel.png'), optimize=True)
+
+
 if __name__ == '__main__':
     if ONLY in ('', 'match'):
         for net in NETS:
@@ -438,4 +458,5 @@ if __name__ == '__main__':
         tile_art('local', TILES['half'], (('koko', 270, 210, -40), ('darwin', 142, 222, -44)), 30)
         tile_art('online', TILES['half'], (('echo', 214, 226, -52),), 30)
     if ONLY in ('', 'pick'): hexagons()
-    for o in (OUT, HOME, PICK): print(o, len([f for f in os.listdir(o) if f.endswith('.png')]), 'pictures,', sum(os.path.getsize(os.path.join(o, f)) for f in os.listdir(o)) // 1024, 'KB')
+    if ONLY in ('', 'vs'): versus()
+    for o in (OUT, HOME, PICK, VS): print(o, len([f for f in os.listdir(o) if f.endswith('.png')]), 'pictures,', sum(os.path.getsize(os.path.join(o, f)) for f in os.listdir(o)) // 1024, 'KB')

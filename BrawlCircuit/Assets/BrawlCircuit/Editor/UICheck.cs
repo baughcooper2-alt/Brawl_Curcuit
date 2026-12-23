@@ -48,7 +48,8 @@ namespace BrawlCircuit.EditorTools
 
         class Driver : MonoBehaviour
         {
-            static bool SelectOnly => Array.IndexOf(Environment.GetCommandLineArgs(), "-selectOnly") >= 0;
+            static bool VsOnly => Array.IndexOf(Environment.GetCommandLineArgs(), "-vsOnly") >= 0;
+            static bool SelectOnly => VsOnly || Array.IndexOf(Environment.GetCommandLineArgs(), "-selectOnly") >= 0;
             const BindingFlags Any = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
             float t0 = -1;
             int step;
@@ -77,6 +78,7 @@ namespace BrawlCircuit.EditorTools
                     typeof(GameUI).GetMethod("OpenPick", Any).Invoke(ui, new[] { (object)false, Enum.Parse(screen, "Hub") });
                     step = 1;
                 }
+                else if (step == 1 && VsOnly && t > 4) { Call("PickAdd"); Call("PickAdd"); Level(2, 6); Level(3, 9); ReadyAll(); t0 -= 18; step = 12; }
                 else if (step == 1 && t > 5) { Shot("select_solo"); later = () => Focus(0, 3); step = 21; }
                 else if (step == 21 && t > 6.2f) { Shot("select_solo_grudge"); later = () => PickHere(0); step = 22; }
                 else if (step == 22 && t > 7) { Shot("select_solo_locked"); t0 += 2; step = 20; }
@@ -114,10 +116,25 @@ namespace BrawlCircuit.EditorTools
                     ui.GetType().GetField("pickFightClick", Any).SetValue(ui, true); // (FIGHT, by the mouse)
                     step = 13;
                 }
-                else if (step == 13 && t > 24.6f) { if ((float)Field(ui, "vsAt") < 0) Debug.LogError("[UICheck] FIGHT did not start the match"); Shot("vs_four"); Debug.Log("[UICheck] CPU levels " + string.Join(",", FindAnyObjectByType<GameLoop>().players.ConvertAll(p => p.control + p.cpuLevel))); step = 14; if (SelectOnly) step = 16; }
+                else if (step == 13 && t > 24.6f) { if ((float)Field(ui, "vsAt") < 0) Debug.LogError("[UICheck] FIGHT did not start the match"); Shot("vs_four"); Debug.Log("[UICheck] CPU levels " + string.Join(",", FindAnyObjectByType<GameLoop>().players.ConvertAll(p => p.control + p.cpuLevel))); step = 14; if (SelectOnly) { later = () => Vs(3); step = 30; } }
+                else if (step == 30 && t > 26.2f) { Shot("vs_three"); later = () => Vs(2); step = 31; }
+                else if (step == 31 && t > 26.55f) { Shot("vs_two_arriving"); step = 32; }
+                else if (step == 32 && t > 27.8f) { Shot("vs_two"); later = () => Vs(2, "darwin", "grudge"); step = 33; }
+                else if (step == 33 && t > 29.2f) { Shot("vs_two_big"); step = 34; }
+                else if (step == 34 && FindAnyObjectByType<GameLoop>().StartingFor > 0.9f) { Shot("loading_two"); t0 = Time.realtimeSinceStartup - 60; step = 35; }
+                else if (step == 35 && t > 60.5f) step = 16;
                 else if (step == 14 && t > 46) { Shot("match_four"); step = 15; }
                 else if (step == 15 && t > 52) { Shot("match_four_later"); step = 16; }
-                else if (step == 16 && (t > 54 || SelectOnly && t > 26)) { Debug.Log("[UICheck] done"); step = 17; Done(); }
+                else if (step == 16 && (t > 54 || SelectOnly)) { Debug.Log("[UICheck] done"); step = 17; Done(); }
+            }
+
+            // the VS screen again from its start, with the first `n` players (as these fighters)
+            void Vs(int n, params string[] ids)
+            {
+                var players = FindAnyObjectByType<GameLoop>().players;
+                while (players.Count > n) players.RemoveAt(players.Count - 1);
+                for (int i = 0; i < ids.Length; i++) players[i].charId = ids[i];
+                ui.GetType().GetField("vsAt", Any).SetValue(ui, Time.unscaledTime);
             }
 
             void Focus(int seat, int slot)

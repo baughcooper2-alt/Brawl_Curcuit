@@ -48,6 +48,7 @@ namespace BrawlCircuit.EditorTools
 
         class Driver : MonoBehaviour
         {
+            static bool SelectOnly => Array.IndexOf(Environment.GetCommandLineArgs(), "-selectOnly") >= 0;
             const BindingFlags Any = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
             float t0 = -1;
             int step;
@@ -64,6 +65,7 @@ namespace BrawlCircuit.EditorTools
 
             void Step()
             {
+                if (later != null) { var l = later; later = null; l(); return; }
                 if (t0 < 0) t0 = Time.realtimeSinceStartup;
                 float t = Time.realtimeSinceStartup - t0;
                 if (step == 0 && t > 3)
@@ -75,7 +77,9 @@ namespace BrawlCircuit.EditorTools
                     typeof(GameUI).GetMethod("OpenPick", Any).Invoke(ui, new[] { (object)false, Enum.Parse(screen, "Hub") });
                     step = 1;
                 }
-                else if (step == 1 && t > 5) { Shot("select_solo"); step = 20; }
+                else if (step == 1 && t > 5) { Shot("select_solo"); later = () => Focus(0, 3); step = 21; }
+                else if (step == 21 && t > 6.2f) { Shot("select_solo_grudge"); later = () => PickHere(0); step = 22; }
+                else if (step == 22 && t > 7) { Shot("select_solo_locked"); t0 += 2; step = 20; }
                 else if (step == 20 && t > 5.5f) { Ready(false); step = 2; }
                 else if (step == 2 && t > 7) { Shot("ready_solo"); step = 3; }
                 else if (step == 3 && t > 8)
@@ -91,8 +95,8 @@ namespace BrawlCircuit.EditorTools
                     foreach (var s in ((PickFlow)Field(ui, "pick")).seats) { s.ready = false; s.pick = null; }
                     step = 6;
                 }
-                else if (step == 6 && t > 13) { Shot("select_versus"); Call("PickAdd"); step = 7; }
-                else if (step == 7 && t > 15.5f) { Shot("select_three"); Call("PickAdd"); Level(1, 2); Level(2, 6); Level(3, 9); step = 8; }
+                else if (step == 6 && t > 13) { Shot("select_versus"); later = () => Call("PickAdd"); step = 7; }
+                else if (step == 7 && t > 15.5f) { Shot("select_three"); later = () => { Call("PickAdd"); Level(1, 2); Level(2, 6); Level(3, 9); }; step = 8; }
                 else if (step == 8 && t > 18)
                 {
                     var pick = (PickFlow)Field(ui, "pick");
@@ -101,19 +105,31 @@ namespace BrawlCircuit.EditorTools
                     pick.seats[2].focus = 0;
                     step = 9;
                 }
-                else if (step == 9 && t > 19) { Shot("select_four"); step = 10; }
+                else if (step == 9 && t > 19) { Shot("select_four"); later = () => { Focus(1, 0); Focus(3, 0); }; step = 23; }
+                else if (step == 23 && t > 19.6f) { Shot("select_four_same"); step = 10; }
                 else if (step == 10 && t > 20) { ReadyAll(); step = 11; }
                 else if (step == 11 && t > 22) { Shot("ready_four"); step = 12; }
                 else if (step == 12 && t > 23)
                 {
-                    Call("PickStart");
-                    ui.GetType().GetField("vsAt", Any).SetValue(ui, Time.unscaledTime);
+                    ui.GetType().GetField("pickFightClick", Any).SetValue(ui, true); // (FIGHT, by the mouse)
                     step = 13;
                 }
-                else if (step == 13 && t > 24.6f) { Shot("vs_four"); Debug.Log("[UICheck] CPU levels " + string.Join(",", FindAnyObjectByType<GameLoop>().players.ConvertAll(p => p.control + p.cpuLevel))); step = 14; }
+                else if (step == 13 && t > 24.6f) { if ((float)Field(ui, "vsAt") < 0) Debug.LogError("[UICheck] FIGHT did not start the match"); Shot("vs_four"); Debug.Log("[UICheck] CPU levels " + string.Join(",", FindAnyObjectByType<GameLoop>().players.ConvertAll(p => p.control + p.cpuLevel))); step = 14; if (SelectOnly) step = 16; }
                 else if (step == 14 && t > 46) { Shot("match_four"); step = 15; }
                 else if (step == 15 && t > 52) { Shot("match_four_later"); step = 16; }
-                else if (step == 16 && t > 54) { Debug.Log("[UICheck] done"); step = 17; Done(); }
+                else if (step == 16 && (t > 54 || SelectOnly && t > 26)) { Debug.Log("[UICheck] done"); step = 17; Done(); }
+            }
+
+            void Focus(int seat, int slot)
+            {
+                var pick = (PickFlow)Field(ui, "pick");
+                pick.seats[seat].pick = null; pick.seats[seat].ready = false; pick.seats[seat].focus = slot;
+            }
+
+            void PickHere(int seat)
+            {
+                var pick = (PickFlow)Field(ui, "pick");
+                pick.seats[seat].pick = pick.slots[pick.seats[seat].focus];
             }
 
             void Call(string method) => typeof(GameUI).GetMethod(method, Any).Invoke(ui, null);
@@ -146,6 +162,9 @@ namespace BrawlCircuit.EditorTools
                 }
                 for (int s = 0; s < 2; s++) { pick.seats[s].pick = pick.slots[s] ?? pick.slots[0]; pick.seats[s].ready = true; }
             }
+
+            // (the picture is taken at the end of the frame: what a step changes after it waits for the next one)
+            Action later;
 
             void Shot(string name)
             {

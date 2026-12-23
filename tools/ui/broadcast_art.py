@@ -1,18 +1,19 @@
 """Draws the match broadcast's art (ui/kit/broadcast/v5) after the owner's BCSN / CAGE / WAC boards of 2026-12-23, and the
-home screen's tiles (ui/kit/home).
+home screen's tiles (ui/kit/home), and the character select's hexagons (ui/kit/pick).
 
-    python -I tools/ui/broadcast_art.py [ui/kit folder to write into]
+    python -I tools/ui/broadcast_art.py [ui/kit folder to write into] [--only=match|home|pick]
 
 Panels, icons and the fighters' slanted busts, at twice their size on the 1920 x 1080 canvas. Everything that changes in a
-match (names, damage, stocks, gauges, Surge) is drawn live over them by GameUI.HubHud.cs (the tiles: GameUI.Home.cs), whose measurements match these."""
+match (names, damage, stocks, gauges, Surge) is drawn live over them by GameUI.HubHud.cs (the tiles: GameUI.Home.cs, the hexagons: GameUI.PickLook.cs), whose measurements match these."""
 import math, os, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageChops
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 KIT = os.path.join(ROOT, 'BrawlCircuit/Assets/StreamingAssets/ui/kit')
-DEST = sys.argv[1] if len(sys.argv) > 1 else KIT
-OUT, HOME = os.path.join(DEST, 'broadcast/v5'), os.path.join(DEST, 'home')
+ONLY = next((a[7:] for a in sys.argv[1:] if a.startswith('--only=')), '')   # match, home or pick; all of them without it
+DEST = next((a for a in sys.argv[1:] if not a.startswith('--')), KIT)
+OUT, HOME, PICK = (os.path.join(DEST, d) for d in ('broadcast/v5', 'home', 'pick'))
 S, AA = 2, 2                        # pixels per canvas unit, and the extra size it's drawn at before shrinking
 Q = S * AA
 LEAN = 0.42                         # how far a panel's sides lean, per unit of height
@@ -21,6 +22,7 @@ SIZE = {'wide': (912, 136), 'slim': (452, 172), 'wide-open': (672, 136), 'slim-o
 BUST = {'wide': (172, 136), 'slim': (128, 128)}
 os.makedirs(OUT, exist_ok=True)
 os.makedirs(HOME, exist_ok=True)
+os.makedirs(PICK, exist_ok=True)
 rng = np.random.default_rng(5)
 
 NETS = {
@@ -380,15 +382,60 @@ def tile_art(name, size, cast, rise=34):
     save(im, 'art-' + name, HOME)
 
 
+# ---------------------------------------------------------------- the character select's hexagons
+
+HEX = (192, 166)
+HPAD = 30                            # room round it: a ring's glow, and a head standing over its top edge
+# how wide the fighter is drawn, its centre, and how far its foot sits under the hexagon's
+HEX_CAST = {'darwin': (212, 96, 6), 'koko': (206, 98, 2), 'echo': (190, 92, 12), 'kaiser': (160, 98, 8), 'grudge': (206, 94, 8)}
+
+
+def hexagon(inset=0):
+    w, h = HEX
+    k = inset * 1.12
+    return [(w * .25 + k * .55, inset), (w * .75 - k * .55, inset), (w - k, h / 2), (w * .75 - k * .55, h - inset), (w * .25 + k * .55, h - inset), (k, h / 2)]
+
+
+def hexagons():
+    w, h = HEX
+    blank = lambda: canvas(w, h, HPAD)
+    def slashes(im, m, c):
+        sl = blank(); d = ImageDraw.Draw(sl)
+        for x0, wd in ((.52, .07), (.64, .18)):
+            d.polygon(up([(w * x0 + 44, 0), (w * (x0 + wd) + 44, 0), (w * (x0 + wd) - 40, h), (w * x0 - 40, h)], HPAD), fill=c)
+        paste(im, sl, m)
+    im = blank(); m = mask(im.size, hexagon(), HPAD)
+    paste(im, gradient(im.size, (22, 62, 112), (5, 17, 37), 1), m); slashes(im, m, (60, 160, 235, 58))
+    stroke(im, hexagon(1), (40, 178, 216), 2, pad=HPAD); save(im, 'hex-plate', PICK)
+    # lit: white, tinted live in the player's colour
+    im = blank()
+    paste(im, gradient(im.size, (255, 255, 255), (120, 120, 120), 1), m); slashes(im, m, (255, 255, 255, 120)); save(im, 'hex-lit', PICK)
+    im = blank(); stroke(im, hexagon(-1), (255, 255, 255), 5.5, pad=HPAD, glow=5); save(im, 'hex-ring', PICK)
+    im = blank(); paste(im, gradient(im.size, (12, 30, 56), (6, 17, 34), .72), m); stroke(im, hexagon(1), (62, 98, 138, 190), 1.6, pad=HPAD); save(im, 'hex-empty', PICK)
+    for who, (wd, cx, dy) in HEX_CAST.items():
+        src = Image.open(os.path.join(KIT, 'portraits', who + '.png')).convert('RGBA')
+        src = src.crop(src.getbbox()); ht = wd * src.height / src.width
+        src = src.resize((int(wd * Q), int(ht * Q)), Image.LANCZOS)
+        im = blank()
+        x, y = int((cx - wd / 2 + HPAD) * Q), int((h - ht + dy + HPAD) * Q)
+        im.alpha_composite(src, (max(0, x), max(0, y)), (max(0, -x), max(0, -y)))
+        # held by the hexagon's lower half, free over its upper one
+        keep = ImageChops.lighter(mask(im.size, hexagon(3), HPAD), mask(im.size, [(14, -HPAD), (w - 14, -HPAD), (w - 4, h / 2), (4, h / 2)], HPAD))
+        im.putalpha(ImageChops.multiply(im.getchannel('A'), keep)); save(im, 'hex-' + who, PICK)
+
+
 if __name__ == '__main__':
-    for net in NETS:
-        for kind in SIZE: panel(net, kind)
-        header(net)
-        if net != 'plain': bug(net)
-    busts()
-    for f, w in ((claws, 64), (honey, 64), (shield, 64), (waves, 96), (target, 64), (drone, 96), (blasters, 128), (arms, 128), (fist, 64), (brain, 64), (dot, 64)): icon(f.__name__, f, w)
-    for t in TILES: tile(t)
-    tile_art('play', TILES['play'], (('kaiser', 468, 268, 40), ('grudge', 612, 344, 34)), 48)
-    tile_art('local', TILES['half'], (('koko', 270, 210, -40), ('darwin', 142, 222, -44)), 30)
-    tile_art('online', TILES['half'], (('echo', 214, 226, -52),), 30)
-    for o in (OUT, HOME): print(o, len([f for f in os.listdir(o) if f.endswith('.png')]), 'pictures,', sum(os.path.getsize(os.path.join(o, f)) for f in os.listdir(o)) // 1024, 'KB')
+    if ONLY in ('', 'match'):
+        for net in NETS:
+            for kind in SIZE: panel(net, kind)
+            header(net)
+            if net != 'plain': bug(net)
+        busts()
+        for f, w in ((claws, 64), (honey, 64), (shield, 64), (waves, 96), (target, 64), (drone, 96), (blasters, 128), (arms, 128), (fist, 64), (brain, 64), (dot, 64)): icon(f.__name__, f, w)
+    if ONLY in ('', 'home'):
+        for t in TILES: tile(t)
+        tile_art('play', TILES['play'], (('kaiser', 468, 268, 40), ('grudge', 612, 344, 34)), 48)
+        tile_art('local', TILES['half'], (('koko', 270, 210, -40), ('darwin', 142, 222, -44)), 30)
+        tile_art('online', TILES['half'], (('echo', 214, 226, -52),), 30)
+    if ONLY in ('', 'pick'): hexagons()
+    for o in (OUT, HOME, PICK): print(o, len([f for f in os.listdir(o) if f.endswith('.png')]), 'pictures,', sum(os.path.getsize(os.path.join(o, f)) for f in os.listdir(o)) // 1024, 'KB')

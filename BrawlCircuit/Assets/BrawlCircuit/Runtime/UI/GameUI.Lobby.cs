@@ -314,15 +314,6 @@ namespace BrawlCircuit
             }
         }
 
-        // The character select's header: the logo, a gold slash, SELECT FIGHTER.
-        void LPickHeader()
-        {
-            HTex(NavLogoRect, LogoTex(false), Color.white, ScaleMode.ScaleToFit);
-            LPlate(new Rect(306, 34, 10, 116), LAmber, Color.clear, 0.3f);
-            HText(new Rect(350, 26, 900, 120), pickTraining ? "SELECT FIGHTER · TRAINING" : "SELECT FIGHTER", 88, LWhite, TextAnchor.MiddleLeft);
-            HTex(new Rect(352, 142, 640, 3), Tex(Color.white), A(LAmber, 0.9f));
-        }
-
         // ---------------------------------------------------------------- TITLE
 
         bool hubTitle = true; // the title screen is up (once, when the game starts)

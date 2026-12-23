@@ -187,18 +187,19 @@ namespace BrawlCircuit
         }
 
         // The NAME plate above a player's panel: their name (or + NAME) and the button that opens the menu.
-        void DrawTagPlate(int seat, Rect panel)
+        void DrawTagPlate(int seat, Rect r)
         {
             var hand = hands[seat];
             if (hand == null || pick.seats[seat].cpu) return;
-            var r = new Rect(panel.x + 20, panel.y - 58, 380, 50);
+            bool lit = tagMenus[seat].open || seat == 0 && hubMouse && r.Contains(Event.current.mousePosition);
             string tag = PickTag(seat);
-            KitSlice(r, tagMenus[seat].open ? "button-small-focused" : "button-small-idle", 0.4f);
+            Slant(Grow(r, 2), CardLean, lit ? LAmber : A(LCyan, 0.7f));
+            Slant(r, CardLean, Hex("#081A33"));
             var g = hand.pad != null ? Glyph("y") : null;
-            var key = new Rect(r.x + 10, r.y + 7, 36, 36);
+            var key = new Rect(r.x + 18, r.center.y - 17, 34, 34);
             if (g != null) HTex(key, g, Color.white, ScaleMode.ScaleToFit);
-            else HText(new Rect(r.x + 6, r.y, 64, r.height), "TAB", 22, HSilver, TextAnchor.MiddleCenter, false);
-            float tx = g != null ? key.xMax + 12 : r.x + 76;
+            else HText(new Rect(r.x + 14, r.y, 60, r.height), "TAB", 24, LAmber, TextAnchor.MiddleCenter, false);
+            float tx = g != null ? key.xMax + 12 : r.x + 84;
             HText(new Rect(tx, r.y, r.xMax - tx - 10, r.height), tag.Length > 0 ? tag : "+ NAME", 32, tag.Length > 0 ? Color.white : HSilver, TextAnchor.MiddleLeft, false);
             var e = Event.current;
             if (seat == 0 && e.type == EventType.MouseDown && e.button == 0 && r.Contains(e.mousePosition) && !tagMenus[0].open)
@@ -215,7 +216,7 @@ namespace BrawlCircuit
             if (!m.open) return;
             var box = new Rect(panel.x, panel.y - 520, panel.width, 450);
             Fill(box, new Color(0.03f, 0.04f, 0.09f, 0.94f));
-            KitSlice(box, "button-small-idle", 0.5f, new Color(1, 1, 1, 0.35f));
+            Border(box, LCyan, 2);
             bool pad = hands[seat]?.pad != null;
             if (!m.typing)
             {
@@ -229,9 +230,9 @@ namespace BrawlCircuit
                 {
                     var row = new Rect(box.x + 30, box.y + 70 + (i - first) * 52, box.width - 60, 46);
                     bool on = i == m.idx;
-                    KitSlice(row, on ? "button-small-focused" : "button-small-idle", 0.4f);
+                    Slant(row, 0.2f, on ? LAmber : Hex("#10294A"));
                     bool worn = i > 0 && i < items.Count - 1 && items[i] == PickTag(seat) || i == 0 && PickTag(seat).Length == 0;
-                    HText(row, items[i] + (worn ? "  ✓" : ""), 30, on ? Color.white : HSilver, TextAnchor.MiddleCenter, false);
+                    HText(row, items[i] + (worn ? "  ✓" : ""), 30, on ? TileInk : Color.white, TextAnchor.MiddleCenter, false);
                 }
                 HBody(new Rect(box.x, box.yMax - 44, box.width, 36),
                       pad ? "A  WEAR     B  CLOSE     SELECT  DELETE" : "ENTER  WEAR     ESC  CLOSE     DEL  DELETE", 22, HSilver);

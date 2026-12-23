@@ -44,10 +44,12 @@ A new fighter needs a stripe and dot colour (`FighterMarks`), a row in `KitState
 
 - `GameUI.Hub.cs`: screens, focus, input, screen changes, footer. `GameUI.Lobby.cs`: title and CUSTOMIZE.
   `GameUI.Home.cs`: HOME and the strip of pages along the top. `GameUI.HubPages.cs`: PLAY, ONLINE, STATS, SETTINGS.
-  `GameUI.HubSelect.cs`: character select. `View/MenuWorld.cs`: the 3D arena behind them and its camera per screen.
+  `GameUI.HubSelect.cs`: what the character select does; `GameUI.PickLook.cs`: how it looks. `View/MenuWorld.cs`: the 3D arena behind them and its camera per screen.
 - Everything is drawn in code with Unity's IMGUI on a 1920 x 1080 canvas (`HubCanvas`). Stay with it; do not add a second UI system.
 - `HubItem(id, rect)` makes a box focusable by stick, keys and mouse at once and returns true when pressed. `LFocusAmt(id)` is its
   eased focus, `HubSquish(id)` its press. `Slant` and `Skewed` draw slanted shapes, `FitText` shrinks type to its box.
+- Character select: a hexagon lights in the colour of the player on it, rings nest when players share one, and the tag on its
+  foot says who. A new fighter needs a line in `HEX_CAST` (`tools/ui/broadcast_art.py`); without one their plain portrait is used.
 - Timing: focus 120 ms, press 80 ms down and 130 ms back, screens 300 ms. Motion never holds back input.
 - `LCalm` is the player's reduced-motion setting: no slides, glints, pulses or jolts when it is on.
 - Sounds: `HubSfx("menu_move" / "menu_select" / "menu_back")`.
@@ -55,7 +57,7 @@ A new fighter needs a stripe and dot colour (`FighterMarks`), a row in `KitState
 ## The art
 
 `python -I tools/ui/broadcast_art.py` redraws the panels, clocks, tags, faces, icons (`ui/kit/broadcast/v5`) and HOME's tiles
-(`ui/kit/home`) at twice their size. Change the script, not the pictures. Anything that changes in play is drawn live, never
+(`ui/kit/home`) and the character select's hexagons (`ui/kit/pick`) at twice their size; `--only=match`, `home` or `pick` draws one set. Change the script, not the pictures. Anything that changes in play is drawn live, never
 baked in.
 
 ## Checking
@@ -63,11 +65,11 @@ baked in.
 - In Unity: **Brawl Circuit > UI Shots (Menu + Broadcast)** plays the game and saves pictures of the title, HOME with each
   button focused, and the bars on every network with two to four players, teams and training, to `Captures/UIShots`.
   From a command line: `-executeMethod BrawlCircuit.EditorTools.UIShots.Run`, plus `-homeOnly` for the menu alone.
-- **UI Check** does the same for the character select, the VS screen and the results.
+- **UI Check** does the same for the character select, the VS screen and a match; `-selectOnly` stops before the match.
 - Look at them at full size beside the reference: text inside its plate, nothing over the fighters, focus obvious at a glance.
 - Run the rule tests (`SimTests`) if any game code changed.
 - Pictures cannot show how it feels: play it with a controller as well.
 
 ## Still to remake in this look
 
-Character select with hexagonal icons, customise, the VS screen, victory and results, settings and stats.
+Customise, the VS screen, victory and results, settings and stats.

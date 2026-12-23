@@ -1,8 +1,7 @@
 // =============================================================================
-// GameUI.HubSelect.cs - CHARACTER SELECT, from the owner's handoff (character-select-spec.json): a centred 4 x 3 grid
-// of square tiles, Darwin and Koko in the first two and the other ten blank (blank slots never take the focus). Each
-// player's fighter stands on their pedestal in 3D, in their idle (PedestalStage): P1 red on the left, P2 blue on the
-// right, showing what they're on (or have picked).
+// GameUI.HubSelect.cs - CHARACTER SELECT, what it does: the seats, the hands on them, picking, readying, levels, colours and
+// the stage. Its roster, cards and fighters are drawn by GameUI.PickLook.cs. The roster is a grid of 4 x 3 places; blank
+// ones never take the focus.
 //
 //   Seats (Sim/UI/FocusNav.cs PickFlow): P1 is the first controller (the keyboard if there's none; the mouse drives P1
 //   too). P2 is a CPU until a second player presses A: a second controller, or the keyboard when P1 is on a controller.
@@ -12,8 +11,6 @@
 //   presses A with every seat taken by a player adds its own. - / SELECT (the - key, or a CPU's REMOVE) takes the last CPU
 //   away. With three or four the roster is smaller, the fighters stand in a row and each has a panel along the bottom.
 //   With everyone ready the strip under the grid turns gold: LEFT / RIGHT pick the stage, A fights.
-//   Tile states: AVAILABLE (silver), FOCUSED (cyan frame and corner brackets, the focusing player's tag), SELECTED (the
-//   player's colour, their tag and a check), READY (plus a green READY chip), PRESSED (a quick dip).
 // =============================================================================
 using System.Collections.Generic;
 using BrawlCircuit.GameInput;
@@ -29,6 +26,7 @@ namespace BrawlCircuit
         bool pickTraining;
         Screen pickBack = Screen.HubPlay;
         int pickStage, pickHover = -1;
+        bool pickFightClick; // the stage card's FIGHT was clicked: P1's A
         readonly float[] pickPressAt = new float[PickFlow.Slots];
         readonly int[] pickSkin = { -1, -1, -1, -1 }; // each seat's colour (LB / RB, Q / E): -1 the fighter's applied one (CUSTOMIZE), 0 its own look, n its model's skin n
 
@@ -40,10 +38,7 @@ namespace BrawlCircuit
         }
         readonly PickHand[] hands = new PickHand[PickFlow.MaxSeats]; // whose hand is on each seat (null: a CPU)
 
-        // Grid geometry: the spec's (character-select-spec.json, 1920 x 1080).
-        // Solo (P2 a CPU): the grid on the left, P1's fighter large on the right (the lobby brief); versus: centred
-        // between two equal pedestals.
-        const float GridX = 604, GridY = 240, SoloGridX = 90, SoloGridY = 200, Tile = 160, Gap = 24;
+        // Solo (P2 a CPU): the roster on the left, P1's fighter large on the right; versus: the roster between two equal pedestals.
         bool PickSolo => pick != null && pick.Count == 2 && pick.seats[1].cpu;
         bool PickMany => pick != null && pick.Count > 2;
         bool PickCanAdd => pick != null && !pickTraining && pick.Count < PickFlow.MaxSeats;
@@ -58,28 +53,6 @@ namespace BrawlCircuit
         {
             for (int h = 0; h < hands.Length; h++) if (hands[h] != null && hands[h].pad == d) return h;
             return -1;
-        }
-
-        // The asset pack's roster: six-sided tiles (384 x 332) in rows of four, every other row shifted half a tile (a
-        // honeycomb; the grid's steps stay PickFlow's four columns, so the controls don't change).
-        const float HexW = 168, HexH = HexW * 332f / 384f, HexGap = 8;
-
-        Rect TileRect(int i)
-        {
-            if (BcOn)
-            {
-                int col = i % PickFlow.Cols, row = i / PickFlow.Cols;
-                if (PickMany)
-                {
-                    const float w = 130, h = w * 332f / 384f, st = w + 6;
-                    return new Rect(960 - (PickFlow.Cols + 0.5f) * st / 2 + (col + (row % 2) * 0.5f) * st, 235 + row * (h + 8), w, h);
-                }
-                float step = HexW + HexGap, gw = PickFlow.Cols * step + step / 2;
-                float hx = PickSolo ? 60 : (1920 - gw) / 2, hy = PickSolo ? 190 : 230;
-                return new Rect(hx + col * step + (row % 2 == 1 ? step / 2 : 0), hy + row * (HexH + HexGap), HexW, HexH);
-            }
-            float gx = PickSolo ? SoloGridX : GridX, gy = PickSolo ? SoloGridY : GridY;
-            return new Rect(gx + (i % PickFlow.Cols) * (Tile + Gap), gy + (i / PickFlow.Cols) * (Tile + Gap), Tile, Tile);
         }
 
         void OpenPick(bool training, Screen back)
@@ -175,6 +148,8 @@ namespace BrawlCircuit
                 if (h == 0)
                 {
                     var mouse = Mouse.current;
+                    if (pickFightClick) a = true;
+                    pickFightClick = false;
                     if (mouse != null && hubMouse)
                     {
                         if (mouse.leftButton.wasPressedThisFrame && pickHover >= 0) { pick.seats[pick.Active(0)].focus = pickHover; a = true; }
@@ -349,7 +324,7 @@ namespace BrawlCircuit
                     HubSfx("pick_ready");
                     if (f >= 0) pickPressAt[f] = Time.unscaledTime;
                     pickReadyAt2[seat] = Time.unscaledTime;
-                    if (f >= 0 && BcOn) BcBurst("Effects/Sheets/ring_pulse.png", TileRect(f).center, HexH * 1.5f);
+                    if (f >= 0 && BcOn) BcBurst("Effects/Sheets/ring_pulse.png", TileRect(f).center, TileRect(f).height * 1.5f);
                     pedestals?.Play(PedSlot(seat), Cfg(pick.seats[seat].pick).ready); // their ready pose (a taunt of their own: GameUI.Lobby.cs)
                 }
             }
@@ -437,381 +412,6 @@ namespace BrawlCircuit
             return s.pick ?? (s.focus >= 0 && s.focus < PickFlow.Slots ? pick.slots[s.focus] : null);
         }
 
-        void DrawPick()
-        {
-            if (pick == null) return;
-            var e = Event.current;
-            if (e.type == EventType.Repaint) pickHover = -1;
-
-            bool solo = PickSolo;
-            // the pedestals: each player's fighter in 3D. Solo: P1 large on the right, the CPU small beyond; versus: equal.
-            if (solo)
-            {
-                LPreview(0, PickShown(0), -1, new Rect(880, 150, 640, 760), 0, PickAlt(0));
-                LPreview(1, PickShown(1), -1, new Rect(1540, 170, 340, 420), 1, PickAlt(1));
-            }
-            else if (PickMany)
-                for (int s = 0; s < pick.Count; s++)
-                    LPreview(PedSlot(s), PickShown(s), s < 2 ? 1 : -1, new Rect(SeatPanel(s).x + 40, 330, 360, 430), s, PickAlt(s));
-            else
-            {
-                LPreview(0, PickShown(0), 1, new Rect(40, 180, 520, 600), 0, PickAlt(0));
-                LPreview(1, PickShown(1), -1, new Rect(1360, 180, 520, 600), 1, PickAlt(1));
-            }
-
-            // in the arena: each platform's lights in its player's colour once they've picked, green once they're ready
-            if (menuWorld != null)
-                for (int s = 0; s < pick.Count; s++)
-                {
-                    var st = pick.seats[s];
-                    var lc = st.ready ? HReady : st.pick != null ? SeatColor(s) : Color.clear;
-                    if (lc.a > 0) menuWorld.Led(WorldSpot(PedSlot(s)), lc);
-                }
-
-            // the tiles come in one after another as the screen opens; once everyone's ready the roster steps aside (back
-            // when anyone un-readies) and its place holds READY TO BRAWL and the stage card, clear of the fighters
-            float rosterA = !pick.AllReady ? 1 : LCalm ? 0 : 1 - Mathf.Clamp01((Time.unscaledTime - pickReadyAt) / 0.15f);
-            for (int i = 0; i < PickFlow.Slots && rosterA > 0.01f; i++)
-            {
-                float a = rosterA * (LCalm ? 1 : EaseOutCubic(Mathf.Clamp01((Time.unscaledTime - hubGoT - i * LRosterStagger) / 0.25f)));
-                var m0 = GUI.matrix;
-                var c0 = GUI.color;
-                GUI.matrix = m0 * Matrix4x4.Translate(new Vector3(0, 24 * (1 - a), 0));
-                GUI.color = new Color(c0.r, c0.g, c0.b, c0.a * a);
-                DrawPickTile(i);
-                GUI.color = c0;
-                GUI.matrix = m0;
-            }
-            if (solo) DrawSoloPanels();
-
-            // the status strip: waiting, or everyone's ready (the stage, then A to fight)
-            var strip = solo ? new Rect(940, 880, 520, 90) : PickMany ? new Rect(680, 640, 560, 80) : new Rect(700, 800, 520, 96);
-            if (pick.AllReady) DrawStageCard(solo ? new Rect(110, 345, 700, 400) : PickMany ? new Rect(690, 365, 540, 380) : new Rect(650, 370, 620, 410));
-            else if (!solo)
-            {
-                KitSlice(strip, "button-small-disabled", 0.7f);
-                string wait = pick.Active(0) > 0 && !pick.seats[pick.Active(0)].ready ? "P1: PICK " + SeatName(pick.Active(0)) + "'S FIGHTER" : "WAITING FOR PLAYERS";
-                HText(strip, wait, HFit(wait, 40, strip.width - 50), HSilver);
-            }
-
-            for (int s = 0; s < pick.Count; s++) if (s == 0 || !solo) DrawPickPanel(s, SeatPanel(s));
-            // ADD PLAYER: under the CPU (solo), in the middle (versus), in the fourth panel's place (three players)
-            if (solo && pick.seats[1].cpu) DrawLevel(1, new Rect(1545, 878, 330, 60));
-            if (PickCanAdd) DrawAddPlayer(solo ? new Rect(1545, 790, 330, 76) : PickMany ? new Rect(SeatPanel(3).x + 10, 826, 420, 112) : new Rect(765, 902, 390, 72));
-            for (int s = 0; s < pick.Count; s++)
-            {
-                DrawTagPlate(s, SeatPanel(s));
-                if (PickMany && pick.seats[s].cpu) DrawRemove(s, SeatPanel(s));
-                if (!solo && pick.seats[s].cpu)
-                {
-                    var sp = SeatPanel(s);
-                    DrawLevel(s, PickMany ? new Rect(sp.x + 206, sp.y - 58, 224, 50) : new Rect(sp.xMax - 320, sp.y - 58, 300, 50));
-                }
-            }
-            if (pick == null) return;
-            for (int s = 0; s < pick.Count; s++) DrawTagMenu(s, SeatPanel(s));
-            DrawFightBanner();
-            DrawVs();
-
-            // the mode chip
-            var chip = new Rect(1560, 24, 320, 104);
-            KitSlice(chip, "button-small-idle", 0.75f);
-            HTex(new Rect(chip.x + 28, chip.y + 22, 60, 60), KitIcon(solo ? "solo" : "teams"), Color.white, ScaleMode.ScaleToFit);
-            string mode = pickTraining ? "TRAINING" : solo ? "SOLO" : PickMany ? pick.Count + " PLAYERS" : "VERSUS";
-            HText(new Rect(chip.x + 104, chip.y, chip.width - 120, chip.height), mode, HFit(mode, 48, chip.width - 130), Color.white, TextAnchor.MiddleLeft);
-        }
-
-        // A seat's panel along the bottom: two wide ones, or four places for three or four players.
-        Rect SeatPanel(int s) => PickMany ? new Rect(50 + s * 460, 814, 440, 138) : new Rect(s == 0 ? 60 : 1260, 814, 600, 138);
-
-        // A small menu button the mouse can press (its controller button or key drawn on it). True: clicked.
-        bool PickButton(Rect r, string glyph, string key, string label, int size)
-        {
-            var e = Event.current;
-            bool over = hubMouse && r.Contains(e.mousePosition);
-            KitSlice(r, over ? "button-small-focused" : "button-small-idle", Mathf.Min(0.7f, r.height / 130f));
-            float z = r.height * 0.56f;
-            var kr = new Rect(r.x + r.height * 0.34f, r.center.y - z / 2, z, z);
-            var g = UsePadGlyphs ? Glyph(glyph) : null;
-            if (g != null) HTex(kr, g, Color.white, ScaleMode.ScaleToFit);
-            else HText(kr, key, Mathf.RoundToInt(z * 1.25f), LAmber, TextAnchor.MiddleCenter, false);
-            var lr = new Rect(kr.xMax + 14, r.y, r.xMax - kr.xMax - 34, r.height);
-            HText(lr, label, HFit(label, size, lr.width - 4), Color.white, TextAnchor.MiddleLeft);
-            if (e.type != EventType.MouseDown || e.button != 0 || !r.Contains(e.mousePosition)) return false;
-            e.Use();
-            return true;
-        }
-
-        void DrawAddPlayer(Rect r) { if (PickButton(r, "start", "+", "ADD PLAYER", 48)) PickAdd(); }
-
-        // A CPU's REMOVE, where a player's NAME plate would be.
-        void DrawRemove(int s, Rect panel) { if (PickButton(new Rect(panel.x + 10, panel.y - 58, 190, 50), "select", "-", "REMOVE", 30)) PickRemove(s); }
-
-        // A CPU's LEVEL plate: an arrow each side for the mouse; brighter on the one the buttons change.
-        void DrawLevel(int s, Rect r)
-        {
-            if (pickTraining) return;
-            var e = Event.current;
-            int lv = PickLevels[s];
-            bool mine = LevelSeat() == s;
-            KitSlice(r, mine ? "button-small-focused" : "button-small-idle", Mathf.Min(0.7f, r.height / 130f));
-            for (int d = -1; d <= 1; d += 2)
-            {
-                bool can = d < 0 ? lv > 1 : lv < 9;
-                var hit = new Rect(d < 0 ? r.x : r.xMax - r.width * 0.3f, r.y, r.width * 0.3f, r.height);
-                float z = r.height * 0.56f * (can && hubMouse && hit.Contains(e.mousePosition) ? 1.2f : 1);
-                HTex(new Rect((d < 0 ? r.x + 30 : r.xMax - 30) - z / 2, r.center.y - z / 2, z, z), KitIcon(d < 0 ? "arrow-left" : "arrow-right", true), can ? Color.white : A(Color.white, 0.25f), ScaleMode.ScaleToFit);
-                if (e.type != EventType.MouseDown || e.button != 0 || !hit.Contains(e.mousePosition)) continue;
-                SetPickLevel(s, lv + d);
-                e.Use();
-            }
-            HText(new Rect(r.x + 48, r.y, r.width - 96, r.height), "LEVEL " + lv, HFit("LEVEL " + lv, 36, r.width - 100), lv >= 8 ? HP1 : lv >= 5 ? LAmber : HReady);
-        }
-
-        readonly float[] pickReadyAt2 = { -10, -10, -10, -10 };
-
-        // Solo's extras (the lobby brief): the READY plate beside P1's panel, P1's fighter's name banner under their
-        // pedestal (until the stage strip takes its place), the CPU's plate under theirs with P2's join line.
-        void DrawSoloPanels()
-        {
-            var s0 = pick.seats[0];
-            var rr = new Rect(700, 836, 300, 100);
-            float rk = LCalm ? 1 : EaseOutCubic(Mathf.Clamp01((Time.unscaledTime - pickReadyAt2[0]) / 0.25f));
-            if (s0.ready && Bc("Fighter_Select/ready_stamp.png") != null)
-                ScaledAbout(rr.center, Mathf.Lerp(1.25f, 1, rk), () => HTex(rr, Bc("Fighter_Select/ready_stamp.png"), A(Color.white, rk), ScaleMode.ScaleToFit));
-            else if (s0.ready)
-            {
-                ScaledAbout(rr.center, Mathf.Lerp(1.12f, 1, rk), () => LPlate(rr, HReady, A(Color.white, 0.9f)));
-                HText(rr, "READY!", 60, LNavy, TextAnchor.MiddleCenter, false);
-            }
-            else if (s0.pick != null)
-            {
-                float pulse = LCalm ? 1 : 0.85f + 0.15f * Mathf.Sin(Time.unscaledTime * Mathf.PI * 2 / LIdlePulse);
-                LPlate(rr, A(LAmber, pulse), A(Color.white, 0.8f));
-                LGlintBar(rr, Mathf.Repeat(Time.unscaledTime, LIdlePulse) / 0.6f, 0.22f, 0.35f);
-                HText(rr, "A  READY", 56, LNavy, TextAnchor.MiddleCenter, false);
-            }
-            else
-            {
-                LPlate(rr, A(LNavy, 0.75f), A(LCyan, 0.8f));
-                HText(rr, "A  CONFIRM", 50, LWhite);
-            }
-            string p1 = PickShown(0);
-            if (BcOn)
-            {
-                BcNameplate(0, new Rect(1020, 880, 500, 98), p1, false);
-            }
-            else if (p1 != null)
-            {
-                var nb = new Rect(1040, 880, 460, 90);
-                LPlate(nb, new Color(0.62f, 0.08f, 0.12f, 0.95f), HP1);
-                LPlate(new Rect(nb.x - 24, nb.y, 12, nb.height), HP1, Color.clear);
-                HText(nb, FighterName(p1).ToUpperInvariant(), 70, LWhite);
-            }
-            string cpu = PickShown(1);
-            var cr = new Rect(1560, 600, 300, 62);
-            if (BcOn) BcNameplate(1, cr, cpu, true);
-            else
-            {
-                LPlate(new Rect(cr.x - 10, cr.y, 90, cr.height), A(LCyan, 0.95f), Color.clear);
-                HText(new Rect(cr.x - 10, cr.y, 90, cr.height), "CPU", 36, LNavy, TextAnchor.MiddleCenter, false);
-                LPlate(new Rect(cr.x + 90, cr.y, cr.width - 90, cr.height), A(LNavy, 0.9f), A(LAmber, 0.9f));
-                HText(new Rect(cr.x + 90, cr.y, cr.width - 90, cr.height), cpu != null ? FighterName(cpu).ToUpperInvariant() : "-", 44, LWhite);
-            }
-            string line = pick.seats[1].ready ? "READY" : s0.ready ? "P1: PICK THE CPU'S FIGHTER" : "WAITING";
-            HBody(new Rect(cr.x - 20, cr.yMax + 6, cr.width + 40, 30), line, 24, pick.seats[1].ready ? HReady : HSilver);
-            bool pads = UsePadGlyphs;
-            string join = hands[0] != null && hands[0].pad != null ? (Controllers.Pads().Count > 1 ? "PLAYER 2: PRESS A (OR ENTER) TO JOIN" : "PLAYER 2: PRESS ENTER TO JOIN")
-                                                                   : pads ? "PLAYER 2: PRESS A TO JOIN" : "";
-            if (join.Length > 0) HBody(new Rect(cr.x - 60, cr.yMax + 40, cr.width + 80, 60), join, 24, LCyan);
-        }
-
-        // One tile, layered as the spec says: background, the portrait inside [36,36,440,360] of the 512 component, the state
-        // frame, then the live name, P1 / P2 and READY labels. Blank slots: tile-empty alone.
-        void DrawPickTile(int i)
-        {
-            if (BcOn) { DrawHexTile(i); return; }
-            var r = TileRect(i);
-            string id = pick.slots[i];
-            if (id == null) { KitDraw(r, "tile-empty"); return; }
-            var e = Event.current;
-            if (e.type == EventType.Repaint && hubMouse && r.Contains(e.mousePosition))
-            {
-                pickHover = i;
-                var s = pick.seats[pick.Active(0)];
-                if (!s.ready && s.focus != i) { s.focus = i; HubSfx("pick_move", 0.55f); }
-            }
-            bool[] focusBy = new bool[4], pickBy = new bool[4], readyBy = new bool[4];
-            for (int s = 0; s < pick.Count; s++)
-            {
-                var seat = pick.seats[s];
-                bool driven = s == 0 || !seat.cpu || pick.Active(0) == s;
-                focusBy[s] = driven && seat.focus == i && !seat.ready;
-                pickBy[s] = seat.pick == id;
-                readyBy[s] = pickBy[s] && seat.ready;
-            }
-            bool picked = System.Array.IndexOf(pickBy, true) >= 0, focused = System.Array.IndexOf(focusBy, true) >= 0;
-            float press = Mathf.Clamp01(1 - (Time.unscaledTime - pickPressAt[i]) / 0.15f);
-            string frame = press > 0 ? "tile-pressed"
-                : pickBy[0] && pickBy[1] ? (readyBy[0] ? "tile-ready-p1" : readyBy[1] ? "tile-ready-p2" : "tile-selected-both")
-                : pickBy[0] ? (readyBy[0] ? "tile-ready-p1" : "tile-selected-p1")
-                : pickBy[1] ? (readyBy[1] ? "tile-ready-p2" : "tile-selected-p2")
-                : focused ? "tile-focused" : "tile-available";
-            ScaledAbout(r.center, 1 - 0.06f * press, () =>
-            {
-                float u = r.width / 512f;
-                KitDraw(r, "tile-background");
-                var portrait = new Rect(r.x + 36 * u, r.y + 36 * u, 440 * u, 360 * u);
-                var pic = HubPortrait(id);
-                if (pic != null && e.type == EventType.Repaint)
-                {
-                    GUI.BeginGroup(portrait);
-                    float ps = Mathf.Min(portrait.width, portrait.height); // contain, bottom aligned, never stretched
-                    GUI.DrawTexture(new Rect((portrait.width - ps) / 2, portrait.height - ps, ps, ps), pic, ScaleMode.ScaleToFit, true);
-                    GUI.EndGroup();
-                }
-                KitDraw(r, frame);
-                // a focus on a tile someone has picked: the brackets over its picked frame
-                if (focused && picked && press <= 0) KitDraw(r, "focus-brackets", new Color(1, 1, 1, Pulse));
-                HText(new Rect(r.x + 44 * u, r.y + 408 * u, 424 * u, 64 * u), FighterName(id).ToUpperInvariant(), Mathf.RoundToInt(56 * u), Color.white);
-                // the picked frames' corner tab: who (both: P1 then P2)
-                if (picked && press <= 0)
-                {
-                    string who = pickBy[0] && pickBy[1] ? "P1 P2" : SeatName(System.Array.IndexOf(pickBy, true));
-                    HText(new Rect(r.x + 20 * u, r.y + 36 * u, 120 * u, 60 * u), who, Mathf.RoundToInt(40 * u), Color.white, TextAnchor.MiddleCenter, false);
-                }
-                if (System.Array.IndexOf(readyBy, true) >= 0 && press <= 0)
-                    HText(new Rect(r.x + 300 * u, r.y + 340 * u, 170 * u, 56 * u), "READY", Mathf.RoundToInt(34 * u), Color.white, TextAnchor.MiddleCenter, false);
-            });
-            // who's focusing (the focus frame has no tab): their tag just above the tile, in their colour
-            float tx = r.x;
-            for (int s = 0; s < pick.Count; s++)
-            {
-                if (!focusBy[s] || pickBy[s]) continue;
-                var tag = new Rect(tx, r.y - 34, 56, 30);
-                HTex(tag, Tex(Color.white), SeatColor(s));
-                bool cpuSeat = pick.seats[s].cpu;
-                HText(tag, cpuSeat ? "CPU" : "P" + (s + 1), 26, Color.white, TextAnchor.MiddleCenter, false);
-                // the pack's pointer on the tile, in the seat's colour (cursor-p1 / -p2 / -cpu), one beside the other
-                var cur = s > 1 ? null : Kit("components/cursor-" + (cpuSeat ? "cpu" : "p" + (s + 1)) + ".png");
-                if (cur != null) HTex(new Rect(r.xMax - 78 - (tx - r.x), r.yMax - 82, 64, 64), cur, Color.white, ScaleMode.ScaleToFit);
-                tx += 62;
-            }
-        }
-
-        // One hex tile (the asset pack): portrait only, never a name (that's on the nameplate under the podium). Layers:
-        // the fighter's roster_tile art (a fighter without pack art: the plain hex with their kit portrait), then the state
-        // frame - confirmed (ready), P1 gold / P2 cyan (picked or focused; both players on one tile: both frames), the
-        // mouse's cyan hover - with the cyan pulse on a focused tile, and each player's badge above it, side by side.
-        // An empty slot: the locked frame and a lock.
-        void DrawHexTile(int i)
-        {
-            var r = TileRect(i);
-            string id = pick.slots[i];
-            var e = Event.current;
-            if (id == null)
-            {
-                HTex(r, Bc("Fighter_Select/Hex_Frames/hex_locked.png"), A(Color.white, 0.85f), ScaleMode.ScaleToFit);
-                HTex(new Rect(r.center.x - 22, r.center.y - 22, 44, 44), Bc("Icons/lock.png"), A(HMuted, 0.9f), ScaleMode.ScaleToFit);
-                return;
-            }
-            bool hover = false;
-            if (e.type == EventType.Repaint && hubMouse && r.Contains(e.mousePosition))
-            {
-                pickHover = i;
-                hover = true;
-                var s = pick.seats[pick.Active(0)];
-                if (!s.ready && s.focus != i) { s.focus = i; HubSfx("pick_move", 0.55f); }
-            }
-            bool[] focusBy = new bool[4], pickBy = new bool[4], readyBy = new bool[4];
-            for (int s = 0; s < pick.Count; s++)
-            {
-                var seat = pick.seats[s];
-                bool driven = s == 0 || !seat.cpu || pick.Active(0) == s;
-                focusBy[s] = driven && seat.focus == i && !seat.ready;
-                pickBy[s] = seat.pick == id;
-                readyBy[s] = pickBy[s] && seat.ready;
-            }
-            bool focused = System.Array.IndexOf(focusBy, true) >= 0;
-            float press = Mathf.Clamp01(1 - (Time.unscaledTime - pickPressAt[i]) / 0.21f);
-            float sq = press <= 0 || LCalm ? 1 : press > 0.62f ? Mathf.Lerp(1, 0.95f, (1 - press) / 0.38f) : Mathf.Lerp(0.95f, 1, 1 - press / 0.62f);
-            float grow = focused && !LCalm ? 1.04f : 1;
-            ScaledAbout(r.center, grow * sq, () =>
-            {
-                var art = BcPortrait(id, "roster_tile.png");
-                if (art != null) HTex(r, art, Color.white, ScaleMode.ScaleToFit);
-                else
-                {
-                    HTex(r, Bc("Fighter_Select/Hex_Frames/hex_default.png"), Color.white, ScaleMode.ScaleToFit);
-                    var pic = HubPortrait(id);
-                    if (pic != null) HTex(new Rect(r.x + r.width * 0.2f, r.y + r.height * 0.12f, r.width * 0.6f, r.height * 0.76f), pic, Color.white, ScaleMode.ScaleToFit);
-                }
-                if (PickMany)
-                {
-                    // three or four players: each one's own colour, one frame outside another when they share a tile
-                    int ring = 0;
-                    for (int s = 0; s < pick.Count; s++)
-                        if (focusBy[s] || pickBy[s])
-                        {
-                            var fr = Bc("Fighter_Select/Seats/hex_" + (s + 1) + ".png");
-                            ScaledAbout(r.center, 1 + 0.07f * ring++, () => HTex(r, fr, Color.white, ScaleMode.ScaleToFit));
-                        }
-                    if (ring == 0) HTex(r, Bc("Fighter_Select/Hex_Frames/" + (hover ? "hex_focused" : "hex_default") + ".png"), Color.white, ScaleMode.ScaleToFit);
-                    if (focused && !LCalm) BcSheet("Effects/Sheets/cyan_hex_focus_pulse.png", r, Time.unscaledTime, A(Color.white, 0.6f));
-                    return;
-                }
-                bool p1 = focusBy[0] || pickBy[0], p2 = focusBy[1] || pickBy[1];
-                string frame = readyBy[0] || readyBy[1] ? "hex_confirmed" : p1 ? "hex_player1" : p2 ? "hex_player2" : hover ? "hex_focused" : "hex_default";
-                HTex(r, Bc("Fighter_Select/Hex_Frames/" + frame + ".png"), Color.white, ScaleMode.ScaleToFit);
-                if (p1 && p2 && !(readyBy[0] || readyBy[1])) // both on one tile: P2's frame just outside P1's
-                    ScaledAbout(r.center, 1.07f, () => HTex(r, Bc("Fighter_Select/Hex_Frames/hex_player2.png"), Color.white, ScaleMode.ScaleToFit));
-                if (focused && !LCalm) BcSheet("Effects/Sheets/cyan_hex_focus_pulse.png", r, Time.unscaledTime, A(Color.white, 0.6f));
-            });
-            // the players' badges above the tile (P1 / P2 / CPU), one beside the other when both are here
-            int n = 0;
-            for (int s = 0; s < pick.Count; s++) if (focusBy[s] || pickBy[s]) n++;
-            int k = 0;
-            for (int s = 0; s < pick.Count; s++)
-            {
-                if (!(focusBy[s] || pickBy[s])) continue;
-                if (PickMany)
-                {
-                    const float w = 50, h = w * 115f / 144f;
-                    var br = new Rect(r.center.x - w / 2 + (k++ - (n - 1) / 2f) * Mathf.Min(48, 144f / n), r.y - h + 12 + (LCalm || pickBy[s] ? 0 : 3 * Mathf.Sin(Time.unscaledTime * 6 + s)), w, h);
-                    HTex(br, Bc("Fighter_Select/Seats/badge_" + (s + 1) + ".png"), Color.white, ScaleMode.ScaleToFit);
-                    HText(new Rect(br.x, br.y, w, h * 0.72f), "P" + (s + 1), 22, SeatColor(s), TextAnchor.MiddleCenter, false);
-                    continue;
-                }
-                bool cpuSeat = s == 1 && pick.seats[1].cpu;
-                var cur = Bc("Fighter_Select/Cursors/cursor_" + (cpuSeat ? "cpu" : "p" + (s + 1)) + ".png");
-                float bw = 62, bh = bw * 115f / 144f, bx = r.center.x - bw / 2 + (n > 1 ? (k == 0 ? -34 : 34) : 0);
-                float bob = LCalm || pickBy[s] ? 0 : 3 * Mathf.Sin(Time.unscaledTime * 6 + s);
-                HTex(new Rect(bx, r.y - bh + 10 + bob, bw, bh), cur, Color.white, ScaleMode.ScaleToFit);
-                k++;
-            }
-        }
-
-        // The nameplate under a podium (the pack's nameplate_p1 / p2 / cpu): the seat's tag in its colour band, the
-        // fighter's name beside it, sliding and fading in whenever the fighter shown changes.
-        readonly string[] plateId = new string[2];
-        readonly float[] plateAt = { -10, -10 };
-
-        void BcNameplate(int seat, Rect r, string id, bool cpu)
-        {
-            if (id != plateId[seat]) { plateId[seat] = id; plateAt[seat] = Time.unscaledTime; }
-            if (id == null) return;
-            float k = LCalm ? 1 : EaseOutCubic(Mathf.Clamp01((Time.unscaledTime - plateAt[seat]) / 0.22f));
-            var rr = new Rect(r.x + 40 * (1 - k), r.y, r.width, r.height);
-            var c0 = GUI.color;
-            GUI.color = new Color(c0.r, c0.g, c0.b, c0.a * k);
-            HTex(rr, Bc("Panels/nameplate_" + (cpu ? "cpu" : seat == 0 ? "p1" : "p2") + ".png"), Color.white, ScaleMode.StretchToFill);
-            float band = rr.width * 0.2f;
-            HText(new Rect(rr.x + 6, rr.y, band, rr.height), cpu ? "CPU" : "P" + (seat + 1), Mathf.RoundToInt(rr.height * 0.5f), cpu ? LWhite : LNavy, TextAnchor.MiddleCenter, false);
-            HText(new Rect(rr.x + band + 10, rr.y, rr.width - band - 30, rr.height), FighterName(id).ToUpperInvariant(), Mathf.RoundToInt(rr.height * 0.62f), LWhite, TextAnchor.MiddleCenter);
-            GUI.color = c0;
-        }
-
-        // A player's panel (the kit's player-panel-p1 / p2): P1 / P2 (or CPU), their fighter and SELECTING / LOCKED IN / READY.
         // The stage card once everyone's ready: the stage's picture (cropped to fill, sliding in as it changes) between
         // LEFT / RIGHT arrows (clickable), its name under it, then its form and A to fight; every line is sized down until
         // it fits inside the card.
@@ -831,10 +431,10 @@ namespace BrawlCircuit
             float pad = 18;
             // the heading: STAGE, and where this one is in the list
             var head = new Rect(r.x + pad, r.y + 10, r.width - pad * 2, 40);
-            HText(head, "SELECT STAGE", HFit("SELECT STAGE", 28, head.width * 0.6f), LAmber, TextAnchor.MiddleLeft);
+            HText(head, "STAGE", 34, LAmber, TextAnchor.MiddleLeft);
             if (st.Count > 0) HBody(head, (pickStage % st.Count + 1) + " / " + st.Count, 24, LCyan, TextAnchor.MiddleRight);
             // the picture
-            var pic = new Rect(r.x + pad, head.yMax + 4, r.width - pad * 2, r.height - (head.yMax + 4 - r.y) - 112);
+            var pic = new Rect(r.x + pad, head.yMax + 4, r.width - pad * 2, r.height - (head.yMax + 4 - r.y) - 122);
             HTex(pic, Tex(Color.white), new Color(0.05f, 0.07f, 0.14f));
             var tex = id == null || id == "random" ? null : TryStagePreview(id) ?? TryStageThumb(id);
             if (tex != null && Event.current.type == EventType.Repaint)
@@ -869,14 +469,27 @@ namespace BrawlCircuit
             string nm = id != null ? StageName(id).ToUpperInvariant() : "NO STAGES";
             var nameR = new Rect(r.x + pad, pic.yMax + 6, r.width - pad * 2, 56);
             HText(nameR, nm, HFit(nm, 50, nameR.width - 10), LWhite);
-            // the form (UP / DOWN) and A to fight, each in its own half
-            var foot = new Rect(r.x + pad, nameR.yMax + 2, r.width - pad * 2, 40);
-            HTex(new Rect(foot.x, foot.y - 2, foot.width, 2), Tex(Color.white), A(LCyan, 0.35f));
-            string form = (game.stageFlat ? "FLAT" : "BATTLEFIELD") + "  (UP / DOWN)";
-            var lh = new Rect(foot.x + 4, foot.y, foot.width * 0.6f - 8, foot.height);
-            var rh = new Rect(foot.x + foot.width * 0.6f, foot.y, foot.width * 0.4f - 4, foot.height);
-            HBody(lh, form, HFit(form, 24, lh.width, 14, true), LCyan, TextAnchor.MiddleLeft);
-            HText(rh, "A  FIGHT!", HFit("A  FIGHT!", 30, rh.width), LAmber, TextAnchor.MiddleRight);
+            // its form (UP / DOWN, or a click) and FIGHT, the one gold thing here
+            var foot = new Rect(r.x + pad + 8, nameR.yMax, r.width - pad * 2 - 16, 48);
+            var ev2 = Event.current;
+            var form = new Rect(foot.x, foot.y, foot.width * 0.56f, foot.height);
+            bool overForm = hubMouse && form.Contains(ev2.mousePosition);
+            Slant(Grow(form, 2), CardLean, overForm ? LAmber : A(LCyan, 0.6f));
+            Slant(form, CardLean, Hex("#0E2C54"));
+            HTex(new Rect(form.x + 18, form.center.y - 14, 28, 28), Bc("Icons/sort.png"), LCyan, ScaleMode.ScaleToFit);
+            FitText(new Rect(form.x + 56, form.y, form.width - 76, form.height), game.stageFlat ? "FLAT" : "BATTLEFIELD", 32, Color.white, TextAnchor.MiddleLeft);
+            var fight = new Rect(foot.x + foot.width * 0.6f, foot.y, foot.width * 0.4f, foot.height);
+            bool overFight = hubMouse && fight.Contains(ev2.mousePosition);
+            float beat = LCalm ? 1 : 1 + 0.025f * Mathf.Sin(Time.unscaledTime * 5);
+            ScaledAbout(fight.center, beat, () =>
+            {
+                Slant(Grow(fight, overFight ? 4 : 2), CardLean, Color.white);
+                Slant(fight, CardLean, LAmber);
+                FitText(new Rect(fight.x + 18, fight.y, fight.width - 36, fight.height), ConfirmKey(hands[0]) + ": FIGHT!", 38, TileInk, TextAnchor.MiddleCenter, false);
+            });
+            if (ev2.type != EventType.MouseDown || ev2.button != 0) return;
+            if (fight.Contains(ev2.mousePosition)) { pickFightClick = true; ev2.Use(); }
+            else if (form.Contains(ev2.mousePosition)) { game.stageFlat = !game.stageFlat; game.SaveSetup(); HubSfx("pick_move", 0.5f); ev2.Use(); }
         }
 
         void Border(Rect r, Color c, float t)
@@ -893,51 +506,6 @@ namespace BrawlCircuit
             int z = max;
             while (z > min && HFont(z, TextAnchor.MiddleCenter, body).CalcSize(new GUIContent(s)).x > width) z -= 2;
             return z;
-        }
-
-        void DrawPickPanel(int s, Rect r)
-        {
-            var seat = pick.seats[s];
-            KitDraw(r, "player-panel-p" + (s + 1));
-            bool cpu = seat.cpu, many = PickMany;
-            float u = r.width / 768f;
-            var block = new Rect(r.x + 30 * u, r.y, 120 * u, r.height);
-            if (many && cpu)
-            {
-                HText(new Rect(block.x, block.y + 22, block.width, 56), "P" + (s + 1), 44, Color.white);
-                HText(new Rect(block.x - 6, block.y + 72, block.width, 40), "CPU", 30, Color.white);
-            }
-            else HText(block, cpu ? "CPU" : "P" + (s + 1), cpu || many ? 46 : 58, Color.white);
-            string shown = PickShown(s);
-            HText(new Rect(r.x + 180 * u, r.y + 6, r.width - 220 * u, 80), shown != null ? FighterName(shown).ToUpperInvariant() : "-", 70, Color.white, TextAnchor.MiddleLeft);
-            string status; Color sc;
-            if (seat.ready) { status = "READY"; sc = HReady; }
-            else if (seat.pick != null) { status = "LOCKED IN"; sc = SeatColor(s); }
-            else if (cpu && pick.Active(0) != s) { status = "WAITING"; sc = HMuted; }
-            else { status = "SELECTING"; sc = HCyan; }
-            var chip = new Rect(r.x + 180 * u, r.y + 84, many ? 160 : 300, 42);
-            if (seat.ready) KitDraw(chip, "ready-chip");
-            else Leaning(chip.center.y, 0.33f, () => HTex(chip, Tex(Color.white), sc));
-            HText(chip, status, many ? 28 : 34, Color.white, TextAnchor.MiddleCenter, false);
-            // the colour (a fighter with palette skins): its stock head and name beside the chip; LB / RB changes it until READY
-            if (shown != null && PickSkins(shown) is View.ModelProfile prof)
-            {
-                int alt = PickAlt(s);
-                string pal = alt == 0 ? prof.skinDefault : prof.skins[alt - 1].name;
-                var head = Kit("icons/stock-" + KitId(shown) + "-" + pal.ToLowerInvariant() + ".png");
-                var cr = new Rect(chip.xMax + 12, chip.y - 4, r.xMax - chip.xMax - 16, 50);
-                if (head != null) HTex(new Rect(cr.x, cr.y, 50, 50), head, Color.white, ScaleMode.ScaleToFit);
-                HText(new Rect(cr.x + 54, cr.y, cr.width - 54, cr.height), pal.ToUpperInvariant(), HFit(pal.ToUpperInvariant(), 26, cr.width - 74), Color.white, TextAnchor.MiddleLeft, false);
-                if (!seat.ready && !(cpu && pick.Active(0) != s))
-                    HBody(new Rect(r.x, r.yMax + 2, r.width, 30), "LB / RB  (Q / E):  COLOUR" + (cpu && !pickTraining ? "     LT / RT  (1 - 9):  LEVEL" : ""), many && cpu ? 18 : 22, HSilver);
-            }
-            if (cpu && !many)
-            {
-                bool pads = UsePadGlyphs;
-                string join = hands[0] != null && hands[0].pad != null ? (Controllers.Pads().Count > 1 ? "PLAYER 2: PRESS A (OR ENTER) TO JOIN" : "PLAYER 2: PRESS ENTER TO JOIN")
-                                                                       : pads ? "PLAYER 2: PRESS A TO JOIN" : "";
-                if (join.Length > 0) HBody(new Rect(r.x, r.y - 98, r.width, 36), join, 26, HSilver);
-            }
         }
     }
 }

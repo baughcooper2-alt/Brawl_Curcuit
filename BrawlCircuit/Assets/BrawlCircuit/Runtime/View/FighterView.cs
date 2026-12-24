@@ -578,6 +578,7 @@ namespace BrawlCircuit.View
             // a parachute over the head would otherwise shrink the whole fighter).
             var b = new Bounds();
             bool any = false;
+            float feet = float.MaxValue; // his lowest point (a baked mesh's bounds reach a little past it, which left him standing on air)
             foreach (var r in model.GetComponentsInChildren<Renderer>(true))
             {
                 if (r.transform.parent != null && r.transform.parent.name.ToLower().Contains("handslot")) continue;
@@ -587,6 +588,8 @@ namespace BrawlCircuit.View
                 {
                     smr.BakeMesh(tmpMesh);
                     rb = TransformBounds(smr.transform, tmpMesh.bounds);
+                    tmpMesh.GetVertices(tmpVerts);
+                    foreach (var p in tmpVerts) feet = Mathf.Min(feet, holder.InverseTransformPoint(smr.transform.TransformPoint(p)).y);
                 }
                 else rb = r.bounds;
                 if (!any) { b = rb; any = true; }
@@ -597,7 +600,7 @@ namespace BrawlCircuit.View
             float h = Mathf.Max(0.001f, b.size.y / Mathf.Max(0.0001f, holder.lossyScale.y));
             float s = height / h;
             model.localScale *= s;
-            model.localPosition = new Vector3(0, -local.y * s, 0);
+            model.localPosition = new Vector3(0, -(feet < float.MaxValue ? feet : local.y) * s, 0);
         }
 
         bool IsProp(Transform t)
@@ -608,6 +611,7 @@ namespace BrawlCircuit.View
         }
 
         static readonly Mesh tmpMesh = new Mesh();
+        static readonly List<Vector3> tmpVerts = new List<Vector3>();
 
         static Bounds TransformBounds(Transform t, Bounds b)
         {

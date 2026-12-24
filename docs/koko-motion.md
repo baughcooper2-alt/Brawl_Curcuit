@@ -26,3 +26,6 @@ Written 2026-12-23, after his two stances were built (`docs/koko-moveset-2026-12
 ## Feedback
 
 - 2026-12-23: the owner wants the guns back (an empty-handed set was made and dropped).
+- 2026-12-23: the owner: "for koko and echo their runs feel and look like they are sliding", and "smoothen out the rest of the moves".
+  Run, jog and walk were rebuilt (`tools/anim/bound.py`): a planted foot moves back exactly as fast as the ground, both feet leave the
+  floor between running steps. Moves that stood still now carry on and settle (`supple.py ... linger`). Awaiting the owner's verdict.

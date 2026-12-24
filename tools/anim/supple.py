@@ -1,10 +1,12 @@
-# supple.py <in.glb> <out.glb> <rig> <data dir>
+# supple.py <in.glb> <out.glb> <rig> <data dir> [linger]
 # Gives Darwin's, Koko's and Echo's clips what Kaiser's and Grudge's have (their specs key only hips, chest and head, and most
 # strikes stop dead in the hit pose). Run once, on clips that haven't had it (asset.extras.supple says so). No Blender.
 #   1. Every clip: the chest's bend is shared with the spine (and the head's with the neck, where there is one). The chest and head
 #      face exactly as before, and the hands stay where they were. It depends on the pose alone, so clips still meet as they did.
 #   2. Every attack: after its last blow the body carries on the way it was going, then settles, instead of freezing. The first
 #      frame of each blow and the last frame of the clip are untouched. Feet and hands on the floor stay there.
+# With `linger` (a second pass, over the result of the first): wherever a move still stands dead still for 4 frames or more, the body
+# keeps going with what it was doing and sways to rest, chest first, head and arms after it. Hit frames and planted feet stay put.
 import json, os, sys
 import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'fighters', 'kit'))
@@ -51,9 +53,10 @@ class Rig:
         return P, Q, K
 
 
-def main(src, dst, rig, data):
+def main(src, dst, rig, data, mode=''):
     G = Glb(src); g = G.g
-    assert not g['asset'].get('extras', {}).get('supple'), 'already done: start from the clips as they were baked'
+    second = mode == 'linger'; past = g['asset'].get('extras', {}).get('supple', 0)
+    assert past == (1 if second else 0), 'already done, or out of order: start from the clips as they were baked, then linger'
     feel = FEEL[rig]; r = Rig(g); I = r.id
     moves = json.load(open(os.path.join(data, 'characters', rig + '.json'), encoding='utf-8'))['moves']
     mapped = json.load(open(os.path.join(data, 'models.json'), encoding='utf-8'))['rigs'][rig]['moves']
@@ -61,7 +64,7 @@ def main(src, dst, rig, data):
     for k, v in mapped.items():
         c = v[0] if isinstance(v, list) else v.get('clip') if isinstance(v, dict) else v
         m = moves.get(k)
-        if m and m.get('hitboxes'): use.setdefault(c, []).append((k, m))
+        if m and (m.get('hitboxes') or second): use.setdefault(c, []).append((k, m))
     hips, spine, chest, head, neck = (I.get(n) for n in ('hips', 'spine', 'chest', 'head', 'neck'))
     limbs = []
     for a, b in (('upperarm', 'lowerarm'), ('upperleg', 'lowerleg')):
@@ -94,11 +97,39 @@ def main(src, dst, rig, data):
             rest = r.rest[top][1][None]; d = qlog(qm(qc(rest), R[top]))
             turn = qm(qm(rest, qexp(d * part)), qc(rest)); was = R[low]
             R[low] = norm(qm(was, turn)); R[top] = norm(qm(qc(R[low]), qm(was, R[top]))); touched.update((top, low))
-        share(chest, spine, SPINE)
-        if neck is not None: share(head, neck, NECK)
+        if not second:
+            share(chest, spine, SPINE)
+            if neck is not None: share(head, neck, NECK)
 
-        carry = np.zeros(n); ws = np.ones(n)
-        plays = [m for _, m in use.get(a['name'], []) if m.get('kind') in ('ground', 'air', 'special')]
+        carry = np.zeros(n); ws = np.ones(n); starts = []
+        plays = [m for _, m in use.get(a['name'], []) if m.get('kind') in ('ground', 'air', 'special')] if not second else []
+        if second and use.get(a['name']) and n > 8:
+            m = use[a['name']][0][1]; sc = 1 if abs(m['total'] + 1 - n) <= 3 else (n - 1) / max(1, m['total'])
+            marks = [h['start'] for h in m.get('hitboxes', [])] + ([m['throw']['frame']] if m.get('throw') else []) + [e['f'] for e in m.get('events', []) if e.get('t') in ('proj', 'aim')]
+            starts = sorted({min(n - 1, int(round(x * sc))) for x in marks}); body = [i for i in (hips, spine, chest, neck, head, *(I[x + d] for x in ('upperarm', 'lowerarm') for d in ('.l', '.r'))) if i is not None]
+            still = np.mean([np.degrees(np.linalg.norm(qlog(qm(qc(R[i][:-1]), R[i][1:])), axis=1)) for i in body], 0) < .3
+            guard = np.ones(n)
+            for x in starts: guard *= 1 - np.exp(-((np.arange(n) - x) / 1.6) ** 2)
+            first = starts[0] if starts else 3; k = first; sway = {i: np.zeros((n, 3)) for i in (spine, chest, head)}; arms = np.zeros((n, 3)); flap = np.zeros(n); side = qr(Q0[root_of(r, hips)][0], np.array([1., 0, 0])); fwd = qr(Q0[root_of(r, hips)][0], np.array([0, 0, 1.]))
+            while k < n - 1:
+                e = k
+                while e < n - 1 and still[e]: e += 1
+                if e - k < 4 or k < 2: k = max(e, k + 1); continue
+                lo, hi = max(first, k - 3), min(n - 1, e + 4); t = np.arange(n); env = step((t - lo) / 4) * step((hi - t) / 5) * guard
+                go = qlog(qm(Q0[chest][k], qc(Q0[chest][max(0, k - 5)]))); size = np.linalg.norm(go); d = go / size if size > .05 else side
+                long = e - k; per = 2 * long if long < 10 else 18; deg = feel['deg'] * (.75 if long < 10 else .6)
+                def wave(lag):  # carries on, then sways to rest (a long hold keeps breathing)
+                    x = np.maximum(t - lo - lag, 0); return np.sin(2 * np.pi * x / per) * (.45 + .55 * np.exp(-x / 14)) * env
+                v = np.radians(deg) * (d * wave(0)[:, None] + .35 * fwd * wave(per / 4)[:, None])
+                sway[spine] += .45 * v; sway[chest] += .55 * v; sway[head] -= np.radians(deg) * .7 * d * wave(2.5)[:, None]; arms += np.radians(deg) * 1.1 * d * wave(4)[:, None]; flap += np.radians(deg) * 1.6 * wave(3); carry += env * (.6 + .4 * np.abs(wave(0))); k = e
+            if np.any(carry):
+                T[hips] = T[hips] + qr(qc(Q0[r.par[hips]]), np.stack([0 * carry, -feel['sink'] * .5 * H * carry, 0 * carry], 1)) / K0[r.par[hips]]; touched.add(hips)
+                def turn(i, vec): Q = r.world(T, R, Sc)[1]; R[i] = norm(qm(qm(qc(Q[r.par[i]]), qexp(vec)), Q[i])); touched.add(i)
+                for i in (spine, chest, head): turn(i, sway[i])
+                for d in ('.l', '.r'): turn(I['upperarm' + d], arms * .6); turn(I['lowerarm' + d], arms * .5)
+                for d, o in (('.l', 1), ('.r', -1)):  # (wings beat with it, the ears a little behind the head)
+                    if 'wing' + d in I: turn(I['wing' + d], fwd * (flap * o)[:, None])
+                    if 'ear' + d in I: turn(I['ear' + d], side * (np.roll(flap, 2) * .35)[:, None])
         if plays:
             m = plays[0]; sc = 1 if abs(m['total'] + 1 - n) <= 3 else (n - 1) / m['total']
             starts = sorted({min(n - 1, int(round(h['start'] * sc))) for h in m['hitboxes']}); hit = starts[-1]; left = n - 1 - hit
@@ -140,7 +171,7 @@ def main(src, dst, rig, data):
             if p in hands or w.max() == 0: continue
             rel = qm(qc(Q0[hd]), Q0[i]); off = qr(qc(Q0[hd]), P0[i] - P0[hd]); QW = mix(Q2[i], qm(Q2[hd], rel), w); PW = P2[i] * (1 - w) + (P2[hd] + qr(Q2[hd], off)) * w
             R[i] = norm(qm(qc(Q2[p]), QW)); T[i] = qr(qc(Q2[p]), PW - P2[p]) / K2[p]; touched.add(i); touched.add((i, 'T'))
-        if plays:
+        if plays or starts:
             P2 = r.world(T, R, Sc)[0]
             for s in starts: worst = max(worst, max(np.linalg.norm(P2[x][s] - P0[x][s]) for x in hands) / H)
         clock = None
@@ -163,6 +194,7 @@ def main(src, dst, rig, data):
         live = sorted({c['sampler'] for c in a['channels']}); to = {o: k for k, o in enumerate(live)}
         a['samplers'] = [a['samplers'][o] for o in live]
         for c in a['channels']: c['sampler'] = to[c['sampler']]
+    if second: g['asset']['extras']['supple'] = 2
     squeeze(g, B, dst); print(f'{rig}: {len(g["animations"])} clips, {done} attacks carried through; a hand on a hit frame moved at most {worst*100:.2f}% of his height')
 
 
@@ -199,9 +231,9 @@ def squeeze(g, B, dst):  # leaves out data nothing points at, and writes the fil
     for h in holders:
         if 'bufferView' in h: h['bufferView'] = vt[h['bufferView']]
     while len(out) % 4: out.append(0)
-    g['bufferViews'] = nv; g['buffers'] = [{'byteLength': len(out)}]; g['asset'].setdefault('extras', {})['supple'] = 1
+    g['bufferViews'] = nv; g['buffers'] = [{'byteLength': len(out)}]; g['asset'].setdefault('extras', {})['supple'] = max(1, g['asset'].get('extras', {}).get('supple', 0))
     j = json.dumps(g, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4)
     open(dst, 'wb').write(struct.pack('<4sII', b'glTF', 2, 28 + len(j) + len(out)) + struct.pack('<I4s', len(j), b'JSON') + j + struct.pack('<I4s', len(out), b'BIN\0') + out)
 
 
-if __name__ == '__main__': main(*sys.argv[1:5])
+if __name__ == '__main__': main(*sys.argv[1:6])

@@ -34,6 +34,7 @@ for job in jobs.split(';'):
     P=job.split(',')+['','']; name,clip,f,yaw,pitch,cx,cz,dist,W,H,keys,hide=P[:12]; a=bpy.data.actions[clip]; f=float(f[:-1])/100*(a.frame_range[1])*60/sc.render.fps if f.endswith('%') else float(f); yaw,pitch,cx,cz,dist=map(float,(yaw,pitch,cx,cz,dist)); arm.animation_data.action=a
     if hasattr(arm.animation_data,'action_slot') and a.slots: arm.animation_data.action_slot=a.slots[0]
     fps=sc.render.fps; sc.frame_set(int(round(f/60*fps)),subframe=0) if fps!=60 else sc.frame_set(int(f))
+    import wear; wear.wear(arm,src,*name.split('_'))   # (its expression: tools/fighters/kit/wear.py)
     if dome: bpy.context.view_layer.update(); D.matrix_world=arm.matrix_world@arm.pose.bones['brain_dome'].matrix@off
     y=math.radians(yaw); p=math.radians(pitch); at=Vector((cx*math.cos(y),cx*math.sin(y),cz))
     cam.location=at+Vector((math.sin(y)*math.cos(p),-math.cos(y)*math.cos(p),math.sin(p)))*dist; cam.rotation_euler=(at-cam.location).to_track_quat('-Z','Y').to_euler()

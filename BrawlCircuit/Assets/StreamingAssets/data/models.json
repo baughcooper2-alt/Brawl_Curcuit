@@ -189,14 +189,14 @@
       "rimAmt": 0.8,
       "credit": "Original Brawl Circuit fighter (owner's design; model sculpted and painted in code to the owner's art, tools/fighters/koko; animations tools/anim/koko_moveset.py, 2026-12-23)",
       "strides": {
-        "walk": 0.564,
-        "walkSlow": 0.333,
-        "run": 1.407,
-        "dash": 1.407,
-        "hands:walkSlow": 0.333,
-        "hands:walk": 0.564,
-        "hands:run": 1.407,
-        "hands:dash": 1.407
+        "walk": 1.101,
+        "walkSlow": 0.489,
+        "run": 2.079,
+        "dash": 2.079,
+        "hands:walkSlow": 0.489,
+        "hands:walk": 1.101,
+        "hands:run": 2.079,
+        "hands:dash": 2.079
       }
     },
     "kaiser": {
@@ -341,9 +341,10 @@
       "rimAmt": 0.8,
       "credit": "Original Brawl Circuit fighter (owner's design and moveset; model sculpted and painted in code to the owner's art, tools/fighters/echo; animations tools/anim/echo.py, 2026-12-23)",
       "strides": {
-        "walk": 0.545,
-        "run": 0.861,
-        "dash": 0.861
+        "walk": 0.991,
+        "run": 1.985,
+        "dash": 1.985,
+        "walkSlow": 0.397
       }
     }
   },

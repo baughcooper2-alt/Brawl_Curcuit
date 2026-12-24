@@ -475,6 +475,7 @@ namespace BrawlCircuit.Audio
                     case "counter": Play(parry, 0.5f, 0.8f); break;
                     case "ko":
                         Play(ko, 1f);
+                        Play(File("combat/shield_break_1"), 0.5f); // (the arena's edge breaking: EffectsView.Barrier.cs)
                         // Announcer B: KNOCKOUT! for a stock lost, ELIMINATED! for the last one (one call, never both)
                         if (e.port >= 0 && e.port < w.fighters.Count && w.fighters[e.port].outAt == w.frame) { elimFrame = w.frame; Announce("eliminated"); }
                         else Announce("knockout");

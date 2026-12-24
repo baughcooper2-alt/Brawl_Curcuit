@@ -19,6 +19,9 @@
 //   * shortHopWindow: a ground jump let go of within this many frames of leaving the ground is a short hop; held past
 //     them it's a full hop whatever happens after (Smash's rule, with a few frames' grace for a keyboard key's press).
 //     0: the classic rule, letting go any time on the way up cuts the jump short (Actions.CutJump).
+//   * burstFrames / burstShare: a ground jump's full hop leaps off the floor: its first burstFrames frames cover burstShare
+//     of its height, slowing hard, then it floats over the rest under plain gravity (Smash Ultimate's jump: about 4 frames
+//     and half the height). It tops out where it always did, sooner. Short hops and air jumps have none. 0: no burst.
 //   * mech: Mech constants this preset sets (hitlag, HITBOXES_IN_HITLAG...), every other preset putting them back to
 //     mechanics.json's own values.
 //   * Mech.MOVEMENT_PACE (mechanics.json) slows every preset alike: speeds times it, accelerations, traction, air friction
@@ -39,7 +42,8 @@ namespace BrawlCircuit.Sim
             public string name = "CLASSIC";
             public double ground = 1, accel = 1, traction = 1, air = 1, airAccel = 1, gravity = 1, fall = 1;
             public double fullHopHeight = 1, shortHopHeight = 1, doubleJumpHeight = 1;
-            public int turnDashDelay, shortHopWindow;
+            public int turnDashDelay, shortHopWindow, burstFrames;
+            public double burstShare = 0.5;
             public Dictionary<string, double> mech = new Dictionary<string, double>();
         }
 
@@ -48,6 +52,22 @@ namespace BrawlCircuit.Sim
         public static int Current { get; private set; }
         public static int TurnDashDelay => presets[Current].turnDashDelay;
         public static int ShortHopWindow => presets[Current].shortHopWindow;
+
+        // A full hop's burst off the ground, from the speed that would reach its height without one: the speed it leaves the
+        // floor at, what it loses a frame, and the frames it lasts (0: none).
+        public static int JumpBurst(double hop, double gravity, out double start, out double step)
+        {
+            var p = presets[Current];
+            int n = p.burstFrames;
+            start = hop;
+            step = 0;
+            if (n <= 0 || gravity <= 0 || hop <= 0) return 0;
+            double height = hop * hop / (2 * gravity), end = Math.Sqrt(2 * gravity * height * (1 - p.burstShare));
+            // n frames at start, start - step, ... cover the burst's share, and the next one would be at `end`
+            start = end + Math.Max(0, (height * p.burstShare - n * end) * 2 / (n + 1));
+            step = (start - end) / n;
+            return n;
+        }
 
         // mechanics.json's own values of every Mech constant any preset sets (put back by a preset that doesn't).
         static readonly Dictionary<string, double> mechBase = new Dictionary<string, double>();
@@ -76,6 +96,7 @@ namespace BrawlCircuit.Sim
                     fall = Json.Num(p, "fall", 1), turnDashDelay = (int)Json.Num(p, "turnDashDelay", 0),
                     fullHopHeight = Json.Num(p, "fullHopHeight", 1), shortHopHeight = Json.Num(p, "shortHopHeight", 1),
                     doubleJumpHeight = Json.Num(p, "doubleJumpHeight", 1), shortHopWindow = (int)Json.Num(p, "shortHopWindow", 0),
+                    burstFrames = (int)Json.Num(p, "burstFrames", 0), burstShare = Math.Max(0, Math.Min(0.9, Json.Num(p, "burstShare", 0.5))),
                     mech = MechOf(p),
                 });
             if (presets.Count == 0) presets.Add(new Preset());

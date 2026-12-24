@@ -239,7 +239,8 @@ I'll write the exact prompt, with acceptance checks, once the plan is approved.
 The goal is MultiVersus-style easy movement with Smash Ultimate-style hits.
 
 **FLOW movement preset**
-- FLOW is the fourth entry in `mechanics.json` MOVEMENT_PRESETS and is now the default (`MatchRules.DefaultMovement = 3`).
+- FLOW is the fourth entry in `mechanics.json` MOVEMENT_PRESETS. It was the default until 2026-12-24, when SNAP (Smash Ultimate-style jumps,
+  `MatchRules.DefaultMovement = 4`) replaced it: see `docs/quality-review-2026-12-24.md`.
 - Movement compared with each fighter's file:
   - ground speed ×1.35;
   - acceleration ×3, so a fighter reaches full speed almost at once;

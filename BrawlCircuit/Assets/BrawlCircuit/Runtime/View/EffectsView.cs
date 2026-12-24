@@ -2654,7 +2654,8 @@ namespace BrawlCircuit.View
             float h = view.height / 2, halfW = view.width / 2 / h;
             var at = new Vector2(Mathf.Clamp(((float)e.x - view.center.x) / h, -halfW + 0.1f, halfW - 0.1f), Mathf.Clamp(((float)e.y - view.center.y) / h, -0.9f, 0.9f));
 
-            if (Ko3D(at, back, halfW)) // the 3D bursts (EffectsView.Ko3D.cs); the flat blast below only without their shader
+            BreakWall(w, e, col); // the arena's edge, broken where they went through it (EffectsView.Barrier.cs)
+            if (Ko3D(at, back, halfW, col)) // the 3D bursts (EffectsView.Ko3D.cs); the flat blast below only without their shader
             {
                 if (VoidBody(f)) VoidKo(at);
                 shakeRequest = 6;
@@ -2959,6 +2960,7 @@ namespace BrawlCircuit.View
             UpdateMoveLoops(w); // the move pack's loops: the psychic cage, the dome, the armour's sheen (EffectsView.Moves.cs)
             GrudgeLoops(w); // pink lightning, the swarm, Dash Barrage's bar (EffectsView.Grudge.cs)
             KaiserLoops(w); // the Recon Drone, the Marks, his laser sight (EffectsView.Kaiser.cs)
+            UpdateEdgeWalls(w); // the arena's edge lighting up round whoever flies at it (EffectsView.Barrier.cs)
             KroakusLoops(w); // his aim, his launch, where he'll step out of the smoke (EffectsView.Kroakus.cs)
             UpdatePuddles(w);
             UpdateAfflictions(w);
@@ -3442,6 +3444,7 @@ namespace BrawlCircuit.View
             ClearKaiser();
             ClearGrudge();
             ClearKroakus();
+            edgeWalls.Clear();
             foreach (var fx in live)
             {
                 UnityEngine.Object.Destroy(fx.go);

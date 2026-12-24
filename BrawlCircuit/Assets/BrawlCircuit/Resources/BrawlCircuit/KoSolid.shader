@@ -1,5 +1,5 @@
-// The 3D KO bursts (KoBurst3D): solid shapes in cel light with a dark outline, drawn over the whole scene but hiding one
-// another properly: their depth is squeezed into the half of the depth range nearest the camera.
+// The 3D KO bursts (KoBurst3D): solid shapes in cel light with a dark outline, at their true depth in the scene
+// (KoDepth.cginc): the stage hides the ones that sweep behind it, the ones that come at the camera cover it.
 // COLOR.a: how much a face glows (0 lit .. 1 its own colour, a little over full). TEXCOORD0: the way out, for the outline.
 Shader "BrawlCircuit/KoSolid"
 {
@@ -11,18 +11,10 @@ Shader "BrawlCircuit/KoSolid"
         ZTest LEqual
         CGINCLUDE
         #include "UnityCG.cginc"
+        #include "KoDepth.cginc"
         float _Outline;
         struct appdata { float4 vertex : POSITION; float3 normal : NORMAL; float4 color : COLOR; float3 hull : TEXCOORD0; };
         struct v2f { float4 pos : SV_POSITION; float4 color : COLOR; float3 n : TEXCOORD0; float3 v : TEXCOORD1; };
-        float4 Near(float4 p)
-        {
-            #if defined(UNITY_REVERSED_Z)
-            p.z = p.z * 0.5 + p.w * 0.5;
-            #else
-            p.z = p.z * 0.5 - p.w * 0.5;
-            #endif
-            return p;
-        }
         ENDCG
         Pass
         {
@@ -33,7 +25,7 @@ Shader "BrawlCircuit/KoSolid"
             v2f vert (appdata i)
             {
                 v2f o;
-                o.pos = Near(UnityObjectToClipPos(float4(i.vertex.xyz + i.hull * _Outline, 1)));
+                o.pos = KoPos(i.vertex.xyz + i.hull * _Outline);
                 o.color = i.color; o.n = 0; o.v = 0;
                 return o;
             }
@@ -49,7 +41,7 @@ Shader "BrawlCircuit/KoSolid"
             v2f vert (appdata i)
             {
                 v2f o;
-                o.pos = Near(UnityObjectToClipPos(i.vertex));
+                o.pos = KoPos(i.vertex.xyz);
                 o.color = i.color;
                 o.n = UnityObjectToWorldNormal(i.normal);
                 o.v = WorldSpaceViewDir(i.vertex);

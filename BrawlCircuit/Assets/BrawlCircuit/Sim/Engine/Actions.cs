@@ -1516,6 +1516,18 @@ namespace BrawlCircuit.Sim
             f.grounded = false;
             f.groundId = -1;
             f.vy = (full ? def.fullHop : def.shortHop) * JumpMult(f, def);
+            f.jumpBurst = 0;
+            if (full)
+            {
+                int burst = MovementFeel.JumpBurst(f.vy, def.gravity, out double v0, out double step);
+                if (burst > 0)
+                {
+                    f.vy = f.burstVy = v0;
+                    f.burstStep = step;
+                    f.burstStarted = false;
+                    f.jumpBurst = burst + 1; // (Physics.ApplyGravity: the one after the last is plain gravity's)
+                }
+            }
             double vx = f.vx * def.jumpMomentum + Lx(f) * def.jumpHSpeed;
             double cap = Math.Max(def.airSpeed, def.runSpeed * def.jumpMomentum);
             f.vx = SimMath.Clamp(vx, -cap, cap);
@@ -1549,6 +1561,8 @@ namespace BrawlCircuit.Sim
             f.jumpCut = false;
             double g = def.gravity, shortTop = def.shortHop * def.shortHop / (2 * g), risen = f.y - f.jumpFromY;
             double keep = Math.Sqrt(2 * g * Math.Max(0, shortTop - risen));
+            if (f.jumpBurst > 0) keep = Math.Max(keep, def.shortHop * 0.45); // (cut out of its burst: it still eases over the top)
+            f.jumpBurst = 0;
             if (window > 0) { f.vy = Math.Min(f.vy, keep); f.shortHopAerial = true; }
             else f.vy = Math.Min(f.vy, Math.Max(keep, f.vy * 0.5));
         }

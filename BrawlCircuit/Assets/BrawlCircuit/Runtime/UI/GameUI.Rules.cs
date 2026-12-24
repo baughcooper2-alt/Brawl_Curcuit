@@ -169,7 +169,7 @@ namespace BrawlCircuit
             y += 50;
             hover = RuleRow(new Rect(x, y, rw, 44), "MOVEMENT", rules.MovementName, true,
                             (d, wrap) => rules.movement = Step(rules.movement, d, 0, Sim.MovementFeel.Presets.Count - 1, wrap),
-                            "How everyone moves and hits. ULTIMATE: Smash Ultimate's pace, jumps and hit freeze. CLASSIC: the old, floatier feel." + "\n" + "HALFWAY: in between. A quick tap back turns you round; a short hop is a quick tap of jump.") ?? hover;
+                            "How everyone moves and hits. SNAP: jumps leap off the floor, hang, then drop; a short hop is a quick tap of jump." + "\n" + "FLOW: more steering in the air. FAST: quicker still. CLASSIC: the old, floatier feel. HALFWAY: in between.") ?? hover;
             y += 54;
             GUI.Label(new Rect(x, y, rw, r.yMax - y - 8), hover ?? "Point at a rule to see what it does. Changes are kept, and the next match plays by them.", rulesHelp);
             Hints(r.yMax + 14, w / 2, ("A", "Change"), ("◄ ►", "Change"), ("D-PAD", "Move"), ("B", "Back"));

@@ -185,6 +185,9 @@ namespace BrawlCircuit.Sim
         public bool jumpCut;             // a ground jump still rising: letting go of jump now cuts it short (no lower than a short hop)
         public int jumpTicks;            // ...frames since it left the ground (MovementFeel.ShortHopWindow)
         public double jumpFromY;         // ...where it took off
+        public int jumpBurst;            // a full hop's burst off the ground (MovementFeel.JumpBurst): frames of it left
+        public bool burstStarted;
+        public double burstVy, burstStep; // ...its speed as last set (anything else setting vy ends it), what it loses a frame
         public int maskTimer, maskBy = -1; // wearing Freddy's jumpscare mask: frames left, whose (his lunge won't take them meanwhile)
         public double maskDps;           // ...damage it deals a second
         public int poisonTimer, poisonBy = -1; // poisoned (Rick's vial): frames left, by whom

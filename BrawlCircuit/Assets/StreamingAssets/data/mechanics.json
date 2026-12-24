@@ -339,6 +339,40 @@
         "AIRDODGE_CANCEL": 8,
         "ROLL_JUMP_CANCEL": 10
       }
+    },
+    {
+      "name": "SNAP",
+      "_about": "FLOW on the ground and in its hits, Smash Ultimate-style jumps in the air: a 3-frame jump squat, a full hop that leaps off the floor (over half its height in 4 frames) then hangs, a short hop half as high, a double jump as high as the full hop, about 50 frames in the air for a full hop and 35 for a short one, a drift that holds its line.",
+      "ground": 1.35,
+      "accel": 3.0,
+      "traction": 1.8,
+      "air": 1.15,
+      "airAccel": 1.9,
+      "gravity": 1.23,
+      "fall": 1.11,
+      "turnDashDelay": 0,
+      "fullHopHeight": 1.28,
+      "shortHopHeight": 1.45,
+      "doubleJumpHeight": 1.42,
+      "shortHopWindow": 2,
+      "burstFrames": 4,
+      "burstShare": 0.55,
+      "mech": {
+        "TURN_FRAMES": 4,
+        "SKID_FRAMES": 6,
+        "RUN_TURN_FRAMES": 6,
+        "JUMP_SQUAT": 3,
+        "LANDING_LAG_NORMAL": 1,
+        "BUFFER_FRAMES": 10,
+        "HITLAG_BASE": 4,
+        "HITLAG_PER_DMG": 0.9,
+        "HITLAG_HEAVY_PER_DMG": 0,
+        "HITLAG_MAX": 25,
+        "HITBOXES_IN_HITLAG": 1,
+        "AIR_DODGES": 2,
+        "AIRDODGE_CANCEL": 8,
+        "ROLL_JUMP_CANCEL": 10
+      }
     }
   ]
 }

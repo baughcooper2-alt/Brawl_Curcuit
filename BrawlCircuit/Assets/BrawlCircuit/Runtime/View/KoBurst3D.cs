@@ -2,6 +2,7 @@
 // screen), -z toward the camera, 1 unit = half the screen's height. Six styles, after handoff/references-2026-12-23/
 // ko-concepts.png: lightning (Circuit Breaker), a torn hole with tentacles and shards (Reality Fracture), flame petals
 // (Firebloom), ice spikes that shatter (Glacial Crash), curling waves (Tidal Surge) and breaking blocks (System Failure).
+// A seventh, Barrier, is the arena's edge breaking (EffectsView.Barrier.cs): hexagon plates blown off a wall across +x.
 // Plain arithmetic only (no engine calls), so tools/fx/ko_preview can run it outside Unity; EffectsView.Ko3D.cs draws it.
 using System;
 using System.Collections.Generic;
@@ -11,7 +12,7 @@ namespace BrawlCircuit.View
 {
     public sealed class KoBurst3D
     {
-        public enum Style { Circuit, Reality, Fire, Ice, Water, System }
+        public enum Style { Circuit, Reality, Fire, Ice, Water, System, Barrier } // (Names: the six that are KOs)
         public static readonly string[] Names = { "circuit-breaker", "reality-fracture", "firebloom", "glacial-crash", "tidal-surge", "system-failure" };
         public const float Life = 84;          // frames, start to nothing left
         const float Out = 13, End = 54;        // out in the first, breaking up from the second
@@ -61,8 +62,12 @@ namespace BrawlCircuit.View
             return V(Cos(a) * Cos(d), Sin(a) * Cos(d), -Sin(d));
         }
 
-        public KoBurst3D(Style style, int seed, Vector3 down, bool lite = false)
+        readonly Color tint;
+
+        // tint: the barrier's colour (the six have their own)
+        public KoBurst3D(Style style, int seed, Vector3 down, bool lite = false, Color tint = default)
         {
+            this.tint = tint;
             this.style = style; this.down = down; rng = new System.Random(seed);
             switch (style)
             {
@@ -71,6 +76,7 @@ namespace BrawlCircuit.View
                 case Style.Fire: MakeFire(lite); break;
                 case Style.Ice: MakeIce(lite); break;
                 case Style.Water: MakeWater(lite); break;
+                case Style.Barrier: MakeBarrier(lite); break;
                 default: MakeSystem(lite); break;
             }
         }
@@ -312,6 +318,29 @@ namespace BrawlCircuit.View
                 AddBit(Dir(R(-42, 42), R(-30, 45)), R(0.2f, 1.7f), R(0.02f, 0.055f), C(cs[i % 5], i % 5 == 4 ? 0.2f : 0.75f), 3, R(30, 80), i % 4 == 0 ? 2.6f : 1);
         }
 
+        // the plates nearest where they went through go first and fastest, inward and away from it, as many behind the stage as
+        // in front of it
+        void MakeBarrier(bool lite)
+        {
+            Color c = tint, pale = Mix(c, C(0xFFFFFF), 0.6f), deep = Mix(c, C(0x0A1440), 0.35f);
+            c.a = 0.55f; pale.a = 0.8f; deep.a = 0.3f;
+            int n = lite ? 16 : 40;
+            for (int i = 0; i < n; i++)
+            {
+                float a = R(0, 6.283f), r = 0.62f * Pow((i + 0.5f) / n, 0.6f);
+                var at = V(0, Cos(a) * r, Sin(a) * r);
+                var ax = V(R(-0.4f, 0.4f), R(-1, 1), R(-1, 1)); if (ax.sqrMagnitude < 0.05f) ax = V(0, 1, 0);
+                float push = R(0.45f, 1.25f) * (1.25f - r);
+                bits.Add(new Bit
+                {
+                    at = at, vel = V(push, at.y * R(0.5f, 1.4f) + R(-0.1f, 0.25f), at.z * R(0.9f, 2.0f)), axis = ax.normalized, size = R(0.032f, 0.07f),
+                    delay = r * 9, spin = R(0.07f, 0.2f) * (rng.Next(2) * 2 - 1), life = R(38, 62), stretch = 1, c = i % 4 == 0 ? pale : i % 4 == 3 ? deep : c, shape = 4,
+                });
+            }
+            for (int i = 0; i < (lite ? 8 : 22); i++)
+                AddBit(Dir(R(-60, 60), R(-70, 70)), R(0.5f, 1.6f), R(0.01f, 0.022f), i % 2 == 0 ? C(0xFFFFFF, 1) : pale, 0, R(18, 38), R(1.5f, 3.5f));
+        }
+
         // blocks: square bars that step out diagonally, run straight, lose pieces, and jump about like a broken picture
         void Bar(Strand s, float age)
         {
@@ -340,7 +369,7 @@ namespace BrawlCircuit.View
             }
         }
 
-        // ---- loose pieces: 0 spark (long, points the way it flies), 1 shard, 2 drop / ember, 3 cube -------------------
+        // ---- loose pieces: 0 spark (long, points the way it flies), 1 shard, 2 drop / ember, 3 cube, 4 hexagon plate -------------------
 
         void AddBit(Vector3 dir, float dist, float size, Color c, int shape, float life, float stretch)
         {
@@ -365,6 +394,12 @@ namespace BrawlCircuit.View
                 float hop = Sin((int)(age / 3) * 5.1f + b.spin * 90) > 0.8f ? 0.05f : 0;
                 Box(p + V(hop, 0, 0), V(r * b.stretch, r, r), V(1, 0, 0), V(0, 1, 0), b.c, Mix(b.c, C(0x1A0F6B), 0.4f)); return;
             }
+            if (b.shape == 4)
+            {
+                float w = b.spin * Math.Max(0, age - b.delay);
+                Plate(p, Turn(V(1, 0, 0), b.axis, w), Turn(V(0, 1, 0), b.axis, w), r, r * 0.16f, b.c);
+                return;
+            }
             if (b.shape == 1) d = Turn(d, b.axis, b.spin * age);
             Basis(d, out var up, out var near);
             Octa(p, d * (r * b.stretch), up * r, near * (r * 0.7f), b.c);
@@ -381,37 +416,49 @@ namespace BrawlCircuit.View
             if (up.y < 0 || (up.y == 0 && up.x > 0)) up = -up;
         }
 
+        Vector3[] ring = new Vector3[0], dirs = new Vector3[0]; // Tube's own, kept from frame to frame
+        Color[] shade = new Color[0];
+        readonly float[] cos = new float[33], sin = new float[33];
+        int cosN;
+
         // A tube along pts. Side k of n faces the angle (k + 0.5) / n round it; 3/4 of the way round is toward the camera.
         // flat: hard edges. caps: closed ends.
         void Tube(List<Vector3> pts, List<float> rad, int n, float squash, bool flat, Func<float, int, Color> colour, bool caps = false)
         {
-            int m = pts.Count, first = verts.Count;
-            var ring = new Vector3[m, n + 1]; var dirs = new Vector3[m, n + 1];
+            int m = pts.Count, n1 = n + 1;
+            if (ring.Length < m * n1) { ring = new Vector3[m * n1]; dirs = new Vector3[m * n1]; shade = new Color[m * n]; }
+            if (shade.Length < m * n) shade = new Color[m * n];
+            if (cosN != n)
+            {
+                cosN = n;
+                for (int k = 0; k <= n; k++) { cos[k] = Cos((float)(k * Math.PI * 2 / n)); sin[k] = Sin((float)(k * Math.PI * 2 / n)); }
+            }
             for (int i = 0; i < m; i++)
             {
                 var d = (pts[Math.Min(m - 1, i + 1)] - pts[Math.Max(0, i - 1)]);
                 d = d.sqrMagnitude < 1e-10f ? V(1, 0, 0) : d.normalized;
                 var away = V(0, 0, 1) - d * d.z; away = away.sqrMagnitude < 0.02f ? V(0, 1, 0) : away.normalized;
                 var side = Vector3.Cross(d, away);
+                var p = pts[i]; float r = rad[i], u = i / (m - 1f);
                 for (int k = 0; k <= n; k++)
                 {
-                    float a = (float)(k * Math.PI * 2 / n);
-                    var o = side * Cos(a) + away * Sin(a);
-                    dirs[i, k] = o; ring[i, k] = pts[i] + (side * Cos(a) + away * (Sin(a) * squash)) * rad[i];
+                    float c = cos[k], a = sin[k], q = a * squash;
+                    dirs[i * n1 + k] = V(side.x * c + away.x * a, side.y * c + away.y * a, side.z * c + away.z * a);
+                    ring[i * n1 + k] = V(p.x + (side.x * c + away.x * q) * r, p.y + (side.y * c + away.y * q) * r, p.z + (side.z * c + away.z * q) * r);
+                    if (k < n) shade[i * n + k] = colour(u, k);
                 }
             }
             for (int i = 0; i + 1 < m; i++)
                 for (int k = 0; k < n; k++)
                 {
-                    float u = i / (m - 1f), u2 = (i + 1) / (m - 1f);
-                    Vector3 a = ring[i, k], b = ring[i + 1, k], c = ring[i + 1, k + 1], d = ring[i, k + 1], face = dirs[i, k] + dirs[i, k + 1];
-                    face = face.normalized;
+                    int a = i * n1 + k, b = a + n1;
+                    Vector3 da = dirs[a], db = dirs[b], dc = dirs[b + 1], dd = dirs[a + 1], face = da + dd;
                     int v = verts.Count;
-                    verts.Add(a); verts.Add(b); verts.Add(c); verts.Add(d);
-                    hull.Add(dirs[i, k]); hull.Add(dirs[i + 1, k]); hull.Add(dirs[i + 1, k + 1]); hull.Add(dirs[i, k + 1]);
-                    if (flat) { normals.Add(face); normals.Add(face); normals.Add(face); normals.Add(face); }
-                    else { normals.Add(dirs[i, k]); normals.Add(dirs[i + 1, k]); normals.Add(dirs[i + 1, k + 1]); normals.Add(dirs[i, k + 1]); }
-                    var c1 = colour(u, k); var c2 = colour(u2, k);
+                    verts.Add(ring[a]); verts.Add(ring[b]); verts.Add(ring[b + 1]); verts.Add(ring[a + 1]);
+                    hull.Add(da); hull.Add(db); hull.Add(dc); hull.Add(dd);
+                    if (flat) { var f = face.normalized; normals.Add(f); normals.Add(f); normals.Add(f); normals.Add(f); }
+                    else { normals.Add(da); normals.Add(db); normals.Add(dc); normals.Add(dd); }
+                    Color c1 = shade[i * n + k], c2 = shade[(i + 1) * n + k];
                     colors.Add(c1); colors.Add(c2); colors.Add(c2); colors.Add(c1);
                     Quad(v, face);
                 }
@@ -419,7 +466,7 @@ namespace BrawlCircuit.View
             for (int e = 0; e < 2; e++)
             {
                 int i = e == 0 ? 0 : m - 1; var nrm = (pts[i] - pts[e == 0 ? 1 : m - 2]).normalized;
-                for (int k = 0; k < n; k++) Tri(pts[i], ring[i, k], ring[i, k + 1], nrm, nrm, colour(e, k));
+                for (int k = 0; k < n; k++) Tri(pts[i], ring[i * n1 + k], ring[i * n1 + k + 1], nrm, nrm, colour(e, k));
             }
         }
 
@@ -447,6 +494,23 @@ namespace BrawlCircuit.View
                 var nrm = Vector3.Cross(b - a, d - a); if (Vector3.Dot(nrm, a + b + d) < 0) nrm = -nrm;
                 nrm = nrm.normalized;
                 Tri(p + a, p + b, p + d, nrm, nrm, i % 3 == 0 ? Mix(c, C(0xFFFFFF, 0.6f), 0.35f) : c);
+            }
+        }
+
+        // a hexagon plate: n through it, u across it to a corner
+        void Plate(Vector3 p, Vector3 n, Vector3 u, float r, float thick, Color c)
+        {
+            var s = Vector3.Cross(n, u);
+            Color side = Mix(c, C(0xFFFFFF, 0.9f), 0.5f);
+            for (int k = 0; k < 6; k++)
+            {
+                float a = k * (float)Math.PI / 3, b = (k + 1) * (float)Math.PI / 3;
+                Vector3 da = u * Cos(a) + s * Sin(a), db = u * Cos(b) + s * Sin(b), o = (da + db).normalized;
+                for (int f = -1; f <= 1; f += 2) Tri(p + n * (thick * f), p + da * r + n * (thick * f), p + db * r + n * (thick * f), n * f, o, c);
+                int v = verts.Count;
+                verts.Add(p + da * r + n * thick); verts.Add(p + db * r + n * thick); verts.Add(p + db * r - n * thick); verts.Add(p + da * r - n * thick);
+                for (int i = 0; i < 4; i++) { normals.Add(o); hull.Add(o); colors.Add(side); }
+                Quad(v, o);
             }
         }
 

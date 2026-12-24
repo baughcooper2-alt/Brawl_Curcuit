@@ -492,6 +492,53 @@ namespace BrawlCircuit.Tests
             return null;
         }
 
+        // SNAP's jumps, measured on every fighter on the roster (Smash Ultimate's shape): a full hop is past 45% of its
+        // height 4 frames after leaving the floor, tops out where its numbers say and is in the air 42 to 58 frames; a tapped
+        // short hop is 40 to 62% as high; the double jump lifts about as high as the full hop (fighters with one only).
+        public static string SnapJumps()
+        {
+            int snap = PresetIndex("SNAP");
+            if (snap < 0) return "no SNAP preset";
+            var bad = new List<string>();
+            foreach (var id in GameData.CharacterOrder)
+            {
+                (double top, double at4, int air) Hop(int hold, bool twice)
+                {
+                    var w = World(c => { c.movement = snap; c.players[0].charId = id; }, 2, "finalline");
+                    var f = w.fighters[0];
+                    Run(w, 10);
+                    double y0 = f.y, top = y0, at4 = 0;
+                    int air = 0, again = -1;
+                    var inp = new InputFrame[w.PlayerCount];
+                    for (int k = 0; k < 220; k++)
+                    {
+                        for (int i = 0; i < inp.Length; i++) inp[i] = InputFrame.Neutral;
+                        if (k < hold || (again >= 0 && k < again + 3)) inp[0] = I(0, 0, Btn.Jump);
+                        w.Step(inp);
+                        if (!f.grounded) air++;
+                        else if (air > 0) break;
+                        if (air == 4) at4 = f.y - y0;
+                        if (twice && again < 0 && air > 6 && f.vy <= 0) { again = k + 1; y0 = f.y; } // (from the top of the first)
+                        top = Math.Max(top, f.y);
+                    }
+                    return (top - y0, at4, air);
+                }
+                var full = Hop(20, false);
+                var tap = Hop(2, false);
+                var d = GameData.Character(id);
+                double want = d.fullHop * d.fullHop / (2 * d.gravity);
+                if (Math.Abs(full.top - want) > want * 0.06) bad.Add($"{id}: a full hop rose {full.top:0.0}, its numbers say {want:0.0}");
+                if (full.at4 < full.top * 0.45) bad.Add($"{id}: 4 frames in, a full hop is only {full.at4:0.0} of {full.top:0.0} up");
+                if (full.air < 42 || full.air > 58) bad.Add($"{id}: a full hop is {full.air} frames in the air");
+                if (tap.top < full.top * 0.4 || tap.top > full.top * 0.62) bad.Add($"{id}: a short hop rose {tap.top:0.0} of a full hop's {full.top:0.0}");
+                if (d.doubleJumps != 1) continue;
+                var twice = Hop(20, true);
+                if (twice.top < full.top * 0.75 || twice.top > full.top * 1.25) bad.Add($"{id}: a double jump rose {twice.top:0.0}, a full hop {full.top:0.0}");
+            }
+            World(null);
+            return bad.Count == 0 ? null : string.Join("; ", bad);
+        }
+
         // A preset's "mech" values (FAST's heavier hitlag, hitboxes kept out in hitlag) are set by it and put back to
         // mechanics.json's own by CLASSIC.
         public static string PresetMechValues()
@@ -542,6 +589,7 @@ namespace BrawlCircuit.Tests
             yield return ("rules: MOVEMENT presets scale every fighter, jump heights by their factors, CLASSIC restores", MovementPresets);
             yield return ("rules: MOVEMENT FAST: a tap back turns round, held it dashes (CLASSIC: tap dashes)", TapBackTurns);
             yield return ("rules: MOVEMENT short-hop window: let go early a short hop, held past it a full hop", ShortHopWindow);
+            yield return ("rules: MOVEMENT SNAP: a full hop leaps then hangs, short hops half as high, double jumps as high", SnapJumps);
             yield return ("rules: MOVEMENT presets set their mechanics (hitlag), CLASSIC puts them back", PresetMechValues);
             yield return ("rules: every fighter's initial dash is faster than their run", DashBursts);
         }

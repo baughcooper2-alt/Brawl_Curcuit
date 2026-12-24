@@ -91,6 +91,32 @@ namespace BrawlCircuit
         }
 
         Texture2D V5(string piece) => Kit("broadcast/v5/" + piece + ".png");
+
+        // The match's own pictures (plates, clocks, busts, a bar filling), read as it's set up: one read as it first showed
+        // held up that frame.
+        public void WarmHud()
+        {
+            string dir = System.IO.Path.Combine(Application.streamingAssetsPath, "ui", "kit", "broadcast", "v5");
+            if (System.IO.Directory.Exists(dir))
+                foreach (var f in System.IO.Directory.GetFiles(dir, "*.png")) V5(System.IO.Path.GetFileNameWithoutExtension(f));
+            Kit("fx/bar-filled.png");
+            Kit("broadcast/tag-icon.png");
+            foreach (var n in new[] { "ready-sheet", "ready-word", "fight-sheet", "fight-word", "go", "game", "time", "sudden-death", "ko", "circuit-breaker" }) Kit("callouts/" + n + ".png");
+            foreach (var f in game.world.fighters) FighterPortrait(f);
+        }
+
+        // Every letter a match can write, read out of the fonts as the game opens: the first use of each looked its kerning up, 15..20 ms
+        // a time, on whichever frame a new letter came up.
+        void WarmFonts()
+        {
+            var chars = new System.Text.StringBuilder();
+            for (char c = ' '; c <= '~'; c++) chars.Append(c);
+            chars.Append("\u00b7\u00d7\u2013\u2014\u2019\u2026");
+            var all = new GUIContent(chars.ToString());
+            HFont(27, TextAnchor.MiddleLeft).CalcSize(all);
+            HFont(27, TextAnchor.MiddleLeft, true).CalcSize(all);
+            foreach (var st in new[] { title, h2, label, pct, banner, chip, bigName }) st.CalcSize(all);
+        }
         void V5Art(float x, float y, float w, float h, string piece) => HTex(new Rect(x - ArtPad, y - ArtPad, w + 2 * ArtPad, h + 2 * ArtPad), V5(piece), Color.white);
         static void Slant(Rect r, float lean, Color c) => Skewed(r, lean, () => HTex(r, Tex(Color.white), c));
 

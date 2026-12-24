@@ -685,6 +685,26 @@ namespace BrawlCircuit.View
         // Ready the finishing blow's burst at the match's start (GameLoop): a speck of it drawn for a moment.
         public void WarmFinish() => FinishBackdrop(Vector2.zero, 0, true);
 
+        static bool koWarm;
+
+        // The first knockout of a run cost 15 ms more than the rest, its code being made ready to run (Mono compiles a method
+        // the first time it's called). One is played through and cleared away before the first match is on screen.
+        public void WarmKo(SimWorld w)
+        {
+            if (koWarm || w.fighters.Count == 0) return;
+            koWarm = true;
+            foreach (Shp shape in Enum.GetValues(typeof(Shp))) // (the hits' cut-out shapes, every version)
+                for (int i = 0; i < Versions; i++)
+                    if (!shapes.TryGetValue((shape, i), out var made) || made == null) shapes[(shape, i)] = MakeShape(shape);
+            for (int kind = 1; kind < fancyCards.Length; kind++) FancyCard(kind);
+            var f = w.fighters[0];
+            fxWorld = w;
+            Seeded(1, () => KoBlast(w, new SimEvent { type = "ko", port = f.port, x = w.Stage.blast.right, y = f.y }));
+            for (int i = 0; i < 24; i++) Update(1);
+            Clear();
+            shakeRequest = 0;
+        }
+
         // The burst's lightning (FinishBurst.shader's _BoltA / _BoltB), rolled here rather than per pixel: ten lanes (the lite
         // burst draws four), each striking every 0.2-0.34 s, eight times in ten, along a new line out of the impact c (screen
         // heights): cream-yellow, red or black, shooting out over the first quarter of its strike from near the impact to

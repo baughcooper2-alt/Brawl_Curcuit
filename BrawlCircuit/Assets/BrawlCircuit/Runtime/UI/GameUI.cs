@@ -380,6 +380,7 @@ namespace BrawlCircuit
             flat = new GUIStyle { normal = { background = null }, hover = { background = null }, active = { background = null } };
             soon = new GUIStyle(tileName) { fontSize = 10, wordWrap = true, normal = { textColor = new Color(1, 1, 1, 0.45f) } };
             soonQ = new GUIStyle(tileName) { fontSize = 30, normal = { textColor = new Color(1, 1, 1, 0.25f) } };
+            WarmFonts();
         }
 
         GUIStyle toastStyle, fightLabel, pickStyle, cursorTag, stageStyle, enterStyle, hintStyle, portStyle, cpuStyle, pickingStyle;

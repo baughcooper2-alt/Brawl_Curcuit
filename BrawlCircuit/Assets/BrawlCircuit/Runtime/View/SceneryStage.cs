@@ -122,6 +122,23 @@ namespace BrawlCircuit.View
         readonly System.Random rng = new System.Random(11);
 
         static readonly Dictionary<string, GlbAsset> models = new Dictionary<string, GlbAsset>();
+        static readonly HashSet<string> inUse = new HashSet<string>(); // (those of the stage being built)
+
+        // The stages of long ago out of memory: each is about 300 MB of it, and after eight the graphics card (4 GB) was nearly
+        // full. This one's stay for the rematch, and those of the Recent before it: reading one again takes seconds.
+        const int Recent = 2;
+        static readonly List<HashSet<string>> lately = new List<HashSet<string>>(); // (the last stages' models, the newest last)
+
+        static void ReleaseOld()
+        {
+            lately.RemoveAll(s => s.SetEquals(inUse));
+            lately.Add(new HashSet<string>(inUse));
+            while (lately.Count > Recent + 1) lately.RemoveAt(0);
+            var old = new List<string>();
+            foreach (var k in models.Keys) if (!lately.Exists(s => s.Contains(k))) old.Add(k);
+            foreach (var k in old) { models[k]?.Release(); models.Remove(k); }
+        }
+        static bool Cached(string path, out GlbAsset asset) { inUse.Add(path); return models.TryGetValue(path, out asset); }
 
         readonly Render.StageLook backLook;
         readonly float crowdDim = 1;
@@ -159,6 +176,7 @@ namespace BrawlCircuit.View
             shootZ = sh != null ? (float)Json.Num(sh, "z", 1900) : 0;
             shootEvery = Pair(sh, "every", new Vector2(6, 14));
             BuildSet();
+            ReleaseOld();
             // the Flat form (StageDef.WithoutPlatforms): a set with its platforms modelled hides them (its Platform* nodes)
             if (OwnPlatforms && stage.platforms.Count == 0 && setGo != null)
                 foreach (var tr in setGo.GetComponentsInChildren<Transform>(true))
@@ -354,7 +372,8 @@ namespace BrawlCircuit.View
             string path = Path.Combine(Application.streamingAssetsPath, "models", "stages", Json.Str(cfg, "model") + ".glb");
             var shader = Shader.Find("BrawlCircuit/SceneryLit");
             if (!File.Exists(path) || shader == null) return;
-            if (!models.TryGetValue(path, out var asset))
+            inUse.Clear();
+            if (!Cached(path, out var asset))
             {
                 // "compressTextures": the set's maps as DXT whatever the TEXTURE QUALITY setting (a PBR set's 2048 maps
                 // uncompressed cost Arena V2 ~2 ms a frame on a GTX 1650 at 1080p)
@@ -374,7 +393,7 @@ namespace BrawlCircuit.View
                 string en = extra as string ?? Json.Str(extra, "model");
                 string ep = en != null ? SetModelPath(en) : null;
                 if (ep == null || !File.Exists(ep)) continue;
-                if (!models.TryGetValue(ep, out var ea))
+                if (!Cached(ep, out var ea))
                     models[ep] = ea = GlbLoader.Load(ep, (tex, col) => new Material(shader) { mainTexture = tex, color = col });
                 var eg = ea.Instantiate(set.transform);
                 eg.name = en;
@@ -386,7 +405,7 @@ namespace BrawlCircuit.View
                 string am = Json.Str(ac, "model");
                 string ap = am != null ? SetModelPath(am) : null;
                 if (am == null || !File.Exists(ap)) { Debug.LogWarning("Scenery actor missing: " + am); continue; }
-                if (!models.TryGetValue(ap, out var aa))
+                if (!Cached(ap, out var aa))
                     models[ap] = aa = GlbLoader.Load(ap, (tex, col) => new Material(shader) { mainTexture = tex, color = col });
                 var inst = aa.Instantiate(set.transform);
                 inst.name = am;
@@ -408,7 +427,7 @@ namespace BrawlCircuit.View
                     string dn = Json.Str(cfg, "deck") ?? "platform";
                     foreach (var rr in set.GetComponentsInChildren<Renderer>())
                         if (rr.gameObject.name.StartsWith(dn)) rr.enabled = false;
-                    if (!models.TryGetValue(dp, out var da))
+                    if (!Cached(dp, out var da))
                         models[dp] = da = GlbLoader.Load(dp, (tex, col) => new Material(shader) { mainTexture = tex, color = col });
                     da.Instantiate(set.transform).name = "DeckModel";
                 }
@@ -570,7 +589,10 @@ namespace BrawlCircuit.View
                 if (mf == null || mf.sharedMesh == null || !mf.sharedMesh.isReadable) continue;
                 still.Add(mr.gameObject);
             }
-            if (still.Count > 1) StaticBatchingUtility.Combine(still.ToArray(), set);
+            if (still.Count <= 1) return;
+            StaticBatchingUtility.Combine(still.ToArray(), set);
+            foreach (var go in still) // (the combined copies are this stage's to clear away: Release)
+                if (go.GetComponent<MeshFilter>().sharedMesh is Mesh made && go.GetComponent<MeshRenderer>().isPartOfStaticBatch && !meshes.Contains(made)) meshes.Add(made);
         }
 
         static Transform Find(Transform t, string name)

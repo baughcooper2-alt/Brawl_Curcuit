@@ -443,21 +443,22 @@ namespace BrawlCircuit.View
             return false;
         }
 
-        // Koko's break: the canister clinks down at his feet, then the white pop (the sim's stun lands at once; the
-        // canister is only up for a few frames before it)
         static GlbAsset psyFistAsset;
         static bool psyFistTried;
+
+        static void PsyFistModel()
+        {
+            if (psyFistTried) return;
+            psyFistTried = true;
+            string path = Path.Combine(Application.streamingAssetsPath, "models", "props", "psy_fist.glb");
+            if (File.Exists(path)) psyFistAsset = GlbLoader.Load(path, (tex, col) => Mats.Unlit(Color.white, true));
+        }
 
         // Darwin's Mindbreaker Fist: the pack's giant see-through telekinetic fist (models/props/psy_fist.glb) driven out
         // from his punching hand to the burst, then held a moment and faded. Drawn in his violet, additive.
         void PsyFist(int port, float x, float y)
         {
-            if (!psyFistTried)
-            {
-                psyFistTried = true;
-                string path = Path.Combine(Application.streamingAssetsPath, "models", "props", "psy_fist.glb");
-                if (File.Exists(path)) psyFistAsset = GlbLoader.Load(path, (tex, col) => Mats.Unlit(Color.white, true));
-            }
+            PsyFistModel();
             if (psyFistAsset == null || root == null) return;
             float h = HeightOf(port);
             float facing = (FxFighter(port)?.facing ?? 1) < 0 ? -1 : 1;
@@ -493,25 +494,28 @@ namespace BrawlCircuit.View
             live.Add(fx);
         }
 
+        static void CanisterModel()
+        {
+            if (canisterTried) return;
+            canisterTried = true;
+            string path = Path.Combine(Application.streamingAssetsPath, "models", "props", "flashbang-canister.glb");
+            if (!File.Exists(path)) return;
+            canisterAsset = GlbLoader.Load(path, (tex, col) => Mats.Model(col, tex));
+            if (canisterAsset == null) return;
+            foreach (var r in canisterAsset.template.GetComponentsInChildren<Renderer>(true))
+                foreach (var mm in r.sharedMaterials)
+                    if (mm != null) { BrawlCircuit.Render.Looks.Apply(mm, "painted"); mm.SetFloat("_Outline", 0); }
+        }
+
+        // Koko's break: the canister clinks down at his feet, then the white pop (the sim's stun lands at once; the
+        // canister is only up for a few frames before it)
         void Flashbang(int port, float x, float y)
         {
             float h = HeightOf(port);
             var fighter = FxFighter(port);
             float floorY = fighter != null ? (float)fighter.y : y;
             GameObject can = null;
-            if (!canisterTried)
-            {
-                canisterTried = true;
-                string path = Path.Combine(Application.streamingAssetsPath, "models", "props", "flashbang-canister.glb");
-                if (File.Exists(path))
-                {
-                    canisterAsset = GlbLoader.Load(path, (tex, col) => Mats.Model(col, tex));
-                    if (canisterAsset != null)
-                        foreach (var r in canisterAsset.template.GetComponentsInChildren<Renderer>(true))
-                            foreach (var mm in r.sharedMaterials)
-                                if (mm != null) { BrawlCircuit.Render.Looks.Apply(mm, "painted"); mm.SetFloat("_Outline", 0); }
-                }
-            }
+            CanisterModel();
             if (canisterAsset != null && root != null)
             {
                 can = canisterAsset.Instantiate(root);

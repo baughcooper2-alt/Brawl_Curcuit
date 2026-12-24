@@ -3378,6 +3378,7 @@ namespace BrawlCircuit.View
 
         public void Update(float dtFrames)
         {
+            SheetLoader.Pump();
             PlaceKoLayer();
             PlayRequests(); // the steps' puffs and the swing smears FighterView asked for (EffectsView.Movement.cs)
             UpdateBreakerFx(dtFrames); // Donny's volcano, Aang's Avatar State (EffectsView.Breaker.cs)

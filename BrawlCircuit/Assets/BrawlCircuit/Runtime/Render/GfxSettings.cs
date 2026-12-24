@@ -235,7 +235,9 @@ namespace BrawlCircuit.Render
             QualitySettings.realtimeReflectionProbes = false;
             QualitySettings.lodBias = 1.5f;
             QualitySettings.skinWeights = SkinWeights.FourBones;
-            QualitySettings.maxQueuedFrames = 1; // (a frame less of input lag: GameLoop)
+            // The graphics card draws one frame while the game works out the next. (With 1, meant to save a frame of input lag,
+            // each waited for the other: 8 ms of game and 9 of drawing made a 17 ms frame, so 60 Hz fell to 30.)
+            QualitySettings.maxQueuedFrames = 2;
             UnityEngine.InputSystem.InputSystem.pollingFrequency = 120; // (polled pads, XInput, read twice a tick: less input jitter)
             // --- pacing ---
             QualitySettings.vSyncCount = s.vsync ? 1 : 0;

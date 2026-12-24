@@ -164,3 +164,34 @@ stage once into a small cube when a match loads, for metal. Fine creases darken 
 
 Render cost on High, same machine as above, ms: arena 12.0, aurora 9.8, canopy 11.1, moonreed 11.0, nightshift 12.1,
 redrock 12.7, tidebreak 10.3, proving 8.7. Arena on Ultra: 17.3, just over the 16.7 that 60 FPS allows.
+
+## Frame rate (2026-12-24)
+
+The target is 60 FPS as the minimum: every frame within 16.67 ms, not just the average. Measure it in a release build with
+`-bcbench` (how to use it: the top of `Runtime/Render/Benchmark.cs`), alone on the machine. i3-10100F, GTX 1650, 1920x1080,
+High, four computer fighters, no vsync, 18 s a stage:
+
+| stage | average FPS | 1% low | frames over 16.67 ms |
+|---|---|---|---|
+| proving | 172 | 134 | 0 of 3099 |
+| canopy | 117 | 80 | 1 of 2097 |
+| nightshift | 138 | 118 | 0 of 2488 |
+| redrock | 137 | 119 | 0 of 2461 |
+| moonreed | 121 | 106 | 0 of 2182 |
+| aurora | 132 | 107 | 0 of 2378 |
+| tidebreak | 136 | 114 | 0 of 2444 |
+| arena_v2 | 111 | 96 | 8 of 2001 |
+
+Before, arena_v2 ran at 41-49 FPS with every frame over. The arena's 8 were one burst of a quarter second; run again it had 0
+to 3, and aurora had such a burst instead (5 frames, the worst 58 ms). Its cause isn't known.
+
+What made the difference: each part's triangles put in a good order at load (`mesh.Optimize`), two frames in flight
+(`maxQueuedFrames` 2: up to one more frame of input lag), code compiled at start (`CodeWarmup`), effect pictures unpacked in
+the background (`SheetLoader`), effects, HUD and props made ready before the match, only the last three stages kept in memory,
+and the HUD gone through once a frame, not twice (`useGUILayout`).
+
+Still open:
+- **With vsync on** (the default) a few frames are shown for two refreshes (33 ms): 0 to 13 in a 30-35 s match on canopy, 59.7-60
+  FPS on average. Processor time roughly doubles around them; the graphics card's doesn't. A higher process priority, exclusive
+  full screen and 3 frames in flight made no clear difference.
+- **A stage's first load takes 9-12 s**, about 7 of them compressing its textures (`tex.Compress`), as before this work.

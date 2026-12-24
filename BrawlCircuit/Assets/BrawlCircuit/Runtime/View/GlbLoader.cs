@@ -127,6 +127,27 @@ namespace BrawlCircuit.View
             return go;
         }
 
+        // Its model, meshes, materials and textures out of memory (nothing made from it may be in use any more).
+        public void Release()
+        {
+            if (template == null) return;
+            var gone = new HashSet<UnityEngine.Object>();
+            foreach (var r in template.GetComponentsInChildren<Renderer>(true))
+            {
+                var mesh = r is SkinnedMeshRenderer smr ? smr.sharedMesh : r.GetComponent<MeshFilter>()?.sharedMesh;
+                if (mesh != null) gone.Add(mesh);
+                foreach (var m in r.sharedMaterials)
+                {
+                    if (m == null || !gone.Add(m)) continue;
+                    foreach (int id in m.GetTexturePropertyNameIDs()) if (m.GetTexture(id) is Texture2D t && t != null) gone.Add(t);
+                }
+            }
+            gone.Remove(Texture2D.whiteTexture);
+            foreach (var o in gone) UnityEngine.Object.Destroy(o);
+            UnityEngine.Object.Destroy(template);
+            template = null;
+        }
+
         public GlbClip Clip(string name)
         {
             foreach (var c in clips) if (c.name == name) return c;
@@ -387,6 +408,7 @@ namespace BrawlCircuit.View
                     else if (sceneryBumped.Contains(materialIndex) && mesh.uv.Length == mesh.vertexCount &&
                              mesh.normals.Length == mesh.vertexCount && mesh.tangents.Length != mesh.vertexCount)
                         mesh.RecalculateTangents();
+                    mesh.Optimize(); // (its triangles in an order the graphics card draws with the least repeated work: the picture is the same)
                     var pgo = new GameObject(nodeGo[i].name + "_p" + pi++);
                     if (skinIdx >= 0)
                     {

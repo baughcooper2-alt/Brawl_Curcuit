@@ -28,6 +28,7 @@ namespace BrawlCircuit.View
                 case "echo": return new FaceKind { jaw = 36, lidU = 58, lidD = 30, look = 12, cocky = 0.7f, fierce = 0.2f, sour = 2 };
                 case "kaiser": return new FaceKind { jaw = 30, lidU = 75, lidD = 20, look = 14, cocky = 0, fierce = 0.8f, sour = 1 };
                 case "grudge": return new FaceKind { jaw = 28, lidU = 62, lidD = 30, look = 12, cocky = 0.2f, fierce = 1, sour = 1 };
+                case "kroakus": return new FaceKind { jaw = 18, lidU = 68, lidD = 28, look = 12, cocky = 0.6f, fierce = 0.4f, sour = 1.2f };
                 default: return new FaceKind { jaw = 22, lidU = 62, lidD = 28, look = 12, cocky = 0.3f, fierce = 0.3f, sour = 1 };
             }
         }

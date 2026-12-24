@@ -67,6 +67,8 @@ objs = []
 for name, painter, v, f, tris, w in sculpt.parts():
     o = make(name, v, f, tris)
     o['painter'], o['weights'] = painter, w
+    if painter in getattr(rig, 'SHARP', {}):          # (blades and the like keep their edges)
+        o.data.set_sharp_from_angle(angle=np.radians(rig.SHARP[painter]))
     objs.append(o)
     o.data.calc_loop_triangles()
     log(name, len(o.data.loop_triangles))

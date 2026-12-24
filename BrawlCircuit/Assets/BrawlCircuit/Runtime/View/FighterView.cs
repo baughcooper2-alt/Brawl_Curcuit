@@ -2684,6 +2684,7 @@ namespace BrawlCircuit.View
             if (isModel) react.Apply(f, time); // the hit reaction on top of everything that posed the bones
             if (isModel) UpdateFace(f, time, dtFrames); // what their face shows (FighterView.Face.cs)
             if (isModel) UpdateSprings(f, dtFrames); // loose parts (a tail, backpack arms) swinging behind, over everything
+            if (isModel) UpdateLooseCloth(f, time, dtFrames); // headbands, sashes, skirts, chains (FighterView.Cloth.cs)
             if (isModel) UpdateCloth(f, dtFrames);
             if (isModel) UpdateTrail(f, dtFrames);
             if (isModel) UpdateCharge(f, dtFrames);

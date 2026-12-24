@@ -91,6 +91,8 @@ def torso(p):
     D, H = {'root': np.eye(3)}, {'root': A(0, 0, 0)}
 
     def child(n, R, move=A(0, 0, 0)):
+        if n not in PARENT:                             # (no ears, or a jaw that comes with the face)
+            return
         q = PARENT[n]
         D[n] = D[q] @ R
         H[n] = H[q] + D[q] @ (REST[n] - REST[q] + move)

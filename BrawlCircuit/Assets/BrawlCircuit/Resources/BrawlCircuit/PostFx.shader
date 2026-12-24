@@ -30,6 +30,7 @@ Shader "BrawlCircuit/PostFx"
         float4 _FogParams, _Shaft, _LutParams;
         fixed4 _FogColor, _ShaftColor, _ShadowTint, _HighTint;
         float _Tone, _Sharpen;
+        float _Hdr; // 1: the picture holds light above white (a look stage): it rolls off toward white here instead of clipping
         float4 _Lift, _InvGamma, _Gain; // a look's curves (_Gain.w: on)
         float SceneDepth(float2 uv2) { return LinearEyeDepth(SAMPLE_DEPTH_TEXTURE(_CameraDepthTexture, uv2)); }
         // a colour through a lookup strip: N slices of N x N (blue picks the slice), green up each slice
@@ -82,8 +83,9 @@ Shader "BrawlCircuit/PostFx"
             #pragma fragment frag
             fixed4 frag (v2f i) : SV_Target
             {
-                float3 c = Box4(_MainTex, i.uv, _MainTex_TexelSize.xy).rgb;
+                float3 c = max(Box4(_MainTex, i.uv, _MainTex_TexelSize.xy).rgb, 0);
                 float br = max(c.r, max(c.g, c.b));
+                if (_Hdr > 0) { c *= min(1, 1.4 / max(br, 1e-4)); br = min(br, 1.4); } // (stacked effects: no runaway glow)
                 float thr = _Params.x, knee = _Params.y * thr;
                 float soft = clamp(br - thr + knee, 0, 2 * knee);
                 soft = soft * soft / (4 * knee + 1e-4);
@@ -152,6 +154,7 @@ Shader "BrawlCircuit/PostFx"
                     c.b = tex2D(_MainTex, uv - float2(0.006 * _Fx.w, 0)).b;
                     c *= 1 - 0.14 * _Fx.w * step(0.5, frac(i.uv.y * _ScreenParams.y * 0.25));
                 }
+                if (_Hdr > 0) c = max(c, 0);
                 if (_Params.w > 0.5)
                 {
                     float occ = tex2D(_AoTex, uv).r; // 1 open, 0 fully shaded
@@ -177,7 +180,14 @@ Shader "BrawlCircuit/PostFx"
                 c = lerp(float3(l, l, l), c, _GradeA.z);                              // saturation
                 c = lerp(c, 1, _GradeB.x * (1 - saturate(l * 2)));                    // lift: the blacks up a little
                 if (_Gain.w > 0) c = pow(max(c * _Gain.rgb + _Lift.rgb * (1 - c), 0), _InvGamma.rgb); // lift / gamma / gain
-                if (_GradeB.z > 0) c = lerp(c, Shoulder(c, 0.86), _GradeB.z);         // shoulder
+                if (_Hdr > 0)                                                         // the roll-off: hot light pales toward white, softly
+                {
+                    float hot = max(c.r, max(c.g, c.b));
+                    c = lerp(c, hot.xxx, 0.08 * saturate((hot - 1.1) * 0.5));
+                    // half by its strongest channel (keeps the hue), half each channel by itself (gold brightens to yellow, not orange)
+                    c = lerp(c * Shoulder(hot.xxx, 0.8).r / max(hot, 1e-4), Shoulder(c, 0.8), 0.5);
+                }
+                else if (_GradeB.z > 0) c = lerp(c, Shoulder(c, 0.86), _GradeB.z);    // shoulder
                 float2 q = (i.uv - 0.5) * float2(_GradeB.w, 1) * 1.15;
                 c *= 1 - _GradeB.y * smoothstep(0.55, 1.45, length(q));              // vignette
                 if (_Tone > 0)                                                        // split toning: the stage's colours

@@ -23,6 +23,7 @@ namespace BrawlCircuit.View
             else if (stage.scenery != null) scenery = new SceneryStage(root.transform, stage);
             if (stage.glass != null && !stage.battlefieldForm) glass = new GlassWalls(root.transform, stage, scenery); // (Titans Tower: Inside's windows)
             lighting = new StageLighting(stage); // (the fighters lit by the stage: its rim, and a living stage's painted light)
+            if (stage.look != null && scenery != null) reflection = new StageReflection(scenery); // (the stage mirrored in the fighters' metal)
             atmosphere = new StageAtmosphere(root.transform, stage); // (motes, weather, cloud shadows)
             const float depth = 34;
             var deck = Mats.Toon(Mats.Hex(stage.deck));
@@ -405,6 +406,7 @@ namespace BrawlCircuit.View
         public readonly GlassWalls glass;
         public readonly StageLighting lighting;
         public readonly StageAtmosphere atmosphere;
+        readonly StageReflection reflection;
         // this tick's sim events the stage itself shows (cracks in its glass, the living Security Office's vents kicking)
         public void OnEvents(SimWorld world) { glass?.OnEvents(world); living?.OnEvents(world); }
         // The stage's opening before the entrances (the Hidden Leaf's Gaara, Titans Tower's island rising): a living stage's
@@ -450,6 +452,7 @@ namespace BrawlCircuit.View
         public void Destroy()
         {
             lighting?.Release();
+            reflection?.Release();
             atmosphere?.Release();
             living?.Release();
             scenery?.Release();

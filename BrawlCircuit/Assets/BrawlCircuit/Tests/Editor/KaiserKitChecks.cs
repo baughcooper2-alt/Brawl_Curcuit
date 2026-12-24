@@ -236,10 +236,10 @@ namespace BrawlCircuit.Tests
                 var w = World(60, true, 3);
                 var a = w.fighters[0];
                 var b = w.fighters[1];
-                a.surge = 100;
-                Drive(w, 1, k => I(level == 2 ? 1 : 0, level == 1 ? -1 : 0, Btn.Amp));
+                a.surge = level * SimWorld.SurgeBar + 5;
+                Drive(w, 1, k => I(0, 0, Btn.Amp));
                 if (a.move != "super" + level) return $"SUPER {level} didn't start ({a.move})";
-                if (Math.Abs(a.surge - (100 - level * SimWorld.SurgeBar)) > 0.01) return $"SUPER {level} cost {100 - a.surge}";
+                if (Math.Abs(a.surge - 5) > 0.02) return $"SUPER {level} left {a.surge}, not 5";
                 for (int k = 0; k < 40 && a.droneLeft == 0; k++) Run(w, 1);
                 if (a.droneLeft == 0) return "no drone";
                 int up = 0;

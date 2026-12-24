@@ -367,7 +367,7 @@
     },
     "fog": {
       "color": "#2a2c5c",
-      "near": 330,
+      "near": 320,
       "far": 1300,
       "amount": 0.36,
       "heightTop": -130.0,
@@ -407,6 +407,22 @@
         1.0,
         1.0
       ]
+    },
+    "back": {
+      "near": 90,
+      "far": 320,
+      "saturation": 0.74,
+      "contrast": 0.74,
+      "dim": 0.86,
+      "tone": "#33386a",
+      "crowd": 0.8,
+      "soft": 0.7,
+      "sky": 0.9
+    },
+    "bounce": {
+      "color": "#7f86d8",
+      "amount": 0.42,
+      "height": 40
     }
   }
 }

@@ -145,3 +145,22 @@ Shots: `BrawlCircuit/Captures/LookCheck/` (`before_*`, `after_*`; the folder is 
 Not done yet: a play-test in a real match (moving camera, hits, a settings change mid-match, menu → match → menu);
 tuning by eye on a monitor; Proving's deck is still a fairly saturated blue (lower `ambient.sky` or `set.shade` to
 calm it).
+
+## Second pass (2026-12-24): calm backgrounds, light with range, stage light on fighters
+
+New in the `look` block (all optional):
+
+- `back` {near, far, saturation, contrast, dim, tone, crowd, soft, sky}: the set fades from full strength at `near` to
+  these values at `far`. `crowd` dims the crowd further, `soft` reads blurrier textures far away.
+- `bounce` {color, amount, height}: the floor's colour lighting fighters from below, fading out by `height`.
+
+How it is drawn: `Toon` and `SceneryLit` add their lights up in linear and encode back. On High and Ultra, with
+post-processing on, the match camera keeps values above white and `PostFx` rolls them off (half by the strongest channel, half
+each channel alone: all by the strongest turned gold orange, all alone washed it out). `StageReflection` films the
+stage once into a small cube when a match loads, for metal. Fine creases darken from the normal map.
+
+**The HDR format is R11G11B10** (Graphics settings, all three tiers): about 2 ms cheaper than the 16-bit one here. It has
+**no alpha**, so any camera with a see-through background must set `allowHDR = false` (results, pedestals).
+
+Render cost on High, same machine as above, ms: arena 12.0, aurora 9.8, canopy 11.1, moonreed 11.0, nightshift 12.1,
+redrock 12.7, tidebreak 10.3, proving 8.7. Arena on Ultra: 17.3, just over the 16.7 that 60 FPS allows.

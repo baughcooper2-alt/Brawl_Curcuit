@@ -123,6 +123,9 @@ namespace BrawlCircuit.View
 
         static readonly Dictionary<string, GlbAsset> models = new Dictionary<string, GlbAsset>();
 
+        readonly Render.StageLook backLook;
+        readonly float crowdDim = 1;
+
         public SceneryStage(Transform parent, StageDef stage)
         {
             cfg = stage.scenery;
@@ -132,6 +135,8 @@ namespace BrawlCircuit.View
             var my = Json.Arr(cfg, "mistY");
             mistY = my != null ? new Vector4((float)(double)my[0], (float)(double)my[1], 0, 0) : new Vector4(-110, -330, 0, 0);
             wind = Json.Obj(cfg, "wind") != null ? 0.6f : (float)Json.Num(cfg, "wind", 0.6);
+            backLook = Render.StageLook.Parse(stage.look); // (its "back" block: the sky and the crowd quieter than the fighters)
+            crowdDim = backLook?.backCrowd ?? 1;
             KeepDeck = Json.Bool(cfg, "keepDeck");
             OwnPlatforms = Json.Bool(cfg, "ownPlatforms") && !stage.battlefieldForm;
             OverBackdrop = Json.Bool(cfg, "overBackdrop");
@@ -217,7 +222,10 @@ namespace BrawlCircuit.View
                     mesh.SetTriangles(new[] { 0, 2, 1, 0, 3, 2 }, 0);
                     mesh.RecalculateBounds();
                     mesh.bounds = new Bounds(Vector3.zero, Vector3.one * 100000); // (never culled: it moves with the camera)
-                    cover = Show("Backdrop", mesh, NewCardMat(tex, q)).transform;
+                    var skyMat = NewCardMat(tex, q);
+                    float sd = backLook?.backSky ?? 1;
+                    skyMat.color = new Color(sd, sd, sd, 1);
+                    cover = Show("Backdrop", mesh, skyMat).transform;
                 }));
             }
             else if (sky != null)
@@ -770,6 +778,7 @@ namespace BrawlCircuit.View
                 var sheet = CrowdSheet(pattern, v);
                 if (sheet == null) continue;
                 mat.mainTexture = sheet;
+                mat.SetFloat("_Crowd", crowdDim);
                 var scale = new Vector2(crowdContent.width / crowdCols, crowdContent.height / crowdRows);
                 crowd.Add((mat, scale, (n * 0.61f) % 1.3f));
                 n++;
@@ -900,6 +909,9 @@ namespace BrawlCircuit.View
             beamCone.RecalculateBounds();
             return beamCone;
         }
+
+        // The set dressed for one still picture of it (StageReflection), before the match's first frame.
+        public void Pose(Camera cam) { UpdateCrowd(0); UpdateCover(cam); }
 
         public void Update(float time, Camera cam)
         {

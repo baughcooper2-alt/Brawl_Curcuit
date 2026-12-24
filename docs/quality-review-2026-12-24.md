@@ -77,3 +77,19 @@ pay for themselves, for example by simplifying the crowd.
 - https://scanmountgoat.github.io/Smush-Material-Research/
 - https://nintendoeverything.com/analyzing-the-art-style-of-every-smash-game/
 - https://www.gameshub.com/news/features/multiversus-interview-relaunch-2024-2640479/
+
+## Update: fixes 1, 2 and 4 are in (same day)
+
+Same camera, High, before → after:
+
+| Stage | Behind the fighters: light | detail | Pure white in the picture |
+|---|---|---|---|
+| Brawl Circuit arena | 0.26 → 0.20 | 0.026 → 0.013 | 0% → 0% |
+| Canopy Outpost | 0.64 → 0.48 | 0.032 → 0.016 | 3.0% → 0% |
+| Nightshift | 0.34 → 0.27 | 0.022 → 0.013 | 0.5% → 0% |
+| Redrock | 0.56 → 0.45 | 0.026 → 0.014 | 1.9% → 0% |
+| Tidebreak | 0.52 → 0.43 | 0.026 → 0.013 | 1.3% → 0% |
+| Moonreed | 0.46 → 0.39 | 0.026 → 0.016 | 0.9% → 0% |
+
+Creases on High come from the texture's fine relief only; contact shading between body parts is still Ultra only.
+Still open: 3 (smoother fighters), 5 (quieter floors), 6 (idle poses), 7 (hit freeze).

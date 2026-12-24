@@ -215,7 +215,7 @@
       "color": "#7fa6b2",
       "near": 440,
       "far": 1500,
-      "amount": 0.42,
+      "amount": 0.38,
       "heightTop": -150.0,
       "heightBottom": -330.0,
       "heightAmount": 0.5,
@@ -253,6 +253,22 @@
         1.0,
         1.0
       ]
+    },
+    "back": {
+      "near": 90,
+      "far": 320,
+      "saturation": 0.82,
+      "contrast": 0.74,
+      "dim": 0.85,
+      "tone": "#4c7a80",
+      "crowd": 0.82,
+      "soft": 0.7,
+      "sky": 0.9
+    },
+    "bounce": {
+      "color": "#9cb0b4",
+      "amount": 0.4,
+      "height": 40
     }
   }
 }

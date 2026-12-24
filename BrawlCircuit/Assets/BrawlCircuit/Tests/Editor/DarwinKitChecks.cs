@@ -260,13 +260,45 @@ namespace BrawlCircuit.Tests
             Run(w2, 50);
             if (t.y - y0 < 15) return "the twin disc didn't lift them: " + (t.y - y0);
 
-            // held down: SUPER 1 even with 2 bars, the other saved
-            var w3 = World(c => { c.surge = true; c.supers = true; });
-            var c3 = w3.fighters[0];
-            Run(w3, 30);
-            c3.surge = SimWorld.SurgeBar * 2.1;
-            Drive(w3, 1, k => I(0, -1, Btn.Amp | Btn.Grab));
-            if (c3.move != "super1" || w3.SurgeBars(c3) != 1) return "down + both bumpers didn't play SUPER 1 and keep a bar (" + c3.move + ")";
+            return null;
+        }
+
+        // The right trigger + A (Btn.Super, with the shield and attack those two also are): the best super filled, whichever way
+        // the stick is and whichever button came first, and only its bars; no bars: nothing spent; never out of a hit.
+        public static string SuperButton()
+        {
+            const int Trigger = Btn.Shield, Both = Btn.Shield | Btn.Attack | Btn.Super;
+            var breaker = GameData.Character("darwin").breaker.move;
+            foreach (var (bars, want, left) in new[] { (1.5, "super1", 0.5), (2.5, "super2", 0.5), (3.0, breaker, 0.0) })
+                foreach (var (lx, ly) in new[] { (0.0, 0.0), (1.0, 0.0), (0.0, -1.0) })
+                    foreach (int first in new[] { 0, Trigger, Btn.Attack })
+                        foreach (bool air in new[] { false, true })
+                        {
+                            var w = World(c => { c.surge = true; c.supers = true; });
+                            var a = w.fighters[0];
+                            Run(w, 30);
+                            if (air) { Drive(w, 14, k => I(0, 0, k < 8 ? Btn.Jump : 0)); if (a.grounded) return "never left the floor"; }
+                            a.surge = SimWorld.SurgeBar * bars;
+                            string how = $"{bars} bars, stick ({lx}, {ly}), {(first == 0 ? "together" : first == Trigger ? "trigger first" : "A first")}{(air ? ", in the air" : "")}";
+                            if (first != 0) Drive(w, 2, k => I(lx, ly, first));
+                            Drive(w, 1, k => I(lx, ly, Both));
+                            if (a.move != want) return how + ": " + a.state + " " + a.move + ", not " + want;
+                            if (Math.Abs(a.surge - SimWorld.SurgeBar * left) > 0.5) return how + $": {a.surge:0.0} left";
+                        }
+            var w1 = World(c => { c.surge = true; c.supers = true; });
+            var b = w1.fighters[0];
+            Run(w1, 30);
+            b.surge = SimWorld.SurgeBar * 0.8;
+            Drive(w1, 1, k => I(0, 0, Both));
+            if (b.state == FState.SPECIAL || b.surge < SimWorld.SurgeBar * 0.8) return "it did something with no bar filled";
+            var w2 = World(c => { c.surge = true; c.supers = true; });
+            var h = w2.fighters[0];
+            Run(w2, 30);
+            h.surge = SimWorld.SurgeBar * 2.5;
+            h.EnterState(FState.HITSTUN);
+            h.hitstun = 30;
+            Drive(w2, 1, k => I(0, 0, Both));
+            if (w2.SurgeBars(h) != 2) return "mashing it out of a hit spent the bars";
             return null;
         }
 
@@ -380,7 +412,8 @@ namespace BrawlCircuit.Tests
             yield return ("darwin: the rock volley pops a rock about two heights up, breaking where it lands", RockVolley);
             yield return ("darwin: the thrown banana gun is picked back up, or broken and back 3 s later", BananaGun);
             yield return ("darwin: gauntlets build in 2 s (kept if stopped), hit 1.35x, break on the fifth punch, shield cancels", Gauntlets);
-            yield return ("darwin: SUPERS mode disc trap stuns 3 s, twin discs hold and lift, down saves bars", Supers);
+            yield return ("darwin: SUPERS mode disc trap stuns 3 s, twin discs hold and lift", Supers);
+            yield return ("darwin: right trigger + A plays the best super filled, from any press order, for its bars only", SuperButton);
             yield return ("darwin: the portal catches them 5 heights ahead, the lair, then a launch", Portal);
             yield return ("darwin: the neutral air forcefield has a 1 s lockout", NairLockout);
             yield return ("darwin: Exposed Cortex 1.3x on the head; Eureka stacks spent on a strike", CortexAndEureka);

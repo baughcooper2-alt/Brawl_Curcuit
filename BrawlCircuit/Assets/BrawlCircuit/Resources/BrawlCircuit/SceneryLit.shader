@@ -46,6 +46,7 @@ Shader "BrawlCircuit/SceneryLit"
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull (Front: an inverted-hull outline)", Float) = 0
         _Glow ("Self-lit (a glow_ part, under a look profile)", Float) = 0
         _Alpha ("Opacity (a glass_ part: SceneryStage makes it blended)", Range(0,1)) = 1
+        _Crowd ("Light kept (the crowd, under a look profile)", Range(0,1)) = 1
         [HideInInspector] _SrcBlend ("", Float) = 1
         [HideInInspector] _DstBlend ("", Float) = 0
         [HideInInspector] _ZWrite ("", Float) = 1
@@ -79,6 +80,10 @@ Shader "BrawlCircuit/SceneryLit"
             // a stage's look profile (StageLighting)
             float _BC_Look;
             float4 _BC_FillLight, _BC_FillDir, _BC_ShadowTint, _BC_LookSet, _BC_LookFog, _BC_LookFogColor, _BC_LookHeight, _BC_LookGlow, _BC_LookGlowBand;
+            // the background, quieter than the fighters (z near, z far, colour kept, contrast kept; the tone its contrast
+            // closes in on, a light kept; x: texture detail softened, mip levels), the crowd dimmer still (_Crowd)
+            float4 _BC_LookBack, _BC_LookBackTone, _BC_LookBackSoft;
+            float _BC_Smooth, _Crowd;
             float4 _SwayY;
             // a stage's moving spotlights (StageSpots): diffuse light by the surface's facing (toon: stepped; wrap: half-lambert), and through
             // rimOut a rim on the edges turned toward them
@@ -135,7 +140,8 @@ Shader "BrawlCircuit/SceneryLit"
             }
             fixed4 frag (v2f i, fixed facing : VFACE) : SV_Target
             {
-                fixed4 t4 = tex2D(_MainTex, i.uv);
+                float back = _BC_Look > 0.5 && _BC_LookBack.y > 0 ? smoothstep(_BC_LookBack.x, _BC_LookBack.y, i.wp.z) : 0;
+                fixed4 t4 = tex2Dbias(_MainTex, float4(i.uv, 0, back * _BC_LookBackSoft.x));
                 if (_Cutoff > 0) clip(t4.a - _Cutoff);
                 fixed3 t = t4.rgb * _Color.rgb;
                 float face = facing > 0 ? 1 : -1;
@@ -170,6 +176,8 @@ Shader "BrawlCircuit/SceneryLit"
                     float3 fill = _BC_FillLight.rgb * saturate(dot(n, _BC_FillDir.xyz) * 0.6 + 0.4); // (wrapped: the far side too, softly)
                     float3 shadeMul = lerp(float3(1, 1, 1), _BC_ShadowTint.rgb, _BC_ShadowTint.a * (1 - k));
                     float3 light = _LightColor0.rgb * k + (amb + fill) * shadeMul;
+                    // the lights added up as light, not as screen brightness: an even fall from lit to shaded, no burnt tops
+                    if (_BC_Smooth > 0) light = pow(max(pow(_LightColor0.rgb, 2.2) * k + pow(max((amb + fill) * shadeMul, 0), 2.2), 1e-5), 1 / 2.2);
                     shadeAmt = _Glow > 0.5 ? 0.12 : (_BC_LookSet.x >= 0 ? _BC_LookSet.x : _Shade);
                     c = lerp(t * _Warm.rgb, t * light, shadeAmt);
                     float3 spotRim; // (a pool of spotlight on the deck and the field; not on self-lit parts)
@@ -221,6 +229,14 @@ Shader "BrawlCircuit/SceneryLit"
                     float spec = pow(saturate(dot(n, normalize(lightDir + v))), 60) * atten;
                     c += (_BC_LookFogColor.rgb * fres * 0.6 + _LightColor0.rgb * spec * 0.5) * _BC_LookSet.y * up * (1 - _Glow);
                     // the air: haze by depth behind the fighters, height fog below the set, a glow band at a height
+                    if (back > 0)
+                    {
+                        float w = back * (1 - 0.55 * _Glow); // (lamps and screens keep more of theirs)
+                        float bl = dot(c, float3(0.299, 0.587, 0.114));
+                        float3 b = lerp(bl.xxx, c, _BC_LookBack.z);
+                        b = lerp(_BC_LookBackTone.rgb, b, _BC_LookBack.w) * _BC_LookBackTone.a;
+                        c = lerp(c, b, w) * lerp(1, _Crowd, back);
+                    }
                     float hz = saturate((i.wp.z - _BC_LookFog.x) / (_BC_LookFog.y - _BC_LookFog.x));
                     hz = hz * (2 - hz) * _BC_LookFog.z;
                     float hf = saturate((_BC_LookHeight.x - i.wp.y) / (_BC_LookHeight.x - _BC_LookHeight.y));

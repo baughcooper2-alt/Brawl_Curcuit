@@ -25,7 +25,7 @@ namespace BrawlCircuit.Sim
 
     public static class BI
     {
-        public const int Attack = 0, Special = 1, Jump = 2, Shield = 3, Grab = 4, Taunt = 5, Amp = 6;
+        public const int Attack = 0, Special = 1, Jump = 2, Shield = 3, Grab = 4, Taunt = 5, Amp = 6, Super = 7;
     }
 
     public class PendingLaunch
@@ -332,8 +332,8 @@ namespace BrawlCircuit.Sim
         public bool tapJump;
         public bool cStickTilt;          // the right stick does tilts on the ground (Smash's "Right Stick: Tilt Attack")
         public InputFrame input, prevInput;
-        public int[] buf = { NEVER, NEVER, NEVER, NEVER, NEVER, NEVER, NEVER };
-        public int[] bufSmashX = new int[7], bufSmashY = new int[7];
+        public int[] buf = { NEVER, NEVER, NEVER, NEVER, NEVER, NEVER, NEVER, NEVER };
+        public int[] bufSmashX = new int[8], bufSmashY = new int[8];
         public int xSinceNeutral, ySinceNeutral, smashXAge = NEVER, smashXDir, smashYAge = NEVER, smashYDir, downCrossAge = NEVER,
             cAge = NEVER, cDirX, cDirY, shieldPressAge = NEVER;
         public bool techEligible = true;

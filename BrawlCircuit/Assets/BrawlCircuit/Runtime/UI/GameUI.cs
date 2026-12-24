@@ -842,9 +842,10 @@ namespace BrawlCircuit
         // A button's glyph (ui/kit/prompts/<family>-<button>.png) by what it does in the game's own (Xbox) names: a b x y,
         // lb rb lt rt, start select, ls rs, dpad-up / -down / -left / -right. Null: no controller or no picture.
         // (Nintendo pads confirm with A on the right: the game maps it there, so A / B are A / B on every family.)
-        Texture2D Glyph(string button)
+        Texture2D Glyph(string button) => Glyph(button, GlyphFamily());
+
+        Texture2D Glyph(string button, string fam)
         {
-            string fam = GlyphFamily();
             if (fam == null) return null;
             string n = button.ToLowerInvariant();
             if (fam == "ps")

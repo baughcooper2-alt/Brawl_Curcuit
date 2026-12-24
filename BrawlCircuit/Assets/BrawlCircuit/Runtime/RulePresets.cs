@@ -18,9 +18,9 @@ namespace BrawlCircuit
         public bool timed;          // a TIME battle (most KOs when time's up wins), else a STOCK battle
         public int stocks = 3;      // a stock battle's stocks
         public int minutes;         // the time limit (a time battle: 1 and up; a stock battle: 0 = none)
-        public bool surge;          // the Surge Meter and its Circuit Breaker
+        public bool surge = true;   // the Surge Meter and its Circuit Breaker
         public int surgeSpeed = 1;  // ...how fast it fills: SurgeSpeeds
-        public int meterMode;       // ...what its bars buy: MeterModeNames (0 CLASSIC: amplified specials, combo break, breaker; 1 SUPERS)
+        public int meterMode = 1;   // ...what its bars buy: MeterModeNames (0 CLASSIC: amplified specials, combo break, breaker; 1 SUPERS)
         public int launchTenths = 10; // every launch x this / 10 (LAUNCH RATE)
         public int movement = DefaultMovement; // MOVEMENT: the movement / jump / hitlag preset (Sim MovementFeel; 0 CLASSIC)
 
@@ -28,7 +28,7 @@ namespace BrawlCircuit
         // before MOVEMENT, and ones saved on the default of their day (FLOW, the fourth; before it the third) play it.
         public const int DefaultMovement = 4;
         const int FlowMovement = 3, FastMovement = 2;
-        const string FlowMark = "flow", SnapMark = "snap"; // (the save's 10th field: which was the default when it was saved)
+        const string FlowMark = "flow", SnapMark = "snap", SupersMark = "supers"; // (the save's 10th field: which was the default when it was saved)
 
         public const int MaxStocks = 9, MaxMinutes = 10, MinLaunch = 5, MaxLaunch = 20;
         public static readonly string[] SurgeSpeedNames = { "SLOW", "NORMAL", "FAST" };
@@ -61,7 +61,7 @@ namespace BrawlCircuit
                                  + (surge ? (Supers ? " · SUPERS" : " · SURGE") : "") + (launchTenths != 10 ? " · " + LaunchRate.ToString("0.0") + "x" : "") + (movement != DefaultMovement ? " · " + MovementName : "");
 
         public string Serialize() => string.Join("\t", name, timed ? "1" : "0", stocks.ToString(), minutes.ToString(), surge ? "1" : "0",
-                                                 surgeSpeed.ToString(), launchTenths.ToString(), movement.ToString(), meterMode.ToString(), SnapMark);
+                                                 surgeSpeed.ToString(), launchTenths.ToString(), movement.ToString(), meterMode.ToString(), SupersMark);
 
         public static MatchRules Parse(string s)
         {
@@ -75,7 +75,8 @@ namespace BrawlCircuit
             if (p.Length > 7) int.TryParse(p[7], out r.movement); // (saved before MOVEMENT: the default)
             if (p.Length > 8) int.TryParse(p[8], out r.meterMode); // (saved before METER MODE: CLASSIC)
             string mark = p.Length > 9 ? p[9] : "";
-            if (mark != SnapMark && r.movement == (mark == FlowMark ? FlowMovement : FastMovement)) r.movement = DefaultMovement; // (the old default: the new one)
+            if (mark != SupersMark) { r.surge = true; r.meterMode = 1; } // (saved before the Surge Meter and SUPERS were the standard rules: on, once)
+            if (mark != SupersMark && mark != SnapMark && r.movement == (mark == FlowMark ? FlowMovement : FastMovement)) r.movement = DefaultMovement; // (the old default: the new one)
             r.Clamp();
             return r;
         }
@@ -120,8 +121,8 @@ namespace BrawlCircuit
             if (All.Count == 0)
             {
                 All.Add(new MatchRules { name = "STANDARD", stocks = Mathf.Clamp(oldStocks, 1, MatchRules.MaxStocks) });
-                All.Add(new MatchRules { name = "SURGE BRAWL", stocks = 3, surge = true });
-                All.Add(new MatchRules { name = "TIME BATTLE", timed = true, minutes = 3, surge = true });
+                All.Add(new MatchRules { name = "SURGE BRAWL", stocks = 3, surgeSpeed = 2 });
+                All.Add(new MatchRules { name = "TIME BATTLE", timed = true, minutes = 3 });
             }
             current = Mathf.Clamp(PlayerPrefs.GetInt("bc.rulesOn", 0), 0, All.Count - 1);
         }

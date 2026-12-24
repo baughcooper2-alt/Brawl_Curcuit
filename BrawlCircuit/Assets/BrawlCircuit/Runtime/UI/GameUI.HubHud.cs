@@ -8,6 +8,7 @@
 // Every value is read live from the match. The Move Lab arena keeps the old HUD. See docs/ui-guide.md.
 // =============================================================================
 using System.Collections.Generic;
+using BrawlCircuit.GameInput;
 using BrawlCircuit.Sim;
 using UnityEngine;
 
@@ -190,10 +191,19 @@ namespace BrawlCircuit
             {
                 var owner = world.SurgeOwner(f);
                 var names = SuperNames(owner, world);
-                bool word = net == "bcsn" && names == null;
+                if (names != null)
+                {
+                    int buy = SuperBuy(owner, world);
+                    SurgeSegments(look, new Rect(x + 634, y + 28, 246, 38), owner, world.SurgeReady(f), SuperLabels, Vector2.zero, buy);
+                    SuperLine(look, new Rect(x + 612, y + 78, 246, 36), i, names, buy);
+                }
+                else
+                {
+                bool word = net == "bcsn";
                 if (word) FitText(new Rect(x + 626, y + 40, 78, 38), "SURGE", 30, Color.white, TextAnchor.MiddleLeft);
                 float sx = word ? x + 712 : x + 636;
-                SurgeSegments(look, new Rect(sx, y + 42, x + 878 - sx, 33), owner, world.SurgeReady(f), names, new Vector2(-17, 40));
+                SurgeSegments(look, new Rect(sx, y + 42, x + 878 - sx, 33), owner, world.SurgeReady(f), null, new Vector2(-17, 40));
+                }
             }
             GUI.color = old;
             if (!gone && !HasKitState(id)) HudGauges(new Vector2(x + 150, y - 40), f, world);
@@ -221,7 +231,8 @@ namespace BrawlCircuit
             if (world.surge && !gone)
             {
                 var owner = world.SurgeOwner(f);
-                SurgeSegments(look, new Rect(x + 28, y + 129, 386, 24), owner, world.SurgeReady(f), SuperNames(owner, world), Vector2.zero);
+                bool supers = SuperNames(owner, world) != null;
+                SurgeSegments(look, new Rect(x + 28, y + 129, 386, 24), owner, world.SurgeReady(f), supers ? SuperLabels : null, Vector2.zero, supers ? SuperBuy(owner, world) : 0);
             }
             GUI.color = old;
             if (!gone && !HasKitState(id)) HudGauges(new Vector2(x + 60, y - 40), f, world);
@@ -231,6 +242,48 @@ namespace BrawlCircuit
         {
             var n = world.supers ? GameData.Character(owner.charId)?.supers?.names : null;
             return n != null && n.Length >= (int)Mech.SURGE_BARS ? new List<string>(n) : null;
+        }
+
+        static readonly List<string> SuperLabels = new List<string> { "SUPER 1", "SUPER 2", "ULT" };
+
+        // Which super the meter would play now (Sim/Engine/Meter.cs): 1, 2, 3 (the ultimate), 0 none yet.
+        static int SuperBuy(Fighter owner, SimWorld world) => world.SurgeReady(owner) ? 3 : Mathf.Min(2, world.SurgeBars(owner));
+
+        // Under the bars: the buttons (a player's own) and the move they'd play now; nothing filled yet: the first, in grey.
+        void SuperLine(NetLook look, Rect r, int i, List<string> names, int buy)
+        {
+            string name = names[Mathf.Max(0, buy - 1)];
+            if (buy == 0) { FitText(r, name, 25, A(look.soft, 0.6f), TextAnchor.MiddleCenter, false); return; }
+            var setup = i < game.players.Count ? game.players[i] : null;
+            var art = new List<Texture2D>();
+            string key = null;
+            if (setup != null && setup.control != "cpu")
+            {
+                string fam = PadFamily(setup.control);
+                if (fam != null) { art.Add(Glyph("rt", fam)); art.Add(Glyph("a", fam)); art.RemoveAll(t => t == null); }
+                else if (setup.control.StartsWith("kb")) key = KeyName((setup.control.StartsWith("kbB") ? Controllers.LayoutB : Controllers.LayoutA).amp[0]);
+            }
+            float gw = art.Count > 0 ? art.Count * 38 : key != null ? 40 : 0, size = 27;
+            while (size > 16 && TextWidth(name, (int)size) > r.width - gw - 6) size--;
+            float x = r.x + Mathf.Max(0, (r.width - gw - TextWidth(name, (int)size) - 8) / 2);
+            foreach (var t in art) { HTex(new Rect(x - 4, r.center.y - 21, 42, 42), t, Color.white, ScaleMode.ScaleToFit); x += 38; }
+            if (key != null)
+            {
+                Slant(new Rect(x, r.center.y - 15, 32, 30), SegLean, Color.white);
+                FitText(new Rect(x - 4, r.center.y - 15, 40, 30), key, 24, Hex("#0B1830"), TextAnchor.MiddleCenter, false);
+                x += 40;
+            }
+            FitText(new Rect(x, r.y, r.xMax - x + 6, r.height), name, size, buy == 3 ? HudGold : Color.white, TextAnchor.MiddleLeft);
+        }
+
+        // A player's controller as a glyph family (Glyph): null for the keyboard.
+        static string PadFamily(string control)
+        {
+            if (Controllers.IsJoyConPair(control)) return "nintendo";
+            if (!control.StartsWith("pad:") || !int.TryParse(control.Substring(4), out int id)) return null;
+            foreach (var d in Controllers.Pads())
+                if (d.deviceId == id) return Controllers.IsPlayStation(d) ? "ps" : Controllers.IsNintendo(d) ? "nintendo" : "xbox";
+            return null;
         }
 
         // P1 / CPU / the player's name tag, in their (or their team's) colour, standing on the panel: two of the same fighter stay apart.
@@ -292,8 +345,8 @@ namespace BrawlCircuit
 
         // The Surge Meter's bars: slanted lamps filling left to right. Each names what it buys: PWR 1 (an amplified special),
         // PWR 2 (the combo break), ULT (every bar: the Circuit Breaker), or the fighter's own supers. All full: gold, glowing.
-        // `under`: the names below the lamps, moved by this much; zero: inside them.
-        void SurgeSegments(NetLook look, Rect r, Fighter owner, bool ready, List<string> names, Vector2 under)
+        // `under`: the names below the lamps, moved by this much; zero: inside them. `buy`: the one a press would play now, ringed white.
+        void SurgeSegments(NetLook look, Rect r, Fighter owner, bool ready, List<string> names, Vector2 under, int buy = 0)
         {
             int n = Mathf.Max(1, (int)Mech.SURGE_BARS);
             const float gap = 7;
@@ -305,13 +358,14 @@ namespace BrawlCircuit
             {
                 var c = new Rect(r.x + b * (w + gap), r.y, w, r.height);
                 float fill = full ? 1 : Mathf.Clamp01((float)((owner.surge - b * bar) / bar));
-                bool lit = fill >= 0.999f;
+                bool lit = fill >= 0.999f, next = buy == b + 1;
                 var col = full && !look.boxed ? HudGold : look.seg; // (CAGE's stay red inside the gold)
                 Skewed(c, SegLean, () =>
                 {
                     var white = Tex(Color.white);
                     if (full) { HTex(Grow(c, 6), white, A(HudGold, 0.16f * glow)); HTex(Grow(c, 4), white, A(HudGold, 0.3f * glow)); }
-                    HTex(c, white, lit ? full ? look.boxed ? HudGold : new Color(1f, 0.95f, 0.72f) : look.frame : A(look.frame, 0.55f)); // the frame
+                    if (next) { HTex(Grow(c, 6), white, A(Color.white, 0.22f * glow)); HTex(Grow(c, 2.5f), white, Color.white); }
+                    HTex(c, white, next ? Color.white : lit ? full ? look.boxed ? HudGold : new Color(1f, 0.95f, 0.72f) : look.frame : A(look.frame, 0.55f)); // the frame
                     var inner = Grow(c, -2.5f);
                     HTex(inner, white, new Color(0.03f, 0.035f, 0.06f, 1)); HTex(inner, white, new Color(1, 1, 1, 0.1f));                                       // the dark lamp
                     if (fill <= 0) return;

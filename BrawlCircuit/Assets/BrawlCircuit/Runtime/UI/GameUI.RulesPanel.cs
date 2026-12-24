@@ -76,7 +76,7 @@ namespace BrawlCircuit
             if (Row("SURGE METER", OnOff(r.surge), "Fills as you fight, and pays for power moves.", true, r.surge ? 1 : 0) != 0) r.surge = !r.surge;
             r.surgeSpeed = Step(r.surgeSpeed, Row("SURGE SPEED", MatchRules.SurgeSpeedNames[r.surgeSpeed], "How fast the Surge Meter fills.", r.surge), 0, MatchRules.SurgeSpeedNames.Length - 1, true);
             r.meterMode = Step(r.meterMode, Row("METER MODE", MatchRules.MeterModeNames[r.meterMode],
-                r.Supers ? "Spend the meter on two supers and an ultimate." : "Spend the meter on stronger specials, combo breaks and the Circuit Breaker.", r.surge), 0, MatchRules.MeterModeNames.Length - 1, true);
+                r.Supers ? "Right trigger + A plays the best super you have filled." : "Spend the meter on stronger specials, combo breaks and the Circuit Breaker.", r.surge), 0, MatchRules.MeterModeNames.Length - 1, true);
             r.launchTenths = Step(r.launchTenths, Row("LAUNCH RATE", r.LaunchRate.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + "x", "How far hits send fighters flying. Higher means earlier KOs."), MatchRules.MinLaunch, MatchRules.MaxLaunch, true);
             r.movement = Step(r.movement, Row("MOVEMENT", r.MovementName, "How everyone runs, jumps and falls."), 0, Sim.MovementFeel.Presets.Count - 1, true);
             if (changed) r.Clamp();

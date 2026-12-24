@@ -280,6 +280,7 @@ namespace BrawlCircuit.View
             var go = new GameObject("Results winners");
             go.transform.SetParent(root.transform, false);
             winCam = go.AddComponent<Camera>();
+            winCam.allowHDR = false; // (its see-through background: the HDR format, R11G11B10, holds no alpha)
             winCam.clearFlags = CameraClearFlags.SolidColor;
             winCam.backgroundColor = new Color(0.02f, 0.05f, 0.15f, 1);
             winCam.fieldOfView = Fov;
@@ -296,6 +297,7 @@ namespace BrawlCircuit.View
             var go = new GameObject(name);
             go.transform.SetParent(root.transform, false);
             var cam = go.AddComponent<Camera>();
+            cam.allowHDR = false; // (its see-through background: the HDR format, R11G11B10, holds no alpha)
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = new Color(0, 0, 0, 0);
             cam.fieldOfView = Fov;

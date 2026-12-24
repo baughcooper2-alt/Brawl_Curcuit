@@ -38,6 +38,7 @@ namespace BrawlCircuit.Render
         static readonly int ToneId = Shader.PropertyToID("_Tone"), ShadowTintId = Shader.PropertyToID("_ShadowTint"), HighTintId = Shader.PropertyToID("_HighTint");
         static readonly int LutId = Shader.PropertyToID("_LutTex"), LutParamsId = Shader.PropertyToID("_LutParams");
         static readonly int ShaftTexId = Shader.PropertyToID("_ShaftTex"), ShaftId = Shader.PropertyToID("_Shaft"), ShaftColId = Shader.PropertyToID("_ShaftColor");
+        static readonly int HdrId = Shader.PropertyToID("_Hdr");
         static readonly int SharpenId = Shader.PropertyToID("_Sharpen");
         static readonly int LiftId = Shader.PropertyToID("_Lift"), GammaId = Shader.PropertyToID("_InvGamma"), GainId = Shader.PropertyToID("_Gain");
         // F8 in a match: the picture in black and white, to check it reads by light and dark alone (Sakurai's habit)
@@ -156,7 +157,12 @@ namespace BrawlCircuit.Render
             if (mat == null || !(bloom || grade || fxaa || ao)) { Graphics.Blit(src, dst); return; }
             var g = stage ?? StageGrade.Default;
             int w = src.width, h = src.height;
-            var fmt = src.format;
+            // an HDR picture (a look stage: Gfx.StageHdr): the glow keeps its range in a format no bigger than the plain one's;
+            // the grade brings everything back under white, so what comes after it is plain
+            bool hdr = src.format != RenderTextureFormat.ARGB32 && cam.allowHDR;
+            var fmt = !hdr ? src.format : SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.RGB111110Float) ? RenderTextureFormat.RGB111110Float : src.format;
+            var outFmt = hdr ? RenderTextureFormat.ARGB32 : fmt;
+            mat.SetFloat(HdrId, hdr ? 1 : 0);
 
             // --- ambient occlusion (half resolution, blurred) ---
             RenderTexture aoTex = null;
@@ -267,12 +273,12 @@ namespace BrawlCircuit.Render
 
             if (fxaa)
             {
-                var mid = Temp(src, w, h, fmt);
+                var mid = Temp(src, w, h, outFmt);
                 Graphics.Blit(src, mid, mat, 3);
                 if (sharpen > 0.01f)
                 {
                     // FXAA, then the light sharpen over it
-                    var mid2 = Temp(src, w, h, fmt);
+                    var mid2 = Temp(src, w, h, outFmt);
                     Graphics.Blit(mid, mid2, mat, 4);
                     mat.SetFloat(SharpenId, sharpen);
                     Graphics.Blit(mid2, dst, mat, 9);

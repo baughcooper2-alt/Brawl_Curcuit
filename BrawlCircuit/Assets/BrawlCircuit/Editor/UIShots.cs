@@ -4,6 +4,7 @@
 // set to the states that crowd the bars most. For looking at the UI after a change; see docs/ui-guide.md.
 //   Unity -projectPath <project> -executeMethod BrawlCircuit.EditorTools.UIShots.Run     (a window, not -batchmode; quits when done; -homeOnly: no matches;
 //   -resultsOnly: just the victory, placements and stats after a match; -customOnly, -pagesOnly, -modesOnly: CUSTOMIZE; SETTINGS and STATS; PLAY, ONLINE, TRAINING and button mapping;
+//   -surgeOnly: the Surge bars on the nameplates and the right trigger + A;
 //   -rulesOnly: the rules on the character select and ONLINE, changed with a made-up controller, then a match by them)
 // The player's saved setup is put back at the end.
 // =============================================================================
@@ -129,6 +130,13 @@ namespace BrawlCircuit.EditorTools
                     }
                     yield break;
                 }
+                if (Array.IndexOf(Environment.GetCommandLineArgs(), "-surgeOnly") >= 0)
+                {
+                    var pad = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Gamepad>();
+                    try { var run = Surge(pad); while (Flat(run, out var wait)) yield return wait; }
+                    finally { UnityEngine.InputSystem.InputSystem.RemoveDevice(pad); }
+                    yield break;
+                }
                 if (pages) yield return Pages();
                 if (custom) yield return Customize();
                 if (pages || custom) yield break;
@@ -226,6 +234,70 @@ namespace BrawlCircuit.EditorTools
                 yield return Wait(1);
             }
 
+            // The Surge bars on the nameplates (SUPERS): none, one, two and all filled, on each network; then the right trigger + A on a
+            // made-up controller, the best one played each time and only its bars gone; then four players.
+            IEnumerator Surge(UnityEngine.InputSystem.Gamepad pad)
+            {
+                IEnumerator Fight(params string[] who)
+                {
+                    game.players.Clear();
+                    for (int i = 0; i < who.Length; i++)
+                        game.players.Add(new PlayerSetup { charId = who[i], control = i == 0 ? "pad:" + pad.deviceId : i == 1 && who.Length == 2 ? "kbA" : "cpu", team = i, cpuLevel = 1 });
+                    game.teamBattle = game.training = false;
+                    game.StartMatch();
+                    float t0 = Time.realtimeSinceStartup;
+                    while ((game.world == null || game.world.phase != "playing" || game.world.fighters.Count != who.Length || game.world.phaseFrame < 90) && Time.realtimeSinceStartup - t0 < 45)
+                    {
+                        if (game.InEntrance) game.GetType().GetMethod("SkipEntrances", Any).Invoke(game, null);
+                        yield return null;
+                    }
+                    Debug.Log("[UIShots] standard rules: surge " + game.world.surge + ", supers " + game.world.supers);
+                    game.world.surge = game.world.supers = true;
+                }
+                double bar = SimWorld.SurgeBar;
+                yield return Fight("darwin", "echo");
+                var nets = new[] { "bcsn", "cage", "wac", "plain" };
+                for (int net = 0; net < 4; net++)
+                {
+                    Set("hudNetwork", net);
+                    game.world.fighters[0].surge = bar * new[] { 1.6, 2.4, 3, 0.6 }[net];
+                    game.world.fighters[1].surge = bar * new[] { 3, 1.3, 0.4, 2.2 }[net];
+                    yield return Wait(0.8f);
+                    yield return Shot("surge_two_" + nets[net]);
+                }
+                Set("hudNetwork", 0);
+                var f = game.world.fighters[0];
+                foreach (var (bars, want, left) in new[] { (1.2, "super1", 0), (2.2, "super2", 0), (3.0, GameData.Character("darwin").breaker.move, 0) })
+                {
+                    for (float t = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t < 12 && !(f.grounded && f.state == FState.IDLE);) yield return null;
+                    f.surge = bar * bars;
+                    yield return Wait(0.3f);
+                    var held = new UnityEngine.InputSystem.LowLevel.GamepadState { rightTrigger = 1 };
+                    UnityEngine.InputSystem.InputSystem.QueueStateEvent(pad, held);
+                    yield return Wait(0.05f);
+                    UnityEngine.InputSystem.InputSystem.QueueStateEvent(pad, held.WithButton(UnityEngine.InputSystem.LowLevel.GamepadButton.South));
+                    yield return Wait(0.12f);
+                    UnityEngine.InputSystem.InputSystem.QueueStateEvent(pad, new UnityEngine.InputSystem.LowLevel.GamepadState());
+                    string got = f.move;
+                    bool ok = got == want && game.world.SurgeBars(f) == left;
+                    if (ok) Debug.Log("[UIShots] ok: RT + A with " + bars + " bars: " + got); else Debug.LogWarning("[UIShots] WRONG: RT + A with " + bars + " bars: " + f.state + " " + got + ", " + game.world.SurgeBars(f) + " bars left");
+                    yield return Wait(0.3f);
+                    yield return Shot("surge_play_" + want);
+                }
+                game.QuitToMenu();
+                yield return Wait(1);
+                yield return Fight("grudge", "kaiser", "duddud", "kroakus");
+                for (int net = 0; net < 4; net += 2)
+                {
+                    Set("hudNetwork", net);
+                    for (int i = 0; i < 4; i++) game.world.fighters[i].surge = bar * new[] { 1.4, 3, 2.3, 0.7 }[i];
+                    yield return Wait(0.6f);
+                    yield return Shot("surge_four_" + nets[net]);
+                }
+                game.QuitToMenu();
+                yield return Wait(1);
+            }
+
             // One step of a routine and the ones inside it.
             readonly Stack<IEnumerator> flat = new Stack<IEnumerator>();
             bool Flat(IEnumerator top, out object wait)
@@ -264,7 +336,7 @@ namespace BrawlCircuit.EditorTools
                 Set("hubLastPad", pad);
                 Set("hubLastKeys", false);
                 RulePresets.All.Clear();
-                RulePresets.All.Add(new MatchRules { name = "STANDARD" });
+                RulePresets.All.Add(new MatchRules { name = "STANDARD", surge = false, meterMode = 0 });
                 RulePresets.Pick(0);
 
                 ui.GetType().GetMethod("OpenPick", Any).Invoke(ui, new[] { true, ScreenOf("HubTraining") });
@@ -295,7 +367,7 @@ namespace BrawlCircuit.EditorTools
                 Check("surge on with A", r.surge);
                 yield return Tap(Down); yield return Tap(Right);
                 Check("surge fast", r.surgeSpeed == 2);
-                yield return Tap(Down); yield return Tap(Left);
+                yield return Tap(Down); yield return Tap(Right);
                 Check("supers", r.meterMode == 1);
                 yield return Tap(Down); yield return Tap(Right);
                 Check("launch 1.1x", r.launchTenths == 11);

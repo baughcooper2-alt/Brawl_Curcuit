@@ -175,6 +175,10 @@ Shader "BrawlCircuit/Toon"
             fixed4 _BC_StageRim;
             float4 _BC_StageRimDir;
             float _BC_Fill;
+            float _BC_Smooth;                       // a look stage: the painted fighters lit smoothly (light added up as light)
+            float4 _BC_Bounce;                      // ...the floor's light coming back up onto them (a: 1 / how high it reaches)
+            samplerCUBE _BC_EnvCube;                // ...and the stage itself mirrored in their metal and gloss (StageReflection)
+            float _BC_EnvAmt;
             float4 _BC_FillLight, _BC_FillDir, _BC_ShadowTint; // a stage's look profile (StageLighting): its fill light, its shade's colour
             // a stage's moving spotlights (StageSpots): diffuse light by the surface's facing (toon: stepped; wrap: half-lambert), and through
             // rimOut a rim on the edges turned toward them
@@ -250,8 +254,9 @@ Shader "BrawlCircuit/Toon"
             {
                 float m = max(dot(x, float3(0.299, 0.587, 0.114)), 1e-4);
                 float to = m > 1 ? 1 + 0.18 * (1 - exp(-(m - 1) / 0.45)) : lerp(m, 1, 0.22);
-                return lerp(x / m, float3(1, 1, 1), 0.6) * to;
+                return lerp(x / m, float3(1, 1, 1), _BC_Smooth > 0 ? 0.45 : 0.6) * to; // (a look stage's light tints them a little more)
             }
+            float3 toLin (float3 x) { return pow(max(x, 0), 2.2); }
             fixed4 frag (v2f i, fixed facing : VFACE) : SV_Target
             {
                 fixed4 t = tex2D(_MainTex, i.uv);
@@ -302,6 +307,21 @@ Shader "BrawlCircuit/Toon"
                     float3 full = _LightColor0.rgb + ShadeSH9(float4(0, 1, 0, 1)); // the sunlit side's light
                     light *= 1.1 / max(dot(full, float3(0.299, 0.587, 0.114)), 0.001);
                 }
+                if (_BC_Smooth > 0 && _KeepColour > 0)
+                {
+                    // a look stage: a wide, even turn from lit to shaded instead of the cel step, the sun, the air and the floor's
+                    // light added up as light. The broad shading follows the body more than the fine normal map (less grain).
+                    float3 gn = normalize(i.wn) * (facing < 0 ? -1 : 1);
+                    float3 sn = normalize(lerp(n, gn, 0.4));
+                    float wrap = smoothstep(0, 1, saturate((dot(sn, L) + 0.3) / 1.3));
+                    float up = saturate(0.5 - 0.5 * sn.y);
+                    float3 floorLight = _BC_Bounce.rgb * up * exp(-max(i.wp.y, 0) * _BC_Bounce.a) * step(-12, i.wp.y);
+                    float3 key = toLin(_LightColor0.rgb);
+                    float3 sum = key * lerp(0.38, 1, wrap * atten * lerp(1, CloudShade(i.wp), 0.8)) + toLin(ambT) + floorLight;
+                    sum *= lerp(0.62, 1, smoothstep(0.6, 0.98, dot(n, gn))); // creases: where the fine surface turns away from the body's own
+                    float whole = dot(key + toLin(ShadeSH9(float4(0, 1, 0, 1))), float3(0.299, 0.587, 0.114));
+                    light = pow(max(sum * 1.4 / max(whole, 0.001), 1e-5), 1 / 2.2);
+                }
                 float3 spotRim;
                 light += StageSpots(i.wp, n, normalize(_WorldSpaceCameraPos - i.wp), 1, 0, spotRim);
                 if (_KeepColour > 0) light = lerp(light, calmLight(light), _KeepColour);
@@ -316,6 +336,8 @@ Shader "BrawlCircuit/Toon"
                     // a sheen of the sky and ground (the ambient's gradient) at grazing angles, and a bright streak of the sun
                     float3 env = lerp(unity_AmbientGround.rgb, unity_AmbientSky.rgb, n.y * 0.5 + 0.5) * 1.4;
                     float3 r = reflect(-v, n);
+                    // (the stage lies behind them: what faces the camera mirrors it as if it went all the way round)
+                    if (_BC_EnvAmt > 0) env = lerp(env, texCUBElod(_BC_EnvCube, float4(r.x, r.y, abs(r.z), 1 + 4 * (1 - gloss))).rgb * 1.5, _BC_EnvAmt);
                     env += _LightColor0.rgb * pow(saturate(dot(r, L)), 10) * 0.8 * atten;
                     float m = _Metal * refl * metalMap;
                     lit = lit * (1 - 0.3 * m) + env * c * m * (0.35 + 0.65 * fres);

@@ -161,6 +161,16 @@ namespace BrawlCircuit.Render
         public static Light sun;        // the match's directional light
         public static Camera cam;
         public static float stageShadowStrength = -1; // a stage's look profile's shadow strength while it's up (StageLighting; -1: the default)
+        // A stage with a look profile is up: its picture is drawn with room above white (HDR), so bright light rolls off
+        // instead of clipping. Not on LOW or MEDIUM, nor with POST-PROCESSING off (nothing would roll it off).
+        static bool stageHdr;
+        public static bool StageHdr { get => stageHdr; set { stageHdr = value; ApplyHdr(); } }
+        static void ApplyHdr()
+        {
+            if (cam == null) return;
+            cam.allowHDR = stageHdr && Current.post && Current.preset != GfxPreset.Low && Current.preset != GfxPreset.Medium
+                           && SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.DefaultHDR);
+        }
         public static event Action Changed; // after Apply (the game loop maps PARTICLES onto its performance level)
 
         public static bool RenderScaleSupported =>
@@ -245,7 +255,7 @@ namespace BrawlCircuit.Render
             if (cam != null)
             {
                 cam.allowMSAA = QualitySettings.antiAliasing > 0;
-                cam.allowHDR = false; // (the backbuffer is LDR gamma: the shaders are made for it)
+                ApplyHdr(); // (off but for a stage with a look profile: the shaders are made for an LDR gamma picture)
                 cam.allowDynamicResolution = RenderScaleSupported && s.renderScale < 0.999f;
             }
             if (RenderScaleSupported)

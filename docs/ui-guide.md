@@ -36,6 +36,7 @@ Gauges come from the live match (`KitStateRow`):
 - Koko: where his blasters are (ARMS or HANDS).
 - Echo: his sonar disc, lit while it is out.
 - Darwin: charged gauntlet punches left, Eureka stacks.
+- Kroakus: his crescent (READY, OUT, RETURNING) and his chain (READY, ATTACHED, RETRACTING).
 
 A new fighter needs a stripe and dot colour (`FighterMarks`), a row in `KitStateRow` and `HasKitState`, and a face cut in
 `tools/ui/broadcast_art.py` (`FACE`). Without them it still works, with its player's colour and plain portrait.

@@ -441,6 +441,15 @@ namespace BrawlCircuit.Audio
                     case "clawGrip": case "clawOff": Play(Variant("grudge/claw"), 0.6f); break;
                     case "clawStep": Play(Variant("grudge/claw"), 0.25f, 1.2f); break;
                     case "stingerFlick": Play(File("grudge/flick"), 0.6f); break;
+                    // Kroakus: his blades and chain, his smoke
+                    case "smokeIn": case "smokeOut": case "kroSmoke": Play(Variant("kroakus/smoke"), e.type == "smokeOut" ? 0.7f : 0.55f); break;
+                    case "bladeLaunch": Play(File("kroakus/launch"), 0.85f); break;
+                    case "bladeRecall": Play(File("kroakus/crescent_back"), 0.35f, 0.8f); break;
+                    case "bladeSnap": case "kroCatch": Play(File("kroakus/crescent_back"), 0.7f); break;
+                    case "kroCut": Play(Variant("kroakus/cut"), 0.7f, 0.95f + 0.02f * (float)e.level); break;
+                    case "kroCrash": Play(File("kroakus/crash"), 0.9f); break;
+                    case "wallCling": case "wallLeap": Play(File("kroakus/wall"), 0.6f, e.type == "wallLeap" ? 1.2f : 1); break;
+                    case "hook" when e.port >= 0 && e.port < w.fighters.Count && w.fighters[e.port].charId == "kroakus": Play(File("kroakus/chain_bite"), 0.8f); break;
                     // Kaiser: his bark, his goggles, the Marks, his gear and his drone
                     case "kaiserBark": case "kaiserBarkUp": Play(Variant("kaiser/bark"), 0.9f); break;
                     case "reconOn": Play(File("kaiser/nvg_on"), 0.6f); break;

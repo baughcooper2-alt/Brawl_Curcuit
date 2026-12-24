@@ -74,6 +74,18 @@ SPEC = {
               (2.0, dict(hip=0, spine=(-4, -2, -2), chest=(-5, -3, -3), head=(-3, 0, 0), cup=(.42, .94, .06), tip=(0, 0), on=0, off=((-.226, .876, .155), (.75, .55, -.15), (.1, .1, 1)), elbow=(1, -.4, 0)))],
         hold=dict(length=3.4, pump=1, up=.010, sway=1.2, look=3, breath=1.5, turn=12), offopen=True,
         clap=dict(length=2.24, at=(.20, .76, 1.32, 1.88), gap=.27, centre=(0, .56, .26), fingers=(68, 62), lean=(-2, -2), nod=2.5, dip=.005, look=-8, tilt=0, sway=0, hit=1.1)),
+    # carried up on one flat palm like a tea tray, unhurried; it rocks, he stills it; the other hand up before his chest, and a small bow
+    'kroakus': dict(name='Kroakus', feet=(.175, .0, 24), cup=.140, fist=None, grip='palm', hand='.r', fingers=V(-.80, 0, .55), beat=.84, end=2.7, sit=.045, offopen=True,
+        keys=[(0, dict(hip=-.020, spine=(6, 0, 0), chest=(5, 0, 0), head=(16, 0, 0), cup=(-.02, .44, .27), tip=(-3, 0), on=1, off=((.10, .54, .20), (-.2, .9, .4), (0, .3, -1)), elbow=(-.8, -.6, -.2))),
+              (.40, dict(hip=-.085, spine=(12, 7, 0), chest=(9, 9, 0), head=(12, -4, 0), cup=(-.05, .36, .28), tip=(-5, 0), on=1, off=((.10, .54, .20), (-.2, .9, .4), (0, .3, -1)), elbow=(-.8, -.6, -.2))),
+              (.64, dict(hip=-.020, spine=(-2, -4, 4), chest=(-3, -6, 5), head=(-6, -10, 0), cup=(-.29, .70, .17), tip=(-12, 6), on=0, off=((.22, .56, .20), (.2, .5, .8), (-.4, .6, -.5)), elbow=(-1, -.5, 0))),
+              (.84, dict(hip=.004, spine=(-6, -6, 6), chest=(-6, -9, 7), head=(-12, -16, -4), cup=(-.33, .93, .07), tip=(6, -8), on=0, off=((.28, .52, .16), (.6, .1, .8), (-.2, .9, 0)), elbow=(-1, -.4, 0))),
+              (1.08, dict(hip=-.012, spine=(-3, -3, 4), chest=(-3, -5, 5), head=(-9, -14, -2), cup=(-.33, .90, .08), tip=(-4, 5), on=0, off=((.20, .55, .19), (.2, .7, .6), (-.2, .5, -.7)), elbow=(-1, -.4, 0))),
+              (1.30, dict(hip=-.008, spine=(-3, 0, 3), chest=(-3, -1, 4), head=(-5, -5, 0), cup=(-.33, .915, .08), tip=(2, -2), on=0, off=((.035, .555, .175), (-.10, 1, .18), (0, .18, -1)), elbow=(-1, -.4, 0))),
+              (1.62, dict(hip=-.024, spine=(5, 0, 2), chest=(5, 0, 2), head=(17, 0, 0), cup=(-.33, .895, .09), tip=(0, 0), on=0, off=((.030, .550, .185), (-.10, 1, .18), (0, .18, -1)), elbow=(-1, -.4, 0))),
+              (2.2, dict(hip=-.010, spine=(-2, 0, 3), chest=(-3, 0, 4), head=(-5, -2, 0), cup=(-.33, .910, .08), tip=(0, 0), on=0, off=((.035, .555, .175), (-.10, 1, .18), (0, .18, -1)), elbow=(-1, -.4, 0)))],
+        hold=dict(length=3.8, pump=1, up=.012, sway=2, look=7, breath=2.4, turn=10),
+        clap=dict(length=2.70, at=(.30, .74, 1.18), gap=.17, centre=(0, .585, .24), fingers=(78, 72), lean=(3, 2), nod=7, dip=.012, look=0, tilt=0, sway=1.0, hit=.7)),
     # hugged and gloated over, then thrust up in one claw, the other thrown wide, and shaken at everyone
     'grudge': dict(name='Grudge', feet=(.175, .0, 18), cup=.150, fist=None, grip='stem', hand='.r', fingers=V(.45, .15, .9), beat=1.02, end=2.9, wide=.115, sit=.014, offopen=True,
         keys=[(0, dict(hip=-.06, spine=(18, 0, 0), chest=(16, 0, 0), head=(16, 0, 8), cup=(0, .34, .27), tip=(-6, 0), on=1, off=((.30, .5, .3), (.2, .6, .8), (-.8, .5, 0)), elbow=(-1, -.5, -.3))),
@@ -110,7 +122,7 @@ class Body:
             h = I['hand' + e]; at = s.P0[h]; mid = next((I[k] for k in ('middle1' + e, 'MiddleCurl' + e.upper()) if k in I), None)
             F = norm(s.P0[mid] - at) if mid is not None else V(0, -1, .08); U = V(0, 0, 1.); U = norm(U - (U @ F) * F)
             if mid is not None:
-                a = next(I[k] for k in ('index1' + e, 'IndexCurl' + e.upper()) if k in I); b = next(I[k] for k in ('pinky1' + e, 'OuterCurl' + e.upper()) if k in I); U = s.P0[a] - s.P0[b]; U = norm(U - (U @ F) * F)
+                a = next(I[k] for k in ('index1' + e, 'IndexCurl' + e.upper()) if k in I); b = next(I[k] for k in ('pinky1' + e, 'ring1' + e, 'OuterCurl' + e.upper()) if k in I); U = s.P0[a] - s.P0[b]; U = norm(U - (U @ F) * F)
             palm = np.cross(F, U) * o; q = np.concatenate([v for i, v in skin.items() if s.under(i, h)]) - at; own = skin[h] - at
             size = np.linalg.norm(s.P0[mid] - at) if mid is not None else .10; near = q[(np.abs(q @ F - size * .75) < size * .45) & (np.abs(q @ U) < size * .5)]
             fingers = [i for i in r.par if s.under(i, h) and i != h and any(k in r.N[i]['name'].lower() for k in ('index', 'middle', 'ring', 'pinky', 'thumb', 'outer'))]

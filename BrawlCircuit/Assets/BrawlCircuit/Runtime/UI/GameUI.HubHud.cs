@@ -72,7 +72,7 @@ namespace BrawlCircuit
 
         // The stripe beside a fighter's portrait and their stock dots, as on the owner's boards.
         static readonly Color CPink = Hex("#FF2E9A"), CCyan = Hex("#28E0F6"), CLime = Hex("#A8F03C"), CYellow = Hex("#FFC928"), CRed = Hex("#F0263A"),
-            CMagenta = Hex("#E044FF"), CHoney = Hex("#FFA61E");
+            CMagenta = Hex("#E044FF"), CHoney = Hex("#FFA61E"), CJade = Hex("#3FE08A");
 
         static (Color stripe, Color dots) FighterMarks(string net, string id, Color port)
         {
@@ -83,6 +83,7 @@ namespace BrawlCircuit
                 "duddud" => (CYellow, CYellow),
                 "echo" => (CMagenta, CMagenta),
                 "darwin" => (CCyan, CCyan),
+                "kroakus" => (CJade, CJade),
                 _ => (port, port),
             };
             return (s, net == "cage" ? CRed : d);
@@ -329,7 +330,7 @@ namespace BrawlCircuit
 
         // --- the fighter's own gauges --------------------------------------------------------------------------------------
         // Read live from the fighter: lit in its colour while it's in play, grey while it isn't. `small`: no words.
-        static bool HasKitState(string id) => id is "grudge" or "kaiser" or "duddud" or "echo" or "darwin";
+        static bool HasKitState(string id) => id is "grudge" or "kaiser" or "duddud" or "echo" or "darwin" or "kroakus";
         readonly float[] kitWide = new float[8]; // how wide each fighter's row came out last time: too wide for its place, it's drawn smaller
 
         void KitState(Rect r, NetLook look, Fighter f, SimWorld world, bool small = false)
@@ -437,6 +438,14 @@ namespace BrawlCircuit
                     bool disc = false;
                     foreach (var p in world.projectiles) disc |= p.owner == f.port && p.id == "sonarDisc";
                     Icon("waves", 1.5f, disc, CMagenta, small ? null : "SONAR");
+                    break;
+                }
+                case "kroakus":
+                {
+                    // his crescent: on his back, out there, or on its way home; his chain: on his hip, thrown, or being hauled in
+                    int blade = world.BladeState(f, def), chain = SimWorld.KunaiState(f);
+                    Chip("crescent", 1, blade != 1, blade == 2 ? CHoney : CJade, blade == 0 ? "READY" : blade == 1 ? "OUT" : "RETURNING");
+                    Icon("kunai", 1, true, chain == 0 ? CJade : chain == 1 ? CRed : CHoney, small ? null : chain == 0 ? "READY" : chain == 1 ? "ATTACHED" : "RETRACTING");
                     break;
                 }
                 case "darwin":

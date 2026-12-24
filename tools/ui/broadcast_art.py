@@ -214,7 +214,7 @@ def bug(net):
 # ---------------------------------------------------------------- the fighters' busts, cut to the panel's slant
 
 # where the face is on ui/kit/portraits/<id>.png (fractions): the centre it's framed on, and how much of it shows
-FACE = {'darwin': (.50, .43, .74), 'koko': (.455, .51, .70), 'echo': (.56, .57, .88), 'kaiser': (.56, .47, .80), 'grudge': (.52, .47, .82)}
+FACE = {'darwin': (.50, .43, .74), 'koko': (.455, .51, .70), 'echo': (.56, .57, .88), 'kaiser': (.56, .47, .80), 'grudge': (.52, .47, .82), 'kroakus': (.50, .45, .84)}
 
 
 def busts():
@@ -324,6 +324,21 @@ def brain(P, O, L, A):
     L([(16, 40), (26, 36), (34, 42), (46, 37)], 3, 0)
 
 
+def crescent(P, O, L, A):
+    """Kroakus's great shuriken: a bladed moon round its grip."""
+    O(30, 34, 28); O(42, 22, 25, 0)
+    P((2, 32), (10, 6), (17, 20)); P((32, 62), (58, 54), (44, 47))
+    A(35, 29, 11, 0, 360, 5)
+
+
+def kunai(P, O, L, A):
+    """His kunai, point up to the right, on its chain."""
+    P((61, 3), (52, 28), (39, 32), (32, 25), (36, 12))
+    L([(35, 29), (24, 40)], 5.5)
+    A(18, 46, 7.5, 0, 360, 4.5)
+    L([(11, 52), (5, 59)], 4.5)
+
+
 def dot(P, O, L, A): O(32, 32, 29)
 
 
@@ -388,7 +403,7 @@ def tile_art(name, size, cast, rise=34):
 HEX = (192, 166)
 HPAD = 30                            # room round it: a ring's glow, and a head standing over its top edge
 # how wide the fighter is drawn, its centre, and how far its foot sits under the hexagon's
-HEX_CAST = {'darwin': (212, 96, 6), 'koko': (206, 98, 2), 'echo': (190, 92, 12), 'kaiser': (160, 98, 8), 'grudge': (206, 94, 8)}
+HEX_CAST = {'darwin': (212, 96, 6), 'koko': (206, 98, 2), 'echo': (190, 92, 12), 'kaiser': (160, 98, 8), 'grudge': (206, 94, 8), 'kroakus': (190, 94, 8)}
 
 
 def hexagon(inset=0):
@@ -451,7 +466,7 @@ if __name__ == '__main__':
             header(net)
             if net != 'plain': bug(net)
         busts()
-        for f, w in ((claws, 64), (honey, 64), (shield, 64), (waves, 96), (target, 64), (drone, 96), (blasters, 128), (arms, 128), (fist, 64), (brain, 64), (dot, 64)): icon(f.__name__, f, w)
+        for f, w in ((claws, 64), (honey, 64), (shield, 64), (waves, 96), (target, 64), (drone, 96), (blasters, 128), (arms, 128), (fist, 64), (brain, 64), (dot, 64), (crescent, 64), (kunai, 64)): icon(f.__name__, f, w)
     if ONLY in ('', 'home'):
         for t in TILES: tile(t)
         tile_art('play', TILES['play'], (('kaiser', 468, 268, 40), ('grudge', 612, 344, 34)), 48)

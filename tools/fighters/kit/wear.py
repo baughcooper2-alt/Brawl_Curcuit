@@ -17,6 +17,8 @@ LOOKS = {
                  victory=dict(jaw=20, smile=.6, browUp=.5, cheek=.4), defeat=dict(LOSE, browSad=1.2, frown=2.4, shut=.8)),
     'echo': dict(full=dict(browCock=.8, smile=.5), head=dict(browCock=.9, smile=.7, jaw=8), vs=dict(jaw=34, browDown=.9, lipUp=.6, lipDown=.5),
                  victory=dict(jaw=24, smile=.9, browUp=.3, cheek=.3), defeat=dict(LOSE, browSad=1.2, frown=2.1)),
+    'kroakus': dict(full=dict(browDown=.5, lidu=14, smile=.25), head=dict(browDown=.7, browCock=.6, lidu=13, smile=.4), vs=dict(jaw=16, browDown=1.1, lipUp=.5, lipDown=.4, cheek=.3),
+                    victory=dict(smile=1, browCock=.9, cheek=.5, lidu=16), defeat=dict(LOSE, browSad=1.3, frown=1.6, lidu=34)),
 }
 
 

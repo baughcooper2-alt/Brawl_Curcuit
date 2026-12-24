@@ -17,8 +17,10 @@ namespace BrawlCircuit.View
 
         // How each one wears it. jaw: degrees at a full shout; lidU / lidD: degrees that shut each lid; look: how far the eyes turn;
         // sour: how far the mouth's corners must drop to turn down (a sculpted grin's start high up);
+        // pinch: how far the lips may draw together (0: as far as anyone's; a very wide mouth's gums would show past them);
+        // worry: how much more the brows need to look upset (0: no more; heavy, slanting brows go on looking cross);
         // grin: his mouth is sculpted in an open grin (it closes to concentrate); cocky / fierce: what his face falls back to.
-        struct FaceKind { public float jaw, lidU, lidD, look, cocky, fierce, sour; public bool grin; }
+        struct FaceKind { public float jaw, lidU, lidD, look, cocky, fierce, sour, pinch, worry; public bool grin; }
         static FaceKind KindOf(string id)
         {
             switch (id)
@@ -28,7 +30,7 @@ namespace BrawlCircuit.View
                 case "echo": return new FaceKind { jaw = 36, lidU = 58, lidD = 30, look = 12, cocky = 0.7f, fierce = 0.2f, sour = 2 };
                 case "kaiser": return new FaceKind { jaw = 30, lidU = 75, lidD = 20, look = 14, cocky = 0, fierce = 0.8f, sour = 1 };
                 case "grudge": return new FaceKind { jaw = 28, lidU = 62, lidD = 30, look = 12, cocky = 0.2f, fierce = 1, sour = 1 };
-                case "kroakus": return new FaceKind { jaw = 18, lidU = 68, lidD = 28, look = 12, cocky = 0.6f, fierce = 0.4f, sour = 1.2f };
+                case "kroakus": return new FaceKind { jaw = 18, lidU = 68, lidD = 28, look = 12, cocky = 0.6f, fierce = 0.4f, sour = 1.8f, pinch = 0.3f, worry = 1.5f };
                 default: return new FaceKind { jaw = 22, lidU = 62, lidD = 28, look = 12, cocky = 0.3f, fierce = 0.3f, sour = 1 };
             }
         }
@@ -102,6 +104,8 @@ namespace BrawlCircuit.View
 
             System.Array.Clear(faceTo, 0, FaceParts);
             float speed = Express(f, time);
+            if (face.pinch > 0) faceTo[Narrow] = Mathf.Min(faceTo[Narrow], face.pinch);
+            if (face.worry > 0) { faceTo[BrowSad] *= face.worry; if (faceTo[BrowSad] > 0.5f) faceTo[BrowUp] *= 0.7f; }
             Blink(f, dtFrames);
             float ease = speed >= 1 ? 1 : 1 - Mathf.Pow(1 - speed, dtFrames);
             for (int i = 0; i < FaceParts; i++) faceNow[i] = Mathf.Lerp(faceNow[i], faceTo[i], ease);
@@ -230,6 +234,7 @@ namespace BrawlCircuit.View
         // and let go of over the recovery; pleased when it landed.
         float MoveFace(Fighter f, MoveDef m, float time, bool shake)
         {
+            if (def.kroakus != null && KroakusFace(f, m, time) is float own && own > 0) return own; // (FighterView.Kroakus.cs)
             if (f.move.StartsWith("taunt")) { TauntFace(f, m, time); return 0.22f; }
             int next = int.MaxValue, last = -1;
             float dmg = 0;

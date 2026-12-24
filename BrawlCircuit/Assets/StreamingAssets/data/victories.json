@@ -365,6 +365,79 @@
      ]
     }
    ]
+  },
+  "kroakus": {
+   "title": "Champion",
+   "winsAt": 0.84,
+   "end": 2.7,
+   "enterUntil": 0,
+   "clips": [
+    {
+     "t": 0,
+     "clip": "Kroakus_Trophy",
+     "fade": 1
+    },
+    {
+     "t": 2.2,
+     "clip": "Kroakus_TrophyHold",
+     "loop": true,
+     "fade": 6
+    }
+   ],
+   "props": [
+    {
+     "id": "trophy",
+     "scale": 0.14,
+     "phases": [
+      {
+       "t": 0,
+       "bone": "hand.r",
+       "pos": [
+        -0.0139,
+        0.0448,
+        -0.0122
+       ],
+       "rot": [
+        -34.51,
+        138.73,
+        90.0
+       ]
+      }
+     ]
+    }
+   ],
+   "events": [
+    {
+     "t": 0.84,
+     "fx": "confetti",
+     "n": 34,
+     "at": [
+      -0.8,
+      0.45,
+      0
+     ]
+    },
+    {
+     "t": 0.84,
+     "fx": "confetti",
+     "n": 34,
+     "at": [
+      0.8,
+      0.45,
+      0
+     ]
+    },
+    {
+     "t": 0.84,
+     "fx": "sparkles",
+     "bone": "hand.r",
+     "at": [
+      0,
+      0.25,
+      0
+     ]
+    }
+   ]
   }
  }
 }

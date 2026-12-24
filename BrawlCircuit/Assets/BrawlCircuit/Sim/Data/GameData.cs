@@ -1493,6 +1493,41 @@ namespace BrawlCircuit.Sim
         };
     }
 
+    // Master Kroakus's kit (Engine/Kroakus.cs says what each is for).
+    public class KroakusSpec
+    {
+        public int bladeReady, bladeTap, bladeHold, chainReady, chainHold, dropAt, smokeFrames, smokeOut, wallFrames, cutsFirst, cutsLast, cutsEvery;
+        public double bladeNear, bladeFar, bladeSpeed, gap, size, ledge, zipSpeed, smokeSpeed, smokeReach, wallSlide, wallJumpX, wallJumpY, cutsDmg;
+        public string dash, dashEnd, flurry, throwMove, kick, reel, zip, dropShot, dropFloat, dropSlam, wallMove, serpent, cutsMove, recall;
+        public List<string> crescentMoves;
+        public Dictionary<string, ChainArc> arcs = new Dictionary<string, ChainArc>();
+        public static KroakusSpec From(object o)
+        {
+            if (o == null) return null;
+            object b = Json.Obj(o, "blade"), c = Json.Obj(o, "chain"), d = Json.Obj(o, "drop"), s = Json.Obj(o, "smoke"), w = Json.Obj(o, "wall"), t = Json.Obj(o, "cuts");
+            var k = new KroakusSpec
+            {
+                bladeReady = Json.Int(b, "ready"), bladeTap = Json.Int(b, "tap"), bladeHold = Json.Int(b, "hold"), bladeNear = Json.Num(b, "near"), bladeFar = Json.Num(b, "far"),
+                bladeSpeed = Json.Num(b, "speed"), dash = Json.Str(b, "dash"), dashEnd = Json.Str(b, "end"), flurry = Json.Str(b, "flurry"), gap = Json.Num(b, "gap"),
+                chainReady = Json.Int(c, "ready"), chainHold = Json.Int(c, "hold"), throwMove = Json.Str(c, "throw"), kick = Json.Str(c, "kick"), reel = Json.Str(c, "reel"), zip = Json.Str(c, "zip"),
+                size = Json.Num(c, "size"), ledge = Json.Num(c, "ledge"), zipSpeed = Json.Num(c, "zipSpeed"),
+                dropAt = Json.Int(d, "at"), dropShot = Json.Str(d, "proj"), dropFloat = Json.Str(d, "float"), dropSlam = Json.Str(d, "slam"),
+                smokeFrames = Json.Int(s, "frames"), smokeSpeed = Json.Num(s, "speed"), smokeReach = Json.Num(s, "reach"), smokeOut = Json.Int(s, "out"),
+                wallMove = Json.Str(w, "move"), wallFrames = Json.Int(w, "frames"), wallSlide = Json.Num(w, "slide"), wallJumpX = Json.Num(w, "jumpX"), wallJumpY = Json.Num(w, "jumpY"),
+                serpent = Json.Str(o, "serpent"), cutsMove = Json.Str(t, "move"), cutsFirst = Json.Int(t, "first"), cutsLast = Json.Int(t, "last"), cutsEvery = Math.Max(1, Json.Int(t, "every")), cutsDmg = Json.Num(t, "dmg"),
+                recall = Json.Str(o, "recall"), crescentMoves = (Json.Arr(o, "crescentMoves") ?? new List<object>()).ConvertAll(x => (string)x),
+            };
+            if (Json.Obj(o, "arcs") is Dictionary<string, object> a)
+                foreach (var kv in a)
+                    k.arcs[kv.Key] = new ChainArc { from = Json.Num(kv.Value, "from"), to = Json.Num(kv.Value, "to"), a0 = Json.Num(kv.Value, "a0"), a1 = Json.Num(kv.Value, "a1"), r = Json.Num(kv.Value, "r"),
+                        flat = Json.Str(kv.Value, "plane") == "flat", tip = Json.Str(kv.Value, "tip"), grow = Json.Num(kv.Value, "grow", 4) };
+            return k;
+        }
+    }
+    // View: a move that swings the chain. Its end goes from a0 to a1 degrees (0 ahead of him; up over his head, or flat round him) between
+    // two frames, r out from the hand, let out over the first `grow` frames; `tip`: what's on the end.
+    public class ChainArc { public double from, to, a0, a1, r, grow; public bool flat; public string tip; }
+
     public class LungeSpec
     {
         public string move, into;
@@ -1572,6 +1607,7 @@ namespace BrawlCircuit.Sim
         public ShrugSpec shrug;
         public ClimbSpec climb;
         public LungeSpec lunge;
+        public KroakusSpec kroakus;                          // Master Kroakus's kit (Engine/Kroakus.cs; null for everyone else)
         public BarrageSpec barrage;
         public double crawlSpeed;                            // >0: crouched, the stick crawls him along this fast (Darwin)
         public int hatRespawn = 300;                         // frames a hat item that broke or left the stage takes to drop back on
@@ -1867,6 +1903,7 @@ namespace BrawlCircuit.Sim
             c.honey = HoneySpec.From(Json.Obj(o, "honey"));
             c.shrug = ShrugSpec.From(Json.Obj(o, "shrug"));
             c.climb = ClimbSpec.From(Json.Obj(o, "climb"));
+            c.kroakus = KroakusSpec.From(Json.Obj(o, "kroakus"));
             c.lunge = LungeSpec.From(Json.Obj(o, "lunge"));
             c.barrage = BarrageSpec.From(Json.Obj(o, "barrage"));
             c.hatRespawn = Json.Int(o, "hatRespawn", 300);

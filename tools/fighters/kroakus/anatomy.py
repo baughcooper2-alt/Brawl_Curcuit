@@ -106,7 +106,8 @@ def bones():
         P('lowerleg', 'upperleg', KNEE, ANKLE)
         P('foot', 'lowerleg', ANKLE, BALL)
         P('toes', 'foot', BALL, TOE)
-        P('knife', 'hips', A(0.108, -0.128, 0.512), A(0.175, -0.112, 0.360))
+        P('sheath', 'hips', A(0.108, -0.128, 0.512), A(0.175, -0.112, 0.360))
+        P('knife', 'sheath', A(0.108, -0.128, 0.512), A(0.175, -0.112, 0.360))
     for n, (par, pts) in STRIPS.items():
         for i in range(len(pts)):                      # (the last one marks the tip)
             t = pts[i + 1] if i + 1 < len(pts) else pts[i] + (pts[i] - pts[i - 1]) * 0.4

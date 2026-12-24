@@ -348,6 +348,7 @@ namespace BrawlCircuit.Sim
             // and each brick costs him studs: short of them, his brick special does nothing
             if (def.studs != null && f.studs < def.studs.brickCost && m.events.Exists(e => e.t == "blockAuto")) return false;
             if (m.hideBone != null && f.armOut) return false;
+            if (m.hatThrow && f.hatOut && def.kroakus != null) return w.RecallBlade(f, def);
             if (m.hatThrow && f.hatOut) return false; // (Pops: his hat's off his head)
             if (m.oneOut != null)
             {
@@ -1574,6 +1575,7 @@ namespace BrawlCircuit.Sim
 
         static void AIR_DODGE(SimWorld w, Fighter f, CharacterDef def)
         {
+            if (w.SmokeDodge(f, def)) return; // Master Kroakus's: gone in the smoke, out of it where the stick took it
             var neutral = Mech.AIRDODGE_NEUTRAL;
             var dir = Mech.AIRDODGE_DIR;
             if (f.stateFrame == 1)
@@ -1744,6 +1746,7 @@ namespace BrawlCircuit.Sim
         {
             var m = MoveOf(f);
             if (m == null) { ToIdleOrAir(f); return; }
+            if (w.KroakusAir(f, def)) return; // the chain he throws straight down
             RunMoveEvents(w, f, def, m);
             IcePath(w, f, m); // an aerial can lay ice too (Frozone's flying kick)
             if (m.airDrift != null) f.driftMult = m.airDrift.Value;
@@ -2015,6 +2018,7 @@ namespace BrawlCircuit.Sim
                 f.EnterState(FState.SPECIAL, Rel(f.move, m.next), true);
                 return;
             }
+            if (w.KroakusSpecial(f, def, m)) return; // his aimed launch, chain, wall cling and Powers (Kroakus.cs)
             if (w.GrudgeSpecial(f, def, m)) return; // Grudge's jar, lunge, climbing and Dash Barrage (Grudge.cs)
             RunMoveEvents(w, f, def, m);
             if (MoveOf(f) != m) return; // an event moved him on to his next move (Ralph letting go of his kart): it runs now

@@ -35,3 +35,33 @@ Portraits for all three: `sh ../props/portraits_dk.sh <work> darwin koko echo`, 
 brows, cheeks and lips. Each fighter's measures are in its `visage.py`. The clips are left exactly as they were. It refuses a model that
 already has a face: after rebuilding a fighter, run it on the fresh build; the models from before faces are at commit adee508.
 What the game does with a face is `Runtime/View/FighterView.Face.cs` (a new fighter gets a line in `KindOf`).
+
+**Every fighter gets a face** (the owner, 2026-12-24): it is part of building a fighter, not an extra. `Editor/ModelCheck` fails a model
+without the jaw, eye and eyelid bones and the twelve shapes. For a new one:
+
+1. `visage.py`: copy the nearest one (Kroakus's for a wide mouth with no lips, Kaiser's for a muzzle), measure the new head, run `face.py`.
+2. A line in `KindOf` (`FighterView.Face.cs`): how far the jaw and lids go, how much the brows and mouth do. `sour` caps or raises the
+   frown, `pinch` keeps a shocked mouth from showing the gum line, `worry` lifts the brows when hurt so pain doesn't read as anger.
+3. Look at every expression with `faces.py`: calm, angry, hit, big hit, scared, smile, eyes shut. Pain must not look like laughing.
+4. His own faces for his own moves, one method like `KroakusFace` (`FighterView.Kroakus.cs`), called from `MoveFace`: what he feels
+   while aiming, tricking someone, in his supers, and one per emote.
+
+## Loose cloth, straps and chains
+
+Any strip of bones named `cloth_<strip>.00, .01 ...` (root to tip, 3 to 6 of them) moves by itself in the game: no keys and no profile
+entry. `cloth_skirt_*` is heavy and stays near its pose, `cloth_chain*` hangs and swings, anything else (a headband's or sash's tails)
+streams out behind and waves. The clip's own pose is the shape it comes back to, so key only what a move does on purpose. How it
+moves is `Runtime/View/FighterView.Cloth.cs`; `kroakus/rig.py` shows how to build and weight the strips. Plan it with the design: whatever
+would move in life on this fighter gets a strip.
+
+## Weapons carried on the body
+
+Give each its own bone, resting where it is worn, and move it to the hand in the clips that use it. When a move throws it, the game hides
+the worn one and draws the flying one from `models/props` (made from the same shapes: `kroakus/props.py`), so there are never two.
+
+## Where a new fighter has to be added
+
+Kroakus (2026-12-24) is the latest whole example. Data: `roster.json`, `characters/<id>.json`, `models.json`, `hitfx.json`, `voices.json`,
+`victories.json` (written by `tools/anim/podium.py`; run it again after every rebuilt model, it adds the trophy and clap clips).
+Pictures: `kit/wear.py` `LOOKS`, his `art.py`, `tools/ui/broadcast_art.py` `FACE`. Screens: the fighter lists in `GameUI.HubPages.cs` and
+`GameUI.QuickPlay.cs`, `FighterMarks`, `HasKitState` and `KitStateRow` in `GameUI.HubHud.cs`. Checks: `ModelCheck.cs`, `Tests/Editor`.

@@ -95,7 +95,7 @@ namespace BrawlCircuit
         }
 
         // The pack's art folder name for a fighter, or null (a fighter the pack has no art for).
-        static string BcFighter(string id) => id == "darwin" ? "Darwin" : id == "duddud" ? "Koko" : id == "croakus" ? "Croakus" : id == "kaiser" ? "Kaiser" : id == "grudge" ? "Grudge" : id == "echo" ? "Echo" : null;
+        static string BcFighter(string id) => id == "darwin" ? "Darwin" : id == "duddud" ? "Koko" : id == "croakus" ? "Croakus" : id == "kroakus" ? "Kroakus" : id == "kaiser" ? "Kaiser" : id == "grudge" ? "Grudge" : id == "echo" ? "Echo" : null;
 
         Texture2D BcPortrait(string id, string file) => BcFighter(id) is string n ? Bc("Portraits/" + n + "/" + file) : null;
 

@@ -1636,7 +1636,7 @@ namespace BrawlCircuit.View
             }
             bool inMove = f.state == FState.SPECIAL || f.state == FState.ATTACK || f.state == FState.AIR_ATTACK;
             bool off = f.hatOut || (inMove && f.move != null && def.hatHideIn.Contains(f.move));
-            if (!off && hiddenBone == hatBone) return; // (a move has it hidden: Cuphead's straw, out of his cup in his hand for his jab)
+            if (!off && (hiddenBone == hatBone || def.kroakus != null)) return; // (his clips carry it themselves: Kroakus. Or a move has it hidden: Cuphead's straw, out of his cup in his hand for his jab)
             hatBone.localScale = off ? Vector3.one * 0.001f : hatScale;
         }
 
@@ -1646,7 +1646,7 @@ namespace BrawlCircuit.View
 
         void UpdateRope(Fighter f)
         {
-            bool on = f.ropeOn;
+            bool on = f.ropeOn && def.kroakus == null; // (Kroakus's is a chain: FighterView.Kroakus.cs)
             if (!on)
             {
                 if (rope != null && rope.enabled) rope.enabled = false;
@@ -2529,6 +2529,7 @@ namespace BrawlCircuit.View
             if (f.state == FState.THROWN && partner != null && partner.state == FState.THROW && partner.move != null
                 && GameData.Character(partner.charId).Move(partner.move) is MoveDef pm && pm.victimHide
                 && partner.stateFrame >= pm.victimHideFrom && partner.stateFrame <= pm.victimHideTo) inPortal = true; // (swallowed by Crazy Dave's chomper: part of the throw)
+            if (SimWorld.Vanished(f)) inPortal = true; // (Kroakus's smoke dodge: gone till he comes out of it)
             root.SetActive(!hidden && !inPortal && !forceHidden);
             tag.gameObject.SetActive(!hidden && !tagHidden);
             if (hidden)
@@ -2544,6 +2545,7 @@ namespace BrawlCircuit.View
                 foreach (var ac in accents) ac.Clear();
                 glints.Clear();
                 clothLive = false;
+                HideKroGear();
                 ResetStow();
                 UpdatePsychic(f, true, dtFrames);
                 return;
@@ -2690,6 +2692,7 @@ namespace BrawlCircuit.View
             if (isModel) UpdateCharge(f, dtFrames);
             if (isModel) UpdateChargeRim(f, time); // the rim light pulsing while a smash charges (FighterView.Surge.cs)
             UpdateRope(f);
+            KroakusGear(f, partner, time, dtFrames); // chain, tongue, fly (FighterView.Kroakus.cs)
             UpdateGravityRay(f, partner, time);
             UpdateMorph(f, time);
             if (ice.activeSelf != (f.state == FState.FROZEN)) ice.SetActive(f.state == FState.FROZEN);
@@ -4291,6 +4294,7 @@ namespace BrawlCircuit.View
             if (rope != null) Object.Destroy(rope.gameObject);
             if (hookHead != null) Object.Destroy(hookHead);
             if (gravBeam != null) Object.Destroy(gravBeam.gameObject);
+            DestroyKroGear();
             DestroyGhosts(); // (FighterView.FrameLab.cs)
             Object.Destroy(root);
             if (psyHolder != null) { Object.Destroy(psyHolder.gameObject); PsyFeet.Remove(port); } // Darwin's motes (FighterView.Psychic.cs)

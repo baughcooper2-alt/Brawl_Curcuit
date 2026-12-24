@@ -145,6 +145,8 @@ def skin():
         P = np.stack([P[:, 0], -P[:, 2], P[:, 1]], 1)[::9]
         J, W = J[::9].astype(int), W[::9]
         body = ~np.char.startswith(np.array(names)[J[np.arange(len(J)), W.argmax(1)]], 'tail')   # (his tail bends where it lies)
+        top = np.array(names)[J[np.arange(len(J)), W.argmax(1)]]
+        body &= ~np.isin(top, gear.SCALED if hasattr(gear, 'carry') else ()) & ~np.char.startswith(top, 'cloth_')
         if hasattr(gear, 'on_floor'):
             body &= gear.on_floor(P)                        # (what may go into the floor: claws)
         _skin = P[body], [np.array(names)[J[body, c]] for c in range(4)], W[body]

@@ -31,6 +31,10 @@ until it becomes "leads with the head, overshoots every strike, recovers off bal
 separately from what you inferred, so they can correct the inferences. Ask only when a gap would change the whole
 character; otherwise infer, mark it, and go on.
 
+Plan two more things in the brief for every fighter (the owner asked for both on all future characters): their **facial expressions**,
+one for each kind of moment and one for each special and emote, and their **loose parts** (headband, skirt, chain, straps), which move by
+themselves in the game when built as `cloth_` bones. `tools/fighters/README.md` says how to build both.
+
 ## 2. Design the key poses
 
 Read [references/principles.md](references/principles.md) before posing. It covers attacks, impact poses, hit reactions,

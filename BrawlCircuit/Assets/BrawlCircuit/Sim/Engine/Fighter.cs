@@ -261,6 +261,12 @@ namespace BrawlCircuit.Sim
         public int climbUsed;            // Claw Climb: frames of it used since she last stood on something
         public double climbDist;         // ...how far this climb has gone
         public bool kneel;               // stunned onto their knees (HitboxDef.kneel)
+        // Master Kroakus (Engine/Kroakus.cs)
+        public double aimLeft;           // how far his launch still has to go
+        public int smokeLeft;            // frames left gone in the smoke (his air dodge)...
+        public double smokeX, smokeY;    // ...and where he'll come out
+        public int wallUsed;             // frames clung to walls since he last stood on something
+        public int kunaiBack;            // the chain being hauled back in: frames left
         public int barShot, barLeft;     // Dash Barrage: which lunge, frames left to aim it...
         public double barAngle, barX, barY, barLen; // ...where the bar points, where the leap or the lunge began, how far this lunge goes
         public double overshield;        // Master Chief: his shield gauge (CharacterDef.overshield; empty while his Overshield is up)

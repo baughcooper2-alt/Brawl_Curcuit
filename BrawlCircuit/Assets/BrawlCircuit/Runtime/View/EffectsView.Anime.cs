@@ -54,6 +54,8 @@ namespace BrawlCircuit.View
             ["grudge"] = Look(Motif.Claw, "#ff1f7d", "#ff8cc2", "#ffffff", "#2b0620", "#8a0f55", "#ff1f7d", "#ffffff", "#ffd23d"),
             // Echo: sound, icy teal waves out of a violet burst
             ["echo"] = Look(Motif.Sound, "#8f3dff", "#dcb8ff", "#ffffff", "#0c1240", "#3a2a9e", "#19d3c5", "#e6fffb", "#7dfff0"),
+            // Master Kroakus: jade blade cuts, a hot orange glint off his headband
+            ["kroakus"] = Look(Motif.Slash, "#1fae62", "#9dffc4", "#ffffff", "#07231a", "#14583a", "#c8702c", "#ffe6c4", "#ff8a3c"),
             // the rest of the roster
             ["brik"] = Look(Motif.Chunk, "#d9591c", "#ffb347", "#fff4dc", "#3a1a0c", "#7a3a18", "#b5501f", "#ffc98a", "#ffe08a"),
             ["marrow"] = Look(Motif.Slash, "#3f7fe0", "#a9d0ff", "#ffffff", "#0e1a38", "#2a4a8c", "#5b9bff", "#ffffff", "#e8f3ff"),

@@ -334,12 +334,14 @@ def knife_frame(m):
     return A(0.112, -0.133, 0.496) * m, unit(A(0.066, 0.012, -0.140)) * m, unit(A(0.42, -0.90, 0.02)) * m
 
 
-def knives(sheath, gold, grip, m):
+def knives(sheath, trim, steel, gold, grip, m):
+    """The sheath and its trim stay on his hip; blade, guard and grip come out into his hand."""
     g, d, o = knife_frame(m)
     P, w, sd, o, th = leaf(sheath, g, d, o, 0.152, 0.0300, 0.0105, top=0.72, belly=0.30, n=11)
+    leaf(steel, g, d, o, 0.142, 0.0205, 0.0062, top=0.80, belly=0.24, n=8, ridge=1)
     for s in (1, -1):                                                      # gold rope trim round the sheath
-        gold.rope(P + sd * (w * s)[:, None] + o * 0.002, np.r_[np.full(len(P) - 1, 0.0046), 0.0036], 5)
-    gold.rope(np.array([P[0] + sd * x + o * 0.004 for x in np.linspace(-0.030, 0.030, 6)]), 0.0062, 6)
+        trim.rope(P + sd * (w * s)[:, None] + o * 0.002, np.r_[np.full(len(P) - 1, 0.0046), 0.0036], 5)
+    trim.rope(np.array([P[0] + sd * x + o * 0.004 for x in np.linspace(-0.030, 0.030, 6)]), 0.0062, 6)
     # the guard: a winged plate with a drop
     gx = np.linspace(-1, 1, 11)
     gold.rope(np.array([g - d * (0.008 + 0.010 * x * x) + sd * (0.036 * x) + o * 0.004 for x in gx]), 0.0085 - 0.0030 * np.abs(gx), 8, side=o, flat=1.0)
@@ -460,7 +462,7 @@ def links(h, pts, r=0.0104, wire=0.0030, pitch=0.0142, start=0):
 
 def chained_kunai():
     """(steel, gold, grip, coil, hanging end)"""
-    st, gd, gr, ch, tail = Hard(), Hard(), Hard(), Hard(), Hard()
+    st, gd, gr, ch, tail, hook = Hard(), Hard(), Hard(), Hard(), Hard(), Hard()
     g, d, o = KUNAI
     P, w, sd, o, _ = leaf(st, g, d, o, 0.125, 0.0225, 0.0085, top=0.30, belly=0.26, ridge=1)
     gd.tube([(0, -0.004), (0.0125, -0.004), (0.0145, 0), (0.0125, 0.005), (0.009, 0.007), (0, 0.007)], g, frame(-d, tuple(sd)), 12)
@@ -476,11 +478,11 @@ def chained_kunai():
         q = TAU * i / 12 - 0.6
         coil.append(c + e1 * 0.030 * np.sin(q) + e2 * 0.068 * np.cos(q) + unit(A(0.95, 0.10, 0)) * (0.004 + 0.0062 * i / 12) + A(0.012, 0, 0) * (1 - np.cos(q)) / 2)
     links(ch, coil)
-    gd.rope(np.array([c + e2 * 0.078 + unit(A(1, 0.1, 0)) * x + e2 * z for x, z in ((-0.024, 0.006), (-0.006, 0.010), (0.012, 0.004), (0.024, -0.004), (0.027, 0.006), (0.022, 0.012))]), 0.0040, 7)
+    hook.rope(np.array([c + e2 * 0.078 + unit(A(1, 0.1, 0)) * x + e2 * z for x, z in ((-0.024, 0.006), (-0.006, 0.010), (0.012, 0.004), (0.024, -0.004), (0.027, 0.006), (0.022, 0.012))]), 0.0040, 7)
     links(tail, CHAIN, start=1)
     gd2 = Hard()
     gd2.tube([(0, -0.012)] + [(0.0115 * np.sin(q), -0.0115 * np.cos(q)) for q in np.linspace(0.3, np.pi - 0.3, 7)] + [(0, 0.012)], CHAIN[-1] - A(0, 0, 0.008), None, 12)
-    return st, gd, gr, ch, tail, gd2
+    return st, gd, gr, ch, tail, gd2, hook
 
 
 def parts():
@@ -567,17 +569,20 @@ def parts():
     hard('bracer_gold', 'gold', gold, 'bracers')
 
     for s, m in (('.l', A(1, 1, 1)), ('.r', MIRROR)):
-        sh, gd, gr = Hard(), Hard(), Hard()
-        knives(sh, gd, gr, m)
-        hard('sheath' + s, 'sheath', sh, 'knife' + s)
+        sh, tr, st, gd, gr = Hard(), Hard(), Hard(), Hard(), Hard()
+        knives(sh, tr, st, gd, gr, m)
+        hard('sheath' + s, 'sheath', sh, 'sheath' + s)
+        hard('sheath_gold' + s, 'gold', tr, 'sheath' + s)
+        hard('knife_blade' + s, 'kunai', st, 'knife' + s)
         hard('knife_gold' + s, 'gold', gd, 'knife' + s)
         hard('grip' + s, 'grip', gr, 'knife' + s)
 
-    st, gd, gr, ch, tail, end = chained_kunai()
+    st, gd, gr, ch, tail, end, hook = chained_kunai()
     hard('kunai', 'kunai', st, 'kunai')
     hard('kunai_gold', 'gold', gd, 'kunai')
     hard('kunai_grip', 'grip', gr, 'kunai')
-    hard('coil', 'chain', ch, 'kunai')
+    hard('coil', 'chain', ch, 'hips')
+    hard('hook', 'gold', hook, 'hips')
     hard('chain_end', 'chain', tail, 'strip:chain')
     hard('chain_weight', 'gold', end, 'cloth_chain.02')
 

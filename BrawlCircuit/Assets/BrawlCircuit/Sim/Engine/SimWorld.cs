@@ -1384,6 +1384,7 @@ namespace BrawlCircuit.Sim
             f.droneLeft = 0;
             f.tier = f.attitude = f.honeySlow = f.shrug = f.climbUsed = 0; // Grudge starts over Scrappy (and nobody's still sticky)
             f.shrugOver = f.kneel = false;
+            f.smokeLeft = f.wallUsed = f.kunaiBack = 0;
             f.boundTimer = 0;    // Bill's Bound and his Power deal end with the stock
             f.boundBy = -1;
             f.dealBuff = false;
@@ -1819,6 +1820,7 @@ namespace BrawlCircuit.Sim
                     if (li >= 0) Actions.GrabLedge(this, f, def, li);
                 }
                 if (def.climb != null) GrudgeMoved(f, def, stage, res);
+                if (def.kroakus != null) KroakusMoved(f, def, res);
             }
             return def;
         }

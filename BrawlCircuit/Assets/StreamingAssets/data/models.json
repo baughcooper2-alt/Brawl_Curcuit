@@ -346,6 +346,73 @@
         "dash": 1.985,
         "walkSlow": 0.397
       }
+    },
+    "kroakus": {
+      "file": "assets/models/kroakus.glb",
+      "rig": "kroakus",
+      "fit": 1,
+      "look": "painted",
+      "tintAmt": 0,
+      "rimAmt": 0.8,
+      "credit": "Original Brawl Circuit fighter (built from the owner's key art by tools/fighters/kroakus)",
+      "strides": {
+        "walkSlow": 0.758,
+        "walk": 0.659,
+        "run": 1.224,
+        "dash": 1.224
+      },
+      "keepLunge": [
+        "bair",
+        "bladeDash",
+        "bladeEnd",
+        "bladeFlurry",
+        "breaker",
+        "bthrow",
+        "chainKick",
+        "chainReel",
+        "chainThrow",
+        "chainZip",
+        "dair",
+        "dairCrash",
+        "dairFloat",
+        "dairSlam",
+        "dashAttack",
+        "dashGrab",
+        "dsmash",
+        "dspecial",
+        "dthrow",
+        "dtilt",
+        "fair",
+        "fsmash",
+        "fthrow",
+        "ftilt",
+        "grab",
+        "jab1",
+        "jab2",
+        "jab3",
+        "nair",
+        "nspecial",
+        "pivotGrab",
+        "pummel",
+        "recall",
+        "serpentCombo",
+        "smokeCounter",
+        "sspecial",
+        "super1",
+        "super2",
+        "thousandCuts",
+        "uair",
+        "usmash",
+        "uspecial",
+        "uthrow",
+        "utilt",
+        "wallCling"
+      ],
+      "ledgeShift": [
+        1.0,
+        0.0
+      ],
+      "goodSide": 1
     }
   },
   "rigs": {
@@ -2166,6 +2233,292 @@
         "nairPlain": [
           "Echo_Air_N",
           0.15
+        ]
+      }
+    },
+    "kroakus": {
+      "anims": null,
+      "rootBone": "hips",
+      "states": {
+        "idle": "Kroakus_Idle",
+        "idleFidget": "Kroakus_IdleFidget",
+        "walkSlow": "Kroakus_Walk",
+        "walk": "Kroakus_Jog",
+        "run": "Kroakus_Run",
+        "dash": "Kroakus_Run",
+        "initialDash": "Kroakus_InitialDash",
+        "dashTurn": "Kroakus_DashTurn",
+        "skid": "Kroakus_Skid",
+        "runTurn": "Kroakus_RunTurn",
+        "turn": "Kroakus_Turn",
+        "crawl": "Kroakus_Crawl",
+        "crouchDown": "Kroakus_CrouchDown",
+        "crouch": "Kroakus_Crouch",
+        "crouchUp": "Kroakus_CrouchUp",
+        "jumpSquat": "Kroakus_JumpSquat",
+        "air": "Kroakus_Air",
+        "fall": "Kroakus_Fall",
+        "djump": "Kroakus_DoubleJump",
+        "land": "Kroakus_Land",
+        "landFallSpecial": "Kroakus_LandHard",
+        "fallSpecial": "Kroakus_FallSpecial",
+        "airDodge": "Kroakus_AirDodge",
+        "shieldOn": "Kroakus_ShieldOn",
+        "shield": "Kroakus_Shield",
+        "shieldOff": "Kroakus_ShieldOff",
+        "shieldHit": "Kroakus_ShieldHit",
+        "shieldBreak": "Kroakus_ShieldBreak",
+        "dizzy": "Kroakus_Dizzy",
+        "parry": "Kroakus_Parry",
+        "spotDodge": "Kroakus_SpotDodge",
+        "roll": "Kroakus_Roll",
+        "rollBack": "Kroakus_RollBack",
+        "hit": "Kroakus_Hit",
+        "hitHeavy": "Kroakus_HitHeavy",
+        "hitFront": "Kroakus_Hit",
+        "hitBack": "Kroakus_HitBack",
+        "hitAbove": "Kroakus_HitAbove",
+        "hitBelow": "Kroakus_HitBelow",
+        "hitAir": "Kroakus_HitAir",
+        "hitStagger": "Kroakus_HitStagger",
+        "launch": "Kroakus_Launch",
+        "tumble": "Kroakus_Tumble",
+        "thrown": "Kroakus_Thrown",
+        "captured": "Kroakus_Captured",
+        "capturedHit": "Kroakus_CapturedHit",
+        "stuck": "Kroakus_Stuck",
+        "lieDown": "Kroakus_LieDown",
+        "lie": "Kroakus_Lie",
+        "lieFaceDown": "Kroakus_LieFaceDown",
+        "getUp": "Kroakus_GetUp",
+        "getUpDown": "Kroakus_GetUpDown",
+        "getUpTrip": "Kroakus_GetUpTrip",
+        "tech": "Kroakus_Tech",
+        "techRoll": "Kroakus_TechRoll",
+        "techRollBack": "Kroakus_TechRollBack",
+        "grabHold": "Kroakus_GrabHold",
+        "hang": "Kroakus_LedgeHang",
+        "ledgeWait": "Kroakus_LedgeHang",
+        "ledgeCatch": "Kroakus_LedgeCatch",
+        "ledgeGetup": "Kroakus_LedgeGetup",
+        "ledgeRoll": "Kroakus_LedgeRoll",
+        "ledgeJump": "Kroakus_LedgeJump",
+        "ledgeTrumped": "Kroakus_LedgeTrumped",
+        "respawn": "Kroakus_Respawn",
+        "clap": "Kroakus_Clap"
+      },
+      "moves": {
+        "jab1": [
+          "Kroakus_Jab1_RightSlash",
+          0.2222
+        ],
+        "jab2": [
+          "Kroakus_Jab2_LeftSlash",
+          0.2105
+        ],
+        "jab3": [
+          "Kroakus_Jab3_SmokeBomb",
+          0.25
+        ],
+        "dashAttack": [
+          "Kroakus_DashAttack_SlideKick",
+          0.2105
+        ],
+        "ftilt": [
+          "Kroakus_ForwardTilt_CrescentSwing",
+          0.2727
+        ],
+        "utilt": [
+          "Kroakus_UpTilt_ChainArc",
+          0.2
+        ],
+        "dtilt": [
+          "Kroakus_DownTilt_BothSides",
+          0.2
+        ],
+        "fsmash": [
+          "Kroakus_ForwardSmash_TwinKnives",
+          0.3
+        ],
+        "usmash": [
+          "Kroakus_UpSmash_CrescentSpin",
+          0.2
+        ],
+        "dsmash": [
+          "Kroakus_DownSmash_ChainSweep",
+          0.1957
+        ],
+        "nair": [
+          "Kroakus_NeutralAir_Tornado",
+          0.1429
+        ],
+        "fair": [
+          "Kroakus_ForwardAir_TwoSlashes",
+          0.1842
+        ],
+        "bair": [
+          "Kroakus_BackAir_StraightKick",
+          0.2368
+        ],
+        "uair": [
+          "Kroakus_UpAir_SpinningHeel",
+          0.1875
+        ],
+        "dair": [
+          "Kroakus_DownAir_ChainThrow",
+          0.2647
+        ],
+        "dairFloat": [
+          "Kroakus_DownAir_Float",
+          0.2
+        ],
+        "dairSlam": [
+          "Kroakus_DownAir_Slam",
+          0.05
+        ],
+        "dairCrash": [
+          "Kroakus_DownAir_Crash",
+          0.0333
+        ],
+        "grab": [
+          "Kroakus_Grab_RightHand",
+          0.1875
+        ],
+        "pivotGrab": [
+          "Kroakus_PivotGrab_SpinSnatch",
+          0.2286
+        ],
+        "dashGrab": [
+          "Kroakus_DashGrab_Tongue",
+          0.2381
+        ],
+        "pummel": [
+          "Kroakus_Pummel_WetSlap",
+          0.4
+        ],
+        "fthrow": [
+          "Kroakus_ForwardThrow_Slam",
+          0.381
+        ],
+        "bthrow": [
+          "Kroakus_BackThrow_SmokeKick",
+          0.5893
+        ],
+        "uthrow": [
+          "Kroakus_UpThrow_HandstandKick",
+          0.4783
+        ],
+        "dthrow": [
+          "Kroakus_DownThrow_CrescentGrinder",
+          0.3788
+        ],
+        "getupAttack": [
+          "Kroakus_GetupAttackFaceUp_KipUp",
+          0.3333
+        ],
+        "getupAttackDown": [
+          "Kroakus_GetupAttackFaceDown_PushAndCut",
+          0.3571
+        ],
+        "getupAttackTrip": [
+          "Kroakus_GetupAttackTrip_RoundSweep",
+          0.3056
+        ],
+        "ledgeAttack": [
+          "Kroakus_LedgeAttack_VaultSweep",
+          0.44
+        ],
+        "nspecial": [
+          "Kroakus_NeutralSpecial_DrawnStance",
+          0.3
+        ],
+        "bladeDash": [
+          "Kroakus_NeutralSpecial_KnifeDive",
+          0.025
+        ],
+        "bladeFlurry": [
+          "Kroakus_NeutralSpecial_SixCuts",
+          0.0652
+        ],
+        "bladeEnd": [
+          "Kroakus_NeutralSpecial_DiveEnds",
+          0.2222
+        ],
+        "sspecial": [
+          "Kroakus_SideSpecial_CrescentThrow",
+          0.3333
+        ],
+        "recall": [
+          "Kroakus_SideSpecial_BladeRecall",
+          0.2727
+        ],
+        "uspecial": [
+          "Kroakus_UpSpecial_ChainReady",
+          0.2
+        ],
+        "chainThrow": [
+          "Kroakus_UpSpecial_ChainThrow",
+          0.075
+        ],
+        "chainKick": [
+          "Kroakus_UpSpecial_ZipKick",
+          0.2609
+        ],
+        "chainZip": [
+          "Kroakus_UpSpecial_ToTheLedge",
+          0.1
+        ],
+        "chainReel": [
+          "Kroakus_UpSpecial_ReelAndSpike",
+          0.5
+        ],
+        "dspecial": [
+          "Kroakus_DownSpecial_SmokeBackflip",
+          0.35
+        ],
+        "smokeCounter": [
+          "Kroakus_DownSpecial_DaggerFromBehind",
+          0.225
+        ],
+        "wallCling": [
+          "Kroakus_WallCling",
+          0.2
+        ],
+        "super1": [
+          "Kroakus_Super1_SerpentChain",
+          0.2963
+        ],
+        "serpentCombo": [
+          "Kroakus_Super1_SpinningKnives",
+          0.7317
+        ],
+        "super2": [
+          "Kroakus_Super2_JadeExecution",
+          0.75
+        ],
+        "breaker": [
+          "Kroakus_FinalSmash_CrescentAndChain",
+          0.3429
+        ],
+        "thousandCuts": [
+          "Kroakus_FinalSmash_ThousandCuts",
+          0.7867
+        ],
+        "tauntUp": [
+          "Kroakus_EmoteUp_FingerSpin",
+          0.2344
+        ],
+        "tauntDown": [
+          "Kroakus_EmoteDown_Bow",
+          0.4364
+        ],
+        "tauntSide": [
+          "Kroakus_EmoteRight_KnifeRub",
+          0.2903
+        ],
+        "tauntLeft": [
+          "Kroakus_EmoteLeft_Fly",
+          0.4762
         ]
       }
     }

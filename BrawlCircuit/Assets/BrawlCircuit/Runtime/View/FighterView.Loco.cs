@@ -58,7 +58,7 @@ namespace BrawlCircuit.View
             if (!walking) return;
             // (by the speed the stick asks for, not the one reached yet: a walk from a stand would otherwise open slow)
             float share = Mathf.Clamp01((float)Actions.WalkFraction(System.Math.Abs(f.input.lx)));
-            float target = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.15f, 0.7f, share));
+            float target = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.45f, 0.65f, share)); // (a narrow change: halfway between two steps neither foot keeps its place)
             walkFastW = fresh ? target : Mathf.MoveTowards(walkFastW, target, dtFrames / 6f);
             float stride = Mathf.Max(0.01f, Mathf.Lerp(StrideLength("walkSlow"), StrideLength("walk"), walkFastW));
             walkCyc += Mathf.Abs((float)f.vx) * dtFrames / stride;

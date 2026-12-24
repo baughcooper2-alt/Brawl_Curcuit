@@ -172,6 +172,88 @@ namespace BrawlCircuit.View
             fl.end.rotation = footRot;
         }
 
+        // --- Off the floor ------------------------------------------------------------------------------------------
+        // Moving about on the ground, a hand, claw or foot that would go through the floor is lifted to rest on it (the
+        // forward tip of a run pushes the front paws of a body on all fours down). Never in a move, where the clip says
+        // where a fist goes.
+        class FloorLimb { public Transform up, lo, end; public readonly List<(Transform bone, Vector3 at)> skin = new List<(Transform, Vector3)>(); }
+        List<FloorLimb> floorLimbs;
+
+        static bool FloorState(FState s) => s == FState.IDLE || s == FState.WALK || s == FState.DASH || s == FState.RUN
+            || s == FState.RUN_TURN || s == FState.TURN || s == FState.CROUCH;
+
+        // Each limb's end and the outermost points of its skin, bone by bone (once: the skin never changes).
+        void FindFloorLimbs()
+        {
+            floorLimbs = new List<FloorLimb>();
+            foreach (var (u, l, e) in new[] { ("upperarm.l", "lowerarm.l", "hand.l"), ("upperarm.r", "lowerarm.r", "hand.r"),
+                ("upperleg.l", "lowerleg.l", "foot.l"), ("upperleg.r", "lowerleg.r", "foot.r") })
+            {
+                if (!bones.TryGetValue(Clean(u), out var up) || !bones.TryGetValue(Clean(l), out var lo) || !bones.TryGetValue(Clean(e), out var end)
+                    || up == null || lo == null || end == null) continue;
+                var limb = new FloorLimb { up = up, lo = lo, end = end };
+                foreach (var smr in holder.GetComponentsInChildren<SkinnedMeshRenderer>())
+                {
+                    var mesh = smr.sharedMesh;
+                    if (mesh == null || !mesh.isReadable) continue;
+                    var bs = smr.bones;
+                    var binds = mesh.bindposes;
+                    var mine = new bool[bs.Length];
+                    bool any = false;
+                    for (int i = 0; i < bs.Length; i++) any |= mine[i] = bs[i] != null && bs[i].IsChildOf(end);
+                    if (!any) continue;
+                    var far = new Dictionary<int, (float[] d, Vector3[] p)>();
+                    var vs = mesh.vertices;
+                    var ws = mesh.boneWeights;
+                    for (int i = 0; i < ws.Length; i++)
+                    {
+                        int b = ws[i].boneIndex0;
+                        if (ws[i].weight0 < 0.5f || !mine[b]) continue;
+                        if (!far.TryGetValue(b, out var best))
+                        {
+                            best = (new float[FloorWays.Length], new Vector3[FloorWays.Length]);
+                            for (int k = 0; k < FloorWays.Length; k++) best.d[k] = float.MinValue;
+                            far[b] = best;
+                        }
+                        var at = binds[b].MultiplyPoint3x4(vs[i]);
+                        for (int k = 0; k < FloorWays.Length; k++)
+                        {
+                            float d = Vector3.Dot(at, FloorWays[k]);
+                            if (d > best.d[k]) { best.d[k] = d; best.p[k] = at; }
+                        }
+                    }
+                    foreach (var kv in far) foreach (var at in new HashSet<Vector3>(kv.Value.p)) limb.skin.Add((bs[kv.Key], at));
+                }
+                if (limb.skin.Count > 0) floorLimbs.Add(limb);
+            }
+        }
+
+        static readonly Vector3[] FloorWays = MakeFloorWays();
+        static Vector3[] MakeFloorWays()
+        {
+            var l = new List<Vector3>();
+            for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) for (int z = -1; z <= 1; z++)
+                if (x != 0 || y != 0 || z != 0) l.Add(new Vector3(x, y, z).normalized);
+            return l.ToArray();
+        }
+
+        void UpdateOffFloor(Fighter f)
+        {
+            if (!f.grounded || sink != 0 || !FloorState(f.state)) return;
+            if (floorLimbs == null) FindFloorLimbs();
+            float floor = holder.position.y;
+            foreach (var limb in floorLimbs)
+            {
+                float low = float.MaxValue;
+                foreach (var (bone, at) in limb.skin) low = Mathf.Min(low, bone.TransformPoint(at).y);
+                if (low >= floor) continue;
+                var turn = limb.end.rotation;
+                TwoBoneTo(limb.up, limb.lo, limb.end, limb.end.position + Vector3.up * (floor - low));
+                SaveBase(limb.end);
+                limb.end.rotation = turn;
+            }
+        }
+
         // The limb up > lo > end bent so `end` reaches target, its knee / elbow on the side it bends to now.
         void TwoBoneTo(Transform up, Transform lo, Transform end, Vector3 target)
         {

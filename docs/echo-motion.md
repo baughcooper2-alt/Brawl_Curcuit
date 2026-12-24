@@ -17,4 +17,4 @@ Written 2026-12-23. The full kit and the owner's words on each move are in `docs
 
 - 2026-12-23: the owner: "for koko and echo their runs feel and look like they are sliding", and "smoothen out the rest of the moves".
   Run, jog and walk rebuilt; moves that stood still now carry on and settle. Awaiting the owner's verdict.
-- Known: at his slowest walk a planted foot still drifts by about a fifth of the ground speed.
+- 2026-12-23: fixed the drift at his slowest walk, and bent his elbows there: his claws were scraping the floor.

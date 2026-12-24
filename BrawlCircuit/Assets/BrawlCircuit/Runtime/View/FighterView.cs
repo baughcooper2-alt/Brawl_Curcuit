@@ -2674,6 +2674,7 @@ namespace BrawlCircuit.View
             if (isModel) UpdateNeck(f);
             if (isModel) UpdateLook(f, dtFrames);  // the head toward the nearest rival (FighterView.Layers.cs)
             if (isModel) UpdatePlant(f, dtFrames); // feet that are down stay put
+            if (isModel) UpdateOffFloor(f); // ...and no hand or foot goes through the floor
             if (isModel) UpdateAirLegs(f, dtFrames); // knees up in the air (FighterView.Layers.cs)
             if (isModel) UpdateHoldBreath(f, time, dtFrames); // breathing while holding a grab
             if (isModel) UpdateArmSpread();

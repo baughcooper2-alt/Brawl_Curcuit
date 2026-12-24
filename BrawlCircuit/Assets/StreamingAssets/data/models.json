@@ -145,10 +145,10 @@
       "rimAmt": 0.8,
       "credit": "Original Brawl Circuit fighter (owner's design; model sculpted and painted in code to the owner's art, tools/fighters/darwin; animations tools/anim/darwin_moveset.py, 2026-12-23)",
       "strides": {
-        "walk": 0.547,
-        "walkSlow": 0.355,
-        "run": 1.102,
-        "dash": 1.102
+        "walk": 0.668,
+        "walkSlow": 0.379,
+        "run": 1.119,
+        "dash": 1.119
       },
       "moves": {
         "custom_my_jab": [

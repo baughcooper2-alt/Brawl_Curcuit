@@ -177,6 +177,7 @@ namespace BrawlCircuit.View
             {
                 string c = showClip.ToLowerInvariant();
                 if (c.Contains("clap") || c.Contains("applau")) { F(BrowSad, 1); F(Frown, face.sour); F(LipDown, 0.15f); if (face.grin) F(Shut, 0.8f); Lids(0.3f); } // the ones who lost
+                else if (c.EndsWith("_trophy") && showClipTime > 0.42f && showClipTime < 1.25f) Shout(0.75f); // (a shout as the trophy goes up, then the grin)
                 else if (c.Contains("hurt") || c.Contains("hit")) Wince(0.8f);
                 else if (c.Contains("attack") || c.Contains("punch") || c.Contains("kick") || c.Contains("roar") || c.Contains("shout")) Shout(0.9f);
                 else Grin(0.8f);

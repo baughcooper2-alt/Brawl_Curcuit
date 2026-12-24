@@ -241,3 +241,15 @@ shares the chest's bend with the spine and carries the body on after the last bl
 the clip's last frame, and hands and feet on the floor stay put. Run it once, on clips that haven't had it (it refuses otherwise): after new clips are
 baked, start from the model at commit d9162a6, add the clips there, then run it. Frozen attacks went from 14 to 4 (Darwin),
 20 to 8 (Koko) and 16 to 9 (Echo).
+
+## The podium: trophy and clap (`podium.py`)
+
+    python tools/anim/podium.py <StreamingAssets/models> <StreamingAssets/data/victories.json> [fighter...] [--preview <dir>]
+
+Writes `<Name>_Trophy` (the raise), `<Name>_TrophyHold` (loop) and `<Name>_Clap` (loop) into all five fighters, their entries in
+`victories.json` (clips, and where the trophy sits in the hand) and their `clap` state in `models.json`. `--preview` writes
+copies with the trophy in hand and changes nothing in the game. **Run it last**: rebuilding a fighter (these tools, or
+`tools/fighters/kit` for Kaiser and Grudge) drops these clips. Safe to run again.
+
+Kaiser: raises it by the stem to attention, and salutes; claps stiffly and evenly. Grudge: gloats over it, thrusts it up in one
+claw with the other thrown wide, and shakes it; claps grudgingly, unevenly, looking away.

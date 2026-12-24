@@ -29,3 +29,9 @@ Written 2026-12-23, after his two stances were built (`docs/koko-moveset-2026-12
 - 2026-12-23: the owner: "for koko and echo their runs feel and look like they are sliding", and "smoothen out the rest of the moves".
   Run, jog and walk were rebuilt (`tools/anim/bound.py`): a planted foot moves back exactly as fast as the ground, both feet leave the
   floor between running steps. Moves that stood still now carry on and settle (`supple.py ... linger`). Awaiting the owner's verdict.
+
+## On the podium (2026-12-23)
+
+The owner: "create for all characters a clapping animation for 2nd and 3rd place and then when you are first you are holding the trophy up showing it off".
+
+**Trophy:** a crouch, a hop, and it is pumped up beside his head in his right fist (his head is too big to reach over). **Clap:** fast and bouncy. Made by `tools/anim/podium.py`. (The character of each is inferred, not the owner's words.)

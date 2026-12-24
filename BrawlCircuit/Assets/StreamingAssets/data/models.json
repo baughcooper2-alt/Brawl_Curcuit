@@ -594,6 +594,7 @@
       "anims": null,
       "rootBone": "hips",
       "states": {
+        "clap": "Darwin_Clap",
         "idle": "Darwin_Idle",
         "walk": "Darwin_Jog",
         "run": "Darwin_Sprint",
@@ -902,6 +903,7 @@
       "anims": null,
       "rootBone": "hips",
       "states": {
+        "clap": "Koko_Clap",
         "idle": "Koko_Idle",
         "walk": "Koko_Jog",
         "run": "Koko_Sprint",
@@ -1414,6 +1416,7 @@
       "anims": null,
       "rootBone": "hips",
       "states": {
+        "clap": "Kaiser_Clap",
         "idle": "Kaiser_Idle",
         "idleFidget": "Kaiser_IdleFidget",
         "walkSlow": "Kaiser_Walk",
@@ -1663,6 +1666,7 @@
       "anims": null,
       "rootBone": "hips",
       "states": {
+        "clap": "Grudge_Clap",
         "idle": "Grudge_Idle",
         "idleFidget": "Grudge_IdleFidget",
         "walkSlow": "Grudge_Walk",
@@ -1926,6 +1930,7 @@
       "anims": null,
       "rootBone": "hips",
       "states": {
+        "clap": "Echo_Clap",
         "idle": "Echo_Stance",
         "air": "Echo_Air",
         "fall": "Echo_Fall",

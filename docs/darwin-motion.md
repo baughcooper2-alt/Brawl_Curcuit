@@ -16,3 +16,9 @@ Written 2026-12-23. His kit is in the moveset documents in `docs/`.
 - 2026-12-23: the owner: "then do darwin and fix any dsicprepencies still there". Sprint, jog and walk rebuilt (`tools/anim/bound.py`).
   The sprint follows the kit's words: closed fists planted outside his knees, feet in behind them, then a push and a flight.
   The jog and walk keep his own arms and back; only the legs and hips are new. Awaiting the verdict.
+
+## On the podium (2026-12-23)
+
+The owner: "create for all characters a clapping animation for 2nd and 3rd place and then when you are first you are holding the trophy up showing it off".
+
+**Trophy:** hugs it, then hoists it on one giant open palm and thumps his chest twice with the other fist; holds it there, hand on hip. **Clap:** slow, wide and smug, hands like planks. Made by `tools/anim/podium.py`. (The character of each is inferred, not the owner's words.)

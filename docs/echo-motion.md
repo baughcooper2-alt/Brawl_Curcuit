@@ -18,3 +18,9 @@ Written 2026-12-23. The full kit and the owner's words on each move are in `docs
 - 2026-12-23: the owner: "for koko and echo their runs feel and look like they are sliding", and "smoothen out the rest of the moves".
   Run, jog and walk rebuilt; moves that stood still now carry on and settle. Awaiting the owner's verdict.
 - 2026-12-23: fixed the drift at his slowest walk, and bent his elbows there: his claws were scraping the floor.
+
+## On the podium (2026-12-23)
+
+The owner: "create for all characters a clapping animation for 2nd and 3rd place and then when you are first you are holding the trophy up showing it off".
+
+**Trophy:** nearly as big as him: a heave, the wings snap open, a wobble, and it is up beside his face. **Clap:** small, quick and sulky, looking away. Made by `tools/anim/podium.py`. (The character of each is inferred, not the owner's words.)

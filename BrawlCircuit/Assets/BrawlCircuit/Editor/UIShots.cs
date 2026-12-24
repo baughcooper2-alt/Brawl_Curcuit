@@ -104,6 +104,7 @@ namespace BrawlCircuit.EditorTools
                     yield return Results("four", 2, "darwin", "kaiser", "duddud", "echo");
                     yield return Results("none", -1, "kaiser", "echo", "grudge");
                     yield return Results("team", 3, "grudge", "kaiser", "darwin", "echo");
+                    yield return Results("cup", 1, "duddud", "kaiser", "grudge"); // (with the others, every fighter holds the trophy and claps once)
                     yield break;
                 }
                 bool pages = Array.IndexOf(Environment.GetCommandLineArgs(), "-pagesOnly") >= 0, custom = Array.IndexOf(Environment.GetCommandLineArgs(), "-customOnly") >= 0;

@@ -1,4 +1,370 @@
 {
-  "_note": "Every fighter's victory sequence on the results screen (Runtime/View/VictoryData.cs documents the fields; VictorySequence plays them; clips: tools/fighters/author_victory_anims.py -> models/victory_anims.glb). Times in seconds: 0-0.5 the wipe, 0.5-1.5 entrance, 1.5-4.5 celebration, 4.5-6.0 the final pose, then the loop. Positions in the fighter's heights; yaw 90 faces the camera, 180 the defeated (screen left). Checklist: docs/VICTORY_SCREENS.md.",
-  "fighters": {}
+ "_note": "Every fighter's victory sequence on the results screen (Runtime/View/VictoryData.cs documents the fields; VictorySequence plays them; clips: tools/fighters/author_victory_anims.py -> models/victory_anims.glb). Times in seconds: 0-0.5 the wipe, 0.5-1.5 entrance, 1.5-4.5 celebration, 4.5-6.0 the final pose, then the loop. Positions in the fighter's heights; yaw 90 faces the camera, 180 the defeated (screen left). Checklist: docs/VICTORY_SCREENS.md.",
+ "fighters": {
+  "darwin": {
+   "title": "Champion",
+   "winsAt": 0.72,
+   "end": 2.5,
+   "enterUntil": 0,
+   "clips": [
+    {
+     "t": 0,
+     "clip": "Darwin_Trophy",
+     "fade": 1
+    },
+    {
+     "t": 2.1,
+     "clip": "Darwin_TrophyHold",
+     "loop": true,
+     "fade": 6
+    }
+   ],
+   "props": [
+    {
+     "id": "trophy",
+     "scale": 0.145,
+     "phases": [
+      {
+       "t": 0,
+       "bone": "hand.r",
+       "pos": [
+        -0.0179,
+        0.0796,
+        0.0416
+       ],
+       "rot": [
+        62.47,
+        -56.85,
+        105.11
+       ]
+      }
+     ]
+    }
+   ],
+   "events": [
+    {
+     "t": 0.72,
+     "fx": "confetti",
+     "n": 34,
+     "at": [
+      -0.8,
+      0.45,
+      0
+     ]
+    },
+    {
+     "t": 0.72,
+     "fx": "confetti",
+     "n": 34,
+     "at": [
+      0.8,
+      0.45,
+      0
+     ]
+    },
+    {
+     "t": 0.72,
+     "fx": "sparkles",
+     "bone": "hand.r",
+     "at": [
+      0,
+      0.25,
+      0
+     ]
+    }
+   ]
+  },
+  "duddud": {
+   "title": "Champion",
+   "winsAt": 0.6,
+   "end": 2.4,
+   "enterUntil": 0,
+   "clips": [
+    {
+     "t": 0,
+     "clip": "Koko_Trophy",
+     "fade": 1
+    },
+    {
+     "t": 2.0,
+     "clip": "Koko_TrophyHold",
+     "loop": true,
+     "fade": 6
+    }
+   ],
+   "props": [
+    {
+     "id": "trophy",
+     "scale": 0.158,
+     "phases": [
+      {
+       "t": 0,
+       "bone": "hand.r",
+       "pos": [
+        -0.0436,
+        0.1158,
+        0.1594
+       ],
+       "rot": [
+        -61.35,
+        -69.99,
+        77.39
+       ]
+      }
+     ]
+    }
+   ],
+   "events": [
+    {
+     "t": 0.6,
+     "fx": "confetti",
+     "n": 34,
+     "at": [
+      -0.8,
+      0.45,
+      0
+     ]
+    },
+    {
+     "t": 0.6,
+     "fx": "confetti",
+     "n": 34,
+     "at": [
+      0.8,
+      0.45,
+      0
+     ]
+    },
+    {
+     "t": 0.6,
+     "fx": "sparkles",
+     "bone": "hand.r",
+     "at": [
+      0,
+      0.25,
+      0
+     ]
+    }
+   ]
+  },
+  "echo": {
+   "title": "Champion",
+   "winsAt": 0.78,
+   "end": 2.5,
+   "enterUntil": 0,
+   "clips": [
+    {
+     "t": 0,
+     "clip": "Echo_Trophy",
+     "fade": 1
+    },
+    {
+     "t": 2.1,
+     "clip": "Echo_TrophyHold",
+     "loop": true,
+     "fade": 6
+    }
+   ],
+   "props": [
+    {
+     "id": "trophy",
+     "scale": 0.17,
+     "phases": [
+      {
+       "t": 0,
+       "bone": "hand.r",
+       "pos": [
+        -0.1547,
+        0.0328,
+        -0.0832
+       ],
+       "rot": [
+        -16.0,
+        -179.69,
+        86.47
+       ]
+      }
+     ]
+    }
+   ],
+   "events": [
+    {
+     "t": 0.78,
+     "fx": "confetti",
+     "n": 34,
+     "at": [
+      -0.8,
+      0.45,
+      0
+     ]
+    },
+    {
+     "t": 0.78,
+     "fx": "confetti",
+     "n": 34,
+     "at": [
+      0.8,
+      0.45,
+      0
+     ]
+    },
+    {
+     "t": 0.78,
+     "fx": "sparkles",
+     "bone": "hand.r",
+     "at": [
+      0,
+      0.25,
+      0
+     ]
+    }
+   ]
+  },
+  "kaiser": {
+   "title": "Champion",
+   "winsAt": 0.66,
+   "end": 2.4,
+   "enterUntil": 0,
+   "clips": [
+    {
+     "t": 0,
+     "clip": "Kaiser_Trophy",
+     "fade": 1
+    },
+    {
+     "t": 2.0,
+     "clip": "Kaiser_TrophyHold",
+     "loop": true,
+     "fade": 6
+    }
+   ],
+   "props": [
+    {
+     "id": "trophy",
+     "scale": 0.15,
+     "phases": [
+      {
+       "t": 0,
+       "bone": "hand.l",
+       "pos": [
+        0.1325,
+        0.0728,
+        0.0562
+       ],
+       "rot": [
+        -75.87,
+        -54.44,
+        96.64
+       ]
+      }
+     ]
+    }
+   ],
+   "events": [
+    {
+     "t": 0.66,
+     "fx": "confetti",
+     "n": 34,
+     "at": [
+      -0.8,
+      0.45,
+      0
+     ]
+    },
+    {
+     "t": 0.66,
+     "fx": "confetti",
+     "n": 34,
+     "at": [
+      0.8,
+      0.45,
+      0
+     ]
+    },
+    {
+     "t": 0.66,
+     "fx": "sparkles",
+     "bone": "hand.l",
+     "at": [
+      0,
+      0.25,
+      0
+     ]
+    }
+   ]
+  },
+  "grudge": {
+   "title": "Champion",
+   "winsAt": 1.02,
+   "end": 2.9,
+   "enterUntil": 0,
+   "clips": [
+    {
+     "t": 0,
+     "clip": "Grudge_Trophy",
+     "fade": 1
+    },
+    {
+     "t": 2.3,
+     "clip": "Grudge_TrophyHold",
+     "loop": true,
+     "fade": 6
+    }
+   ],
+   "props": [
+    {
+     "id": "trophy",
+     "scale": 0.15,
+     "phases": [
+      {
+       "t": 0,
+       "bone": "hand.r",
+       "pos": [
+        -0.137,
+        0.0702,
+        0.0544
+       ],
+       "rot": [
+        -63.43,
+        47.85,
+        -89.84
+       ]
+      }
+     ]
+    }
+   ],
+   "events": [
+    {
+     "t": 1.02,
+     "fx": "confetti",
+     "n": 34,
+     "at": [
+      -0.8,
+      0.45,
+      0
+     ]
+    },
+    {
+     "t": 1.02,
+     "fx": "confetti",
+     "n": 34,
+     "at": [
+      0.8,
+      0.45,
+      0
+     ]
+    },
+    {
+     "t": 1.02,
+     "fx": "sparkles",
+     "bone": "hand.r",
+     "at": [
+      0,
+      0.25,
+      0
+     ]
+    }
+   ]
+  }
+ }
 }

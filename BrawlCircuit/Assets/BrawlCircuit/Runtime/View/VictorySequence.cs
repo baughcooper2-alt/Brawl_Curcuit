@@ -43,7 +43,18 @@ namespace BrawlCircuit.View
         readonly EffectsView fx;
         readonly List<Actor> actors = new List<Actor>();
         readonly List<PropState> props = new List<PropState>();
-        readonly float slotX, H;
+
+        // The highest point of the props on show, in the given space.
+        public float PropsTop(Transform space)
+        {
+            float top = float.MinValue;
+            foreach (var p in props)
+                if (p.go != null && p.go.activeInHierarchy)
+                    foreach (var r in p.go.GetComponentsInChildren<Renderer>())
+                        if (r.enabled) top = Mathf.Max(top, space.InverseTransformPoint(r.bounds.max).y);
+            return top;
+        }
+        readonly float slotX, slotY, H; // where they stand (slotY: the top of their podium)
         readonly bool teammate;
         readonly AudioSource audio;
         readonly Func<string, AudioClip> loadClip;
@@ -60,12 +71,13 @@ namespace BrawlCircuit.View
 
         public VictorySequence(VictoryDef d, Transform stage, EffectsView fx, FighterView mainView, Fighter mainFake, CharacterDef mainDef,
                                FighterView mateView, Fighter mateFake, CharacterDef mateDef, int alt, float slotX, bool teammate,
-                               AudioSource audio, Func<string, AudioClip> loadClip)
+                               AudioSource audio, Func<string, AudioClip> loadClip, float slotY = 0)
         {
             def = d;
             this.stage = stage;
             this.fx = fx;
             this.slotX = slotX;
+            this.slotY = slotY;
             this.teammate = teammate;
             this.audio = audio;
             this.loadClip = loadClip;
@@ -123,7 +135,7 @@ namespace BrawlCircuit.View
         // Where an actor stands at time s (stage space), and which way they face.
         // "vy": heights of the cutscene's victim on top of "y" (Luxo Jr. landing on their head, whoever they are)
         Vector3 Pos(int i, float s) => new Vector3(slotX + VictoryData.Eval(def.path, "x", s, 0, i) * H,
-                                                   VictoryData.Eval(def.path, "y", s, 0, i) * H + VictoryData.Eval(def.path, "vy", s, 0, i) * victimTall,
+                                                   slotY + VictoryData.Eval(def.path, "y", s, 0, i) * H + VictoryData.Eval(def.path, "vy", s, 0, i) * victimTall,
                                                    VictoryData.Eval(def.path, "z", s, i == 0 ? 0 : 0.15f, i) * H);
         float Yaw(int i, float s) => VictoryData.Eval(def.path, "yaw", s, 90, i);
 
@@ -152,7 +164,7 @@ namespace BrawlCircuit.View
                 var p = Pos(i, s);
                 a.fake.x = a.fake.prevX = p.x;
                 a.fake.y = a.fake.prevY = p.y;
-                a.fake.grounded = p.y <= 0.01f * H;
+                a.fake.grounded = p.y - slotY <= 0.01f * H;
                 if (a.fake.state != FState.IDLE) a.fake.EnterState(FState.IDLE);
                 // states held from their event on: a morph, armour off, the rim light
                 string morph = null;
@@ -315,7 +327,7 @@ namespace BrawlCircuit.View
                 return (bone.TransformPoint(ph.pos), light ? stage.rotation * Quaternion.Euler(ph.rot) : bone.rotation * Quaternion.Euler(ph.rot), scale);
             }
             var f = ph.floor ?? Vector3.zero;
-            return (stage.TransformPoint(new Vector3(slotX + f.x * H, f.y * H, f.z * H)), stage.rotation * Quaternion.Euler(ph.rot), scale);
+            return (stage.TransformPoint(new Vector3(slotX + f.x * H, slotY + f.y * H, f.z * H)), stage.rotation * Quaternion.Euler(ph.rot), scale);
         }
 
         void PlaceProp(PropState ps, float s)

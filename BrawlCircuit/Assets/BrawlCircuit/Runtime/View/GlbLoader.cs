@@ -324,6 +324,8 @@ namespace BrawlCircuit.View
                         ormTex = FlatOrm((float)Json.Num(pbr, "roughnessFactor", 1), (float)Json.Num(pbr, "metallicFactor", 1));
                     if (normalTex != null && made.HasProperty("_BumpMap")) { made.SetTexture("_BumpMap", normalTex); bumped.Add(mats.Count); }
                     if (ormTex != null && made.HasProperty("_OrmMap")) made.SetTexture("_OrmMap", ormTex);
+                    var glowTex = TexOf(Json.Obj(m, "emissiveTexture"));
+                    if (glowTex != null && made.HasProperty("_GlowMap")) made.SetTexture("_GlowMap", glowTex);
                 }
                 // Transparent materials (decal cards for eyes, mouths...) render as cut-outs.
                 string alphaMode = Json.Str(m, "alphaMode");

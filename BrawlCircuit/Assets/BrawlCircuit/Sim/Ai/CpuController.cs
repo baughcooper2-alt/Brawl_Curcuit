@@ -139,6 +139,8 @@ namespace BrawlCircuit.Sim
             if (MeterTime(w, me)) return InputFrame.Make(0, 0, 0, 0, w.frame % 2 == 0 ? Btn.Amp | Btn.Grab : 0); // (both bumpers)
             if (BreakerTime(w, me)) return InputFrame.Make(0, 0, 0, 0, w.frame % 2 == 0 ? Btn.Amp | Btn.Grab : 0); // (both bumpers, a fresh press every other frame)
             if (me.state == FState.SPECIAL && GameData.Character(me.charId).barrage?.hold == me.move) return AimBar(w, me); // Grudge's Dash Barrage
+            if (me.seaHold > 0) return InputFrame.Make(0, 0, 0, 0, rng.Chance(0.05 + level * 0.025) ? Btn.Jump : 0); // in the Kraken's sea: out of it
+            if (w.krakenBy == me.port) return Slap(w, me);
             if (w.outageBy == me.port && Seek(w, me, out var seek)) return seek; // Freddy's Power Outage: off to find them
             var o = me.possessing >= 0 ? PossessDrive(w, me) : Decide(w, me);
             return InputFrame.Make(o.lx, o.ly, 0, 0, o.b);
@@ -175,6 +177,19 @@ namespace BrawlCircuit.Sim
                 if (ahead > 0 && ahead <= reach && Math.Abs(f.y - me.y) < 30) return true;
             }
             return false;
+        }
+
+        // Scourge's Kraken (SimWorld.TickKraken): a tentacle down wherever a rival is now.
+        InputFrame Slap(SimWorld w, Fighter me)
+        {
+            var (x1, x2, _) = w.SolidFloor();
+            foreach (var f in w.fighters)
+            {
+                if (f.team == me.team || !f.IsActive || f.seaHold > 0 || f.state == FState.KO || f.state == FState.RESPAWN) continue;
+                double u = (f.x + f.vx * SimWorld.SLAP_DOWN * 0.5 - x1) / (x2 - x1);
+                return u < 0.36 ? InputFrame.Make(-1) : u > 0.64 ? InputFrame.Make(1) : InputFrame.Make(0, 1);
+            }
+            return InputFrame.Neutral;
         }
 
         // Freddy's Power Outage (SimWorld.TickOutage): straight for the nearest of them frozen in the dark (he knows where they

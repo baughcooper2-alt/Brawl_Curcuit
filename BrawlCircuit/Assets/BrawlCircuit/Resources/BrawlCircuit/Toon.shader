@@ -17,6 +17,8 @@
 // metal map (shade in the creases; the speculars only where it's glossy, the sheen only where it's metal).
 // A stage's look profile (StageLook) adds its fill light (_BC_FillLight, _BC_FillDir) to the ambient and leans the shade
 // toward its shadow colour (_BC_ShadowTint, a: how far); both 0 off.
+// _GlowMap / _GlowAmt: a model's own light (its glTF emissive map: Scourge's anchor); _Paint: painted over in one colour, still
+// lit (his camouflage). Both off unless set.
 // _Dissolve (the entrances' set pieces: the Hollow Knight's bench, lamp and paving): broken up from the top down along a
 // speckled, glowing edge (DissolveEdge); 0 leaves the shader as it was.
 Shader "BrawlCircuit/Toon"
@@ -55,6 +57,9 @@ Shader "BrawlCircuit/Toon"
         _BumpAmt ("Normal map strength (0 = off)", Float) = 0
         _OrmMap ("Occlusion / roughness / metal (glTF)", 2D) = "white" {}
         _OrmAmt ("ORM map in use (0 = off)", Float) = 0
+        _GlowMap ("Its own light (glTF emissive)", 2D) = "black" {}
+        _GlowAmt ("Its own light: how bright", Float) = 1
+        _Paint ("Painted over (a: how much)", Color) = (0,0,0,0)
         _Cull ("Cull (2 back, 0 off: the inside faces too, darkened)", Float) = 2
     }
     SubShader
@@ -209,6 +214,9 @@ Shader "BrawlCircuit/Toon"
                 float3 over = max(x - k, 0);
                 return min(x, k) + (1 - k) * (1 - exp(-over / (1 - k)));
             }
+            sampler2D _GlowMap;
+            float _GlowAmt;
+            fixed4 _Paint;
             fixed4 frag (v2f i, fixed facing : VFACE) : SV_Target
             {
                 fixed4 t = tex2D(_MainTex, i.uv);
@@ -222,6 +230,7 @@ Shader "BrawlCircuit/Toon"
                 if (_Posterize > 0) c = floor(c * _Posterize + 0.5) / _Posterize; // (0: no steps, never a divide by 0)
                 c = lerp(c, c * _Tint.rgb * 1.7, _TintAmt);
                 c = saturate(c) * _Dim;
+                c = lerp(c, _Paint.rgb, _Paint.a);
                 // an inside face (Cull Off: the painted fighters, whose fur is loose clumps): seen through a gap between
                 // them, drawn as the shade of a crevice rather than a hole to whatever is behind
                 if (facing < 0) c *= 0.8; // (a touch darker than the outside: blends in, no dark line)
@@ -284,7 +293,7 @@ Shader "BrawlCircuit/Toon"
                 float face = saturate(dot(n, _BC_StageRimDir.xyz) * 0.7 + 0.3);
                 lit += _BC_StageRim.rgb * _BC_StageRim.a * pow(fres, 2.0) * face * (1 + 0.8 * _BC_Fill) * atten * 0.5
                      + _BC_StageRim.rgb * _BC_StageRim.a * pow(fres, 3.0) * face * 0.35;
-                lit += _Rim.rgb * rim * 1.1 * (1 + 0.5 * _BC_Fill) + _Emission.rgb;
+                lit += _Rim.rgb * rim * 1.1 * (1 + 0.5 * _BC_Fill) + _Emission.rgb + tex2D(_GlowMap, i.uv).rgb * _GlowAmt * (1 - _Paint.a);
                 // far out: a little more contrast round the middle tones
                 if (_BC_Fill > 0) lit = lerp(lit, saturate((lit - 0.42) * 1.16 + 0.42), _BC_Fill * 0.6);
                 if (_Dissolve > 0) lit += _DissolveGlow.rgb * (1 - saturate(edge / 0.05)) * 1.5; // the glowing edge

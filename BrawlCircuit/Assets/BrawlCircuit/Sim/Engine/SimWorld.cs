@@ -33,6 +33,8 @@ namespace BrawlCircuit.Sim
     public class Projectile
     {
         public int uid, owner, facing, life, age;
+        public int anchorMode;   // Scourge's anchor: flying, lodged, on its way home... (SimWorld.Out etc)
+        public double anchorLeft; // ...how much further it carries before it drops
         public int bounced;      // times it has bounced off the floor (WALL-E's cube)
         public bool runningBack; // done bouncing: hopping back to its thrower (Club Penguin's puffle)
         public int target = -1;  // the fighter it's after or riding on (Mr. Monopoly's tokens: who the token hit; -1 none)
@@ -1377,6 +1379,8 @@ namespace BrawlCircuit.Sim
             f.hypnoTimer = 0;
             f.reverseTimer = 0;
             f.curseTimer = 0;
+            f.anchorOut = false; // Scourge comes back with his anchor in his hand (and nobody's still inky)
+            f.unhit = f.inkSlow = f.seaHold = 0;
             f.recon = false;     // Kaiser comes back with his goggles up, his drone gone
             f.markTimer = 0;
             f.markBy = -1;
@@ -1919,6 +1923,7 @@ namespace BrawlCircuit.Sim
                 }
                 if (f.blackout > 0) { f.blackout--; continue; } // frozen in the dark by Freddy's Power Outage: nothing moves (Breaker.cs)
                 TickTimers(f);
+                if (f.seaHold > 0 && f.hitlag <= 0) { SeaTick(f); if (f.seaHold > 0) continue; } // in the Kraken's sea (Kraken.cs)
                 if (f.hitlag > 0)
                 {
                     Combat.ApplySDI(f);
@@ -1974,14 +1979,14 @@ namespace BrawlCircuit.Sim
                 if (v == null || v.grabPartner != g.port || !(v.state == FState.GRABBED || v.state == FState.THROWN)) continue;
                 var gdef = GameData.Character(g.charId);
                 var hm = g.state == FState.THROW && g.move != null ? gdef.Move(g.move) : null;
-                if (hm != null && hm.hold.Exists(k => k.stay && k.f <= g.stateFrame)) continue;
+                if (hm != null && hm.hold.Exists(k => (k.stay || k.under) && k.f <= g.stateFrame)) continue;
                 Actions.KeepClear(g, v, gdef, GameData.Character(v.charId), g.move);
             }
             devJostle?.Clear();
             PushFighters(stage);
             CheckSlips();
             TickPuddles();
-            if (live) { TickOutage(); TickMate(); TickStorms(); } // Circuit Breakers (Breaker.cs)
+            if (live) { TickOutage(); TickMate(); TickStorms(); TickKraken(); } // Circuit Breakers (Breaker.cs)
             Projectiles.Step(this, stage);
             devContacts?.Clear();
             Combat.Resolve(this);
@@ -2231,6 +2236,9 @@ namespace BrawlCircuit.Sim
             pendingPummels.Clear();
             pendingThrows.Clear();
             for (int i = 0; i < ledgeOwner.Length; i++) ledgeOwner[i] = -1;
+            krakenBy = -1; // (Kraken.cs: the sea gone, and whoever was in it out)
+            krakenLeft = krakenAge = slapAge = 0;
+            foreach (var f in fighters) f.seaHold = 0;
         }
 
         // A fighter back on their spawn spot at 0%, standing, nothing on them (between ticks, after ClearForReset).

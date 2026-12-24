@@ -227,6 +227,7 @@ namespace BrawlCircuit.Sim
                 case "onearm": return f.armOut;
                 case "ninja": return f.ninjaTimer > 0; // Club Penguin with his black belt
                 case "air": return !f.grounded;
+                case "away": return f.anchorOut; // Scourge without his anchor
                 case "recon": return f.recon; // Kaiser with his goggles down
             }
             if (tag.StartsWith("grip:")) return f.grabPartner >= 0 && f.grabMove == tag.Substring(5); // held by that move's grab (Darwin's Gravity Slam)
@@ -1131,6 +1132,7 @@ namespace BrawlCircuit.Sim
                     case "storm":
                         w.StartStorm(f, def.MoveOwner(f.move)?.id ?? def.id, e.storm);
                         break;
+                    case "kraken": w.StartKraken(f, def); break; // Scourge's: what comes up out of the sea (Kraken.cs)
                     case "outage":
                         w.StartOutage(f, def);
                         break;
@@ -1140,6 +1142,10 @@ namespace BrawlCircuit.Sim
                     case "mateLaunch": // ...and the finish that launches them all
                         w.MateLaunch(f, def);
                         break;
+                    case "anchorReel": w.CallAnchor(f, SimWorld.Reel); break; // Scourge's anchor on its way home (Scourge.cs)
+                    case "anchorYank": w.CallAnchor(f, SimWorld.Yank); break;
+                    case "anchorHeave": w.CallAnchor(f, SimWorld.Heave); break;
+                    case "ink": w.Ink(f, (int)e.v); break;
                     case "recon": // Kaiser's goggles down, or back up
                         w.ToggleRecon(f, def);
                         break;
@@ -1348,7 +1354,7 @@ namespace BrawlCircuit.Sim
                 f.EnterState(FState.TURN);
                 return;
             }
-            f.vx = SimMath.Approach(f.vx, SimMath.Sign(x) * WalkFraction(Math.Abs(x)) * def.walkSpeed * (f.recon ? def.recon.walk : 1), def.walkAccel);
+            f.vx = SimMath.Approach(f.vx, SimMath.Sign(x) * WalkFraction(Math.Abs(x)) * def.walkSpeed * (f.recon ? def.recon.walk : 1) * SimWorld.Pace(f, def, m => m.walk), def.walkAccel);
             f.noFriction = true;
         }
 
@@ -1426,7 +1432,7 @@ namespace BrawlCircuit.Sim
                 return;
             }
             if (OnPlatform(w, f) && SmashY(f, 1) < 0 && Ly(f) <= Mech.PLATFORM_DROP_Y) { DropThroughPlatform(w, f); return; }
-            f.vx = f.facing * def.initialDash * (f.recon ? def.recon.dash : 1);
+            f.vx = f.facing * def.initialDash * (f.recon ? def.recon.dash : 1) * SimWorld.Pace(f, def, m => m.dash);
             f.noFriction = true;
             if (f.stateFrame >= def.dashFrames)
             {
@@ -1443,7 +1449,7 @@ namespace BrawlCircuit.Sim
             if (Ly(f) <= Mech.CROUCH_Y && Math.Abs(Ly(f)) > Math.Abs(x)) { f.EnterState(FState.CROUCH); return; }
             if (Math.Abs(x) >= RUN_HOLD && SimMath.Sign(x) == -f.facing) { f.EnterState(FState.RUN_TURN); return; }
             if (Math.Abs(x) < RUN_HOLD) { f.EnterState(FState.SKID); return; }
-            f.vx = SimMath.Approach(f.vx, f.facing * def.runSpeed * (f.recon ? def.recon.run : 1), def.runAccel);
+            f.vx = SimMath.Approach(f.vx, f.facing * def.runSpeed * (f.recon ? def.recon.run : 1) * SimWorld.Pace(f, def, m => m.run), def.runAccel);
             f.noFriction = true;
         }
 
@@ -1457,7 +1463,7 @@ namespace BrawlCircuit.Sim
                 return;
             }
             if (f.Consume(BI.Special) && DoSpecial(w, f, def)) return;
-            f.vx = SimMath.Approach(f.vx, f.facing * def.runSpeed * (f.recon ? def.recon.run : 1), def.traction * 1.5);
+            f.vx = SimMath.Approach(f.vx, f.facing * def.runSpeed * (f.recon ? def.recon.run : 1) * SimWorld.Pace(f, def, m => m.run), def.traction * 1.5);
             f.noFriction = true;
             if (f.stateFrame >= Mech.RUN_TURN_FRAMES)
             {
@@ -1482,11 +1488,11 @@ namespace BrawlCircuit.Sim
             if (Ly(f) > Mech.CROUCH_Y) { f.EnterState(FState.IDLE); return; }
             // a crawler (Darwin): crouched, the stick to the side crawls him along that way (traction then takes its share off,
             // leaving crawlSpeed); he stops at the edge like anyone crouching
-            if (def.crawlSpeed > 0 && Math.Abs(Lx(f)) >= Mech.STICK_TILT)
+            if (def.crawlSpeed > 0 && (def.anchor == null || f.anchorOut) && Math.Abs(Lx(f)) >= Mech.STICK_TILT)
             {
                 int s = SimMath.Sign(Lx(f));
                 f.facing = s;
-                f.vx = s * (def.crawlSpeed * (f.recon ? def.recon.crawl : 1) + def.traction);
+                f.vx = s * (def.crawlSpeed * (f.recon ? def.recon.crawl : 1) * SimWorld.Pace(f, def, m => m.crawl) + def.traction);
             }
         }
 
@@ -1516,7 +1522,7 @@ namespace BrawlCircuit.Sim
             f.groundId = -1;
             f.vy = (full ? def.fullHop : def.shortHop) * JumpMult(f, def);
             double vx = f.vx * def.jumpMomentum + Lx(f) * def.jumpHSpeed;
-            double cap = Math.Max(def.airSpeed, def.runSpeed * def.jumpMomentum);
+            double cap = Math.Max(def.airSpeed * SimWorld.Pace(f, def, m => m.air), def.runSpeed * SimWorld.Pace(f, def, m => m.run) * def.jumpMomentum);
             f.vx = SimMath.Clamp(vx, -cap, cap);
             f.jumpsUsed = 1;
             f.fastFalling = false;
@@ -2015,6 +2021,7 @@ namespace BrawlCircuit.Sim
                 f.EnterState(FState.SPECIAL, Rel(f.move, m.next), true);
                 return;
             }
+            if (w.ScourgeSpecial(f, def, m)) return; // Scourge reeling it in, or hauling himself to it (Scourge.cs)
             if (w.GrudgeSpecial(f, def, m)) return; // Grudge's jar, lunge, climbing and Dash Barrage (Grudge.cs)
             RunMoveEvents(w, f, def, m);
             if (MoveOf(f) != m) return; // an event moved him on to his next move (Ralph letting go of his kart): it runs now
@@ -3106,11 +3113,13 @@ namespace BrawlCircuit.Sim
             double t = b.f > a.f ? SimMath.Clamp((double)(frame - a.f) / (b.f - a.f), 0, 1) : 1;
             if (frame < keys[0].f) t = 0;
             double vh = GameData.Character(v.charId).height, ay = a.y + a.vh * vh, by = b.y + b.vh * vh;
+            double was = v.x;
             v.x = f.x + f.facing * (a.x + (b.x - a.x) * t);
             v.y = f.y + ay + (by - ay) * t;
             v.facing = -f.facing;
             v.vx = v.vy = v.kbx = v.kby = 0;
-            KeepClear(f, v, GameData.Character(f.charId), GameData.Character(v.charId), f.move);
+            if (at != null && at.under) v.x = SimMath.Approach(was, v.x, 1.8); // (from wherever his body had kept them)
+            else KeepClear(f, v, GameData.Character(f.charId), GameData.Character(v.charId), f.move);
         }
 
         static void GRABBED(SimWorld w, Fighter f, CharacterDef def)

@@ -1,7 +1,11 @@
 """A fighter, from nothing: sculpt, unwrap, paint, rig, skin.
 
-    cd tools/fighters/<fighter>; blender -b --python ../kit/build.py -- <out.blend> [--draft]      (--draft: flat colours, no unwrap or paint)
+    cd tools/fighters/<fighter>; blender -b --python ../kit/build.py -- <out.blend> [--draft] [--prop <module>]
+
+--draft: flat colours, no unwrap or paint. --prop: a thing he holds instead (the module's NAME, TEXTURE and parts()), unskinned; its .glb is saved beside
+the blend.
 """
+import importlib
 import os
 import sys
 import time
@@ -15,6 +19,7 @@ import sculpt  # noqa: E402
 
 args = sys.argv[sys.argv.index('--') + 1:]
 DRAFT = '--draft' in args
+PROP = importlib.import_module(args[args.index('--prop') + 1]) if '--prop' in args else None
 t0 = time.time()
 log = lambda *a: print(f'[build {time.time() - t0:5.0f}s]', *a, flush=True)
 
@@ -59,17 +64,29 @@ def make(name, v, f, tris):
         decimate(o, tris)
     me = o.data
     me.polygons.foreach_set('use_smooth', [True] * len(me.polygons))
+    if not tris and getattr(sculpt, 'CRISP', False):      # hard parts: flat faces, all the turning on their bevels
+        m = o.modifiers.new('w', 'WEIGHTED_NORMAL')
+        m.mode, m.weight, m.keep_sharp = 'FACE_AREA', 100, False
+        bpy.context.view_layer.objects.active = o
+        bpy.ops.object.modifier_apply(modifier='w')
     return o
 
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
-objs = []
-for name, painter, v, f, tris, w in sculpt.parts():
-    o = make(name, v, f, tris)
-    o['painter'], o['weights'] = painter, w
-    objs.append(o)
-    o.data.calc_loop_triangles()
-    log(name, len(o.data.loop_triangles))
+
+
+def made(parts):
+    out = []
+    for name, painter, v, f, tris, w in parts:
+        o = make(name, v, f, tris)
+        o['painter'], o['weights'] = painter, w
+        out.append(o)
+        o.data.calc_loop_triangles()
+        log(name, len(o.data.loop_triangles))
+    return out
+
+
+objs = made((PROP or sculpt).parts())
 log('total', sum(len(o.data.loop_triangles) for o in objs))
 
 if DRAFT:
@@ -85,6 +102,15 @@ if DRAFT:
         o.data.materials.append(m)
 else:
     import finish
-    finish.run(objs, os.path.dirname(os.path.abspath(args[0])), log)
+    folder = os.path.dirname(os.path.abspath(args[0]))
+    if PROP:
+        finish.SIZE, finish.paint.PACK = PROP.TEXTURE, 'AABB'      # (tight packing takes minutes over a rope's many facets)
+        finish.run(objs, folder, log, PROP.NAME, False)
+        bpy.ops.export_scene.gltf(filepath=os.path.join(folder, PROP.NAME.lower() + '.glb'), export_format='GLB', export_yup=True, export_apply=True, export_tangents=False, export_animations=False)
+    else:
+        finish.run(objs, folder, log)
+        if hasattr(sculpt, 'extra'):                                 # what only comes out now and then: a mesh and a texture of its own, on the same bones
+            finish.SIZE = sculpt.EXTRA_TEXTURE
+            finish.run(made(sculpt.extra()), folder, log, sculpt.NAME + '_Extra')
 bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(args[0]))
 log('saved')

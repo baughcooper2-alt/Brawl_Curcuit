@@ -40,7 +40,7 @@ namespace BrawlCircuit.Sim
             // or after a weaker hit, they drift at half strength until the hitstun ends
             if (f.state == FState.HITSTUN) lx *= f.tumble && (f.kbx != 0 || f.kby != 0) ? 0 : 0.5;
             if (f.state == FState.FALL_SPECIAL) lx *= 0.8;
-            double maxSpeed = def.airSpeed * mult;
+            double maxSpeed = def.airSpeed * mult * SimWorld.Pace(f, def, m => m.air);
             if (Math.Abs(lx) > Mech.STICK_DEADZONE)
             {
                 double accel = (def.airAccelBase + def.airAccelAdd * Math.Abs(lx)) * mult;

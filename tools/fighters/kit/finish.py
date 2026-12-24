@@ -10,7 +10,7 @@ import paint
 from anatomy import NAME
 import rig
 
-SIZE = 2048
+SIZE = int(os.environ.get('TEXTURE', 2048))          # (TEXTURE=1024: a quick look)
 GLOW = ('glow', 'beam')
 
 
@@ -42,7 +42,7 @@ def unwrap(o):
         bpy.ops.object.mode_set(mode='EDIT')
         bpy.ops.uv.smart_project(angle_limit=np.radians(62), island_margin=0.0, area_weight=0.4, scale_to_bounds=False)
         bpy.ops.object.mode_set(mode='OBJECT')
-        big = {'eyes': 2.6, 'lens': 2.0, 'patch': 2.2, 'brows': 1.5, 'lids': 1.3, 'goggles': 1.3, 'buckle': 1.3}.get(o['painter'], 1.0)
+        big = {'eyes': 2.6, 'lens': 2.0, 'patch': 2.2, 'brows': 1.5, 'lids': 1.3, 'goggles': 1.3, 'buckle': 1.3, **getattr(paint, 'SHARE', {})}.get(o['painter'], 1.0)
         scale[g] = 1.55 if o.name == 'body' and g is groups[0] else big
     # true size, times the part's share
     me.calc_loop_triangles()
@@ -88,6 +88,28 @@ def occlusion(objs, rays=48, reach=0.16):
             r[i] = 1 - hit / (rays * 0.5)
         out[o.name] = np.clip(r, 0, 1)
     return out
+
+
+def ridges(o, sharp=20, step=0.002):
+    """A finder of the distance to a part's nearest hard outer edge (where paint chips and catches the light), or None."""
+    import bmesh
+    from mathutils.kdtree import KDTree
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    pts = []
+    for e in bm.edges:
+        if len(e.link_faces) == 2 and e.calc_face_angle_signed(0) > np.radians(sharp):
+            a, b = e.verts[0].co, e.verts[1].co
+            n = max(1, int((b - a).length / step))
+            pts += [a.lerp(b, (i + 0.5) / n) for i in range(n)]
+    bm.free()
+    if not pts:
+        return None
+    t = KDTree(len(pts))
+    for i, p in enumerate(pts):
+        t.insert(p, i)
+    t.balance()
+    return t
 
 
 def rasterize(uvs, attrs, tag):
@@ -147,7 +169,20 @@ def save(img, name, folder, data):
     return im
 
 
-def run(objs, folder, log):
+def join(objs, name):
+    pick(objs)
+    bpy.ops.object.join()
+    bpy.context.object.name = bpy.context.object.data.name = name
+    m = bpy.context.object.modifiers.new('t', 'TRIANGULATE')   # (its tangents need triangles)
+    bpy.ops.object.modifier_move_to_index(modifier='t', index=0)
+    bpy.ops.object.modifier_apply(modifier='t')
+    for k in ('painter', 'weights'):
+        if k in bpy.context.object:
+            del bpy.context.object[k]
+
+
+def run(objs, folder, log, name=NAME, skin=True):
+    """The whole finish. A thing he holds has its own name and no skin; a painter may hand back a fifth value, the light it gives off."""
     solid = [o for o in objs if o['painter'] not in GLOW]
     glow = [o for o in objs if o['painter'] in GLOW]
     for o in solid:
@@ -156,13 +191,14 @@ def run(objs, folder, log):
     bpy.ops.object.mode_set(mode='EDIT')
     bpy.ops.mesh.select_all(action='SELECT')
     bpy.ops.uv.select_all(action='SELECT')
-    bpy.ops.uv.pack_islands(rotate=True, scale=True, margin_method='FRACTION', margin=0.0018, shape_method='CONVEX')
+    bpy.ops.uv.pack_islands(rotate=True, scale=True, margin_method='FRACTION', margin=getattr(paint, 'MARGIN', 0.0018), shape_method=getattr(paint, 'PACK', 'CONVEX'))
     bpy.ops.object.mode_set(mode='OBJECT')
     log('unwrapped')
     ao = occlusion(solid)
     log('occlusion')
 
-    uvs, at, tag, kinds = [], [], [], []
+    uvs, at, tag, kinds, whose = [], [], [], [], []
+    edged = getattr(paint, 'EDGED', ())                 # (painters that also want how far each point is from a hard edge)
     for o in solid:
         me = o.data
         me.calc_loop_triangles()
@@ -177,24 +213,38 @@ def run(objs, folder, log):
         uvs.append(uv.reshape(-1, 2)[L])
         at.append(np.concatenate([co, no, ao[o.name][:, None]], 1)[Vv])
         tag.append(np.full(len(L), kinds.index(o['painter'])))
-    uvs, at, tag = map(np.concatenate, (uvs, at, tag))
+        whose.append(np.full(len(L), solid.index(o)))
+    uvs, at, tag, whose = map(np.concatenate, (uvs, at, tag, whose))
     px, py, val, tg, tri = rasterize(uvs, at, tag)
     first = np.full(SIZE * SIZE, -1)
     first[(py * SIZE + px)[::-1]] = np.arange(len(px))[::-1]
     clash = np.linalg.norm(val[first[py * SIZE + px], :3] - val[:, :3], axis=1) > 0.008
     log('overlapping texels:', int(clash.sum()))
     log('texels', len(px), f'{len(np.unique(py * SIZE + px)) / SIZE ** 2:.0%} of the atlas used')
-    col, orm, hgt = np.zeros((len(px), 3)), np.zeros((len(px), 3)), np.zeros(len(px))
+    col, orm, hgt, lum = np.zeros((len(px), 3)), np.zeros((len(px), 3)), np.zeros(len(px)), None
     for i, k in enumerate(kinds):
         ids = np.nonzero(tg == i)[0]
+        if k in edged:
+            near = np.full(len(ids), 1.0)
+            for w in np.unique(whose[tri[ids]]):
+                find = ridges(solid[w])
+                if find:
+                    q = np.nonzero(whose[tri[ids]] == w)[0]
+                    near[q] = [find.find(x)[2] for x in val[ids[q], :3].tolist()]
         for s in range(0, len(ids), 400000):
             j = ids[s:s + 400000]
             p, n = val[j, :3], val[j, 3:6]
-            c, h, r, m = paint.PAINT[k](p, n / np.maximum(1e-9, np.linalg.norm(n, axis=1, keepdims=True)))
+            more = (near[s:s + 400000],) if k in edged else ()
+            c, h, r, m, *own = paint.PAINT[k](p, n / np.maximum(1e-9, np.linalg.norm(n, axis=1, keepdims=True)), *more)
+            if own:
+                lum = np.zeros((len(px), 3)) if lum is None else lum
+                lum[j] = own[0]
             a = val[j, 6]
             shade = 0.50 + 0.50 * paint.smooth(0.25, 0.95, a)                    # soft painted shadow in the creases
             if k in ('eyes', 'lens'):
                 shade = 0.8 + 0.2 * shade
+            lift = getattr(paint, 'BRIGHT', {}).get(k, 0)                       # (what keeps its light even in the creases)
+            shade, a = shade + (1 - shade) * lift, a + (1 - a) * lift
             top = 1 + 0.05 * n[:, 2]
             tint = np.stack([shade ** 0.88, shade ** 1.0, shade ** 1.02], 1)     # (warm in the shade)
             col[j] = np.clip(c * tint * top[:, None], 0, 1)
@@ -220,10 +270,14 @@ def run(objs, folder, log):
             dl += np.where(ok, ln, 0)
         N[..., ch] = np.clip(-dh / np.maximum(dl, 1e-6), -0.9, 0.9)
     N /= np.linalg.norm(N, axis=2, keepdims=True)
-    ims = [save(spread(A_, mask), NAME.lower() + '_basecolor', folder, False), save(spread(N * 0.5 + 0.5, mask), NAME.lower() + '_normal', folder, True), save(spread(B_, mask), NAME.lower() + '_orm', folder, True)]
+    ims = [save(spread(A_, mask), name.lower() + '_basecolor', folder, False), save(spread(N * 0.5 + 0.5, mask), name.lower() + '_normal', folder, True), save(spread(B_, mask), name.lower() + '_orm', folder, True)]
+    if lum is not None:
+        E_ = grid(0, 3)
+        E_[py, px] = lum
+        ims.append(save(spread(E_, mask), name.lower() + '_glow', folder, False))
     log('textures')
 
-    mat = bpy.data.materials.new(NAME + '_Body')
+    mat = bpy.data.materials.new(name + '_Body')
     mat.use_nodes = True
     nt = mat.node_tree
     bs = nt.nodes['Principled BSDF']
@@ -240,6 +294,14 @@ def run(objs, folder, log):
     nt.links.new(tx[2].outputs[0], sp.inputs[0])
     nt.links.new(sp.outputs[1], bs.inputs['Roughness'])
     nt.links.new(sp.outputs[2], bs.inputs['Metallic'])
+    if lum is not None:
+        nt.links.new(tx[3].outputs[0], bs.inputs['Emission Color'])
+        bs.inputs['Emission Strength'].default_value = 1
+
+    if not skin:
+        for o in solid:
+            o.data.materials.append(mat)
+        return join(solid, name)
 
     def light(name, rgb, alpha, power):
         m = bpy.data.materials.new(name)
@@ -255,22 +317,13 @@ def run(objs, folder, log):
         return m
     # (the game adds up the beam's cones, 18 surfaces deep at the goggles, each at 0.8 of this colour: Mats.GlowParts)
     lg, bm = (light(*m) for m in paint.LIGHTS)          # (what its 'glow' and 'beam' parts are lit with)
-    arm = rig.armature()
+    arm = bpy.data.objects.get(NAME + 'Rig') or rig.armature()
     for o in objs:
         o.data.materials.append(mat if o in solid else lg if o['painter'] == 'glow' else bm)
         p = np.array([v.co[:] for v in o.data.vertices])
         rig.bind(o, rig.weights(p, o['weights']), arm)
     log('skinned')
-    for grp, name in ((solid, NAME), (glow, NAME + '_Glow')):
-        if not grp:
-            continue
-        pick(grp)
-        bpy.ops.object.join()
-        bpy.context.object.name = bpy.context.object.data.name = name
-        m = bpy.context.object.modifiers.new('t', 'TRIANGULATE')   # (its tangents need triangles)
-        bpy.ops.object.modifier_move_to_index(modifier='t', index=0)
-        bpy.ops.object.modifier_apply(modifier='t')
-        for k in ('painter', 'weights'):
-            if k in bpy.context.object:
-                del bpy.context.object[k]
+    for grp, n in ((solid, name), (glow, name + '_Glow')):
+        if grp:
+            join(grp, n)
     log('joined')

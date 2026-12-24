@@ -441,6 +441,34 @@ namespace BrawlCircuit.Audio
                     case "clawGrip": case "clawOff": Play(Variant("grudge/claw"), 0.6f); break;
                     case "clawStep": Play(Variant("grudge/claw"), 0.25f, 1.2f); break;
                     case "stingerFlick": Play(File("grudge/flick"), 0.6f); break;
+                    // Scourge: iron and chain, powder, ink, seawater, and the Kraken
+                    case "scourgeScuff": Play(Variant("scourge/scuff"), 0.35f); break;
+                    case "scourgeSlap": Play(Variant("scourge/slap"), 0.45f); break;
+                    case "anchorScrape": Play(File("scourge/scrape"), 0.45f); break;
+                    case "anchorSlam": Play(File("scourge/slam"), 0.9f); break;
+                    case "anchorCannon": Play(File("scourge/cannon"), 0.85f); Play(File("scourge/chain_out"), 0.4f); break;
+                    case "flintlock": Play(File("scourge/flintlock"), 0.8f); break;
+                    case "anchorLodge": Play(File("scourge/lodge"), 0.75f); break;
+                    case "anchorLoose": Play(File("scourge/loose"), 0.5f); break;
+                    case "anchorCall": Play(File("scourge/chain_in"), 0.5f); break;
+                    case "anchorHome": Play(File("scourge/home"), 0.5f); break;
+                    case "chainTaut": Play(File("scourge/chain_taut"), 0.6f); break;
+                    case "haulGo": Play(File("scourge/heave"), 0.6f); Play(File("scourge/chain_in"), 0.4f, 1.15f); break;
+                    case "projectile" when e.id == "anchorLob" || e.id == "anchorFling" || e.id == "anchorUp" || e.id == "anchorSling": Play(File("scourge/chain_out"), 0.4f); break;
+                    case "anchorShine": Play(File("scourge/shine"), 0.5f); break;
+                    case "camouflage": Play(File("scourge/camouflage"), 0.5f); break;
+                    case "bootWater": Play(File("scourge/pour"), 0.5f); break;
+                    case "bootJunk": Play(File("scourge/plop"), 0.5f); break;
+                    case "inkJet": case "inked": Play(File("scourge/ink"), e.type == "inked" ? 0.45f : 0.7f); break;
+                    case "inkOff": Play(File("scourge/ink_off"), 0.35f); break;
+                    case "regenOn": Play(File("scourge/regen"), 0.35f); break;
+                    case "kraken": Play(File("scourge/kraken_rise"), 0.95f); Play(File("scourge/kraken_roar"), 0.7f, 0.9f); break;
+                    case "krakenReach": Play(File("scourge/kraken_reach"), 0.6f); break;
+                    case "krakenSlap": Play(File("scourge/kraken_slam"), 1f); break;
+                    case "krakenEnd": Play(File("scourge/kraken_roar"), 0.6f, 0.8f); break;
+                    case "seaCaught": Play(File("scourge/splash_big"), 0.8f); break;
+                    case "seaStruggle": Play(Variant("scourge/splash"), 0.4f); break;
+                    case "seaFree": Play(File("scourge/splash_big"), 0.6f, 1.2f); break;
                     // Kaiser: his bark, his goggles, the Marks, his gear and his drone
                     case "kaiserBark": case "kaiserBarkUp": Play(Variant("kaiser/bark"), 0.9f); break;
                     case "reconOn": Play(File("kaiser/nvg_on"), 0.6f); break;

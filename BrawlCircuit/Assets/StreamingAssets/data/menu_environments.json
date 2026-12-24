@@ -361,6 +361,13 @@
       "fidget": "tauntSide",
       "ready": "tauntUp",
       "emote": "tauntDown"
+    },
+    "scourge": {
+      "environment": "ember_glow",
+      "entrance": "tauntUp",
+      "fidget": "tauntSide",
+      "ready": "tauntUp",
+      "emote": "tauntDown"
     }
   }
 }

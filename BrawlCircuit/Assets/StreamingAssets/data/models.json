@@ -305,6 +305,91 @@
         0.0
       ],
       "goodSide": 1
+    },
+    "scourge": {
+      "file": "assets/models/scourge.glb",
+      "rig": "scourge",
+      "fit": 1,
+      "look": "painted",
+      "tintAmt": 0,
+      "rimAmt": 0.8,
+      "credit": "Original Brawl Circuit fighter (built from the owner's key art by tools/fighters/scourge)",
+      "strides": {
+        "walkSlow": 0.676,
+        "walk": 0.946,
+        "run": 1.402,
+        "dash": 1.402,
+        "away:walkSlow": 0.524,
+        "away:walk": 0.794,
+        "away:run": 1.402,
+        "away:dash": 1.402
+      },
+      "keepLunge": [
+        "bair",
+        "breaker",
+        "bthrow",
+        "dair",
+        "dairAway",
+        "dashAttack",
+        "dashAttackAway",
+        "dashGrab",
+        "dsmash",
+        "dsmashAway",
+        "dspecial",
+        "dspecialAway",
+        "dspecialRiposte",
+        "dthrow",
+        "dtilt",
+        "fair",
+        "fairAway",
+        "fsmash",
+        "fsmashAway",
+        "fthrow",
+        "fthrowAway",
+        "ftilt",
+        "grab",
+        "jab1",
+        "jab1Away",
+        "jab2",
+        "jab2Away",
+        "jab3Away",
+        "jabRapidAway",
+        "keelhaul",
+        "krakenOut",
+        "nair",
+        "nairAway",
+        "nspecial",
+        "nspecialAway",
+        "pivotGrab",
+        "pummel",
+        "pummelAway",
+        "sspecial",
+        "sspecialAway",
+        "super1",
+        "super1Away",
+        "super2",
+        "uair",
+        "uairAway",
+        "usmash",
+        "usmashAway",
+        "uspecial",
+        "uspecialAway",
+        "uspecialPull",
+        "uthrow",
+        "utilt"
+      ],
+      "ledgeShift": [
+        1.0,
+        0.0
+      ],
+      "goodSide": 1,
+      "fullLanding": true,
+      "attach": [
+        {
+          "file": "assets/models/props/scourge_anchor.glb",
+          "bone": "handslot.r"
+        }
+      ]
     }
   },
   "rigs": {
@@ -1623,6 +1708,414 @@
         "tauntLeft": [
           "Grudge_EmoteLeft_ComeOn",
           0.2946
+        ]
+      }
+    },
+    "scourge": {
+      "anims": null,
+      "rootBone": "hips",
+      "states": {
+        "idle": "Scourge_Idle",
+        "idleFidget": "Scourge_IdleFidget",
+        "walkSlow": "Scourge_Walk",
+        "walk": "Scourge_Jog",
+        "run": "Scourge_Sprint",
+        "dash": "Scourge_Sprint",
+        "initialDash": "Scourge_InitialDash",
+        "dashTurn": "Scourge_DashTurn",
+        "skid": "Scourge_Skid",
+        "runTurn": "Scourge_RunTurn",
+        "turn": "Scourge_Turn",
+        "crouchDown": "Scourge_CrouchDown",
+        "crouch": "Scourge_Crouch",
+        "crouchUp": "Scourge_CrouchUp",
+        "jumpSquat": "Scourge_JumpSquat",
+        "air": "Scourge_Air",
+        "fall": "Scourge_Fall",
+        "djump": "Scourge_DoubleJump",
+        "land": "Scourge_Land",
+        "landFallSpecial": "Scourge_LandHard",
+        "fallSpecial": "Scourge_FallSpecial",
+        "airDodge": "Scourge_AirDodge",
+        "shieldOn": "Scourge_ShieldOn",
+        "shield": "Scourge_Shield",
+        "shieldOff": "Scourge_ShieldOff",
+        "shieldHit": "Scourge_ShieldHit",
+        "shieldBreak": "Scourge_ShieldBreak",
+        "dizzy": "Scourge_Dizzy",
+        "parry": "Scourge_Parry",
+        "spotDodge": "Scourge_SpotDodge",
+        "roll": "Scourge_Roll",
+        "rollBack": "Scourge_RollBack",
+        "hit": "Scourge_Hit",
+        "hitHeavy": "Scourge_HitHeavy",
+        "hitFront": "Scourge_HitFront",
+        "hitBack": "Scourge_HitBack",
+        "hitAbove": "Scourge_HitAbove",
+        "hitBelow": "Scourge_HitBelow",
+        "hitAir": "Scourge_HitAir",
+        "hitStagger": "Scourge_HitStagger",
+        "launch": "Scourge_Launch",
+        "tumble": "Scourge_Tumble",
+        "thrown": "Scourge_Thrown",
+        "captured": "Scourge_Captured",
+        "capturedHit": "Scourge_CapturedHit",
+        "stuck": "Scourge_Stuck",
+        "lieDown": "Scourge_LieDown",
+        "lie": "Scourge_Lie",
+        "lieFaceDown": "Scourge_LieFaceDown",
+        "getUp": "Scourge_GetUp",
+        "getUpDown": "Scourge_GetUpDown",
+        "getUpTrip": "Scourge_GetUpTrip",
+        "tech": "Scourge_Tech",
+        "techRoll": "Scourge_TechRoll",
+        "techRollBack": "Scourge_TechRollBack",
+        "grabHold": "Scourge_GrabHold",
+        "hang": "Scourge_LedgeHang",
+        "ledgeWait": "Scourge_LedgeHang",
+        "ledgeCatch": "Scourge_LedgeCatch",
+        "ledgeGetup": "Scourge_LedgeGetup",
+        "ledgeRoll": "Scourge_LedgeRoll",
+        "ledgeJump": "Scourge_LedgeJump",
+        "ledgeTrumped": "Scourge_LedgeTrumped",
+        "respawn": "Scourge_Respawn",
+        "away:idle": "Scourge_AwayIdle",
+        "away:idleFidget": "Scourge_AwayIdle",
+        "away:walkSlow": "Scourge_AwayWalk",
+        "away:walk": "Scourge_AwayJog",
+        "away:run": "Scourge_AwaySprint",
+        "away:dash": "Scourge_AwaySprint",
+        "away:initialDash": "Scourge_AwayDash",
+        "away:dashTurn": "Scourge_AwayTurn",
+        "away:runTurn": "Scourge_AwayTurn",
+        "away:turn": "Scourge_AwayTurn",
+        "away:skid": "Scourge_AwaySkid",
+        "away:crawl": "Scourge_AwayCrawl",
+        "away:crouchDown": "Scourge_AwayCrouchDown",
+        "away:crouch": "Scourge_AwayCrouch",
+        "away:crouchUp": "Scourge_AwayCrouchUp",
+        "away:jumpSquat": "Scourge_AwayJump",
+        "away:air": "Scourge_AwayAir",
+        "away:fall": "Scourge_AwayFall",
+        "away:djump": "Scourge_AwayDoubleJump",
+        "away:land": "Scourge_AwayLand",
+        "away:hang": "Scourge_AwayLedgeHang",
+        "away:ledgeWait": "Scourge_AwayLedgeHang",
+        "away:ledgeCatch": "Scourge_AwayLedgeCatch",
+        "away:grabHold": "Scourge_AwayGrabHold"
+      },
+      "moves": {
+        "jab1": [
+          "Scourge_Jab1_Backhand",
+          0.2273
+        ],
+        "jab1Away": [
+          "Scourge_AwayJab1_Backhand",
+          0.25
+        ],
+        "jab2": [
+          "Scourge_Jab2_LoadedSleeve",
+          0.25
+        ],
+        "jab2Away": [
+          "Scourge_AwayJab2_OtherOne",
+          0.2
+        ],
+        "jab3Away": [
+          "Scourge_AwayJab3_FromTheCloak",
+          0.2083
+        ],
+        "jabRapidAway": [
+          "Scourge_AwayJabRapid_AllSix",
+          0.08
+        ],
+        "ftilt": [
+          "Scourge_Ftilt_SneakyOne",
+          0.2692
+        ],
+        "away:ftilt": [
+          "Scourge_AwayFtilt_SneakyOne",
+          0.2692
+        ],
+        "utilt": [
+          "Scourge_Utilt_LazyWave",
+          0.1875
+        ],
+        "away:utilt": [
+          "Scourge_AwayUtilt_LazyWave",
+          0.1875
+        ],
+        "dtilt": [
+          "Scourge_Dtilt_DeckSweep",
+          0.28
+        ],
+        "dashAttack": [
+          "Scourge_DashAttack_ShoulderThenAnchor",
+          0.1538
+        ],
+        "dashAttackAway": [
+          "Scourge_AwayDashAttack_BootsUp",
+          0.1842
+        ],
+        "fsmash": [
+          "Scourge_Fsmash_Batter",
+          0.2838
+        ],
+        "fsmashAway": [
+          "Scourge_AwayFsmash_BothOver",
+          0.32
+        ],
+        "usmash": [
+          "Scourge_Usmash_OverTheTop",
+          0.2833
+        ],
+        "usmashAway": [
+          "Scourge_AwayUsmash_Bloom",
+          0.2609
+        ],
+        "dsmash": [
+          "Scourge_Dsmash_DragRound",
+          0.2419
+        ],
+        "dsmashAway": [
+          "Scourge_AwayDsmash_BothSides",
+          0.2174
+        ],
+        "nair": [
+          "Scourge_Nair_FigureEight",
+          0.18
+        ],
+        "nairAway": [
+          "Scourge_AwayNair_CoatSpin",
+          0.1842
+        ],
+        "fair": [
+          "Scourge_Fair_Overhand",
+          0.2963
+        ],
+        "fairAway": [
+          "Scourge_AwayFair_RightHook",
+          0.2353
+        ],
+        "bair": [
+          "Scourge_Bair_Flintlock",
+          0.25
+        ],
+        "away:bair": [
+          "Scourge_AwayBair_Flintlock",
+          0.25
+        ],
+        "uair": [
+          "Scourge_Uair_StraightUp",
+          0.2174
+        ],
+        "uairAway": [
+          "Scourge_AwayUair_Flick",
+          0.2
+        ],
+        "dair": [
+          "Scourge_Dair_LetsItGo",
+          0.2121
+        ],
+        "dairAway": [
+          "Scourge_AwayDair_TreadingGrapes",
+          0.2
+        ],
+        "nspecial": [
+          "Scourge_Cannon",
+          0.3226
+        ],
+        "nspecialAway": [
+          "Scourge_AwayReel",
+          0.1765
+        ],
+        "sspecial": [
+          "Scourge_Lob",
+          0.4
+        ],
+        "sspecialAway": [
+          "Scourge_AwayHaulSelf",
+          0.1667
+        ],
+        "uspecial": [
+          "Scourge_AnchorsAway",
+          0.1875
+        ],
+        "uspecialPull": [
+          "Scourge_UpTheChain",
+          0.075
+        ],
+        "uspecialAway": [
+          "Scourge_AwayFlail",
+          0.1304
+        ],
+        "dspecial": [
+          "Scourge_DropAnchor",
+          0.3214
+        ],
+        "dspecialAway": [
+          "Scourge_AwayChainGuard",
+          0.125
+        ],
+        "dspecialRiposte": [
+          "Scourge_Riposte",
+          0.15
+        ],
+        "super1": [
+          "Scourge_AllHandsHeave",
+          0.28
+        ],
+        "super1Away": [
+          "Scourge_AwayAllHandsHeave",
+          0.2273
+        ],
+        "super2": [
+          "Scourge_Keelhaul_Reach",
+          0.2414
+        ],
+        "away:super2": [
+          "Scourge_AwayKeelhaul_Reach",
+          0.2414
+        ],
+        "keelhaul": [
+          "Scourge_Keelhaul",
+          0.125
+        ],
+        "breaker": [
+          "Scourge_IntoTheSea",
+          0.3429
+        ],
+        "krakenOut": [
+          "Scourge_OutOfTheSea",
+          0.4
+        ],
+        "grab": [
+          "Scourge_Grab_Collar",
+          0.2222
+        ],
+        "dashGrab": [
+          "Scourge_DashGrab_Collar",
+          0.25
+        ],
+        "pivotGrab": [
+          "Scourge_PivotGrab_Collar",
+          0.25
+        ],
+        "away:grab": [
+          "Scourge_AwayGrab_Collar",
+          0.2222
+        ],
+        "away:dashGrab": [
+          "Scourge_AwayDashGrab_Collar",
+          0.25
+        ],
+        "away:pivotGrab": [
+          "Scourge_AwayPivotGrab_Collar",
+          0.25
+        ],
+        "pummel": [
+          "Scourge_Pummel_Gut",
+          0.4286
+        ],
+        "pummelAway": [
+          "Scourge_AwayPummel_BackAndForth",
+          0.3333
+        ],
+        "fthrow": [
+          "Scourge_Fthrow_OffThePeg",
+          0.413
+        ],
+        "fthrowAway": [
+          "Scourge_AwayFthrow_BothHands",
+          0.375
+        ],
+        "bthrow": [
+          "Scourge_Bthrow_OverTheShoulder",
+          0.4615
+        ],
+        "uthrow": [
+          "Scourge_Uthrow_Heave",
+          0.3913
+        ],
+        "dthrow": [
+          "Scourge_Dthrow_InkJet",
+          0.3056
+        ],
+        "away:bthrow": [
+          "Scourge_AwayBthrow_OverTheShoulder",
+          0.4615
+        ],
+        "away:uthrow": [
+          "Scourge_AwayUthrow_Heave",
+          0.3913
+        ],
+        "away:dthrow": [
+          "Scourge_AwayDthrow_InkJet",
+          0.3056
+        ],
+        "getupAttack": [
+          "Scourge_GetupAttack_Spokes",
+          0.3261
+        ],
+        "getupAttackTrip": [
+          "Scourge_GetupAttack_Ankles",
+          0.2895
+        ],
+        "away:getupAttack": [
+          "Scourge_AwayGetupAttack_Spokes",
+          0.3261
+        ],
+        "away:getupAttackTrip": [
+          "Scourge_AwayGetupAttack_Ankles",
+          0.2895
+        ],
+        "getupAttackDown": [
+          "Scourge_GetupAttack_LowSwing",
+          0.3333
+        ],
+        "getupAttackDownAway": [
+          "Scourge_AwayGetupAttack_LowSwing",
+          0.3333
+        ],
+        "ledgeAttack": [
+          "Scourge_LedgeAttack_AnchorFirst",
+          0.4286
+        ],
+        "ledgeAttackAway": [
+          "Scourge_AwayLedgeAttack_BothOver",
+          0.4259
+        ],
+        "tauntUp": [
+          "Scourge_Taunt_Beard",
+          0.3
+        ],
+        "away:tauntUp": [
+          "Scourge_AwayTaunt_Beard",
+          0.3
+        ],
+        "tauntDown": [
+          "Scourge_Taunt_Boot",
+          0.3
+        ],
+        "away:tauntDown": [
+          "Scourge_AwayTaunt_Boot",
+          0.3
+        ],
+        "tauntSide": [
+          "Scourge_Taunt_Polish",
+          0.3
+        ],
+        "away:tauntSide": [
+          "Scourge_AwayTaunt_Polish",
+          0.3
+        ],
+        "tauntLeft": [
+          "Scourge_Taunt_NotHere",
+          0.3
+        ],
+        "away:tauntLeft": [
+          "Scourge_AwayTaunt_NotHere",
+          0.3
         ]
       }
     }

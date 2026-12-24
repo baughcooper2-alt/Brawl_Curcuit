@@ -249,6 +249,13 @@ namespace BrawlCircuit.Sim
         public int markTimer, markBy = -1; // Marked (ReconSpec): frames left, whose Mark
         public int droneLeft, droneAge, droneLevel; // Kaiser's Recon Drone while it's up...
         public double droneX, droneY;               // ...and where it is
+        // Scourge (Engine/Scourge.cs)
+        public bool anchorOut;           // Away: his anchor's out on its chain
+        public int unhit;                // frames since anyone last hit him (RegenSpec)
+        public int counteredBy = -1;     // whoever his parry last caught
+        public int seaHold, seaMash;     // caught in the Kraken's sea (Kraken.cs): frames in it (0: not), presses made to get out
+        public double seaHurt;
+        public int inkSlow;              // covered in his ink: moving slower, frames left
         // Grudge (Engine/Grudge.cs)
         public int tier;                 // Scrappy 0, Riled 1, Unhinged 2 (as last announced)
         public int attitude;             // Bad Attitude: frames left at Unhinged

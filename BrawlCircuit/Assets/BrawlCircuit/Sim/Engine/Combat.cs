@@ -479,6 +479,8 @@ namespace BrawlCircuit.Sim
             double percentBefore = v.percent;
             bool wasGrounded = v.grounded;
             w.HoneyBurst(v, vdef, a);
+            if (a.port != v.port) v.unhit = 0; // (Scourge's healing starts its wait over)
+            if (v.armorFrames > 0 && Actions.MoveOf(v) is MoveDef held && held.armorMax > 0 && dmg > held.armorMax) v.armorFrames = 0; // too much for this armour
             v.hypnoTimer = 0; // a hit snaps them out of Crazy Dave's hypnosis
             v.pinned = false; // (and out from under Mr. Monopoly's iron)
             if (!src.projectile) StopAt(a, v);
@@ -586,7 +588,7 @@ namespace BrawlCircuit.Sim
                     v.psyHoldBy = a.port;
                     int hd = v.x > a.x ? 1 : v.x < a.x ? -1 : a.facing;
                     v.psyHoldAngle = hb.angle == 361 ? (hd > 0 ? 45 : 135) : hd > 0 ? hb.angle : 180 - hb.angle;
-                    v.psyHoldKb = ComputeKnockback(hb.fkb, hb.bkb, hb.kbg, v.percent, dmg, vdef.weight) * w.launchRate;
+                    v.psyHoldKb = ComputeKnockback(hb.fkb, hb.bkb, hb.kbg, v.percent, dmg, SimWorld.Weight(v, vdef)) * w.launchRate;
                     v.psyLiftLeft = hb.lift > 0 ? 40 : 0;
                     v.psyLift = hb.lift / 40;
                     w.events.Add(Describe(new SimEvent { type = "hit", port = v.port, attacker = a.port, x = src.hx, y = src.hy, dmg = dmg, kb = 0, angle = 0, hitlag = v.hitlag }, src, wasGrounded));
@@ -668,7 +670,7 @@ namespace BrawlCircuit.Sim
                 return;
             }
 
-            double kb = ComputeKnockback(hb.fkb, hb.bkb, hb.kbg, v.percent, dmg, vdef.weight) * RageMult(a.percent) * w.launchRate; // (the rules' LAUNCH RATE)
+            double kb = ComputeKnockback(hb.fkb, hb.bkb, hb.kbg, v.percent, dmg, SimWorld.Weight(v, vdef)) * RageMult(a.percent) * w.launchRate; // (the rules' LAUNCH RATE)
             if (mark != null) kb *= mark.markKb;
             if (ench == "water") kb *= adef.enchant.waterKb; // water: sent further...
             if (vdef.weights != null && v.weightsOff > 0) kb *= vdef.weights.kbMult; // Rock Lee without his weights flies further
@@ -817,7 +819,7 @@ namespace BrawlCircuit.Sim
             v.passedOut = false;
             int dir = v.x > a.x ? 1 : v.x < a.x ? -1 : a.facing;
             double ang = dir > 0 ? Mech.BREAKER_ANGLE : 180 - Mech.BREAKER_ANGLE;
-            double kb = ComputeKnockback(0, Mech.BREAKER_BKB, Mech.BREAKER_KBG, v.percent, dmg, vdef.weight) * w.launchRate;
+            double kb = ComputeKnockback(0, Mech.BREAKER_BKB, Mech.BREAKER_KBG, v.percent, dmg, SimWorld.Weight(v, vdef)) * w.launchRate;
             int hl = HitlagFrames(dmg, 1);
             StartLaunch(w, v, a.port, new PendingLaunch { kb = kb, angle = ang }, hl);
             w.events.Add(new SimEvent
@@ -862,7 +864,7 @@ namespace BrawlCircuit.Sim
             v.percent = Math.Min(999, v.percent + dmg);
             v.stats.damageTaken += dmg;
             a.stats.damageDealt += dmg;
-            double kb = kill ? Mech.BREAKER_KILL_KB : ComputeKnockback(0, bkb, kbg, v.percent, dmg, vdef.weight) * w.launchRate;
+            double kb = kill ? Mech.BREAKER_KILL_KB : ComputeKnockback(0, bkb, kbg, v.percent, dmg, SimWorld.Weight(v, vdef)) * w.launchRate;
             int hl = HitlagFrames(dmg, 1);
             StartLaunch(w, v, a.port, new PendingLaunch { kb = kb, angle = ang }, hl);
             w.events.Add(new SimEvent
@@ -1100,6 +1102,7 @@ namespace BrawlCircuit.Sim
                 a.EnterStateDeferred(a.grounded ? FState.IDLE : FState.AIR);
                 w.events.Add(new SimEvent { type = "hypno", port = a.port, attacker = v.port, x = a.x, y = a.y + GameData.Character(a.charId).height });
             }
+            v.counteredBy = a.port;
             v.EnterStateDeferred(FState.SPECIAL, Actions.Rel(v.move, counter.move), true);
         }
 
@@ -1384,6 +1387,9 @@ namespace BrawlCircuit.Sim
                     if (p.age >= pdef.armAfter) Projectiles.MineTouch(w, p, pdef, cap);
                     continue;
                 }
+                double anchorDmg = 0;
+                var box = pdef.anchor ? SimWorld.AnchorBox(p, pdef, GameData.Character(p.charId), out anchorDmg) : pdef.hitbox;
+                if (pdef.anchor && box == null) continue; // Scourge's anchor lying where it's stuck
                 if (pdef.inert) continue; // Freddy's box: just sits there until it opens
                 if (pdef.landedInert && p.landed) continue; // (the plasma grenade, down on the floor: only its blast hits now)
                 if (pdef.kickable && !p.armed) continue; // Mr. Monopoly's house: harmless until he kicks it
@@ -1393,7 +1399,7 @@ namespace BrawlCircuit.Sim
                     // a mine hits anyone once it's armed, the one who laid it too
                     if ((v.port == p.owner || v.team == owner.team) && !(pdef.hitsAll && p.age >= pdef.armAt)) continue;
                     if (IsIntangible(v) || Actions.ShotProof(v)) continue; // (Bill edge-on: a shot passes him by)
-                    if ((pdef.pierce || pdef.returnOnHit) && p.hitPorts.Contains(v.port)) continue;
+                    if ((pdef.pierce || pdef.returnOnHit || pdef.anchor) && p.hitPorts.Contains(v.port)) continue;
                     if (pdef.hitbox.airOnly && v.grounded) continue; // (the Grappleshot only latches onto someone in the air)
                     var hurt = GetHurtboxes(v, GameData.Character(v.charId));
                     bool touch = (IsShielding(v) && Overlap(cap, ShieldCapsule(v))) || AnyOverlap(cap, hurt);
@@ -1409,13 +1415,14 @@ namespace BrawlCircuit.Sim
                     int s = SimMath.Sign(p.vx);
                     hits.Add(new HitSrc
                     {
-                        attacker = owner, victim = v, hb = pdef.hitbox, dirSign = s != 0 ? s : p.facing, staleKey = "proj:" + p.id,
+                        attacker = owner, victim = v, hb = box, dirSign = s != 0 ? s : p.facing, staleKey = "proj:" + p.id,
                         instance = -1000 - p.uid, aerial = false, projectile = true, hx = p.x, hy = p.y, noRecharge = pdef.noRecharge,
-                        dmgOverride = p.power != 1 || shrink != 1 || pdef.peakAge > 0 ? pdef.hitbox.dmg * p.power * shrink * Projectiles.Peak(p, pdef) : (double?)null,
+                        dmgOverride = pdef.anchor ? anchorDmg : p.power != 1 || shrink != 1 || pdef.peakAge > 0 ? pdef.hitbox.dmg * p.power * shrink * Projectiles.Peak(p, pdef) : (double?)null,
                         // the pull is the hook owner's move (Perry's kick, even when the crewmate threw his hook)
                         pullMove = pdef.pullMove == null || p.charId == owner.charId ? pdef.pullMove : "@" + p.charId + ":" + pdef.pullMove,
                         copy = p.root, charId = p.charId, charge = Math.Max(0, Math.Min(1, p.power - 1)),
                     });
+                    if (pdef.anchor) { w.AnchorHit(p, pdef, v); continue; } // (it's on a chain: it goes on, or home, never away)
                     if (pdef.explode > 0) w.events.Add(new SimEvent { type = "explode", port = p.owner, x = p.x, y = p.y, r = pdef.explode, id = p.id });
                     if (pdef.pierce)
                     {
@@ -1515,6 +1522,8 @@ namespace BrawlCircuit.Sim
 
             // Apply hits.
             var wasHit = new HashSet<int>();
+            // (one that yields: beaten by any blow landing on whoever's doing it the same moment)
+            if (hits.Exists(h => h.hb != null && h.hb.yields)) hits.RemoveAll(h => h.hb != null && h.hb.yields && hits.Exists(o => o.victim == h.attacker));
             foreach (var h in hits)
             {
                 var a = h.attacker;

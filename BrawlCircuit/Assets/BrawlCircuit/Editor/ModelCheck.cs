@@ -11,14 +11,14 @@ namespace BrawlCircuit.EditorTools
 {
     public static class ModelCheck
     {
-        static readonly string[] Fighters = { "darwin", "duddud", "kaiser", "grudge" };
+        static readonly string[] Fighters = { "darwin", "duddud", "kaiser", "grudge", "scourge" };
         static readonly string[] Needed =
         {
             "hips", "spine", "chest", "neck", "head",
             "upperarm.l", "lowerarm.l", "hand.l", "handslot.l", "upperarm.r", "lowerarm.r", "hand.r", "handslot.r",
             "upperleg.l", "lowerleg.l", "foot.l", "toes.l", "upperleg.r", "lowerleg.r", "foot.r", "toes.r",
         };
-        const int TriangleBudget = 55000; // (bodies kept at half: lower, their loose fur clumps cracked apart)
+        const int TriangleBudget = 62000; // (bodies kept at half: lower, their loose fur clumps cracked apart; Scourge, the heaviest at 60.6k, for his suckers, fringe and rope)
 
         [MenuItem("Brawl Circuit/Check Fighter Models")]
         public static void Menu() => Check();

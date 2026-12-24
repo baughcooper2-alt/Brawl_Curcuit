@@ -55,6 +55,7 @@ namespace BrawlCircuit.Sim
                 f.overcharge--;
                 w.events.Add(new SimEvent { type = "overchargeShot", port = f.port, x = x, y = y, level = f.overcharge });
             }
+            if (p.anchor) w.AnchorAway(f, def, w.projectiles[w.projectiles.Count - 1], p); // Scourge's anchor: he's Away now
             if (p.returnAt > 0) f.hatOut = true; // a boomerang hat: off his head until he catches it
             if (p.item != null && p.item == def.hatItem) f.hatOut = true; // Darwin's banana gun thrown: out of his hands until he picks it up
             if (p.untilFrame > 0) { var made = w.projectiles[w.projectiles.Count - 1]; made.ownerInst = f.moveInstance; made.relX = x - f.x; made.relY = y - f.y; }
@@ -652,6 +653,7 @@ namespace BrawlCircuit.Sim
                 var def = GameData.Character(p.charId).projectiles[p.id];
                 p.prevX = p.x;
                 p.prevY = p.y;
+                if (def.anchor) { if (!p.dead) w.AnchorStep(p, def, stage); continue; } // Scourge's, on its chain (Scourge.cs)
                 if (p.heldBy >= 0) { Held(w, p, def); continue; } // caught in a water parry: round him, then back
                 if (def.untilFrame > 0) // beside its owner while he's in the move that made it (Naruto's Rasengan clone)
                 {

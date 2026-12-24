@@ -45,6 +45,7 @@ namespace BrawlCircuit.Feel
         public string trailStyle;    // its swing trail's look (SwingTrail.Styles: standard edge heavy blunt twotone electric wind flame beam, plain)
         public string trailRim;      // that look's second colour ("#rrggbb": a two-tone edge, a heavy blade's hot inside, a flame's tips)
         public double trailScale = double.NaN; // its swing trail this many times as wide, and a little longer (FighterView)
+        public bool? trailOwn;       // its trail's streaks and inner arc in the trail's own two colours, not white (Scourge's deep yellow)
         public bool? trailLimb;      // its trail follows the fist / foot even with a prop on it (Donny's boxing gloves)
         public bool? trailBoth;      // a second trail on the other arm (or leg): a blow struck with both (Donny's down air)
         public bool? trailArms;      // its trail is on the arms, never the legs, however near a foot is (Freddy's down smash slam)
@@ -74,6 +75,7 @@ namespace BrawlCircuit.Feel
                 trailStyle = trailStyle ?? under.trailStyle,
                 trailRim = trailRim ?? under.trailRim,
                 trailScale = double.IsNaN(trailScale) ? under.trailScale : trailScale,
+                trailOwn = trailOwn ?? under.trailOwn,
                 trailLimb = trailLimb ?? under.trailLimb,
                 trailBoth = trailBoth ?? under.trailBoth,
                 trailArms = trailArms ?? under.trailArms,
@@ -118,6 +120,7 @@ namespace BrawlCircuit.Feel
             if (d.ContainsKey("pitch")) e.pitch = Json.Num(o, "pitch", 1);
             if (d.ContainsKey("crit")) e.crit = Json.Bool(o, "crit");
             if (d.ContainsKey("trailScale")) e.trailScale = Json.Num(o, "trailScale", 1);
+            if (d.ContainsKey("trailOwn")) e.trailOwn = Json.Bool(o, "trailOwn");
             if (d.ContainsKey("trailLimb")) e.trailLimb = Json.Bool(o, "trailLimb");
             if (d.ContainsKey("trailBoth")) e.trailBoth = Json.Bool(o, "trailBoth");
             if (d.ContainsKey("trailArms")) e.trailArms = Json.Bool(o, "trailArms");

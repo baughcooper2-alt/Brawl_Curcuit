@@ -624,6 +624,7 @@ namespace BrawlCircuit
             combatDebug = new CombatDebug(viewRoot);
             bubbles = new OffscreenBubbles(viewRoot, world.fighters.Count);
             projectilesView = new ProjectilesView(viewRoot, effects, alts) { lowFx = performance == PerformanceLow };
+            FighterView.FloorColour = Mats.Hex(world.Stage.deck); // (what his camouflage matches)
             // every prop model these fighters could put on the stage, loaded now rather than mid-fight
             var matchChars = new List<string>();
             foreach (var view in fighterViews) matchChars.Add(view.Def.id);
@@ -1465,6 +1466,7 @@ namespace BrawlCircuit
                     float entShake = sc.TakeShake();
                     if (entShake > 0) cameraRig.Shake(entShake, Vector2.up);
                 }
+            if (effects.KrakenCamera(out var seaPose, out float seaWeight)) cameraRig.Hold(seaPose, seaWeight); // (Scourge's Final Smash)
             cameraRig.Update(world, viewFrames, alpha);
             floorReflection?.Update(fighterViews);
             bubbles?.Update(world, viewRoot, cameraRig.cam);

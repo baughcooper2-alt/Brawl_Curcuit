@@ -640,6 +640,322 @@
           "layerVolume": 0.4
         }
       }
+    },
+    "scourge": {
+      "_note": "Scourge: deep yellow, all of it (Anchor_ presets, drawn by EffectsView.Scourge.cs). Iron with the anchor in his hand or on its chain; his bare tentacles land wetter.",
+      "attack": {
+        "preset": "Anchor_Medium",
+        "trail": "#ffb70a",
+        "trailRim": "#f06b05",
+        "trailStyle": "twotone",
+        "trailOwn": true,
+        "glint": "#ffd133",
+        "swing": "swing_heavy"
+      },
+      "moves": {
+        "jab1": {
+          "preset": "Anchor_Light",
+          "trailScale": 1.2
+        },
+        "jab2": {
+          "preset": "Anchor_Medium",
+          "trailScale": 1.3
+        },
+        "jab1Away": {
+          "preset": "Anchor_Light",
+          "impact": "whack",
+          "layer": "mat_goo",
+          "layerVolume": 0.35
+        },
+        "jab2Away": {
+          "preset": "Anchor_Light",
+          "impact": "whack",
+          "layer": "mat_goo",
+          "layerVolume": 0.35
+        },
+        "jab3Away": {
+          "preset": "Anchor_Medium",
+          "impact": "smack",
+          "layer": "mat_goo",
+          "layerVolume": 0.35
+        },
+        "jabRapidAway": {
+          "preset": "Anchor_Light",
+          "impact": "tap",
+          "trailBoth": true,
+          "layer": "mat_goo",
+          "layerVolume": 0.35
+        },
+        "dashAttack": {
+          "preset": "Anchor_Medium",
+          "trailScale": 1.4,
+          "impact": "kraack"
+        },
+        "dashAttackAway": {
+          "preset": "Anchor_Medium",
+          "impact": "whack",
+          "trailBoth": true,
+          "layer": "mat_goo",
+          "layerVolume": 0.35
+        },
+        "ftilt": {
+          "preset": "Anchor_Light",
+          "impact": "kick",
+          "trailLimb": true,
+          "layer": "mat_wood",
+          "layerVolume": 0.3
+        },
+        "utilt": {
+          "preset": "Anchor_Medium",
+          "trailScale": 1.4
+        },
+        "dtilt": {
+          "preset": "Anchor_Light",
+          "impact": "whack",
+          "trailLimb": true,
+          "layer": "mat_goo",
+          "layerVolume": 0.35
+        },
+        "fsmash": {
+          "preset": "Anchor_Heavy",
+          "impact": "kraack",
+          "trailScale": 1.8
+        },
+        "fsmashAway": {
+          "preset": "Anchor_Heavy",
+          "impact": "whack",
+          "trailScale": 1.5,
+          "trailBoth": true,
+          "layer": "mat_goo",
+          "layerVolume": 0.35
+        },
+        "usmash": {
+          "preset": "Anchor_Heavy",
+          "impact": "kraack",
+          "trailScale": 1.7
+        },
+        "usmashAway": {
+          "preset": "Anchor_Heavy",
+          "impact": "smack",
+          "trailScale": 1.4,
+          "trailBoth": true,
+          "layer": "mat_goo",
+          "layerVolume": 0.35
+        },
+        "dsmash": {
+          "preset": "Anchor_Heavy",
+          "impact": "kraack",
+          "trailScale": 1.6
+        },
+        "dsmashAway": {
+          "preset": "Anchor_Medium",
+          "impact": "smack",
+          "trailScale": 1.5,
+          "trailBoth": true,
+          "layer": "mat_goo",
+          "layerVolume": 0.35
+        },
+        "nair": {
+          "preset": "Anchor_Medium",
+          "trailScale": 1.5
+        },
+        "nairAway": {
+          "preset": "Anchor_Medium",
+          "impact": "smack",
+          "trailScale": 1.3,
+          "trailBoth": true,
+          "layer": "mat_goo",
+          "layerVolume": 0.35
+        },
+        "fair": {
+          "preset": "Anchor_Heavy",
+          "impact": "kraack",
+          "trailScale": 1.7
+        },
+        "fairAway": {
+          "preset": "Anchor_Medium",
+          "impact": "smack",
+          "trailScale": 1.4,
+          "layer": "mat_goo",
+          "layerVolume": 0.35
+        },
+        "uairAway": {
+          "preset": "Anchor_Medium",
+          "impact": "whack",
+          "trailScale": 1.4,
+          "layer": "mat_goo",
+          "layerVolume": 0.35
+        },
+        "dairAway": {
+          "preset": "Anchor_Medium",
+          "impact": "thump",
+          "trailScale": 1.3,
+          "trailBoth": true,
+          "layer": "mat_goo",
+          "layerVolume": 0.35
+        },
+        "grab": {
+          "preset": "Anchor_Light",
+          "trailArms": true,
+          "trailLimb": true
+        },
+        "dashGrab": {
+          "preset": "Anchor_Light",
+          "trailLimb": true
+        },
+        "pivotGrab": {
+          "preset": "Anchor_Light",
+          "trailLimb": true
+        },
+        "pummel": {
+          "preset": "Anchor_Light",
+          "impact": "thump"
+        },
+        "pummelAway": {
+          "preset": "Anchor_Light",
+          "impact": "smack",
+          "layer": "mat_goo",
+          "layerVolume": 0.35
+        },
+        "fthrow": {
+          "preset": "Anchor_Medium"
+        },
+        "fthrowAway": {
+          "preset": "Anchor_Medium",
+          "impact": "smack",
+          "layer": "mat_goo",
+          "layerVolume": 0.35
+        },
+        "bthrow": {
+          "preset": "Anchor_Medium",
+          "trailBoth": true
+        },
+        "uthrow": {
+          "preset": "Anchor_Medium",
+          "trailBoth": true
+        },
+        "dthrow": {
+          "preset": "Anchor_Medium",
+          "trail": "none",
+          "layer": "mat_water",
+          "layerVolume": 0.4
+        },
+        "getupAttack": {
+          "preset": "Anchor_Medium",
+          "trailScale": 1.4
+        },
+        "getupAttackDown": {
+          "preset": "Anchor_Medium",
+          "trailScale": 1.4
+        },
+        "getupAttackTrip": {
+          "preset": "Anchor_Medium",
+          "impact": "whack",
+          "layer": "mat_goo",
+          "layerVolume": 0.35
+        },
+        "ledgeAttack": {
+          "preset": "Anchor_Medium",
+          "trailScale": 1.4
+        },
+        "ledgeAttackAway": {
+          "preset": "Anchor_Medium",
+          "impact": "whack",
+          "trailBoth": true,
+          "layer": "mat_goo",
+          "layerVolume": 0.35
+        },
+        "nspecial": {
+          "preset": "Anchor_Heavy"
+        },
+        "sspecial": {
+          "preset": "Anchor_Heavy",
+          "trailScale": 1.5
+        },
+        "sspecialAway": {
+          "preset": "Anchor_Medium",
+          "impact": "whack",
+          "trailScale": 1.4,
+          "layer": "mat_goo",
+          "layerVolume": 0.35
+        },
+        "uspecialPull": {
+          "preset": "Anchor_Medium"
+        },
+        "uspecialAway": {
+          "preset": "Anchor_Medium",
+          "impact": "smack",
+          "trailScale": 1.5,
+          "trailBoth": true,
+          "layer": "mat_goo",
+          "layerVolume": 0.35
+        },
+        "dspecial": {
+          "preset": "Anchor_Heavy",
+          "impact": "kraack",
+          "trailScale": 1.6
+        },
+        "dspecialRiposte": {
+          "preset": "Anchor_Medium",
+          "impact": "smack",
+          "layer": "mat_goo",
+          "layerVolume": 0.35
+        },
+        "super1": {
+          "preset": "Anchor_Heavy",
+          "impact": "kraack",
+          "trailScale": 1.9
+        },
+        "super1Away": {
+          "preset": "Anchor_Heavy",
+          "impact": "kraack",
+          "trailScale": 1.6
+        },
+        "super2": {
+          "preset": "Anchor_Heavy",
+          "trailScale": 1.5
+        },
+        "keelhaul": {
+          "preset": "Anchor_Heavy",
+          "impact": "kraack",
+          "trail": "none"
+        },
+        "proj:anchorShot": {
+          "preset": "Anchor_Heavy",
+          "impact": "kraack"
+        },
+        "proj:anchorLob": {
+          "preset": "Anchor_Heavy",
+          "impact": "kraack"
+        },
+        "proj:anchorFling": {
+          "preset": "Anchor_Medium"
+        },
+        "proj:anchorSling": {
+          "preset": "Anchor_Heavy"
+        },
+        "proj:anchorDrop": {
+          "preset": "Anchor_Heavy",
+          "impact": "meteor"
+        },
+        "proj:anchorPlant": {
+          "preset": "Anchor_Medium"
+        },
+        "proj:anchorUp": {
+          "preset": "Anchor_Light"
+        },
+        "proj:inkShot": {
+          "preset": "Anchor_Light",
+          "layer": "mat_goo",
+          "layerVolume": 0.6
+        },
+        "proj:krakenSlap": {
+          "preset": "Anchor_Heavy",
+          "impact": "kraack",
+          "layer": "mat_water",
+          "layerVolume": 0.8
+        }
+      }
     }
   }
 }

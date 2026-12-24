@@ -29,6 +29,7 @@ namespace BrawlCircuit.View
         readonly List<int> tris = new List<int>();
         public float life = 9;          // frames a stretch of the trail lasts
         public Color color = Color.white;
+        public float hot = 0.6f;        // how far the newest stretch is whitened
         public bool streak;             // a fist / foot's streak (centred on its path) rather than a blade's sweep
         public Color rim = Color.white; // a style's second colour (a two-tone edge, a heavy blade's hot inside, a flame's tips)
         int style;                      // Styles index (0: plain)
@@ -210,7 +211,7 @@ namespace BrawlCircuit.View
                     inner = style > 0 ? alpha : alpha * 0.4f; // (a style shades across the band itself)
                 }
                 // the newest stretch is the brightest (whitened)
-                var c = Color.Lerp(color, Color.white, Mathf.Clamp01(1 - p.age / 1.5f) * 0.6f);
+                var c = Color.Lerp(color, Color.white, Mathf.Clamp01(1 - p.age / 1.5f) * hot);
                 verts.Add(a);
                 verts.Add(b);
                 cols.Add(new Color(c.r, c.g, c.b, inner));

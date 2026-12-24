@@ -40,6 +40,7 @@ namespace BrawlCircuit.Sim
         public double soul;         // >0: SOUL this hit gives its thrower (CharacterDef.soul: the Knight's Dream Nail, 33; his Cyclone Slash's spins)
         public bool spell;          // a spell's hit (the Knight's): his Shaman Stone charm makes it hit harder and reach further
         public bool dream;          // view: a Dream Nail hit (a gold shimmer instead of a spark)
+        public bool yields;         // beaten by any blow that lands on him the same moment (Scourge hauling himself down his chain)
         public bool trip;           // a grounded target is tripped flat (KNOCKDOWN) instead of launched (Jack Sparrow's scabbard, his banana)
         public int curse;           // >0: the target is cursed this many frames, taking curseMult x damage meanwhile (Jack's cursed Aztec coin)
         public double curseMult = 1.25;
@@ -91,6 +92,7 @@ namespace BrawlCircuit.Sim
                 spell = Json.Bool(o, "spell"),
                 dream = Json.Bool(o, "dream"),
                 trip = Json.Bool(o, "trip"),
+                yields = Json.Bool(o, "yield"),
                 curse = Json.Int(o, "curse"),
                 curseMult = Json.Num(o, "curseMult", 1.25),
                 mark = Json.Int(o, "mark"),
@@ -222,8 +224,9 @@ namespace BrawlCircuit.Sim
     public class TravelSpec { public double dist; public double[] curve; public int morph; }
     // A throw move's victim path (where the held victim is, relative to the thrower, by frame)
     // and the hits it takes along the way (ground-and-pound punches, choke-slam slams).
-    public class HoldKey { public int f; public double x, y, vh; public bool stay; } // vh: plus that many victim heights on y (-1: their head at y);
+    public class HoldKey { public int f; public double x, y, vh; public bool stay, under; } // vh: plus that many victim heights on y (-1: their head at y);
                                                                                     // stay: from this key on they're left where they are (Donny walks off past them)
+                                                                                    // under: he's up over them: they're drawn in under him, not kept clear of his body (Scourge's ink jet)
     public class ThrowHit { public int f; public double dmg; }
     public class FreezeSpec { public int slow, hits, window, frames; }
     // Frozone's ice slide: between frames from..to he glides forward at speed, the stick guiding him up / down
@@ -530,6 +533,7 @@ namespace BrawlCircuit.Sim
         public int neckFrom = -1, neckTo;  // presentation: the head pops up out of the body (WALL-E's neck)...
         public double neckUp;              // ...this share of his height at full stretch
         public int? landingLag, ledgeGrabFrom, armorFrom, armorTo;
+        public double armorMax;            // ...>0: only against a hit of up to this much (Scourge planting his anchor)
         public double? traction, airDrift;
         public bool slide, crouch, turn, oncePerAir, helpless, useCounterDamage;
         public int flipFrom, flipTo; public double flipTurns; // view only: the whole body somersaults (MoveDef viewFlip: Koko's break's backflip; + is backwards)
@@ -639,7 +643,7 @@ namespace BrawlCircuit.Sim
                 c.ry *= k;
                 return c;
             });
-            m.hold = hold.ConvertAll(h => new HoldKey { f = h.f, x = h.x * k, y = h.y * k, vh = h.vh, stay = h.stay });
+            m.hold = hold.ConvertAll(h => new HoldKey { f = h.f, x = h.x * k, y = h.y * k, vh = h.vh, stay = h.stay, under = h.under });
             if (throwData != null)
             {
                 var t = throwData.Clone();
@@ -961,13 +965,13 @@ namespace BrawlCircuit.Sim
             if (thr != null)
                 m.thrust = new ThrustSpec { from = Json.Int(thr, "from"), to = Json.Int(thr, "to"), every = Json.Int(thr, "every", 4), fuel = Json.Int(thr, "fuel", 100), v0 = Json.Num(thr, "v0"), accel = Json.Num(thr, "accel"), vmax = Json.Num(thr, "vmax"), fx = Json.Str(thr, "fx"), holdUp = Json.Bool(thr, "holdUp"), auto = Json.Bool(thr, "auto") };
             var hold = Json.Arr(o, "hold");
-            if (hold != null) foreach (var k in hold) m.hold.Add(new HoldKey { f = Json.Int(k, "f"), x = Json.Num(k, "x"), y = Json.Num(k, "y"), vh = Json.Num(k, "vh"), stay = Json.Bool(k, "stay") });
+            if (hold != null) foreach (var k in hold) m.hold.Add(new HoldKey { f = Json.Int(k, "f"), x = Json.Num(k, "x"), y = Json.Num(k, "y"), vh = Json.Num(k, "vh"), stay = Json.Bool(k, "stay"), under = Json.Bool(k, "under") });
             var hits = Json.Arr(o, "hits");
             if (hits != null) foreach (var k in hits) m.hits.Add(new ThrowHit { f = Json.Int(k, "f"), dmg = Json.Num(k, "dmg") });
             var loop = Json.Obj(o, "loop");
             if (loop != null) { m.loopBase = Json.Int(loop, "base"); m.loopMax = Json.Int(loop, "max"); m.loopPerPercent = Json.Num(loop, "perPercent"); }
             var ar = Json.Obj(o, "armor");
-            if (ar != null) { m.armorFrom = Json.Int(ar, "from"); m.armorTo = Json.Int(ar, "to"); }
+            if (ar != null) { m.armorFrom = Json.Int(ar, "from"); m.armorTo = Json.Int(ar, "to"); m.armorMax = Json.Num(ar, "max"); }
             var du = Json.Obj(o, "duo");
             if (du != null)
                 m.duo = new AssistSpec
@@ -1065,6 +1069,11 @@ namespace BrawlCircuit.Sim
         public string item;    // when it stops (lands, hits something, runs out) it lies there as this world item (the Lego arm)
         public int returnAt;   // >0: a boomerang (Perry's hat): from this age it flies back to its thrower at returnSpeed, who catches it
         public double returnSpeed;
+        // Scourge's anchor (Engine/Scourge.cs flies it): how far it carries before it drops, charged all the way (reach2); the age it
+        // turns for home at; home off whoever it hits; how far under him it falls before the chain snaps tight, and how fast that drags him down
+        public bool anchor, rebound;
+        public double reach, reach2, taut, tautPull;
+        public int homeAt;
         public bool rope;      // a rope is drawn from the thrower to it (Perry's grappling hook)
         public string pullMove; // when it hits someone, the thrower goes into this move, pulled to them (Perry's hook -> flying kick)
         public int hitFrames;  // >0: only hits during its first hitFrames frames, then it's just scenery (Mike Nolan's SLOW sign)
@@ -1449,6 +1458,51 @@ namespace BrawlCircuit.Sim
         };
     }
 
+    // Scourge's kit (Engine/Scourge.cs, which says what each of these is).
+    public class AwaySpec
+    {
+        public double weight, walk, dash, run, air, crawl;
+        public static AwaySpec From(object o) => o == null ? null : new AwaySpec
+        {
+            weight = Json.Num(o, "weight", 100), walk = Json.Num(o, "walk", 1), dash = Json.Num(o, "dash", 1), run = Json.Num(o, "run", 1), air = Json.Num(o, "air", 1), crawl = Json.Num(o, "crawl", 1),
+        };
+    }
+
+    public class AnchorSpec
+    {
+        public double chain, reel, reelFast, yank, yankDmg, heave, heaveDmg, haul;
+        public int haulFrom;
+        public HitboxDef back, riposte; // what it hits with on its way home; yanked through someone
+        public AwaySpec away;
+        public static AnchorSpec From(object o) => o == null ? null : new AnchorSpec
+        {
+            chain = Json.Num(o, "chain", 90), reel = Json.Num(o, "reel", 2.4), reelFast = Json.Num(o, "reelFast", 4.6), yank = Json.Num(o, "yank", 9), yankDmg = Json.Num(o, "yankDmg", 11),
+            heave = Json.Num(o, "heave", 8), heaveDmg = Json.Num(o, "heaveDmg", 10), haul = Json.Num(o, "haul", 5.4), haulFrom = Json.Int(o, "haulFrom", 10),
+            back = Json.Obj(o, "back") is object b ? HitboxDef.From(b) : null, riposte = Json.Obj(o, "riposte") is object q ? HitboxDef.From(q) : null, away = AwaySpec.From(Json.Obj(o, "away")),
+        };
+    }
+
+    // His Final Smash (Engine/Kraken.cs). below: how far under the main floor the sea comes up to; mash, mashPerPercent: presses it takes
+    // to get out of it; escape: the percent there's no getting out at.
+    public class KrakenSpec
+    {
+        public int frames;
+        public string slap, back;
+        public double below, dps, escape, mash, mashPerPercent;
+        public static KrakenSpec From(object o) => o == null ? null : new KrakenSpec
+        {
+            frames = Json.Int(o, "frames", 780), slap = Json.Str(o, "slap"), back = Json.Str(o, "back"), below = Json.Num(o, "below", 13), dps = Json.Num(o, "dps", 7),
+            escape = Json.Num(o, "escape", 160), mash = Json.Num(o, "mash", 5), mashPerPercent = Json.Num(o, "mashPerPercent", 0.12),
+        };
+    }
+
+    public class RegenSpec
+    {
+        public int after;
+        public double perSecond;
+        public static RegenSpec From(object o) => o == null ? null : new RegenSpec { after = Json.Int(o, "after", 600), perSecond = Json.Num(o, "perSecond", 1) };
+    }
+
     // Grudge's kit (Engine/Grudge.cs, which says what each of these is).
     public class GrudgeSpec
     {
@@ -1561,6 +1615,9 @@ namespace BrawlCircuit.Sim
         public EurekaSpec eureka;                            // Darwin's Eureka stacks (null for everyone else)
         public CortexSpec cortex;                            // Darwin's Exposed Cortex weak spot (null for everyone else)
         public double crawlLow = 0.62;                       // his height while crawling, as a share of standing (Kaiser: flat on his belly, 0.42)
+        public AnchorSpec anchor;                            // Scourge's anchor on its chain, and him without it (Engine/Scourge.cs)
+        public KrakenSpec kraken;                            // ...his Final Smash (Engine/Kraken.cs)
+        public RegenSpec regen;                              // ...heals once nobody has hit him for a while
         public ReconSpec recon;                              // Kaiser's Recon Mode and Marks (null for everyone else)
         public DroneSpec drone;                              // ...and his Recon Drone supers
         public GrudgeSpec grudge;                            // Grudge's kit (Engine/Grudge.cs; null for everyone else)
@@ -1681,6 +1738,8 @@ namespace BrawlCircuit.Sim
                         hitFrames = Json.Int(kv.Value, "hitFrames"),
                         item = Json.Str(kv.Value, "item"),
                         returnAt = Json.Int(kv.Value, "returnAt"), returnSpeed = Json.Num(kv.Value, "returnSpeed"),
+                        anchor = Json.Bool(kv.Value, "anchor"), rebound = Json.Bool(kv.Value, "rebound"), reach = Json.Num(kv.Value, "reach"), reach2 = Json.Num(kv.Value, "reach2"),
+                        taut = Json.Num(kv.Value, "taut"), tautPull = Json.Num(kv.Value, "tautPull"), homeAt = Json.Int(kv.Value, "homeAt"),
                         rope = Json.Bool(kv.Value, "rope"), pullMove = Json.Str(kv.Value, "pullMove"),
                         inert = Json.Bool(kv.Value, "inert"), sits = Json.Bool(kv.Value, "sits"), fuse = Json.Bool(kv.Value, "fuse"), sound = Json.Str(kv.Value, "sound"), spawnY = Json.Num(kv.Value, "spawnY"),
                         block = Json.Obj(kv.Value, "block") is object bk ? new BlockSpec { w = Json.Num(bk, "w"), h = Json.Num(bk, "h"), life = Json.Int(bk, "life") } : null,
@@ -1858,6 +1917,9 @@ namespace BrawlCircuit.Sim
             c.crawlSpeed = Json.Num(o, "crawlSpeed");
             c.crawlLow = Json.Num(o, "crawlLow", 0.62);
             c.recon = ReconSpec.From(Json.Obj(o, "recon"));
+            c.anchor = AnchorSpec.From(Json.Obj(o, "anchor"));
+            c.kraken = KrakenSpec.From(Json.Obj(o, "kraken"));
+            c.regen = RegenSpec.From(Json.Obj(o, "regen"));
             c.drone = DroneSpec.From(Json.Obj(o, "drone"));
             c.grudge = GrudgeSpec.From(Json.Obj(o, "grudge"));
             c.honey = HoneySpec.From(Json.Obj(o, "honey"));

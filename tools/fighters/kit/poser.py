@@ -124,14 +124,29 @@ def two_bone(root, target, pole, a, b):
     return root + u * x + side * np.sqrt(max(0, a * a - x * x)), root + u * L2, side, over
 
 
+def fist(p, child, s, m):
+    """Fingers and thumb, open to closed."""
+    hinge = np.cross(ARM * m, PALM * m)
+    c = p['curl' + s]
+    for f in FINGERS:
+        child(f + '1' + s, about(hinge, -14 + 90 * c - p['ext' + s]))
+        child(f + '2' + s, about(hinge, -24 + 112 * c))
+    # a fist's thumb folds down across the front of its fingers
+    k = min(1, 1.15 * c)
+    t1 = part_way(THUMB[1] - THUMB[0], ARM * 0.80 + PALM * 0.62 + FWD * 0.28, k, m)
+    child('thumb1' + s, t1)
+    child('thumb2' + s, t1.T @ part_way(THUMB[2] - THUMB[1], ARM * 0.30 + PALM * 0.42 - FWD * 0.80, k, m))
+
+
 def solve(p):
     """{bone: (turn from the bind pose, head)}, {bone: scale}, {limb: how far (m) its target was out of reach}."""
     D, H, child = torso(p)
     over = {}
-    child('jaw', rx(-p['jaw'] * -1))
+    if 'jaw' in REST:
+        child('jaw', rx(-p['jaw'] * -1))
     gear.solve(p, child)
     for s, m in M.items():
-        for k in ('1', '2'):
+        for k in ('1', '2') if 'ear1' + s in REST else ():
             e = p['ear' + s] * (0.7 if k == '1' else 0.45)
             child('ear' + k + s, rx(-e[0]) @ ry(e[1] * m[0]))
         # arm: the collarbone gives a little toward the reach, then IK
@@ -159,16 +174,10 @@ def solve(p):
             tw = np.degrees(np.arctan2(np.cross(pv, unit(pr)) @ w, pv @ unit(pr)))
             D['lowerarm' + s] = D['lowerarm' + s] @ about(w, np.clip(tw, -150, 150) * 0.40)
         child('handslot' + s, np.eye(3))
-        hinge = np.cross(ARM * m, PALM * m)
-        c = p['curl' + s]
-        for f in FINGERS:
-            child(f + '1' + s, about(hinge, -14 + 90 * c - p['ext' + s]))
-            child(f + '2' + s, about(hinge, -24 + 112 * c))
-        # a fist's thumb folds down across the front of its fingers
-        k = min(1, 1.15 * c)
-        t1 = part_way(THUMB[1] - THUMB[0], ARM * 0.80 + PALM * 0.62 + FWD * 0.28, k, m)
-        child('thumb1' + s, t1)
-        child('thumb2' + s, t1.T @ part_way(THUMB[2] - THUMB[1], ARM * 0.30 + PALM * 0.42 - FWD * 0.80, k, m))
+        if hasattr(gear, 'hand'):                       # (a hand that isn't one: tentacles)
+            gear.hand(p, child, s, m, D)
+        else:
+            fist(p, child, s, m)
         # leg
         J = H['hips'] + D['hips'] @ (REST['upperleg' + s] - REST['hips'])
         a, b = REST['lowerleg' + s] - REST['upperleg' + s], REST['foot' + s] - REST['lowerleg' + s]
@@ -186,16 +195,23 @@ def solve(p):
                 continue                                # (it stays where the game stands him)
             H[n] = R @ (H[n] - piv) + piv + p['off']
             D[n] = R @ D[n]
+    if 'loose' in p:                                    # what hangs is where the physics put it (kit/loose.py)
+        for n in NAMES:
+            if n in p['loose']:
+                D[n], H[n] = p['loose'][n], H[PARENT[n]] + D[PARENT[n]] @ (REST[n] - REST[PARENT[n]])
+    if hasattr(gear, 'free'):                           # bones it puts where it likes, whatever they hang from
+        gear.free(p, D, H)
     return D, H, gear.scale(p), over
 
 
 # --- Feet and paws that stay where they're put -------------------------------------------------------------------------
 BOOT, CAP = gear.BOOT, gear.CAP           # points of the sole and of the toe cap, off the ankle and the ball
+STIFF = getattr(gear, 'STIFF', {})        # {side: more points of a boot whose toe doesn't bend, off the ankle (left-hand numbers)}
 
 
 def settle(p):
     """Lifts an ankle just enough that no part of its boot, toe cap included, is under the floor; the same for a hand's fingers."""
-    if min(p['hand.l'][2], p['hand.r'][2]) < 0.20:
+    if FINGERS and min(p['hand.l'][2], p['hand.r'][2]) < 0.20:
         D, H, _, _ = solve(p)
         for s, m in M.items():
             low = min(min(H[f + '2' + s][2], (H[f + '2' + s] + D[f + '2' + s] @ ((finger(f)[2] - finger(f)[1]) * m))[2] + 0.004) - FINGERS[f][2] for f in FINGERS)
@@ -204,7 +220,7 @@ def settle(p):
     for s, m in M.items():
         F = eul(p['foot' + s])
         T = F @ rx(p['toes' + s])
-        low = min([(F @ (q * m))[2] for q in BOOT] + [(F @ ((BALL - ANKLE) * m) + T @ (q * m))[2] for q in CAP]) + p['ankle' + s][2]
+        low = min([(F @ (q * m))[2] for q in (*BOOT, *STIFF.get(s, ()))] + [(F @ ((BALL - ANKLE) * m) + T @ (q * m))[2] for q in CAP]) + p['ankle' + s][2]
         if low < 0:
             p['ankle' + s] = p['ankle' + s] - A(0, 0, low)
     return p

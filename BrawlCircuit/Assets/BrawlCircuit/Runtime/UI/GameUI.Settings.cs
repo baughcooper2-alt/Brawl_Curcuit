@@ -52,14 +52,14 @@ namespace BrawlCircuit
             return open;
         }
 
-        static bool IsTabId(string id) => id.StartsWith("tab") || id.StartsWith("stab") || id.StartsWith("ctab");
+        static bool IsTabId(string id) => id.StartsWith("tab") || id.StartsWith("stab") || id.StartsWith("ctab") || id.StartsWith("otab");
 
         // Where a direction leads on a page with tabs (`to`: the nearest box that way). Into the tabs: to the open one, as
         // focusing another would open it. Up from a tab: to this page's own name in the strip of pages. Sideways never
         // leaves the page.
         int PageStep(int from, int dx, int dy, int to)
         {
-            string open = screen == Screen.HubCustom ? "ctab" + custTab : screen == Screen.HubSettings ? "tab" + hubTab : screen == Screen.HubStats ? "stab" + statsTab : null;
+            string open = screen == Screen.HubCustom ? "ctab" + custTab : screen == Screen.HubSettings ? "tab" + hubTab : screen == Screen.HubStats ? "stab" + statsTab : screen == Screen.HubOnline ? "otab" + onlineTab : null;
             if (dx != 0 && dy != 0) return to;
             string id = hubSpots[from].id, dest = to >= 0 ? hubSpots[to].id : "";
             int page = hubSpots.FindIndex(s => s.id == "nav" + NavCurrent());
@@ -84,14 +84,19 @@ namespace BrawlCircuit
                 }
                 return dx < 0 && (to < 0 || IsNavId(dest) || toList) ? list : IsNavId(dest) ? -1 : to;
             }
-            if (screen == Screen.HubPlay || screen == Screen.HubOnline || screen == Screen.HubTraining)
+            if (screen == Screen.HubPlay || screen == Screen.HubTraining)
                 return IsNavId(id) == IsNavId(dest) ? to : dx != 0 ? -1 : dy < 0 && to >= 0 ? page : to;
+            if (pickRules && dx != 0) // (the rules' buttons, drawn last, left to right)
+            {
+                bool Button(int i) => i >= 0 && i < hubSpots.Count && (hubSpots[i].id == "ruNew" || hubSpots[i].id == "ruDelete" || hubSpots[i].id == "ruDone");
+                return Button(from) && Button(from + dx) ? from + dx : -1;
+            }
             if (open == null) return to;
             if (dx != 0)
             {
                 if (IsNavId(id)) return IsNavId(dest) ? to : -1;
                 if (screen == Screen.HubCustom) return CustAcross(from, dx, to); // (GameUI.Custom.cs)
-                if (!IsTabId(id)) return -1;
+                if (!IsTabId(id)) return screen == Screen.HubOnline && !IsNavId(dest) && !IsTabId(dest) ? to : -1; // (ONLINE's modes are side by side)
                 int next = from + dx; // (the tabs are drawn left to right)
                 return next >= 0 && next < hubSpots.Count && IsTabId(hubSpots[next].id) ? next : -1;
             }

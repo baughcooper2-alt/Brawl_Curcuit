@@ -53,6 +53,9 @@ A new fighter needs a stripe and dot colour (`FighterMarks`), a row in `KitState
   eased focus, `HubSquish(id)` its press. `Slant` and `Skewed` draw slanted shapes, `FitText` shrinks type to its box.
 - Character select: a hexagon lights in the colour of the player on it, rings nest when players share one, and the tag on its
   foot says who. A new fighter needs a line in `HEX_CAST` (`tools/ui/broadcast_art.py`); without one their plain portrait is used.
+- Rules (`GameUI.RulesPanel.cs`): on the character select, once everyone is ready, the stage card's RULES (RB / R) opens them;
+  ONLINE > PREFERRED RULES has the same rows for `RulePresets.Online`, kept apart from the local sets. A new rule goes in `RuleRows`
+  once and shows in both. Online play itself is still to come: finding a match should read `RulePresets.Online`.
 - VS screen (`GameUI.HubVs.cs`): `ui/kit/vs/panel.png` is grey and tinted per player. Fighter pictures (`characters/<id>-vs.png`,
   `-full.png`) must all face right; the code turns the ones on the right side.
 - CUSTOMIZE shows a tab only when there is something in it: COLORS appears by itself once a fighter's model lists skins.
@@ -74,7 +77,7 @@ baked in.
 - In Unity: **Brawl Circuit > UI Shots (Menu + Broadcast)** plays the game and saves pictures of the title, HOME with each
   button focused, and the bars on every network with two to four players, teams and training, to `Captures/UIShots`.
   From a command line: `-executeMethod BrawlCircuit.EditorTools.UIShots.Run`, plus `-homeOnly` for the menu alone or `-resultsOnly` for
-  the victory, placings and stats (two players, four, teams, and nobody winning), `-customOnly` for CUSTOMIZE, `-pagesOnly` for SETTINGS and STATS, or `-modesOnly` for PLAY, ONLINE, TRAINING and button mapping.
+  the victory, placings and stats (two players, four, teams, and nobody winning), `-customOnly` for CUSTOMIZE, `-pagesOnly` for SETTINGS and STATS, `-modesOnly` for PLAY, ONLINE, TRAINING and button mapping, or `-rulesOnly` for the rules.
 - **UI Check** does the same for the character select, the VS screen and a match; `-selectOnly` stops before the match, `-vsOnly` shows only the VS and loading screens.
 - Look at them at full size beside the reference: text inside its plate, nothing over the fighters, focus obvious at a glance.
 - Run the rule tests (`SimTests`) if any game code changed.

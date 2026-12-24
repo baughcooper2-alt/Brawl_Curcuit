@@ -2,7 +2,8 @@
 // GameUI.HubPages.cs - the main menu's mode pages in the broadcast look: home's fighter on their podium on the left, the
 // modes on the right, the one that can be played on the big gold tile.
 //   PLAY       BRAWL (the character select) / STORY (coming soon)
-//   ONLINE     SOLO / TEAMS / SQUADS / TEAM SQUADS and FIND MATCH (online play is coming soon, and is marked so)
+//   ONLINE     two tabs: FIND MATCH (SOLO / TEAMS / SQUADS / TEAM SQUADS; online play is coming soon, and is marked so)
+//              and PREFERRED RULES (GameUI.RulesPanel.cs)
 //   TRAINING   DUMMY MODE (the character select, then a match against a standing dummy) / HOME-RUN (coming soon)
 // CUSTOMIZE is GameUI.Custom.cs, SETTINGS GameUI.Settings.cs, STATS GameUI.StatsPage.cs, button mapping GameUI.Controls.cs.
 // =============================================================================
@@ -86,10 +87,12 @@ namespace BrawlCircuit
         void DrawHubOnline()
         {
             PageShade();
+            onlineTab = TabStrip(new Rect(PageX, 176, PageW, 68), "otab", OnlineTabIds, OnlineTabs, onlineTab);
+            if (onlineTab == 1) { DrawOnlineRules(); return; }
             for (int i = 0; i < 4; i++)
             {
                 string id = "online" + i;
-                var r = new Rect(PageX + 16 + i % 2 * 534, 196 + i / 2 * 244, 514, 220);
+                var r = new Rect(PageX + 16 + i % 2 * 534, 276 + i / 2 * 240, 514, 216);
                 bool press = HubItem(id, r), chosen = onlineMode == i;
                 float f = LFocusAmt(id);
                 int mode = i;
@@ -105,7 +108,7 @@ namespace BrawlCircuit
                 if (press) { onlineMode = i; HubSfx("menu_select"); }
             }
             const string find = "find";
-            var b = new Rect(PageX + 16, 700, PageW - 32, 150);
+            var b = new Rect(PageX + 16, 764, PageW - 32, 146);
             bool go = HubItem(find, b);
             float ff = LFocusAmt(find);
             ScaledAbout(b.center, Mathf.Lerp(1, 1.012f, ff) * HubSquish(find), () =>

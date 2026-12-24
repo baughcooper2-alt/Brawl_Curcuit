@@ -3,7 +3,8 @@
 // the title, HOME (each button focused), and the match HUD on every network with two and four players, the fighters' gauges
 // set to the states that crowd the bars most. For looking at the UI after a change; see docs/ui-guide.md.
 //   Unity -projectPath <project> -executeMethod BrawlCircuit.EditorTools.UIShots.Run     (a window, not -batchmode; quits when done; -homeOnly: no matches;
-//   -resultsOnly: just the victory, placements and stats after a match; -customOnly, -pagesOnly, -modesOnly: CUSTOMIZE; SETTINGS and STATS; PLAY, ONLINE, TRAINING and button mapping)
+//   -resultsOnly: just the victory, placements and stats after a match; -customOnly, -pagesOnly, -modesOnly: CUSTOMIZE; SETTINGS and STATS; PLAY, ONLINE, TRAINING and button mapping;
+//   -rulesOnly: the rules on the character select and ONLINE, changed with a made-up controller, then a match by them)
 // The player's saved setup is put back at the end.
 // =============================================================================
 using System;
@@ -109,6 +110,25 @@ namespace BrawlCircuit.EditorTools
                 }
                 bool pages = Array.IndexOf(Environment.GetCommandLineArgs(), "-pagesOnly") >= 0, custom = Array.IndexOf(Environment.GetCommandLineArgs(), "-customOnly") >= 0;
                 if (Array.IndexOf(Environment.GetCommandLineArgs(), "-modesOnly") >= 0) { yield return Modes(); yield break; }
+                if (Array.IndexOf(Environment.GetCommandLineArgs(), "-rulesOnly") >= 0)
+                {
+                    // (the player's own rules, put back however it ends)
+                    var keep = RulePresets.All.ConvertAll(x => x.Serialize());
+                    int on = RulePresets.CurrentIndex;
+                    string online = RulePresets.Online.Serialize();
+                    var pad = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Gamepad>();
+                    try { var run = Rules(pad); while (Flat(run, out var wait)) yield return wait; }
+                    finally
+                    {
+                        UnityEngine.InputSystem.InputSystem.RemoveDevice(pad);
+                        PlayerPrefs.SetString("bc.rulesOnline", online);
+                        RulePresets.All.Clear();
+                        foreach (var x in keep) RulePresets.All.Add(MatchRules.Parse(x));
+                        RulePresets.Pick(on);
+                        RulePresets.Load(3);
+                    }
+                    yield break;
+                }
                 if (pages) yield return Pages();
                 if (custom) yield return Customize();
                 if (pages || custom) yield break;
@@ -204,6 +224,145 @@ namespace BrawlCircuit.EditorTools
                 }
                 game.QuitToMenu();
                 yield return Wait(1);
+            }
+
+            // One step of a routine and the ones inside it.
+            readonly Stack<IEnumerator> flat = new Stack<IEnumerator>();
+            bool Flat(IEnumerator top, out object wait)
+            {
+                if (flat.Count == 0) flat.Push(top);
+                wait = null;
+                while (flat.Count > 0)
+                {
+                    if (!flat.Peek().MoveNext()) { flat.Pop(); continue; }
+                    if (flat.Peek().Current is IEnumerator sub) { flat.Push(sub); continue; }
+                    wait = flat.Peek().Current;
+                    return true;
+                }
+                return false;
+            }
+
+            // The rules by controller: RB opens them over the stage card, every row steps, B closes, A fights by them.
+            IEnumerator Rules(UnityEngine.InputSystem.Gamepad pad)
+            {
+                object Get(string f) => ui.GetType().GetField(f, Any).GetValue(ui);
+                IEnumerator Tap(UnityEngine.InputSystem.LowLevel.GamepadButton b)
+                {
+                    UnityEngine.InputSystem.InputSystem.QueueStateEvent(pad, new UnityEngine.InputSystem.LowLevel.GamepadState().WithButton(b));
+                    yield return Wait(0.08f);
+                    UnityEngine.InputSystem.InputSystem.QueueStateEvent(pad, new UnityEngine.InputSystem.LowLevel.GamepadState());
+                    yield return Wait(0.12f);
+                }
+                const UnityEngine.InputSystem.LowLevel.GamepadButton A = UnityEngine.InputSystem.LowLevel.GamepadButton.East, B = UnityEngine.InputSystem.LowLevel.GamepadButton.South, // (confirm and back, as the game lays them out)
+                   
+                    RB = UnityEngine.InputSystem.LowLevel.GamepadButton.RightShoulder, Up = UnityEngine.InputSystem.LowLevel.GamepadButton.DpadUp, Down = UnityEngine.InputSystem.LowLevel.GamepadButton.DpadDown,
+                    Left = UnityEngine.InputSystem.LowLevel.GamepadButton.DpadLeft, Right = UnityEngine.InputSystem.LowLevel.GamepadButton.DpadRight;
+                // (a warning: an error could pause the editor, and the run with it)
+                void Check(string what, bool ok) { if (ok) Debug.Log("[UIShots] ok: " + what); else Debug.LogWarning("[UIShots] WRONG: " + what + " (focus " + Get("hubFocus") + ", " + RulePresets.Current.Summary + ")"); }
+                void Ready() { var p = (PickFlow)Get("pick"); for (int s = 0; s < p.Count; s++) { p.seats[s].pick = p.slots[s] ?? p.slots[0]; p.seats[s].ready = true; } }
+                Set("hubTitle", false);
+                Set("hubLastPad", pad);
+                Set("hubLastKeys", false);
+                RulePresets.All.Clear();
+                RulePresets.All.Add(new MatchRules { name = "STANDARD" });
+                RulePresets.Pick(0);
+
+                ui.GetType().GetMethod("OpenPick", Any).Invoke(ui, new[] { true, ScreenOf("HubTraining") });
+                yield return Wait(1.5f);
+                Ready();
+                yield return Wait(1);
+                yield return Tap(RB);
+                Check("training has no rules to open", !(bool)Get("pickRules"));
+                yield return Shot("rules_training");
+                ui.GetType().GetMethod("OpenPick", Any).Invoke(ui, new[] { false, ScreenOf("HubPlay") });
+                yield return Wait(1);
+                yield return Tap(RB);
+                Check("not before everyone is ready", !(bool)Get("pickRules"));
+                Ready();
+                yield return Wait(1);
+                yield return Shot("rules_card");
+                yield return Tap(RB);
+                Check("RB opens the rules", (bool)Get("pickRules"));
+                yield return Wait(0.4f);
+                yield return Shot("rules_open");
+                Moves();
+                var r = RulePresets.Current;
+                yield return Tap(Down); yield return Tap(Right); yield return Tap(Right);
+                Check("stocks 3 to 5", r.stocks == 5);
+                yield return Tap(Down); yield return Tap(Right);
+                Check("time limit 1:00", r.minutes == 1);
+                yield return Tap(Down); yield return Tap(A);
+                Check("surge on with A", r.surge);
+                yield return Tap(Down); yield return Tap(Right);
+                Check("surge fast", r.surgeSpeed == 2);
+                yield return Tap(Down); yield return Tap(Left);
+                Check("supers", r.meterMode == 1);
+                yield return Tap(Down); yield return Tap(Right);
+                Check("launch 1.1x", r.launchTenths == 11);
+                yield return Wait(0.4f);
+                yield return Shot("rules_changed");
+                yield return Tap(B);
+                Check("B closes the rules, still ready", !(bool)Get("pickRules") && ((PickFlow)Get("pick")).AllReady);
+                Set("pickRulesClick", true); // (the stage card's RULES, by the mouse)
+                yield return Wait(0.2f);
+                Check("a click opens them too", (bool)Get("pickRules"));
+                yield return Tap(Up);
+                Check("up to RULE SET", (string)Get("hubFocus") == "ruSET");
+                Set("hubFocus", "ruNew");
+                yield return Tap(A);
+                Check("NEW SET", RulePresets.All.Count == 2 && RulePresets.CurrentIndex == 1);
+                Set("hubFocus", "ruDelete");
+                yield return Tap(A);
+                Check("DELETE SET asks first", RulePresets.All.Count == 2);
+                yield return Shot("rules_delete");
+                yield return Tap(A);
+                Check("DELETE SET", RulePresets.All.Count == 1);
+                Set("hubFocus", "ruNew");
+                yield return Tap(Right);
+                Check("NEW SET right to DONE", (string)Get("hubFocus") == "ruDone");
+                Set("hubFocus", "ruBATTLE");
+                yield return Tap(A);
+                yield return Wait(0.4f);
+                Check("a time battle, 1:00 up to 3:00", r.timed && r.minutes == 3);
+                yield return Shot("rules_time");
+                yield return Tap(A);
+                yield return Tap(Down); yield return Tap(Down); yield return Tap(Right);
+                Set("hubFocus", "ruDone");
+                yield return Tap(A);
+                Check("DONE closes, no match started", !(bool)Get("pickRules") && (float)Get("vsAt") < 0);
+                ui.GetType().GetMethod("PickAdd", Any).Invoke(ui, null);
+                ui.GetType().GetMethod("PickAdd", Any).Invoke(ui, null);
+                Ready();
+                yield return Wait(1);
+                yield return Shot("rules_card_four");
+                yield return Tap(A);
+                float t0 = Time.realtimeSinceStartup;
+                while (game.world == null && Time.realtimeSinceStartup - t0 < 40) yield return null;
+                yield return Wait(1);
+                var w = game.world;
+                Check("the match: 5 stocks each, 1:00, surge", w != null && w.fighters.TrueForAll(f => f.stocks == 5) && game.Rules.TimeLimitSeconds == 60 && game.Rules.surge);
+                game.QuitToMenu();
+                yield return Wait(2);
+
+                ui.GetType().GetMethod("HubGo", Any).Invoke(ui, new[] { ScreenOf("HubOnline"), 1 });
+                Set("onlineTab", 0);
+                yield return Wait(1.2f);
+                Set("hubFocus", "online0");
+                yield return Wait(0.3f);
+                yield return Shot("online_find");
+                Moves();
+                yield return Tap(Up); yield return Tap(Right);
+                Check("the PREFERRED RULES tab opens", (int)Get("onlineTab") == 1);
+                yield return Tap(Down); yield return Tap(Down); yield return Tap(Right);
+                Check("online stocks 4, local ones left alone", RulePresets.Online.stocks == 4 && r.stocks == 5);
+                yield return Wait(0.4f);
+                yield return Shot("online_rules");
+                Moves();
+                RulePresets.Load(3);
+                Check("kept after a restart", RulePresets.Online.stocks == 4);
+                Set("hubFocus", "ruReset");
+                yield return Tap(A);
+                Check("RESET", RulePresets.Online.stocks == 3);
             }
 
             // PLAY, ONLINE, TRAINING, then button mapping with a made-up controller and name (both gone again at the end).

@@ -4,6 +4,7 @@
 // edited and deleted on the Game Rules screen; the fighter select's footer changes its stocks / time and shows it.
 // Stored in PlayerPrefs ("bc.rules", "bc.rule.<n>", "bc.rulesOn"), so they stay on this machine. The first run makes
 // three: STANDARD, SURGE BRAWL and TIME BATTLE.
+// Also the rules a player would like ONLINE ("bc.rulesOnline"): one set of its own, never played by a local match.
 // =============================================================================
 using System.Collections.Generic;
 using BrawlCircuit.GameInput;
@@ -84,6 +85,23 @@ namespace BrawlCircuit
         public static readonly List<MatchRules> All = new List<MatchRules>();
         static int current;
 
+        // ONLINE > PREFERRED RULES (GameUI.RulesPanel.cs): what finding a match should ask for once online play is in.
+        public static MatchRules Online { get; private set; } = NewOnline();
+        const string OnlineKey = "bc.rulesOnline";
+        static MatchRules NewOnline() => new MatchRules { name = "ONLINE" };
+
+        public static void SaveOnline()
+        {
+            PlayerPrefs.SetString(OnlineKey, Online.Serialize());
+            PlayerPrefs.Save();
+        }
+
+        public static void ResetOnline()
+        {
+            Online = NewOnline();
+            SaveOnline();
+        }
+
         public static MatchRules Current => All[Mathf.Clamp(current, 0, All.Count - 1)];
         public static int CurrentIndex => Mathf.Clamp(current, 0, All.Count - 1);
 
@@ -91,6 +109,7 @@ namespace BrawlCircuit
         public static void Load(int oldStocks)
         {
             All.Clear();
+            Online = MatchRules.Parse(PlayerPrefs.GetString(OnlineKey, "")) ?? NewOnline();
             int n = PlayerPrefs.GetInt("bc.rules", 0);
             for (int i = 0; i < n; i++)
             {

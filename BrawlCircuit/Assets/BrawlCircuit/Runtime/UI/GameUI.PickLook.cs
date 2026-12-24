@@ -57,6 +57,7 @@ namespace BrawlCircuit
             if (pick == null) return;
             var e = Event.current;
             if (e.type == EventType.Repaint) pickHover = -1;
+            if (pickRules && e.type == EventType.MouseDown) e.Use(); // (the rules are over everything here)
             bool solo = PickSolo;
             if (solo)
             {
@@ -134,6 +135,7 @@ namespace BrawlCircuit
             if (pick == null) return;
             for (int s = 0; s < pick.Count; s++) DrawTagMenu(s, solo && s == 0 ? new Rect(60, 850, 600, 118) : SeatPanel(s));
             DrawFightBanner();
+            if (pickRules) DrawPickRules(); // (GameUI.RulesPanel.cs)
             DrawVs();
         }
 

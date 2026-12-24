@@ -10,7 +10,7 @@
 //   ADD PLAYER (+ / START, the + key, or a click): a third and a fourth seat, CPUs until someone joins; a controller that
 //   presses A with every seat taken by a player adds its own. - / SELECT (the - key, or a CPU's REMOVE) takes the last CPU
 //   away. With three or four the roster is smaller, the fighters stand in a row and each has a panel along the bottom.
-//   With everyone ready the strip under the grid turns gold: LEFT / RIGHT pick the stage, A fights.
+//   With everyone ready the strip under the grid turns gold: LEFT / RIGHT pick the stage, RB / R opens the RULES, A fights.
 // =============================================================================
 using System.Collections.Generic;
 using BrawlCircuit.GameInput;
@@ -60,6 +60,7 @@ namespace BrawlCircuit
             var roster = HubRoster();
             if (roster.Count == 0) { game.Toast("No fighters loaded"); return; }
             pickTraining = training;
+            pickRules = pickRulesClick = false;
             pickBack = back;
             if (pick == null || !SameRoster(pick, roster)) pick = new PickFlow(roster);
             while (pick.Count > 2) pick.Remove(pick.Count - 1);
@@ -131,6 +132,9 @@ namespace BrawlCircuit
             bool keysFree = true;
             foreach (var h in hands) keysFree &= h == null || h.pad != null;
             if (keysFree && keys != null && (keys.enterKey.wasPressedThisFrame || keys.spaceKey.wasPressedThisFrame) && JoinHand(new PickHand())) return false;
+            bool clicked = pickRulesClick;
+            pickRulesClick = false;
+            if (clicked && pick.AllReady && !pickTraining) { OpenPickRules(); return false; }
             if (TagClaimPad()) return false;
             if (PickSeatsPressed()) return false;
             PickLevelPressed();
@@ -143,6 +147,7 @@ namespace BrawlCircuit
                 // the NAME menu: open, it takes the hand's input; Y / TAB opens it (a player, not the CPU)
                 if (TagMenuOpen(h)) { TagStep(h, hand, dir, a, b); continue; }
                 if (TagOpenPressed(hand) && !pick.seats[h].cpu) { OpenTagMenu(h); continue; }
+                if (pick.AllReady && !pickTraining && RulesPressed(hand)) { OpenPickRules(); return false; }
                 int cycle = SkinCyclePressed(hand);
                 if (cycle != 0) { CycleSkin(pick.Active(h), cycle); continue; }
                 if (h == 0)
@@ -434,7 +439,7 @@ namespace BrawlCircuit
             HText(head, "STAGE", 34, LAmber, TextAnchor.MiddleLeft);
             if (st.Count > 0) HBody(head, (pickStage % st.Count + 1) + " / " + st.Count, 24, LCyan, TextAnchor.MiddleRight);
             // the picture
-            var pic = new Rect(r.x + pad, head.yMax + 4, r.width - pad * 2, r.height - (head.yMax + 4 - r.y) - 122);
+            var pic = new Rect(r.x + pad, head.yMax + 4, r.width - pad * 2, r.height - (head.yMax + 4 - r.y) - (pickTraining ? 122 : 176));
             HTex(pic, Tex(Color.white), new Color(0.05f, 0.07f, 0.14f));
             var tex = id == null || id == "random" ? null : TryStagePreview(id) ?? TryStageThumb(id);
             if (tex != null && Event.current.type == EventType.Repaint)
@@ -472,6 +477,18 @@ namespace BrawlCircuit
             // its form (UP / DOWN, or a click) and FIGHT, the one gold thing here
             var foot = new Rect(r.x + pad + 8, nameR.yMax, r.width - pad * 2 - 16, 48);
             var ev2 = Event.current;
+            // the rules this match plays by (RB / R, or a click, to change them); training has none to win by
+            var rulesR = new Rect(foot.x, foot.y, foot.width, 46);
+            if (!pickTraining)
+            {
+                foot.y += 54;
+                bool overRules = hubMouse && !pickRules && rulesR.Contains(ev2.mousePosition);
+                Slant(Grow(rulesR, 2), CardLean, overRules ? LAmber : A(LCyan, 0.6f));
+                Slant(rulesR, CardLean, Hex("#0E2C54"));
+                HText(new Rect(rulesR.x + 22, rulesR.y, 44, rulesR.height), hands[0]?.pad != null ? "RB" : "R", 32, LAmber);
+                HText(new Rect(rulesR.x + 76, rulesR.y, 110, rulesR.height), "RULES", 32, Color.white, TextAnchor.MiddleLeft);
+                FitText(new Rect(rulesR.x + 180, rulesR.y, rulesR.width - 206, rulesR.height), RulePresets.Current.Summary, 32, LCyan, TextAnchor.MiddleRight);
+            }
             var form = new Rect(foot.x, foot.y, foot.width * 0.56f, foot.height);
             bool overForm = hubMouse && form.Contains(ev2.mousePosition);
             Slant(Grow(form, 2), CardLean, overForm ? LAmber : A(LCyan, 0.6f));
@@ -488,7 +505,8 @@ namespace BrawlCircuit
                 FitText(new Rect(fight.x + 18, fight.y, fight.width - 36, fight.height), ConfirmKey(hands[0]) + ": FIGHT!", 38, TileInk, TextAnchor.MiddleCenter, false);
             });
             if (ev2.type != EventType.MouseDown || ev2.button != 0) return;
-            if (fight.Contains(ev2.mousePosition)) { pickFightClick = true; ev2.Use(); }
+            if (!pickTraining && rulesR.Contains(ev2.mousePosition)) { pickRulesClick = true; ev2.Use(); }
+            else if (fight.Contains(ev2.mousePosition)) { pickFightClick = true; ev2.Use(); }
             else if (form.Contains(ev2.mousePosition)) { game.stageFlat = !game.stageFlat; game.SaveSetup(); HubSfx("pick_move", 0.5f); ev2.Use(); }
         }
 

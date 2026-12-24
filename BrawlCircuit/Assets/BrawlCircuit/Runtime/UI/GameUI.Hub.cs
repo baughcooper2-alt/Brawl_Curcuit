@@ -264,6 +264,7 @@ namespace BrawlCircuit
                     HubSfx("menu_back", 0.6f);
                     return;
                 case Screen.HubControls: ControlsBack(); HubSfx("menu_back", 0.6f); return;
+                case Screen.HubPick when pickRules: ClosePickRules(); HubSfx("menu_back", 0.6f); return;
                 case Screen.HubPick: HubGo(pickBack, -1); break;
                 default: HubGo(Screen.HubMain, -1); break;
             }
@@ -286,7 +287,7 @@ namespace BrawlCircuit
             TrackInputDevice();
             if (kb != null && kb.f1Key.wasPressedThisFrame) { HubLeave(); OpenQuick(); return false; }
             HubPedestals();
-            if (screen == Screen.HubPick) return TickPick();
+            if (screen == Screen.HubPick && !pickRules) return TickPick(); // (its rules, open, work as a page does)
             if (screen == Screen.HubControls && mapName.typing) { TickRename(); return false; } // (letters are for the name)
 
             var (dir, confirm, back) = MenuInputAll();
@@ -335,6 +336,7 @@ namespace BrawlCircuit
         {
             hubPress = hubSideId = null;
             hubSide = 0;
+            if (pickRules) ClosePickRules();
             if (pick != null) foreach (var s in pick.seats) s.ready = false;
         }
 
@@ -512,7 +514,7 @@ namespace BrawlCircuit
             KitDraw(foot, "footer-left");
             bool pads = UsePadGlyphs;
             float x = 56, y = foot.y + 24;
-            bool onPick = screen == Screen.HubPick;
+            bool onPick = screen == Screen.HubPick && !pickRules;
             x = HubPrompt(x, y, "prompt-a", pads ? null : "ENTER", onPick ? "CONFIRM" : "SELECT");
             if (screen != Screen.HubMain) x = HubPrompt(x + 30, y, "prompt-b", pads ? null : "ESC", onPick ? "CANCEL" : "BACK");
             if (screen == Screen.HubCustom)
@@ -520,7 +522,7 @@ namespace BrawlCircuit
                 HTex(new Rect(x + 24, y + 2, 3, 52), Tex(Color.white), HMuted);
                 HText(new Rect(x + 44, y, 340, 56), pads ? "LB / RB  ROTATE" : "Q / E  ROTATE", 38, Color.white, TextAnchor.MiddleLeft);
             }
-            if (onPick || screen == Screen.HubSettings)
+            if (onPick || pickRules || screen == Screen.HubSettings || (screen == Screen.HubOnline && onlineTab == 1))
             {
                 HTex(new Rect(x + 24, y + 2, 3, 52), Tex(Color.white), HMuted);
                 HTex(new Rect(x + 44, y + 6, 44, 44), KitIcon("arrow-left", true), Color.white, ScaleMode.ScaleToFit);

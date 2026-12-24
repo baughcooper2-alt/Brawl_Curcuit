@@ -154,6 +154,7 @@ def sweep(g, B, meshes, dst):
             done.add((id(o), k))
             o[k] = ac[o[k]]
     vs = [(a, 'bufferView') for a in g['accessors'] if 'bufferView' in a] + [(i, 'bufferView') for i in g.get('images', []) if 'bufferView' in i]
+    vs += [(a['sparse'][k], 'bufferView') for a in g['accessors'] if 'sparse' in a for k in ('indices', 'values')]                    # (face.py's shapes)
     bv = renumber('bufferViews', {o[k] for o, k in vs})
     for o, k in vs:
         o[k] = bv[o[k]]

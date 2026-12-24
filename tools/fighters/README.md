@@ -24,3 +24,14 @@ Then bake his clips on the new body, put them in and check them: `../anim/README
 - Darwin's glass dome is the game's (`models.json` "dome", `FighterView.Dome.cs`), not in the GLB.
 
 Portraits for all three: `sh ../props/portraits_dk.sh <work> darwin koko echo`, then `portraits_dk.py` from `<work>`, then copy `kit/`.
+
+## Faces (last step, after every other build step)
+
+    cd tools/fighters/<fighter>
+    python ../kit/face.py <fighter without a face>.glb <out>.glb     (about 2 s, no Blender)
+    python ../kit/faces.py <out>.glb <pictures>.jpg                  (its expressions, drawn with Blender)
+
+`kit/face.py` parts the mouth and gives it an inside (gums, teeth, tongue), and adds a jaw, eyelids, eyes that turn and shapes for
+brows, cheeks and lips. Each fighter's measures are in its `visage.py`. The clips are left exactly as they were. It refuses a model that
+already has a face: after rebuilding a fighter, run it on the fresh build; the models from before faces are at commit adee508.
+What the game does with a face is `Runtime/View/FighterView.Face.cs` (a new fighter gets a line in `KindOf`).

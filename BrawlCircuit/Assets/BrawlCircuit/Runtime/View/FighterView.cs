@@ -652,6 +652,7 @@ namespace BrawlCircuit.View
                     // no ink outline around cut-out decals (it would trace the whole card)
                     m.SetFloat("_Outline", m.HasProperty("_Cutoff") && m.GetFloat("_Cutoff") > 0 ? 0 : 0.0035f);
                     BrawlCircuit.Render.Looks.Apply(m, profile?.look ?? "cartoon"); // how the light sits on it (Runtime/Render/Looks.cs)
+                    if (m.name.Contains("_Mouth")) StyleMouth(m, altIndex); // (FighterView.Face.cs)
                     mats.Add(m);
                 }
                 r.materials = inst;
@@ -2648,6 +2649,7 @@ namespace BrawlCircuit.View
             heldFrame = f.stateFrame; heldState = f.state; heldMove = f.move;
             subFrame = sf;
             if (isModel) PostLayersRestore(); // last frame's springs off first (they went on last: FighterView.Layers.cs)
+            if (isModel) FaceRestore(); // ...and its expression (FighterView.Face.cs)
             if (isModel) react.Restore(); // last frame's reaction off before the clip poses the bones
             if (isModel) SpreadRestore();
             if (aimUpper != null) { aimUpper.localRotation = aimUpperWas; aimUpper = null; }
@@ -2674,6 +2676,7 @@ namespace BrawlCircuit.View
             if (isModel) UpdateFistAim(f, x, y);
             if (isModel) UpdateTreads(f, dtFrames);
             if (isModel) react.Apply(f, time); // the hit reaction on top of everything that posed the bones
+            if (isModel) UpdateFace(f, time, dtFrames); // what their face shows (FighterView.Face.cs)
             if (isModel) UpdateSprings(f, dtFrames); // loose parts (a tail, backpack arms) swinging behind, over everything
             if (isModel) UpdateCloth(f, dtFrames);
             if (isModel) UpdateTrail(f, dtFrames);

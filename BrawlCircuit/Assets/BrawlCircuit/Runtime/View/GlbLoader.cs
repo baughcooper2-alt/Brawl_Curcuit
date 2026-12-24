@@ -3,7 +3,7 @@
 // the game's CC0 character models (no glTFast / package registry needed).
 // Supports: node hierarchy (TRS or matrix), meshes (positions, normals, UV0,
 // indices), skins (joints + inverse bind matrices), base-colour textures
-// (PNG/JPEG) and TRS animations (LINEAR / STEP / CUBICSPLINE).
+// (PNG/JPEG), shapes (morph targets, sparse too) and TRS animations (LINEAR / STEP / CUBICSPLINE).
 //
 // Coordinates: glTF is right-handed, Unity left-handed. We mirror the X axis:
 // position (x,y,z) -> (-x,y,z), rotation (x,y,z,w) -> (x,-y,-z,w), triangle
@@ -374,7 +374,7 @@ namespace BrawlCircuit.View
                 int pi = 0;
                 foreach (var prim in Json.Arr(meshJ, "primitives"))
                 {
-                    var mesh = ctx.BuildMesh(prim, skinIdx >= 0);
+                    var mesh = ctx.BuildMesh(prim, skinIdx >= 0, Json.Has(meshJ, "extras") ? Json.Arr(Json.Obj(meshJ, "extras"), "targetNames") : null);
                     var matIdx = Json.Int(prim, "material", 0);
                     var mat = mats[Mathf.Clamp(matIdx, 0, mats.Count - 1)];
                     int materialIndex = Mathf.Clamp(matIdx, 0, mats.Count - 1);
@@ -579,7 +579,7 @@ namespace BrawlCircuit.View
                 return o;
             }
 
-            public Mesh BuildMesh(object prim, bool skinned)
+            public Mesh BuildMesh(object prim, bool skinned, List<object> shapes = null)
             {
                 var attrs = Json.Obj(prim, "attributes");
                 var pos = ReadFloats(Json.Int(attrs, "POSITION", -1));
@@ -647,7 +647,49 @@ namespace BrawlCircuit.View
                 }
                 if (nrm == null) mesh.RecalculateNormals();
                 mesh.RecalculateBounds();
+                AddShapes(mesh, prim, shapes, n);
                 return mesh;
+            }
+
+            // Shapes (glTF morph targets): a face's brows and lips (tools/fighters/kit/face.py). Only the corners each one moves
+            // are stored; mirrored in x like the rest.
+            void AddShapes(Mesh mesh, object prim, List<object> names, int n)
+            {
+                var targets = Json.Arr(prim, "targets");
+                if (targets == null) return;
+                var dp = new Vector3[n];
+                var dn = new Vector3[n];
+                for (int i = 0; i < targets.Count; i++)
+                {
+                    Deltas(Json.Int(targets[i], "POSITION", -1), dp);
+                    Deltas(Json.Int(targets[i], "NORMAL", -1), dn);
+                    mesh.AddBlendShapeFrame(names != null && i < names.Count ? names[i] as string : "shape" + i, 100, dp, dn, null);
+                }
+            }
+
+            void Deltas(int accessor, Vector3[] into)
+            {
+                Array.Clear(into, 0, into.Length);
+                if (accessor < 0) return;
+                var acc = Json.Arr(gltf, "accessors")[accessor];
+                if (Json.Has(acc, "bufferView"))
+                {
+                    var v = ReadFloats(accessor);
+                    for (int i = 0; i < into.Length; i++) into[i] = new Vector3(-v[i * 3], v[i * 3 + 1], v[i * 3 + 2]);
+                }
+                var sp = Json.Obj(acc, "sparse");
+                if (sp == null) return;
+                var views = Json.Arr(gltf, "bufferViews");
+                var si = Json.Obj(sp, "indices");
+                var sv = Json.Obj(sp, "values");
+                int io = binOffset + Json.Int(views[Json.Int(si, "bufferView")], "byteOffset") + Json.Int(si, "byteOffset");
+                int vo = binOffset + Json.Int(views[Json.Int(sv, "bufferView")], "byteOffset") + Json.Int(sv, "byteOffset");
+                int size = ComponentSize(Json.Int(si, "componentType"));
+                for (int k = 0, count = Json.Int(sp, "count"); k < count; k++)
+                {
+                    int at = size == 4 ? (int)BitConverter.ToUInt32(data, io + k * 4) : size == 2 ? BitConverter.ToUInt16(data, io + k * 2) : data[io + k];
+                    into[at] = new Vector3(-BitConverter.ToSingle(data, vo + k * 12), BitConverter.ToSingle(data, vo + k * 12 + 4), BitConverter.ToSingle(data, vo + k * 12 + 8));
+                }
             }
         }
     }

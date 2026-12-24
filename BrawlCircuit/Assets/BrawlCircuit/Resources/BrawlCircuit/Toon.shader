@@ -26,6 +26,7 @@ Shader "BrawlCircuit/Toon"
         _MainTex ("Texture", 2D) = "white" {}
         _Color ("Color", Color) = (1,1,1,1)
         _Rim ("Rim Colour", Color) = (0,0,0,1)
+        _RimKeep ("How much rim light reaches it (0 inside a mouth)", Float) = 1
         _Tint ("Tint", Color) = (1,1,1,1)
         _TintAmt ("Tint Amount", Float) = 0
         _Hue ("Hue Shift (turns)", Float) = 0
@@ -156,7 +157,7 @@ Shader "BrawlCircuit/Toon"
             sampler2D _MainTex;
             float4 _MainTex_ST;
             fixed4 _Color, _Rim, _Tint, _Emission;
-            float _TintAmt, _Hue, _Dim, _Posterize, _FurUV, _Cutoff, _TrueColour;
+            float _RimKeep, _TintAmt, _Hue, _Dim, _Posterize, _FurUV, _Cutoff, _TrueColour;
             float _ShadeSoft, _Band2, _Spec, _Gloss, _Metal, _BC_Reflect;
             sampler2D _BumpMap, _OrmMap;
             float _Sat, _BumpAmt, _OrmAmt;
@@ -309,11 +310,11 @@ Shader "BrawlCircuit/Toon"
                     lit += _SpecCol.rgb * _LightColor0.rgb * sp * _Spec * refl * gloss * gloss;
                 }
                 // the stage's rim: from its side and above, strongest on the edges facing it (Smash's directional rim)
-                float face = saturate(dot(n, _BC_StageRimDir.xyz) * 0.7 + 0.3);
+                float face = saturate(dot(n, _BC_StageRimDir.xyz) * 0.7 + 0.3) * _RimKeep;
                 lit += _BC_StageRim.rgb * _BC_StageRim.a * pow(fres, 2.0) * face * (1 + 0.8 * _BC_Fill) * atten * 0.5
                      + _BC_StageRim.rgb * _BC_StageRim.a * pow(fres, 3.0) * face * 0.35;
-                lit += _Rim.rgb * rim * 1.1 * (1 + 0.5 * _BC_Fill) + _Emission.rgb;
-                lit += spotRim * 0.7; // (a spotlight on a fighter: its edges catch it)
+                lit += _Rim.rgb * rim * _RimKeep * 1.1 * (1 + 0.5 * _BC_Fill) + _Emission.rgb;
+                lit += spotRim * 0.7 * _RimKeep; // (a spotlight on a fighter: its edges catch it)
                 if (lamp > 0) lit = lerp(lit, c * (1.45 + 0.2 * sin(_Time.y * 3.1)) + 0.06, lamp); // (breathing slowly)
                 // far out: a little more contrast round the middle tones
                 if (_BC_Fill > 0) lit = lerp(lit, saturate((lit - 0.42) * 1.16 + 0.42), _BC_Fill * 0.6);

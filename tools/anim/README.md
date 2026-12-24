@@ -231,3 +231,13 @@ it (`FighterView.Recon.cs`). In `koko_moveset.py`, `handed()` turns an Arm Stanc
 a bone of its own on his belt: `ONBELT` / `INHAND` (`"clip.r"` 0 / 1) hand it over, drawn bigger while he holds it (`TOOL_BIG`).
 `tail(..., curl=)` winds the end of his tail into its spiral (`TAIL_CURL`, degrees a bone). A finger list's `"across"` lays the thumb
 over a closed fist, and `"sculpted"` closes a hand by the angles it was sculpted shut with (Darwin).
+
+## The last step for Darwin, Koko and Echo: `supple.py` (2026-12-23)
+
+    python tools/anim/supple.py <in.glb> <out.glb> <darwin|duddud|echo> BrawlCircuit/Assets/StreamingAssets/data
+
+Their specs never bend the spine, and about half of their attacks froze for 5 or more frames after the hit (Kaiser: 4 of 24). This
+shares the chest's bend with the spine and carries the body on after the last blow of an attack before it settles. Hit frames,
+the clip's last frame, and hands and feet on the floor stay put. Run it once, on clips that haven't had it (it refuses otherwise): after new clips are
+baked, start from the model at commit d9162a6, add the clips there, then run it. Frozen attacks went from 14 to 4 (Darwin),
+20 to 8 (Koko) and 16 to 9 (Echo).

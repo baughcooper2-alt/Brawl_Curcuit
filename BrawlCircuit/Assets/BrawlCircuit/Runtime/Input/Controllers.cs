@@ -137,6 +137,12 @@ namespace BrawlCircuit.GameInput
             new[] { "trigger" }, new[] { "button2" }, new[] { "button3", "button4" }, new[] { "button5", "button7" }, new[] { "button6", "button8" },
             new[] { "button10" }, "stick", "hat", "");
 
+        // An 8BitDo Ultimate 2C over Bluetooth, laid out as a Gamepad is: A special, B attack, X / Y jump, the triggers shield, the bumpers
+        // grab. (GenericHid's button 10, pause, is its right trigger.)
+        public static readonly PadMap EightBitDo2C = Make("8BitDo Ultimate 2C",
+            new[] { "button2" }, new[] { "trigger" }, new[] { "button5", "button4" }, new[] { "button9", "button10" }, new[] { "button7", "button8" },
+            new[] { "button12" }, "stick", "hat", "");
+
         public static int VendorId(InputDevice d) => Capability(d, "vendorId");
         public static int ProductId(InputDevice d) => Capability(d, "productId");
 
@@ -161,6 +167,7 @@ namespace BrawlCircuit.GameInput
             if (d is Gamepad) return IsNintendo(d) ? Nintendo : Standard;
             if (VendorId(d) == 0x057e && ProductId(d) == 0x2006) return JoyConL;
             if (VendorId(d) == 0x057e && ProductId(d) == 0x2007) return JoyConR;
+            if (VendorId(d) == 0x2dc8 && ProductId(d) == 0x301b) return EightBitDo2C;
             return GenericHid;
         }
 
@@ -439,18 +446,32 @@ namespace BrawlCircuit.GameInput
             if (Pressed(d, map.buttons[(int)ActionId.Shield], firstTickOfFrame)) b |= Btn.Shield;
             if (Pressed(d, map.buttons[(int)ActionId.Grab], firstTickOfFrame)) b |= Btn.Grab;
             if (BumpersHeld(d, map)) b |= Btn.Amp;
-            if (SuperHeld(d)) b |= Btn.Super;
+            if (SuperHeld(d, map)) b |= Btn.Super;
             return InputFrame.Make(s.x, s.y, c.x, c.y, b);
         }
 
         // The right trigger and A held (Btn.Super): the button marked A, on the right on a Nintendo pad, at the bottom (Cross) on a
         // PlayStation one. Any other pad may be either kind underneath (an 8BitDo says it's an Xbox pad with its A on the
         // right), so there both count.
-        static bool SuperHeld(InputDevice d)
+        // A controller Windows gives us as a plain HID one (an 8BitDo Ultimate 2C over Bluetooth...) has only numbered buttons: its
+        // trigger is the button that shields, or R2's usual number; A is the first button on an 8BitDo, else the special or attack one.
+        static bool SuperHeld(InputDevice d, PadMap map)
         {
-            if (!(d is Gamepad) || !IsHeld(d, "rightTrigger")) return false;
+            if (!(d is Gamepad))
+            {
+                if (!AnyHeld(d, map.buttons[(int)ActionId.Shield]) && !(VendorId(d) == 0x2dc8 && IsHeld(d, "button10"))) return false;
+                if (VendorId(d) == 0x2dc8) return IsHeld(d, "trigger");
+                return AnyHeld(d, map.buttons[(int)ActionId.Special]) || AnyHeld(d, map.buttons[(int)ActionId.Attack]);
+            }
+            if (!IsHeld(d, "rightTrigger")) return false;
             if (IsNintendo(d)) return IsHeld(d, "buttonEast");
             return IsHeld(d, "buttonSouth") || (!IsPlayStation(d) && IsHeld(d, "buttonEast"));
+        }
+
+        static bool AnyHeld(InputDevice d, string[] paths)
+        {
+            if (paths != null) foreach (var p in paths) if (IsHeld(d, p)) return true;
+            return false;
         }
 
         // Both bumpers held (a gamepad's L and R shoulders; another controller's first two grab buttons, or its shield and

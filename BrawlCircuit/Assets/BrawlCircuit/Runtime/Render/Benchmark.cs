@@ -123,7 +123,7 @@ namespace BrawlCircuit.Render
         {
             var parts = text.Split(':');
             foreach (var r in hidden) if (r != null) r.enabled = true;
-            hidden.Clear(); hide.Clear(); hideHud = false; queued = 0;
+            hidden.Clear(); hide.Clear(); hideHud = false; queued = 0; CpuAwake.off = false;
             foreach (var (m, name, was) in tweaked) if (m != null) SetOn(m, name, was);
             tweaked.Clear(); tweaks.Clear(); tweakedMats.Clear();
             var s = GfxSettings.Preset((GfxPreset)Enum.Parse(typeof(GfxPreset), parts[0], true));
@@ -135,6 +135,7 @@ namespace BrawlCircuit.Render
                 if (kv[0] == "hide") { foreach (var h in kv[1].Split('+')) hide.Add(h); hideHud = hide.Contains("hud"); continue; }
                 if (kv[0].StartsWith("set.") || kv[0].StartsWith("fighter.")) { tweaks.Add((kv[0][0] == 's', kv[0].Substring(kv[0].IndexOf('.') + 1), float.Parse(kv[1], System.Globalization.CultureInfo.InvariantCulture))); continue; }
                 if (kv[0] == "queue") { queued = int.Parse(kv[1]); continue; }
+                if (kv[0] == "awake") { CpuAwake.off = kv[1] == "0"; continue; } // (awake=0: without CpuAwake)
                 var f = typeof(GfxSettings).GetField(kv[0]);
                 if (f == null || kv.Length != 2) { Debug.LogWarning("Benchmark: no graphics option " + parts[i]); continue; }
                 f.SetValue(s, f.FieldType.IsEnum ? Enum.Parse(f.FieldType, kv[1], true) : f.FieldType == typeof(bool) ? kv[1] == "1"
@@ -285,7 +286,7 @@ namespace BrawlCircuit.Render
             float avgFps = n > 0 ? n / total : 0;
             float worst1 = n > 0 ? sorted[Mathf.Clamp(Mathf.FloorToInt(n * 0.99f), 0, n - 1)] : 0; // the 99th percentile frame time
             float low1 = worst1 > 0 ? 1 / worst1 : 0;
-            int over = 0; foreach (var f in frames) if (f > 1 / 60f) over++;
+            int over = 0; float limit = QualitySettings.vSyncCount > 0 ? 0.02f : 1 / 60f; foreach (var f in frames) if (f > limit) over++; // (with vsync every frame reads 16.6 or 16.7: a late one is 33)
             float worst = n > 0 ? sorted[n - 1] * 1000 : 0;
             int gcs = GC.CollectionCount(0) - gcAt;
             var g = Gfx.Current;

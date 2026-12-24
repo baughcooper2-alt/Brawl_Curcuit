@@ -191,7 +191,10 @@ the background (`SheetLoader`), effects, HUD and props made ready before the mat
 and the HUD gone through once a frame, not twice (`useGUILayout`).
 
 Still open:
-- **With vsync on** (the default) a few frames are shown for two refreshes (33 ms): 0 to 13 in a 30-35 s match on canopy, 59.7-60
-  FPS on average. Processor time roughly doubles around them; the graphics card's doesn't. A higher process priority, exclusive
-  full screen and 3 frames in flight made no clear difference.
 - **A stage's first load takes 9-12 s**, about 7 of them compressing its textures (`tex.Compress`), as before this work.
+
+**With vsync on** (the default) a few frames used to be shown for two refreshes (33 ms): 0 to 13 in a 30-35 s match on canopy.
+Windows (the Balanced power plan) took the game's waiting for a light load and slowed the processor to 50-75%, so a busier frame took
+twice as long. `CpuAwake` keeps one spare core busy at the lowest priority during a match (never on battery, in menus or paused):
+no doubled frame in 30 s on each of the eight stages (four fighters, High), and the render thread's slowest 1% down from 7.5 ms to 3.7. A higher process
+priority, Windows' own "high performance" request for a process, exclusive full screen and 3 frames in flight didn't help.

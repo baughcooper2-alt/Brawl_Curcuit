@@ -1326,6 +1326,7 @@ namespace BrawlCircuit
             if (mode == Mode.Menu) ui.RenderBackdrop(); // (the fighter select's background, into its texture)
             TickStartFade();
             if (mode != Mode.Match || world == null) return;
+            if (!paused) CpuAwake.Beat();
             bool pauseToggled = AnyPausePressed() && world.phase != "gameover" && !(arena != null && arena.typing);
             if (pauseToggled && arena != null) { arena.TogglePlay(); pauseToggled = false; } // (the arena has no pause menu: it stops the action)
             if (pauseToggled) { paused = !paused; ui.ClosePauseSongs(); }

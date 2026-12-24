@@ -130,6 +130,20 @@ namespace BrawlCircuit.EditorTools
                     }
                     yield break;
                 }
+                if (Array.IndexOf(Environment.GetCommandLineArgs(), "-padsOnly") >= 0)
+                {
+                    var hid = EightBitDo();
+                    var pad = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Gamepad>();
+                    string key = "bc.padmap." + BrawlCircuit.GameInput.Controllers.DeviceKey(hid), keep = PlayerPrefs.GetString(key, "");
+                    try { var run = PadSupers(hid, pad); while (Flat(run, out var wait)) yield return wait; }
+                    finally
+                    {
+                        UnityEngine.InputSystem.InputSystem.RemoveDevice(hid);
+                        UnityEngine.InputSystem.InputSystem.RemoveDevice(pad);
+                        if (keep.Length > 0) PlayerPrefs.SetString(key, keep); else PlayerPrefs.DeleteKey(key);
+                    }
+                    yield break;
+                }
                 if (Array.IndexOf(Environment.GetCommandLineArgs(), "-surgeOnly") >= 0)
                 {
                     var pad = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Gamepad>();
@@ -236,6 +250,91 @@ namespace BrawlCircuit.EditorTools
 
             // The Surge bars on the nameplates (SUPERS): none, one, two and all filled, on each network; then the right trigger + A on a
             // made-up controller, the best one played each time and only its bars gone; then four players.
+            // A made-up 8BitDo Ultimate 2C as Windows gives it to Unity: a plain HID controller, not a Gamepad.
+            static UnityEngine.InputSystem.InputDevice EightBitDo()
+            {
+                var h = new UnityEngine.InputSystem.HID.HID.HIDDeviceDescriptorBuilder(UnityEngine.InputSystem.HID.HID.GenericDesktop.Gamepad)
+                    .StartReport(UnityEngine.InputSystem.HID.HID.HIDReportType.Input);
+                foreach (var axis in new[] { UnityEngine.InputSystem.HID.HID.GenericDesktop.X, UnityEngine.InputSystem.HID.HID.GenericDesktop.Y, UnityEngine.InputSystem.HID.HID.GenericDesktop.Z, UnityEngine.InputSystem.HID.HID.GenericDesktop.Rz })
+                    h = h.AddElement(axis, 8).WithLogicalMinMax(0, 255);
+                for (int i = 1; i <= 16; i++) h = h.AddElement(UnityEngine.InputSystem.HID.HID.UsagePage.Button, i, 1).WithLogicalMinMax(0, 1);
+                var d = h.Finish();
+                d.vendorId = 0x2dc8; d.productId = 0x301b; d.inputReportSize = 7;
+                return UnityEngine.InputSystem.InputSystem.AddDevice(new UnityEngine.InputSystem.Layouts.InputDeviceDescription { interfaceName = "HID", capabilities = d.ToJson() });
+            }
+
+            // Every fighter's supers and ultimate with real button presses, right trigger + A, on that controller (player 1: with the
+            // buttons set on it, then as it comes) and on a Gamepad (player 2), the trigger first and A first.
+            IEnumerator PadSupers(UnityEngine.InputSystem.InputDevice hid, UnityEngine.InputSystem.Gamepad pad)
+            {
+                void Hold(UnityEngine.InputSystem.InputDevice d, bool trigger, bool a)
+                {
+                    if (d is UnityEngine.InputSystem.Keyboard)
+                    {
+                        UnityEngine.InputSystem.InputSystem.QueueStateEvent(d, trigger && a ? new UnityEngine.InputSystem.LowLevel.KeyboardState(UnityEngine.InputSystem.Key.O) : new UnityEngine.InputSystem.LowLevel.KeyboardState());
+                        return;
+                    }
+                    using (UnityEngine.InputSystem.LowLevel.StateEvent.From(d, out var e))
+                    {
+                        void Put(string path, bool on) => UnityEngine.InputSystem.InputControlExtensions.WriteValueIntoEvent((UnityEngine.InputSystem.Controls.ButtonControl)d[path], on ? 1f : 0f, e);
+                        Put(d == pad ? "rightTrigger" : "button10", trigger);
+                        Put(d == pad ? "buttonSouth" : "trigger", a);
+                        UnityEngine.InputSystem.InputSystem.QueueEvent(e);
+                    }
+                }
+                Debug.Log("[UIShots] controller " + hid.layout + " " + hid.GetType().Name + " key " + BrawlCircuit.GameInput.Controllers.DeviceKey(hid));
+                var who = new[] { "darwin", "duddud", "kaiser", "grudge", "echo", "kroakus" };
+                int good = 0, bad = 0;
+                for (int n = 0; n <= who.Length; n++)
+                {
+                    PlayerPrefs.SetString("bc.padmap." + BrawlCircuit.GameInput.Controllers.DeviceKey(hid), n % 2 == 0
+                        ? "Attack=button2;Special=trigger;Jump=button5;Shield=button10;Grab=button8;Pause=button12;stick=stick;alt=hat;c=;rotate=0"
+                        : BrawlCircuit.GameInput.Controllers.DefaultMap(hid).Serialize());
+                    game.players.Clear();
+                    bool keys = n == who.Length; // (the last match: player 1 on the keyboard, O)
+                    game.players.Add(new PlayerSetup { charId = who[n % who.Length], control = keys ? "kbA" : "pad:" + hid.deviceId, team = 0 });
+                    game.players.Add(new PlayerSetup { charId = who[(n + 1) % who.Length], control = "pad:" + pad.deviceId, team = 1 });
+                    game.teamBattle = false;
+                    game.training = false;
+                    game.stageId = "proving";
+                    game.StartMatch();
+                    float t0 = Time.realtimeSinceStartup;
+                    while ((game.world == null || game.world.phase != "playing" || game.world.phaseFrame < 30) && Time.realtimeSinceStartup - t0 < 45)
+                    {
+                        if (game.InEntrance) game.GetType().GetMethod("SkipEntrances", Any).Invoke(game, null);
+                        yield return null;
+                    }
+                    if (!game.world.surge || !game.world.supers) Debug.LogWarning("[UIShots] the rules in use have supers off");
+                    game.world.surge = game.world.supers = true;
+                    for (int p = 0; p < 2; p++)
+                        for (int level = 1; level <= 3; level++)
+                        {
+                            var f = game.world.fighters[p];
+                            var def = GameData.Character(f.charId);
+                            string want = level == 1 ? def.supers.super1 : level == 2 ? def.supers.super2 : def.breaker.move;
+                            if (keys && p == 1) continue;
+                            var d = keys ? UnityEngine.InputSystem.Keyboard.current : p == 0 ? hid : (UnityEngine.InputSystem.InputDevice)pad;
+                            for (float t = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t < 14 && !(f.grounded && f.state == FState.IDLE);) yield return null;
+                            foreach (var o in game.world.fighters) o.percent = 0;
+                            game.world.fighters[1 - p].surge = 0;
+                            f.surge = SimWorld.SurgeBar * level;
+                            bool aFirst = level == 2;
+                            Hold(d, !aFirst, aFirst);
+                            yield return Wait(0.04f);
+                            Hold(d, true, true);
+                            string got = "";
+                            for (float t = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t < 0.2f; ) { if (f.move == want) got = want; yield return null; }
+                            Hold(d, false, false);
+                            if (got == want) good++; else bad++;
+                            Debug.Log("[UIShots] " + (got == want ? "ok" : "WRONG") + ": " + (keys ? "Keyboard" : p == 0 ? "8BitDo" + (n % 2 == 0 ? " (own buttons)" : " (as it comes)") : "Gamepad") + ", " + f.charId + " " + want + (aFirst ? ", A first" : ", trigger first") + (got == want ? "" : ": " + f.state + " " + f.move + ", surge " + f.surge.ToString("0")));
+                            yield return Wait(0.3f);
+                        }
+                    game.QuitToMenu();
+                    yield return Wait(0.5f);
+                }
+                Debug.Log("[UIShots] supers by button: " + good + " played, " + bad + " didn't");
+            }
+
             IEnumerator Surge(UnityEngine.InputSystem.Gamepad pad)
             {
                 IEnumerator Fight(params string[] who)

@@ -656,6 +656,7 @@ namespace BrawlCircuit.View
                     // no ink outline around cut-out decals (it would trace the whole card)
                     m.SetFloat("_Outline", m.HasProperty("_Cutoff") && m.GetFloat("_Cutoff") > 0 ? 0 : 0.0035f);
                     BrawlCircuit.Render.Looks.Apply(m, profile?.look ?? "cartoon"); // how the light sits on it (Runtime/Render/Looks.cs)
+                    if (profile?.look == "painted") { m.SetFloat("_KeepColour", 1); m.SetFloat("_Sat", 1.14f); } // the lights keep its paint's colours (Toon.shader), a little richer
                     if (m.name.Contains("_Mouth")) StyleMouth(m, altIndex); // (FighterView.Face.cs)
                     mats.Add(m);
                 }

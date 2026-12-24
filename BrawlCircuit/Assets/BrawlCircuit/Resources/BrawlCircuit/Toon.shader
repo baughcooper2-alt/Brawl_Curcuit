@@ -15,6 +15,10 @@
 // Painted models (look "painted": the owner's detailed, textured fighters): _Sat 1 keeps their colours as painted (the
 // v1 boost is 1.3), _BumpMap / _BumpAmt bring in their normal map, _OrmMap / _OrmAmt their glTF occlusion / roughness /
 // metal map (shade in the creases; the speculars only where it's glossy, the sheen only where it's metal).
+// _KeepColour (the fighters with the painted look, FighterView): the lights model them without washing out their paint. The
+// sun, the ambient and the spotlights together stop a little over full brightness and lose most of their own tint, the
+// highlights keep their hue instead of clipping toward white, and the rim lights are thin, softer and part of the paint's
+// colour. 0 is the shader as it was.
 // A stage's look profile (StageLook) adds its fill light (_BC_FillLight, _BC_FillDir) to the ambient and leans the shade
 // toward its shadow colour (_BC_ShadowTint, a: how far); both 0 off.
 // _Dissolve (the entrances' set pieces: the Hollow Knight's bench, lamp and paving): broken up from the top down along a
@@ -56,6 +60,7 @@ Shader "BrawlCircuit/Toon"
         _BumpAmt ("Normal map strength (0 = off)", Float) = 0
         _OrmMap ("Occlusion / roughness / metal (glTF)", 2D) = "white" {}
         _OrmAmt ("ORM map in use (0 = off)", Float) = 0
+        _KeepColour ("Lights keep the paint's colours (fighters)", Float) = 0
         _Cull ("Cull (2 back, 0 off: the inside faces too, darkened)", Float) = 2
     }
     SubShader
@@ -160,7 +165,7 @@ Shader "BrawlCircuit/Toon"
             float _RimKeep, _TintAmt, _Hue, _Dim, _Posterize, _FurUV, _Cutoff, _TrueColour;
             float _ShadeSoft, _Band2, _Spec, _Gloss, _Metal, _BC_Reflect;
             sampler2D _BumpMap, _OrmMap;
-            float _Sat, _BumpAmt, _OrmAmt;
+            float _Sat, _BumpAmt, _OrmAmt, _KeepColour;
             // the stage's own rim light (StageLighting: its colour, a its strength; from behind on one side and above) and how
             // far out the camera is (CameraRig: 0 close .. 1 far: more contrast and rim, so small fighters still read)
             // cloud shadows drifting over everything (StageAtmosphere: _BC_Cloud x strength, y tile size, zw drift)
@@ -234,6 +239,19 @@ Shader "BrawlCircuit/Toon"
                 float3 over = max(x - k, 0);
                 return min(x, k) + (1 - k) * (1 - exp(-over / (1 - k)));
             }
+            // The same on the brightest channel alone, the others following: the hue and saturation stay.
+            float3 shoulderHue (float3 x)
+            {
+                float m = max(max(x.r, x.g), max(x.b, 1e-4));
+                return x * (shoulder(m.xxx).x / m);
+            }
+            // All the light on a painted fighter: past 1 it eases to 1.18 at most, the shade a little lifted, its tint more than half gone.
+            float3 calmLight (float3 x)
+            {
+                float m = max(dot(x, float3(0.299, 0.587, 0.114)), 1e-4);
+                float to = m > 1 ? 1 + 0.18 * (1 - exp(-(m - 1) / 0.45)) : lerp(m, 1, 0.22);
+                return lerp(x / m, float3(1, 1, 1), 0.6) * to;
+            }
             fixed4 frag (v2f i, fixed facing : VFACE) : SV_Target
             {
                 fixed4 t = tex2D(_MainTex, i.uv);
@@ -286,8 +304,9 @@ Shader "BrawlCircuit/Toon"
                 }
                 float3 spotRim;
                 light += StageSpots(i.wp, n, normalize(_WorldSpaceCameraPos - i.wp), 1, 0, spotRim);
+                if (_KeepColour > 0) light = lerp(light, calmLight(light), _KeepColour);
                 float3 lit = c * light * ao;
-                if (_TrueColour > 0) lit = shoulder(lit);
+                if (_TrueColour > 0) lit = lerp(shoulder(lit), shoulderHue(lit), _KeepColour);
                 float3 v = normalize(_WorldSpaceCameraPos - i.wp);
                 float fres = 1 - saturate(dot(n, v));
                 float rim = pow(fres, 2.4);
@@ -311,10 +330,15 @@ Shader "BrawlCircuit/Toon"
                 }
                 // the stage's rim: from its side and above, strongest on the edges facing it (Smash's directional rim)
                 float face = saturate(dot(n, _BC_StageRimDir.xyz) * 0.7 + 0.3) * _RimKeep;
-                lit += _BC_StageRim.rgb * _BC_StageRim.a * pow(fres, 2.0) * face * (1 + 0.8 * _BC_Fill) * atten * 0.5
-                     + _BC_StageRim.rgb * _BC_StageRim.a * pow(fres, 3.0) * face * 0.35;
-                lit += _Rim.rgb * rim * _RimKeep * 1.1 * (1 + 0.5 * _BC_Fill) + _Emission.rgb;
+                // (a painted fighter's: a thin line, half as strong, mixed with the paint under it)
+                float3 rimCol = lerp(float3(1, 1, 1), 0.3 + 0.7 * c, _KeepColour) * lerp(1, 0.75, _KeepColour);
+                float3 before = lit;
+                lit += _BC_StageRim.rgb * _BC_StageRim.a * pow(fres, 2.0 + 2.0 * _KeepColour) * face * (1 + 0.8 * _BC_Fill) * atten * 0.5
+                     + _BC_StageRim.rgb * _BC_StageRim.a * pow(fres, 3.0 + 1.5 * _KeepColour) * face * 0.35;
+                lit += _Rim.rgb * pow(rim, 1 + 0.7 * _KeepColour) * _RimKeep * 1.1 * (1 + 0.5 * _BC_Fill);
                 lit += spotRim * 0.7 * _RimKeep; // (a spotlight on a fighter: its edges catch it)
+                if (_KeepColour > 0) lit = before + (lit - before) * rimCol;
+                lit += _Emission.rgb;
                 if (lamp > 0) lit = lerp(lit, c * (1.45 + 0.2 * sin(_Time.y * 3.1)) + 0.06, lamp); // (breathing slowly)
                 // far out: a little more contrast round the middle tones
                 if (_BC_Fill > 0) lit = lerp(lit, saturate((lit - 0.42) * 1.16 + 0.42), _BC_Fill * 0.6);

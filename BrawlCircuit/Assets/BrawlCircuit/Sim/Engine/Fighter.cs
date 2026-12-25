@@ -83,6 +83,7 @@ namespace BrawlCircuit.Sim
         public int jumpsUsed;
         public bool airdodgeUsed;
         public int airdodges; // air dodges taken this time in the air (airdodgeUsed once it reaches Mech.AIR_DODGES)
+        public bool chased; // has had a chase's jump back since they last touched the ground (Combat.Chase)
         public List<string> usedAir = new List<string>();
         public bool fastFalling;
         // Damage
@@ -551,6 +552,7 @@ namespace BrawlCircuit.Sim
             jumpsUsed = 0;
             airdodgeUsed = false;
             airdodges = 0;
+            chased = false;
             usedAir.Clear();
             fastFalling = false;
             hoverUsed = 0;

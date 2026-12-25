@@ -1788,6 +1788,11 @@ namespace BrawlCircuit.View
                     Sheet("psy-djump", x, y + 1, HeightOf(e.port) * 0.95f, Color.white, true, 0, false, 1.25f);
                     break;
                 case "djump": Ring(x, y + 1, Color.white, 6, 14, true); Sheet("air-jump-ring", x, y + 1, MoveSize(e.port) * 8, Color.white, true, 0, false, 1.3f); if (VoidBody(FxFighter(e.port))) MonarchWings(e.port, 0.75f, 20); break; // the Knight: Monarch Wings flash
+                case "chase": // a hit on someone with both off the stage: their jump is back (a ring in their colour at their feet)
+                    Ring(x, y + 1, PlayerTint(e.port, 0.35f), MoveSize(e.port) * 6, 16, true);
+                    Sheet("air-jump-ring", x, y + 1, MoveSize(e.port) * 9, PlayerTint(e.port, 0.35f), true, 0, false, 1.1f);
+                    Sparks(x, y + 1, PlayerTint(e.port, 0.35f), 8, 1.3f, 18);
+                    break;
                 case "jump": case "shorthop": // a little dust out from under the feet
                 {
                     float size = MoveSize(e.port);

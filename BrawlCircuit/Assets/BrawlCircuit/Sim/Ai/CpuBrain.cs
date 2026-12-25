@@ -55,12 +55,12 @@ namespace BrawlCircuit.Sim
             new Skill { delay = 30, think = 42, noise = 24, wild = 0.60, guard = 0.03, edge = 0.00, super = 0.0, press = 0.35 },
             new Skill { delay = 26, think = 34, noise = 21, wild = 0.48, guard = 0.07, edge = 0.00, super = 0.1, press = 0.42 },
             new Skill { delay = 23, think = 27, noise = 18, wild = 0.36, guard = 0.13, edge = 0.05, super = 0.2, press = 0.50 },
-            new Skill { delay = 20, think = 21, noise = 15, wild = 0.26, guard = 0.20, edge = 0.15, super = 0.35, press = 0.56 },
-            new Skill { delay = 17, think = 16, noise = 12, wild = 0.17, guard = 0.29, edge = 0.28, super = 0.5, press = 0.62 },
-            new Skill { delay = 14, think = 12, noise = 9, wild = 0.10, guard = 0.40, edge = 0.42, super = 0.65, press = 0.68 },
-            new Skill { delay = 11, think = 8, noise = 6, wild = 0.05, guard = 0.52, edge = 0.58, super = 0.8, press = 0.74 },
-            new Skill { delay = 8, think = 5, noise = 4, wild = 0.02, guard = 0.64, edge = 0.75, super = 0.9, press = 0.80 },
-            new Skill { delay = 6, think = 2, noise = 2, wild = 0.00, guard = 0.76, edge = 0.90, super = 1.0, press = 0.86 },
+            new Skill { delay = 20, think = 21, noise = 15, wild = 0.26, guard = 0.20, edge = 0.22, super = 0.35, press = 0.56 },
+            new Skill { delay = 17, think = 16, noise = 12, wild = 0.17, guard = 0.29, edge = 0.40, super = 0.5, press = 0.62 },
+            new Skill { delay = 14, think = 12, noise = 9, wild = 0.10, guard = 0.40, edge = 0.56, super = 0.65, press = 0.68 },
+            new Skill { delay = 11, think = 8, noise = 6, wild = 0.05, guard = 0.52, edge = 0.70, super = 0.8, press = 0.74 },
+            new Skill { delay = 8, think = 5, noise = 4, wild = 0.02, guard = 0.64, edge = 0.84, super = 0.9, press = 0.80 },
+            new Skill { delay = 6, think = 2, noise = 2, wild = 0.00, guard = 0.76, edge = 0.95, super = 1.0, press = 0.86 },
         };
         Skill SkillOf => Skills[Math.Max(1, Math.Min(9, level))];
 

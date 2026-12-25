@@ -108,6 +108,27 @@ My opinion, out of 10, where 10 is "as good as the best". The first number is ye
 | Online | 1 | 4 | Works on one home network. The internet needs a server machine |
 | Amount of content | 3 | 5 | Seven fighters, eight stages, several modes |
 
+## Since this review: livelier fights (item 2)
+
+Built the same day, for every mode. Computer against computer, 420 matches for each number:
+
+| | Before | After |
+|---|---|---|
+| Knockout to being hittable again | 3.9 s | 2.4 s |
+| One-on-one, level 9: time in quiet stretches | 38% | 35% |
+| One-on-one, level 5: time in quiet stretches | 40% | 38% |
+| 2v2: time in quiet stretches | 12% | 10% |
+| Free-for-all: time in quiet stretches | 10% | 10% |
+| One-on-one, level 9: average match | 100 s | 93 s |
+
+- A knocked-out fighter is back sooner, can leave the pad sooner, and is untouchable for 1.25 seconds instead of 2.
+- An air hit on a rival while both are off the stage gives the hitter a jump and an air dodge back, and 8% of the Surge
+  Meter, once until they touch the ground.
+- Computers from level 4 up go out after people more often.
+
+Most of the gain comes from the quicker returns. The biggest quiet parts left in one-on-one are attacks that miss and one
+fighter getting back alone while the other waits at the edge.
+
 ## How this was tested
 
 - **17 matches in the real game, just over 30 minutes of fighting,** plus entrances and podiums: one-on-one, 2v2 and

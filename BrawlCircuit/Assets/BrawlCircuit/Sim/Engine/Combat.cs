@@ -268,6 +268,27 @@ namespace BrawlCircuit.Sim
 
         public static bool LyingDown(Fighter f) => f.state == FState.KNOCKDOWN || f.state == FState.DOWN_WAIT;
 
+        // In the air out past the floor's ends, or under it.
+        public static bool OffStage(SimWorld w, Fighter f)
+        {
+            if (f.grounded) return false;
+            var s = w.Stage.solids[0];
+            return f.x < s.x1 - 2 || f.x > s.x2 + 2 || f.y < s.y2 - 4;
+        }
+
+        // Going out after someone pays: an air hit with both of them off the stage gives the hitter a jump and an air dodge
+        // back to get home with, and a little meter, once until they next touch the ground ("chase").
+        static void Chase(SimWorld w, Fighter a, Fighter v)
+        {
+            if (a.port == v.port || a.team == v.team || a.chased || !OffStage(w, a) || !OffStage(w, v)) return;
+            a.chased = true;
+            a.jumpsUsed = Math.Max(1, a.jumpsUsed - 1);
+            a.airdodges = Math.Max(0, a.airdodges - 1);
+            a.airdodgeUsed = false;
+            w.ChaseSurge(a);
+            w.Emit("chase", a);
+        }
+
         // An up throw (its move "uthrow...", sending them up) sends them higher: UPTHROW_LIFT more knockback on top of a throw
         // with none, less and less as its own grows (none from UPTHROW_LIFT_FADE), and all of it UPTHROW_PER_PERCENT more for
         // each percent they have (up to UPTHROW_PERCENT_CAP): the higher their percent, the higher they soar. Only a throw that
@@ -719,6 +740,7 @@ namespace BrawlCircuit.Sim
             StartLaunch(w, v, a.port, new PendingLaunch { kb = kb, angle = ang, sdi = hb.sdi, noPush = hb.noPush }, src.throwing ? 3 : hl + cortexStun);
             if (!src.projectile && !src.throwing) a.hitlag = hl;
             w.events.Add(Describe(new SimEvent { type = "hit", port = v.port, attacker = a.port, x = src.hx, y = src.hy, dmg = dmg, kb = kb, angle = ang, hitlag = hl }, src, wasGrounded));
+            if (!src.projectile && !src.throwing && !wasGrounded) Chase(w, a, v);
             if (hb.freeze != null) ApplyFreeze(w, v, vdef, hb.freeze);
             if (ench == "snow") v.slowTimer = Math.Max(v.slowTimer, adef.enchant.snowSlow); // snow: slowed for a while (never frozen)
             if (ench == "fire" && adef.enchant.burnFrames > 0) Burn(w, a, v, vdef, adef.enchant.burnFrames, adef.enchant.burnDps);

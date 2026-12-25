@@ -381,6 +381,89 @@ namespace BrawlCircuit.Tests
             return null;
         }
 
+        // Back in soon after a knockout, and not untouchable for long: under 3 seconds from the KO to being hit again.
+        public static string QuickReturn()
+        {
+            var w = World(null);
+            KoBy(w, 1, 0);
+            var f = w.fighters[1];
+            var inp = new InputFrame[2];
+            int pad = -1, off = -1, open = -1;
+            for (int t = 1; t < 400 && open < 0; t++)
+            {
+                inp[1] = f.state == FState.RESPAWN ? I(1) : I(); // (held from the start: it lets go of the pad as soon as it can)
+                w.Step(inp);
+                if (pad < 0 && f.state == FState.RESPAWN) pad = t;
+                if (pad >= 0 && off < 0 && f.state != FState.RESPAWN) off = t;
+                if (off >= 0 && !Combat.IsIntangible(f)) open = t;
+            }
+            if (open < 0) return $"never back in play (pad {pad}, off it {off})";
+            if (off - pad < 8) return $"off the pad after {off - pad} ticks: before it's been seen";
+            if (open - off < 45) return $"only {open - off} ticks untouchable after leaving the pad";
+            return open <= 180 ? null : $"{open} ticks from the KO to being hit again";
+        }
+
+        // An air hit on a rival, both off the stage, gives a jump and an air dodge back and some meter: once until the ground,
+        // and never over the stage.
+        public static string ChasePays()
+        {
+            var bad = new List<string>();
+            string Try(bool outThere, bool again)
+            {
+                var w = World(c => c.surge = true);
+                var a = w.fighters[0];
+                var v = w.fighters[1];
+                double edge = w.Stage.solids[0].x2;
+                bool seen = false;
+                a.chased = again;
+                a.grounded = v.grounded = false;
+                a.groundId = v.groundId = -1;
+                a.x = a.prevX = outThere ? edge + 20 : 0;
+                v.x = v.prevX = a.x + 8;
+                a.y = a.prevY = v.y = v.prevY = 40;
+                a.facing = 1;
+                a.EnterState(FState.AIR);
+                v.EnterState(FState.AIR);
+                a.jumpsUsed = 2;
+                a.airdodges = 2;
+                a.airdodgeUsed = true;
+                double meter = a.surge;
+                bool hit = false;
+                a.EnterState(FState.AIR_ATTACK, "nair");
+                var inp = new InputFrame[2];
+                for (int t = 0; t < 40 && !hit; t++)
+                {
+                    a.vy = v.vy = 0;
+                    w.Step(inp);
+                    foreach (var e in w.events) { hit |= e.type == "hit" && e.port == 1; seen |= e.type == "chase" && e.port == 0; }
+                }
+                if (!hit) return "the air attack never landed";
+                bool want = outThere && !again;
+                if (seen != want) return want ? "no chase" : "a chase it shouldn't have had";
+                if (want != (a.jumpsUsed == 1 && !a.airdodgeUsed && a.airdodges == 1)) return $"jumps used {a.jumpsUsed}, air dodges {a.airdodges}";
+                if (want && a.surge < meter + Mech.CHASE_SURGE) return $"the meter went {meter:0.0} to {a.surge:0.0}";
+                a.RefreshAirResources();
+                return a.chased ? "still spent after touching the ground" : null;
+            }
+            foreach (var (o, g) in new[] { (true, false), (true, true), (false, false) })
+                if (Try(o, g) is string s) bad.Add((o ? "off the stage" : "over the stage") + (g ? ", again: " : ": ") + s);
+            return bad.Count == 0 ? null : string.Join("; ", bad);
+        }
+
+        // A boss with no health left goes out, even when a small hit lands in the last blow's freeze.
+        public static string BossGoesOut()
+        {
+            var w = World(c => { c.players[1].hp = 50; c.players[1].stocks = 1; });
+            var b = w.fighters[1];
+            b.lastHitBy = 0;
+            b.percent = SimWorld.BossPercent + 60;
+            Run(w, 5);
+            if (b.hp > 0) return "60 damage left a 50 health boss " + b.hp;
+            Combat.StartLaunch(w, b, 0, new PendingLaunch { kb = 10, angle = 45 }, 4);
+            Run(w, 600);
+            return w.phase == "gameover" && w.winner == 0 ? null : $"still {w.phase}: the boss is {b.state} at {b.x:0},{b.y:0}";
+        }
+
         // A stock battle with a time limit: most stocks left wins; level, Sudden Death.
         public static string StockTimeLimit()
         {
@@ -602,6 +685,9 @@ namespace BrawlCircuit.Tests
             yield return ("rules: the clock holds in the countdown and a Circuit Breaker", ClockHolds);
             yield return ("rules: a tie at time up is Sudden Death (300%, one stock, a countdown)", SuddenDeath);
             yield return ("rules: stock battle with a time limit, most stocks wins", StockTimeLimit);
+            yield return ("rules: back in play soon after a knockout", QuickReturn);
+            yield return ("rules: a hit off the stage gives a jump back, once", ChasePays);
+            yield return ("rules: a boss with no health left always goes out", BossGoesOut);
             yield return ("rules: MOVEMENT presets scale every fighter, jump heights by their factors, CLASSIC restores", MovementPresets);
             yield return ("rules: MOVEMENT FAST: a tap back turns round, held it dashes (CLASSIC: tap dashes)", TapBackTurns);
             yield return ("rules: MOVEMENT short-hop window: let go early a short hop, held past it a full hop", ShortHopWindow);

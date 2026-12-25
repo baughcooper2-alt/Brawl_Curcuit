@@ -19,13 +19,26 @@ namespace BrawlCircuit.Sim
                 if (f.hpMax <= 0 || f.stocks <= 0) continue;
                 double hurt = f.percent - BossPercent;
                 f.percent = f.statPercent = BossPercent;
-                if (hurt <= 0 || f.hp <= 0) continue;
+                if (f.hp <= 0)
+                {
+                    // (already beaten: a hit in the last blow's freeze must not swap its launch for a small one, nor leave them standing)
+                    if (f.IsActive && f.state != FState.KO && (f.pendingLaunch != null ? f.pendingLaunch.kb < BossOutKb : f.hitlag <= 0 && f.hitstun <= 0))
+                        SendOut(f, Math.Max(1, f.hitlag));
+                    continue;
+                }
+                if (hurt <= 0) continue;
                 f.hp = Math.Max(0, f.hp - hurt);
                 if (f.hp > 0) continue;
-                double away = f.lastHitBy >= 0 && fighters[f.lastHitBy].x > f.x ? 180 - 48 : 48;
-                Combat.StartLaunch(this, f, f.lastHitBy, new PendingLaunch { kb = 420, angle = away, sdi = 0 }, 40);
+                SendOut(f, 40);
                 events.Add(new SimEvent { type = "bossDown", port = f.port, attacker = f.lastHitBy, x = f.x, y = f.y + GameData.Character(f).height * 0.5 });
             }
+        }
+
+        const double BossOutKb = 420;
+        void SendOut(Fighter f, int freeze)
+        {
+            double away = f.lastHitBy >= 0 && fighters[f.lastHitBy].x > f.x ? 180 - 48 : 48;
+            Combat.StartLaunch(this, f, f.lastHitBy, new PendingLaunch { kb = BossOutKb, angle = away, sdi = 0 }, freeze);
         }
 
         // A boss out of the arena with health left: it costs them some, not their stock.

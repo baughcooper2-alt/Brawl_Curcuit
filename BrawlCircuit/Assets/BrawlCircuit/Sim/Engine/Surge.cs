@@ -57,6 +57,23 @@ namespace BrawlCircuit.Sim
             events.Add(new SimEvent { type = "surgeReady", port = f.port, x = f.x, y = f.y + GameData.Character(f).height * 0.5 });
         }
 
+        // A chase's share of the meter (Combat.Chase): none while the bars just spent hold it.
+        public void ChaseSurge(Fighter f)
+        {
+            var o = SurgeOwner(f);
+            if (!surge || o.surgeHold > 0 || o.surge >= 100 - 1e-6) return;
+            int before = SurgeBars(f);
+            o.surge = System.Math.Min(100, o.surge + Mech.CHASE_SURGE * surgeRate);
+            double y = f.y + GameData.Character(f).height * 0.5;
+            if (o.surge >= 100 - 1e-6)
+            {
+                o.surge = 100;
+                o.surgeFull = 0;
+                events.Add(new SimEvent { type = "surgeReady", port = o.port, x = f.x, y = y });
+            }
+            else if (SurgeBars(f) > before) events.Add(new SimEvent { type = "surgeBar", port = o.port, x = f.x, y = y, dx = SurgeBars(f) });
+        }
+
         // Dev mode: everyone's meter full at once (between ticks).
         public void DevFillSurge()
         {

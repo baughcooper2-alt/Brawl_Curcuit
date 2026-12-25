@@ -434,7 +434,7 @@ namespace BrawlCircuit.Sim
                 case FState.ELIMINATED:
                     return new F();
                 case FState.RESPAWN:
-                    return me.stateFrame > 40 + r.Int(0, 60) ? new F(0, 0, Btn.Jump) : new F();
+                    return me.stateFrame > Mech.RESPAWN_MIN_WAIT + r.Int(2, 60) ? new F(0, 0, Btn.Jump) : new F();
                 case FState.GRABBED:
                     if (r.Chance(0.1 + lvl * 0.08)) return new F(r.Chance(0.5) ? 1 : -1, 0, Btn.Attack);
                     return new F();

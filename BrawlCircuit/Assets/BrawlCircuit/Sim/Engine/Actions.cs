@@ -3174,7 +3174,7 @@ namespace BrawlCircuit.Sim
             f.invincible = (int)Mech.RESPAWN_INVINCIBLE;
             bool anyBuf = false;
             foreach (int a in f.buf) if (a <= 1) anyBuf = true;
-            bool anyInput = f.stateFrame > 30 && (Math.Abs(Lx(f)) > 0.5 || Math.Abs(Ly(f)) > 0.5 || anyBuf);
+            bool anyInput = f.stateFrame > Mech.RESPAWN_MIN_WAIT && (Math.Abs(Lx(f)) > 0.5 || Math.Abs(Ly(f)) > 0.5 || anyBuf);
             if (anyInput || f.stateFrame >= Mech.RESPAWN_MAX_WAIT)
             {
                 f.vy = 0;

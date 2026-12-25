@@ -104,6 +104,11 @@ namespace BrawlCircuit.Sim
             KNOCKDOWN_WAIT_MAX, LEDGE_BOX_X, LEDGE_INWARD_TOLERANCE, LEDGE_CATCH_FRAMES, LEDGE_INTANGIBLE_FIRST, LEDGE_HANG_MAX,
             LEDGE_REGRAB_LOCK, LEDGE_TRUMP_FRAMES, GRAB_HOLD_BASE, GRAB_HOLD_PER_PERCENT, GRAB_MASH_REDUCE, GRAB_RELEASE_FRAMES,
             GRAB_RELEASE_PUSH, GRAB_ACTIONABLE, KO_WAIT, RESPAWN_MAX_WAIT, RESPAWN_INVINCIBLE, COUNTDOWN_FRAMES;
+        // Frames on the respawn pad before a press lets go of it (RESPAWN_MAX_WAIT: it goes by itself)
+        public static double RESPAWN_MIN_WAIT = 14;
+        // A chase: an air hit on a rival with both of them off the stage (Combat.Chase) gives the hitter an air jump and an air
+        // dodge back, and this much of the Surge Meter (x the rules' SURGE SPEED), once until they next touch the ground.
+        public static double CHASE_SURGE = 8;
         // The Surge Meter (the GAME RULES' SURGE METER on, Engine/Surge.cs): it fills by itself over SURGE_FILL_SECONDS of play,
         // SURGE_PER_HIT more for each percent of damage dealt (none for SURGE_SPENT_HOLD frames after spending
         // bars: a super's own hits don't pay for the next) and SURGE_PER_DAMAGE for each percent taken

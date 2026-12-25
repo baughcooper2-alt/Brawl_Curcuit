@@ -71,6 +71,9 @@ namespace BrawlCircuit.View
         float t0 = -1, maxH, span;
         const float LoserSpacing = 400, WinnerSpacing = 70, Fov = 24;
 
+        readonly bool Pair;
+        const float GoldSide = 1.2f; // (how far each of the two stands from its middle, in the set's units)
+
         readonly int[] alts; // each fighter's colour in the match
 
         // The leader's sequence (the winner's: the call, the beat it lands on, the colours), if they have one.
@@ -106,12 +109,14 @@ namespace BrawlCircuit.View
             float tallest = 1;
             foreach (int p in order) tallest = Mathf.Max(tallest, (float)GameData.Character(w.fighters[p].baseChar ?? w.fighters[p].charId).height);
             LoadSet(tallest);
+            Pair = HasSet && w.teams && order.Count == 2; // (a team of two: both of them on the gold step)
             for (int i = 0; i < order.Count; i++)
             {
                 int port = order[i];
                 float x = (i % 2 == 1 ? -1 : 1) * ((i + 1) / 2) * WinnerSpacing; // the winner in the middle, teammates either side
                 float y = 0;
-                if (HasSet && i < 3) { x = podiums[i].x; y = podiums[i].y; }
+                if (Pair) { x = (i == 0 ? 1 : -1) * GoldSide * setScale; y = podiums[0].y; }
+                else if (HasSet && i < 3) { x = podiums[i].x; y = podiums[i].y; }
                 var s = Make(port, w, x, -1, y);
                 s.winner = true;
                 winners.Add(s);
@@ -145,7 +150,7 @@ namespace BrawlCircuit.View
                 var places = BrawlCircuit.GameUI.Placings(w);
                 var rest = w.fighters.FindAll(f => !f.duoSecond && !winPorts.Contains(f.port));
                 rest.Sort((a, b) => places[a.port] != places[b.port] ? places[a.port].CompareTo(places[b.port]) : a.port.CompareTo(b.port));
-                for (int k = order.Count, j = 0; k < 3 && j < rest.Count; k++, j++)
+                for (int k = Pair ? 1 : order.Count, j = 0; k < 3 && j < rest.Count; k++, j++)
                     guests.Add(Make(rest[j].port, w, podiums[k].x, podiums[k].x < 0 ? 1 : -1, podiums[k].y));
                 if (leader != null && leader.seq == null) MakeTrophy(leader); // (in a victory of their own it's in their hands)
             }

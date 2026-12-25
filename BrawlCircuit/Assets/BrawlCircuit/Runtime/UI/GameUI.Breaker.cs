@@ -363,11 +363,11 @@ namespace BrawlCircuit
             var band = new Rect(-w * 0.1f + slide, cy - bh / 2, w * 1.2f, bh);
             Slant(new Rect(band.x, band.y - h * 0.011f, band.width, bh + h * 0.022f), CardLean, pc);
             Slant(band, CardLean, HNavy);
-            var pic = HubPortrait(who.baseChar ?? who.charId);
+            var pic = InLook(who, who.baseChar ?? who.charId, HubPortrait(who.baseChar ?? who.charId)); // (in the colours they're wearing)
             float ps = h * 0.27f, pk = calm ? 1 : EaseOutBack(Mathf.Clamp01((f - 3) / 9f));
             if (pic != null) HTex(new Rect(Mathf.Lerp(-ps, w * 0.07f, pk), cy + bh / 2 - ps, ps, ps), pic, Color.white, ScaleMode.ScaleToFit);
             // (a team's: the other of them at the far end, looking back in)
-            var other = mate != null ? HubPortrait(mate.baseChar ?? mate.charId) : null;
+            var other = mate != null ? InLook(mate, mate.baseChar ?? mate.charId, HubPortrait(mate.baseChar ?? mate.charId)) : null;
             if (other != null) GUI.DrawTextureWithTexCoords(new Rect(Mathf.Lerp(w, w * 0.93f - ps, pk), cy + bh / 2 - ps, ps, ps), other, new Rect(1, 0, -1, 1));
             float nk = calm ? 1 : Mathf.Clamp01((f - 6) / 6f);
             if (nk <= 0) return;

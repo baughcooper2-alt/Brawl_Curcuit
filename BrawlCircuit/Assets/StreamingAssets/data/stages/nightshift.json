@@ -271,11 +271,11 @@
     "back": {
       "near": 90,
       "far": 320,
-      "saturation": 0.74,
-      "contrast": 0.76,
-      "dim": 0.82,
-      "tone": "#45297a",
-      "crowd": 0.78,
+      "saturation": 0.4,
+      "contrast": 0.7,
+      "dim": 0.7,
+      "tone": "#1f3a66",
+      "crowd": 0.66,
       "soft": 0.7,
       "sky": 0.9
     },

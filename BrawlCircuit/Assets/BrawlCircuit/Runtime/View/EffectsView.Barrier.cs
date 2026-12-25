@@ -27,8 +27,7 @@ namespace BrawlCircuit.View
 
         Color PortColor(SimWorld w, int port)
         {
-            int who = port >= 0 && port < w.fighters.Count ? w.fighters[port].player : port; // (an M&M's partner: its player's)
-            return Mats.Hex(FighterView.PortColors[Mathf.Max(0, who) % 4]);
+            return FighterView.SideColor(w, port);
         }
 
         // The nearest of the stage's four lines to a point: the way in from it, the point on it, how far off it is.

@@ -2675,8 +2675,7 @@ namespace BrawlCircuit.View
         void KoBlast(SimWorld w, SimEvent e)
         {
             if (e.port == linesPort) linesPort = -1; // (the finishing blow's speed lines stop as they're KO'd)
-            int who = e.port >= 0 && e.port < w.fighters.Count ? w.fighters[e.port].player : e.port; // (an M&M's partner: its player's)
-            var col = Mats.Hex(FighterView.PortColors[Mathf.Max(0, who) % 4]);
+            var col = FighterView.SideColor(w, e.port);
             // Launch direction: the fighter's last movement, else straight out from the stage.
             var f = e.port >= 0 && e.port < w.fighters.Count ? w.fighters[e.port] : null;
             var dir = f != null ? new Vector2((float)(f.x - f.prevX), (float)(f.y - f.prevY)) : Vector2.zero;

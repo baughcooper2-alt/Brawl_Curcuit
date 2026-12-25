@@ -581,7 +581,8 @@ namespace BrawlCircuit
             float k = LCalm ? 1 : EaseOutCubic(Mathf.Clamp01((Time.unscaledTime - toastSince) / 0.18f)) * Mathf.Clamp01((game.toastUntil - Time.unscaledTime) / 0.2f);
             string s = game.toast.ToUpperInvariant();
             float w = Mathf.Clamp(TextWidth(s, 38) + 110, 320, 1240);
-            var r = new Rect((HW - w) / 2, 262 - 26 * (1 - k), w, 72);
+            float top = game.resultsStage != null ? 24 : 262; // (the podium: over the arch, clear of the trophy)
+            var r = new Rect((HW - w) / 2, top - 26 * (1 - k), w, 72);
             GUI.color = new Color(1, 1, 1, k);
             Slant(new Rect(r.x + 5, r.y + 7, r.width, r.height), SegLean, new Color(0, 0, 0, 0.4f * k));
             Slant(r, SegLean, new Color(0.03f, 0.07f, 0.14f, 0.96f * k));
@@ -2562,7 +2563,7 @@ namespace BrawlCircuit
                 var dir = at - c;
                 if (dir.sqrMagnitude < 1) dir = Vector2.up;
                 dir.Normalize();
-                var col = PortColor(i);
+                var col = FighterView.SideColor(game.world, i);
                 // the arrow, just outside the ring, pointing their way
                 var tip = c + dir * (BubbleR + 9);
                 var saved = GUI.matrix;

@@ -869,7 +869,7 @@ namespace BrawlCircuit
             var f = world.fighters[e.port];
             float tall = (float)GameData.Character(f).height;
             // (a little under their middle: the name's band covers the bottom of the picture; room over them for a raised arm)
-            cameraRig.Focus(new Vector2((float)f.x, (float)f.y + tall * 0.46f), world.breakerFrames / 60f, Mathf.Clamp(tall * 2.6f, 38, 70));
+            cameraRig.Focus(new Vector2((float)f.x, (float)f.y + tall * 0.55f), world.breakerFrames / 60f, Mathf.Clamp(tall * 2.6f, 38, 70));
         }
 
         // A Circuit Breaker's cutscene (Sim Breaker.cs: the match held while it plays): built as it begins, played on the sim's
@@ -1135,6 +1135,7 @@ namespace BrawlCircuit
         const float FightGap = 0.15f;                            // the last one's line done -> FIGHT! at the soonest
         static float SilentTail => 0.2f / EntranceData.Speed;    // the last one has no line: landing -> 3, 2, 1
         static float DropTime => 0.32f / EntranceData.Speed;     // seconds from appearing to landing
+        const float CrowdLine = 1.1f;      // (with three or more fighters: how much of a line the next one waits for)
         const float EntranceMax = 30f;     // (a safety net: never hold the match longer than this)
         float entranceT = -1, entranceEnd;
         float[] enterAt = new float[0], lineAt = new float[0];
@@ -1223,8 +1224,10 @@ namespace BrawlCircuit
         {
             // (one of their own: the rest of it plays out first: its actor leaving, the camera coming back)
             float rest = i < scripts.Length && scripts[i] != null ? (scripts[i].Length - scripts[i].T) / EntranceData.Speed + 0.1f : 0;
+            // (three or more: the next one lands as this line ends, or over the end of a long one, so nobody waits ten seconds)
+            float wait = world.PlayerCount > 2 ? Mathf.Max(0.2f, Mathf.Min(len, CrowdLine) - DropTime) : len + LineGap;
             if (i + 1 < world.PlayerCount)
-                enterAt[i + 1] = Mathf.Max(entranceT + rest, len > 0 ? entranceT + len + LineGap : entranceT - LineDelay + SilentGap); // (an M&M's partner comes in with its leader)
+                enterAt[i + 1] = Mathf.Max(entranceT + rest, len > 0 ? entranceT + wait : entranceT - LineDelay + SilentGap); // (an M&M's partner comes in with its leader)
             else
             {
                 float countdown = (float)(Mech.COUNTDOWN_FRAMES / 60.0);
@@ -1240,7 +1243,7 @@ namespace BrawlCircuit
             for (int i = 0; i < enterAt.Length && i < world.fighters.Count; i++)
             {
                 var f = world.fighters[i];
-                var col = Mats.Hex(FighterView.PortColors[f.player % 4]);
+                var col = FighterView.SideColor(world, i);
                 float h = (float)GameData.Character(f).height;
                 if (!entered[i] && entranceT >= enterAt[i])
                 {
@@ -1594,6 +1597,7 @@ namespace BrawlCircuit
                 // the entrance: not there until their turn, then dropping in
                 if (InEntrance && !entered[i]) { view.Hide(); continue; }
                 view.entranceDrop = InEntrance && (i >= scripts.Length || scripts[i] == null) ? EntranceDrop(entranceT - enterAt[i], (float)GameData.Character(f).height) : 0;
+                FighterView.NoTags = world.breakerScene == "call" || finishShow > 0;
                 view.Calling = world.breakerBy == i && world.breakerScene == "call" ? Mathf.Clamp01((world.breakerFrame + alpha) / Mathf.Max(1, world.breakerFrames)) : -1;
                 using (FighterMark.Auto()) view.Update(f, alpha, gameTime, viewFrames, partner);
                 view.UpdateGhosts(world.frame, ghosts && FrameLab);

@@ -23,6 +23,14 @@ namespace BrawlCircuit.View
 
         public static readonly int[] PortColors = { 0xff4b4b, 0x3fa0ff, 0xffd23f, 0x4bd66b };
         public static readonly int[] TeamColors = { 0xff4b4b, 0x3fa0ff, 0x4bd66b, 0xffd23f }; // red, blue, green, yellow
+        // The colour someone fights under: their team's in a team battle, else their player's (a duo's partner: its player's).
+        public static Color SideColor(SimWorld w, int port)
+        {
+            var f = w != null && port >= 0 && port < w.fighters.Count ? w.fighters[port] : null;
+            if (f != null && w.teams) return Mats.Hex(TeamColors[((f.team % 4) + 4) % 4]);
+            return Mats.Hex(PortColors[Mathf.Max(0, f != null ? f.player : port) % 4]);
+        }
+
         public static readonly string[] TeamNames = { "RED", "BLUE", "GREEN", "YELLOW" };
 
         // Team battle: the P1 / P2 tag over the fighter takes their team's colour instead of their port's.
@@ -32,6 +40,7 @@ namespace BrawlCircuit.View
         {
             team = ((team % 4) + 4) % 4;
             tag.color = Mats.Hex(TeamColors[team]);
+            if (!soulShield) shieldColor = tag.color;
             tag.text = tag.text.Replace("▼", TeamMarks[team]);
         }
 
@@ -96,7 +105,8 @@ namespace BrawlCircuit.View
         readonly GameObject shield, plat;
         readonly TextMesh tag;
         readonly Material shieldMat;
-        readonly Color shieldColor;
+        Color shieldColor;
+        readonly bool soulShield;
         readonly bool bubbleQuad; // the shield drawn by ShieldBubble.shader on a quad (else a plain see-through ball)
         readonly GameObject[] stars = new GameObject[3];
         readonly TrailRenderer[] starTrails = new TrailRenderer[3];
@@ -494,7 +504,8 @@ namespace BrawlCircuit.View
             var portColor = Mats.Hex(PortColors[f.player % 4]); // (a duo's partner: its player's colour)
             // Shield bubble (Smash-style): see-through, the player's colour, bright rim.
             shieldColor = portColor;
-            if (profile?.shieldStyle == "soul") shieldColor = new Color(0.9f, 0.95f, 1f); // the Knight: a shell of white SOUL
+            soulShield = profile?.shieldStyle == "soul";
+            if (soulShield) shieldColor = new Color(0.9f, 0.95f, 1f); // the Knight: a shell of white SOUL
             var bubble = Shader.Find("BrawlCircuit/ShieldBubble");
             bubbleQuad = bubble != null;
             shieldMat = bubbleQuad ? new Material(bubble) : Mats.Unlit(new Color(portColor.r, portColor.g, portColor.b, 0.35f));
@@ -542,6 +553,7 @@ namespace BrawlCircuit.View
 
         // Where the tag goes: over their head, and above another's when the two would lie on each other (a later player's
         // over an earlier one's; eased, so it doesn't jump as they pass).
+        public static bool NoTags; // (an ultimate's close-up: nobody's in the way of its name)
         static readonly Vector3[] tagAt = new Vector3[16]; // (x, y, the frame it was put there)
         const float TagWide = 7, TagTall = 9.5f;
         float tagLift;
@@ -2583,7 +2595,7 @@ namespace BrawlCircuit.View
             if (TakenUnder(f, partner)) inPortal = true; // (down Briggs's hole with him)
             if (SimWorld.Vanished(f)) inPortal = true; // (Kroakus's smoke dodge: gone till he comes out of it)
             root.SetActive(!hidden && !inPortal && !forceHidden);
-            tag.gameObject.SetActive(!hidden && !tagHidden);
+            tag.gameObject.SetActive(!hidden && !tagHidden && !NoTags);
             if (hidden)
             {
                 shield.SetActive(false);
@@ -2837,6 +2849,7 @@ namespace BrawlCircuit.View
             // Flashes.
             Color emission = Color.black;
             bool blink = Mathf.FloorToInt(time * 20) % 2 == 0;
+            struckFor = f.hitlag > 0 && f.pendingLaunch != null ? struckFor + dtFrames : 0;
             var mv = f.move != null ? def.Move(f.move) : null;
             if (Calling >= 0) emission = Color.black; // (their moment: in their own colours)
             else if (f.mateLock) emission = new Color(0.35f, 0.2f, 0.6f) * (0.7f + 0.3f * Mathf.Sin(Time.unscaledTime * 5)); // Checkmate: a violet hold
@@ -2846,7 +2859,7 @@ namespace BrawlCircuit.View
             // whole-body blink that hides the pose
             else if (f.charging && f.chargeFrames < 5) emission = new Color(0.35f, 0.27f, 0.05f) * (1 - f.chargeFrames / 5f);
             else if (f.state == FState.SPECIAL && mv != null && mv.armorFrom.HasValue && f.stateFrame >= mv.armorFrom && f.stateFrame <= mv.armorTo) emission = new Color(0.6f, 0.25f, 0.05f);
-            else if (f.hitlag > 0 && f.pendingLaunch != null) emission = new Color(0.35f, 0.35f, 0.35f);
+            else if (f.hitlag > 0 && f.pendingLaunch != null) emission = Color.white * Mathf.Lerp(0.3f, 0, (struckFor - 2) / 3f); // (two frames, then gone: the freeze shows their face, not a white shape)
             else if (f.kneel) emission = EffectsView.GrudgePink * (0.18f + 0.18f * Mathf.Sin(time * 16));
             else if (f.shrug > 0 && f.armorHits > 0) emission = EffectsView.GrudgePink * (0.28f + 0.14f * Mathf.Sin(time * (f.shrug < 60 ? 24 : 7))); // Grudge shrugging it off (quicker as it wears off)
             else if (f.honeySlow > 0) emission = new Color(0.34f, 0.17f, 0.01f); // covered in her honey
@@ -3451,6 +3464,7 @@ namespace BrawlCircuit.View
 
         // The body flashing a colour `times` times over `frames` frames (GameLoop, from the sim's events): white twice as a
         // parry or a counter catches a blow, yellow twice as they're grabbed.
+        float struckFor; // frames since the blow they're frozen by landed
         float blinkLeft, blinkFrames = 1, blinkTimes = 1;
         Color blinkColor;
         public void Blink(Color c, int times, float frames)

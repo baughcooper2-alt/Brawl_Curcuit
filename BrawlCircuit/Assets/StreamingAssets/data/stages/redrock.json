@@ -337,11 +337,11 @@
     "back": {
       "near": 90,
       "far": 320,
-      "saturation": 0.82,
+      "saturation": 0.62,
       "contrast": 0.72,
-      "dim": 0.85,
-      "tone": "#c07a4c",
-      "crowd": 0.82,
+      "dim": 0.78,
+      "tone": "#96686a",
+      "crowd": 0.74,
       "soft": 0.7,
       "sky": 0.88
     },

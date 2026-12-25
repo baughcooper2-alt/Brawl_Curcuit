@@ -288,7 +288,7 @@ namespace BrawlCircuit
                 float a = inK * outK;
                 var dirIn = new Vector2(p.x < w / 2 ? -1 : 1, 0) * (1 - inK) * 60;
                 var r = new Rect(x + dirIn.x, y, cw, ch);
-                var pc = PortColor(port);
+                var pc = View.FighterView.SideColor(game.world, port);
                 var old = GUI.color;
                 GUI.color = new Color(1, 1, 1, a);
                 Fill(new Rect(r.x + 4, r.y + 5, r.width, r.height), new Color(0, 0, 0, 0.5f * a));

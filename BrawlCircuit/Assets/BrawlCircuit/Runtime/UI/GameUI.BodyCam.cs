@@ -61,8 +61,9 @@ namespace BrawlCircuit
             float white = scene.White(s);
             if (white > 0) Fill(all, new Color(1, 1, 1, white), false);
 
-            camText ??= new GUIStyle(GUI.skin.label) { font = Font.CreateDynamicFontFromOSFont(new[] { "Menlo", "Consolas", "Courier New" }, 20), fontSize = 20, alignment = TextAnchor.UpperRight, clipping = TextClipping.Overflow, wordWrap = false };
-            camCaption ??= new GUIStyle(GUI.skin.label) { fontSize = 26, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, clipping = TextClipping.Overflow };
+            // (the game's own fonts: one made from the system's drew the match clock's digits in place of every label)
+            camText ??= new GUIStyle(GUI.skin.label) { font = bodyFont, fontSize = 20, alignment = TextAnchor.UpperRight, clipping = TextClipping.Overflow, wordWrap = false };
+            camCaption ??= new GUIStyle(GUI.skin.label) { font = bodyFont, fontSize = 26, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, clipping = TextClipping.Overflow };
             var ink = new Color(0.92f, 0.96f, 0.97f, 0.92f);
             float m = h * 0.055f;
             int cs = 14 * 3600 + 7 * 60 + 31 + (int)s; // (a time on the clock, running)

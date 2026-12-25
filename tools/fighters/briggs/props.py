@@ -66,7 +66,7 @@ def tunnel(length=4.0, half=1.75, high=2.5):
     h, fl = Hard(), Hard()
     nx, na = 16, 15
     X = np.linspace(0, length, nx + 1)
-    ang = np.linspace(-0.05, 0.80, na + 1) * np.pi
+    ang = np.linspace(-0.05, 0.62, na + 1) * np.pi
     bump = r.uniform(-0.18, 0.18, (nx, na + 1))
     bump = np.concatenate([bump, bump[:1]])
     P = np.array([[(x + (0 if i in (0, nx) else 0.10 * np.sin(7 * i + 3 * j)), np.cos(a) * (half + bump[i, j]), max(-0.1, np.sin(a) * (high + bump[i, j]))) for j, a in enumerate(ang)] for i, x in enumerate(X)])
@@ -75,7 +75,7 @@ def tunnel(length=4.0, half=1.75, high=2.5):
         for j in range(na):
             a, b, c, d = P[i, j], P[i + 1, j], P[i + 1, j + 1], P[i, j + 1]
             for t in ((a, d, c), (a, c, b)) if (i + j) % 2 else ((a, d, b), (d, c, b)):
-                h.put(np.array(t), [[0, 1, 2]])
+                h.put(np.array(t), [[0, 2, 1]])                                 # (seen from inside)
     ny = 10
     Y = np.linspace(-half * 1.7, half, ny + 1)
     zz = r.uniform(-0.03, 0.03, (nx, ny + 1))
@@ -152,7 +152,7 @@ def rocky(p, n):
 
 def ground(p, n):
     c, h, r, m = STUFF['rock_plain'](p * 0.9 + 3, n)
-    return mix(c * A(0.86, 0.72, 0.62), C(58, 44, 40), 0.35 * smooth(0.45, 0.7, fbm(p * 2.2, 330, 3))), h, r, m
+    return mix(c * A(0.60, 0.33, 0.24), C(44, 26, 22), 0.35 * smooth(0.45, 0.7, fbm(p * 2.2, 330, 3))), h, r, m
 
 
 STUFF.update(vein=vein, vein_big=at_size(vein, 2.6), wall=rocky, floor=ground, timber=at_size(STUFF['wood'], 0.32), iron_big=at_size(STUFF['iron'], 0.5), lantern=lambda p, n: lamp(FIRE(0.45 + 0.5 * n[:, 2]), Z(p), F(p, 0.1), Z(p), np.ones(len(p), bool)))

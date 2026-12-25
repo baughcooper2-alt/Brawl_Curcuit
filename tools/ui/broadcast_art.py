@@ -214,7 +214,7 @@ def bug(net):
 # ---------------------------------------------------------------- the fighters' busts, cut to the panel's slant
 
 # where the face is on ui/kit/portraits/<id>.png (fractions): the centre it's framed on, and how much of it shows
-FACE = {'darwin': (.50, .43, .74), 'koko': (.455, .51, .70), 'echo': (.56, .57, .88), 'kaiser': (.56, .47, .80), 'grudge': (.52, .47, .82), 'kroakus': (.50, .45, .84)}
+FACE = {'darwin': (.50, .43, .74), 'koko': (.455, .51, .70), 'echo': (.56, .57, .88), 'kaiser': (.56, .47, .80), 'grudge': (.52, .47, .82), 'kroakus': (.50, .45, .84), 'briggs': (.50, .50, .88)}
 
 
 def busts():
@@ -339,6 +339,21 @@ def kunai(P, O, L, A):
     L([(11, 52), (5, 59)], 4.5)
 
 
+def crate(P, O, L, A):
+    """Briggs's ore crate, open at the top, somebody's boots sticking out of it."""
+    P((6, 26), (58, 26), (54, 61), (10, 61))
+    for y in (37, 49): L([(8, y), (56, y)], 2.6, 0)
+    L([(20, 27), (22, 60)], 2.6, 0); L([(44, 27), (42, 60)], 2.6, 0)
+    L([(24, 25), (21, 10)], 6.5); L([(40, 25), (44, 13)], 6.5)
+    P((12, 3), (25, 3), (25, 11), (12, 11)); P((40, 5), (54, 9), (52, 17), (39, 13))
+
+
+def rock(P, O, L, A):
+    """The boulder he rolls."""
+    P((20, 4), (43, 3), (58, 17), (62, 38), (50, 57), (27, 62), (8, 52), (2, 30), (8, 13))
+    L([(22, 14), (31, 25), (27, 36), (37, 45)], 3.4, 0); L([(31, 25), (45, 21)], 3, 0); L([(27, 36), (15, 41)], 3, 0)
+
+
 def dot(P, O, L, A): O(32, 32, 29)
 
 
@@ -403,7 +418,7 @@ def tile_art(name, size, cast, rise=34):
 HEX = (192, 166)
 HPAD = 30                            # room round it: a ring's glow, and a head standing over its top edge
 # how wide the fighter is drawn, its centre, and how far its foot sits under the hexagon's
-HEX_CAST = {'darwin': (212, 96, 6), 'koko': (206, 98, 2), 'echo': (190, 92, 12), 'kaiser': (160, 98, 8), 'grudge': (206, 94, 8), 'kroakus': (190, 94, 8)}
+HEX_CAST = {'darwin': (212, 96, 6), 'koko': (206, 98, 2), 'echo': (190, 92, 12), 'kaiser': (160, 98, 8), 'grudge': (206, 94, 8), 'kroakus': (190, 94, 8), 'briggs': (206, 96, 8)}
 
 
 def hexagon(inset=0):
@@ -466,7 +481,7 @@ if __name__ == '__main__':
             header(net)
             if net != 'plain': bug(net)
         busts()
-        for f, w in ((claws, 64), (honey, 64), (shield, 64), (waves, 96), (target, 64), (drone, 96), (blasters, 128), (arms, 128), (fist, 64), (brain, 64), (dot, 64), (crescent, 64), (kunai, 64)): icon(f.__name__, f, w)
+        for f, w in ((claws, 64), (honey, 64), (shield, 64), (waves, 96), (target, 64), (drone, 96), (blasters, 128), (arms, 128), (fist, 64), (brain, 64), (dot, 64), (crescent, 64), (kunai, 64), (crate, 64), (rock, 64)): icon(f.__name__, f, w)
     if ONLY in ('', 'home'):
         for t in TILES: tile(t)
         tile_art('play', TILES['play'], (('kaiser', 468, 268, 40), ('grudge', 612, 344, 34)), 48)

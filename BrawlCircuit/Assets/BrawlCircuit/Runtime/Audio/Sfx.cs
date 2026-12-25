@@ -450,6 +450,19 @@ namespace BrawlCircuit.Audio
                     case "kroCrash": Play(File("kroakus/crash"), 0.9f); break;
                     case "wallCling": case "wallLeap": Play(File("kroakus/wall"), 0.6f, e.type == "wallLeap" ? 1.2f : 1); break;
                     case "hook" when e.port >= 0 && e.port < w.fighters.Count && w.fighters[e.port].charId == "kroakus": Play(File("kroakus/chain_bite"), 0.8f); break;
+                    // Briggs: rock, iron and dynamite (his moves' own sounds are in briggs.json)
+                    case "briRumble": Play(Variant("briggs/dig"), 0.18f + 0.22f * (float)e.level, 0.9f); break;
+                    case "briBoom": Play(File("combat/hit_boom_1"), 0.9f); Play(File("briggs/rocks"), 0.5f); break;
+                    case "briPack": Play(File("briggs/rocks"), 0.6f, 1.2f); break;
+                    case "briPit": Play(File("briggs/rocks"), 0.7f, 0.85f); break;
+                    case "briStomp": Play(File("briggs/slam"), 0.6f); break;
+                    case "cartWreck": Play(File("briggs/crash"), 0.9f); break;
+                    case "cartTurn": Play(File("briggs/brake"), 0.55f); break;
+                    case "cartJump": Play(File("briggs/clang"), 0.45f, 1.25f); break;
+                    case "boulderOff": Play(File("briggs/slam"), 0.45f + 0.4f * (float)e.level, 1.15f - 0.25f * (float)e.level); break;
+                    case "cargoOut": Play(File("briggs/heave"), 0.7f); Play(File("briggs/clack"), 0.5f); break;
+                    case "burst" when e.id == "mineCart": Play(File("briggs/crash"), 0.85f); break;
+                    case "burst" when e.id == "boulder" || e.id != null && e.id.StartsWith("slide"): Play(File("briggs/shatter"), e.id == "boulder" || e.id == "slideBig" ? 0.85f : 0.4f); break;
                     // Kaiser: his bark, his goggles, the Marks, his gear and his drone
                     case "kaiserBark": case "kaiserBarkUp": Play(Variant("kaiser/bark"), 0.9f); break;
                     case "reconOn": Play(File("kaiser/nvg_on"), 0.6f); break;

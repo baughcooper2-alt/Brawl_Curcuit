@@ -345,7 +345,7 @@ namespace BrawlCircuit.View
                 }
                 var model = asset.Instantiate(holder);
                 body = model;
-                Mats.GlowParts(model); // its "glow_" parts drawn as light (Kaiser's goggle lenses and the beam they throw in recon)
+                Mats.GlowParts(model, def?.briggs != null ? new Color(1f, 0.93f, 0.72f, 0.055f) : (Color?)null); // its "glow_" parts drawn as light (Kaiser's goggle lenses and the beam they throw in recon)
                 foreach (var t in model.GetComponentsInChildren<Transform>(true))
                 {
                     string key = Clean(t.name);
@@ -649,7 +649,7 @@ namespace BrawlCircuit.View
                 foreach (var m in inst)
                 {
                     m.SetColor("_Rim", sig * rimAmt);
-                    m.SetColor("_Tint", sig);
+                    m.SetColor("_Tint", def?.briggs != null && m.name.StartsWith("BrawlCircuit/Unlit") ? Color.white : sig); // (his headlamp's light keeps its own colour)
                     m.SetFloat("_TintAmt", tintAmt);
                     m.SetFloat("_Hue", !skinned && altIndex > 0 ? 0.33f * altIndex : 0);
                     if (skin != null)

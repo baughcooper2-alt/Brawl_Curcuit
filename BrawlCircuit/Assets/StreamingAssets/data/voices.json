@@ -7,14 +7,16 @@
     "duddud": "duddud_spawn",
     "kaiser": "kaiser_spawn",
     "grudge": "grudge_spawn",
-    "kroakus": "kroakus_spawn"
+    "kroakus": "kroakus_spawn",
+    "briggs": "briggs_spawn"
   },
   "victory": {
     "darwin": "darwin_victory",
     "duddud": "duddud_victory",
     "kaiser": "kaiser_victory",
     "grudge": "grudge_victory",
-    "kroakus": "kroakus_victory"
+    "kroakus": "kroakus_victory",
+    "briggs": "briggs_victory"
   },
   "counter": {
     "darwin": [

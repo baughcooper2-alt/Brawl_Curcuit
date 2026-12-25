@@ -699,7 +699,149 @@ def kroakus(st, M, k):
     finish(st, k, [stones])
 
 
-ALL = dict(darwin=darwin, koko=koko, kaiser=kaiser, grudge=grudge, echo=echo, kroakus=kroakus)
+# --- Briggs: his own corner of the mine ----------------------------------------------------------------------------------------------------
+def briggs(st, M, k):
+    TIM, ROCK, IRON, GOLD_ = K(136, 92, 60), K(112, 90, 92), STEEL * 1.25, K(242, 178, 62)
+    rng = np.random.default_rng(11)
+    dirt = tiled(st, 'wall', 'plaster', K(96, 76, 78), .34, 3)
+    shell(st, dirt, None, tiled(st, 'roof', 'plaster', K(66, 52, 58), .4, 7), TIM * .8, IRON, k)
+
+    # trodden earth, gravel and gold dust in it
+    def ground(p):
+        x, y = p[:, 0] / m, p[:, 1] / m
+        P_ = np.stack([x, y, 0 * x], 1)
+        a, b, g = fbm(P_ * .9, 5, 4), fbm(P_ * 5, 6, 4), fbm(P_ * 24, 7, 3)
+        c = mix(np.broadcast_to(K(124, 92, 72), P_.shape), K(84, 62, 56), smooth(.35, .65, a)) * (.66 + .40 * b + .26 * g)[:, None]
+        peb = smooth(.66, .74, g)
+        c = mix(c, K(150, 130, 124), peb * .65)
+        c = mix(c, K(250, 196, 84), smooth(.80, .86, fbm(P_ * 31, 15, 2)) * smooth(.50, .62, a) * .9)
+        return c, .012 * (b - .5) + .006 * peb, .92 - .25 * peb
+    sheet(st, 'minefloor', 'Floor', ground, -(W2 + .3) * m, (W2 + .3) * m, -7.6 * m, 3.0 * m, 0, n=2048, h=1.0, gx=8, gy=8)
+
+    # the face he's working: hacked rock right across the back, the tunnel's mouth in it
+    MX, MZ = .15, 1.30                                                      # the mouth's middle; how wide and high
+    F = Field(A(-5.3, 1.95, -.08) * m, A(5.3, 3.25, 4.35) * m, .0100 if kit.QUICK else .0052, far=.03)
+    lo, hi = A(-5.35, 2.60, -.2) * m, A(5.35, 3.4, 4.45) * m
+    hole = lambda p: (np.maximum(np.abs(p[:, 0] / m - MX) - 1.28, p[:, 2] / m - 2.72) * m)          # (nothing but the tunnel here)
+    slab = Shape(lambda p: np.maximum(2.66 * m - p[:, 1], -hole(p)).astype(np.float32), lo - A(0, .7 * m, 0), hi)
+    F.add(slab, .006)
+    for i in range(90):                                                     # shoulders of rock standing out of it
+        x, z = rng.uniform(-5.0, 5.0), rng.uniform(.0, 4.2)
+        if abs(x - MX) < 1.75 and z < 3.15:
+            continue
+        s = A(rng.uniform(.30, .72), rng.uniform(.16, .40), rng.uniform(.26, .66)) * m
+        q = A(x, 2.72, z) * m
+        N_ = [norm(rng.normal(size=3)) for _ in range(13)]                   # each a block with flat sides
+        F.add(Shape(lambda p, q=q, s=s, N_=N_: ((np.max([(p - q) / s @ n for n in N_] + [np.linalg.norm((p - q) / s, axis=1) - .25], axis=0) - .80) * s.min()).astype(np.float32), q - s * 1.3, q + s * 1.3), .0015)
+
+    def face(p, n):
+        q = p / m
+        c = mix(np.broadcast_to(ROCK, p.shape), K(82, 64, 74), smooth(.40, .66, fbm(q * .8, 21, 4)))
+        c = mix(c, K(140, 112, 98), smooth(.55, .75, fbm(q * A(.5, .5, 3.2), 23, 3)) * .6)
+        v = np.abs(fbm(q * A(.75, .75, 1.1), 27, 4) - .5)                    # a seam of gold running through
+        return mix(c, GOLD_, smooth(.009, .003, v) * smooth(.46, .60, fbm(q * .7, 29, 3)))
+    rock = sculpted('Face', F, 20000, face, e=.014, seed=6, grain=1.1, crease=.8)
+    # inside the mouth: black, then a lantern a long way down
+    deep = picture(st, 'glow_deep', lambda u, v: mix(np.broadcast_to(K(24, 14, 16), (len(u), 3)), K(255, 176, 84), np.exp(-(((u - .56) / .20) ** 2 + ((v - .42) / .24) ** 2)) * .85) * (.75 + .5 * fbm(np.stack([u * 5, v * 6, 0 * u], 1), 3, 3))[:, None], 256, 256)
+    quad(st, 'Mouth', deep, (MX, 2.97, 1.34), 2.60, 2.80)
+    for s in (-1, 1):                                                       # the next set of timbers, further in
+        k.beam((MX + s * .98, 2.80, 0), (MX + s * .88, 2.80, 2.16), .17, .17, TIM * .55, WOOD)
+    k.beam((MX - 1.12, 2.80, 2.24), (MX + 1.12, 2.80, 2.24), .19, .19, TIM * .6, WOOD)
+    k.box((MX, 2.86, .10), (1.34, .10, .14), K(64, 46, 42), STONE, 0, .03)
+    # its timbers
+    for s in (-1, 1):
+        k.beam((MX + s * 1.36, 2.32, 0), (MX + s * 1.18, 2.32, 2.62), .27, .27, TIM, WOOD)
+        k.beam((MX + s * 1.22, 2.24, 1.95), (MX + s * .72, 2.24, 2.60), .15, .15, TIM * .85, WOOD)
+        k.box((MX + s * 1.33, 2.31, .42), (.17, .16, .05), IRON, METAL, 0)
+        k.box((MX + s * 1.20, 2.31, 2.25), (.17, .16, .05), IRON, METAL, 0)
+    k.beam((MX - 1.72, 2.30, 2.78), (MX + 1.72, 2.30, 2.74), .30, .30, TIM * 1.05, WOOD)
+    # the sign over it: a pick and a claw crossed on a plate
+    k.box((MX, 2.10, 2.80), (.62, .045, .29), IRON * .9, METAL, 0, .006)
+    k.box((MX, 2.06, 2.80), (.56, .03, .23), K(150, 46, 44), METAL, 0, .004)
+    for s in (-1, 1):
+        k.beam((MX - s * .34, 2.01, 2.64), (MX + s * .34, 2.01, 2.96), .055, .03, BRASS * 1.2, METAL, up=(0, 1, 0))
+    k.beam((MX - .42, 2.00, 2.90), (MX - .20, 2.00, 3.02), .05, .03, BRASS * 1.3, METAL, up=(0, 1, 0))
+    # track out of it, round to the left of the podium
+    pts = [A(MX - .10, 2.5, .05), A(MX - .35, 1.95, .05), A(MX - 1.05, 1.45, .05), A(MX - 1.95, 1.18, .05), A(MX - 3.1, 1.02, .05), A(MX - 5.6, .90, .05)]
+    P = np.array([(1 - t) ** 2 * a + 2 * t * (1 - t) * b + t * t * c for a, b, c in [((pts[i - 1] + pts[i]) / 2 if i > 1 else pts[0], pts[i], (pts[i] + pts[i + 1]) / 2 if i < len(pts) - 2 else pts[-1]) for i in range(1, len(pts) - 1)] for t in np.linspace(0, 1, 8)[:-1]] + [pts[-1]])
+    D = np.gradient(P, axis=0); D /= np.linalg.norm(D, axis=1)[:, None]
+    Nn = np.stack([-D[:, 1], D[:, 0], 0 * D[:, 0]], 1)
+    for s in (-.30, .30):
+        for a, b in zip(P + Nn * s, (P + Nn * s)[1:]):
+            k.beam(a, b, .055, .07, IRON * 1.3, METAL)
+    L_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
+    for t in np.arange(.15, L_[-1], .34):
+        i = min(int(np.searchsorted(L_, t)), len(P) - 1)
+        k.beam(P[i] - Nn[i] * .50 - A(0, 0, .035), P[i] + Nn[i] * .50 - A(0, 0, .035), .15, .05, TIM * rng.uniform(.6, .85), WOOD)
+    # his cart on it, heaped with gold
+    k.at((-2.95, 1.05, .10), -4)
+    for s in (-1, 1):
+        k.beam((-.72, s * .40, .72), (.72, s * .40, .72), .07, .82, IRON * .75, METAL, up=(0, s * -.24, 1))
+        k.box((0, s * .53, 1.10), (.84, .045, .05), K(150, 72, 46), METAL, 0)
+        for x in (-.48, .48):
+            k.tube((x, s * .34, .20), (x, s * .45, .20), .20, IRON * 1.1, METAL, 18)
+            k.tube((x, s * .44, .20), (x, s * .49, .20), .07, BRASS, METAL, 10)
+        for x in (-.5, 0, .5):
+            k.beam((x, s * .375, .36), (x, s * .56, 1.08), .07, .03, K(150, 72, 46), METAL, up=(0, s, 0))
+        k.beam((s * .70, -.40, .72), (s * .70, .40, .72), .07, .80, IRON * .7, METAL, up=(s * -.12, 0, 1))
+        k.box((s * .80, 0, 1.10), (.05, .56, .05), K(150, 72, 46), METAL, 1)
+    k.box((0, 0, .34), (.78, .36, .06), IRON * .6, METAL, 0)
+    k.at()
+    G = Field(A(-5.2, .1, 0) * m, A(4.9, 2.5, 1.75) * m, .0090 if kit.QUICK else .0046, far=.02)
+
+    def nugget(x, y, z, r):
+        q = A(x, y, z) * m
+        N_ = [norm(rng.normal(size=3)) for _ in range(16)]
+        G.add(Shape(lambda p, q=q, r=r * m, N_=N_: np.maximum(np.max([(p - q) @ n for n in N_], axis=0) - r * .80, np.linalg.norm(p - q, axis=1) - r * 1.12).astype(np.float32), q - r * 1.15 * m, q + r * 1.15 * m), .002)
+    for x, y, z, r in ((-3.35, 1.05, 1.18, .30), (-2.85, .95, 1.24, .34), (-2.45, 1.15, 1.17, .27), (-3.0, 1.28, 1.40, .26), (-2.62, 1.30, 1.34, .22), (-3.55, 1.22, 1.14, .20),
+                       (3.42, 1.70, 1.34, .42), (-4.35, 1.95, .16, .24), (-3.95, 2.1, .12, .17), (2.15, 2.0, .15, .20), (4.55, 1.05, .13, .19)):
+        nugget(x, y, z, r)
+    gold = sculpted('Gold', G, 6000, lambda p, n: mix(np.broadcast_to(GOLD_, p.shape), K(255, 226, 132), smooth(.2, .8, n[:, 2]) * .7), e=.009, seed=9, grain=1.4, crease=.7, wet=.30)
+    # the biggest one he ever found, on its own crate; dynamite, tools
+    crate(k, (3.45, 1.75, 0), .95, TIM, 9, IRON)
+    crate(k, (4.55, 1.95, 0), .85, TIM * .9, -8, IRON)
+    crate(k, (4.45, 2.0, .86), .62, TIM * 1.05, 14, IRON)
+
+    def sticks(x, y, z, a=0.0):
+        k.at((x, y, z), a)
+        for i, (u, w) in enumerate(((-.13, 0), (0, 0), (.13, 0), (-.065, .115), (.065, .115), (0, .23))):
+            k.tube((u, -.20, .07 + w), (u, .20, .07 + w), .064, K(196, 52, 44), CLOTH, 12)
+            k.tube((u, -.205, .07 + w), (u, -.215, .07 + w), .045, K(226, 200, 160), CLOTH, 10)
+        k.box((0, 0, .17), (.21, .045, .17), K(214, 186, 130), CLOTH, 0, .02)
+        k.tube((0, -.2, .32), (.06, -.34, .46), .012, K(230, 214, 170), CLOTH, 5)
+        k.at()
+    sticks(4.42, 1.80, 1.50, 12); sticks(2.55, 1.35, 0, -20); sticks(3.02, 1.02, 0, 24)
+    for x, a in ((-4.80, 6), (-4.45, -5)):                                  # picks leaning on the wall
+        k.beam((x, 1.75, .04), (x + .10, 2.30, 1.55), .055, .055, TIM * 1.1, WOOD)
+        k.beam((x - .34, 2.20, 1.40), (x + .10, 2.30, 1.58), .08, .06, IRON * 1.5, METAL, up=(0, 1, 0))
+        k.beam((x + .10, 2.30, 1.58), (x + .54, 2.34, 1.42), .08, .06, IRON * 1.5, METAL, up=(0, 1, 0))
+    # crystals growing out of the rock, taking his colour
+    for x, z, n, a0 in ((-4.6, 2.9, 6, .1), (-2.35, 3.30, 5, -.2), (2.55, 3.05, 6, .2), (4.75, 3.15, 5, -.1)):
+        for i in range(n):
+            t = a0 + (i / (n - 1) - .5) * 2.2
+            L = rng.uniform(.30, .62)
+            d = norm(A(np.sin(t), -.75, np.cos(t) * .8))
+            o = A(x, 2.55, z)
+            r = L * .17
+            u = norm(np.cross(d, A(0, 0, 1))); w = np.cross(u, d)
+            R0 = [o + (u * np.cos(q) + w * np.sin(q)) * r for q in np.arange(6) * np.pi / 3]
+            R1 = [q_ + d * L * .72 for q_ in R0]
+            V = [q_ * m for q_ in R0 + R1 + [o + d * L]]
+            st.plain('Crystals', M['cyan'], V, [(j, (j + 1) % 6, 6 + (j + 1) % 6, 6 + j) for j in range(6)] + [(6 + j, 6 + (j + 1) % 6, 12) for j in range(6)])
+    # miners' lanterns along a cord
+    hang = [A(-4.4, 1.3, 3.42), A(-2.0, 1.7, 3.30), A(1.95, 1.7, 3.30), A(4.1, 1.3, 3.42)]
+    for q in hang:
+        k.tube(q + A(0, 0, .30), (q[0], q[1], HT), .014, DARK, METAL, 6)
+        k.tube(q + A(0, 0, .16), q + A(0, 0, .30), .17, IRON, METAL, 16, .05)
+        k.tube(q - A(0, 0, .20), q - A(0, 0, .15), .15, IRON, METAL, 16)
+        for i in range(4):
+            t = np.pi / 4 + i * np.pi / 2
+            k.tube(q + A(.14 * np.cos(t), .14 * np.sin(t), -.16), q + A(.14 * np.cos(t), .14 * np.sin(t), .17), .012, IRON, METAL, 5)
+        drum(st, 'Lamps', M['bulb'], tuple(q - A(0, 0, .14)), .10, .30, 14)
+    finish(st, k, [rock, gold])
+
+
+ALL = dict(darwin=darwin, koko=koko, kaiser=kaiser, grudge=grudge, echo=echo, kroakus=kroakus, briggs=briggs)
 
 
 def build(who, st, M, pic, quick):

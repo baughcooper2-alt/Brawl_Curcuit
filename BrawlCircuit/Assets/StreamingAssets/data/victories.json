@@ -438,6 +438,79 @@
      ]
     }
    ]
+  },
+  "briggs": {
+   "title": "Champion",
+   "winsAt": 0.8,
+   "end": 2.6,
+   "enterUntil": 0,
+   "clips": [
+    {
+     "t": 0,
+     "clip": "Briggs_Trophy",
+     "fade": 1
+    },
+    {
+     "t": 2.1,
+     "clip": "Briggs_TrophyHold",
+     "loop": true,
+     "fade": 6
+    }
+   ],
+   "props": [
+    {
+     "id": "trophy",
+     "scale": 0.135,
+     "phases": [
+      {
+       "t": 0,
+       "bone": "hand.r",
+       "pos": [
+        -0.0375,
+        0.0805,
+        0.0301
+       ],
+       "rot": [
+        -25.82,
+        -157.49,
+        127.98
+       ]
+      }
+     ]
+    }
+   ],
+   "events": [
+    {
+     "t": 0.8,
+     "fx": "confetti",
+     "n": 34,
+     "at": [
+      -0.8,
+      0.45,
+      0
+     ]
+    },
+    {
+     "t": 0.8,
+     "fx": "confetti",
+     "n": 34,
+     "at": [
+      0.8,
+      0.45,
+      0
+     ]
+    },
+    {
+     "t": 0.8,
+     "fx": "sparkles",
+     "bone": "hand.r",
+     "at": [
+      0,
+      0.25,
+      0
+     ]
+    }
+   ]
   }
  }
 }

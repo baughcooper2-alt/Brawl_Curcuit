@@ -66,6 +66,14 @@
       "flood": "#FFF0D6",
       "rim": "#9CFF8A",
       "room": "kroakus"
+    },
+    "briggs_mine": {
+      "name": "Briggs's Mine",
+      "cyan": "#6FE9FF",
+      "gold": "#FFB03A",
+      "flood": "#FFE2BC",
+      "rim": "#FFB45A",
+      "room": "briggs"
     }
   },
   "fighters": {
@@ -106,6 +114,13 @@
     },
     "kroakus": {
       "environment": "kroakus_dojo",
+      "entrance": "tauntUp",
+      "fidget": "tauntSide",
+      "ready": "tauntUp",
+      "emote": "tauntDown"
+    },
+    "briggs": {
+      "environment": "briggs_mine",
       "entrance": "tauntUp",
       "fidget": "tauntSide",
       "ready": "tauntUp",

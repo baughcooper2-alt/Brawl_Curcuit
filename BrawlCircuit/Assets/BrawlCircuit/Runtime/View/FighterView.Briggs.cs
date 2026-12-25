@@ -54,6 +54,17 @@ namespace BrawlCircuit.View
             return true;
         }
 
+        // The middle of the body as it's drawn now (world space): what a ball of rock is packed round.
+        public static bool MiddleOf(int port, out Vector3 at)
+        {
+            at = default;
+            var v = port >= 0 && port < onStage.Length ? onStage[port] : null;
+            Transform hips = v?.Bone("hips"), chest = v?.Bone("chest") ?? v?.Bone("head");
+            if (hips == null || chest == null) return false;
+            at = (hips.position + chest.position) * 0.5f;
+            return true;
+        }
+
         void CrateRestore()
         {
             if (crateSpine != null) { crateSpine.localScale = crateSpineScale; crateSpine = null; }

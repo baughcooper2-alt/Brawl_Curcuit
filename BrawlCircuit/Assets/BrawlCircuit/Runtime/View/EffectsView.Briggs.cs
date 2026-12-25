@@ -306,12 +306,13 @@ namespace BrawlCircuit.View
                 s.ballLeft = 0;
                 return;
             }
-            float vh = (float)GameData.Character(v.charId).height, r = Mathf.Min(vh, h * 1.1f) * 0.43f, x = (float)v.x;
+            float vh = (float)GameData.Character(v.charId).height, r = Mathf.Min(vh, h * 1.4f) * 0.52f, x = (float)v.x, y = (float)v.y + vh * 0.47f;
+            if (FighterView.MiddleOf(v.port, out var mid)) { var c = s.ball.go.transform.parent != null ? s.ball.go.transform.parent.InverseTransformPoint(mid) : mid; x = c.x; y = c.y; } // (round where they're drawn)
             if (!s.ball.go.activeSelf) { s.ball.go.SetActive(true); s.ball.size = 0.15f; s.ball.x = x; }
             s.ball.size = Mathf.Min(1, s.ball.size + 0.16f);
             s.ball.turn -= (x - s.ball.x) / r * Mathf.Rad2Deg;
             s.ball.x = x;
-            s.ball.go.transform.localPosition = new Vector3(x, (float)v.y + vh * 0.47f, 0);
+            s.ball.go.transform.localPosition = new Vector3(x, y, 0);
             s.ball.go.transform.localRotation = Quaternion.Euler(0, 0, s.ball.turn);
             s.ball.go.transform.localScale = Vector3.one * r * Mathf.SmoothStep(0, 1, s.ball.size);
             if (!holds && w.frame % 3 == 0) Clods(x, (float)v.y, 2, 5, Vector2.zero);

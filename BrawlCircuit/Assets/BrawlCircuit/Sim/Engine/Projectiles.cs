@@ -775,6 +775,11 @@ namespace BrawlCircuit.Sim
                             }
                             break;
                         }
+                    if (def.round && !p.dead) // into a wall: it breaks there
+                    {
+                        double r = def.r * p.big;
+                        if (p.vx != 0 && SimWorld.SolidAt(stage, p.x + SimMath.Sign(p.vx) * r, p.y + r)) { p.dead = true; Burst(w, p, def, p.y); continue; }
+                    }
                     if (def.wander > 0 && !p.dead) Wander(w, stage, p, def, onFloor); // (Rick's Mr. Meeseeks)
                     if (def.turret != null && p.landed && !p.dead) Turret(w, p, def);
                     // rolling to a stop on the floor (Ralph's kart): stopped, it lies there as its item (RemoveDead)

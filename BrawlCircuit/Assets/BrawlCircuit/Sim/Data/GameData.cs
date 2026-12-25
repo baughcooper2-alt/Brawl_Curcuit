@@ -331,7 +331,7 @@ namespace BrawlCircuit.Sim
     // Carrying a grabbed opponent overhead (Beast Boy's gorilla, like Donkey Kong's cargo carry): from `from`,
     // he walks (speed / accel) and hops (jump) with them; a flick of the stick back or up, or the right stick, throws
     // that way, Attack / Grab / Special throws forward (overhead with the stick up). At `max` he throws forward anyway.
-    public class CarrySpec { public int from, max; public double speed, accel, jump; public string forward, back, up; }
+    public class CarrySpec { public int from, max; public double speed, accel, jump; public string forward, back, up, down; }
     // A thrown cube that lands stays where it landed as a solid block (WALL-E's trash cube): w x h, life frames.
     public class BlockSpec { public double w, h; public int life; }
     // Rock Lee's ankle weights: dropped (a move's "weightsOff" event), he's `haste` faster for `frames` frames
@@ -891,7 +891,7 @@ namespace BrawlCircuit.Sim
                 m.carry = new CarrySpec
                 {
                     from = Json.Int(ca, "from", 8), max = Json.Int(ca, "max", 120), speed = Json.Num(ca, "speed", 1), accel = Json.Num(ca, "accel", 0.15),
-                    jump = Json.Num(ca, "jump"), forward = Json.Str(ca, "forward"), back = Json.Str(ca, "back"), up = Json.Str(ca, "up"),
+                    jump = Json.Num(ca, "jump"), forward = Json.Str(ca, "forward"), back = Json.Str(ca, "back"), up = Json.Str(ca, "up"), down = Json.Str(ca, "down"),
                 };
             var vhd = Json.Arr(o, "victimHide");
             if (vhd != null && vhd.Count == 2) { m.victimHide = true; m.victimHideFrom = (int)(double)vhd[0]; m.victimHideTo = (int)(double)vhd[1]; }
@@ -1075,6 +1075,7 @@ namespace BrawlCircuit.Sim
         public string sound;   // a sound that plays from when it appears until it's gone (the box's music)
         public double spawnY;  // as a burst: this far above where the thing that burst was (the Marionette springing out of his box)
         public BlockSpec block; // a `sits` projectile that lands turns into this solid block (WALL-E's trash cube)
+        public bool round;     // x, y is where it touches the floor and it stands `r` up from there (Briggs's boulders and carts); it breaks on walls
         public bool rolls;     // a `sits` projectile that keeps going along the floor once it lands (Donny's four-wheeler)
         public int bounces;    // bounces this many times off the stage floor before it breaks (WALL-E's trash cube)
         public bool hitsAll;   // hits anyone, its thrower and his team too, from age armAt on (Donny's mines)
@@ -1524,6 +1525,52 @@ namespace BrawlCircuit.Sim
             return k;
         }
     }
+    // Briggs's kit (Engine/Briggs.cs says what each is for).
+    public class BriggsSpec
+    {
+        public BoulderSpec boulder;
+        public CartSpec cart;
+        public BurrowSpec burrow;
+        public CargoSpec cargo;
+        public SinkSpec sink;
+        public string ballMove;     // view: this throw's victim is packed into a ball of rock from ballFrom on
+        public int ballFrom;
+        public static BriggsSpec From(object o)
+        {
+            if (o == null) return null;
+            object b = Json.Obj(o, "boulder"), c = Json.Obj(o, "cart"), u = Json.Obj(o, "burrow"), g = Json.Obj(o, "cargo"), s = Json.Obj(o, "sink"), l = Json.Obj(o, "ball");
+            return new BriggsSpec
+            {
+                boulder = new BoulderSpec
+                {
+                    ready = Json.Int(b, "ready"), hold = Json.Int(b, "hold"), shot = Json.Str(b, "shot"), move = Json.Str(b, "move"), off = Json.Str(b, "off"), push = Json.Num(b, "push"), gap = Json.Num(b, "gap"),
+                    size = Json.Num(b, "size", 1), power = Json.Num(b, "power", 1), grow = Json.Num(b, "grow", 100), slow = Json.Num(b, "slow"), fast = Json.Num(b, "fast"),
+                },
+                cart = new CartSpec
+                {
+                    ready = Json.Int(c, "ready"), frames = Json.Int(c, "frames"), move = Json.Str(c, "move"), outMove = Json.Str(c, "out"), crash = Json.Str(c, "crash"), shot = Json.Str(c, "shot"),
+                    speed = Json.Num(c, "speed"), accel = Json.Num(c, "accel"), jump = Json.Num(c, "jump"),
+                },
+                burrow = new BurrowSpec
+                {
+                    ready = Json.Int(u, "ready"), land = Json.Int(u, "land"), frames = Json.Int(u, "frames"), min = Json.Int(u, "min"), speed = Json.Num(u, "speed"),
+                    move = Json.Str(u, "move"), outMove = Json.Str(u, "out"), dive = Json.Str(u, "dive"), landMove = Json.Str(u, "landMove"),
+                },
+                cargo = new CargoSpec { move = Json.Str(g, "move"), floor = Json.Int(g, "base"), max = Json.Int(g, "max"), perPercent = Json.Num(g, "perPercent"), armor = Json.Num(g, "armor") },
+                sink = new SinkSpec { move = Json.Str(s, "move"), from = Json.Int(s, "from"), to = Json.Int(s, "to"), reach = Json.Num(s, "reach"), pull = Json.Num(s, "pull") },
+                ballMove = Json.Str(l, "move"), ballFrom = Json.Int(l, "from"),
+            };
+        }
+    }
+    // Neutral special: out of the floor at `ready`; pushed at `push` for up to `hold` frames, its near side `gap` ahead of him; `size` x as big and `power` x
+    // as hard after `grow` units of floor; let go, it rolls at slow..fast by how big it is.
+    public class BoulderSpec { public int ready, hold; public double push, gap, size, power, grow, slow, fast; public string shot, move, off; }
+    public class CartSpec { public int ready, frames; public double speed, accel, jump; public string move, outMove, crash, shot; }
+    public class BurrowSpec { public int ready, land, frames, min; public double speed; public string move, outMove, dive, landMove; }
+    // Up throw: they're in the crate for floor + perPercent x their damage (max at most); a hit of `armor` or less doesn't shake them out.
+    public class CargoSpec { public string move; public int floor, max; public double perPercent, armor; }
+    public class SinkSpec { public string move; public int from, to; public double reach, pull; }
+
     // View: a move that swings the chain. Its end goes from a0 to a1 degrees (0 ahead of him; up over his head, or flat round him) between
     // two frames, r out from the hand, let out over the first `grow` frames; `tip`: what's on the end.
     public class ChainArc { public double from, to, a0, a1, r, grow; public bool flat; public string tip; }
@@ -1608,6 +1655,7 @@ namespace BrawlCircuit.Sim
         public ClimbSpec climb;
         public LungeSpec lunge;
         public KroakusSpec kroakus;                          // Master Kroakus's kit (Engine/Kroakus.cs; null for everyone else)
+        public BriggsSpec briggs;                            // Briggs's kit (Engine/Briggs.cs; null for everyone else)
         public BarrageSpec barrage;
         public double crawlSpeed;                            // >0: crouched, the stick crawls him along this fast (Darwin)
         public int hatRespawn = 300;                         // frames a hat item that broke or left the stage takes to drop back on
@@ -1725,7 +1773,7 @@ namespace BrawlCircuit.Sim
                         inert = Json.Bool(kv.Value, "inert"), sits = Json.Bool(kv.Value, "sits"), fuse = Json.Bool(kv.Value, "fuse"), sound = Json.Str(kv.Value, "sound"), spawnY = Json.Num(kv.Value, "spawnY"),
                         block = Json.Obj(kv.Value, "block") is object bk ? new BlockSpec { w = Json.Num(bk, "w"), h = Json.Num(bk, "h"), life = Json.Int(bk, "life") } : null,
                         cloneMove = Json.Str(kv.Value, "cloneMove"), untilFrame = Json.Int(kv.Value, "untilFrame"), cloneStage = Json.Int(kv.Value, "cloneStage"),
-                        rolls = Json.Bool(kv.Value, "rolls"), bounces = Json.Int(kv.Value, "bounces"), hitsAll = Json.Bool(kv.Value, "hitsAll"), armAt = Json.Int(kv.Value, "armAt"),
+                        rolls = Json.Bool(kv.Value, "rolls"), round = Json.Bool(kv.Value, "round"), bounces = Json.Int(kv.Value, "bounces"), hitsAll = Json.Bool(kv.Value, "hitsAll"), armAt = Json.Int(kv.Value, "armAt"),
                         powerPerSec = Json.Num(kv.Value, "powerPerSec", 0.4), speedPerSec = Json.Num(kv.Value, "speedPerSec", 0.35), grow = Json.Bool(kv.Value, "grow"),
                         runBack = Json.Num(kv.Value, "runBack"), afterBounce = Json.Num(kv.Value, "afterBounce", 1),
                         rehitEvery = Json.Int(kv.Value, "rehitEvery"), shrink = Json.Num(kv.Value, "shrink"), pad = Json.Num(kv.Value, "pad"),
@@ -1904,6 +1952,7 @@ namespace BrawlCircuit.Sim
             c.shrug = ShrugSpec.From(Json.Obj(o, "shrug"));
             c.climb = ClimbSpec.From(Json.Obj(o, "climb"));
             c.kroakus = KroakusSpec.From(Json.Obj(o, "kroakus"));
+            c.briggs = BriggsSpec.From(Json.Obj(o, "briggs"));
             c.lunge = LungeSpec.From(Json.Obj(o, "lunge"));
             c.barrage = BarrageSpec.From(Json.Obj(o, "barrage"));
             c.hatRespawn = Json.Int(o, "hatRespawn", 300);

@@ -422,7 +422,7 @@ namespace BrawlCircuit.EditorTools
                     }
                 }
                 Debug.Log("[UIShots] controller " + hid.layout + " " + hid.GetType().Name + " key " + BrawlCircuit.GameInput.Controllers.DeviceKey(hid));
-                var who = new[] { "darwin", "duddud", "kaiser", "grudge", "echo", "kroakus" };
+                var who = new[] { "darwin", "duddud", "kaiser", "grudge", "echo", "kroakus", "briggs" };
                 int good = 0, bad = 0;
                 for (int n = 0; n <= who.Length; n++)
                 {
@@ -848,7 +848,7 @@ namespace BrawlCircuit.EditorTools
                 Set("custTab", 0);
                 yield return On(null, "skin0", 0.4f);
                 yield return Shot("cust_koko");
-                foreach (var id in new[] { "kaiser", "echo", "kroakus" })
+                foreach (var id in new[] { "kaiser", "echo", "kroakus", "briggs" })
                 {
                     yield return On(id, "skin0", 1.6f);
                     yield return Shot("cust_room_" + id);

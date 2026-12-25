@@ -47,6 +47,7 @@ namespace BrawlCircuit.Sim
         public double x, y, prevX, prevY, vx, vy;
         public double power = 1; // damage multiplier: a charged throw (the Lego man's arm) hits harder
         public double big = 1;   // hit size multiplier (Koko's overcharged shots)
+        public double rolled;    // how much floor Briggs's boulder has covered
         public double nx, ny;    // the surface it's stuck to faces this way (Jonesy's traps and bounce pads; 0, 0: none)
         public double span;      // ...and covers it this far either side of its centre, along the surface (0: a point)
         public int trig = -1;    // a trap that springs (Jonesy's spikes): the age it was set off at (-1: waiting)
@@ -1821,6 +1822,7 @@ namespace BrawlCircuit.Sim
                 }
                 if (def.climb != null) GrudgeMoved(f, def, stage, res);
                 if (def.kroakus != null) KroakusMoved(f, def, res);
+                if (def.briggs != null) BriggsMoved(f, def, res);
             }
             return def;
         }

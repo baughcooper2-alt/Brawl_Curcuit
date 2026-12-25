@@ -413,6 +413,73 @@
         0.0
       ],
       "goodSide": 1
+    },
+    "briggs": {
+      "file": "assets/models/briggs.glb",
+      "rig": "briggs",
+      "fit": 1,
+      "look": "painted",
+      "tintAmt": 0,
+      "rimAmt": 0.8,
+      "credit": "Original Brawl Circuit fighter (built from the owner's key art by tools/fighters/briggs)",
+      "strides": {
+        "walkSlow": 0.687,
+        "walk": 0.578,
+        "run": 1.1,
+        "dash": 1.1
+      },
+      "keepLunge": [
+        "bair",
+        "boulderOff",
+        "boulderPush",
+        "breaker",
+        "breakerThrow",
+        "bthrow",
+        "burrowDive",
+        "burrowLand",
+        "burrowOut",
+        "burrowRun",
+        "cargoBack",
+        "cargoDown",
+        "cargoForward",
+        "cargoUp",
+        "cartCrash",
+        "cartOut",
+        "cartRide",
+        "dair",
+        "dashAttack",
+        "dashGrab",
+        "drillLand",
+        "dsmash",
+        "dspecial",
+        "dthrow",
+        "dtilt",
+        "fair",
+        "fsmash",
+        "fthrow",
+        "ftilt",
+        "grab",
+        "jab1",
+        "jab2",
+        "jab3",
+        "nair",
+        "nspecial",
+        "pivotGrab",
+        "pummel",
+        "sspecial",
+        "super1",
+        "super2",
+        "uair",
+        "usmash",
+        "uspecial",
+        "uthrow",
+        "utilt"
+      ],
+      "ledgeShift": [
+        1.0,
+        0.0
+      ],
+      "goodSide": 1
     }
   },
   "rigs": {
@@ -2519,6 +2586,299 @@
         "tauntLeft": [
           "Kroakus_EmoteLeft_Fly",
           0.4762
+        ]
+      }
+    },
+    "briggs": {
+      "anims": null,
+      "rootBone": "hips",
+      "states": {
+        "idle": "Briggs_Idle",
+        "idleFidget": "Briggs_IdleFidget",
+        "walkSlow": "Briggs_Walk",
+        "walk": "Briggs_Jog",
+        "run": "Briggs_Run",
+        "dash": "Briggs_Run",
+        "initialDash": "Briggs_InitialDash",
+        "dashTurn": "Briggs_DashTurn",
+        "skid": "Briggs_Skid",
+        "runTurn": "Briggs_RunTurn",
+        "turn": "Briggs_Turn",
+        "crawl": "Briggs_Crawl",
+        "walkBack": "Briggs_WalkBack",
+        "crouchDown": "Briggs_CrouchDown",
+        "crouch": "Briggs_Crouch",
+        "crouchUp": "Briggs_CrouchUp",
+        "jumpSquat": "Briggs_JumpSquat",
+        "air": "Briggs_Air",
+        "fall": "Briggs_Fall",
+        "fastFall": "Briggs_FastFall",
+        "djump": "Briggs_DoubleJump",
+        "land": "Briggs_Land",
+        "landFallSpecial": "Briggs_LandHard",
+        "fallSpecial": "Briggs_FallSpecial",
+        "airDodge": "Briggs_AirDodge",
+        "shieldOn": "Briggs_ShieldOn",
+        "shield": "Briggs_Shield",
+        "shieldOff": "Briggs_ShieldOff",
+        "shieldHit": "Briggs_ShieldHit",
+        "shieldBreak": "Briggs_ShieldBreak",
+        "dizzy": "Briggs_Dizzy",
+        "parry": "Briggs_Parry",
+        "spotDodge": "Briggs_SpotDodge",
+        "roll": "Briggs_Roll",
+        "rollBack": "Briggs_RollBack",
+        "hit": "Briggs_Hit",
+        "hitHeavy": "Briggs_HitHeavy",
+        "hitFront": "Briggs_Hit",
+        "hitBack": "Briggs_HitBack",
+        "hitAbove": "Briggs_HitAbove",
+        "hitBelow": "Briggs_HitBelow",
+        "hitAir": "Briggs_HitAir",
+        "hitStagger": "Briggs_HitStagger",
+        "launch": "Briggs_Launch",
+        "tumble": "Briggs_Tumble",
+        "thrown": "Briggs_Thrown",
+        "captured": "Briggs_Captured",
+        "capturedHit": "Briggs_CapturedHit",
+        "catchCut": "Briggs_CatchCut",
+        "captureCut": "Briggs_CaptureCut",
+        "stuck": "Briggs_Stuck",
+        "lieDown": "Briggs_LieDown",
+        "lie": "Briggs_Lie",
+        "lieFaceDown": "Briggs_LieFaceDown",
+        "getUp": "Briggs_GetUp",
+        "getUpDown": "Briggs_GetUpDown",
+        "getUpTrip": "Briggs_GetUpTrip",
+        "tech": "Briggs_Tech",
+        "techRoll": "Briggs_TechRoll",
+        "techRollBack": "Briggs_TechRollBack",
+        "grabHold": "Briggs_GrabHold",
+        "hang": "Briggs_LedgeHang",
+        "ledgeWait": "Briggs_LedgeHang",
+        "ledgeCatch": "Briggs_LedgeCatch",
+        "ledgeGetup": "Briggs_LedgeGetup",
+        "ledgeRoll": "Briggs_LedgeRoll",
+        "ledgeJump": "Briggs_LedgeJump",
+        "ledgeTrumped": "Briggs_LedgeTrumped",
+        "respawn": "Briggs_Respawn",
+        "carry": "Briggs_Carry",
+        "carryWalk": "Briggs_CarryWalk",
+        "carryAir": "Briggs_CarryAir",
+        "clap": "Briggs_Clap"
+      },
+      "moves": {
+        "jab1": [
+          "Briggs_Jab1_RightSwipe",
+          0.2727
+        ],
+        "jab2": [
+          "Briggs_Jab2_LeftSwipe",
+          0.25
+        ],
+        "jab3": [
+          "Briggs_Jab3_BothClaws",
+          0.25
+        ],
+        "dashAttack": [
+          "Briggs_DashAttack_Shoulder",
+          0.2083
+        ],
+        "ftilt": [
+          "Briggs_ForwardTilt_WideSweep",
+          0.2895
+        ],
+        "utilt": [
+          "Briggs_UpTilt_Scoop",
+          0.2368
+        ],
+        "dtilt": [
+          "Briggs_DownTilt_GroundScrape",
+          0.2647
+        ],
+        "fsmash": [
+          "Briggs_ForwardSmash_RailBat",
+          0.3438
+        ],
+        "usmash": [
+          "Briggs_UpSmash_DynamiteToss",
+          0.2742
+        ],
+        "dsmash": [
+          "Briggs_DownSmash_Sinkhole",
+          0.4516
+        ],
+        "nair": [
+          "Briggs_NeutralAir_BigSpin",
+          0.1667
+        ],
+        "fair": [
+          "Briggs_ForwardAir_Overhead",
+          0.32
+        ],
+        "bair": [
+          "Briggs_BackAir_CrateSwing",
+          0.2826
+        ],
+        "uair": [
+          "Briggs_UpAir_BothUp",
+          0.2143
+        ],
+        "dair": [
+          "Briggs_DownAir_Drill",
+          0.2273
+        ],
+        "grab": [
+          "Briggs_Grab_ClawTrap",
+          0.2105
+        ],
+        "dashGrab": [
+          "Briggs_DashGrab_ClawTrap",
+          0.2391
+        ],
+        "pivotGrab": [
+          "Briggs_PivotGrab_ClawTrap",
+          0.2381
+        ],
+        "pummel": [
+          "Briggs_Pummel_RockDrill",
+          0.3846
+        ],
+        "fthrow": [
+          "Briggs_ForwardThrow_RockBall",
+          0.5167
+        ],
+        "bthrow": [
+          "Briggs_BackThrow_CartKick",
+          0.5
+        ],
+        "uthrow": [
+          "Briggs_UpThrow_IntoTheCrate",
+          0.3333
+        ],
+        "cargoForward": [
+          "Briggs_CargoForward_TurnOut",
+          0.2826
+        ],
+        "cargoBack": [
+          "Briggs_CargoBack_Flop",
+          0.3676
+        ],
+        "cargoDown": [
+          "Briggs_CargoDown_Underground",
+          0.69
+        ],
+        "cargoUp": [
+          "Briggs_CargoUp_Detonator",
+          0.5455
+        ],
+        "dthrow": [
+          "Briggs_DownThrow_Plant",
+          0.38
+        ],
+        "getupAttack": [
+          "Briggs_GetUpAttack_ClawSpin",
+          0.3478
+        ],
+        "getupAttackDown": [
+          "Briggs_GetUpAttackDown_ClawSpin",
+          0.3478
+        ],
+        "getupAttackTrip": [
+          "Briggs_GetUpAttackTrip_ClawSpin",
+          0.325
+        ],
+        "ledgeAttack": [
+          "Briggs_LedgeAttack_ClawSweep",
+          0.4464
+        ],
+        "nspecial": [
+          "Briggs_Boulder_TearOut",
+          0.4
+        ],
+        "boulderPush": [
+          "Briggs_Boulder_Push",
+          0.0417
+        ],
+        "boulderOff": [
+          "Briggs_Boulder_LetGo",
+          0.1471
+        ],
+        "sspecial": [
+          "Briggs_Minecart_HopIn",
+          0.55
+        ],
+        "cartRide": [
+          "Briggs_Minecart_Ride",
+          0.05
+        ],
+        "cartOut": [
+          "Briggs_Minecart_Vault",
+          0.1
+        ],
+        "cartCrash": [
+          "Briggs_Minecart_Crash",
+          0.0217
+        ],
+        "uspecial": [
+          "Briggs_DrillUp",
+          0.1667
+        ],
+        "dspecial": [
+          "Briggs_Burrow_DiveIn",
+          0.25
+        ],
+        "burrowRun": [
+          "Briggs_Burrow_Under",
+          0.05
+        ],
+        "burrowOut": [
+          "Briggs_Burrow_Erupt",
+          0.0682
+        ],
+        "burrowDive": [
+          "Briggs_Burrow_DiveFromAir",
+          0.1667
+        ],
+        "burrowLand": [
+          "Briggs_Burrow_GoUnder",
+          0.0714
+        ],
+        "drillLand": [
+          "Briggs_DrillLand",
+          0.0333
+        ],
+        "super1": [
+          "Briggs_Power_Rockslide",
+          0.2564
+        ],
+        "super2": [
+          "Briggs_Power_RunawayCart",
+          0.4722
+        ],
+        "breaker": [
+          "Briggs_Ultimate_Lunge",
+          0.2121
+        ],
+        "breakerThrow": [
+          "Briggs_Ultimate_DownTheShaft",
+          0.1667
+        ],
+        "tauntLeft": [
+          "Briggs_Taunt_Nugget",
+          0.3
+        ],
+        "tauntSide": [
+          "Briggs_Taunt_Gem",
+          0.3
+        ],
+        "tauntUp": [
+          "Briggs_Taunt_Headlamp",
+          0.3
+        ],
+        "tauntDown": [
+          "Briggs_Taunt_LunchBreak",
+          0.3
         ]
       }
     }

@@ -1641,7 +1641,7 @@ namespace BrawlCircuit.View
             }
             bool inMove = f.state == FState.SPECIAL || f.state == FState.ATTACK || f.state == FState.AIR_ATTACK;
             bool off = f.hatOut || (inMove && f.move != null && def.hatHideIn.Contains(f.move));
-            if (!off && (hiddenBone == hatBone || def.kroakus != null)) return; // (his clips carry it themselves: Kroakus. Or a move has it hidden: Cuphead's straw, out of his cup in his hand for his jab)
+            if (!off && (hiddenBone == hatBone || def.kroakus != null || def.briggs != null)) return; // (his clips carry it themselves: Kroakus, Briggs. Or a move has it hidden: Cuphead's straw, out of his cup in his hand for his jab)
             hatBone.localScale = off ? Vector3.one * 0.001f : hatScale;
         }
 
@@ -2294,6 +2294,7 @@ namespace BrawlCircuit.View
                 case FState.AIR when OutOfJumps(f) && f.stateFrame < DjumpLen("djumpLast") && HasState("djumpLast"): return State("djumpLast", false, fr / DjumpLen("djumpLast"));
                 case FState.AIR when OutOfJumps(f) && HasState("fallTired"): return State("fallTired", true, time);
                 case FState.AIR when f.jumpsUsed > 1 && f.stateFrame < DjumpLen() && rig.states.ContainsKey("djump"): return State("djump", false, fr / DjumpLen()); // own double jump (a flipper flap), at its own length
+                case FState.AIR when f.fastFalling && f.vy < 0 && HasState("fastFall"): return State("fastFall", true, time); // diving for the floor (Briggs)
                 case FState.AIR when f.vy < 0 && rig.states.ContainsKey("fall"): return State("fall", true, time); // own falling clip
                 // the jump's arc by vertical speed (unless the fighter has its own air clip): rising, apex, falling, never
                 // restarting; out of an aerial or an air jump it picks up wherever they are in it
@@ -2394,7 +2395,7 @@ namespace BrawlCircuit.View
             // carrying someone overhead (the gorilla): once they're up (the move's own clip lifts them), his carry
             // walk while he moves, else the carry stance
             if (f.state == FState.THROW && m != null && m.carry != null && f.stateFrame >= m.carry.from && rig.states.ContainsKey("carry"))
-                return f.grounded && Mathf.Abs((float)f.vx) > 0.3f && rig.states.ContainsKey("carryWalk") ? Cycle("carryWalk", 1.6f) : State("carry", true, time);
+                return !f.grounded && HasState("carryAir") ? State("carryAir", true, time) : f.grounded && Mathf.Abs((float)f.vx) > 0.3f && rig.states.ContainsKey("carryWalk") ? Cycle("carryWalk", 1.6f) : State("carry", true, time);
             if (m == null)
             {
                 // up from the ledge: a model's own climb ("ledgeGetup": Master Chief's, Snake's) over the climb's length, else
@@ -2526,6 +2527,7 @@ namespace BrawlCircuit.View
             if (f.mateLock) { if (mateFrozenAt < 0) mateFrozenAt = time; time = mateFrozenAt; dtFrames = 0; alpha = 0; }
             else mateFrozenAt = -1;
             ReconRig(f); // (Kaiser: his recon stance and movement clips, FighterView.Recon.cs)
+            if (!puppet && port >= 0 && port < onStage.Length) onStage[port] = this;
             bool hidden = f.state == FState.KO || f.state == FState.ELIMINATED;
             // moves can hide the fighter for a while (Rick inside a portal); the name tag stays
             var hm = (f.state == FState.SPECIAL || f.state == FState.THROW) && f.move != null ? def.Move(f.move) : null;
@@ -2534,6 +2536,7 @@ namespace BrawlCircuit.View
             if (f.state == FState.THROWN && partner != null && partner.state == FState.THROW && partner.move != null
                 && GameData.Character(partner.charId).Move(partner.move) is MoveDef pm && pm.victimHide
                 && partner.stateFrame >= pm.victimHideFrom && partner.stateFrame <= pm.victimHideTo) inPortal = true; // (swallowed by Crazy Dave's chomper: part of the throw)
+            if (TakenUnder(f, partner)) inPortal = true; // (down Briggs's hole with him)
             if (SimWorld.Vanished(f)) inPortal = true; // (Kroakus's smoke dodge: gone till he comes out of it)
             root.SetActive(!hidden && !inPortal && !forceHidden);
             tag.gameObject.SetActive(!hidden && !tagHidden);
@@ -2666,6 +2669,7 @@ namespace BrawlCircuit.View
             if (isModel) SpreadRestore();
             if (aimUpper != null) { aimUpper.localRotation = aimUpperWas; aimUpper = null; }
             if (isModel) ViewBonesRestore();
+            CrateRestore();
             if (isModel) Animate(f, time, dtFrames);
             if (isSprite) AnimateSprite(f, time);
             if (isModel) Footsteps(f);
@@ -2780,6 +2784,7 @@ namespace BrawlCircuit.View
             }
             if (isModel && !rig.states.ContainsKey("lie") && (f.state == FState.KNOCKDOWN || f.state == FState.DOWN_WAIT))
                 pivot.localRotation = Quaternion.Euler(0, 0, 90);
+            InTheCrate(f, partner, time); // head down on Briggs's back (FighterView.Briggs.cs)
 
             // Flashes.
             Color emission = Color.black;

@@ -85,6 +85,7 @@ namespace BrawlCircuit
                 "echo" => (CMagenta, CMagenta),
                 "darwin" => (CCyan, CCyan),
                 "kroakus" => (CJade, CJade),
+                "briggs" => (CHoney, CRed),
                 _ => (port, port),
             };
             return (s, net == "cage" ? CRed : d);
@@ -426,7 +427,7 @@ namespace BrawlCircuit
 
         // --- the fighter's own gauges --------------------------------------------------------------------------------------
         // Read live from the fighter: lit in its colour while it's in play, grey while it isn't. `small`: no words.
-        static bool HasKitState(string id) => id is "grudge" or "kaiser" or "duddud" or "echo" or "darwin" or "kroakus";
+        static bool HasKitState(string id) => id is "grudge" or "kaiser" or "duddud" or "echo" or "darwin" or "kroakus" or "briggs";
         readonly float[] kitWide = new float[8]; // how wide each fighter's row came out last time: too wide for its place, it's drawn smaller
 
         void KitState(Rect r, NetLook look, Fighter f, SimWorld world, bool small = false)
@@ -542,6 +543,15 @@ namespace BrawlCircuit
                     int blade = world.BladeState(f, def), chain = SimWorld.KunaiState(f);
                     Chip("crescent", 1, blade != 1, blade == 2 ? CHoney : CJade, blade == 0 ? "READY" : blade == 1 ? "OUT" : "RETURNING");
                     Icon("kunai", 1, true, chain == 0 ? CJade : chain == 1 ? CRed : CHoney, small ? null : chain == 0 ? "READY" : chain == 1 ? "ATTACHED" : "RETRACTING");
+                    break;
+                }
+                case "briggs":
+                {
+                    // who's in his crate and for how much longer; his boulder, how big it's got
+                    float left = (float)world.CargoLeft(f, def), grown = 0;
+                    foreach (var p in world.projectiles) if (p.owner == f.port && p.id == "boulder" && !p.dead) grown = Mathf.Max(grown, (float)p.big);
+                    Chip("crate", 1, left > 0, left > 0.35f ? CHoney : CRed, left > 0 ? Mathf.CeilToInt(left * 100) + "%" : "EMPTY");
+                    Icon("rock", 1, grown > 0, CHoney, grown > 0 ? "×" + grown.ToString("0.0") : null);
                     break;
                 }
                 case "darwin":

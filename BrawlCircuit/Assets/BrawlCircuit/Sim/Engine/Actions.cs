@@ -1678,6 +1678,7 @@ namespace BrawlCircuit.Sim
             if (m == null) { ToIdleOrAir(f); return; }
             if (f.move.StartsWith("jab")) Reach(w, f, def, m, Mech.JAB_REACH);
             // A dash attack that's hit someone (or their shield) stops dead: it launches them instead of sliding through them.
+            w.BriggsGround(f, def); // (the sinkhole he digs for his down smash)
             bool dashStopped = f.move == "dashAttack" && f.hitVictims.Count > 0;
             if (dashStopped) f.vx = 0;
             else Travel(f, m);
@@ -2033,6 +2034,7 @@ namespace BrawlCircuit.Sim
                 return;
             }
             if (w.KroakusSpecial(f, def, m)) return; // his aimed launch, chain, wall cling and Powers (Kroakus.cs)
+            if (w.BriggsSpecial(f, def, m)) return; // his boulder, minecart and burrow (Briggs.cs)
             if (w.GrudgeSpecial(f, def, m)) return; // Grudge's jar, lunge, climbing and Dash Barrage (Grudge.cs)
             RunMoveEvents(w, f, def, m);
             if (MoveOf(f) != m) return; // an event moved him on to his next move (Ralph letting go of his kart): it runs now
@@ -2895,6 +2897,7 @@ namespace BrawlCircuit.Sim
         {
             if (def == null || vdef == null) return;
             if (move != null && move.StartsWith("breaker")) return;
+            if (SimWorld.Crated(def, move)) return; // (into the crate on his back)
             double rx = Mech.GRAB_CLEAR_WIDTH * (BodyHalfWidth(def) + BodyHalfWidth(vdef));
             double ry = def.height * Mech.GRAB_CLEAR_HEIGHT;
             if (rx <= 0 || ry <= 0) return;
@@ -2971,6 +2974,7 @@ namespace BrawlCircuit.Sim
             if (d == "neutral") return;
             string id = d == "forward" ? "fthrow" : d == "back" ? "bthrow" : d == "up" ? "uthrow" : "dthrow";
             EnterThrowMove(f, v, def, Gear(f, id));
+            if (MoveOf(f)?.carry != null) return; // (into Briggs's crate: still grabbed, so mashing gets them out)
             v.EnterStateDeferred(FState.THROWN);
         }
 
@@ -3054,21 +3058,29 @@ namespace BrawlCircuit.Sim
             if (m.hold.Count > 0) HoldAt(f, v, m.hold, f.stateFrame);
             else HoldVictim(w, f, v);
             v.heldPose = m.victimPose;
+            if (f.stateFrame <= 1 && def.briggs != null) f.grabTimer = SimWorld.CargoTime(def.briggs.cargo, v.percent); // (in his crate)
             f.grabTimer--;
-            if (f.grabTimer <= 0) { ReleaseGrab(w, f, v); return; }
+            if (f.grabTimer <= 0)
+            {
+                if (def.briggs != null) w.CargoEscape(f, v);
+                else ReleaseGrab(w, f, v);
+                return;
+            }
             if (f.stateFrame >= c.from)
             {
                 string dir = null;
                 if (f.cAge <= Mech.BUFFER_FRAMES)
                 {
-                    dir = f.cDirY > 0 ? "up" : f.cDirX == -f.facing ? "back" : "forward";
+                    dir = f.cDirY > 0 ? "up" : f.cDirY < 0 && c.down != null ? "down" : f.cDirX == -f.facing ? "back" : "forward";
                     f.cAge = Fighter.NEVER;
                 }
                 else if (SmashY(f, 1) > 0) dir = "up";
+                else if (c.down != null && SmashY(f, 1) < 0) dir = "down";
                 else if (SmashX(f, 1) == -f.facing) dir = "back"; // (a push forward just walks on)
-                else if (f.Consume(BI.Attack) || f.Consume(BI.Grab) || f.Consume(BI.Special)) dir = Ly(f) >= Mech.STICK_TILT ? "up" : "forward";
+                else if (f.Consume(BI.Attack) || f.Consume(BI.Grab) || f.Consume(BI.Special)) dir = Ly(f) >= Mech.STICK_TILT ? "up" : c.down != null && Ly(f) <= -Mech.STICK_TILT ? "down" : "forward";
                 else if (f.stateFrame >= c.max) dir = "forward";
-                string id = dir == "up" ? c.up : dir == "back" ? c.back : dir == "forward" ? c.forward : null;
+                if (dir == "down" && !f.grounded) dir = null; // (there's nothing under him to go into)
+                string id = dir == "up" ? c.up : dir == "down" ? c.down : dir == "back" ? c.back : dir == "forward" ? c.forward : null;
                 if (id != null && def.Move(Rel(f.move, id)) != null)
                 {
                     f.vx *= 0.3;

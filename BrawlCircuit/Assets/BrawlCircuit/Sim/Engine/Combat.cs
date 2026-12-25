@@ -518,6 +518,7 @@ namespace BrawlCircuit.Sim
             // Master Chief's shield gauge fills with the damage he deals and takes (worked out before the gain: the hit that
             // fills it isn't the first one his Overshield shrugs off)
             bool shieldArmor = vdef.overshield != null && v.overshieldTimer > 0 && !src.throwing && a.port != v.port && dmg <= vdef.overshield.armorDmg;
+            shieldArmor |= SimWorld.Carrying(v, vdef) && !src.throwing && a.port != v.port && dmg <= vdef.briggs.cargo.armor; // (not enough to make Briggs let go)
             if (a.port != v.port)
             {
                 if (adef.overshield != null) Actions.AddOvershield(w, a, adef, dmg * adef.overshield.perDealt);
@@ -1377,6 +1378,7 @@ namespace BrawlCircuit.Sim
                 if (pdef.hitFrames > 0 && p.age > pdef.hitFrames) continue; // done hitting (the SLOW sign just stands there)
                 double shrink = Projectiles.Shrink(p, pdef); // a melting snowball: smaller and weaker the older it is
                 var cap = new Capsule { ax = p.x, ay = p.y, bx = p.prevX, by = p.prevY, r = (pdef.grow ? pdef.r * p.power : pdef.r) * shrink * p.big }; // a packed snowball is bigger (an overcharged shot too)
+                if (pdef.round) { cap.ay += cap.r; cap.by += cap.r; }
                 if (pdef.trigger >= 0 && !Projectiles.Deployed(p, pdef)) continue; // a trap that hasn't sprung
                 if (p.span > 0) // stuck flat on a face (Jonesy's traps): it hits all along it, a band r * 1.2 deep in front
                 {

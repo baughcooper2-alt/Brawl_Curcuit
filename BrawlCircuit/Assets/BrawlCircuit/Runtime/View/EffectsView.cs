@@ -1597,6 +1597,7 @@ namespace BrawlCircuit.View
             if (GrudgeEvent(w, e)) return; // her claws, honey and bees (EffectsView.Grudge.cs)
             if (KaiserEvent(w, e)) return; // his recon gear (EffectsView.Kaiser.cs)
             if (KroakusEvent(w, e)) return; // his smoke, chain and blades (EffectsView.Kroakus.cs)
+            if (BriggsEvent(w, e)) return; // his dirt, rock and carts (EffectsView.Briggs.cs)
             if (EchoFx(e)) return; // Echo's (EffectsView.Echo.cs)
             if (KitFx(e)) return; // Darwin's and Koko's colours (EffectsView.DarwinKoko.cs)
             if (OnMoveEvent(w, e)) return; // Darwin's and Koko's, the Surge Meter's (EffectsView.Moves.cs)
@@ -2962,6 +2963,7 @@ namespace BrawlCircuit.View
             KaiserLoops(w); // the Recon Drone, the Marks, his laser sight (EffectsView.Kaiser.cs)
             UpdateEdgeWalls(w); // the arena's edge lighting up round whoever flies at it (EffectsView.Barrier.cs)
             KroakusLoops(w); // his aim, his launch, where he'll step out of the smoke (EffectsView.Kroakus.cs)
+            BriggsLoops(w); // the ridge over him, the ball of rock, sparks and fuses (EffectsView.Briggs.cs)
             UpdatePuddles(w);
             UpdateAfflictions(w);
             UpdateBodyFire(w);
@@ -3444,7 +3446,7 @@ namespace BrawlCircuit.View
         {
             ClearKaiser();
             ClearGrudge();
-            ClearKroakus();
+            ClearKroakus(); ClearBriggs();
             edgeWalls.Clear();
             foreach (var fx in live)
             {

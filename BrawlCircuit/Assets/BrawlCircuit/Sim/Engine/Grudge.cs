@@ -144,7 +144,7 @@ namespace BrawlCircuit.Sim
         }
 
         // --- Claw Climb ------------------------------------------------------------------------------------------------------
-        static bool SolidAt(StageDef stage, double x, double y)
+        public static bool SolidAt(StageDef stage, double x, double y)
         {
             foreach (var s in stage.solids) if (x > s.x1 && x < s.x2 && y > s.y1 && y < s.y2) return true;
             return false;

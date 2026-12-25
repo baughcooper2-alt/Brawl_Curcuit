@@ -272,6 +272,7 @@ namespace BrawlCircuit.Sim
         public double smokeX, smokeY;    // ...and where he'll come out
         public int wallUsed;             // frames clung to walls since he last stood on something
         public int kunaiBack;            // the chain being hauled back in: frames left
+        public bool inCart;              // Briggs is in his minecart (Engine/Briggs.cs)
         public int barShot, barLeft;     // Dash Barrage: which lunge, frames left to aim it...
         public double barAngle, barX, barY, barLen; // ...where the bar points, where the leap or the lunge began, how far this lunge goes
         public double overshield;        // Master Chief: his shield gauge (CharacterDef.overshield; empty while his Overshield is up)

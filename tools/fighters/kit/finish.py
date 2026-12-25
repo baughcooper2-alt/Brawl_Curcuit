@@ -42,7 +42,7 @@ def unwrap(o):
         bpy.ops.object.mode_set(mode='EDIT')
         bpy.ops.uv.smart_project(angle_limit=np.radians(62), island_margin=0.0, area_weight=0.4, scale_to_bounds=False)
         bpy.ops.object.mode_set(mode='OBJECT')
-        big = {'eyes': 2.6, 'lens': 2.0, 'patch': 2.2, 'brows': 1.5, 'lids': 1.3, 'goggles': 1.3, 'buckle': 1.3}.get(o['painter'], 1.0)
+        big = {**{'eyes': 2.6, 'lens': 2.0, 'patch': 2.2, 'brows': 1.5, 'lids': 1.3, 'goggles': 1.3, 'buckle': 1.3}, **getattr(paint, 'SHARE', {})}.get(o['painter'], 1.0)
         scale[g] = 1.55 if o.name == 'body' and g is groups[0] else big
     # true size, times the part's share
     me.calc_loop_triangles()

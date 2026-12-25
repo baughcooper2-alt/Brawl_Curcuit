@@ -50,6 +50,8 @@ namespace BrawlCircuit.View
             public Color color;
             public float r;
             public bool seen;
+            public bool rolling;      // a boulder: turned as far as it's gone
+            public float roll, lastX;
             public ShotLook look;     // an elemental shot's (ProjectilesView.Elements.cs)
             public Transform[] parts; // ...its flames, lumps or stars
             public float shed;        // frames toward its next particles
@@ -156,6 +158,22 @@ namespace BrawlCircuit.View
                             : Quaternion.Euler(0, 0, p.id == "breachStuck" ? 90 : n.sqrMagnitude < 1e-6f ? 0 : Mathf.Atan2(n.y, n.x) * Mathf.Rad2Deg - 90) * Quaternion.Euler(-35, 0, 0);
                         break;
                     }
+                    case "briggs_boulder": // rolling along the floor, as big as it's grown
+                    {
+                        float r = (float)(pd.r * p.big);
+                        if (!e.rolling) { e.rolling = true; e.lastX = x; }
+                        e.roll -= (x - e.lastX) / Mathf.Max(1, r) * Mathf.Rad2Deg;
+                        e.lastX = x;
+                        e.r = r;
+                        e.go.transform.localPosition = new Vector3(x, y + r, -1);
+                        e.model.localScale = e.baseScale * (float)p.big;
+                        e.model.localRotation = Quaternion.Euler(0, 0, e.roll) * Quaternion.Euler(20 + p.uid * 47, p.uid * 71, 0);
+                        break;
+                    }
+                    case "briggs_cart": case "briggs_bigcart": // nose first, rattling
+                        e.go.transform.localPosition = new Vector3(x, y + Mathf.Abs(Mathf.Sin(p.age * 0.9f)) * 0.35f, -1);
+                        e.model.localRotation = Quaternion.Euler(0, p.facing > 0 ? 18 : 162, 0) * Quaternion.Euler(0, 0, Mathf.Sin(p.age * 1.1f) * 1.8f + Mathf.Clamp(vel.y * 6, -30, 30));
+                        break;
                     case "kroakusCrescent": // spinning flat, tipped a little towards the camera, quicker on its way home
                         e.go.transform.localPosition = new Vector3(x, y, -1.5f);
                         e.model.localRotation = Quaternion.Euler(-32, 14 * p.facing, 0) * Quaternion.Euler(0, 0, -(p.age + alpha) * (p.turnAt > 0 ? 40f : 32f) * p.facing);
@@ -199,6 +217,7 @@ namespace BrawlCircuit.View
                     case "cpwaterballoon": // ...and his water balloon
                     case "tacgrenade": // Jonesy's tactical grenade
                     case "pvzpea": case "pvzmelon": // Crazy Dave's peas and melon
+                    case "briggs_tnt": // Briggs's dynamite, over his head
                     case "rycandyb": case "rycandyg": case "rycandyo": // M&M's candies
                     case "cmpoof": // Cartman's Cheesy Poofs
                     case "lzcoke": case "lznorton": case "lzfigure": // Big Lez's Coke bottle, Norton and the action figure, thrown
@@ -493,6 +512,9 @@ namespace BrawlCircuit.View
                 else if (e.visual == "mmtrain") effects.Smoke(pos.x, pos.y, 10);
                 else if (e.visual == "hkshade") { effects.VoidSmoke(pos.x, pos.y, e.r, 6); effects.Ink(pos.x, pos.y, 8, 2f); }
                 else if (e.visual == "wrbrick") { effects.BrickChunks(pos.x, pos.y, 14, e.r * 0.25f, 0.9f); effects.Smoke(pos.x, pos.y, e.r * 0.6f); } // it breaks apart
+                else if (e.visual == "briggs_boulder") effects.RockBreak(pos.x, pos.y, e.r);
+                else if (e.visual == "briggs_cart") effects.Wreck(pos.x, pos.y + 5, 1);
+                else if (e.visual == "briggs_tnt" || e.visual == "briggs_bigcart") { } // (up they go: the blast is its own)
                 else if (e.visual == "wrcola" || e.visual == "wrgeyser") { } // the geyser takes over / it's spent
                 else if (e.visual != "none" && e.visual != "slowsign" && e.visual != "eve" && e.visual != "mo") effects.Burst(pos.x, pos.y, e.color, Mathf.Max(4, e.r * 1.4f));
                 Destroy(e);
@@ -519,6 +541,7 @@ namespace BrawlCircuit.View
             { "fourwheeler", (1f, 1.66f) },
             { "kaiser_flashbang", (0.1f, 2.4f) }, { "kaiser_charge", (0.09f, 1.7f) }, { "kaiser_hook", (0.11f, 2.2f) }, // Kaiser's flashbang, breach charge and grapple hook
             { "kroakusCrescent", (1f, 3.5f) }, // Kroakus's bladed crescent, the size it is on his back
+            { "briggs_boulder", (1f, 1f) }, { "briggs_cart", (1f, 4.5f) }, { "briggs_bigcart", (1f, 1.95f) }, { "briggs_tnt", (0.24f, 3.4f) }, // Briggs's (his cart as big as when he's in it)
             { "explosive_slug", (0.2f, 3f) }, // Koko's Mag-Dump last round (0.2 long, nose along +X)
             { "trash_can", (0.2f, 1.4f) }, { "trash_boot", (0.2f, 1.4f) }, { "trash_fork", (0.2f, 1.4f) }, { "trash_bulb", (0.16f, 1.4f) },
             { "trash_rubik", (0.1f, 1f) }, { "trash_paper", (0.2f, 1.4f) }, { "trash_bottle", (0.2f, 1.4f) },

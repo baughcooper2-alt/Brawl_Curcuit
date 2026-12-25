@@ -1,5 +1,7 @@
 # Stage sets
 
+(The set behind the menus: `menu/README.md`.)
+
 `build_stage.py` turns an assembled battlefield GLB (nodes MainDeck, PlatformLeft / Right / Center, BackgroundScenery)
 into the set a stage's `"scenery": {"model": ...}` loads from `StreamingAssets/models/stages/`.
 

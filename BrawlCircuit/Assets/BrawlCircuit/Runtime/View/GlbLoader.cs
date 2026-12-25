@@ -210,15 +210,107 @@ namespace BrawlCircuit.View
         // TEXTURE QUALITY (Gfx): models loaded from now on get their textures compressed (the ones already loaded keep theirs).
         public static bool compressTextures;
 
-        public static GlbAsset Load(string path, Func<Texture2D, Color, Material> makeMaterial)
+        // A model read ahead on a thread of its own (Prepare), for the next Load of it. Its packed pictures (image/x-bc1z:
+        // tools/stages/menu/pack.py) are unpacked there too, and TextureStep hands them to the graphics card one at a time,
+        // so what's left for Load is short.
+        public sealed class Prepared
+        {
+            internal Ctx ctx;
+            internal byte[][] blocks;
+            internal Texture2D[] tex;
+            internal int next;
+            internal volatile bool read;
+            internal Exception error;
+            public bool Read => read; // (off its thread)
+
+            // One picture onto the graphics card; false once there are none left.
+            public bool TextureStep()
+            {
+                if (!read || error != null) return false;
+                while (next < blocks.Length && blocks[next] == null) next++;
+                if (next >= blocks.Length) return false;
+                tex[next] = Bc1Texture(blocks[next]);
+                blocks[next++] = null;
+                return true;
+            }
+        }
+
+        static readonly Dictionary<string, Prepared> ahead = new Dictionary<string, Prepared>();
+
+        // Starts reading a model that will be wanted soon (once: the same one is handed back until it's loaded).
+        public static Prepared Prepare(string path)
+        {
+            if (ahead.TryGetValue(path, out var p)) return p;
+            ahead[path] = p = new Prepared();
+            var job = p;
+            new System.Threading.Thread(() =>
+            {
+                try { ReadInto(path, job); }
+                catch (Exception e) { job.error = e; }
+                job.read = true;
+            }) { IsBackground = true, Name = "Model reading", Priority = System.Threading.ThreadPriority.BelowNormal }.Start();
+            return p;
+        }
+
+        static void ReadInto(string path, Prepared p)
         {
             byte[] data = File.ReadAllBytes(path);
             if (data.Length < 20 || BitConverter.ToUInt32(data, 0) != 0x46546C67) throw new Exception("Not a GLB: " + path);
             int jsonLen = BitConverter.ToInt32(data, 12);
-            string jsonText = Encoding.UTF8.GetString(data, 20, jsonLen);
-            int binOffset = 20 + jsonLen + 8;
-            var gltf = (Dictionary<string, object>)Json.Parse(jsonText);
-            var ctx = new Ctx { gltf = gltf, data = data, binOffset = binOffset };
+            var gltf = (Dictionary<string, object>)Json.Parse(Encoding.UTF8.GetString(data, 20, jsonLen));
+            p.ctx = new Ctx { gltf = gltf, data = data, binOffset = 20 + jsonLen + 8 };
+            var images = Json.Arr(gltf, "images") ?? new List<object>();
+            p.tex = new Texture2D[images.Count];
+            p.blocks = new byte[images.Count][];
+            for (int i = 0; i < images.Count; i++)
+                if (Json.Str(images[i], "mimeType") == PackedType) p.blocks[i] = Unpack(p.ctx.BufferViewBytes(Json.Int(images[i], "bufferView", -1)));
+        }
+
+        // A picture already in the graphics card's format: "BC1Z", its width, height and mip levels, then the levels'
+        // blocks deflated (tools/stages/menu/pack.py). Unpacked: the same 16 bytes, then the blocks.
+        const string PackedType = "image/x-bc1z";
+        const int PackedHeader = 16;
+        static byte[] Unpack(byte[] z)
+        {
+            int w = BitConverter.ToInt32(z, 4), h = BitConverter.ToInt32(z, 8), mips = BitConverter.ToInt32(z, 12), size = PackedHeader;
+            for (int i = 0; i < mips; i++) size += (Mathf.Max(1, w >> i) + 3) / 4 * ((Mathf.Max(1, h >> i) + 3) / 4) * 8;
+            var o = new byte[size];
+            Buffer.BlockCopy(z, 0, o, 0, PackedHeader);
+            using (var from = new System.IO.Compression.DeflateStream(new MemoryStream(z, PackedHeader, z.Length - PackedHeader), System.IO.Compression.CompressionMode.Decompress))
+                for (int at = PackedHeader; at < size;)
+                {
+                    int n = from.Read(o, at, size - at);
+                    if (n <= 0) throw new Exception("A packed picture ends early");
+                    at += n;
+                }
+            return o;
+        }
+
+        static Texture2D Bc1Texture(byte[] b)
+        {
+            var tex = new Texture2D(BitConverter.ToInt32(b, 4), BitConverter.ToInt32(b, 8), TextureFormat.DXT1, BitConverter.ToInt32(b, 12), false)
+                { wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Bilinear, anisoLevel = 4 };
+            var pin = System.Runtime.InteropServices.GCHandle.Alloc(b, System.Runtime.InteropServices.GCHandleType.Pinned);
+            try { tex.LoadRawTextureData(pin.AddrOfPinnedObject() + PackedHeader, b.Length - PackedHeader); }
+            finally { pin.Free(); }
+            tex.Apply(false, true);
+            return tex;
+        }
+
+        public static GlbAsset Load(string path, Func<Texture2D, Color, Material> makeMaterial)
+        {
+            // (read ahead: what's left of it finished here; not: all of it, here)
+            if (ahead.TryGetValue(path, out var pre))
+            {
+                ahead.Remove(path);
+                while (!pre.read) System.Threading.Thread.Sleep(1);
+            }
+            else ReadInto(path, pre = new Prepared());
+            if (pre.error != null) throw pre.error;
+            pre.read = true;
+            while (pre.TextureStep()) { }
+            var ctx = pre.ctx;
+            var gltf = ctx.gltf;
 
             if (templateRoot == null)
             {
@@ -246,9 +338,10 @@ namespace BrawlCircuit.View
                 if (samplerList != null && si >= 0 && si < samplerList.Count && Json.Int(samplerList[si], "magFilter", 0) == 9728)
                     pixelArt.Add(Json.Int(t, "source", -1));
             }
-            var texList = new Texture2D[images.Count];
+            var texList = pre.tex;
             for (int i = 0; i < images.Count; i++)
             {
+                if (texList[i] != null) continue; // (a packed one)
                 var bytes = ctx.BufferViewBytes(Json.Int(images[i], "bufferView", -1));
                 if (bytes == null) continue;
                 bool pixels = pixelArt.Contains(i);
@@ -522,7 +615,7 @@ namespace BrawlCircuit.View
         }
 
         // --- Accessor reading ----------------------------------------------------------------
-        class Ctx
+        internal class Ctx
         {
             public Dictionary<string, object> gltf;
             public byte[] data;

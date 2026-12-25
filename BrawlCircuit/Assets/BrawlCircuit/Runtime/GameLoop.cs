@@ -661,6 +661,7 @@ namespace BrawlCircuit
 
         void Teardown()
         {
+            ui?.HubLeave(); // (the menus' arena puts its light back before a stage sets its own)
             if (Gfx.post != null) Gfx.post.stage = StageGrade.Default;
             FinishEntrances();
             entranceT = -1;
@@ -953,6 +954,33 @@ namespace BrawlCircuit
             if (world == null) return;
             if (lab.Reset(world)) Toast("Positions & damage reset");
             else Toast("No ledge on this stage: everyone's back on their spawns", 2.4f);
+        }
+
+        // Another fighter for `player` (you or a dummy), from the training menu: right where they stand, with their damage and
+        // their meter; the stage, the dummies' settings and the lab stay as they are.
+        public void TrainingFighter(int player, string id)
+        {
+            if (world == null || !GameData.Characters.ContainsKey(id) || player < 0 || player >= players.Count) return;
+            var f = world.fighters.Find(x => x.player == player && !x.duoSecond);
+            if (f == null || (f.baseChar ?? f.charId) == id) return;
+            int port = f.port;
+            world.SwapFighter(port, id);
+            if (world.fighters[port] == f) return; // (not one that can be swapped)
+            players[player].charId = id;
+            players[player].random = false;
+            players[player].skin = players[player].skin2 = 0;
+            SaveSetup();
+            // (two of the same fighter: the next colours nobody else on them has, as on the fighter select)
+            int alt = 0;
+            while (world.fighters.Exists(x => x.port != port && x.charId == id && fighterAlts[x.port] == alt)) alt++;
+            fighterAlts[port] = alt;
+            NewBody(port, alt);
+            var chars = new List<string> { id };
+            ProjectilesView.Preload(chars);
+            EffectsView.PreloadSheets(chars);
+            EffectsView.PreloadModels(chars);
+            BreakerScenes.Preload(chars);
+            ui.WarmHud();
         }
 
         // A dummy's settings changed in the training menu: on to its CPU.
@@ -1328,7 +1356,9 @@ namespace BrawlCircuit
             if (!paused) CpuAwake.Beat();
             bool pauseToggled = AnyPausePressed() && world.phase != "gameover" && !(arena != null && arena.typing);
             if (pauseToggled && arena != null) { arena.TogglePlay(); pauseToggled = false; } // (the arena has no pause menu: it stops the action)
-            if (pauseToggled) { paused = !paused; ui.ClosePauseSongs(); }
+            // (Esc with training's fighters open goes back to its menu, as B does; START and P resume)
+            if (pauseToggled && paused && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame && ui.CloseTrainingFighters()) return;
+            if (pauseToggled) { paused = !paused; ui.ClosePauseSongs(); ui.CloseTrainingFighters(); }
             // The results screen: each player moves their own panel on (A) and back (B); once everyone's through, back
             // to the fighter select.
             if (resultsShown)
@@ -1346,7 +1376,7 @@ namespace BrawlCircuit
                 {
                     var mi = Controllers.PollMenu(d);
                     if (paused && mi.add) { StartMatch(); return; }
-                    if (mi.back && paused && ui.ClosePauseSongs()) break; // B leaves the song list first
+                    if (mi.back && paused && (ui.ClosePauseSongs() || ui.CloseTrainingFighters())) break; // B leaves the song list (training: the fighters) first
                     if (mi.back && (devMode || training)) { paused = false; break; } // (dev mode, training: B just resumes)
                     if (mi.back) { QuitToMenu(); return; }
                 }

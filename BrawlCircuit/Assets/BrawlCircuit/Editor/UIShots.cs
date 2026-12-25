@@ -5,6 +5,8 @@
 //   Unity -projectPath <project> -executeMethod BrawlCircuit.EditorTools.UIShots.Run     (a window, not -batchmode; quits when done; -homeOnly: no matches;
 //   -resultsOnly: just the victory, placements and stats after a match; -customOnly, -pagesOnly, -modesOnly: CUSTOMIZE; SETTINGS and STATS; PLAY, ONLINE, TRAINING and button mapping;
 //   -surgeOnly: the Surge bars on the nameplates and the right trigger + A;
+//   -trainOnly: training's pause menu and SWITCH FIGHTER, worked with a made-up controller;
+//   -menuSpeed: no pictures, the menus' arena timed (how long it takes to build, each screen's frames), to the log;
 //   -rulesOnly: the rules on the character select and ONLINE, changed with a made-up controller, then a match by them)
 // The player's saved setup is put back at the end.
 // =============================================================================
@@ -151,6 +153,14 @@ namespace BrawlCircuit.EditorTools
                     finally { UnityEngine.InputSystem.InputSystem.RemoveDevice(pad); }
                     yield break;
                 }
+                if (Array.IndexOf(Environment.GetCommandLineArgs(), "-trainOnly") >= 0)
+                {
+                    var pad = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Gamepad>();
+                    try { var run = Train(pad); while (Flat(run, out var wait)) yield return wait; }
+                    finally { UnityEngine.InputSystem.InputSystem.RemoveDevice(pad); }
+                    yield break;
+                }
+                if (Array.IndexOf(Environment.GetCommandLineArgs(), "-menuSpeed") >= 0) { yield return MenuSpeed(); yield break; }
                 if (pages) yield return Pages();
                 if (custom) yield return Customize();
                 if (pages || custom) yield break;
@@ -198,6 +208,134 @@ namespace BrawlCircuit.EditorTools
                 yield return Match("team", "grudge", "kaiser", "darwin", "echo");
                 yield return Match("training", "duddud", "darwin");
                 yield return Match("four", "grudge", "kaiser", "duddud", "echo");
+            }
+
+            // TRAINING's pause menu: SWITCH FIGHTER opened, you and the dummy swapped for everyone in turn, all with the
+            // controller; what must stay (place, damage, the stage, the dummy's settings) is checked, to the log.
+            IEnumerator Train(UnityEngine.InputSystem.Gamepad pad)
+            {
+                IEnumerator Press(UnityEngine.InputSystem.LowLevel.GamepadButton b, float wait = 0.12f)
+                {
+                    UnityEngine.InputSystem.InputSystem.QueueStateEvent(pad, new UnityEngine.InputSystem.LowLevel.GamepadState().WithButton(b));
+                    for (int i = 0; i < 4; i++) yield return null; // (held for frames, not time: a picture being saved takes a while)
+                    UnityEngine.InputSystem.InputSystem.QueueStateEvent(pad, new UnityEngine.InputSystem.LowLevel.GamepadState());
+                    for (int i = 0; i < 4; i++) yield return null;
+                    yield return Wait(wait);
+                }
+                string At() => ui.GetType().GetField("navFocus", Any).GetValue(ui)?.ToString();
+                void Check(bool ok, string what) { if (ok) Debug.Log("[UIShots] ok: " + what); else Debug.LogWarning("[UIShots] WRONG: " + what); }
+                bool Page() => (bool)ui.GetType().GetField("trainFighters", Any).GetValue(ui);
+                game.players.Clear();
+                game.players.Add(new PlayerSetup { charId = "duddud", control = "pad:" + pad.deviceId });
+                game.players.Add(new PlayerSetup { charId = "darwin", control = "cpu", team = 1, cpuLevel = 1 });
+                game.teamBattle = false;
+                game.training = true;
+                game.StartMatch();
+                for (float t = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t < 45 && (game.world == null || game.world.phase != "playing" || game.world.phaseFrame < 60);)
+                {
+                    if (game.InEntrance) game.GetType().GetMethod("SkipEntrances", Any).Invoke(game, null);
+                    yield return null;
+                }
+                var world = game.world;
+                string does = game.lab.Dummy(1).behavior;
+                game.lab.Dummy(1).behavior = "shield";
+                game.TrainingApply(1);
+                world.SetPercent(1, 47);
+                yield return Press(UnityEngine.InputSystem.LowLevel.GamepadButton.Start, 0.5f);
+                Check(game.paused, "START opens the training menu");
+                yield return Shot("train_menu");
+                string at = At();
+                for (int i = 0; i < 2 && At() == at; i++) yield return Press(UnityEngine.InputSystem.LowLevel.GamepadButton.DpadRight); // (the first may only show the frame)
+                yield return Press(UnityEngine.InputSystem.LowLevel.GamepadButton.East, 0.5f);
+                Check(Page(), "right, confirm: SWITCH FIGHTER is open");
+                yield return Shot("train_fighters");
+                yield return Press(UnityEngine.InputSystem.LowLevel.GamepadButton.DpadRight, 0.4f);
+                yield return Shot("train_focus");
+                yield return Press(UnityEngine.InputSystem.LowLevel.GamepadButton.East, 0.6f);
+                Check(world.fighters[0].charId == "kaiser" && game.paused && Page(), "you: " + world.fighters[0].charId + ", still on the page");
+                yield return Press(UnityEngine.InputSystem.LowLevel.GamepadButton.South, 0.3f);
+                Check(game.paused && !Page(), "back goes to the training menu");
+                yield return Press(UnityEngine.InputSystem.LowLevel.GamepadButton.South, 0.8f);
+                Check(!game.paused && game.world == world, "back again plays on, in the same match");
+                yield return Shot("train_play");
+                foreach (var id in GameData.CharacterOrder)
+                    for (int p = 0; p < 2; p++)
+                    {
+                        var was = world.fighters[p];
+                        double x = was.x, pct = was.percent;
+                        float t0 = Time.realtimeSinceStartup;
+                        game.TrainingFighter(p, id);
+                        float ms = (Time.realtimeSinceStartup - t0) * 1000;
+                        var f = world.fighters[p];
+                        Check(f.charId == id && System.Math.Abs(f.x - x) < 0.01 && f.percent == pct && game.players[p].charId == id && game.ViewOf(p).DefId == id,
+                              (p == 0 ? "you" : "dummy") + " to " + id + " in place, " + pct + "% kept, " + ms.ToString("0") + " ms");
+                        yield return Wait(0.25f);
+                    }
+                Check(world.fighters[0].charId == world.fighters[1].charId && game.fighterAlts[0] != game.fighterAlts[1], "the same fighter twice: two colours");
+                Check(game.Cpu(1).behavior == "shield", "the dummy still shields");
+                yield return Wait(0.6f);
+                yield return Shot("train_same");
+                game.lab.Dummy(1).behavior = does;
+                game.QuitToMenu();
+                yield return Wait(1);
+            }
+
+            // The menus' arena measured, to the log: how long it takes to build, then each screen's and each room's frames
+            // (V-Sync off) with the longest one on the way there.
+            IEnumerator MenuSpeed()
+            {
+                int sync = QualitySettings.vSyncCount, cap = Application.targetFrameRate;
+                QualitySettings.vSyncCount = 0;
+                Application.targetFrameRate = -1;
+                PlayModeWindow.GetRenderingResolution(out uint gw, out uint gh);
+                PlayModeWindow.SetCustomRenderingResolution(1920, 1080, "1080p"); // (as most play it; put back below)
+                yield return Wait(1);
+                var go = ui.GetType().GetMethod("HubGo", Any);
+                var world = ui.GetType().GetField("menuWorld", Any);
+                var clock = System.Diagnostics.Stopwatch.StartNew();
+                IEnumerator Run(string name, float settle)
+                {
+                    float worst = 0;
+                    int late = 0;
+                    for (float t = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t < settle;) { yield return null; float d = Time.unscaledDeltaTime; worst = Mathf.Max(worst, d); if (d > 1 / 60f) late++; }
+                    var f = new List<float>();
+                    for (float t = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t < 2;) { yield return null; f.Add(Time.unscaledDeltaTime); }
+                    f.Sort();
+                    float sum = 0;
+                    foreach (var x in f) sum += x;
+                    Debug.Log($"[UIShots] speed {name}: {f.Count / sum:0} FPS, 1% slowest {1000 * f[f.Count - 1 - f.Count / 100]:0.0} ms; on the way there worst {1000 * worst:0} ms, {late} over 16.7 ms");
+                }
+                foreach (var once in new[] { "built", "built again" })
+                {
+                    ui.GetType().GetMethod("HubLeave", Any).Invoke(ui, null);
+                    clock.Restart();
+                    ui.GetType().GetMethod("HubPedestals", Any).Invoke(ui, null);
+                    Debug.Log($"[UIShots] speed ({Screen.width}x{Screen.height}) arena {once} in {clock.ElapsedMilliseconds} ms ({(world.GetValue(ui) != null ? "up" : "NOT up")})");
+                    yield return Wait(1);
+                }
+                yield return Run("title", 1);
+                Set("hubTitle", false);
+                Set("homeId", "darwin");
+                yield return Run("home", 1.5f);
+                foreach (var page in new[] { "HubPick", "HubSettings" })
+                {
+                    go.Invoke(ui, new[] { ScreenOf(page), 1 });
+                    yield return Run(page, 1.5f);
+                }
+                Set("customId", "darwin");
+                go.Invoke(ui, new[] { ScreenOf("HubCustom"), 1 });
+                yield return Run("room darwin", 3);
+                foreach (var id in GameData.CharacterOrder)
+                {
+                    if (id == "darwin") continue;
+                    Set("customId", id);
+                    yield return Run("room " + id, 2.2f);
+                }
+                go.Invoke(ui, new[] { ScreenOf("HubMain"), 1 });
+                yield return Run("home again", 3);
+                PlayModeWindow.SetCustomRenderingResolution(gw, gh, gw + "x" + gh);
+                QualitySettings.vSyncCount = sync;
+                Application.targetFrameRate = cap;
             }
 
             // Where each direction leads from every box on HOME, to the log: nothing may be out of a controller's reach.
@@ -710,6 +848,13 @@ namespace BrawlCircuit.EditorTools
                 Set("custTab", 0);
                 yield return On(null, "skin0", 0.4f);
                 yield return Shot("cust_koko");
+                foreach (var id in new[] { "kaiser", "echo", "kroakus" })
+                {
+                    yield return On(id, "skin0", 1.6f);
+                    yield return Shot("cust_room_" + id);
+                }
+                yield return On("darwin", "skin0", 0.3f);
+                yield return Shot("cust_glide");
                 // (no fighter has colours yet: two stand-ins, for this run only, to see the tab)
                 var kp = BrawlCircuit.View.ModelLibrary.Profiles[GameData.Character("kaiser").modelProfile];
                 foreach (var pal in new[] { "Arctic", "Cobalt" }) kp.skins.Add(new BrawlCircuit.View.SkinProfile { name = pal });

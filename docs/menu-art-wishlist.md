@@ -1,5 +1,7 @@
 # Brawl Circuit — Menu and Screen Art Wishlist
 
+Note (2026-12-24): the menus no longer use imported 3D models, so the Meshy set pieces below are not needed. The arena, podiums and rooms are built in code now: `tools/stages/menu/README.md`.
+
 Everything that would make the menus and all the other screens look finished. The list is grouped by who makes each
 item:
 - **ChatGPT** (2D images): tabs, buttons, icons, panels, overlays, 2D effect sheets.

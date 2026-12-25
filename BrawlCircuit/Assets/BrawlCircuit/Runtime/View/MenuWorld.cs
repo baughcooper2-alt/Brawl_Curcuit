@@ -1,22 +1,23 @@
 // =============================================================================
-// MenuWorld.cs - the menus' persistent 3D arena (the owner's lobby brief): one set that stays up under every menu screen,
-// filmed by a camera of its own that blends between a framing per screen (title, home, solo / versus select, customize,
-// the other pages). Built from the owner's Meshy models in StreamingAssets/models/menu (FBX originals in
-// Assets/BrawlCircuit/Menu/Models):
-//   * BC_SelectionArena (the FighterSelect pack): the stadium bowl (12 sectors, 6 floodlight banks) and its clear floor;
-//     29.6 m across, the bowl's inner wall 9.5 m out. Missing: the older set is built instead - a navy floor with rings
-//     and a ring of BC_Menu_StadiumSeatingModule wedges with an entrance tunnel of arches at the back.
-//   * BC_FighterPodium on each fighter spot (deck 0.246 m up); missing: BC_Menu_FighterPlatform (deck 0.392 m); missing
-//     too: a plain disc.
-//   * a BC_Menu_EntranceArch and the BC_Menu_CustomizationWorkstation at the workshop spot (the customize screen).
-// The models' light parts (cyan / gold / flood slots) are drawn as light. Their colours come from the featured fighter's
-// environment (MenuEnvironments: data/menu_environments.json), blending when it changes, with particles floating round
-// that fighter; the podium rings take each player's colour while they pick.
-// Built in metres and scaled to the game's units (Darwin, 24 units, is about 1.75 m). Presentation only; destroyed
-// whenever the menus are left.
+// MenuWorld.cs - the 3D arena behind the menus (title, home, character select, CUSTOMIZE, settings...): the league's own
+// bowl of stands, sculpted and painted like the maps and the fighters (built in code: tools/stages/menu), with the fighters
+// on their podiums. Every hub screen is one shot of this one world; going between screens moves the camera.
+//
+// The models are models/menu/arena, podium, hall and room_<name>, in game units. They are drawn as a stage's set is
+// (SceneryStage: crowd, lamps, scrolling ribbon, spotlights) under a look profile of their own (StageLighting) and the
+// match's post stack (PostFx), all from data/menu_arena.json: "scenery" and "look", the same blocks a stage's file has.
+// Both are put back in Destroy, so a match never sees them.
+//
+// Behind the camera a passage leads out of the bowl to the fighters' own rooms (CUSTOMIZE). Only the room being shown is
+// there: it stands at the passage's end; the next one stands beside it while the camera glides across.
+//
+// Lamps called glow_cyan / glow_gold / glow_warmwhite take the environment's colours (MenuEnvironments); a podium's ring
+// (glow_ring) takes a player's (Led). Presentation only, on unscaled time.
 // =============================================================================
 using System.Collections.Generic;
 using System.IO;
+using BrawlCircuit.Render;
+using BrawlCircuit.Sim;
 using UnityEngine;
 
 namespace BrawlCircuit.View
@@ -24,7 +25,8 @@ namespace BrawlCircuit.View
     public class MenuWorld
     {
         public const float M = 24f / 1.75f;   // game units per metre
-        const float SeatR = 8.56f, SeatScale = 1.35f, Fov = 30, EnvBlend = 0.6f;
+        const float Fov = 30, EnvBlend = 0.6f;
+        const float Deck = 0.2457f;           // a podium's deck over the floor (metres; TOP in tools/stages/menu/arena.py)
 
         // the spots (metres, arena centre at the origin, the camera side -Z)
         public enum Spot { TitleLeft, TitleRight, Home, Side, Workshop, InnerLeft, InnerRight }
@@ -53,16 +55,19 @@ namespace BrawlCircuit.View
         };
 
         enum Slot { Cyan, Gold, Flood }
-        class Glow { public Material m; public Slot slot; public float k; } // k: its brightness against the slot's colour
+        class Glow { public Material m; public Slot slot; }
 
         public readonly GameObject root;
         public readonly Camera cam;
-        public readonly bool arena;            // the FighterSelect arena loaded (else the older set)
+        readonly SceneryStage set;
+        readonly StageLighting light;
+        readonly PostFx post;
+        readonly GameObject hallway;
+        readonly int mainMask;          // the game's camera draws nothing while this world is up (its mask, put back in Destroy)
         readonly Transform[] spots = new Transform[7];
         readonly GameObject[] podiums = new GameObject[7];
-        readonly Vector3[] podiumSize = new Vector3[7];
-        readonly float[] spotDeck = new float[7];
         readonly List<Material>[] leds = new List<Material>[7];
+        readonly List<Material> roomLeds = new List<Material>();
         readonly Color[] ledWant = new Color[7];
         readonly List<Glow> glows = new List<Glow>();
         Vector3 fromPos, fromAt, toPos, toAt;
@@ -75,77 +80,99 @@ namespace BrawlCircuit.View
         Spot envSpot = Spot.Home;
         readonly Particles motes;
 
-        static readonly Dictionary<string, GlbAsset> assets = new Dictionary<string, GlbAsset>();
-
         public MenuWorld(Transform parent)
         {
             root = new GameObject("Menu world");
             root.transform.SetParent(parent, false);
-            root.transform.position = new Vector3(0, -40000, 0); // away from the stage, the results and the pedestals' studio
+            // away from the stage, the results and the pedestals' studio: to the side, so heights and depths stay the
+            // look's own (its haze and its quieter background read world y and z)
+            root.transform.position = new Vector3(-40000, 0, 0);
 
-            var arenaGo = Prop("BC_SelectionArena", Vector3.zero, Quaternion.identity, 1f);
-            arena = arenaGo != null;
-            if (arena) OpenStands(arenaGo);
-            BuildHall();
-            if (!arena)
+            var file = Json.Parse(File.ReadAllText(Path.Combine(Application.streamingAssetsPath, "data", "menu_arena.json")));
+            var stage = new StageDef { id = "menu", scenery = Json.Obj(file, "scenery"), look = Json.Obj(file, "look") };
+            light = new StageLighting(stage);
+            try
             {
-                BuildFloor();
-                // the stadium: a ring of wedges round the middle, seats facing in, the back one left out for the tunnel
-                for (int i = 1; i < 12; i++)
+                set = new SceneryStage(root.transform, stage);
+                Take(root);
+                hallway = Add("menu/hall", true);
+                if (hallway != null) hallway.SetActive(false);
+                for (int i = 0; i < spots.Length; i++)
                 {
-                    float a = i * 30 * Mathf.Deg2Rad;
-                    var dir = new Vector3(Mathf.Sin(a), 0, Mathf.Cos(a));
-                    Prop("BC_Menu_StadiumSeatingModule", dir * SeatR * SeatScale, Quaternion.LookRotation(-dir), SeatScale);
+                    leds[i] = new List<Material>();
+                    podiums[i] = Add("menu/podium", false, leds[i]) ?? new GameObject("Podium (missing)");
+                    podiums[i].transform.SetParent(root.transform, false);
+                    spots[i] = new GameObject("Spot " + (Spot)i).transform;
+                    spots[i].SetParent(root.transform, false);
+                    Podium(i, SpotAt[i], 1);
                 }
-                for (int i = 0; i < 3; i++) Prop("BC_Menu_EntranceArch", new Vector3(0, 0, 10.2f + i * 1.3f), Quaternion.identity, 1.15f);
             }
-            // the workshop: an arch behind the spot, the workstation to its left, both turned to the customize camera
-            var wsCam = Shots[(int)Shot.Customize].pos;
-            var w = SpotAt[(int)Spot.Workshop];
-            var into = new Vector3(w.x - wsCam.x, 0, w.z - wsCam.z).normalized;
-            var right = new Vector3(into.z, 0, -into.x);
-            Prop("BC_Menu_EntranceArch", w + into * 1.9f, Quaternion.LookRotation(-into), 1f);
-            var bench = w + into * 1.3f - right * 1.4f;
-            Prop("BC_Menu_CustomizationWorkstation", bench, Quaternion.LookRotation(new Vector3(wsCam.x - bench.x, 0, wsCam.z - bench.z)), 1f);
-            // the fighters' podiums
-            for (int i = 0; i < spots.Length; i++)
-            {
-                var p = SpotAt[i];
-                leds[i] = new List<Material>();
-                float deck = 0.246f;
-                string ledPart = "Podium_Emission_TopRing";
-                var go = Prop("BC_FighterPodium", p, Quaternion.identity, 1f);
-                if (go == null) { go = Prop("BC_Menu_FighterPlatform", p, Quaternion.identity, 1f); deck = 0.392f; ledPart = "P11_Cyan_LED"; }
-                if (go == null) { go = Disc(p); deck = 0.2f; }
-                foreach (var r in go.GetComponentsInChildren<Renderer>(true))
-                    if (r.gameObject.name.StartsWith(ledPart)) foreach (var m in r.sharedMaterials) if (m != null) leds[i].Add(m);
-                var t = new GameObject("Spot " + (Spot)i).transform;
-                t.SetParent(root.transform, false);
-                t.localPosition = new Vector3(p.x, deck, p.z) * M;
-                spots[i] = t;
-                spotDeck[i] = deck;
-                podiums[i] = go;
-                podiumSize[i] = go.transform.localScale;
-            }
+            catch { light.Release(); set?.Release(); Object.Destroy(root); throw; }
             Podiums(0);
             SidePodium(0);
 
             var camGo = new GameObject("Menu camera");
             camGo.transform.SetParent(root.transform, false);
             cam = camGo.AddComponent<Camera>();
-            if (Camera.main != null && Camera.main != cam) cam.CopyFrom(Camera.main);
+            var main = Gfx.cam != null ? Gfx.cam : Camera.main;
+            if (main != null) { cam.CopyFrom(main); mainMask = main.cullingMask; }
             cam.targetTexture = null;
             cam.clearFlags = CameraClearFlags.SolidColor;
-            cam.backgroundColor = new Color(0.02f, 0.06f, 0.13f);
+            cam.backgroundColor = new Color(0.10f, 0.11f, 0.22f); // (dusk: over the roof, past the ends of a room)
             cam.fieldOfView = Fov;
             cam.nearClipPlane = 0.2f * M;
-            cam.farClipPlane = 80 * M;
-            cam.depth = (Camera.main != null ? Camera.main.depth : 0) + 5; // over the game's camera while the menus are up
+            cam.farClipPlane = 60 * M;
+            cam.depth = (main != null ? main.depth : 0) + 5; // over the game's camera while the menus are up
+            post = camGo.AddComponent<PostFx>();
+            post.stage = StageGrade.For(stage, light);
+            Picture();
 
             motes = new Particles(root.transform);
             envFrom = envTo = MenuEnvironments.Default;
             motes.Reset(envTo);
             Go(Shot.Title, true);
+        }
+
+        // The graphics settings on this camera, as on the game's (they can change in SETTINGS with the arena up), and the
+        // game's own camera at rest: nothing of its is in the picture.
+        void Picture()
+        {
+            var s = Gfx.Current;
+            post.bloom = s.bloom;
+            post.grade = s.post;
+            post.fxaa = s.aa == AaMode.Fxaa;
+            post.ao = s.ao;
+            bool any = post.bloom || post.grade || post.fxaa || post.ao;
+            if (post.enabled != any) post.enabled = any;
+            Gfx.shadowReach = 14 * M;
+            var main = Gfx.cam;
+            if (main == null) return;
+            cam.allowHDR = main.allowHDR;
+            cam.allowMSAA = main.allowMSAA;
+            cam.allowDynamicResolution = main.allowDynamicResolution;
+            main.cullingMask = 0;
+            if (Gfx.post != null && Gfx.post.enabled) Gfx.post.enabled = false;
+        }
+
+        // A model of the set's (SceneryStage.Add), its lamps listed.
+        GameObject Add(string model, bool still, List<Material> rings = null)
+        {
+            var go = set.Add(model, root.transform, still);
+            if (go != null) Take(go, rings);
+            return go;
+        }
+
+        void Take(GameObject go, List<Material> rings = null)
+        {
+            foreach (var r in go.GetComponentsInChildren<Renderer>(true))
+                foreach (var m in r.sharedMaterials)
+                {
+                    if (m == null) continue;
+                    if (m.name.StartsWith("glow_ring")) rings?.Add(m);
+                    else if (m.name.StartsWith("glow_cyan")) glows.Add(new Glow { m = m, slot = Slot.Cyan });
+                    else if (m.name.StartsWith("glow_gold")) glows.Add(new Glow { m = m, slot = Slot.Gold });
+                    else if (m.name.StartsWith("glow_warmwhite")) glows.Add(new Glow { m = m, slot = Slot.Flood });
+                }
         }
 
         // The podiums on their way (k 0..1) to four in a row.
@@ -174,8 +201,8 @@ namespace BrawlCircuit.View
         void Podium(int i, Vector3 at, float size)
         {
             podiums[i].transform.localPosition = at * M;
-            podiums[i].transform.localScale = podiumSize[i] * size;
-            spots[i].localPosition = new Vector3(at.x, spotDeck[i] * size, at.z) * M;
+            podiums[i].transform.localScale = Vector3.one * size;
+            spots[i].localPosition = new Vector3(at.x, Deck * size, at.z) * M;
         }
 
         // Where a spot's fighter stands (on its podium's deck), as a transform in the world.
@@ -202,107 +229,120 @@ namespace BrawlCircuit.View
                 motes.Reset(e);
         }
 
-        // ---------------------------------------------------------------- backstage rooms
-        // A fighter's own room (the Genetics Lab, the Robotics Garage...) stands backstage: above ground behind the
-        // arena's camera side, the rooms side by side along a row (each environment's "at", metres along it), every one
-        // with its back to the arena. A hallway runs from a gap in the stands (the bowl sector on the camera side, left
-        // out) back to them. Going into a room is one smooth camera move: the camera turns round, heads out through the
-        // gap and down the hallway, and settles on the shot's framing turned and carried to the room's front podium
-        // (CurrentCam's hall path); the featured fighter steps across once the camera has turned its back. Between two
-        // rooms it glides along the row. Every other spot stays in the arena.
-        static readonly Vector3 Backstage = new Vector3(0, 0, -26); // metres: the first room's front podium
-        static readonly Vector3 RoomDepth = Vector3.back;            // the rooms' front-to-back, away from the arena
-        const float HallZ0 = -8.6f, HallZ1 = -19.5f, HallW = 5.2f, HallH = 3.6f; // the hallway (metres)
-        static readonly Vector3 HallEye = new Vector3(0, 1.65f, 0);  // the camera's height going down it
-        const float SwapAt = 0.3f;                                   // when the fighter steps across (of the move)
-        class Room { public GameObject go; public Vector3 front, back, stand; public float deck; }
+        // ---------------------------------------------------------------- the fighters' rooms
+        // A fighter's own room (Darwin's lab, Koko's workshop...) is a front podium with their things round it, open toward
+        // the arena. Going in is one smooth camera move: the camera turns round, heads out through the gap in the stands and
+        // down the passage, and settles on the shot's framing turned and carried to the room's podium (CurrentCam); the
+        // featured fighter steps across once the camera has turned its back. From room to room it glides sideways. Every
+        // other spot stays in the arena. (The passage and the rooms' sizes: tools/stages/menu/arena.py and rooms.py.)
+        static readonly Vector3 RoomPlace = new Vector3(0, 0, -33); // metres: the podium of the room at the passage's end
+        static readonly Vector3 RoomDepth = Vector3.back;           // the rooms' front to back, away from the arena
+        const float RoomStep = 11.6f;                               // from one room to the next beside it
+        const float HallZ0 = -12.6f, HallZ1 = -26f;                 // the passage's ends
+        static readonly Vector3 HallEye = new Vector3(0, 1.65f, 0); // the camera's height going down it
+        const float SwapAt = 0.3f;                                  // when the fighter steps across (of the move)
+        class Room
+        {
+            public GameObject go;
+            public int order;     // its place in the row (which side the next one stands on)
+            public Vector3 at;    // its podium (metres)
+            public Vector3 Stand => new Vector3(at.x, Deck, at.z);
+            public void Put(Vector3 p) { at = p; go.transform.localPosition = p * M; }
+        }
         readonly Dictionary<string, Room> rooms = new Dictionary<string, Room>();
         Room roomOn;
         Spot roomSpot;
         Room leaveRoom; Spot leaveSpot; // the room being left, and its fighter's spot (they stay in it until halfway)
-        bool swing; // this blend crosses between the arena and a room (or two rooms)
-        int hall;   // +1: out of the arena down the hallway into a room; -1: back up it; 0: along the row / a plain glide
+        bool swing;  // this blend crosses between the arena and a room (or two rooms)
+        bool settled = true; // the last move is over: only the room being shown is up, at the passage's end
+        int hall;    // +1: out of the arena down the passage into a room; -1: back up it; 0: room to room / a plain glide
         Vector3 camPos, camAt; // where the camera was last frame (before its drift)
+
+        // The rooms made ready one after another while the menus are up, in short pieces, so CUSTOMIZE opens at once.
+        readonly List<MenuEnv> toMake = new List<MenuEnv>(MenuEnvironments.All);
+        void MakeRooms()
+        {
+            if (toMake.Count == 0 || !settled) return;
+            var e = toMake[0];
+            if (!string.IsNullOrEmpty(e.room) && !rooms.ContainsKey(e.room))
+            {
+                if (!set.Ready("menu/room_" + e.room)) return;
+                RoomFor(e);
+            }
+            toMake.RemoveAt(0);
+        }
 
         Room RoomFor(MenuEnv e)
         {
             if (e == null || string.IsNullOrEmpty(e.room)) return null;
             if (rooms.TryGetValue(e.room, out var r)) return r;
-            r = null;
-            var go = Prop(e.room, Vector3.zero, Quaternion.identity, 1f);
-            if (go != null)
-            {
-                r = new Room { go = go };
-                bool Part(string name, out Bounds b)
-                {
-                    b = default;
-                    bool got = false;
-                    if (string.IsNullOrEmpty(name)) return false;
-                    foreach (var rd in go.GetComponentsInChildren<Renderer>(true))
-                        if (rd.gameObject.name.StartsWith(name)) { if (!got) b = rd.bounds; else b.Encapsulate(rd.bounds); got = true; }
-                    return got;
-                }
-                Vector3 Local(Vector3 w) => root.transform.InverseTransformPoint(w) / M;
-                if (Part(e.roomFront, out var fb)) { r.front = Local(fb.center); r.deck = Local(fb.max).y; }
-                if (Part(e.roomBack, out var bb)) r.back = Local(bb.center);
-                else
-                {
-                    // no back part named: the middle of the whole room (its walls stand behind the front podium)
-                    var all = new Bounds();
-                    bool got = false;
-                    foreach (var rd in go.GetComponentsInChildren<Renderer>(true)) { if (!got) all = rd.bounds; else all.Encapsulate(rd.bounds); got = true; }
-                    r.back = got ? Local(all.center) : r.front + Vector3.forward;
-                }
-                // turned so front-to-back runs away from the arena, the front podium at its place along the row
-                var depth = new Vector3(r.back.x - r.front.x, 0, r.back.z - r.front.z);
-                var rot = Quaternion.AngleAxis(Vector3.SignedAngle(depth, RoomDepth, Vector3.up), Vector3.up);
-                var place = Backstage + Vector3.right * e.roomAt;
-                go.transform.localRotation = rot;
-                go.transform.localPosition = (place - rot * new Vector3(r.front.x, 0, r.front.z)) * M;
-                r.stand = new Vector3(place.x, r.deck, place.z);
-                // its decorations, each in the room's own space (metres, Y up; the room's scale makes them its size)
-                foreach (var pr in e.roomProps)
-                {
-                    if (string.IsNullOrEmpty(pr.model)) continue;
-                    var pg = Prop(pr.model, Vector3.zero, Quaternion.identity, 1f);
-                    if (pg == null) continue;
-                    pg.transform.SetParent(go.transform, false);
-                    pg.transform.localPosition = pr.pos;
-                    pg.transform.localRotation = Quaternion.Euler(0, pr.rotY, 0);
-                    pg.transform.localScale = Vector3.one * pr.scale;
-                }
-            }
-            return rooms[e.room] = r;
+            var go = new GameObject("Room " + e.room);
+            go.transform.SetParent(root.transform, false);
+            go.transform.localRotation = Quaternion.Euler(0, 180, 0);
+            var inside = Add("menu/room_" + e.room, true);
+            if (inside == null) { Object.Destroy(go); return rooms[e.room] = null; }
+            inside.transform.SetParent(go.transform, false);
+            Add("menu/podium", false, roomLeds)?.transform.SetParent(go.transform, false);
+            go.SetActive(false);
+            return rooms[e.room] = new Room { go = go, order = e.order };
         }
 
         void UseRoom(MenuEnv e, Spot at)
         {
             var r = RoomFor(e);
             if (r == roomOn && (r == null || at == roomSpot)) return;
-            bool cross = (r == null) != (roomOn == null) || r != null && roomOn != null && r != roomOn;
+            bool cross = r != roomOn;
             hall = r != null && roomOn == null ? 1 : r == null && roomOn != null ? -1 : 0;
+            if (cross && r != null)
+            {
+                if (roomOn == null || r.go.activeSelf && !settled) { if (!r.go.activeSelf) r.Put(RoomPlace); }
+                else
+                {
+                    // beside the one being shown (the camera looks back down the arena's -z: later ones to its right)
+                    float to = r.order > roomOn.order ? -RoomStep : RoomStep;
+                    var p = roomOn.at + Vector3.right * to;
+                    foreach (var o in rooms.Values) if (o != null && o != r && o.go.activeSelf && Mathf.Abs(o.at.x - p.x) < 1) { p.x = roomOn.at.x - to; break; }
+                    r.Put(p);
+                }
+                r.go.SetActive(true);
+            }
+            if (cross) settled = false;
             if (roomOn != null && (r != roomOn || at != roomSpot)) { leaveRoom = roomOn; leaveSpot = roomSpot; } // (steps back halfway through)
             roomOn = r;
             roomSpot = at;
             Retarget(cross);
         }
 
-        void SpotHome(Spot s) => spots[(int)s].localPosition = SpotPos(s);
-        Vector3 SpotPos(Spot s) { var p0 = SpotAt[(int)s]; return new Vector3(p0.x, spotDeck[(int)s], p0.z) * M; }
+        // The move is over: the rooms gone past are put away, and the one being shown is brought (with the camera and its
+        // fighter: nothing in the picture changes) to the passage's end, where the way out starts.
+        void Settle()
+        {
+            settled = true;
+            foreach (var o in rooms.Values) if (o != null && o != roomOn) o.go.SetActive(false);
+            if (roomOn == null) return;
+            var by = RoomPlace - roomOn.at;
+            if (by.sqrMagnitude < 1e-6f) return;
+            foreach (Transform t in root.transform) if (t.name.StartsWith("Menu fighter") && t.localPosition.z < HallZ1 * M) t.localPosition += by * M;
+            roomOn.Put(RoomPlace);
+            fromPos += by; fromAt += by; toPos += by; toAt += by; camPos += by; camAt += by;
+        }
 
-        // Shot `s` as framed now: in the arena, or (in a room) turned and carried so it frames the room's front podium
-        // as it framed the spot.
+        void SpotHome(Spot s) => spots[(int)s].localPosition = SpotPos(s);
+        Vector3 SpotPos(Spot s) { var p0 = SpotAt[(int)s]; return new Vector3(p0.x, Deck, p0.z) * M; }
+
+        // Shot `s` as framed now: in the arena, or (in a room) turned and carried so it frames the room's podium as it framed
+        // the spot.
         void Frame(Shot s, out Vector3 pos, out Vector3 at)
         {
             pos = Shots[(int)s].pos;
             at = Shots[(int)s].at;
             if (roomOn == null) return;
             var sp = SpotAt[(int)roomSpot];
-            var spot = new Vector3(sp.x, spotDeck[(int)roomSpot], sp.z);
+            var spot = new Vector3(sp.x, Deck, sp.z);
             var look = new Vector3(at.x - pos.x, 0, at.z - pos.z);
             var rot = Quaternion.AngleAxis(Vector3.SignedAngle(look, RoomDepth, Vector3.up), Vector3.up);
-            pos = roomOn.stand + rot * (pos - spot);
-            at = roomOn.stand + rot * (at - spot);
+            pos = roomOn.Stand + rot * (pos - spot);
+            at = roomOn.Stand + rot * (at - spot);
         }
 
         // a fresh blend from where the camera is to this screen's framing
@@ -313,74 +353,6 @@ namespace BrawlCircuit.View
             Frame(shot < 0 ? Shot.Title : shot, out toPos, out toAt);
             blendAt = Time.unscaledTime;
             swing = cross;
-        }
-
-        // The bowl sector on the camera side left out (a gap in the stands where the hallway starts; no screen's camera
-        // looks that way).
-        void OpenStands(GameObject arenaGo)
-        {
-            Renderer back = null;
-            float least = float.MaxValue;
-            foreach (var rd in arenaGo.GetComponentsInChildren<Renderer>(true))
-            {
-                if (!rd.gameObject.name.StartsWith("Arena_Bowl_Sector")) continue;
-                float z = root.transform.InverseTransformPoint(rd.bounds.center).z;
-                if (z < least) { least = z; back = rd; }
-            }
-            if (back != null) back.gameObject.SetActive(false);
-        }
-
-        // The hallway back to the rooms: a navy corridor (floor, walls, ceiling) from the gap in the stands to the row,
-        // a cyan light strip low along each wall and down the ceiling, gold frames across it every 2.5 m. (Stand-in
-        // geometry until a modelled hallway is in.)
-        void BuildHall()
-        {
-            var hall = new GameObject("Backstage hallway").transform;
-            hall.SetParent(root.transform, false);
-            float len = HallZ0 - HallZ1, mid = (HallZ0 + HallZ1) / 2;
-            var navy = Mats.Model(new Color(0.07f, 0.12f, 0.24f), null);
-            BrawlCircuit.Render.Looks.Apply(navy, "painted");
-            navy.SetFloat("_Outline", 0);
-            var floorM = Mats.Model(new Color(0.05f, 0.08f, 0.16f), null);
-            BrawlCircuit.Render.Looks.Apply(floorM, "painted");
-            floorM.SetFloat("_Outline", 0);
-            void Box(Vector3 c, Vector3 size, Material m)
-            {
-                var b = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                Object.Destroy(b.GetComponent<Collider>());
-                b.transform.SetParent(hall, false);
-                b.transform.localPosition = c * M;
-                b.transform.localScale = size * M;
-                b.GetComponent<Renderer>().sharedMaterial = m;
-            }
-            Material Light(Slot slot, float k)
-            {
-                var g = Mats.Unlit(Color.white);
-                glows.Add(new Glow { m = g, slot = slot, k = k });
-                return g;
-            }
-            var cyan = Light(Slot.Cyan, 1.1f);
-            var gold = Light(Slot.Gold, 1.0f);
-            float hw = HallW / 2, t = 0.2f;
-            Box(new Vector3(0, -0.05f, mid), new Vector3(HallW + 2 * t, 0.1f, len), floorM);
-            Box(new Vector3(-hw - t / 2, HallH / 2, mid), new Vector3(t, HallH, len), navy);
-            Box(new Vector3(hw + t / 2, HallH / 2, mid), new Vector3(t, HallH, len), navy);
-            Box(new Vector3(0, HallH + t / 2, mid), new Vector3(HallW + 2 * t, t, len), navy);
-            for (int side = -1; side <= 1; side += 2)
-            {
-                Box(new Vector3(side * (hw - 0.01f), 0.35f, mid), new Vector3(0.03f, 0.06f, len), cyan);
-                Box(new Vector3(side * (hw - 0.01f), HallH - 0.4f, mid), new Vector3(0.03f, 0.04f, len), cyan);
-            }
-            Box(new Vector3(0, HallH - 0.01f, mid), new Vector3(0.12f, 0.03f, len), cyan);
-            for (float z = HallZ0 - 0.6f; z > HallZ1; z -= 2.5f)
-            {
-                Box(new Vector3(-hw + 0.06f, HallH / 2, z), new Vector3(0.12f, HallH, 0.18f), navy);
-                Box(new Vector3(hw - 0.06f, HallH / 2, z), new Vector3(0.12f, HallH, 0.18f), navy);
-                Box(new Vector3(0, HallH - 0.08f, z), new Vector3(HallW, 0.16f, 0.18f), navy);
-                Box(new Vector3(-hw + 0.13f, HallH / 2, z), new Vector3(0.02f, HallH * 0.8f, 0.06f), gold);
-                Box(new Vector3(hw - 0.13f, HallH / 2, z), new Vector3(0.02f, HallH * 0.8f, 0.06f), gold);
-                Box(new Vector3(0, HallH - 0.17f, z), new Vector3(HallW * 0.9f, 0.02f, 0.06f), gold);
-            }
         }
 
         // The look this moment (mid-blend: a mix of the two).
@@ -420,8 +392,8 @@ namespace BrawlCircuit.View
             }
             if (hall == 0)
             {
-                // room to room: a glide along the row, easing out a little at the middle
-                pos = Vector3.Lerp(fromPos, toPos, t) + (Vector3.forward * 1.2f) * Mathf.Sin(Mathf.PI * t);
+                // room to room: a glide along the row
+                pos = Vector3.Lerp(fromPos, toPos, t);
                 at = Vector3.Lerp(fromAt, toAt, t);
                 return;
             }
@@ -454,6 +426,9 @@ namespace BrawlCircuit.View
             if (four != wantFour) Podiums(calm ? wantFour : Mathf.MoveTowards(four, wantFour, dt / Blend));
             float wantSide = shot == Shot.Solo ? 1 : 0;
             if (side != wantSide) SidePodium(calm ? wantSide : Mathf.MoveTowards(side, wantSide, dt / Blend));
+            if (!settled && now - blendAt >= BlendTime) Settle();
+            MakeRooms();
+            Picture();
             CurrentCam(now, out var pos, out var at);
             camPos = pos;
             camAt = at;
@@ -462,163 +437,53 @@ namespace BrawlCircuit.View
             if (leaveRoom != null)
             {
                 bool stay = swing && tl < (hall != 0 ? SwapAt : 0.5f) && !(roomOn != null && roomSpot == leaveSpot);
-                if (stay) spots[(int)leaveSpot].localPosition = leaveRoom.stand * M;
+                if (stay) spots[(int)leaveSpot].localPosition = leaveRoom.Stand * M;
                 else { if (!(roomOn != null && roomSpot == leaveSpot)) SpotHome(leaveSpot); leaveRoom = null; }
             }
             if (roomOn != null)
             {
                 float tt = tl;
-                spots[(int)roomSpot].localPosition = !swing || tt >= (hall != 0 ? SwapAt : 0.5f) ? roomOn.stand * M : SpotPos(roomSpot);
+                spots[(int)roomSpot].localPosition = !swing || tt >= (hall != 0 ? SwapAt : 0.5f) ? roomOn.Stand * M : SpotPos(roomSpot);
             }
             if (!calm) pos += new Vector3(Mathf.Sin(now * 0.21f) * 0.12f, Mathf.Sin(now * 0.17f) * 0.05f, 0);
             cam.transform.position = root.transform.TransformPoint(pos * M);
             cam.transform.rotation = Quaternion.LookRotation(root.transform.TransformPoint(at * M) - cam.transform.position);
+            // the light keeps coming from the front: turned with the camera as it goes round to the rooms
+            var ahead = at - pos;
+            float round = Mathf.Atan2(ahead.x, ahead.z) * Mathf.Rad2Deg;
+            light.Turn(180 * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(70, 150, Mathf.Abs(round))));
+            if (hallway != null) hallway.SetActive(!settled && hall != 0);
+            set.Update(now, cam);
             var env = Current(now);
             float pulse = calm ? 1 : 0.85f + 0.15f * Mathf.Sin(now * Mathf.PI * 2 / 2.4f);
             foreach (var g in glows)
             {
                 if (g.m == null) continue;
                 var c = g.slot == Slot.Cyan ? env.cyan : g.slot == Slot.Gold ? env.gold : env.flood;
-                float k = g.k * (g.slot == Slot.Flood ? 1 : pulse);
-                g.m.SetColor("_Color", new Color(Mathf.Min(1, c.r * k), Mathf.Min(1, c.g * k), Mathf.Min(1, c.b * k), 1));
+                float k = 1.1f * (g.slot == Slot.Flood ? 1 : pulse);
+                g.m.SetColor("_Color", new Color(c.r * k, c.g * k, c.b * k, 1));
             }
+            foreach (var m in roomLeds) m.SetColor("_Color", env.gold * (1.1f * pulse));
             for (int i = 0; i < leds.Length; i++)
             {
                 var c = ledWant[i].a > 0 ? ledWant[i] : env.gold;
-                foreach (var m in leds[i]) if (m != null) m.SetColor("_Color", new Color(c.r * pulse, c.g * pulse, c.b * pulse, 1));
+                foreach (var m in leds[i]) if (m != null) m.SetColor("_Color", new Color(c.r * 1.1f * pulse, c.g * 1.1f * pulse, c.b * 1.1f * pulse, 1));
                 ledWant[i] = Color.clear;
             }
             motes.Update(spots[(int)envSpot].localPosition, cam.transform, dt, calm ? null : envTo);
         }
 
-        // One prop from StreamingAssets/models/menu at `pos` (m), turned, scaled (x the metres scale); null if it's missing.
-        GameObject Prop(string name, Vector3 pos, Quaternion rot, float scale)
+        // Everything this world set for the whole game goes back as it was (the light, the picture, the game's camera).
+        public void Destroy()
         {
-            string path = Path.Combine(Application.streamingAssetsPath, "models", "menu", name + ".glb");
-            if (!File.Exists(path)) return null;
-            if (!assets.TryGetValue(path, out var asset))
-            {
-                assets[path] = asset = GlbLoader.Load(path, (tex, col) => Mats.Model(col, tex));
-                foreach (var r in asset.template.GetComponentsInChildren<Renderer>(true))
-                    foreach (var m in r.sharedMaterials)
-                        if (m != null && !Glowing(m.name) && !Glass(m.name)) { BrawlCircuit.Render.Looks.Apply(m, "painted"); m.SetFloat("_Outline", 0); }
-            }
-            var go = asset.Instantiate(root.transform);
-            go.name = name;
-            go.transform.localPosition = pos * M;
-            go.transform.localRotation = rot;
-            go.transform.localScale = Vector3.one * (scale * M);
-            // the light parts: drawn as light, in their slot's colour (each copy its own materials, so a podium's ring
-            // can take a player's colour on its own)
-            foreach (var r in go.GetComponentsInChildren<Renderer>(true))
-            {
-                var ms = r.sharedMaterials;
-                bool any = false;
-                for (int k = 0; k < ms.Length; k++)
-                {
-                    if (ms[k] != null && Glass(ms[k].name))
-                    {
-                        // glass: a faint cyan sheen added over what's behind it (so the chamber's inside shows through)
-                        var gl = Mats.Unlit(new Color(0.05f, 0.2f, 0.24f), true);
-                        gl.name = ms[k].name;
-                        ms[k] = gl;
-                        any = true;
-                        continue;
-                    }
-                    if (ms[k] == null || !Glowing(ms[k].name)) continue;
-                    if (Accent(ms[k].name, out var ac))
-                    {
-                        var a = Mats.Unlit(ac);
-                        a.name = ms[k].name;
-                        ms[k] = a;
-                        any = true;
-                        continue;
-                    }
-                    var g = Mats.Unlit(Color.white);
-                    g.name = ms[k].name;
-                    var slot = SlotOf(ms[k].name);
-                    glows.Add(new Glow { m = g, slot = slot, k = slot == Slot.Flood ? 1.1f : ms[k].name.Contains("Side") ? 0.8f : 1.2f });
-                    ms[k] = g;
-                    any = true;
-                }
-                if (any) r.sharedMaterials = ms;
-            }
-            return go;
+            Gfx.shadowReach = 0;
+            if (Gfx.cam != null) Gfx.cam.cullingMask = mainMask;
+            if (Gfx.post != null) Gfx.post.enabled = Gfx.post.bloom || Gfx.post.grade || Gfx.post.fxaa || Gfx.post.ao;
+            light.Release();
+            set.Release();
+            cam.enabled = false;
+            Object.Destroy(root);
         }
-
-        static bool Glass(string n) => n != null && n.Contains("Glass");
-
-        // A fighter's own accent light in a room's decorations: a fixed colour of its own (Darwin's violet, Koko's ember).
-        static bool Accent(string n, out Color c)
-        {
-            c = default;
-            if (n == null) return false;
-            if (n.Contains("Accent_Purple")) { c = new Color(0.72f, 0.42f, 1f); return true; }
-            if (n.Contains("Accent_Ember")) { c = new Color(1f, 0.5f, 0.14f); return true; }
-            return false;
-        }
-        static bool Glowing(string n) => n != null && !Glass(n) && (n.Contains("Cyan") || n.Contains("Amber") || n.Contains("Emissi")
-                                                       || n.Contains("Diffuser") || n.Contains("WarmInlay") || n.Contains("LED"));
-
-        static Slot SlotOf(string n) =>
-            n.Contains("Flood") || n.Contains("Lamp") || n.Contains("Diffuser") ? Slot.Flood
-            : n.Contains("Gold") || n.Contains("Amber") || n.Contains("WarmInlay") || n.Contains("Podium_Top") ? Slot.Gold
-            : Slot.Cyan;
-
-        // The older floor (no arena model): a big navy disc with glowing rings.
-        void BuildFloor()
-        {
-            var floor = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            Object.Destroy(floor.GetComponent<Collider>());
-            floor.name = "Menu floor";
-            floor.transform.SetParent(root.transform, false);
-            floor.transform.localScale = new Vector3(26 * M, 0.01f * M, 26 * M);
-            floor.transform.localPosition = new Vector3(0, -0.01f * M, 0);
-            floor.GetComponent<Renderer>().sharedMaterial = Mats.Toon(new Color(0.04f, 0.09f, 0.19f));
-            Ring(4.3f, 0.07f, Slot.Gold);
-            Ring(6.8f, 0.05f, Slot.Cyan);
-            Ring(9.4f, 0.09f, Slot.Cyan);
-        }
-
-        void Ring(float r, float w, Slot slot)
-        {
-            const int n = 96;
-            var verts = new Vector3[n * 2];
-            var tris = new int[n * 6];
-            for (int i = 0; i < n; i++)
-            {
-                float a = i * Mathf.PI * 2 / n;
-                var d = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a));
-                verts[i * 2] = d * (r - w) * M + Vector3.up * 0.006f * M;
-                verts[i * 2 + 1] = d * (r + w) * M + Vector3.up * 0.006f * M;
-                int j = (i + 1) % n;
-                tris[i * 6] = i * 2; tris[i * 6 + 1] = j * 2; tris[i * 6 + 2] = i * 2 + 1;
-                tris[i * 6 + 3] = i * 2 + 1; tris[i * 6 + 4] = j * 2; tris[i * 6 + 5] = j * 2 + 1;
-            }
-            var mesh = new Mesh { vertices = verts, triangles = tris };
-            mesh.RecalculateBounds();
-            var go = new GameObject("Floor ring");
-            go.transform.SetParent(root.transform, false);
-            go.AddComponent<MeshFilter>().sharedMesh = mesh;
-            var g = Mats.Unlit(Color.white);
-            go.AddComponent<MeshRenderer>().sharedMaterial = g;
-            glows.Add(new Glow { m = g, slot = slot, k = 1 });
-        }
-
-        // A podium stand-in when no model is there: a navy disc.
-        GameObject Disc(Vector3 p)
-        {
-            var d = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            Object.Destroy(d.GetComponent<Collider>());
-            d.name = "Podium (stand-in)";
-            d.transform.SetParent(root.transform, false);
-            d.transform.localScale = new Vector3(2.3f * M, 0.1f * M, 2.3f * M);
-            d.transform.localPosition = new Vector3(p.x, 0.1f, p.z) * M;
-            d.GetComponent<Renderer>().sharedMaterial = Mats.Toon(new Color(0.08f, 0.1f, 0.18f));
-            return d;
-        }
-
-        public void Destroy() => Object.Destroy(root);
 
         // ------------------------------------------------------------------ the environment's particles
         // Small glowing sprites round the featured fighter, as one mesh of camera-facing quads rebuilt each frame

@@ -1,7 +1,8 @@
 // =============================================================================
 // GameUI.Training.cs - TRAINING's pause menu and HUD (the practice lab: Sim/Engine/TrainingLab.cs).
 //
-// Pausing in training opens this instead of the usual pause menu: resume / restart / fighter select, the game speed,
+// Pausing in training opens this instead of the usual pause menu: resume / restart / switch fighter (every player's
+// fighter changed where they stand: DrawTrainingFighters) / leave for the fighter select, the game speed,
 // the hitboxes (the 2 key's combat view), the combo counter on / off, and where RESET puts everyone (spawns, the
 // ledge, offstage). Then one row per training dummy (every CPU): what it DOES (stand / walk / jump / shield / attack,
 // or FIGHT at a LEVEL), its DAMAGE (LOCK keeps it there after every combo), its DI and what it does AFTER a HIT.
@@ -59,6 +60,8 @@ namespace BrawlCircuit
             devLabel ??= new GUIStyle(small) { fontSize = 12, alignment = TextAnchor.MiddleLeft, wordWrap = false, normal = { textColor = Muted } };
             devTag ??= new GUIStyle(chip) { fontSize = 12, alignment = TextAnchor.MiddleCenter, normal = { textColor = Ink } };
 
+            if (trainFighters) { DrawTrainingFighters(world, w, h); return; }
+
             var dummies = new System.Collections.Generic.List<Fighter>();
             foreach (var f in world.fighters) if (!f.duoSecond && lab.IsDummy(f.player)) dummies.Add(f);
 
@@ -70,18 +73,26 @@ namespace BrawlCircuit
             Title(new Vector2(r.x + 24, r.y + 10), "TRAINING");
 
             // the match: resume, restart, back to the select, speed, the hitboxes, the combo counter
-            float bx = r.x + 20, bw = (pw - 40 - 5 * 10) / 6, by = r.y + 76;
-            var resume = new Rect(bx, by, bw, 44);
+            float bx = r.x + 20, bw = (pw - 40 - 6 * 8) / 7, by = r.y + 76;
+            Rect Top(int i) => new Rect(bx + (bw + 8) * i, by, bw, 44);
+            var resume = Top(0);
             NavDefault(resume);
             if (NavButton(resume, "RESUME", buttonOn)) game.paused = false;
-            if (NavButton(new Rect(bx + (bw + 10), by, bw, 44), "RESTART", button)) game.StartMatch();
-            if (NavButton(new Rect(bx + (bw + 10) * 2, by, bw, 44), "FIGHTER SELECT", button)) game.QuitToMenu();
+            if (NavButton(Top(1), "SWITCH FIGHTER", button)) 
+            {
+                trainFighters = true;
+                navFocus = null;
+                foreach (var id in GameData.CharacterOrder) View.ModelLibrary.Ahead(id); // (read in the background, so a swap doesn't wait for the disk)
+                return;
+            }
+            if (NavButton(Top(2), "RESTART", button)) game.StartMatch();
+            if (NavButton(Top(6), "LEAVE", button)) game.QuitToMenu();
             int si = System.Array.IndexOf(DevSpeeds, game.devSpeed);
-            if (NavButton(new Rect(bx + (bw + 10) * 3, by, bw, 44), "SPEED  ×" + game.devSpeed, game.devSpeed < 1 ? buttonOn : button))
+            if (NavButton(Top(3), "SPEED  ×" + game.devSpeed, game.devSpeed < 1 ? buttonOn : button))
                 game.devSpeed = DevSpeeds[(si + 1 + DevSpeeds.Length) % DevSpeeds.Length];
-            if (NavButton(new Rect(bx + (bw + 10) * 4, by, bw, 44), "HITBOXES " + (game.showDebug ? "ON" : "OFF"), game.showDebug ? buttonOn : button))
+            if (NavButton(Top(4), "HITBOXES " + (game.showDebug ? "ON" : "OFF"), game.showDebug ? buttonOn : button))
                 game.showDebug = !game.showDebug;
-            if (NavButton(new Rect(bx + (bw + 10) * 5, by, bw, 44), "COMBOS " + (lab.showCombo ? "ON" : "OFF"), lab.showCombo ? buttonOn : button))
+            if (NavButton(Top(5), "COMBOS " + (lab.showCombo ? "ON" : "OFF"), lab.showCombo ? buttonOn : button))
                 lab.showCombo = !lab.showCombo;
 
             // where RESET puts everyone (and the 0 key)
@@ -109,6 +120,78 @@ namespace BrawlCircuit
             Hints(r.yMax + 12, w / 2, ("A", "Select"), ("D-PAD", "Move"), ("START", "Resume"), ("B", "Resume"));
         }
 
+        // SWITCH FIGHTER: a row for each player and dummy with everyone on the roster; picking one swaps them where they
+        // stand (GameLoop.TrainingFighter), and the page stays up for the next.
+        bool trainFighters;
+        GUIStyle trainName;
+
+        // Back from the fighters to the training menu (true if they were open).
+        public bool CloseTrainingFighters()
+        {
+            if (!trainFighters) return false;
+            trainFighters = false;
+            navFocus = null;
+            return true;
+        }
+
+        void DrawTrainingFighters(SimWorld world, float w, float h)
+        {
+            trainName ??= new GUIStyle(h2) { fontSize = 16, alignment = TextAnchor.MiddleCenter, wordWrap = false, clipping = TextClipping.Clip, normal = { textColor = Color.white } };
+            var ids = GameData.CharacterOrder;
+            var who = new System.Collections.Generic.List<Fighter>();
+            foreach (var f in world.fighters) if (!f.duoSecond) who.Add(f);
+            Fill(new Rect(0, 0, w, h), new Color(0.01f, 0.02f, 0.05f, 0.6f), false);
+
+            float pw = Mathf.Min(w - 40, 1100), tag = 92, gap = 12;
+            float cell = Mathf.Min((pw - 48 - tag - gap * ids.Count) / Mathf.Max(1, ids.Count), Mathf.Min(140, (h - 190) / who.Count - 34));
+            float rowH = cell + 34, ph = 150 + who.Count * rowH;
+            pw = 48 + tag + (cell + gap) * ids.Count;
+            var r = new Rect((w - pw) / 2, Mathf.Max(16, (h - ph) / 2 - 16), pw, ph);
+            GUI.Box(r, GUIContent.none, box);
+            Title(new Vector2(r.x + 24, r.y + 10), "SWITCH FIGHTER");
+            for (int i = 0; i < who.Count; i++)
+            {
+                var f = who[i];
+                var pc = PortColor(f.player);
+                string now = f.baseChar ?? f.charId;
+                float y = r.y + 76 + i * rowH;
+                var plate = new Rect(r.x + 24, y, tag - 12, cell);
+                Fill(plate, pc);
+                GUI.Label(plate, game.lab.IsDummy(f.player) ? "CPU" : "P" + (f.player + 1), devTagBig ??= new GUIStyle(devTag) { fontSize = 24 });
+                for (int c = 0; c < ids.Count; c++)
+                {
+                    var b = new Rect(r.x + 24 + tag + c * (cell + gap), y, cell, cell);
+                    bool on = ids[c] == now;
+                    if (on) NavDefaultFor(i, b);
+                    if (NavButton(b, "", GUIStyle.none)) game.TrainingFighter(f.player, ids[c]);
+                    bool lit = b.Contains(Event.current.mousePosition) || (navShown && navFocus.HasValue && SameRect(navFocus.Value, b));
+                    var m0 = GUI.matrix;
+                    float grow = SelEase(SelHover("trainf" + i + "," + c, lit));
+                    if (grow > 0.001f && !SelCalm) GUIUtility.ScaleAroundPivot(Vector2.one * (1 + 0.05f * grow), b.center);
+                    Fill(b, on ? new Color(pc.r * 0.45f, pc.g * 0.45f, pc.b * 0.45f) : lit ? new Color(0.13f, 0.24f, 0.5f) : new Color(0.06f, 0.1f, 0.22f));
+                    var tex = HubPortrait(ids[c]);
+                    if (tex != null) GUI.DrawTexture(b, tex, ScaleMode.ScaleAndCrop);
+                    Frame(b, on ? pc : lit ? Neon : new Color(0.3f, 0.42f, 0.7f, 0.7f), on ? 4 : 2);
+                    if (on) // (a tick too: the pick doesn't hang on its colour)
+                    {
+                        var t = new Rect(b.xMax - 30, b.y, 30, 24);
+                        Fill(t, pc);
+                        GUI.Label(t, "✓", devTag);
+                    }
+                    GUI.matrix = m0;
+                    GUI.Label(new Rect(b.x - 4, b.yMax + 2, b.width + 8, 24), GameData.Character(ids[c]).name.ToUpper(), trainName);
+                }
+            }
+            float by = r.yMax - 60;
+            if (NavButton(new Rect(r.x + 24, by, 150, 44), "BACK", button)) CloseTrainingFighters();
+            if (NavButton(new Rect(r.xMax - 174 - gap, by, 150, 44), "RESUME", buttonOn)) { CloseTrainingFighters(); game.paused = false; }
+            Hints(r.yMax - 52, w / 2, ("A", "Switch"), ("D-PAD", "Move"), ("B", "Back"), ("START", "Resume"));
+        }
+        GUIStyle devTagBig;
+
+        // The page opens on your own fighter.
+        void NavDefaultFor(int row, Rect b) { if (row == 0) NavDefault(b); }
+
         void TrainingDummyRow(Rect r, Fighter f)
         {
             int port = f.player;
@@ -118,7 +201,7 @@ namespace BrawlCircuit
             Frame(r, new Color(pc.r, pc.g, pc.b, 0.6f), 1);
             var pr = new Rect(r.x + 8, r.y + 8, r.height - 16, r.height - 16);
             Fill(pr, new Color(pc.r * 0.3f, pc.g * 0.3f, pc.b * 0.3f));
-            var tex = Portrait(f.baseChar ?? f.charId);
+            var tex = HubPortrait(f.baseChar ?? f.charId);
             if (tex != null) GUI.DrawTexture(pr, tex, ScaleMode.ScaleAndCrop);
             Frame(pr, pc, 2);
             Fill(new Rect(pr.x, pr.y, 42, 20), pc);

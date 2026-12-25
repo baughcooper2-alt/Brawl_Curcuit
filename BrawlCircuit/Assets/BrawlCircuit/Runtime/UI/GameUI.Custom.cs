@@ -113,7 +113,11 @@ namespace BrawlCircuit
         {
             string id = hubSpots[from].id;
             if (IsNavId(id)) return to;
-            if (id.StartsWith("cf")) return dx < 0 ? -1 : hubSpots.FindIndex(s => s.id == "ctab" + custTab);
+            if (id.StartsWith("cf")) // (the roster's own columns of five first)
+            {
+                int beside = hubSpots.FindIndex(s => s.id == "cf" + (int.Parse(id.Substring(2)) + 5 * dx));
+                return beside >= 0 || dx < 0 ? beside : hubSpots.FindIndex(s => s.id == "ctab" + custTab);
+            }
             bool inColumn = to >= 0 && !IsNavId(hubSpots[to].id) && !hubSpots[to].id.StartsWith("cf")
                             && hubSpots[to].id.StartsWith("ctab") == id.StartsWith("ctab");
             if (inColumn) return to;

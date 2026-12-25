@@ -135,9 +135,12 @@ namespace BrawlCircuit.View
             lately.Add(new HashSet<string>(inUse));
             while (lately.Count > Recent + 1) lately.RemoveAt(0);
             var old = new List<string>();
-            foreach (var k in models.Keys) if (!lately.Exists(s => s.Contains(k))) old.Add(k);
+            foreach (var k in models.Keys) if (!kept.Contains(k) && !lately.Exists(s => s.Contains(k))) old.Add(k);
             foreach (var k in old) { models[k]?.Release(); models.Remove(k); }
         }
+        // The menus' arena ("keep"): in memory for good, and not one of the Recent (coming back from a match is at once).
+        static readonly HashSet<string> kept = new HashSet<string>();
+        bool Keep => Json.Bool(cfg, "keep");
         static bool Cached(string path, out GlbAsset asset) { inUse.Add(path); return models.TryGetValue(path, out asset); }
 
         readonly Render.StageLook backLook;
@@ -176,7 +179,7 @@ namespace BrawlCircuit.View
             shootZ = sh != null ? (float)Json.Num(sh, "z", 1900) : 0;
             shootEvery = Pair(sh, "every", new Vector2(6, 14));
             BuildSet();
-            ReleaseOld();
+            if (Keep) kept.UnionWith(inUse); else ReleaseOld();
             // the Flat form (StageDef.WithoutPlatforms): a set with its platforms modelled hides them (its Platform* nodes)
             if (OwnPlatforms && stage.platforms.Count == 0 && setGo != null)
                 foreach (var tr in setGo.GetComponentsInChildren<Transform>(true))
@@ -369,19 +372,11 @@ namespace BrawlCircuit.View
         // The modelled set, its materials all SceneryLit with the stage's mist and haze.
         void BuildSet()
         {
-            string path = Path.Combine(Application.streamingAssetsPath, "models", "stages", Json.Str(cfg, "model") + ".glb");
+            string path = SetModelPath(Json.Str(cfg, "model") ?? ""); // (no model: effects over a painted backdrop)
             var shader = Shader.Find("BrawlCircuit/SceneryLit");
             if (!File.Exists(path) || shader == null) return;
             inUse.Clear();
-            if (!Cached(path, out var asset))
-            {
-                // "compressTextures": the set's maps as DXT whatever the TEXTURE QUALITY setting (a PBR set's 2048 maps
-                // uncompressed cost Arena V2 ~2 ms a frame on a GTX 1650 at 1080p)
-                bool was = GlbLoader.compressTextures;
-                if (Json.Bool(cfg, "compressTextures")) GlbLoader.compressTextures = true;
-                try { models[path] = asset = GlbLoader.Load(path, (tex, col) => new Material(shader) { mainTexture = tex, color = col }); }
-                finally { GlbLoader.compressTextures = was; }
-            }
+            var asset = Asset(path, shader);
             var set = asset.Instantiate(root);
             set.name = "Set";
             setGo = set;
@@ -438,6 +433,98 @@ namespace BrawlCircuit.View
                 foreach (var rr in set.GetComponentsInChildren<Renderer>())
                     if (rr.gameObject.name.StartsWith(hd)) rr.enabled = false;
             }
+            Dress(set);
+            foreach (var mc in Json.Arr(cfg, "movers") ?? new List<object>())
+            {
+                var node = Find(set.transform, Json.Str(mc, "node"));
+                if (node != null) movers.Add(new Mover(node, mc));
+            }
+            // water and lava flowing: their textures sliding ("scroll": a material name prefix, "uv" texture widths a second)
+            foreach (var scr in Json.Arr(cfg, "scroll") ?? new List<object>())
+            {
+                string pre = Json.Str(scr, "prefix");
+                var suv = Json.Arr(scr, "uv");
+                var sv = suv != null ? new Vector2((float)(double)suv[0], (float)(double)suv[1]) : new Vector2(0.02f, 0);
+                foreach (var sm in setMats) if (sm.name.StartsWith(pre)) scrolls.Add((sm, sv));
+            }
+            // "intro": the nodes that rise into place before the entrances (Titans Tower's fighting island)
+            var ic = Json.Obj(cfg, "intro");
+            if (ic != null && !bfForm)
+            {
+                var pre = new List<string>();
+                foreach (var n in Json.Arr(ic, "nodes") ?? new List<object>()) pre.Add((string)n);
+                foreach (Transform c in set.transform)
+                    foreach (var pf in pre)
+                        if (c.name.StartsWith(pf)) { introNodes.Add((c, c.localPosition)); break; }
+                introLen = (float)Json.Num(ic, "length", 3);
+                introDrop = (float)Json.Num(ic, "drop", 260);
+                var du = Json.Arr(ic, "dust");
+                introDust = du != null ? new Vector4((float)(double)du[0], (float)(double)du[1], (float)(double)du[2], (float)(double)du[3]) : new Vector4(-260, 260, -120, 20);
+                var ca = Json.Arr(ic, "camera");
+                if (ca != null) introCam = new Vector3((float)(double)ca[0], (float)(double)ca[1], (float)(double)ca[2]);
+                if (introNodes.Count > 0) dust = new SpriteBatch(root, 3050);
+            }
+            // the floor: its own set's "deck" node; a "bfdeck" node, the Battlefield form's platform, shown only in that form
+            // (then the set's floor and walls are hidden; with no bfdeck StageView builds a plain platform)
+            BatchStatic(set);
+            var bfdeck = Find(set.transform, "bfdeck");
+            if (bfForm)
+            {
+                string deckName = Json.Str(cfg, "deck") ?? "platform";
+                foreach (var rr in set.GetComponentsInChildren<Renderer>())
+                {
+                    string rn = rr.gameObject.name;
+                    if (rn.StartsWith(deckName) || rn.StartsWith("wall_l") || rn.StartsWith("wall_r")) rr.enabled = false;
+                }
+                KeepDeck = bfdeck == null;
+            }
+            else // (and whatever holds it up, "bfdeck_base"...)
+                foreach (var t in set.GetComponentsInChildren<Transform>(true))
+                    if (t.name.StartsWith("bfdeck")) t.gameObject.SetActive(false);
+        }
+
+        // A set's model, read once ("compressTextures": its maps as DXT whatever the TEXTURE QUALITY setting: a PBR set's 2048
+        // maps uncompressed cost Arena V2 ~2 ms a frame on a GTX 1650 at 1080p).
+        GlbAsset Asset(string path, Shader shader)
+        {
+            if (Cached(path, out var asset)) return asset;
+            bool was = GlbLoader.compressTextures;
+            if (Json.Bool(cfg, "compressTextures")) GlbLoader.compressTextures = true;
+            try { return models[path] = GlbLoader.Load(path, (tex, col) => new Material(shader) { mainTexture = tex, color = col }); }
+            finally { GlbLoader.compressTextures = was; }
+        }
+
+        // Reads a model Add will be asked for, ahead of time and off the main thread. Call it once a frame until it's true:
+        // the model is in memory (each call does one short piece of what has to be done on the main thread).
+        public bool Ready(string model)
+        {
+            string path = SetModelPath(model);
+            if (models.ContainsKey(path) || !File.Exists(path)) return true;
+            var p = GlbLoader.Prepare(path);
+            if (!p.Read || p.TextureStep()) return false;
+            var shader = Shader.Find("BrawlCircuit/SceneryLit");
+            if (shader != null) Asset(path, shader);
+            return true;
+        }
+
+        // One more model standing with this set and lit as it is (the menus' podiums, hallway and rooms), under `parent`;
+        // `still`: its parts never move against each other (drawn in batches). null if it's missing.
+        public GameObject Add(string model, Transform parent, bool still)
+        {
+            string path = SetModelPath(model);
+            var shader = Shader.Find("BrawlCircuit/SceneryLit");
+            if (!File.Exists(path) || shader == null) return null;
+            var go = Asset(path, shader).Instantiate(parent);
+            if (Keep) kept.Add(path);
+            go.name = model;
+            Dress(go);
+            if (still) BatchStatic(go);
+            return go;
+        }
+
+        // A model's materials as the scenery block asks (its mist, haze, shade, glow_ / glass_ / hull_ / sway_ parts), its shadows.
+        void Dress(GameObject set)
+        {
             var h = Json.Arr(cfg, "haze");
             var haze = h != null ? new Vector4((float)(double)h[0], (float)(double)h[1], (float)(double)h[2], 0) : new Vector4(120, 1000, 0.4f, 0);
             var tint = Json.Arr(cfg, "tint");
@@ -508,53 +595,6 @@ namespace BrawlCircuit.View
                 r.shadowCastingMode = Prefixed(r.gameObject.name, "castShadows") ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
                 r.receiveShadows = deck || Prefixed(r.gameObject.name, "receiveShadows");
             }
-            foreach (var mc in Json.Arr(cfg, "movers") ?? new List<object>())
-            {
-                var node = Find(set.transform, Json.Str(mc, "node"));
-                if (node != null) movers.Add(new Mover(node, mc));
-            }
-            // water and lava flowing: their textures sliding ("scroll": a material name prefix, "uv" texture widths a second)
-            foreach (var scr in Json.Arr(cfg, "scroll") ?? new List<object>())
-            {
-                string pre = Json.Str(scr, "prefix");
-                var suv = Json.Arr(scr, "uv");
-                var sv = suv != null ? new Vector2((float)(double)suv[0], (float)(double)suv[1]) : new Vector2(0.02f, 0);
-                foreach (var sm in setMats) if (sm.name.StartsWith(pre)) scrolls.Add((sm, sv));
-            }
-            // "intro": the nodes that rise into place before the entrances (Titans Tower's fighting island)
-            var ic = Json.Obj(cfg, "intro");
-            if (ic != null && !bfForm)
-            {
-                var pre = new List<string>();
-                foreach (var n in Json.Arr(ic, "nodes") ?? new List<object>()) pre.Add((string)n);
-                foreach (Transform c in set.transform)
-                    foreach (var pf in pre)
-                        if (c.name.StartsWith(pf)) { introNodes.Add((c, c.localPosition)); break; }
-                introLen = (float)Json.Num(ic, "length", 3);
-                introDrop = (float)Json.Num(ic, "drop", 260);
-                var du = Json.Arr(ic, "dust");
-                introDust = du != null ? new Vector4((float)(double)du[0], (float)(double)du[1], (float)(double)du[2], (float)(double)du[3]) : new Vector4(-260, 260, -120, 20);
-                var ca = Json.Arr(ic, "camera");
-                if (ca != null) introCam = new Vector3((float)(double)ca[0], (float)(double)ca[1], (float)(double)ca[2]);
-                if (introNodes.Count > 0) dust = new SpriteBatch(root, 3050);
-            }
-            // the floor: its own set's "deck" node; a "bfdeck" node, the Battlefield form's platform, shown only in that form
-            // (then the set's floor and walls are hidden; with no bfdeck StageView builds a plain platform)
-            BatchStatic(set);
-            var bfdeck = Find(set.transform, "bfdeck");
-            if (bfForm)
-            {
-                string deckName = Json.Str(cfg, "deck") ?? "platform";
-                foreach (var rr in set.GetComponentsInChildren<Renderer>())
-                {
-                    string rn = rr.gameObject.name;
-                    if (rn.StartsWith(deckName) || rn.StartsWith("wall_l") || rn.StartsWith("wall_r")) rr.enabled = false;
-                }
-                KeepDeck = bfdeck == null;
-            }
-            else // (and whatever holds it up, "bfdeck_base"...)
-                foreach (var t in set.GetComponentsInChildren<Transform>(true))
-                    if (t.name.StartsWith("bfdeck")) t.gameObject.SetActive(false);
         }
 
         GameObject setGo;

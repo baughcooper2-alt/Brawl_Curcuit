@@ -341,7 +341,7 @@ namespace BrawlCircuit
         }
 
         // Leaving the hub screens (a match, QUICK PLAY): the 3D pedestals go.
-        void HubLeave()
+        internal void HubLeave()
         {
             pedestals?.Destroy();
             pedestals = null;

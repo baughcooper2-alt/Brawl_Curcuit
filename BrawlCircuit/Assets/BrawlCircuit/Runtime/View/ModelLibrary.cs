@@ -392,6 +392,13 @@ namespace BrawlCircuit.View
         static string Resolve(string webPath) => Path.Combine(root, "models", webPath.Replace("assets/models/", ""));
         public static string FilePath(string webPath) => webPath == null ? null : Resolve(webPath); // (ClipLibrary reads clip names off the files)
 
+        // Character `id`'s model read ahead, off the main thread, if it isn't in memory yet (GlbLoader.Prepare).
+        public static void Ahead(string id)
+        {
+            if (!Sim.GameData.Characters.TryGetValue(id, out var def) || !Profiles.TryGetValue(def.modelProfile ?? "", out var p) || p.file == null) return;
+            if (!cache.ContainsKey(p.file) && File.Exists(Resolve(p.file))) GlbLoader.Prepare(Resolve(p.file));
+        }
+
         public static GlbAsset Get(string webPath)
         {
             if (webPath == null) return null;

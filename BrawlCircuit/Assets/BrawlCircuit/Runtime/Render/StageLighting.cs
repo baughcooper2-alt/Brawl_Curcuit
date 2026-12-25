@@ -161,8 +161,26 @@ namespace BrawlCircuit
             ContactShadows.StageColor = Color.Lerp(new Color(0.02f, 0.03f, 0.08f), sc * 0.5f, l.shadowTint);
             ContactShadows.StageStrength = l.contact >= 0 ? l.contact / 0.62f : 1;
             ContactShadows.StageSize = Mathf.Clamp(l.contactSize, 0.5f, 2);
+            if (sun != null) sunRotLook = sun.transform.rotation;
+            fillDirLook = l.fillDir;
+            rimDirLook = dir;
             lookSet = true;
         }
+
+        // The light turned round with a camera that faces the other way (the menus' rooms, behind their arena): the look's sun,
+        // fill and rim, `yaw` degrees about up.
+        public void Turn(float yaw)
+        {
+            if (!lookSet || yaw == turned) return;
+            turned = yaw;
+            var q = Quaternion.Euler(0, yaw, 0);
+            if (sun != null) sun.transform.rotation = q * sunRotLook;
+            Shader.SetGlobalVector(FillDirId, q * fillDirLook);
+            Shader.SetGlobalVector(RimDirId, q * rimDirLook);
+        }
+        float turned;
+        Quaternion sunRotLook;
+        Vector3 fillDirLook, rimDirLook;
 
         static void ClearLookGlobals()
         {

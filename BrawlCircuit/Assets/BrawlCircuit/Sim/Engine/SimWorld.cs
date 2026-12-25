@@ -2212,11 +2212,12 @@ namespace BrawlCircuit.Sim
             projectiles.RemoveAll(q => q.owner == port);
             var f = new Fighter(port, def, new SpawnPoint { x = old.x, y = old.y, facing = old.facing }, old.stocks, old.tapJump)
             {
-                team = old.team, cStickTilt = old.cStickTilt, percent = old.percent, statPercent = old.percent, stats = old.stats, statDealt = old.statDealt,
+                team = old.team, cStickTilt = old.cStickTilt, percent = old.percent, statPercent = old.percent, stats = old.stats, statDealt = old.statDealt, surge = old.surge,
                 grounded = old.grounded, groundId = old.groundId, input = old.input, prevInput = old.input,
             };
             if (!f.grounded) f.EnterStateDeferred(FState.AIR);
             fighters[port] = f;
+            if (!old.IsActive) ResetToSpawn(f); // (swapped while knocked out: back on their spawn)
             events.Add(new SimEvent { type = "transform", port = port, x = f.x, y = f.y + def.height * 0.5, id = charId });
         }
 

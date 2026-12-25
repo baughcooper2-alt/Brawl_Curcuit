@@ -293,8 +293,10 @@ namespace BrawlCircuit.Render
 
         // The sun's shadows reach as far as the camera is from the fighters' plane, and a little past it (the deck, the
         // nearest scenery): the whole shadow map's resolution goes on what's in play. Call each frame after the camera moves.
+        public static float shadowReach; // the menus' arena: its own reach (0: a match's, below)
         public static void UpdateShadowDistance(Camera c)
         {
+            if (shadowReach > 0) { QualitySettings.shadowDistance = shadowReach; return; }
             if (c == null) return;
             float d = Mathf.Abs(c.transform.position.z) + 110;
             QualitySettings.shadowDistance = Mathf.Clamp(d, 160, 900);

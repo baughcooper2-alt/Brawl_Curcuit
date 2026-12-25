@@ -98,7 +98,7 @@ namespace BrawlCircuit.Render
         void OnDisable()
         {
             if (cam != null) cam.depthTextureMode &= ~DepthTextureMode.DepthNormals;
-            if (live == this) live = null;
+            if (live == this) live = Gfx.post != this ? Gfx.post : null; // (the menus' camera has a stack of its own: back to the match's)
         }
 
         // a tint as a multiplier with its brightness taken out (only its hue and strength of colour lean the picture)

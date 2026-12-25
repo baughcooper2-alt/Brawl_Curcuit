@@ -158,7 +158,7 @@ namespace BrawlCircuit.View
             this.reducedMotion = reducedMotion;
             root = new GameObject("Circuit Breaker cutscene " + id);
             root.transform.SetParent(parent, false);
-            root.transform.position = new Vector3(0, -50000, 0); // (clear of the menus' arena, MenuWorld, at -40000)
+            root.transform.position = new Vector3(0, -50000, 0); // (clear of the menus' arena, MenuWorld, off to the side)
             fx = new EffectsView(root.transform) { lowFx = lowFx };
             audio = root.AddComponent<AudioSource>();
             audio.playOnAwake = false;

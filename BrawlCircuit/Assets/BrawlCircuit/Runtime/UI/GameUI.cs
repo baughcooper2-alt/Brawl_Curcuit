@@ -564,40 +564,33 @@ namespace BrawlCircuit
             else { HubLeave(); DrawMatch(w, h); DrawQuickStrip(w, h); }
             if (!string.IsNullOrEmpty(game.toast) && Time.unscaledTime < game.toastUntil)
                 GUI.Label(new Rect(w - 420, 14, 400, 30), game.toast, toastStyle ?? (toastStyle = new GUIStyle(label) { alignment = TextAnchor.UpperRight }));
-            if (game.musicOn) DrawNowPlaying(game.mode == GameLoop.Mode.Menu ? 66 : 16);
+            if (game.musicOn) DrawNowPlaying(game.mode == GameLoop.Mode.Menu);
             DrawWipe(); // over everything
         }
 
-        // "Now playing": as each song starts, a banner slides in from the left with its title
-        // (top left: under the screen title on menus), stays a few seconds, then slides away.
-        GUIStyle npLabel, npTitle, npSource;
-
-        void DrawNowPlaying(float y)
+        // The song's name as it starts: a slanted plate at the right edge for a few seconds, then gone. Along the bottom on
+        // menus (the logo and tabs have the top), along the top in a match (the network's tag has the left, the panels the bottom).
+        void DrawNowPlaying(bool menu)
         {
             var music = game.music;
             var track = music?.Now;
-            if (track == null) return;
+            if (track == null || Event.current.type != EventType.Repaint) return;
             float age = Time.unscaledTime - music.startedAt;
             if (age > 5.5f) return;
             float show = Mathf.SmoothStep(0, 1, Mathf.Clamp01(age / 0.35f)) * (1 - Mathf.SmoothStep(0, 1, Mathf.Clamp01((age - 4.9f) / 0.5f)));
-            if (npTitle == null)
-            {
-                npLabel = new GUIStyle(h2) { fontSize = 12, normal = { textColor = Sun } };
-                npTitle = new GUIStyle(h2) { fontSize = 22, normal = { textColor = Color.white } };
-                npSource = new GUIStyle(h2) { fontSize = 14, normal = { textColor = new Color(0.8f, 0.82f, 0.9f) } };
-            }
-            string title = track.title ?? track.file;
-            float tw = npTitle.CalcSize(new GUIContent(title)).x;
-            float sw = string.IsNullOrEmpty(track.source) ? 0 : npSource.CalcSize(new GUIContent(track.source)).x + 12;
-            float bw = Mathf.Max(tw + sw, 120) + 70, x = -bw * (1 - show);
+            var keep = GUI.matrix;
             var old = GUI.color;
+            HubCanvas();
+            string song = (track.title ?? track.file).ToUpperInvariant();
+            const float h = 58;
+            float w = Mathf.Clamp(TextWidth(song, 32) + 132, 260, 620), x = HW - 36 - w + (LCalm ? 0 : (1 - show) * 90), y = menu ? HH - 78 : 24;
             GUI.color = new Color(1, 1, 1, show);
-            Slant(new Rect(x - 10, y, bw + 10, 54), new Color(0, 0, 0, 0.72f * show)); // Slant sets its own tint
-            Slant(new Rect(x - 10, y + 50, bw - 14, 4), new Color(Accent.r, Accent.g, Accent.b, show));
-            GUI.Label(new Rect(x + 18, y + 3, 200, 18), "♪  NOW PLAYING", npLabel);
-            OutlinedText(new Rect(x + 18, y + 18, tw + 10, 32), title, npTitle, Color.white, 1.5f);
-            if (sw > 0) GUI.Label(new Rect(x + 18 + tw + 12, y + 25, sw, 24), track.source, npSource);
+            Slant(new Rect(x, y, w, h), SegLean, new Color(0.03f, 0.07f, 0.14f, 0.94f * show));
+            Slant(new Rect(x + 2, y, 8, h), SegLean, new Color(HudGold.r, HudGold.g, HudGold.b, show));
+            HText(new Rect(x + 34, y, 44, h), "\u266a", 38, HudGold, TextAnchor.MiddleLeft, false);
+            FitText(new Rect(x + 74, y, w - 108, h), song, 32, Color.white, TextAnchor.MiddleLeft);
             GUI.color = old;
+            GUI.matrix = keep;
         }
 
         // --- Fighter select ---------------------------------------------------------------------------------

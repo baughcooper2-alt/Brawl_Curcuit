@@ -230,6 +230,8 @@ namespace BrawlCircuit.Sim
         public bool djumpBack;           // their last air jump went backward (the view flips them backward)
         public bool launching;           // results stats: a launch is carrying them (from launchX / launchY)
         public double launchX, launchY, statPercent; // ...where it started; their percent as of last tick (healing)
+        public int surgeHold;    // frames left in which what they hit doesn't fill the Surge Meter (just spent)
+        public double statDealt; // the damage they'd dealt as of last tick (the Surge Meter)
         public int lastLandedInstance = int.MinValue; // ...the attack that last counted as landed (each attack counts once)
         public int tokenSel;             // Mr. Monopoly: the game token picked (index into def.tokens.kinds)
         public bool tokenHeld;           // ...holding it, ready to throw with the next neutral special

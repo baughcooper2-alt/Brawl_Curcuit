@@ -153,7 +153,7 @@ namespace BrawlCircuit
                             "TIME battle: how long it lasts. STOCK battle: NONE, or when time runs out the most stocks left wins.\nA tie when time runs out goes to Sudden Death: one stock each, at 300%.") ?? hover;
             y += 50;
             hover = RuleRow(new Rect(x, y, rw, 44), "SURGE METER", rules.surge ? "ON" : "OFF", true, (d, wrap) => rules.surge = !rules.surge,
-                            "A meter under each fighter's portrait: it fills slowly, and faster as they take damage. Full, they glow:\nneutral special within 20 seconds unleashes their CIRCUIT BREAKER, a blast that hits every rival.") ?? hover;
+                            "A meter under each fighter's portrait: it fills as they land hits, and a little as they are hit.\nIts three bars pay for power moves (METER MODE).") ?? hover;
             y += 50;
             hover = RuleRow(new Rect(x, y, rw, 44), "SURGE SPEED", MatchRules.SurgeSpeedNames[rules.surgeSpeed], rules.surge,
                             (d, wrap) => rules.surgeSpeed = Step(rules.surgeSpeed, d, 0, MatchRules.SurgeSpeedNames.Length - 1, wrap),
@@ -161,7 +161,7 @@ namespace BrawlCircuit
             y += 50;
             hover = RuleRow(new Rect(x, y, rw, 44), "METER MODE", MatchRules.MeterModeNames[rules.meterMode], rules.surge,
                             (d, wrap) => rules.meterMode = Step(rules.meterMode, d, 0, MatchRules.MeterModeNames.Length - 1, wrap),
-                            "What the Surge Meter's bars buy.\nCLASSIC (both bumpers): 1 bar amplifies a special, 2 break a combo, full is the CIRCUIT BREAKER.\nSUPERS (right trigger + A): 1 bar is SUPER 1, 2 bars SUPER 2, full the ULTIMATE.") ?? hover;
+                            "What the Surge Meter's bars buy.\nCLASSIC (both bumpers): 1 bar amplifies a special, full is the CIRCUIT BREAKER or a combo break.\nSUPERS (right trigger + A): 1 bar is SUPER 1, 2 bars SUPER 2, full the ULTIMATE.") ?? hover;
             y += 50;
             hover = RuleRow(new Rect(x, y, rw, 44), "LAUNCH RATE", rules.LaunchRate.ToString("0.0") + "x", true,
                             (d, wrap) => rules.launchTenths = Step(rules.launchTenths, d, MatchRules.MinLaunch, MatchRules.MaxLaunch, wrap),

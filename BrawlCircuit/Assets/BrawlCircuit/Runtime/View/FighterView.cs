@@ -16,6 +16,11 @@ namespace BrawlCircuit.View
 {
     public partial class FighterView
     {
+        // Darwin's rebuilt moves (docs/darwin-moveset.md): the old psychic effects (palm orb, barrier dome, charge sphere and
+        // brain glow) are left off them.
+        public static bool DarwinNewMove(string move) =>
+            move == "fsmash" || move == "usmash" || move == "nspecial" || move == "sspecial" || move == "dspecial";
+
         public static readonly int[] PortColors = { 0xff4b4b, 0x3fa0ff, 0xffd23f, 0x4bd66b };
         public static readonly int[] TeamColors = { 0xff4b4b, 0x3fa0ff, 0x4bd66b, 0xffd23f }; // red, blue, green, yellow
         public static readonly string[] TeamNames = { "RED", "BLUE", "GREEN", "YELLOW" };
@@ -3105,7 +3110,7 @@ namespace BrawlCircuit.View
         {
             selSmooth = 0;
             TrackBoneVelocity(dtFrames);
-            var sel = PreviewSel() ?? Pick(f, time); // (the Meshy test's clip viewer: FighterView.MeshyTest.cs)
+            var sel = Pick(f, time);
             SyncCycle(ref sel);
             var clip = sel.clip != null ? ClipOf(sel.clip) : null;
             // hit again while flinching: the flinch starts over from the pose it's in (a quick blend, never a snap back)

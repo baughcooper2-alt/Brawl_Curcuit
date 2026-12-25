@@ -839,7 +839,7 @@ namespace BrawlCircuit.Sim
             w.events.Add(new SimEvent { type = "psyRelease", port = v.port, attacker = v.psyHoldBy, x = v.x, y = v.y + vdef.height * 0.5, kb = v.psyHoldKb, angle = v.psyHoldAngle });
         }
 
-        // The Surge Meter's 2-bar break (Meter.cs): every rival within Mech.BURST_RADIUS of f is pushed straight off (no
+        // The Surge Meter's break out of a combo (Meter.cs): every rival within Mech.BURST_RADIUS of f is pushed straight off (no
         // damage, a fixed Mech.BURST_KB launch up and away), whatever they're doing.
         public static void MeterBurst(SimWorld w, Fighter f)
         {

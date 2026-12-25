@@ -406,7 +406,7 @@ namespace BrawlCircuit.View
                     shakeRequest = Mathf.Max(shakeRequest, 2);
                     return true;
                 }
-                case "meterBurst": // the 2-bar break
+                case "meterBurst": // the break out of a combo
                 {
                     float h = HeightOf(e.port);
                     Sheet("meter-burst", x, y + h * 0.5f, h * 2.4f, Color.white);

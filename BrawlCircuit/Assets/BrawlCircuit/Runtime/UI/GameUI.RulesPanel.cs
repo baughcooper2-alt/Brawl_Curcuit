@@ -73,7 +73,7 @@ namespace BrawlCircuit
             }
             r.stocks = Step(r.stocks, Row("STOCKS", r.stocks.ToString(), "Lives each fighter starts with.", !r.timed), 1, MatchRules.MaxStocks, true);
             r.minutes = Step(r.minutes, Row("TIME LIMIT", MatchRules.TimeText(r.minutes), "A tie when time runs out goes to Sudden Death."), r.timed ? 1 : 0, MatchRules.MaxMinutes, true);
-            if (Row("SURGE METER", OnOff(r.surge), "Fills as you fight, and pays for power moves.", true, r.surge ? 1 : 0) != 0) r.surge = !r.surge;
+            if (Row("SURGE METER", OnOff(r.surge), "Fills as you land hits, and pays for power moves.", true, r.surge ? 1 : 0) != 0) r.surge = !r.surge;
             r.surgeSpeed = Step(r.surgeSpeed, Row("SURGE SPEED", MatchRules.SurgeSpeedNames[r.surgeSpeed], "How fast the Surge Meter fills.", r.surge), 0, MatchRules.SurgeSpeedNames.Length - 1, true);
             r.meterMode = Step(r.meterMode, Row("METER MODE", MatchRules.MeterModeNames[r.meterMode],
                 r.Supers ? "Right trigger + A plays the best super you have filled." : "Spend the meter on stronger specials, combo breaks and the Circuit Breaker.", r.surge), 0, MatchRules.MeterModeNames.Length - 1, true);

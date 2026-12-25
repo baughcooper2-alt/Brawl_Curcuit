@@ -61,7 +61,23 @@ namespace BrawlCircuit.Tests
             Run(w, 1);
             double gain = f.surge - before, want = 10 * Mech.SURGE_PER_DAMAGE + passive / sec;
             if (Math.Abs(gain - want) > 1e-6) return $"10% taken filled {gain:0.000}, expected {want:0.000}";
-            // the rate scales both
+            // hits landed fill it more than hits taken, but not just after spending bars (a super's own)
+            before = f.surge;
+            f.stats.damageDealt += 10;
+            Run(w, 1);
+            gain = f.surge - before;
+            want = 10 * Mech.SURGE_PER_HIT + passive / sec;
+            if (Math.Abs(gain - want) > 1e-6) return $"10% dealt filled {gain:0.000}, expected {want:0.000}";
+            if (Mech.SURGE_PER_HIT <= Mech.SURGE_PER_DAMAGE) return "being hit fills the meter as fast as hitting";
+            var s = World(c => c.surge = true);
+            var a = s.fighters[0];
+            a.surge = 50;
+            s.SpendBars(a, 1);
+            before = a.surge;
+            a.stats.damageDealt += 10;
+            Run(s, 1);
+            if (a.surge - before > 1) return "a super's own hits filled the meter";
+            // the rate scales it all
             var fast = World(c => { c.surge = true; c.surgeRate = 2; });
             Run(fast, sec);
             if (Math.Abs(fast.fighters[0].surge - 2 * passive) > 1e-6) return "SURGE SPEED x2 didn't fill twice as fast";
@@ -129,7 +145,7 @@ namespace BrawlCircuit.Tests
             return null;
         }
 
-        // Koko's break (2 bars): out of hitstun into his flashbang backflip; a rival close by is left dazed.
+        // Koko's break (every bar): out of hitstun into his flashbang backflip; a rival close by is left dazed.
         public static string KokoFlashbangBreak()
         {
             var w = World(c => { c.surge = true; c.players[0].charId = "duddud"; });
@@ -137,7 +153,7 @@ namespace BrawlCircuit.Tests
             var b = w.fighters[1];
             Run(w, 30);
             b.x = a.x + 5;
-            a.surge = SimWorld.SurgeBar * 2.1;
+            a.surge = 100;
             a.EnterState(FState.HITSTUN);
             a.hitstun = 40;
             Drive(w, 1, k => I(0, 0, Btn.Amp | Btn.Grab));
@@ -187,7 +203,7 @@ namespace BrawlCircuit.Tests
             return null;
         }
 
-        // Both bumpers spend the bars: 2 break out of being hit (free at once, untouchable, the attacker pushed off); 1
+        // Both bumpers spend the bars: all three break out of being hit (free at once, untouchable, the attacker pushed off); 1
         // amplifies a special just started that has an amplified move; with too few bars nothing happens (the press grabs).
         public static string SurgeBarsSpent()
         {
@@ -196,19 +212,19 @@ namespace BrawlCircuit.Tests
             var b = w.fighters[1];
             Run(w, 30);
             b.x = a.x + 10;
-            a.surge = SimWorld.SurgeBar * 2 + 1;
+            a.surge = 100;
             a.EnterState(FState.HITSTUN);
             a.hitstun = 40;
-            if (!Run(w, 1, "meterBurst", 0, I(0, 0, Btn.Amp | Btn.Grab))) return "no break out of hitstun with 2 bars";
+            if (!Run(w, 1, "meterBurst", 0, I(0, 0, Btn.Amp | Btn.Grab))) return "no break out of hitstun with every bar";
             if (a.state == FState.HITSTUN || a.intangible <= 0) return "not free and untouchable after the break: " + a.state;
-            if (w.SurgeBars(a) != 0) return "the break didn't spend 2 bars: " + a.surge;
+            if (w.SurgeBars(a) != 0) return "the break didn't spend every bar: " + a.surge;
             var w2 = World(c => c.surge = true);
             var c2 = w2.fighters[0];
             Run(w2, 30);
-            c2.surge = SimWorld.SurgeBar * 0.5;
+            c2.surge = SimWorld.SurgeBar * 2.5;
             c2.EnterState(FState.HITSTUN);
             c2.hitstun = 40;
-            if (Run(w2, 1, "meterBurst", 0, I(0, 0, Btn.Amp | Btn.Grab))) return "a break with half a bar";
+            if (Run(w2, 1, "meterBurst", 0, I(0, 0, Btn.Amp | Btn.Grab))) return "a break with only two bars";
             return null;
         }
 

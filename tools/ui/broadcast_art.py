@@ -18,7 +18,7 @@ S, AA = 2, 2                        # pixels per canvas unit, and the extra size
 Q = S * AA
 LEAN = 0.42                         # how far a panel's sides lean, per unit of height
 # one on one, and three or four players; "open": with the Surge Meter switched off, so without its part
-SIZE = {'wide': (912, 136), 'slim': (452, 172), 'wide-open': (672, 136), 'slim-open': (452, 132)}
+SIZE = {'wide': (912, 136), 'slim': (452, 130), 'wide-open': (672, 136), 'slim-open': (452, 100)}
 BUST = {'wide': (172, 136), 'slim': (128, 128)}
 os.makedirs(OUT, exist_ok=True)
 os.makedirs(HOME, exist_ok=True)
@@ -167,7 +167,7 @@ def panel(net, kind):
             stroke(im, [(198, 70), (602, 70), (578, 129), (173, 129)], n['dim'], 1.2, pad=PAD)
         if not openish: seg(630, 20, 588, 120, 2.6 if net == 'bcsn' else 1.6, 235)
     else:
-        seg(146, 40, w - 22, 40, 1.4, 190)
+        seg(h + 18, 36, w - 14, 36, 1.4, 190)
     save(im, f'{net}-{kind0}')
 
 

@@ -36,6 +36,7 @@ namespace BrawlCircuit.View
         // Three or four players (Shot.Four): the two title podiums step out and shrink, the two inner ones rise between them.
         const float FourOuter = 3.12f, FourScale = 0.58f;
         float four; // 0 the usual podiums .. 1 four in a row
+        float side = 1; // the solo select's second podium: 1 up .. 0 away (only that screen uses it)
 
         // the camera framings: where it stands, what it looks at (metres; solved so the fighters stand where each
         // screen's interface leaves room for them, all inside the bowl's wall)
@@ -127,6 +128,7 @@ namespace BrawlCircuit.View
                 podiumSize[i] = go.transform.localScale;
             }
             Podiums(0);
+            SidePodium(0);
 
             var camGo = new GameObject("Menu camera");
             camGo.transform.SetParent(root.transform, false);
@@ -160,6 +162,13 @@ namespace BrawlCircuit.View
                 podiums[inner].SetActive(k > 0);
                 Podium(inner, SpotAt[inner], FourScale * Mathf.Max(0.01f, e));
             }
+        }
+
+        void SidePodium(float k)
+        {
+            side = k;
+            podiums[(int)Spot.Side].SetActive(k > 0);
+            Podium((int)Spot.Side, SpotAt[(int)Spot.Side], Mathf.Max(0.01f, Mathf.SmoothStep(0, 1, k)));
         }
 
         void Podium(int i, Vector3 at, float size)
@@ -443,6 +452,8 @@ namespace BrawlCircuit.View
             if (calm) { blendAt = -10; envAt = -10; }
             float wantFour = shot == Shot.Four ? 1 : 0;
             if (four != wantFour) Podiums(calm ? wantFour : Mathf.MoveTowards(four, wantFour, dt / Blend));
+            float wantSide = shot == Shot.Solo ? 1 : 0;
+            if (side != wantSide) SidePodium(calm ? wantSide : Mathf.MoveTowards(side, wantSide, dt / Blend));
             CurrentCam(now, out var pos, out var at);
             camPos = pos;
             camAt = at;

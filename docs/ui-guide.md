@@ -82,11 +82,15 @@ baked in.
 - Look at them at full size beside the reference: text inside its plate, nothing over the fighters, focus obvious at a glance.
 - Run the rule tests (`SimTests`) if any game code changed.
 - Pictures cannot show how it feels: play it with a controller as well.
+- The song's name shows for a few seconds at the right edge: along the bottom on menus, along the top in a match. Keep both clear.
 
 ### The Surge bar on the nameplates
 
 - Three parts, SUPER 1 / SUPER 2 / ULT, filling left to right. The one a press would play right now has a white ring.
 - Wide (two-player) plates also show the buttons that player would press and the move's name: grey while nothing is
-  filled, white for a super, gold for the ultimate. Three- and four-player plates have room for the bars and ring only.
+  filled, white for a super, gold for the ultimate. Three- and four-player plates have room for the bars and ring only: name and
+  stocks, then percent and gauges, then the bars, all beside a portrait as tall as the plate (130 high, 100 without the bars).
+- The meter fills by landing hits (not for 6 seconds after spending it), a little by taking them, and slowly by itself. A
+  combo break takes all of it.
 - The buttons come from the player's own controller (`PadFamily`): keep that when adding a new pad type.
 - Check it with `UI Shots -surgeOnly`: all four networks, and a real right trigger + A at 1, 2 and 3 bars.

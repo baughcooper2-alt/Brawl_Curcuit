@@ -1,12 +1,12 @@
 // =============================================================================
 // Surge.cs - the Surge Meter and the Circuit Breaker (the GAME RULES' SURGE METER: WorldConfig.surge).
 //
-//   * The meter (Fighter.surge, 0-100) fills slowly by itself while the match is played and faster with every percent of
-//     damage taken (Mech.SURGE_FILL_SECONDS / SURGE_PER_DAMAGE, x the rules' surgeRate). An M&M's pair share their
+//   * The meter (Fighter.surge, 0-100) fills by landing hits (Mech.SURGE_PER_HIT for every percent dealt, none for
+//     SURGE_SPENT_HOLD frames after spending bars), a little by being hit (SURGE_PER_DAMAGE) and slowly by itself (SURGE_FILL_SECONDS), x the rules' surgeRate. An M&M's pair share their
 //     leader's.
 //   * It fills in Mech.SURGE_BARS bars ("surgeBar" as each fills, "surgeReady" when they all have: the fighter glows,
 //     FighterView.Surge.cs) that stay until they're spent: both bumpers spend them (Meter.cs) on an amplified special
-//     (1 bar), a break out of a combo (2) or, all full, the Circuit Breaker.
+//     (1 bar), a break out of a combo (Mech.BURST_BARS) or, all full, the Circuit Breaker.
 //   * The Circuit Breaker ("breaker"): a fighter's own (CharacterDef.breaker: Breaker.cs) plays its move at once (after a call-out only if
 //     Mech.BREAKER_CALL_FRAMES holds one).
 //     Anyone without one gets the placeholder: the match holds still for Mech.BREAKER_FRAMES while the screen cuts to a nuclear
@@ -33,16 +33,19 @@ namespace BrawlCircuit.Sim
             o.surge = System.Math.Max(0, o.surge - n * SurgeBar);
             if (o.surge < 1e-6) o.surge = 0;
             o.surgeFull = 0;
+            o.surgeHold = (int)Mech.SURGE_SPENT_HOLD;
         }
 
-        // The meter, a tick (before TrackStats, which moves statPercent on to this tick's percent).
+        // The meter, a tick (before TrackStats, which moves statPercent and statDealt on to this tick's).
         void TickSurge(Fighter f)
         {
             if (!surge || phase != "playing" || breakerBy >= 0 || f.duoSecond || !f.IsActive) return; // (nor on the tick one starts)
+            if (f.surgeHold > 0) f.surgeHold--;
             if (f.surge >= 100 - 1e-6) { f.surgeFull++; return; }
             int before = SurgeBars(f);
             double taken = System.Math.Max(0, f.percent - f.statPercent);
-            f.surge += surgeRate * (100 / (Mech.SURGE_FILL_SECONDS * Mech.TickRate) + taken * Mech.SURGE_PER_DAMAGE);
+            double dealt = f.surgeHold > 0 ? 0 : System.Math.Max(0, f.stats.damageDealt - f.statDealt);
+            f.surge += surgeRate * (100 / (Mech.SURGE_FILL_SECONDS * Mech.TickRate) + dealt * Mech.SURGE_PER_HIT + taken * Mech.SURGE_PER_DAMAGE);
             if (f.surge < 100 - 1e-6)
             {
                 int now = SurgeBars(f);
@@ -82,6 +85,7 @@ namespace BrawlCircuit.Sim
             var owner = SurgeOwner(f);
             owner.surge = 0;
             owner.surgeFull = 0;
+            owner.surgeHold = (int)Mech.SURGE_SPENT_HOLD;
             foreach (var v in fighters) v.breakerPct = v.percent;
             // (a call-out hold of 0 frames: a fighter's own breaker goes straight into its move, the match never held)
             bool hold = !own || Mech.BREAKER_CALL_FRAMES >= 1;

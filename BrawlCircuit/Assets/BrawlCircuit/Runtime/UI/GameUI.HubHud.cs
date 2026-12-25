@@ -58,7 +58,7 @@ namespace BrawlCircuit
         // --- the looks ---------------------------------------------------------------------------------------------------
         // Everything on the 1920 x 1080 canvas; the art (ui/kit/broadcast/v5, twice this size) is drawn by
         // tools/ui/broadcast_art.py, whose measurements these must match.
-        const float WideW = 912, WideH = 136, WideOpenW = 672, SlimW = 452, SlimH = 172, SlimOpenH = 132;
+        const float WideW = 912, WideH = 136, WideOpenW = 672, SlimW = 452, SlimH = 130, SlimOpenH = 100;
         const float WideLean = 0.42f, SlimLean = 0.2f, SegLean = 0.42f, ArtPad = 8;
 
         class NetLook { public Color line, slash, seg, frame, soft; public bool boxed; }
@@ -235,8 +235,8 @@ namespace BrawlCircuit
                 if (names != null)
                 {
                     int buy = SuperBuy(owner, world);
-                    SurgeSegments(look, new Rect(x + 634, y + 28, 246, 38), owner, world.SurgeReady(f), SuperLabels, Vector2.zero, buy);
-                    SuperLine(look, new Rect(x + 612, y + 78, 246, 36), i, names, buy);
+                    SurgeSegments(look, new Rect(x + 628, y + 18, 262, 46), owner, world.SurgeReady(f), SuperLabels, Vector2.zero, buy);
+                    SuperLine(look, new Rect(x + 600, y + 76, 262, 46), i, names, buy);
                 }
                 else
                 {
@@ -250,7 +250,7 @@ namespace BrawlCircuit
             if (!gone && !HasKitState(id)) HudGauges(new Vector2(x + 150, y - 40), f, world);
         }
 
-        // Three or four: portrait | NAME, dots / 117%, gauges, the Surge along the bottom.
+        // Three or four: portrait | NAME, dots / 117%, gauges / the Surge.
         void SlimPanel(string net, NetLook look, float x, float y, float h, int i, SimWorld world)
         {
             var f = world.fighters[i];
@@ -261,19 +261,20 @@ namespace BrawlCircuit
             GUI.color = new Color(1, 1, 1, gone ? 0.5f : 1);
             PlayerTab(new Rect(x + 44, y - 26, 0, 27), i, world, SlimLean);
             V5Art(x, y, SlimW, h, net + (world.surge ? "-slim" : "-slim-open"));
-            float bh = 126, at = x + (h - bh) * SlimLean; // (the portrait's own foot sits on the panel's slanted side)
-            Slant(new Rect(at + 9 + bh * SlimLean / 2, y + 2, 126 - bh * SlimLean, bh), SlimLean, A(stripe, 0.2f));
-            Bust(new Rect(at + 9, y + 2, 126, bh), f, id, "slim");
+            float bh = h - 4; // (the portrait as tall as the panel, the rest beside it)
+            Slant(new Rect(x + 9 + bh * SlimLean / 2, y + 2, bh - bh * SlimLean, bh), SlimLean, A(stripe, 0.2f));
+            Bust(new Rect(x + 9, y + 2, bh, bh), f, id, "slim");
+            float tx = x + bh + 24; // where the words start
             Slant(new Rect(x + h * SlimLean / 2, y + 2, 9, h - 4), SlimLean, stripe);
-            FitText(new Rect(x + 164, y + 4, 176, 36), FighterName(GameData.Character(id).id).ToUpperInvariant(), 34, Color.white, TextAnchor.MiddleLeft);
-            Stocks(new Rect(x + 354, y + 16, 72, 20), f, world, dots);
-            Percent(new Rect(x + 152, y + 48, 122, 72), i, f, world, 66, TextAnchor.MiddleLeft);
-            if (!gone) KitState(new Rect(x + 284, y + 62, 142, 44), look, f, world, true);
+            FitText(new Rect(tx + 6, y + 2, x + 346 - tx, 34), FighterName(GameData.Character(id).id).ToUpperInvariant(), 34, Color.white, TextAnchor.MiddleLeft);
+            Stocks(new Rect(x + 356, y + 9, 72, 20), f, world, dots);
+            Percent(new Rect(tx - 4, y + 36, 126, 58), i, f, world, 58, TextAnchor.MiddleLeft);
+            if (!gone) KitState(new Rect(tx + 128, y + 46, x + 430 - tx - 128, 40), look, f, world, true);
             if (world.surge && !gone)
             {
                 var owner = world.SurgeOwner(f);
                 bool supers = SuperNames(owner, world) != null;
-                SurgeSegments(look, new Rect(x + 28, y + 129, 386, 24), owner, world.SurgeReady(f), supers ? SuperLabels : null, Vector2.zero, supers ? SuperBuy(owner, world) : 0);
+                SurgeSegments(look, new Rect(tx - 14, y + 94, x + 420 - tx + 14, 30), owner, world.SurgeReady(f), supers ? SuperLabels : null, Vector2.zero, supers ? SuperBuy(owner, world) : 0);
             }
             GUI.color = old;
             if (!gone && !HasKitState(id)) HudGauges(new Vector2(x + 60, y - 40), f, world);
@@ -294,7 +295,7 @@ namespace BrawlCircuit
         void SuperLine(NetLook look, Rect r, int i, List<string> names, int buy)
         {
             string name = names[Mathf.Max(0, buy - 1)];
-            if (buy == 0) { FitText(r, name, 25, A(look.soft, 0.6f), TextAnchor.MiddleCenter, false); return; }
+            if (buy == 0) { FitText(r, name, 32, A(look.soft, 0.6f), TextAnchor.MiddleCenter, false); return; }
             var setup = i < game.players.Count ? game.players[i] : null;
             var art = new List<Texture2D>();
             string key = null;
@@ -304,7 +305,7 @@ namespace BrawlCircuit
                 if (fam != null) { art.Add(Glyph("rt", fam)); art.Add(Glyph("a", fam)); art.RemoveAll(t => t == null); }
                 else if (setup.control.StartsWith("kb")) key = KeyName((setup.control.StartsWith("kbB") ? Controllers.LayoutB : Controllers.LayoutA).amp[0]);
             }
-            float gw = art.Count > 0 ? art.Count * 38 : key != null ? 40 : 0, size = 27;
+            float gw = art.Count > 0 ? art.Count * 38 : key != null ? 40 : 0, size = 36;
             while (size > 16 && TextWidth(name, (int)size) > r.width - gw - 6) size--;
             float x = r.x + Mathf.Max(0, (r.width - gw - TextWidth(name, (int)size) - 8) / 2);
             foreach (var t in art) { HTex(new Rect(x - 4, r.center.y - 21, 42, 42), t, Color.white, ScaleMode.ScaleToFit); x += 38; }
@@ -385,7 +386,7 @@ namespace BrawlCircuit
         }
 
         // The Surge Meter's bars: slanted lamps filling left to right. Each names what it buys: PWR 1 (an amplified special),
-        // PWR 2 (the combo break), ULT (every bar: the Circuit Breaker), or the fighter's own supers. All full: gold, glowing.
+        // PWR 2 (a second one), ULT (every bar: the Circuit Breaker, or a break out of a combo), or the fighter's own supers. All full: gold, glowing.
         // `under`: the names below the lamps, moved by this much; zero: inside them. `buy`: the one a press would play now, ringed white.
         void SurgeSegments(NetLook look, Rect r, Fighter owner, bool ready, List<string> names, Vector2 under, int buy = 0)
         {
@@ -418,7 +419,7 @@ namespace BrawlCircuit
                 string label = names != null ? names[b] : b == n - 1 ? "ULT" : "PWR " + (b + 1);
                 if (under != Vector2.zero)
                     FitText(new Rect(c.x + under.x - 2, c.y + under.y, c.width + 4, 26), label, 21, lit ? Color.white : look.soft, TextAnchor.MiddleCenter, false);
-                else FitText(c, label, 19, lit && !look.boxed ? new Color(0.09f, 0.05f, 0.04f) : fill > 0.35f ? Color.white : lit ? Color.white : look.soft, TextAnchor.MiddleCenter, !lit || look.boxed);
+                else FitText(c, label, 25, lit && !look.boxed ? new Color(0.09f, 0.05f, 0.04f) : fill > 0.35f ? Color.white : lit ? Color.white : look.soft, TextAnchor.MiddleCenter, !lit || look.boxed);
             }
             BarFilledSting(r, owner);
         }

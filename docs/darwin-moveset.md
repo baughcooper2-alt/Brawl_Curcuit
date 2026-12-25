@@ -40,7 +40,7 @@ states the packs don't cover. The old rig's files are backed up, untracked, in `
 - **METER MODE rule (Rules screen, under SURGE SPEED):** CLASSIC keeps the amplified specials and the Circuit Breaker.
   SUPERS (on by default, with the Surge Meter): right trigger + A (`Btn.Super`; both bumpers and the keyboard's Surge key
   do the same) plays the best super the meter has filled and spends only its bars (3: the ultimate, 2: SUPER 2, 1:
-  SUPER 1). The stick's direction doesn't matter. The 2-bar combo break stays on both bumpers. The HUD chips then show the fighter's `supers.names`
+  SUPER 1). The stick's direction doesn't matter. The combo break stays on both bumpers and takes the whole meter. The HUD chips then show the fighter's `supers.names`
   (Darwin: DISC TRAP, TWIN DISCS, PORTAL). It goes over the wire in online matches.
 - **Supers:** SUPER 1 throws a disc trap (armed for 4 s; stepping on it stuns 3 s). SUPER 2 throws two (stepping on one
   holds them 3 s, lifts them a height, then launches them up). Models: `props/darwin_disc1|2.glb`, held versions fitted to

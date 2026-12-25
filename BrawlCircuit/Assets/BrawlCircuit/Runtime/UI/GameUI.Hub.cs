@@ -10,7 +10,7 @@
 //     as soon as a controller or a key is used.
 //   * Sounds (synthesised by tools/ui/hub_assets.py, StreamingAssets/sounds/ui): a glassy blip to move and a rising
 //     chime to select on the main menu and its pages; wooden pops on the character select.
-//   * F1 opens QUICK PLAY (the testing panel); F1 there comes back here.
+//   * F1 opens QUICK PLAY (the testing panel, not named on screen); F1 there comes back here.
 // The pages are GameUI.HubPages.cs; the match's broadcast HUD is GameUI.HubHud.cs; the stats are kept here.
 // =============================================================================
 using System;
@@ -530,7 +530,6 @@ namespace BrawlCircuit
                 HText(new Rect(x + 140, y, 260, 56), onPick ? "NAVIGATE" : "CHANGE", 38, Color.white, TextAnchor.MiddleLeft);
             }
             // (no BCSN logo in the menus: the network's mark is on the fight HUD only)
-            HBody(new Rect(HW - 460, HH - 70, 400, 50), "F1  QUICK PLAY (TESTING)", 26, HMuted, TextAnchor.MiddleRight);
         }
 
         // A button prompt: the kit's A / B disc (a controller) or a key cap (the keyboard), then what it does.

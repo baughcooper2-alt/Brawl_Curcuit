@@ -160,6 +160,7 @@ namespace BrawlCircuit.EditorTools
                 Set("homeId", "darwin");
                 yield return Wait(2);
                 yield return Shot("home");
+                yield return Song("home_song");
                 foreach (var id in new[] { "homeFighter" })
                 {
                     Set("hubFocus", id);
@@ -392,9 +393,19 @@ namespace BrawlCircuit.EditorTools
                     for (int i = 0; i < 4; i++) game.world.fighters[i].surge = bar * new[] { 1.4, 3, 2.3, 0.7 }[i];
                     yield return Wait(0.6f);
                     yield return Shot("surge_four_" + nets[net]);
+                    if (net == 0) yield return Song("surge_song");
                 }
                 game.QuitToMenu();
                 yield return Wait(1);
+            }
+
+            // The song's name plate, as when a song starts.
+            IEnumerator Song(string name)
+            {
+                if (game.music?.Now == null) { Debug.LogWarning("[UIShots] no song playing for " + name); yield break; }
+                game.music.startedAt = Time.unscaledTime;
+                yield return Wait(1);
+                yield return Shot(name);
             }
 
             // One step of a routine and the ones inside it.

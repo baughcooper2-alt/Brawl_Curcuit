@@ -75,13 +75,16 @@ player chases people off the stage.
 - **The endless down tilt and the early up throw** (top of this page).
 - **Up throw's cause:** a setting gives up throws 180 extra launch power. Setting it to about 30 would move knockouts to
   roughly 90 to 165%, depending on who throws and how heavy the victim is.
-- **Hits freeze for less time than in Smash.** A 15% hit freezes for 10 frames here and 15 in Ultimate; an 8% hit, 7 against
-  11. That pause is much of what makes a hit feel heavy. Try about 1.3 times longer.
+- **Hit freeze: this review first said hits freeze for less time than in Smash. That was wrong.** It quoted the CLASSIC
+  movement setting. In standard matches a 15% hit already froze for 17 frames (15 in Ultimate) and an 8% hit for 10 to 11
+  (11 in Ultimate). Only the heaviest hits stopped growing, at 25 frames. *Changed since: hits over 15% now freeze a
+  little longer, up to 30 frames.*
 - **The ultimate is almost never seen.** About once every four 1v1 matches with the strong player. The meter fills by itself
   over 3 minutes and by *taking* damage, never by hitting. Matches last 2 minutes, so most end first. The coolest
-  moves in the game are the rarest.
+  moves in the game are the rarest. *Changed since: landing hits fills the meter. In simulated 1v1 matches with the strong
+  player, 80% now have an ultimate, 1.2 per match.*
 - **The combo break gets used more than supers** (3.1 against 1.9 per 1v1 match), so the meter mostly stops fun instead
-  of making it.
+  of making it. *Changed since: a break takes the whole meter. 0.6 breaks against 2.0 supers and 1.2 ultimates per match.*
 - **Combos are uneven.** Koko and Kroakus get 11 to 12 per match. Darwin, Kaiser and Grudge get about 1.5, Echo 2.4.
 - **1v1 has quiet stretches.** Gaps of more than 3 seconds without a hit make up about half of a match.
 - **Five of the six fighters run at nearly the same speed** (1.70 to 1.86). Only Darwin (1.30) feels different on foot.
@@ -278,11 +281,11 @@ so replays would be cheap to add.
 - [x] Stop repeated down tilts on a fallen fighter (S)
 - [x] Bring up throw power down to normal (S)
 - [x] Camera leaves room for the score panels (S to M)
-- [ ] Longer hit freeze, tried with a controller (S)
-- [ ] Meter fills by hitting; combo break costs more (S to M)
+- [x] Longer hit freeze on the strongest hits (S); still to be tried with a controller
+- [x] Meter fills by hitting; combo break costs more (S to M)
 - [ ] First balance pass: Kroakus down, Grudge and Koko up (M)
 - [ ] Echo's voice, announcer name and crowd chant (S to M, needs recordings)
-- [ ] Hide the F1 testing label; move the "now playing" tag (S)
+- [x] Hide the F1 testing label; move the "now playing" tag (S)
 
 ### Next: make it easy to love
 

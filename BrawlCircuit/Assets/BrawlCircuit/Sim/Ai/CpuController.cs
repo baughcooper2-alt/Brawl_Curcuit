@@ -131,7 +131,7 @@ namespace BrawlCircuit.Sim
                 {
                     queue = new List<F>();
                     techDecided = false;
-                    burstWanted = level >= 4 && rng.Chance(0.07 * (level - 3)); // (break out of this combo with 2 bars?)
+                    burstWanted = level >= 4 && me.percent >= 50 && rng.Chance(0.03 * (level - 3)); // (spend the whole meter to break out of this combo?)
                 }
                 if (me.state == FState.SPECIAL) ampWanted = level >= 3 && rng.Chance(0.1 * (level - 2)); // (amplify this special?)
                 lastState = me.state;
@@ -144,15 +144,15 @@ namespace BrawlCircuit.Sim
             return InputFrame.Make(o.lx, o.ly, 0, 0, o.b);
         }
 
-        // The Surge Meter's bars (Meter.cs): 2 to break out of a combo it's caught in (decided as it's hit), 1 to amplify a
+        // The Surge Meter's bars (Meter.cs): all of them to break out of a combo it's caught in (decided as it's hit), 1 to amplify a
         // special it has just started (decided as it starts one), never the last of a full meter (that's for the Circuit Breaker).
         bool burstWanted, ampWanted;
         bool MeterTime(SimWorld w, Fighter me)
         {
-            if (!w.surge || w.SurgeReady(me)) return false;
+            if (!w.surge) return false;
             int bars = w.SurgeBars(me);
-            if (burstWanted && (me.state == FState.HITSTUN || me.state == FState.TUMBLE) && me.hitstun > 12 && bars >= 2) return true;
-            return ampWanted && me.state == FState.SPECIAL && me.stateFrame <= 6 && bars >= 1 && me.move != null
+            if (burstWanted && (me.state == FState.HITSTUN || me.state == FState.TUMBLE) && me.hitstun > 12 && bars >= (int)Mech.BURST_BARS) return true;
+            return ampWanted && !w.SurgeReady(me) && me.state == FState.SPECIAL && me.stateFrame <= 6 && bars >= 1 && me.move != null
                    && Meter.AmpOf(GameData.Character(me.charId), me.move) is string amp && GameData.Character(me.charId).Move(amp) != null;
         }
 

@@ -2012,7 +2012,7 @@ namespace BrawlCircuit.Sim
 
             foreach (var f in fighters)
             {
-                TickSurge(f); // (before TrackStats: it reads the damage taken this tick off statPercent)
+                TickSurge(f); // (before TrackStats: it reads the damage taken and dealt this tick off statPercent and statDealt)
                 TrackStats(f);
             }
 
@@ -2055,6 +2055,7 @@ namespace BrawlCircuit.Sim
             bool inPlay = f.IsActive && f.state != FState.RESPAWN && f.state != FState.KO;
             if (inPlay && f.percent < f.statPercent - 1e-9) st.healing += f.statPercent - f.percent;
             f.statPercent = f.percent;
+            f.statDealt = st.damageDealt;
             if (f.percent > st.peakDamage) st.peakDamage = f.percent;
             if (inPlay && phase == "playing")
             {
@@ -2211,7 +2212,7 @@ namespace BrawlCircuit.Sim
             projectiles.RemoveAll(q => q.owner == port);
             var f = new Fighter(port, def, new SpawnPoint { x = old.x, y = old.y, facing = old.facing }, old.stocks, old.tapJump)
             {
-                team = old.team, cStickTilt = old.cStickTilt, percent = old.percent, statPercent = old.percent, stats = old.stats,
+                team = old.team, cStickTilt = old.cStickTilt, percent = old.percent, statPercent = old.percent, stats = old.stats, statDealt = old.statDealt,
                 grounded = old.grounded, groundId = old.groundId, input = old.input, prevInput = old.input,
             };
             if (!f.grounded) f.EnterStateDeferred(FState.AIR);

@@ -289,7 +289,7 @@ namespace BrawlCircuit
 
             float left = sw + bw + 28, nh = r.height * 0.6f;
             float w = LCalm ? 1 : EaseOutCubic(Mathf.Clamp01((Time.unscaledTime - cardAt[s]) / 0.22f));
-            var name = OnCard(r, left, 2, r.width - left - 24, nh);
+            var name = OnCard(r, left, 2, r.width - left - (PickTeams ? 66 : 24), nh);
             name.x += 30 * (1 - w);
             FitText(name, id != null ? FighterName(id).ToUpperInvariant() : "-", small ? 44 : wide ? 76 : 58, A(Color.white, w), TextAnchor.MiddleLeft);
 

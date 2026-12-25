@@ -116,7 +116,7 @@ namespace BrawlCircuit.Sim
                 foreach (var f in fighters)
                 {
                     if ((r.hit & (1 << f.port)) != 0 || !f.IsActive) continue;
-                    var def = GameData.Character(f.charId);
+                    var def = GameData.Character(f);
                     if (f.x + def.ecbW / 2 < x1 || f.x - def.ecbW / 2 > x2 || f.y + def.ecbH < y1 || f.y > y2) continue;
                     if (Combat.HazardHit(this, f, d, r)) r.hit |= 1 << f.port;
                 }
@@ -130,7 +130,7 @@ namespace BrawlCircuit.Sim
         public static bool HazardHit(SimWorld w, Fighter v, HazardDef d, HazardRun r)
         {
             if (IsIntangible(v) || v.state == FState.RESPAWN || v.state == FState.THROWN || v.state == FState.GRABBED || v.state == FState.FROZEN) return false;
-            var vdef = GameData.Character(v.charId);
+            var vdef = GameData.Character(v);
             double cy = v.y + vdef.height * 0.5;
             if (IsShielding(v) || IsParrying(v))
             {

@@ -38,8 +38,11 @@ namespace BrawlCircuit
                 FitText(new Rect(r.x + 74, r.y + 60, who.Length == 1 ? 520 : 335, 272), name, size, TileInk, TextAnchor.MiddleLeft, false);
             });
 
-        // A mode still to come: its picture, dimmed, its name on a band across the foot. `of`: that many side by side, this the `at`th.
-        bool SoonTile(string id, string art, string name, int at = 0, int of = 1)
+        // A mode still to come: dimmed, marked SOON.
+        bool SoonTile(string id, string art, string name, int at = 0, int of = 1) => ModeTile(id, art, name, at, of, true);
+
+        // A mode: its picture, its name on a band across the foot. `of`: that many side by side, this the `at`th.
+        bool ModeTile(string id, string art, string name, int at = 0, int of = 1, bool soon = false)
         {
             const float gap = 24;
             float tw = (PageW - 44 - gap * (of - 1)) / of;
@@ -56,16 +59,16 @@ namespace BrawlCircuit
                     float u = 912f / 960, v = 912 * r.height / r.width / 640, mid = 1 - 243f / 640;
                     if (v > 438f / 640) { u *= 438f / 640 / v; v = 438f / 640; } // (a narrower tile: its sides cut instead)
                     var was = GUI.color;
-                    GUI.color = was * Color.Lerp(new Color(0.5f, 0.55f, 0.65f), new Color(0.8f, 0.82f, 0.88f), f);
+                    GUI.color = was * (soon ? Color.Lerp(new Color(0.5f, 0.55f, 0.65f), new Color(0.8f, 0.82f, 0.88f), f) : Color.Lerp(new Color(0.86f, 0.88f, 0.92f), Color.white, f));
                     GUI.DrawTextureWithTexCoords(r, pic, new Rect(480f / 960 - u / 2, mid - v / 2, u, v));
                     GUI.color = was;
                 });
                 var band = new Rect(r.x - (r.height - 80) / 2 * TileLean, r.yMax - 80, r.width, 80);
                 Slant(band, TileLean, Color.Lerp(Hex("#07162C"), LAmber, f));
-                HText(new Rect(band.x + 34, band.y, 700, band.height), name, 60, f > 0.5f ? TileInk : Color.white, TextAnchor.MiddleLeft, f <= 0.5f);
-                SoonChip(new Rect(r.x + 44, r.y + 18, 120, 46));
+                FitText(new Rect(band.x + 34, band.y, band.width - 60, band.height), name, 60, f > 0.5f ? TileInk : Color.white, TextAnchor.MiddleLeft, f <= 0.5f);
+                if (soon) SoonChip(new Rect(r.x + 44, r.y + 18, 120, 46));
             });
-            if (press) HubSfx("error", 0.6f); // (not open yet)
+            if (press) HubSfx(soon ? "error" : "menu_select", soon ? 0.6f : 1); // (not open yet)
             return press;
         }
 
@@ -80,8 +83,9 @@ namespace BrawlCircuit
         {
             PageShade();
             if (HeroTile("dummy", "DUMMY MODE", 130, "kaiser")) OpenPick(true, Screen.HubTraining);
-            if (SoonTile("arcade", "arcade", "ARCADE", 0, 2)) Soon("Arcade");
-            if (SoonTile("homerun", "home-run", "HOME-RUN", 1, 2)) Soon("Home-Run");
+            if (ModeTile("lesson", "dummy-mode", "HOW TO PLAY", 0, 3)) StartLesson();
+            if (SoonTile("arcade", "arcade", "ARCADE", 1, 3)) Soon("Arcade");
+            if (SoonTile("homerun", "home-run", "HOME-RUN", 2, 3)) Soon("Home-Run");
         }
 
         int onlineMode;

@@ -80,14 +80,14 @@ namespace BrawlCircuit.Sim
             if (!Floor(w, out double left, out double right, out var edge)) { failure = "no stage with a ledge on both sides"; return false; }
             double span = right - left;
             var me = w.fighters[you];
-            var defMe = GameData.Character(me.charId);
+            var defMe = GameData.Character(me);
             bool ok;
             switch (id)
             {
                 case "hittech":
                     {
                         double x = left + span * 0.35;
-                        var defD = GameData.Character(w.fighters[dummy].charId);
+                        var defD = GameData.Character(w.fighters[dummy]);
                         ok = w.DevPlace(you, x, 1) && w.DevPlace(dummy, x + MoveInputs.Reach(defMe, "fsmash", defD), -1);
                         w.SetPercent(dummy, HitPercent);
                         break;
@@ -95,7 +95,7 @@ namespace BrawlCircuit.Sim
                 case var m when m.StartsWith("move:"):
                     {
                         double x = left + span * 0.35;
-                        var defD = GameData.Character(w.fighters[dummy].charId);
+                        var defD = GameData.Character(w.fighters[dummy]);
                         ok = w.DevPlace(you, x, 1) && w.DevPlace(dummy, x + MoveInputs.Reach(defMe, m.Substring(5), defD), -1);
                         break;
                     }
@@ -122,7 +122,7 @@ namespace BrawlCircuit.Sim
         {
             var me = w.fighters[you];
             var dm = w.fighters[dummy];
-            var def = GameData.Character(me.charId);
+            var def = GameData.Character(me);
             int pt = t - phaseAt;
             InputFrame mine = InputFrame.Neutral, his = InputFrame.Neutral;
             if (tail >= 0) { /* the run's over: everyone still while the tail plays */ }

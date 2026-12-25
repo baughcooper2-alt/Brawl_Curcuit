@@ -369,7 +369,7 @@ namespace BrawlCircuit.Arena
             Vector2 at = s.marker;
             if (body)
             {
-                float h = (float)GameData.Character(target.charId).height;
+                float h = (float)GameData.Character(target).height;
                 at = new Vector2((float)target.x - dir * h * 0.18f, (float)target.y + h * 0.55f);
             }
             var e = new SimEvent
@@ -386,7 +386,7 @@ namespace BrawlCircuit.Arena
             var w = game.world;
             var you = w.fighters[You];
             var t = w.fighters[Dummy];
-            var def = GameData.Character(t.charId);
+            var def = GameData.Character(t);
             float h = (float)def.height, x = (float)t.x, y = (float)t.y;
             int dir = you.x <= t.x ? 1 : -1;
             var (_, dmg, _) = Strengths[s.strength];
@@ -433,7 +433,7 @@ namespace BrawlCircuit.Arena
             var w = game.world;
             if (w == null || w.fighters.Count <= Dummy) return;
             var t = w.fighters[Dummy];
-            marker = new Vector2((float)t.x, (float)t.y + (float)GameData.Character(t.charId).height * 0.55f);
+            marker = new Vector2((float)t.x, (float)t.y + (float)GameData.Character(t).height * 0.55f);
             status = "Marker moved to the dummy";
         }
 

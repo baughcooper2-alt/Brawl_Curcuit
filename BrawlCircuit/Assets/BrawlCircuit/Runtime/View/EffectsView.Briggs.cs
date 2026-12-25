@@ -189,7 +189,7 @@ namespace BrawlCircuit.View
         {
             foreach (var f in w.fighters)
             {
-                var def = GameData.Character(f.charId);
+                var def = GameData.Character(f);
                 var b = def?.briggs;
                 if (b == null) continue;
                 if (!briSeen.TryGetValue(f.port, out var s)) briSeen[f.port] = s = new BriSeen { x = (float)f.x };
@@ -260,7 +260,7 @@ namespace BrawlCircuit.View
             }
             foreach (var p in w.projectiles)
             {
-                if (p.dead || p.id == null || p.owner < 0 || p.owner >= w.fighters.Count || GameData.Character(p.charId)?.briggs == null) continue;
+                if (p.dead || p.id == null || p.owner < 0 || p.owner >= w.fighters.Count || GameData.Character(p)?.briggs == null) continue;
                 float x = (float)p.x, y = (float)p.y, dir = Mathf.Sign((float)p.vx);
                 bool moving = Mathf.Abs((float)p.vx) > 0.3f || Mathf.Abs((float)(p.x - p.prevX)) > 0.3f;
                 switch (p.id)
@@ -306,7 +306,7 @@ namespace BrawlCircuit.View
                 s.ballLeft = 0;
                 return;
             }
-            float vh = (float)GameData.Character(v.charId).height, r = Mathf.Min(vh, h * 1.4f) * 0.52f, x = (float)v.x, y = (float)v.y + vh * 0.47f;
+            float vh = (float)GameData.Character(v).height, r = Mathf.Min(vh, h * 1.4f) * 0.52f, x = (float)v.x, y = (float)v.y + vh * 0.47f;
             if (FighterView.MiddleOf(v.port, out var mid)) { var c = s.ball.go.transform.parent != null ? s.ball.go.transform.parent.InverseTransformPoint(mid) : mid; x = c.x; y = c.y; } // (round where they're drawn)
             if (!s.ball.go.activeSelf) { s.ball.go.SetActive(true); s.ball.size = 0.15f; s.ball.x = x; }
             s.ball.size = Mathf.Min(1, s.ball.size + 0.16f);

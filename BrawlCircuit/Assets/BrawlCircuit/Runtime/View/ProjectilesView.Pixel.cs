@@ -131,7 +131,7 @@ namespace BrawlCircuit.View
             var s = TgSet;
             foreach (var f in w.fighters)
             {
-                bool up = GameData.Character(f.charId).terraria != null && f.tgBenchHp > 0 && f.IsActive;
+                bool up = GameData.Character(f).terraria != null && f.tgBenchHp > 0 && f.IsActive;
                 if (!tgBenches.TryGetValue(f.port, out var b))
                 {
                     if (!up || s == null || !s.worldRects.TryGetValue("workbench", out var r)) continue;

@@ -59,7 +59,7 @@ namespace BrawlCircuit.View
                     continue;
                 }
                 afflicted[port] = a;
-                float body = (float)GameData.Character(f.charId).height, fade = a.left / a.total, u = body / 50f;
+                float body = (float)GameData.Character(f).height, fade = a.left / a.total, u = body / 50f;
                 Vector2 OnBody(float lo = 0.1f, float hi = 0.95f) =>
                     new Vector2((float)f.x + Random.Range(-0.25f, 0.25f) * body, (float)f.y + Random.Range(lo, hi) * body);
                 int tick = w.frame + port;

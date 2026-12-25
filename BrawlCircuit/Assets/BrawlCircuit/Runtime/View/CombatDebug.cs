@@ -103,7 +103,7 @@ namespace BrawlCircuit.View
             foreach (var f in w.fighters)
             {
                 if (!f.IsActive || f.state == FState.KO || f.state == FState.RESPAWN && f.stateFrame < 2) continue;
-                var def = GameData.Character(f.charId);
+                var def = GameData.Character(f);
                 // the body: ECB diamond, the jostle box
                 Poly(Body, false, new Vector3((float)f.x, (float)f.y, Z), new Vector3((float)(f.x + def.ecbW), (float)(f.y + def.ecbH / 2), Z),
                     new Vector3((float)f.x, (float)(f.y + def.ecbH), Z), new Vector3((float)(f.x - def.ecbW), (float)(f.y + def.ecbH / 2), Z));

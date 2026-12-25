@@ -99,7 +99,9 @@ namespace BrawlCircuit
         public readonly HashSet<string> randomOff = new HashSet<string>(); // fighters RANDOM never rolls (middle-click a square on the select)
         public bool teamBattle;           // the game mode (top left of the select screen): solo battle, or team battle
         public bool training;             // ...or TRAINING (from the title menu): endless stocks, CPUs as training dummies
-        public readonly TrainingLab lab = new TrainingLab(); // TRAINING's dummy settings, reset spot and combo counter (kept all session)
+        public ModeRun run;               // ...or a game mode of its own on top (the first lesson, Arcade...: Sim/Modes), null in a plain match
+        readonly TrainingLab ownLab = new TrainingLab();
+        public TrainingLab lab => run is FirstLesson l ? l.lab : ownLab; // TRAINING's dummy settings, reset spot and combo counter (kept all session)
         public bool devMode;              // ...or DEV: an endless match; pausing opens the dev menu (percents, characters, CPUs)
         public float devSpeed = 1;        // dev mode and TRAINING: game speed (1, 0.5, 0.25)
         public ResultsStage resultsStage; // the results screen's fighters (3D, each panel's own camera)
@@ -505,14 +507,14 @@ namespace BrawlCircuit
                 return;
             }
             AssignPads();
-            SaveSetup();
+            if (run == null) SaveSetup(); // (a mode's own line-up isn't the player's)
             Teardown();
             if (!training && GameData.TrainingStageOrder.Contains(stageId) && GameData.StageOrder.Count > 0) stageId = GameData.StageOrder[0]; // (a training stage outside training)
             var roll = rolled != null && rolled.chars.Count == players.Count ? rolled : Roll(); // (rolled as the match was read ahead: GameLoop.Loading.cs)
             rolled = null;
             reading = null;
             (matchStageId, matchBf) = (roll.stage, roll.bf);
-            var rules = arena != null ? new MatchRules() : Rules; // (the VFX arena: plain rules)
+            var rules = arena != null || run != null ? new MatchRules() : Rules; // (the VFX arena and the modes: plain rules)
             var cfg = new WorldConfig { stageId = matchStageId, seed = (uint)Environment.TickCount, stocks = rules.stocks, platforms = platforms, battlefield = matchBf, layout = stageLayout, endless = devMode || training,
                                         skipCountdown = arena != null, timeBattle = rules.timed, timeLimit = rules.TimeLimitSeconds, surge = rules.surge,
                                         surgeRate = rules.SurgeRate, launchRate = rules.LaunchRate, movement = rules.movement, supers = rules.Supers, hazards = rules.hazards };
@@ -525,7 +527,25 @@ namespace BrawlCircuit
                 cfg.players.Add(new PlayerConfig { charId = roll.chars[cfg.players.Count], tapJump = pre != null ? pre.tapJump : p.tapJump,
                     cStickTilt = pre != null && pre.CStickTilt, team = teamBattle && !devMode ? p.team : -1, charm = null }); // (the Knight's charms are out for now: no picker on the select, none in the match)
             }
+            run?.Setup(cfg);
             Launch(cfg);
+            run?.Begin(world);
+        }
+
+        // Into a mode's match, by the same fade as any other. `line`: who plays it, the player first.
+        public void StartRun(ModeRun mode, string stage, bool asTraining, params PlayerSetup[] line)
+        {
+            if (startFadeAt >= 0 || this.mode != Mode.Menu) return;
+            players.Clear();
+            players.AddRange(line);
+            stageId = stage;
+            stageBf = false;
+            stageLayout = null;
+            teamBattle = devMode = showDebug = false;
+            training = asTraining;
+            rolled = null;
+            run = mode;
+            RequestStart();
         }
 
         // The match itself, from its config: the world, the controls of `players` (the versus setup, or a story fight's
@@ -572,7 +592,7 @@ namespace BrawlCircuit
                 else counts[f.charId] = alt + 1;
                 // a fighter that comes in several colours / skins: the one picked, or the next one nobody else on him has (a duo's
                 // partner: its own pick from its own profile's, never the same one as its leader: two different M&M's)
-                var cdef = GameData.Character(f.charId);
+                var cdef = GameData.Character(f);
                 string profId = f.duoSecond && cdef.duo?.partnerProfile != null ? cdef.duo.partnerProfile : cdef.modelProfile;
                 if (ModelLibrary.Profiles.TryGetValue(profId ?? "", out var prof) && prof.skins.Count > 0)
                 {
@@ -608,7 +628,7 @@ namespace BrawlCircuit
                     }
                 }
                 alts[f.port] = alt;
-                var fdef = GameData.Character(f.charId);
+                var fdef = GameData.Character(f);
                 fighterViews.Add(new FighterView(viewRoot, f, fdef, alt) { morphPuff = MorphPuff });
                 // team battle: the ring under them in their team's colour
                 if (world.teams) fighterViews[fighterViews.Count - 1].SetTeam(f.team);
@@ -648,7 +668,7 @@ namespace BrawlCircuit
             {
                 lab.Begin(world, players.ConvertAll(p => p.control == "cpu").ToArray());
                 bool placed = lab.spot == "centre" || lab.Reset(world); // (the reset spot picked in the training menu)
-                Toast(placed ? "Training: pause for the training menu, 0 resets" : "Training: no ledge on this stage, so everyone starts on their spawns", 3);
+                if (run == null) Toast(placed ? "Training: pause for the training menu, 0 resets" : "Training: no ledge on this stage, so everyone starts on their spawns", 3);
             }
             paused = pauseHeard = false;
             resultsShown = false;
@@ -662,6 +682,7 @@ namespace BrawlCircuit
             bool early = world != null && world.phase != "gameover";
             Teardown();
             world = null;
+            run = null;
             mode = Mode.Menu;
             paused = pauseHeard = false;
         }
@@ -741,6 +762,7 @@ namespace BrawlCircuit
         {
             world.Step(inputs);
             if (training) lab.OnTick(world); // the combo counter, locked damage put back (Sim/Engine/TrainingLab.cs)
+            run?.OnTick(world);
             foreach (var e in world.events) if (e.type == "breaker") CloseUp(e);
             PostFx.reducedMotion = reducedMotion;
             feel.OnTick(world, tickInFrame); // measures the tick's hits: reactions and impact sounds (before the sparks, which use it)
@@ -756,7 +778,7 @@ namespace BrawlCircuit
                 {
                     var a = world.fighters[e.port];
                     var v = a.grabPartner >= 0 ? world.fighters[a.grabPartner] : a;
-                    float h = (float)GameData.Character(v.charId).height;
+                    float h = (float)GameData.Character(v).height;
                     cameraRig.Focus(new Vector2((float)(a.x + v.x) / 2, (float)(a.y + v.y) / 2 + h * 0.5f), (float)e.level / 60f);
                 }
                 // a shield hit ripples over the bubble from where it struck
@@ -789,7 +811,7 @@ namespace BrawlCircuit
             PostFx.Glitch();
             if (world.breakerScene != "call" || e.port < 0 || e.port >= world.fighters.Count) return;
             var f = world.fighters[e.port];
-            float tall = (float)GameData.Character(f.charId).height;
+            float tall = (float)GameData.Character(f).height;
             // (a little under their middle: the name's band covers the bottom of the picture)
             cameraRig.Focus(new Vector2((float)f.x, (float)f.y + tall * 0.36f), world.breakerFrames / 60f, Mathf.Clamp(tall * 2.3f, 34, 60));
         }
@@ -828,7 +850,7 @@ namespace BrawlCircuit
             finishFreeze = Mathf.Max(0, FinishTime - v.hitlag / 60f);
             finishShow = FinishTime;
             finishCool = FinishCooldown;
-            cameraRig.Focus(new Vector2((float)v.x, (float)v.y + (float)GameData.Character(v.charId).height * 0.5f), FinishZoom);
+            cameraRig.Focus(new Vector2((float)v.x, (float)v.y + (float)GameData.Character(v).height * 0.5f), FinishZoom);
             if (seed.HasValue) effects.Seeded(seed.Value, () => effects.FinishBlast(world, e, FinishTime * 60, true));
             else effects.FinishBlast(world, e, FinishTime * 60);
         }
@@ -910,7 +932,7 @@ namespace BrawlCircuit
             fighterViews[port].Destroy();
             feel.Unregister(port);
             var f = world.fighters[port];
-            fighterViews[port] = new FighterView(viewRoot, f, GameData.Character(f.charId), alt) { morphPuff = MorphPuff };
+            fighterViews[port] = new FighterView(viewRoot, f, GameData.Character(f), alt) { morphPuff = MorphPuff };
             if (world.teams) fighterViews[port].SetTeam(f.team);
             feel.Register(port, fighterViews[port]);
         }
@@ -1065,7 +1087,7 @@ namespace BrawlCircuit
             scripts = new EntranceScript[n];
             for (int i = 0; i < n; i++) enterAt[i] = lineAt[i] = float.MaxValue; // (each scheduled by the one before)
             entranceEnd = float.MaxValue;
-            entranceT = devMode || n == 0 ? -1 : 0;
+            entranceT = devMode || n == 0 || run != null && run.Quick ? -1 : 0;
             // a stage with an opening of its own (the Hidden Leaf: Gaara raises the mesa) plays it first
             float intro = entranceT >= 0 ? stageView?.IntroLength ?? 0 : 0;
             if (n > 0) enterAt[0] = EntranceLead + intro;
@@ -1139,7 +1161,7 @@ namespace BrawlCircuit
             {
                 var f = world.fighters[i];
                 var col = Mats.Hex(FighterView.PortColors[f.player % 4]);
-                float h = (float)GameData.Character(f.charId).height;
+                float h = (float)GameData.Character(f).height;
                 if (!entered[i] && entranceT >= enterAt[i])
                 {
                     entered[i] = true;
@@ -1192,7 +1214,7 @@ namespace BrawlCircuit
             if (ed == null || i >= fighterViews.Count || !fighterViews[i].IsModel) return null;
             var ctx = new EntranceContext
             {
-                view = fighterViews[i], fighter = f, def = GameData.Character(f.charId), stage = viewRoot, fx = effects, cam = cameraRig.cam,
+                view = fighterViews[i], fighter = f, def = GameData.Character(f), stage = viewRoot, fx = effects, cam = cameraRig.cam,
                 clip = id => sfx?.Clip(id), volume = sfxVolume * Sfx.BaseVolume,
             };
             for (int j = 0; j < world.fighters.Count; j++) if (j != i) ctx.others.Add((float)world.fighters[j].x);
@@ -1222,7 +1244,7 @@ namespace BrawlCircuit
         // The name of the look a fighter is in (its skin's, or its own colour's): a duo's partner by its partnerProfile.
         public static string SkinNameOf(Fighter f, int alt)
         {
-            var cdef = GameData.Character(f.charId);
+            var cdef = GameData.Character(f);
             string profId = f.duoSecond && cdef.duo?.partnerProfile != null ? cdef.duo.partnerProfile : cdef.modelProfile;
             return ModelLibrary.Profiles.TryGetValue(profId ?? "", out var prof) && prof.skins.Count > 0 ? prof.SkinName(alt) : null;
         }
@@ -1404,7 +1426,7 @@ namespace BrawlCircuit
                 foreach (var d in Controllers.Pads())
                 {
                     var mi = Controllers.PollMenu(d);
-                    if (paused && mi.add) { StartMatch(); return; }
+                    if (paused && mi.add) { if (run is FirstLesson) { ui.SkipLesson(); break; } StartMatch(); return; }
                     if (mi.back && paused && (ui.ClosePauseSongs() || ui.CloseTrainingFighters())) break; // B leaves the song list (training: the fighters) first
                     if (mi.back) { paused = false; break; }
                 }
@@ -1480,14 +1502,14 @@ namespace BrawlCircuit
                 var view = fighterViews[i];
                 // the entrance: not there until their turn, then dropping in
                 if (InEntrance && !entered[i]) { view.Hide(); continue; }
-                view.entranceDrop = InEntrance && (i >= scripts.Length || scripts[i] == null) ? EntranceDrop(entranceT - enterAt[i], (float)GameData.Character(f.charId).height) : 0;
+                view.entranceDrop = InEntrance && (i >= scripts.Length || scripts[i] == null) ? EntranceDrop(entranceT - enterAt[i], (float)GameData.Character(f).height) : 0;
                 view.Calling = world.breakerBy == i && world.breakerScene == "call" ? Mathf.Clamp01((world.breakerFrame + alpha) / Mathf.Max(1, world.breakerFrames)) : -1;
                 using (FighterMark.Auto()) view.Update(f, alpha, gameTime, viewFrames, partner);
                 view.UpdateGhosts(world.frame, ghosts && FrameLab);
                 // XLR8: a blue streak behind him whenever he's moving fast
                 if (effects != null && f.IsActive && Math.Abs(f.vx) > 2.6 && (int)(gameTime * 60) % 3 == 0
-                    && ModelLibrary.Profiles.TryGetValue(GameData.Character(f.charId).modelProfile ?? f.charId, out var sp) && sp.speedTrail)
-                    effects.SpeedTrail((float)f.x, (float)f.y, (float)f.vx, (float)GameData.Character(f.charId).height);
+                    && ModelLibrary.Profiles.TryGetValue(GameData.Character(f).modelProfile ?? f.charId, out var sp) && sp.speedTrail)
+                    effects.SpeedTrail((float)f.x, (float)f.y, (float)f.vx, (float)GameData.Character(f).height);
             }
             if (contactShadows == null) contactShadows = new View.ContactShadows(viewRoot);
             contactShadows.Update(world, fighterViews);

@@ -108,7 +108,7 @@ namespace BrawlCircuit.View
         {
             foreach (var f in w.fighters)
             {
-                var def = GameData.Character(f.charId);
+                var def = GameData.Character(f);
                 if (def == null) continue;
                 MarkReticle(w, f, (float)def.height);
                 if (def.drone != null) DroneLoop(w, f);
@@ -140,7 +140,7 @@ namespace BrawlCircuit.View
             {
                 int held = f.move == "super2" ? 2 : 1;
                 int go = 0;
-                foreach (var e in GameData.Character(f.charId).Move(f.move).events) if (e.t == "drone") go = e.f;
+                foreach (var e in GameData.Character(f).Move(f.move).events) if (e.t == "drone") go = e.f;
                 if (f.stateFrame >= 6 && f.stateFrame < go && bonePos?.Invoke(f.port, held == 2 ? "handslot.l" : "handslot.r") is Vector3 palm)
                 {
                     level = held;

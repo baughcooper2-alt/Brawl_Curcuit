@@ -1735,7 +1735,7 @@ namespace BrawlCircuit.View
                 gravBeam.endWidth = 5f + Mathf.Sin(time * 23) * 1f;
                 Vector3 from = root.transform.localPosition + Vector3.up * (float)def.height * 0.55f;
                 if (bones.TryGetValue(Clean("handslot.r"), out var hand)) from = root.transform.parent.InverseTransformPoint(hand.position);
-                var ph = GameData.Character(partner.charId).height;
+                var ph = GameData.Character(partner).height;
                 var a = new Vector3(from.x, from.y, -1);
                 var b = new Vector3((float)partner.x, (float)(partner.y + ph * 0.5), -1);
                 // the beam writhes: a wave running down it toward them, pinned at both ends
@@ -1750,7 +1750,7 @@ namespace BrawlCircuit.View
             else if (gravBeam != null && gravBeam.enabled) gravBeam.enabled = false;
 
             var theirs = f.state == FState.THROWN && partner != null && partner.state == FState.THROW && partner.move != null
-                ? GameData.Character(partner.charId).Move(partner.move) : null;
+                ? GameData.Character(partner).Move(partner.move) : null;
             bool bubble = theirs != null && theirs.victimBubble;
             if (bubble && gravBubble == null)
             {
@@ -2071,7 +2071,7 @@ namespace BrawlCircuit.View
 
         // This model has a clip for that state (its own or a shared one).
         bool HasState(string key) => rig.states.TryGetValue(key, out var c) && ClipOf(c) != null;
-        static bool OutOfJumps(Fighter f) => f.jumpsUsed > 1 && f.jumpsUsed >= 1 + GameData.Character(f.charId).doubleJumps;
+        static bool OutOfJumps(Fighter f) => f.jumpsUsed > 1 && f.jumpsUsed >= 1 + GameData.Character(f).doubleJumps;
         float DjumpLen(string key = "djump") => Mathf.Max(22, (rig.states.TryGetValue(key, out var c) ? ClipOf(c)?.duration ?? 0 : 0) * 60);
 
         // Through the jump's arc by vertical speed (Brawl_Air_Arc): 0 rising at a full jump's take-off speed, 0.5 the apex,
@@ -2558,7 +2558,7 @@ namespace BrawlCircuit.View
             bool inPortal = hm != null && hm.hidden != null && f.stateFrame >= hm.hidden[0] && f.stateFrame <= hm.hidden[1];
             // held inside WALL-E's compactor: not drawn while he crushes them
             if (f.state == FState.THROWN && partner != null && partner.state == FState.THROW && partner.move != null
-                && GameData.Character(partner.charId).Move(partner.move) is MoveDef pm && pm.victimHide
+                && GameData.Character(partner).Move(partner.move) is MoveDef pm && pm.victimHide
                 && partner.stateFrame >= pm.victimHideFrom && partner.stateFrame <= pm.victimHideTo) inPortal = true; // (swallowed by Crazy Dave's chomper: part of the throw)
             if (TakenUnder(f, partner)) inPortal = true; // (down Briggs's hole with him)
             if (SimWorld.Vanished(f)) inPortal = true; // (Kroakus's smoke dodge: gone till he comes out of it)
@@ -2605,7 +2605,7 @@ namespace BrawlCircuit.View
             if (rideMove != null && rideMove.victimPose != null && rideMove.victimPose.StartsWith("lie") && !rideMove.standBeside
                 && partner != null && partner.y <= f.y + 10
                 && ModelLibrary.Profiles.TryGetValue(partner.charId, out var pp))
-                rideTo = Mathf.Max(0, pp.lieTop * (float)GameData.Character(partner.charId).height - 0.12f * (float)def.height);
+                rideTo = Mathf.Max(0, pp.lieTop * (float)GameData.Character(partner).height - 0.12f * (float)def.height);
             ride = Mathf.Lerp(ride, rideTo, 1 - Mathf.Pow(0.7f, dtFrames));
             y += ride;
             // buried to the waist: drawn sunk into the floor, a mound of dirt round him
@@ -2798,7 +2798,7 @@ namespace BrawlCircuit.View
             // rolled round with whoever holds them (Cuphead's down and back throws): their head toward him, feet out
             if (f.state == FState.THROWN && f.heldPose == "orbit" && partner != null)
             {
-                var pdef = GameData.Character(partner.charId);
+                var pdef = GameData.Character(partner);
                 float dx = (float)(f.x - partner.x), dy = (float)(f.y + def.height * 0.5 - (partner.y + pdef.height * 0.45));
                 float ang = Mathf.Atan2(dx, -dy) * Mathf.Rad2Deg; // 0: straight below him (upright), 180: straight above (upside down)
                 pivot.localRotation = Quaternion.Inverse(yaw) * Quaternion.Euler(0, 0, ang) * yaw;
@@ -2848,7 +2848,7 @@ namespace BrawlCircuit.View
             float frost = 0;
             if (f.state == FState.THROWN && partner != null && partner.state == FState.THROW && partner.move != null)
             {
-                var frostMv = GameData.Character(partner.charId).Move(partner.move);
+                var frostMv = GameData.Character(partner).Move(partner.move);
                 if (frostMv != null && frostMv.frostTo > frostMv.frostFrom)
                     frost = Mathf.Clamp01((partner.stateFrame - frostMv.frostFrom) / (float)(frostMv.frostTo - frostMv.frostFrom));
             }

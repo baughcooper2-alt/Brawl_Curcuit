@@ -200,7 +200,7 @@ namespace BrawlCircuit
             float x = HW / 2 - 130;
             V5Art(x, 14, 260, 78, net + "-clock");
             HText(new Rect(x, 18, 260, 46), (secs / 60).ToString("00") + ":" + (secs % 60).ToString("00"), 46, last ? HCoral : Color.white);
-            string under = world.suddenDeath ? "SUDDEN DEATH" : game.training ? "TRAINING" : world.endless ? "ENDLESS" : mode;
+            string under = world.suddenDeath ? "SUDDEN DEATH" : game.run is FirstLesson ? "LESSON" : game.training ? "TRAINING" : world.endless ? "ENDLESS" : mode;
             HText(new Rect(x, 62, 260, 24), under, 21, world.suddenDeath ? HCoral : look.soft, TextAnchor.MiddleCenter, false);
         }
 
@@ -289,7 +289,7 @@ namespace BrawlCircuit
 
         static List<string> SuperNames(Fighter owner, SimWorld world)
         {
-            var n = world.supers ? GameData.Character(owner.charId)?.supers?.names : null;
+            var n = world.supers ? GameData.Character(owner)?.supers?.names : null;
             return n != null && n.Length >= (int)Mech.SURGE_BARS ? new List<string>(n) : null;
         }
 
@@ -450,7 +450,7 @@ namespace BrawlCircuit
 
         float KitStateRow(Rect r, NetLook look, Fighter f, SimWorld world, bool small)
         {
-            var def = GameData.Character(f.charId);
+            var def = GameData.Character(f);
             float x = r.x;
             bool first = true;
             float gap = small ? 7 : 14;
@@ -610,7 +610,7 @@ namespace BrawlCircuit
         // strip just above their frame.
         void HudGauges(Vector2 at, Fighter f, SimWorld world)
         {
-            var def = GameData.Character(f.charId);
+            var def = GameData.Character(f);
             DrawMeter(new Rect(at.x + 160, at.y, 260, 8), f, def);
             if (f.duoMate >= 0) DrawDuo(new Rect(at.x + 160, at.y - 40, 300, 28), f, world.fighters[f.duoMate], def);
             if (def.studs != null) DrawStuds(new Vector2(at.x + 20, at.y - 10), f, def);

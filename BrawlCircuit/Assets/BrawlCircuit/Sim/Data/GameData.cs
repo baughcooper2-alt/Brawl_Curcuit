@@ -2366,7 +2366,7 @@ namespace BrawlCircuit.Sim
     }
 
     // All game data, loaded once.
-    public static class GameData
+    public static partial class GameData
     {
         public static readonly Dictionary<string, CharacterDef> Characters = new Dictionary<string, CharacterDef>();
         public static readonly Dictionary<string, StageDef> Stages = new Dictionary<string, StageDef>();
@@ -2397,6 +2397,10 @@ namespace BrawlCircuit.Sim
             return c;
         }
 
+        // A fighter's (or a shot's) numbers at their own size (Fighter.size: a mode's giants and small ones; GameData.Sizes.cs).
+        public static CharacterDef Character(Fighter f) => f.size == 1 ? Character(f.charId) : Sized(f.charId, f.size);
+        public static CharacterDef Character(Projectile p) => p.size == 1 ? Character(p.charId) : Sized(p.charId, p.size);
+
         public static StageDef Stage(string id)
         {
             if (!Stages.TryGetValue(id, out var s)) throw new ArgumentException("Unknown stage " + id);
@@ -2410,6 +2414,8 @@ namespace BrawlCircuit.Sim
         {
             Dir = dir;
             Characters.Clear();
+            sized.Clear();
+            dataDir = dir;
             Stages.Clear();
             CharacterOrder.Clear();
             StageOrder.Clear();

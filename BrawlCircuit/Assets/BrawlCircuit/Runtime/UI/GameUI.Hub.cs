@@ -167,6 +167,7 @@ namespace BrawlCircuit
         struct HubSpot { public string id; public Rect r; public bool side; }
         readonly List<HubSpot> hubSpots = new List<HubSpot>(); // the boxes the last repaint drew (input moves between them)
         readonly Dictionary<Screen, string> hubMem = new Dictionary<Screen, string>();
+        bool hubModal; // a card is up over the page: only its own buttons (their ids start "modal")
         string hubFocus, hubPress, hubHover, hubSideId, hubPressedId;
         int hubSide, hubTickFrame = -10;
         float hubPressedAt = -9;
@@ -180,6 +181,7 @@ namespace BrawlCircuit
         {
             var e = Event.current;
             if (e.type != EventType.Repaint) return false;
+            if (hubModal && !id.StartsWith("modal")) return false;
             hubSpots.Add(new HubSpot { id = id, r = r, side = side });
             if (hubMouse && r.Contains(e.mousePosition))
             {
@@ -258,6 +260,7 @@ namespace BrawlCircuit
         {
             switch (screen)
             {
+                case Screen.HubMain when hubModal: LessonAnswered(); HubSfx("menu_back", 0.6f); return;
                 case Screen.HubMain: return; // (the main menu is the top)
                 case Screen.HubSettings when hubFocus == null || !hubFocus.StartsWith("tab"):
                     hubFocus = "tab" + hubTab; // (B in the settings panel: back to its tab first)
@@ -454,6 +457,7 @@ namespace BrawlCircuit
                 else GUI.DrawTexture(new Rect(0, 0, UnityEngine.Screen.width, UnityEngine.Screen.height), Tex(HNavy));
             }
             HubCanvas();
+            hubModal = LessonOffer;
             // the screen change: the page slides the last HubSlideX px in (eased out) while the stadium over it fades away
             float u = Mathf.Clamp01((Time.unscaledTime - hubGoT) / HubSlide);
             float ease = 1 - (1 - u) * (1 - u) * (1 - u);
@@ -486,6 +490,7 @@ namespace BrawlCircuit
                 GUI.matrix = canvas;
             }
             if (!(hubTitle && screen == Screen.HubMain) && !(screen == Screen.HubPick && vsAt >= 0)) HubChrome(); // (nothing over the VS screen)
+            if (hubModal) DrawLessonOffer(); // (GameUI.Lesson.cs)
             BcDrawBursts(); // (the asset pack's press bursts and ring pulses, over everything)
             bool typing = screen == Screen.HubControls && (mapName.typing || remapDevice != null); // (the box it came from is back after)
             if (e.type == EventType.Repaint && !typing && hubSpots.Count > 0 && !hubSpots.Exists(s => s.id == hubFocus))

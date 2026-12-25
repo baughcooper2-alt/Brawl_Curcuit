@@ -102,6 +102,8 @@ namespace BrawlCircuit.EditorTools
                 yield return Wait(2);
                 game = FindAnyObjectByType<GameLoop>();
                 ui = game.GetType().GetField("ui", Any).GetValue(game);
+                bool lessons = Array.IndexOf(Environment.GetCommandLineArgs(), "-lessonOnly") >= 0;
+                ui.GetType().GetField("noOffer", BindingFlags.Static | BindingFlags.Public).SetValue(null, !lessons);
                 yield return Wait(5);
                 if (Array.IndexOf(Environment.GetCommandLineArgs(), "-resultsOnly") >= 0)
                 {
@@ -147,6 +149,8 @@ namespace BrawlCircuit.EditorTools
                     }
                     yield break;
                 }
+                if (lessons) { var run = Lesson(); while (Flat(run, out var wait)) yield return wait; yield break; }
+                if (Array.IndexOf(Environment.GetCommandLineArgs(), "-teamsOnly") >= 0) { var run = Teams(); while (Flat(run, out var wait)) yield return wait; yield break; }
                 if (Array.IndexOf(Environment.GetCommandLineArgs(), "-ultOnly") >= 0) { var run = Ultimates(); while (Flat(run, out var wait)) yield return wait; yield break; }
                 if (Array.IndexOf(Environment.GetCommandLineArgs(), "-layoutsOnly") >= 0) { var run = Layouts(); while (Flat(run, out var wait)) yield return wait; yield break; }
                 if (Array.IndexOf(Environment.GetCommandLineArgs(), "-hazardsOnly") >= 0) { var run = Hazards(); while (Flat(run, out var wait)) yield return wait; yield break; }
@@ -949,6 +953,70 @@ namespace BrawlCircuit.EditorTools
                 foreach (var f in new[] { "open", "typing" }) menu.GetType().GetField(f).SetValue(menu, true);
                 yield return Wait(0.4f);
                 yield return Shot("map_select");
+            }
+
+            // The first lesson: the card that offers it, a plate for every step (on the keyboard, some on a controller), the end.
+            IEnumerator Lesson()
+            {
+                Set("hubTitle", false);
+                Set("lessonOffer", true);
+                yield return Wait(2);
+                yield return Shot("lesson_offer");
+                Set("lessonOffer", false);
+                Set("hubLastKeys", true);
+                ui.GetType().GetMethod("StartLesson", Any).Invoke(ui, null);
+                for (float t = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t < 45 && (game.world == null || game.world.phase != "playing" || game.world.phaseFrame < 30);) yield return null;
+                var l = (BrawlCircuit.Sim.FirstLesson)game.run;
+                for (int i = 0; i < BrawlCircuit.Sim.FirstLesson.Steps.Length; i++)
+                {
+                    l.count = Mathf.Min(l.Need - 1, l.Need / 2);
+                    yield return Wait(0.6f);
+                    yield return Shot("lesson_" + i);
+                    if (i == 2)
+                    {
+                        l.praise = 50;
+                        yield return Wait(0.3f);
+                        yield return Shot("lesson_nice");
+                        l.praise = 0;
+                    }
+                    l.Skip(game.world);
+                }
+                yield return Wait(0.9f);
+                yield return Shot("lesson_over");
+                yield return Wait(3);
+                Debug.Log("[UIShots] from the lesson's end: " + game.mode + ", run " + (game.run == null ? "gone" : "still on"));
+                ui.GetType().GetMethod("HubGo", Any).Invoke(ui, new[] { ScreenOf("HubTraining"), 1 });
+                yield return Wait(1.5f);
+                yield return Shot("mode_HubTraining");
+            }
+
+            // Teams in local play: the select with four, each way of pairing them, the VS screen, the match and its end.
+            IEnumerator Teams()
+            {
+                object Get(string f) => ui.GetType().GetField(f, Any).GetValue(ui);
+                Set("hubTitle", false);
+                ui.GetType().GetMethod("OpenPick", Any).Invoke(ui, new[] { false, ScreenOf("HubPlay") });
+                yield return Wait(1);
+                var pick = (BrawlCircuit.Sim.PickFlow)Get("pick");
+                pick.Add();
+                pick.Add();
+                var who = new[] { "grudge", "kaiser", "echo", "kroakus" };
+                for (int s = 0; s < 4; s++) { pick.seats[s].pick = who[s]; pick.seats[s].ready = true; }
+                yield return Wait(1.5f);
+                yield return Shot("teams_ffa");
+                ui.GetType().GetMethod("NextTeams", Any).Invoke(ui, null);
+                yield return Wait(0.6f);
+                yield return Shot("teams_12");
+                ui.GetType().GetMethod("NextTeams", Any).Invoke(ui, null);
+                yield return Wait(0.6f);
+                yield return Shot("teams_13");
+                ui.GetType().GetMethod("PickStart", Any).Invoke(ui, null);
+                Set("vsAt", Time.unscaledTime);
+                yield return Wait(1.6f);
+                yield return Shot("teams_vs");
+                Set("vsAt", -1f);
+                yield return Match("team", who);
+                yield return Results("team", 3, who);
             }
 
             // SETTINGS and STATS: each tab, a volume stepped (and put back), no matches and made-up ones (never saved).

@@ -58,6 +58,7 @@ namespace BrawlCircuit.View
         }
 
         // --- debug: the last frame's working (CameraRigGizmos) ----------------------------------------------------------------
+        public int follow = -1; // >= 0: this player alone is framed (Home-Run's bag on its way)
         public Rect DebugTracking { get; private set; }
         public Rect DebugStageBounds { get; private set; }
         public Rect DebugBox { get; private set; }
@@ -204,7 +205,7 @@ namespace BrawlCircuit.View
         public void Snap()
         {
             pos = new Vector3(0, 24, 170);
-            panVel = Vector2.zero; zoomVel = 0; holdY = float.NaN; koHold = 0;
+            panVel = Vector2.zero; zoomVel = 0; holdY = float.NaN; koHold = 0; follow = -1;
             tilt = tiltVel = Vector2.zero;
             jolt = joltVel = Vector2.zero; trauma = 0; punchT = 99;
             registered.Clear();
@@ -256,8 +257,8 @@ namespace BrawlCircuit.View
             int n = 0;
             foreach (var f in w.fighters)
             {
-                if (!registered.Contains(f.port)) continue;
-                var def = GameData.Character(f.charId);
+                if (!registered.Contains(f.port) || follow >= 0 && f.port != follow) continue;
+                var def = GameData.Character(f);
                 float fx = Mathf.Lerp((float)f.prevX, (float)f.x, alpha), fy = Mathf.Lerp((float)f.prevY, (float)f.y, alpha);
                 float h = (float)def.height;
                 if (!tracking.Contains(new Vector2(fx, fy + h * 0.5f))) continue; // (flying out: let them go)

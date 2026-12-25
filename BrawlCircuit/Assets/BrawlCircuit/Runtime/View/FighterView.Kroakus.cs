@@ -101,7 +101,7 @@ namespace BrawlCircuit.View
             }
             else if (f.state == FState.GRAB_HOLD && g.grab == "dashGrab" && partner != null && t < 16)
             {
-                float ph = (float)GameData.Character(partner.charId).height;
+                float ph = (float)GameData.Character(partner).height;
                 want = Mathf.Clamp01((16 - t) / 5);
                 to = new Vector3((float)partner.x, (float)partner.y + ph * 0.55f, mouth.z);
                 round = want >= 1;

@@ -119,12 +119,12 @@ namespace BrawlCircuit.View
             foreach (var e in live.Values) e.seen = false;
             foreach (var p in w.projectiles)
             {
-                var def = GameData.Character(p.charId);
+                var def = GameData.Character(p);
                 if (!def.projectiles.TryGetValue(p.id, out var pd)) continue;
                 if (!live.TryGetValue(p.uid, out var e))
                 {
                     // a clone looks like whoever made it (the crewmate's copy of Naruto's: crewmates)
-                    var maker = p.owner >= 0 && p.owner < w.fighters.Count ? GameData.Character(w.fighters[p.owner].charId) : def;
+                    var maker = p.owner >= 0 && p.owner < w.fighters.Count ? GameData.Character(w.fighters[p.owner]) : def;
                     e = Create(p, pd, maker);
                     live[p.uid] = e;
                 }
@@ -849,7 +849,7 @@ namespace BrawlCircuit.View
                 peeLine.Clear();
                 // still peeing: the stream starts where the drops leave him
                 var f = w.fighters[port];
-                var mv = f.move != null ? GameData.Character(f.charId).Move(f.move) : null;
+                var mv = f.move != null ? GameData.Character(f).Move(f.move) : null;
                 if (mv != null)
                 {
                     int first = int.MaxValue, last = -1;
@@ -943,7 +943,7 @@ namespace BrawlCircuit.View
                 if (!blocks.TryGetValue(b.uid, out var bgo) || b.owner < 0 || b.owner >= w.fighters.Count) continue;
                 if (b.kind != null && b.kind.StartsWith("tg")) { UpdatePixelBlock(b, bgo); continue; }
                 var own = w.fighters[b.owner];
-                var spec = GameData.Character(own.charId).studs;
+                var spec = GameData.Character(own).studs;
                 bool hot = spec != null && own.gearTier >= spec.brickTier;
                 var emission = hot ? new Color(0.7f, 0.25f, 0.05f) * (0.6f + 0.4f * Mathf.Sin(Time.time * 8 + b.uid)) : Color.black;
                 foreach (var r in bgo.GetComponentsInChildren<Renderer>()) r.sharedMaterial.SetColor("_Emission", emission);

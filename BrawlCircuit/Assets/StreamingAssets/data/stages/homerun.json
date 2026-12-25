@@ -1,0 +1,192 @@
+{
+  "id": "homerun",
+  "name": "Home-Run Field",
+  "description": "A round launch pad at the end of a long floodlit field, the stands full on both sides.",
+  "thumb": "homerun",
+  "solids": [
+    {
+      "x1": -66,
+      "x2": 66,
+      "y1": -15,
+      "y2": 0,
+      "ledges": false
+    }
+  ],
+  "platforms": [],
+  "blast": {
+    "left": -900,
+    "right": 4000,
+    "top": 1200,
+    "bottom": -400
+  },
+  "camera": {
+    "left": -150,
+    "right": 150,
+    "top": 150,
+    "bottom": -60
+  },
+  "spawns": [
+    {
+      "x": -22,
+      "y": 0,
+      "facing": 1
+    },
+    {
+      "x": 4,
+      "y": 0,
+      "facing": -1
+    },
+    {
+      "x": -40,
+      "y": 0,
+      "facing": 1
+    },
+    {
+      "x": 30,
+      "y": 0,
+      "facing": -1
+    }
+  ],
+  "respawn": [
+    {
+      "x": -30,
+      "y": 40
+    },
+    {
+      "x": 10,
+      "y": 40
+    },
+    {
+      "x": -10,
+      "y": 40
+    },
+    {
+      "x": 20,
+      "y": 40
+    }
+  ],
+  "theme": {
+    "sky": 726576,
+    "fog": 1319231,
+    "deck": 2768754,
+    "trim": 3070207,
+    "platform": 1846613
+  },
+  "scenery": {
+    "model": "homerun",
+    "ownPlatforms": true,
+    "far": 3000,
+    "toon": 0,
+    "shade": 0.8,
+    "mist": "#14213f",
+    "mistY": [
+      -200,
+      -420
+    ],
+    "haze": [
+      300,
+      2000,
+      0.3
+    ],
+    "glow": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "receiveShadows": [
+      "Deck_",
+      "Plat_",
+      "Pillar_"
+    ],
+    "castShadows": [
+      "Plat_"
+    ]
+  },
+  "look": {
+    "_about": "Navy and cyan test set: a cool key from the front right, a cyan fill and rim from the left, deep-navy shade, a polished deck, haze and height fog so the pillars and wall fall back, a cyan glow band low behind the deck, bloom only on the neon.",
+    "key": {
+      "color": "#eef3ff",
+      "intensity": 0.9,
+      "pitch": 58,
+      "yaw": -20
+    },
+    "fill": {
+      "color": "#5ab8e6",
+      "intensity": 0.12,
+      "dir": [
+        -0.7,
+        0.15,
+        -0.6
+      ]
+    },
+    "ambient": {
+      "sky": "#3c4a66",
+      "equator": "#262f45",
+      "ground": "#141a2a"
+    },
+    "rim": {
+      "color": "#46e8ff",
+      "amount": 1.0,
+      "side": -0.6
+    },
+    "shadows": {
+      "strength": 0.85,
+      "color": "#0a1a44",
+      "tint": 0.5,
+      "contact": 0.75,
+      "contactSize": 1.05
+    },
+    "set": {
+      "shade": 0.85,
+      "gloss": 0.22
+    },
+    "fog": {
+      "color": "#142542",
+      "near": 90,
+      "far": 700,
+      "amount": 0.35,
+      "heightTop": -25,
+      "heightBottom": -230,
+      "heightAmount": 0.65,
+      "glow": "#22c8ff",
+      "glowY": -70,
+      "glowWidth": 60,
+      "glowAmount": 0.14
+    },
+    "bloom": {
+      "threshold": 0.84,
+      "knee": 0.14,
+      "intensity": 0.6,
+      "tint": "#b0f0ff"
+    },
+    "grade": {
+      "contrast": 1.07,
+      "saturation": 1.0,
+      "warmth": -0.04,
+      "vignette": 0.15,
+      "shadows": "#0c1c44",
+      "highlights": "#fff4e8",
+      "tone": 0.06,
+      "lift": [
+        0.0,
+        0.004,
+        0.016
+      ],
+      "gamma": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "gain": [
+        1.0,
+        1.0,
+        1.02
+      ]
+    },
+    "bounce": {
+      "color": "#3f62e0",
+      "amount": 0.35,
+      "height": 40
+    }
+  }
+}

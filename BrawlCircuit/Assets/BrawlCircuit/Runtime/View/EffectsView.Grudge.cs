@@ -121,7 +121,7 @@ namespace BrawlCircuit.View
         bool ClawHit(SimEvent e, AttackInfo info, Vector2 at)
         {
             var by = FxFighter(e.attacker);
-            if (by == null || e.projectile || (info.lethal && !e.throwing) || GameData.Character(by.charId)?.grudge == null) return false;
+            if (by == null || e.projectile || (info.lethal && !e.throwing) || GameData.Character(by)?.grudge == null) return false;
             float power = Mathf.Clamp01((float)info.power), len = (9 + 17 * power) * (info.multi ? 0.7f : 1);
             bool blunt = info.fx?.trailStyle == "heavy";
             if (!info.multi) ShockRing(at.x, at.y, len * 0.65f, 10, GrudgePink, false);
@@ -180,7 +180,7 @@ namespace BrawlCircuit.View
         {
             foreach (var f in w.fighters)
             {
-                var def = GameData.Character(f.charId);
+                var def = GameData.Character(f);
                 if (def == null || !f.IsActive) { HideBar(f.port); continue; }
                 float x = (float)f.x, y = (float)f.y, h = (float)def.height;
                 int beat = w.frame + f.port * 5;

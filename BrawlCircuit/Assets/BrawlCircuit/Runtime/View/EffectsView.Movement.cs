@@ -53,7 +53,7 @@ namespace BrawlCircuit.View
         void PivotScuff(Fighter f, float slideDir, float k)
         {
             if (!HasSheet("pivot-scuff")) return;
-            float h = (float)GameData.Character(f.charId).height;
+            float h = (float)GameData.Character(f).height;
             float dir = slideDir != 0 ? slideDir : f.facing;
             Sheet("pivot-scuff", (float)f.x - dir * h * 0.12f, (float)f.y, h * 0.7f * k, new Color(1, 1, 1, 0.42f), false, 0, dir > 0, 1.7f); // small and quick: a scuff, not a wall of dust
         }

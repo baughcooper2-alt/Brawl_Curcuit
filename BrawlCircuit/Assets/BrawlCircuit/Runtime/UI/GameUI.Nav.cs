@@ -257,8 +257,8 @@ namespace BrawlCircuit
                 if (e.type == "ko" && e.port >= 0 && e.port < w.fighters.Count)
                 {
                     var f = w.fighters[e.port];
-                    var duo = GameData.Character(f.charId).duo;
-                    string name = duo != null ? DuoName(f, GameData.Character(f.charId)) : GameData.Character(f.baseChar ?? f.charId).name;
+                    var duo = GameData.Character(f).duo;
+                    string name = duo != null ? DuoName(f, GameData.Character(f)) : GameData.Character(f.baseChar ?? f.charId).name;
                     koCards.Add((f.player, SkinPortraitId(f) ?? f.baseChar ?? f.charId, new Vector2((float)e.x, (float)e.y), Time.unscaledTime, name, e.id == "duoOut"));
                 }
         }

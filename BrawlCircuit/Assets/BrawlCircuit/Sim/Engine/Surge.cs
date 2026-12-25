@@ -49,12 +49,12 @@ namespace BrawlCircuit.Sim
             if (f.surge < 100 - 1e-6)
             {
                 int now = SurgeBars(f);
-                if (now > before) events.Add(new SimEvent { type = "surgeBar", port = f.port, x = f.x, y = f.y + GameData.Character(f.charId).height * 0.5, dx = now }); // (dx: how many bars are full)
+                if (now > before) events.Add(new SimEvent { type = "surgeBar", port = f.port, x = f.x, y = f.y + GameData.Character(f).height * 0.5, dx = now }); // (dx: how many bars are full)
                 return;
             }
             f.surge = 100;
             f.surgeFull = 0;
-            events.Add(new SimEvent { type = "surgeReady", port = f.port, x = f.x, y = f.y + GameData.Character(f.charId).height * 0.5 });
+            events.Add(new SimEvent { type = "surgeReady", port = f.port, x = f.x, y = f.y + GameData.Character(f).height * 0.5 });
         }
 
         // Dev mode: everyone's meter full at once (between ticks).
@@ -66,7 +66,7 @@ namespace BrawlCircuit.Sim
                 if (f.duoSecond || !f.IsActive) continue;
                 f.surge = 100;
                 f.surgeFull = 0;
-                devEvents.Add(new SimEvent { type = "surgeReady", port = f.port, x = f.x, y = f.y + GameData.Character(f.charId).height * 0.5 });
+                devEvents.Add(new SimEvent { type = "surgeReady", port = f.port, x = f.x, y = f.y + GameData.Character(f).height * 0.5 });
             }
         }
 
@@ -79,7 +79,7 @@ namespace BrawlCircuit.Sim
         {
             if (!SurgeReady(f) || breakerBy >= 0 || phase != "playing") return false;
             if (f.possessedBy >= 0 || f.possessing >= 0 || (f.duoMate >= 0 && !f.duoLead)) return false;
-            var def = GameData.Character(f.charId);
+            var def = GameData.Character(f);
             var spec = def.breaker;
             bool own = spec != null && def.Move(spec.move) != null;
             var owner = SurgeOwner(f);

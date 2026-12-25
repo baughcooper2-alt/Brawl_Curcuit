@@ -18,7 +18,7 @@ namespace BrawlCircuit.Sim
 {
     public partial class SimWorld
     {
-        static bool Smaller(Fighter f, CharacterDef def, Fighter v) => GameData.Character(v.charId).height < def.height * def.kroakus.size;
+        static bool Smaller(Fighter f, CharacterDef def, Fighter v) => GameData.Character(v).height < def.height * def.kroakus.size;
 
         Projectile OwnShot(Fighter f, string id) => projectiles.Find(p => p.owner == f.port && !p.dead && p.id == id);
 
@@ -138,7 +138,7 @@ namespace BrawlCircuit.Sim
                 Hang(f);
                 if (f.stateFrame >= 60) return false;
                 var v = Caught(f);
-                if (HoldVictim(v, f.x + f.facing * k.gap, f.y, f.stateFrame < 15 ? 12 : 8) && f.stateFrame < 14) Rope(f, v.x, v.y + GameData.Character(v.charId).height * 0.5);
+                if (HoldVictim(v, f.x + f.facing * k.gap, f.y, f.stateFrame < 15 ? 12 : 8) && f.stateFrame < 14) Rope(f, v.x, v.y + GameData.Character(v).height * 0.5);
                 return false;
             }
             if (f.move == k.cutsMove) return ThousandCuts(f, k);
@@ -322,7 +322,7 @@ namespace BrawlCircuit.Sim
             if (f.stateFrame < 11) // in they come
             {
                 Hang(f);
-                if (HoldVictim(v, f.x + f.facing * 6, f.y + 1, 9)) Rope(f, v.x, v.y + GameData.Character(v.charId).height * 0.5);
+                if (HoldVictim(v, f.x + f.facing * 6, f.y + 1, 9)) Rope(f, v.x, v.y + GameData.Character(v).height * 0.5);
             }
             else if (f.stateFrame < 20) // ...and he's up on top of them
             {
@@ -467,12 +467,12 @@ namespace BrawlCircuit.Sim
             if (n >= 0 && f.stateFrame <= k.cutsLast && n % k.cutsEvery == 0)
             {
                 SceneHit(f, v, k.cutsDmg);
-                events.Add(new SimEvent { type = "kroCut", port = v.port, attacker = f.port, x = v.x, y = v.y + GameData.Character(v.charId).height * 0.5, level = n / k.cutsEvery });
+                events.Add(new SimEvent { type = "kroCut", port = v.port, attacker = f.port, x = v.x, y = v.y + GameData.Character(v).height * 0.5, level = n / k.cutsEvery });
             }
             if (f.stateFrame == 89) // and there he is, in front of them, his hand up for the crescent
             {
                 double x = v.x - f.facing * 13;
-                if (!RoomAt(GameData.Character(f.charId), x, v.y)) { x = v.x + f.facing * 13; f.facing = -f.facing; }
+                if (!RoomAt(GameData.Character(f), x, v.y)) { x = v.x + f.facing * 13; f.facing = -f.facing; }
                 f.x = f.prevX = x;
                 f.y = f.prevY = v.y;
                 events.Add(new SimEvent { type = "smokeOut", port = f.port, x = f.x, y = f.y + 9 });

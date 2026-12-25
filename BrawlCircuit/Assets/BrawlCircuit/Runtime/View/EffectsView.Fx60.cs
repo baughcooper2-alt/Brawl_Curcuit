@@ -183,7 +183,7 @@ KitBurst("core", (float)f.x, (float)f.y + h * 0.55f, h * 0.9f, f.facing, false);
             foreach (var f in w.fighters)
             {
                 if (!f.IsActive) { cueLast.Remove(f.port); continue; }
-                var def = GameData.Character(f.charId);
+                var def = GameData.Character(f);
                 if (def == null) continue;
                 float h = def.height > 0 ? (float)def.height : 16, x = (float)f.x, y = (float)f.y;
                 bool flip = f.facing < 0;

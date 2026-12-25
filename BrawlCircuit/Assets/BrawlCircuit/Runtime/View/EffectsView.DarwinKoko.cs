@@ -361,7 +361,7 @@ namespace BrawlCircuit.View
                 if (!fresh) continue; // (held still by a hit: nothing drawn twice)
                 if (f.move != null && (f.state == FState.SPECIAL || f.state == FState.ATTACK || f.state == FState.AIR_ATTACK || f.state == FState.THROW || f.state == FState.GRAB))
                 {
-                    var m = GameData.Character(f.charId).Move(f.move);
+                    var m = GameData.Character(f).Move(f.move);
                     foreach (var c in KitCues)
                     {
                         if (c.ch != f.charId || c.move != f.move) continue;

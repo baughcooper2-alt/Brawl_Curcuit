@@ -22,7 +22,7 @@ namespace BrawlCircuit.View
         static bool TakenUnder(Fighter f, Fighter partner)
         {
             if (partner == null || partner.move == null || partner.state != FState.THROW || (f.state != FState.THROWN && f.state != FState.GRABBED)) return false;
-            var pd = GameData.Character(partner.charId);
+            var pd = GameData.Character(partner);
             var m = pd?.briggs != null ? pd.Move(partner.move) : null;
             return m?.hidden != null && partner.stateFrame >= m.hidden[0] && partner.stateFrame <= m.hidden[1];
         }
@@ -31,7 +31,7 @@ namespace BrawlCircuit.View
         static float CrateDepth(Fighter f, Fighter partner, float sub)
         {
             if (partner == null || partner.state != FState.THROW || (f.state != FState.THROWN && f.state != FState.GRABBED)) return 0;
-            var pd = GameData.Character(partner.charId);
+            var pd = GameData.Character(partner);
             if (pd?.briggs == null || !SimWorld.Crated(pd, partner.move)) return 0;
             float t = partner.stateFrame + sub;
             switch (partner.move)

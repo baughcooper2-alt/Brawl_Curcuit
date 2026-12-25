@@ -45,7 +45,7 @@ namespace BrawlCircuit.View
                     continue;
                 }
                 var p = view.root.transform.localPosition;
-                float h = Mathf.Max(4f, (float)GameData.Character(f.charId).height);
+                float h = Mathf.Max(4f, (float)GameData.Character(f).height);
                 if (!Floor(stage, p.x, p.y, out float floor))
                 {
                     disc.enabled = false;

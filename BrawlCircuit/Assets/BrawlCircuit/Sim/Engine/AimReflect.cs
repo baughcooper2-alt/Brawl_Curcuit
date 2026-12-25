@@ -71,7 +71,7 @@ namespace BrawlCircuit.Sim
             {
                 if (p.dead || p.heldBy >= 0 || p.owner == f.port || p.owner < 0) continue;
                 if (p.owner < w.fighters.Count && w.fighters[p.owner].team == f.team && w.teams) continue;
-                var pd = GameData.Character(p.charId).projectiles[p.id];
+                var pd = GameData.Character(p).projectiles[p.id];
                 if (!pd.Reflectable) continue;
                 if (SimMath.Hypot(p.x - cx, p.y - cy) > rf.r + pd.r) continue;
                 if (rf.fling)

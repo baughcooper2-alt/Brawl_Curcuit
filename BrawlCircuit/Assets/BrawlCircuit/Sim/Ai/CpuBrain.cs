@@ -120,7 +120,7 @@ namespace BrawlCircuit.Sim
         // Their next frames from how they were seen, carried on as they were going (`late`: how old the sight is).
         void Path(SimWorld w, Fighter f, Seen s, int late, double[] px, double[] py)
         {
-            var def = GameData.Character(f.charId);
+            var def = GameData.Character(f);
             double x = s.x, y = s.y, vx = s.vx, vy = s.vy, kx = s.kbx, ky = s.kby;
             bool up = !s.grounded;
             bool held = s.state == FState.LEDGE_HANG || s.state == FState.LEDGE_CATCH || s.state == FState.GRABBED || s.state == FState.RESPAWN || s.state == FState.BURIED;
@@ -274,7 +274,7 @@ namespace BrawlCircuit.Sim
         void Consider(SimWorld w, Fighter me, Fighter opp, Seen s, CharacterDef def, int stuck)
         {
             options.Clear();
-            var foe = GameData.Character(opp.charId);
+            var foe = GameData.Character(opp);
             int dir = foeX[4] >= me.x ? 1 : -1;
             bool shield = me.state == FState.SHIELD;
             if (me.grounded)
@@ -423,7 +423,7 @@ namespace BrawlCircuit.Sim
 
         static bool Holds(Fighter me, string move)
         {
-            var m = GameData.Character(me.charId).Move(Actions.Gear(me, move));
+            var m = GameData.Character(me).Move(Actions.Gear(me, move));
             return m != null && m.HasCharge;
         }
 
@@ -449,7 +449,7 @@ namespace BrawlCircuit.Sim
                 if (id == answered || f.moveInstance != seen.inst) continue;
                 double dx = f.x - me.x;
                 if (Math.Abs(dx) > 60 || Math.Abs(f.y - me.y) > 45) continue;
-                var fdef = GameData.Character(f.charId);
+                var fdef = GameData.Character(f);
                 var m = fdef.Move(seen.move);
                 if (m == null || m.hitboxes.Count == 0 || seen.charging) continue;
                 Path(w, f, seen, sk.delay, thX, thY);

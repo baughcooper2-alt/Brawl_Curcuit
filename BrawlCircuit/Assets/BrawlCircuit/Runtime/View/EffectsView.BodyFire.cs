@@ -19,7 +19,7 @@ namespace BrawlCircuit.View
             foreach (var f in w.fighters)
             {
                 if (!f.IsActive) continue;
-                var def = GameData.Character(f.charId);
+                var def = GameData.Character(f);
                 if (!ModelLibrary.Profiles.TryGetValue(def.modelProfile ?? f.charId, out var prof) || prof.bodyFire.Count == 0) continue;
                 float body = (float)def.height;
                 float speed = Mathf.Min(1, (float)System.Math.Sqrt(f.vx * f.vx + f.vy * f.vy) / 4f);

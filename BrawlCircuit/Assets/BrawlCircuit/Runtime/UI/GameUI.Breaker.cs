@@ -201,7 +201,7 @@ namespace BrawlCircuit
             // a fighter's own: its call-out (the breaker's name), fading off as play goes on
             if (world.breakerScene == "call")
             {
-                var spec = GameData.Character(who.charId).breaker;
+                var spec = GameData.Character(who).breaker;
                 var old = GUI.color;
                 GUI.color = new Color(1, 1, 1, Mathf.Clamp01((world.breakerFrames - f) / 6f));
                 DrawBreakerCall(who, f, w, h, spec?.name);

@@ -147,7 +147,7 @@ namespace BrawlCircuit.View
             foreach (var f in w.fighters)
             {
                 if (!f.IsActive || !DarwinPsyFx || f.charId != "darwin") continue;
-                var def = GameData.Character(f.charId);
+                var def = GameData.Character(f);
                 if (def == null) continue;
                 float h = def.height > 0 ? (float)def.height : 16, x = (float)f.x, y = (float)f.y;
                 MoveDef m = null;

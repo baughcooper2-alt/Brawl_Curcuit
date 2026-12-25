@@ -366,6 +366,7 @@ namespace BrawlCircuit
             game.stageId = st[pickStage % st.Count];
             game.stageBf = false;
             game.teamBattle = PickTeams;
+            game.run = null;
             game.training = pickTraining;
             game.devMode = false;
             game.showDebug = false;

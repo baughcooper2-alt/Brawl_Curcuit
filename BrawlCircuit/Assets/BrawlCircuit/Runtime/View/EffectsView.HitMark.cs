@@ -633,7 +633,7 @@ namespace BrawlCircuit.View
         {
             if (e.attacker >= 0) return false;
             var f = FxFighter(e.port);
-            float fall = f != null ? (float)GameData.Character(f.charId).maxFall : 2;
+            float fall = f != null ? (float)GameData.Character(f).maxFall : 2;
             if ((float)e.kb > fall * 1.35f) return false;
             return !landFrom.TryGetValue(e.port, out var kb) || kb < SoftLaunchKb;
         }
@@ -644,7 +644,7 @@ namespace BrawlCircuit.View
         void SoftLanding(float x, float y, SimEvent e)
         {
             var who = FxFighter(e.port);
-            float h = who != null ? (float)GameData.Character(who.charId).height : 30;
+            float h = who != null ? (float)GameData.Character(who).height : 30;
             float k = Mathf.Clamp01(((float)e.kb - 0.5f) / 2f);
             float unit = Mathf.Clamp(h, 22, 60) * (0.62f + 0.22f * k) * Random.Range(0.92f, 1.08f);
             // the crown: points spread over the upper half (`spread` of the way from straight up), two flat along the floor,

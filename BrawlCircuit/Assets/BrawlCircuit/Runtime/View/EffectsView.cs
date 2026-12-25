@@ -1178,7 +1178,7 @@ namespace BrawlCircuit.View
         float MoveSize(int port)
         {
             var f = FxFighter(port);
-            return (f != null ? (float)GameData.Character(f.charId).height : 45) / 15f;
+            return (f != null ? (float)GameData.Character(f).height : 45) / 15f;
         }
         const float MoveDust = 1.5f;
 
@@ -1340,7 +1340,7 @@ namespace BrawlCircuit.View
             }
             var dir = e.kb > 0 ? new Vector2(Mathf.Cos((float)e.angle * Mathf.Deg2Rad), Mathf.Sin((float)e.angle * Mathf.Deg2Rad)) : new Vector2(e.dir != 0 ? e.dir : 1, 0);
             var victim = FxFighter(e.port);
-            float body = victim != null ? (float)GameData.Character(victim.charId).height : 50;
+            float body = victim != null ? (float)GameData.Character(victim).height : 50;
             // a jab's mark is smaller all round; everything else's streaks a little shorter than its size; and everything
             // from a hit that doesn't launch them (but a jab) a quarter smaller again, circles and all
             bool jab = info.kind == AttackKind.Jab, smash = info.kind == AttackKind.Smash;
@@ -1349,7 +1349,7 @@ namespace BrawlCircuit.View
             float u = body / 50f * (jab ? 0.7f : 1) * g, streak = (jab ? 0.7f : 0.85f) * g;
             // the way the strike came in: from the attacker to the point of contact (else the way it sends them)
             var striker = FxFighter(e.attacker);
-            var impact = striker != null ? new Vector2(x - (float)striker.x, y - ((float)striker.y + (float)GameData.Character(striker.charId).height * 0.5f)) : dir;
+            var impact = striker != null ? new Vector2(x - (float)striker.x, y - ((float)striker.y + (float)GameData.Character(striker).height * 0.5f)) : dir;
             impact = impact.sqrMagnitude > 1e-4f ? impact.normalized : dir;
             float size = (5 + 9 * k) * g;
             if (lowFx) // Low performance: a small simple mark (a flash, a star, a few sparks, a ring for a heavy hit)
@@ -1443,7 +1443,7 @@ namespace BrawlCircuit.View
         {
             var held = FxFighter(e.port);
             var by = FxFighter(e.attacker);
-            float body = held != null ? (float)GameData.Character(held.charId).height : 50, u = body / 50f;
+            float body = held != null ? (float)GameData.Character(held).height : 50, u = body / 50f;
             float side = by != null && held != null && by.x != held.x ? Mathf.Sign((float)(by.x - held.x)) : -(e.dir != 0 ? e.dir : 1);
             float x = (float)e.x, y = (float)e.y;
             if (held != null)
@@ -2305,7 +2305,7 @@ namespace BrawlCircuit.View
                 case "houseCrush": Smoke(x, y + 8, 6); Sparks(x, y + 8, new Color(0.2f, 0.6f, 0.28f), 8, 1.6f, 18); break;
                 case "chanceCard": // the card he drew, read out over his head
                 {
-                    var cd = e.port >= 0 && e.port < w.fighters.Count ? GameData.Character(w.fighters[e.port].charId).chance : null;
+                    var cd = e.port >= 0 && e.port < w.fighters.Count ? GameData.Character(w.fighters[e.port]).chance : null;
                     string name = cd != null && e.shot >= 0 && e.shot < cd.cards.Count ? cd.cards[e.shot].name : "CHANCE";
                     Flash(x, y, new Color(1f, 0.6f, 0.15f), 10, 12);
                     CheatCode(x, y + 6, name, new Color(1f, 0.62f, 0.18f), 80, 0.7f);
@@ -2360,7 +2360,7 @@ namespace BrawlCircuit.View
                 }
                 case "chargeOn": Ring(x, y + 0.5f, new Color(0.45f, 1f, 0.55f), 22, 18, true); break; // the station opening
                 case "armorUp": // armour up: a purple flash, purple lightning crackling over him, a ring, and he says so
-                    for (int i = 0; i < 3; i++) { int k = i; Later(i * 2, () => BodyArc(e.port, (float)(FxFighter(e.port) is Fighter af ? GameData.Character(af.charId).height : 60), new Color(0.75f, 0.45f, 1f), new Color(0.6f, 0.25f, 1f), 1.4f)); }
+                    for (int i = 0; i < 3; i++) { int k = i; Later(i * 2, () => BodyArc(e.port, (float)(FxFighter(e.port) is Fighter af ? GameData.Character(af).height : 60), new Color(0.75f, 0.45f, 1f), new Color(0.6f, 0.25f, 1f), 1.4f)); }
                     Flash(x, y, new Color(0.6f, 0.4f, 1f), 26, 12);
                     Ring(x, y, new Color(0.75f, 0.55f, 1f), 30, 16);
                     CheatCode(x, y + 44, "ARMOR UP", new Color(0.8f, 0.65f, 1f), 40, 1.2f);
@@ -2372,7 +2372,7 @@ namespace BrawlCircuit.View
                 case "projectile":
                 {
                     // Muzzle flash where a shot leaves (or a smoke puff for a shadow clone).
-                    var shooter = e.port >= 0 && e.port < w.fighters.Count ? GameData.Character(w.fighters[e.port].charId) : null;
+                    var shooter = e.port >= 0 && e.port < w.fighters.Count ? GameData.Character(w.fighters[e.port]) : null;
                     if (shooter != null && e.id != null && shooter.projectiles.TryGetValue(e.id, out var pd))
                     {
                         if (pd.visual == "clone") Smoke(x, y + 4, 14);
@@ -2974,7 +2974,7 @@ namespace BrawlCircuit.View
                 // (a dash let go of into a stop slides on in IDLE: the view brakes it into the skid pose, so it gets the same dust)
                 bool skid = f.state == FState.SKID || f.state == FState.RUN_TURN
                     || (f.state == FState.IDLE && f.grounded && System.Math.Abs(f.vx) > 0.8 && (prev == FState.DASH || prev == FState.RUN || prev == FState.IDLE));
-                float size = (float)GameData.Character(f.charId).height / 15f;
+                float size = (float)GameData.Character(f).height / 15f;
                 // braking from a run: dust thrown back off the feet as they start to slide, then a puff left behind every so
                 // far they slide (none once they've slowed down, so it doesn't pile up at their feet)
                 float slideDir = f.vx > 0.05 ? 1 : f.vx < -0.05 ? -1 : f.facing;
@@ -3024,22 +3024,22 @@ namespace BrawlCircuit.View
                 if (f.grounded && (f.state == FState.HITSTUN || f.state == FState.KNOCKDOWN) && f.hitlag == 0
                     && System.Math.Abs(slide) > CombatFeel.Reaction.slideDustSpeed && (w.frame + f.port) % 3 == 0)
                     Dust((float)f.x - Mathf.Sign((float)slide) * size * 2, (float)f.y, 2, 2 * size);
-                LaunchTrail(f, (float)GameData.Character(f.charId).height);
+                LaunchTrail(f, (float)GameData.Character(f).height);
                 bool hot = f.IsActive && f.state != FState.RESPAWN && f.percent > 175;
-                if (hot && (w.frame + f.port) % 4 == 0) HotSmoke(f, (float)GameData.Character(f.charId).height);
+                if (hot && (w.frame + f.port) % 4 == 0) HotSmoke(f, (float)GameData.Character(f).height);
                 // Rock Lee: green flame for his open gates; with his weights off, a little dust kicked up as he moves
                 bool shown = f.IsActive && f.state != FState.RESPAWN;
                 if (shown && f.gates > 0 && (w.frame + f.port) % System.Math.Max(1, 6 - f.gates) == 0)
-                    GateAura((float)f.x, (float)f.y, (float)GameData.Character(f.charId).height, f.gates);
+                    GateAura((float)f.x, (float)f.y, (float)GameData.Character(f).height, f.gates);
                 if (shown && f.weightsOff > 0 && f.grounded && System.Math.Abs(f.vx) > 1.5 && w.frame % 5 == 0) Dust((float)f.x, (float)f.y, 1, 2);
                 // hypnotized by Crazy Dave's hypno-shroom: spirals going round their head
                 if (shown && f.hypnoTimer > 0 && (w.frame + f.port) % 5 == 0)
-                    HypnoSwirl((float)f.x, (float)f.y + (float)GameData.Character(f.charId).height + 2, 12);
+                    HypnoSwirl((float)f.x, (float)f.y + (float)GameData.Character(f).height + 2, 12);
                 SwimLines(w, f, shown);
                 ReadyGlints(f, shown);
                 // Baymax's armour up: purple lightning streaking across his body now and then, like the shield bubble's
                 if (shown && f.armorHits > 0 && f.shrug <= 0 && (w.frame * 7 + f.port * 13) % 17 == 0 && UnityEngine.Random.value < 0.6f)
-                    BodyArc(f.port, (float)GameData.Character(f.charId).height, new Color(0.75f, 0.45f, 1f), new Color(0.6f, 0.25f, 1f), 1.2f);
+                    BodyArc(f.port, (float)GameData.Character(f).height, new Color(0.75f, 0.45f, 1f), new Color(0.6f, 0.25f, 1f), 1.2f);
             }
         }
 
@@ -3048,11 +3048,11 @@ namespace BrawlCircuit.View
         void SwimLines(SimWorld w, Fighter f, bool shown)
         {
             if (!shown || f.state != FState.SPECIAL || f.move == null || f.hitlag > 0) return;
-            var m = GameData.Character(f.charId).Move(f.move);
+            var m = GameData.Character(f).Move(f.move);
             if (m == null || m.swimFrom < 0 || m.swimLevel || f.stateFrame < m.swimFrom || f.stateFrame > m.swimTo) return;
             var v = new Vector2((float)(f.x - f.prevX), (float)(f.y - f.prevY));
             if (v.sqrMagnitude < 0.36f) return;
-            float h = (float)GameData.Character(f.charId).height;
+            float h = (float)GameData.Character(f).height;
             var back = -v.normalized;
             var side = new Vector2(-back.y, back.x);
             float cx = (float)f.x, cy = (float)f.y + h * 0.5f;
@@ -3076,9 +3076,9 @@ namespace BrawlCircuit.View
         void ReadyGlints(Fighter f, bool shown)
         {
             if (!shown || f.move == null || f.hitlag > 0 || !(f.state == FState.SPECIAL || f.state == FState.ATTACK || f.state == FState.AIR_ATTACK)) return;
-            var m = GameData.Character(f.charId).Move(f.move);
+            var m = GameData.Character(f).Move(f.move);
             if (m == null || m.readyFrom < 0 || f.stateFrame < m.readyFrom || f.stateFrame > m.readyTo) return;
-            float h = (float)GameData.Character(f.charId).height;
+            float h = (float)GameData.Character(f).height;
             var l = bonePos?.Invoke(f.port, "hand.l");
             var r = bonePos?.Invoke(f.port, "hand.r");
             var at = l.HasValue && r.HasValue ? (l.Value + r.Value) * 0.5f : r ?? l ?? new Vector3((float)f.x + f.facing * h * 0.25f, (float)f.y + h * 0.5f, 0);
@@ -3196,7 +3196,7 @@ namespace BrawlCircuit.View
             var v = FxFighter(e.port);
             if (v == null) return;
             var a = FxFighter(e.attacker);
-            float h = (float)GameData.Character(v.charId).height;
+            float h = (float)GameData.Character(v).height;
             float side = a != null && a.x != v.x ? Mathf.Sign((float)(a.x - v.x)) : -v.facing;
             Twinkle((float)v.x + side * h * 0.18f, (float)v.y + h * 0.5f, h * 0.55f, new Color(0.72f, 0.38f, 1f), 8, side * 15);
         }
@@ -3228,7 +3228,7 @@ namespace BrawlCircuit.View
             }
             if (arrow.go.activeSelf != on) arrow.go.SetActive(on);
             if (!on) return;
-            float h = (float)GameData.Character(f.charId).height;
+            float h = (float)GameData.Character(f).height;
             float ang = (float)Sim.Combat.DiAngle(L.angle, f.input.lx, f.input.ly);
             var d = new Vector2(Mathf.Cos(ang * Mathf.Deg2Rad), Mathf.Sin(ang * Mathf.Deg2Rad));
             arrow.go.transform.localPosition = new Vector3((float)f.x + d.x * h * 0.25f, (float)f.y + h * 0.5f + d.y * h * 0.25f, -3.6f);
@@ -3244,7 +3244,7 @@ namespace BrawlCircuit.View
 
         void ChargeSmoke(SimWorld w, Fighter f, float size, float puff)
         {
-            var def = GameData.Character(f.charId);
+            var def = GameData.Character(f);
             var m = f.charging && f.grounded && f.move != null && f.state == FState.ATTACK ? def.Move(f.move) : null;
             if (m == null || !m.HasCharge || m.kind != "ground")
             {

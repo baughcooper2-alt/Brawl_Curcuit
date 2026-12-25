@@ -40,7 +40,7 @@ namespace BrawlCircuit.Sim
             {
                 uid = w.nextUid++, owner = f.port, charId = def.id, id = id, root = f.CopyId, x = x, y = y, prevX = x, prevY = y, // def: whose projectile it is
                 vx = p.speed * System.Math.Max(0.2, 1 + p.speedPerSec * charge) * facing, vy = p.vy, facing = facing, life = life, age = 0, dead = false,
-                power = 1 + p.powerPerSec * charge,
+                power = 1 + p.powerPerSec * charge, size = f.size,
             });
             // Bill's eye beam goes after someone he has Bound (ProjectileDef.homeBound): the first of them
             if (p.homeBound > 0)
@@ -85,6 +85,7 @@ namespace BrawlCircuit.Sim
             {
                 uid = w.nextUid++, owner = owner, charId = charId, id = id, root = root, x = x, y = y, prevX = x, prevY = y,
                 vx = p.speed * facing, vy = p.vy, facing = facing, life = p.life, age = 0, dead = false, power = 1, itemOwner = itemOwner,
+                size = owner >= 0 && owner < w.fighters.Count && w.fighters[owner].charId == charId ? w.fighters[owner].size : 1,
             });
             w.events.Add(new SimEvent { type = "projectile", port = owner, x = x, y = y, id = id });
         }
@@ -97,12 +98,12 @@ namespace BrawlCircuit.Sim
         {
             foreach (var id in (ids ?? def.burst)?.Split(',') ?? new string[0])
             {
-                if (!GameData.Character(p.charId).projectiles.TryGetValue(id, out var b)) continue;
+                if (!GameData.Character(p).projectiles.TryGetValue(id, out var b)) continue;
                 double y = (atY ?? p.y) + b.spawnY;
                 var blast = new Projectile
                 {
                     uid = w.nextUid++, owner = p.owner, charId = p.charId, id = id, root = p.root, x = p.x, y = y, prevX = p.x, prevY = y,
-                    vx = 0, vy = b.vy, facing = p.facing, life = b.life, age = 0, dead = false, power = p.power,
+                    vx = 0, vy = b.vy, facing = p.facing, life = b.life, age = 0, dead = false, power = p.power, size = p.size,
                 };
                 if (exclude >= 0) blast.hitPorts.Add(exclude);
                 blast.target = exclude >= 0 ? exclude : p.target; // what it goes after / rides on (Mr. Monopoly's cat, iron, missile)
@@ -112,13 +113,13 @@ namespace BrawlCircuit.Sim
                 else w.events.Add(new SimEvent { type = "burst", port = p.owner, x = p.x, y = y, r = b.r, id = id });
             }
             // now and then something else comes up with it (Jack's jar of dirt: the kraken)
-            if (def.rareBurst != null && w.rng.Next() < def.rareChance && GameData.Character(p.charId).projectiles.TryGetValue(def.rareBurst, out var rb))
+            if (def.rareBurst != null && w.rng.Next() < def.rareChance && GameData.Character(p).projectiles.TryGetValue(def.rareBurst, out var rb))
             {
                 double y = (atY ?? p.y) + rb.spawnY;
                 w.newProjectiles.Add(new Projectile
                 {
                     uid = w.nextUid++, owner = p.owner, charId = p.charId, id = def.rareBurst, root = p.root, x = p.x, y = y, prevX = p.x, prevY = y,
-                    vx = 0, vy = rb.vy, facing = p.facing, life = rb.life, age = 0, dead = false, power = p.power,
+                    vx = 0, vy = rb.vy, facing = p.facing, life = rb.life, age = 0, dead = false, power = p.power, size = p.size,
                 });
                 w.events.Add(new SimEvent { type = "rareBurst", port = p.owner, x = p.x, y = y, r = rb.r, id = def.rareBurst });
             }
@@ -128,7 +129,7 @@ namespace BrawlCircuit.Sim
         public static void Detonate(SimWorld w, Projectile p)
         {
             if (p.dead) return;
-            var def = GameData.Character(p.charId).projectiles[p.id];
+            var def = GameData.Character(p).projectiles[p.id];
             p.dead = true;
             Burst(w, p, def);
         }
@@ -138,7 +139,7 @@ namespace BrawlCircuit.Sim
         {
             foreach (var p in w.projectiles)
             {
-                if (!p.dead || !GameData.Character(p.charId).projectiles.TryGetValue(p.id, out var d)) continue;
+                if (!p.dead || !GameData.Character(p).projectiles.TryGetValue(p.id, out var d)) continue;
                 // a hat thrown by its owner and caught (or one that's only ever a boomerang, Perry's) is back on his head; not caught
                 // (Pops'), it lies where it stopped as an item, still off his head
                 bool own = p.itemOwner < 0 && d.returnAt > 0 && p.owner >= 0 && p.owner < w.fighters.Count;
@@ -168,7 +169,7 @@ namespace BrawlCircuit.Sim
                         break;
                     default: continue;
                 }
-                var fd = GameData.Character(f.charId);
+                var fd = GameData.Character(f);
                 bool touch = p.span > 0 ? InBand(p, f, fd, 12)
                     : Math.Abs(f.x - p.x) <= def.r + fd.ecbW * 0.5 && f.y <= p.y + def.r && f.y + fd.height >= p.y - def.r;
                 if (!touch) continue;
@@ -208,7 +209,7 @@ namespace BrawlCircuit.Sim
             {
                 if (!v.IsActive || v.port == p.owner || (owner != null && v.team == owner.team) || Combat.IsIntangible(v)) continue;
                 bool touch = false;
-                foreach (var h in Combat.GetHurtboxes(v, GameData.Character(v.charId)))
+                foreach (var h in Combat.GetHurtboxes(v, GameData.Character(v)))
                 {
                     double d = SimMath.DistSqSegSeg(cap.ax, cap.ay, cap.bx, cap.by, h.ax, h.ay, h.bx, h.by), r = cap.r + h.r;
                     if (d <= r * r) { touch = true; break; }
@@ -235,7 +236,7 @@ namespace BrawlCircuit.Sim
                 foreach (var v in w.fighters)
                 {
                     if (!v.IsActive || v.port == p.owner || (owner != null && v.team == owner.team)) continue;
-                    if (!InBand(p, v, GameData.Character(v.charId), def.r * 1.8)) continue;
+                    if (!InBand(p, v, GameData.Character(v), def.r * 1.8)) continue;
                     p.trig = p.age;
                     p.hitPorts.Clear(); // each time it springs, it can hit them again
                     w.events.Add(new SimEvent { type = "trapSet", port = p.owner, x = p.x, y = p.y, id = p.id });
@@ -320,7 +321,7 @@ namespace BrawlCircuit.Sim
         {
             var t = p.target >= 0 && p.target < w.fighters.Count ? w.fighters[p.target] : null;
             if (t == null || !t.IsActive || t.state == FState.RESPAWN) { p.dead = true; return false; }
-            double h = GameData.Character(t.charId).height;
+            double h = GameData.Character(t).height;
             double k = def.latch == "head" ? 1.0 : def.latch == "feet" ? 0 : 0.55;
             if (t.pinned) k *= 0.3; // lying flat under the iron
             p.x = t.x;
@@ -346,7 +347,7 @@ namespace BrawlCircuit.Sim
             }
             double speed = SimMath.Hypot(p.vx, p.vy);
             if (t == null || speed < 1e-6) return;
-            double ty = t.y + GameData.Character(t.charId).height * 0.5;
+            double ty = t.y + GameData.Character(t).height * 0.5;
             double cur = SimMath.Atan2(p.vy, p.vx), d0 = SimMath.Atan2(ty - p.y, t.x - p.x) - cur, step = def.homing * Math.PI / 180;
             while (d0 > Math.PI) d0 -= 2 * Math.PI;
             while (d0 < -Math.PI) d0 += 2 * Math.PI;
@@ -362,7 +363,7 @@ namespace BrawlCircuit.Sim
             var t = p.target < w.fighters.Count ? w.fighters[p.target] : null;
             double speed = SimMath.Hypot(p.vx, p.vy);
             if (t == null || !t.IsActive || t.state == FState.RESPAWN || speed < 1e-6) return;
-            double ty = t.y + GameData.Character(t.charId).height * 0.5;
+            double ty = t.y + GameData.Character(t).height * 0.5;
             double cur = SimMath.Atan2(p.vy, p.vx), d0 = SimMath.Atan2(ty - p.y, t.x - p.x) - cur, step = deg * Math.PI / 180;
             while (d0 > Math.PI) d0 -= 2 * Math.PI;
             while (d0 < -Math.PI) d0 += 2 * Math.PI;
@@ -384,7 +385,7 @@ namespace BrawlCircuit.Sim
             hx = hy = 0;
             foreach (var p in w.projectiles)
             {
-                var d = GameData.Character(p.charId).projectiles[p.id];
+                var d = GameData.Character(p).projectiles[p.id];
                 if (!DomeUp(p, d) || InDome(p, d, ax, ay) == InDome(p, d, bx, by)) continue;
                 // where the line between them crosses the dome (near enough: toward the outside point, on its surface)
                 bool aIn = InDome(p, d, ax, ay);
@@ -402,12 +403,12 @@ namespace BrawlCircuit.Sim
         {
             foreach (var p in w.projectiles)
             {
-                var d = GameData.Character(p.charId).projectiles[p.id];
+                var d = GameData.Character(p).projectiles[p.id];
                 if (!DomeUp(p, d)) continue;
                 foreach (var q in w.projectiles)
                 {
                     if (q == p || q.dead || q.owner == p.owner) continue;
-                    var qd = GameData.Character(q.charId).projectiles[q.id];
+                    var qd = GameData.Character(q).projectiles[q.id];
                     if (qd.dome > 0 || !InDome(p, d, q.x, q.y) || InDome(p, d, q.prevX, q.prevY)) continue;
                     q.dead = true;
                     w.events.Add(new SimEvent { type = "domeBlock", port = p.owner, attacker = q.owner, x = q.x, y = q.y, id = q.id, projectile = true });
@@ -449,7 +450,7 @@ namespace BrawlCircuit.Sim
             foreach (var p in w.projectiles)
             {
                 if (p.dead) continue;
-                var d = GameData.Character(p.charId).projectiles[p.id];
+                var d = GameData.Character(p).projectiles[p.id];
                 if (!d.fragile) continue;
                 int team = p.owner >= 0 && p.owner < w.fighters.Count ? w.fighters[p.owner].team : -1;
                 int by = -1;
@@ -473,7 +474,7 @@ namespace BrawlCircuit.Sim
                     {
                         if (q == p || q.dead) continue;
                         int qteam = q.owner >= 0 && q.owner < w.fighters.Count ? w.fighters[q.owner].team : -2;
-                        var qd = GameData.Character(q.charId).projectiles[q.id];
+                        var qd = GameData.Character(q).projectiles[q.id];
                         if (qteam == team && !(d.fragileOwn && q.owner == p.owner && !qd.sits && !qd.fragile && p.age > 10)) continue;
                         if (qd.inert || qd.dome > 0 || qd.pad > 0) continue;
                         double r = qd.r + d.r;
@@ -496,13 +497,13 @@ namespace BrawlCircuit.Sim
             foreach (var p in w.projectiles)
             {
                 if (p.dead) continue;
-                var d = GameData.Character(p.charId).projectiles[p.id];
+                var d = GameData.Character(p).projectiles[p.id];
                 if (!d.detonates || (d.mine && p.age < d.armAfter)) continue;
                 int by = -1;
                 foreach (var q in w.projectiles)
                 {
                     if (q == p || q.dead) continue;
-                    var qd = GameData.Character(q.charId).projectiles[q.id];
+                    var qd = GameData.Character(q).projectiles[q.id];
                     if (qd.dome > 0 || qd.latch != null || qd.pad > 0 || q.span > 0) continue; // (stuck in place, not flying)
                     if (!qd.pierce && SimMath.Hypot(q.x - q.prevX, q.y - q.prevY) < 0.3) continue; // lying still beside it
                     double r = qd.r + d.r;
@@ -545,7 +546,7 @@ namespace BrawlCircuit.Sim
                 w.events.Add(new SimEvent { type = def.item != null ? "parryDrop" : "parryFizzle", port = p.owner, x = p.x, y = p.y, id = p.id });
                 return;
             }
-            var hd = GameData.Character(h.charId);
+            var hd = GameData.Character(h);
             var pr = m.parry;
             double cx = h.x, cy = h.y + hd.height * 0.5;
             if (pr.blobRk != null && pr.BlobAt(h.stateFrame, out double bx, out double by)) { cx = h.x + bx * h.facing; cy = h.y + by; } // (in the droplet in his hands)
@@ -563,7 +564,7 @@ namespace BrawlCircuit.Sim
             if (t != null && t.IsActive && t.state != FState.KO && t.state != FState.ELIMINATED)
             {
                 dx = t.x - p.x;
-                dy = t.y + GameData.Character(t.charId).height * 0.5 - p.y;
+                dy = t.y + GameData.Character(t).height * 0.5 - p.y;
             }
             else
             {
@@ -649,7 +650,7 @@ namespace BrawlCircuit.Sim
         {
             foreach (var p in w.projectiles)
             {
-                var def = GameData.Character(p.charId).projectiles[p.id];
+                var def = GameData.Character(p).projectiles[p.id];
                 p.prevX = p.x;
                 p.prevY = p.y;
                 if (p.heldBy >= 0) { Held(w, p, def); continue; } // caught in a water parry: round him, then back
@@ -691,13 +692,13 @@ namespace BrawlCircuit.Sim
                 if (((def.returnAt > 0 && p.age >= turnAt && p.itemOwner < 0) || p.returning) && p.owner >= 0 && p.owner < w.fighters.Count) // (thrown by someone else as an item: straight on)
                 {
                     var o = w.fighters[p.owner];
-                    double tx = o.x, ty = o.y + GameData.Character(o.charId).height * 0.55;
+                    double tx = o.x, ty = o.y + GameData.Character(o).height * 0.55;
                     double dx = tx - p.x, dy = ty - p.y, dd = SimMath.Hypot(dx, dy);
                     if (p.age == turnAt && !def.returnOnHit) p.hitPorts.Clear(); // it can hit them again on the way back (the hat; not the fist)
                     // a hat that can be left lying (Pops', like K. Rool's crown) turns back once, toward where he was, and flies on in a
                     // straight line: caught only if he's still in its way (within his body's width), else it flies past and drops
                     bool crown = def.item != null && !p.returning;
-                    double reach = def.returnSpeed + def.r + (crown ? GameData.Character(o.charId).ecbW * 0.5 : 0);
+                    double reach = def.returnSpeed + def.r + (crown ? GameData.Character(o).ecbW * 0.5 : 0);
                     if (o.IsActive && dd <= reach)
                     {
                         p.dead = true;

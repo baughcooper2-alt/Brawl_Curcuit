@@ -305,7 +305,7 @@ namespace BrawlCircuit.Audio
         void CardChime(SimWorld w, SimEvent e)
         {
             if (e.port < 0 || e.port >= w.fighters.Count) return;
-            var soul = GameData.Character(w.fighters[e.port].charId).soul;
+            var soul = GameData.Character(w.fighters[e.port]).soul;
             if (soul == null || soul.cost <= 0) return;
             if ((int)(e.level / soul.cost + 1e-6) <= (int)((e.level - e.dmg) / soul.cost + 1e-6)) return; // (no new card)
             Play(File(e.level >= soul.max - 1e-6 ? "cuphead/card_full" : "cuphead/card"), 0.6f);

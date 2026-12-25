@@ -533,7 +533,7 @@ namespace BrawlCircuit.Audio
                     s.gruntAt = -1;
                     // a smash, a charged move or a big hit strains harder (_gruntHeavy, else the ordinary _grunt)
                     // (Iron Man with his armour all broken off: his bare-handed ones, _gruntBare, if he has them)
-                    var ed = GameData.Character(f.charId).endo;
+                    var ed = GameData.Character(f).endo;
                     bool bare = ed != null && ed.parts.Count > 0 && f.endoStage >= ed.parts.Count;
                     string g = (bare ? OwnSound(w, f.port, "gruntBare") : null)
                                ?? (HeavyMove(m, f.move) ? OwnSound(w, f.port, "gruntHeavy") : null) ?? OwnSound(w, f.port, "grunt");

@@ -1696,7 +1696,7 @@ namespace BrawlCircuit
 
         void DrawFighterHud(Rect r, int i, Fighter f)
         {
-            var def = GameData.Character(f.charId);
+            var def = GameData.Character(f);
             var baseDef = GameData.Character(f.baseChar ?? f.charId); // (after a dev swap: still who they were)
             bool gone = f.state == FState.ELIMINATED;
             float fade = gone ? 0.35f : 1f;
@@ -1856,7 +1856,7 @@ namespace BrawlCircuit
         // The portrait id of the skin a fighter is in this match (its "call": skin_carter...; null: its own look's portrait).
         string SkinPortraitId(Fighter m)
         {
-            var cdef = GameData.Character(m.charId);
+            var cdef = GameData.Character(m);
             if (m.baseChar != null || cdef == null || m.port >= game.fighterAlts.Length) return null;
             string profId = m.duoSecond && cdef.duo?.partnerProfile != null ? cdef.duo.partnerProfile : cdef.modelProfile;
             if (!View.ModelLibrary.Profiles.TryGetValue(profId ?? "", out var prof)) return null;
@@ -2289,7 +2289,7 @@ namespace BrawlCircuit
             {
                 var wm = f.state == FState.SPECIAL ? Actions.MoveOf(f) : null; // Rick's gun (neutral B), Buzz's belt (down B)
                 if (wm == null || wm.wheelFrame < 0 || f.subState != 1) continue;
-                var def = GameData.Character(f.charId);
+                var def = GameData.Character(f);
                 if (def.shots.Count == 0) continue;
                 var sp = cam.WorldToScreenPoint(new Vector3((float)f.x, (float)(f.y + def.height * 0.55), 0));
                 float s = UnityEngine.Screen.height / 720f;
@@ -2398,7 +2398,7 @@ namespace BrawlCircuit
         GUIStyle stageTitleStyle;
         void DrawStageTitle(SimWorld world, float w, float h)
         {
-            if (game.arena != null || world.stageId == null || GameData.Stage(world.stageId) is not Sim.StageDef st) return;
+            if (game.arena != null || game.run != null && game.run.Quick || world.stageId == null || GameData.Stage(world.stageId) is not Sim.StageDef st) return;
             bool bf = world.Stage.battlefieldForm;
             if (titleFor != world) { titleFor = world; titleT = 0; }
             else if (Event.current.type == EventType.Repaint) titleT += Mathf.Min(Time.unscaledDeltaTime, 0.05f);
@@ -2499,6 +2499,7 @@ namespace BrawlCircuit
                 Fill(tag, new Color(Accent.r, Accent.g, Accent.b, 0.85f));
                 GUI.Label(tag, "DEV MODE  ·  PAUSE FOR THE MENU" + (game.devSpeed < 1 ? "  ·  ×" + game.devSpeed : ""), hudTagStyle ?? chip);
             }
+            else if (game.run != null) { if (!game.paused && !game.resultsShown) DrawRunHud(world); } // (GameUI.Lesson.cs)
             else if (game.training && !game.paused && !game.resultsShown) DrawTrainingHud(world, w, h); // (GameUI.Training.cs)
             DrawKoCards(w, h);
             if (world.breakerBy >= 0) DrawBreaker(world, w, h); // a Circuit Breaker: the whole screen (GameUI.Breaker.cs)
@@ -2589,7 +2590,7 @@ namespace BrawlCircuit
         {
             if (PausePageOpen) { DrawPausePage(); return; } // MOVES, CONTROLS (GameUI.PausePages.cs)
             if (game.devMode && !pauseSongs) { DrawDevMenu(w, h); return; }
-            if (game.training && !pauseSongs) { DrawTrainingMenu(w, h); return; } // (GameUI.Training.cs)
+            if (game.training && !pauseSongs && game.run == null) { DrawTrainingMenu(w, h); return; } // (GameUI.Training.cs)
             OverlayOpened();
             Fill(new Rect(0, 0, w, h), new Color(0.01f, 0.02f, 0.05f, 0.55f), false);
             float extra = 0;
@@ -2622,13 +2623,14 @@ namespace BrawlCircuit
             float by = r.y + 96, bw = r.width - 56;
             var resume = new Rect(r.x + 28, by, bw, 52);
             NavDefault(resume);
+            bool lesson = game.run is FirstLesson;
             if (NavButton(resume, "RESUME", buttonOn)) game.paused = false;
-            if (NavButton(new Rect(r.x + 28, by + 62, bw, 46), "RESTART", button)) game.StartMatch();
+            if (NavButton(new Rect(r.x + 28, by + 62, bw, 46), lesson ? "SKIP THIS STEP" : "RESTART", button)) { if (lesson) SkipLesson(); else game.StartMatch(); }
             if (NavButton(new Rect(r.x + 28, by + 118, (bw - 10) / 2, 46), "MOVES", button)) OpenPausePage(PausePage.Moves);
             if (NavButton(new Rect(r.x + 28 + (bw + 10) / 2, by + 118, (bw - 10) / 2, 46), "CONTROLS", button)) OpenPausePage(PausePage.Controls);
-            if (NavButton(new Rect(r.x + 28, by + 174, bw, 46), "QUIT TO CHARACTER SELECT", button)) game.QuitToMenu();
+            if (NavButton(new Rect(r.x + 28, by + 174, bw, 46), game.run != null ? "LEAVE" : "QUIT TO CHARACTER SELECT", button)) game.QuitToMenu();
             DrawPauseSound(new Rect(r.x + 28, by + 242 + extra, bw, 146));
-            Hints(r.yMax + 14, w / 2, ("A", "Select"), ("D-PAD", "Move"), ("B", "Resume"), ("X/Y", "Restart"));
+            Hints(r.yMax + 14, w / 2, ("A", "Select"), ("D-PAD", "Move"), ("B", "Resume"), ("X/Y", lesson ? "Skip step" : "Restart"));
         }
     }
 }

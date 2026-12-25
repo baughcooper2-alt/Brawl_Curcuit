@@ -219,7 +219,7 @@ namespace BrawlCircuit.View
         {
             var w = fxWorld;
             var f = avatarPort >= 0 && w != null && avatarPort < w.fighters.Count ? w.fighters[avatarPort] : null;
-            var def = f != null ? GameData.Character(f.charId) : null;
+            var def = f != null ? GameData.Character(f) : null;
             if (f != null && (avatarLeft <= 0 || !f.IsActive || def.breaker == null || f.move != def.breaker.move)) f = null;
             if (f == null)
             {
@@ -270,7 +270,7 @@ namespace BrawlCircuit.View
             var f = godPort >= 0 && w != null && godPort < w.fighters.Count ? w.fighters[godPort] : null;
             if (f == null || godLeft <= 0 || !f.IsActive) { godPort = -1; return; }
             godLeft -= dt;
-            float h = (float)GameData.Character(f.charId).height;
+            float h = (float)GameData.Character(f).height;
             godPuff += dt;
             while (godPuff >= 1.5f)
             {

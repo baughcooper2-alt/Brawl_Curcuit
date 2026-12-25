@@ -179,7 +179,7 @@ namespace BrawlCircuit
             HText(block, cpu ? "CPU" : "P" + (s + 1), cpu ? 46 : 62, Color.white);
             if (game.teamBattle) TeamBadge(new Vector2(r.xMax - 34, r.y + 30), 36, p.team);
             float left = bw + 44, nh = under.Length > 0 ? r.height * 0.62f : r.height;
-            FitText(OnCard(r, left, 2, r.width - left - 30, nh), FighterName(p.charId).ToUpperInvariant(), r.width > 500 ? 88 : 66, Color.white, TextAnchor.MiddleLeft);
+            FitText(OnCard(r, left, 2, r.width - left - (game.teamBattle ? 70 : 30), nh), FighterName(p.charId).ToUpperInvariant(), r.width > 500 ? 88 : 66, Color.white, TextAnchor.MiddleLeft);
             if (under.Length == 0) return;
             var bar = OnCard(r, left, nh, r.width > 500 ? 240 : 176, r.height - nh - 12);
             Slant(bar, CardLean, Hex("#24466F"));

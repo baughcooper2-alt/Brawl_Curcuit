@@ -30,13 +30,15 @@ namespace BrawlCircuit.Sim
 
         public override void Setup(WorldConfig cfg)
         {
-            cfg.endless = true;
+            cfg.endless = cfg.skipCountdown = true;
             cfg.hazards = false;
             cfg.surge = cfg.supers = true;
             cfg.surgeRate = cfg.launchRate = 1;
             cfg.timeBattle = false;
             cfg.timeLimit = 0;
         }
+
+        public override bool Quick => true;
 
         public override void Begin(SimWorld w)
         {

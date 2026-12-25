@@ -19,13 +19,14 @@
     "rattle",
     "pip",
     "rivet",
-    "nib"
+    "nib",
+    "bag"
   ],
   "stages": ["proving", "arena_v2", "canopy", "nightshift", "redrock", "moonreed", "aurora", "tidebreak"],
   "trainingStages": [
     "framelab"
   ],
-  "extraStages": ["arena", "circuit", "finalline", "twinspire", "thecircuit", "thefinalline", "thetwinspire", "testfloor"],
+  "extraStages": ["arena", "circuit", "finalline", "twinspire", "thecircuit", "thefinalline", "thetwinspire", "testfloor", "homerun"],
   "hiddenStages": ["arena"],
   "_hiddenStages": "The real maps, taken out of the game while they are being upgraded (their files are kept, still loaded through extraStages so saved setups resolve): move them back into 'stages' to bring them back."
 }

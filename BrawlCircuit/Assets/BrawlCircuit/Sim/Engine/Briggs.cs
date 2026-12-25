@@ -276,7 +276,7 @@ namespace BrawlCircuit.Sim
                 if (v.port == f.port || v.team == f.team || !v.IsActive || !v.grounded || Math.Abs(v.y - f.y) > 3 || Combat.IsIntangible(v)) continue;
                 double dx = f.x - v.x, d = Math.Abs(dx);
                 if (d > s.reach || d < 7) continue;
-                Physics.Nudge(v, GameData.Character(v.charId), Stage, Math.Sign(dx) * Math.Min(s.pull, d - 7));
+                Physics.Nudge(v, GameData.Character(v), Stage, Math.Sign(dx) * Math.Min(s.pull, d - 7));
             }
         }
     }

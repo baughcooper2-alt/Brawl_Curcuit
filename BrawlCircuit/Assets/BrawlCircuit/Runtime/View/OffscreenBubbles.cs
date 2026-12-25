@@ -51,7 +51,7 @@ namespace BrawlCircuit.View
                 if (i >= w.fighters.Count) continue;
                 var f = w.fighters[i];
                 if (!f.IsActive || f.state == FState.RESPAWN) continue;
-                float h = (float)GameData.Character(f.charId).height;
+                float h = (float)GameData.Character(f).height;
                 var feet = viewRoot.TransformPoint(new Vector3((float)f.x, (float)f.y, 0));
                 var head = viewRoot.TransformPoint(new Vector3((float)f.x, (float)f.y + h, 0));
                 Vector3 vf = main.WorldToViewportPoint(feet), vh = main.WorldToViewportPoint(head);

@@ -946,6 +946,7 @@ namespace BrawlCircuit.Tests
             yield return ("snapshot/restore replays identically", RollbackSnapshot);
             foreach (var c in RulesChecks.All()) yield return c;
             foreach (var c in TrainingChecks.All()) yield return c;
+            foreach (var c in ModeChecks.All()) yield return c;
             foreach (var c in OnlineChecks.All()) yield return c;
             foreach (var c in RosterChecks.All()) yield return c;
             foreach (var c in DarwinKitChecks.All()) yield return c;

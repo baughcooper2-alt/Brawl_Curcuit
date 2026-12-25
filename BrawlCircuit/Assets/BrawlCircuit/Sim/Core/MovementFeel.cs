@@ -130,7 +130,7 @@ namespace BrawlCircuit.Sim
             double jump = Math.Sqrt(p.gravity * pace2);
             foreach (var kv in mechBase)
                 MechField(kv.Key)?.SetValue(null, p.mech.TryGetValue(kv.Key, out var v) ? v : kv.Value);
-            foreach (var d in GameData.Characters.Values)
+            foreach (var d in GameData.AllDefs)
             {
                 if (!bases.TryGetValue(d, out var b))
                 {

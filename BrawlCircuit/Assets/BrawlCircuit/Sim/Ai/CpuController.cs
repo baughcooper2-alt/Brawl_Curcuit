@@ -138,7 +138,7 @@ namespace BrawlCircuit.Sim
             }
             if (MeterTime(w, me)) return InputFrame.Make(0, 0, 0, 0, w.frame % 2 == 0 ? Btn.Amp | Btn.Grab : 0); // (both bumpers)
             if (BreakerTime(w, me)) return InputFrame.Make(0, 0, 0, 0, w.frame % 2 == 0 ? Btn.Amp | Btn.Grab : 0); // (both bumpers, a fresh press every other frame)
-            if (me.state == FState.SPECIAL && GameData.Character(me.charId).barrage?.hold == me.move) return AimBar(w, me); // Grudge's Dash Barrage
+            if (me.state == FState.SPECIAL && GameData.Character(me).barrage?.hold == me.move) return AimBar(w, me); // Grudge's Dash Barrage
             if (w.outageBy == me.port && Seek(w, me, out var seek)) return seek; // Freddy's Power Outage: off to find them
             var o = me.possessing >= 0 ? PossessDrive(w, me) : Decide(w, me);
             return InputFrame.Make(o.lx, o.ly, o.cx, o.cy, o.b);
@@ -153,7 +153,7 @@ namespace BrawlCircuit.Sim
             int bars = w.SurgeBars(me);
             if (burstWanted && (me.state == FState.HITSTUN || me.state == FState.TUMBLE) && me.hitstun > 12 && bars >= (int)Mech.BURST_BARS) return true;
             return ampWanted && !w.SurgeReady(me) && me.state == FState.SPECIAL && me.stateFrame <= 6 && bars >= 1 && me.move != null
-                   && Meter.AmpOf(GameData.Character(me.charId), me.move) is string amp && GameData.Character(me.charId).Move(amp) != null;
+                   && Meter.AmpOf(GameData.Character(me), me.move) is string amp && GameData.Character(me).Move(amp) != null;
         }
 
         // The Surge Meter full: unleash the Circuit Breaker (Surge.cs) once it's been full a moment (sooner the stronger the
@@ -165,7 +165,7 @@ namespace BrawlCircuit.Sim
             if (!w.SurgeReady(me) || !me.grounded || me.possessing >= 0) return false;
             int heldFor = w.SurgeOwner(me).surgeFull;
             if (heldFor < Math.Max(0, 10 - level) * 45) return false;
-            double reach = GameData.Character(me.charId).breaker?.reach ?? 0;
+            double reach = GameData.Character(me).breaker?.reach ?? 0;
             if (heldFor > 900) reach *= 1.6; // (full a long while: less fussy)
             foreach (var f in w.fighters)
             {
@@ -201,7 +201,7 @@ namespace BrawlCircuit.Sim
         // them (the weaker the CPU, the longer it dithers and the looser its aim).
         InputFrame AimBar(SimWorld w, Fighter me)
         {
-            var b = GameData.Character(me.charId).barrage;
+            var b = GameData.Character(me).barrage;
             var t = Actions.Nearest(w, me);
             if (t == null) return InputFrame.Neutral;
             double dx = t.x - me.x, dy = t.y - me.y;
@@ -218,7 +218,7 @@ namespace BrawlCircuit.Sim
         static F PossessDrive(SimWorld w, Fighter me)
         {
             var v = w.fighters[me.possessing];
-            var spec = GameData.Character(me.charId).possess;
+            var spec = GameData.Character(me).possess;
             bool floor = v.possessX1 > -1e9 && v.possessX2 < 1e9;
             int dir = floor ? (v.x >= (v.possessX1 + v.possessX2) / 2 ? 1 : -1) : me.facing;
             double edge = dir > 0 ? v.possessX2 : v.possessX1;
@@ -304,7 +304,7 @@ namespace BrawlCircuit.Sim
 
         F DummyDecide(SimWorld w, Fighter me)
         {
-            var def = GameData.Character(me.charId);
+            var def = GameData.Character(me);
             switch (me.state)
             {
                 case FState.HITSTUN:
@@ -422,7 +422,7 @@ namespace BrawlCircuit.Sim
         {
             var r = rng;
             int lvl = level;
-            var def = GameData.Character(me.charId);
+            var def = GameData.Character(me);
             var opp = PickOpponent(w, me);
 
             if (queue.Count > 0 && me.state != FState.HITSTUN && me.state != FState.GRABBED) return Shift();
@@ -500,7 +500,7 @@ namespace BrawlCircuit.Sim
             if (opp.state == FState.LANDING) return opp.stateFrame < 4;
             if ((opp.state == FState.ATTACK || opp.state == FState.SPECIAL) && opp.move != null && !opp.charging)
             {
-                var m = GameData.Character(opp.charId).Move(opp.move);
+                var m = GameData.Character(opp).Move(opp.move);
                 if (m == null || m.hitboxes.Count == 0 || m.total <= 0) return false;
                 int lastHit = 0;
                 foreach (var hb in m.hitboxes) lastHit = Math.Max(lastHit, hb.end);

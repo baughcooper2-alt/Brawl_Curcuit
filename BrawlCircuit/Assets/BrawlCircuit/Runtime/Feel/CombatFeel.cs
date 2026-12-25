@@ -251,7 +251,7 @@ namespace BrawlCircuit.Feel
             if (e.throwing || e.pummel || e.port < 0 || e.port >= w.fighters.Count) return at;
             var v = w.fighters[e.port];
             List<Capsule> boxes;
-            try { boxes = Sim.Combat.GetHurtboxes(v, GameData.Character(v.charId)); }
+            try { boxes = Sim.Combat.GetHurtboxes(v, GameData.Character(v)); }
             catch (System.Exception) { return at; }
             Vector2 best = at;
             float bestD = float.MaxValue;

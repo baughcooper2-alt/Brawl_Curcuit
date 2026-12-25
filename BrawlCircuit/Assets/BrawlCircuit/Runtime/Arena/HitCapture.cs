@@ -69,7 +69,7 @@ namespace BrawlCircuit.Arena
                     game.SetFrameStep(true);
                     if (parts[0] == "cam")
                     {
-                        var at = cam.WorldToScreenPoint(new Vector3((float)dummy.x, (float)dummy.y + (float)GameData.Character(dummy.charId).height * 0.55f, 0));
+                        var at = cam.WorldToScreenPoint(new Vector3((float)dummy.x, (float)dummy.y + (float)GameData.Character(dummy).height * 0.55f, 0));
                         game.Rig.FreeZoom(0.4f, at);
                         game.Rig.FreeOrbit(new Vector2(120, 0));
                         yield return null;

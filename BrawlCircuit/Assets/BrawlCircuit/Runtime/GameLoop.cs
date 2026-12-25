@@ -868,8 +868,8 @@ namespace BrawlCircuit
             if (world.breakerScene != "call" || e.port < 0 || e.port >= world.fighters.Count) return;
             var f = world.fighters[e.port];
             float tall = (float)GameData.Character(f).height;
-            // (a little under their middle: the name's band covers the bottom of the picture)
-            cameraRig.Focus(new Vector2((float)f.x, (float)f.y + tall * 0.36f), world.breakerFrames / 60f, Mathf.Clamp(tall * 2.3f, 34, 60));
+            // (a little under their middle: the name's band covers the bottom of the picture; room over them for a raised arm)
+            cameraRig.Focus(new Vector2((float)f.x, (float)f.y + tall * 0.46f), world.breakerFrames / 60f, Mathf.Clamp(tall * 2.6f, 38, 70));
         }
 
         // A Circuit Breaker's cutscene (Sim Breaker.cs: the match held while it plays): built as it begins, played on the sim's

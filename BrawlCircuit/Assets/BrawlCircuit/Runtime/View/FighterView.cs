@@ -540,6 +540,23 @@ namespace BrawlCircuit.View
             }
         }
 
+        // Where the tag goes: over their head, and above another's when the two would lie on each other (a later player's
+        // over an earlier one's; eased, so it doesn't jump as they pass).
+        static readonly Vector3[] tagAt = new Vector3[16]; // (x, y, the frame it was put there)
+        const float TagWide = 7, TagTall = 9.5f;
+        float tagLift;
+        Vector3 TagSpot(float x, float y, float dtFrames)
+        {
+            float to = y;
+            int me = port % tagAt.Length;
+            for (int again = 0; again < 3; again++)
+                for (int i = 0; i < me; i++)
+                    if (Time.frameCount - tagAt[i].z <= 1 && Mathf.Abs(tagAt[i].x - x) < TagWide && Mathf.Abs(tagAt[i].y - to) < TagTall) to = tagAt[i].y + TagTall;
+            tagLift = Mathf.Lerp(tagLift, to - y, 1 - Mathf.Pow(0.8f, dtFrames));
+            tagAt[me] = new Vector3(x, y + tagLift, tag.gameObject.activeSelf ? Time.frameCount : -9);
+            return new Vector3(x, y + tagLift, 0);
+        }
+
         // A thick outline round the tag's lettering: black at half opacity (TextOutline.shader: copies of the text in a ring
         // behind it, each pixel drawn once, so the band is even).
         static Material outlineMat;
@@ -552,7 +569,7 @@ namespace BrawlCircuit.View
                 var sh = Shader.Find("BrawlCircuit/TextOutline");
                 if (sh == null) return;
                 outlineMat = new Material(sh) { mainTexture = font.material.mainTexture };
-                outlineMat.SetColor("_Color", new Color(0, 0, 0, 0.5f));
+                outlineMat.SetColor("_Color", new Color(0, 0.02f, 0.06f, 0.8f));
                 // (a dynamic font's atlas can be rebuilt bigger: the outline follows it)
                 Font.textureRebuilt += rebuilt => { if (rebuilt == font && outlineMat != null) outlineMat.mainTexture = font.material.mainTexture; };
             }
@@ -2884,7 +2901,7 @@ namespace BrawlCircuit.View
                 if (furAmt > 0) m.SetVector("_FurVel", furVel);
             }
 
-            tag.transform.localPosition = new Vector3(x, y + (float)def.height + 3, 0);
+            tag.transform.localPosition = TagSpot(x, y + (float)def.height + 3, dtFrames);
             // Shield bubble: the size of the sim's shield (shrinking as it wears down), in the player's colour (UpdateShield).
             // (the art pack's hexagon bubble replaces it when it's there: EffectsView.Moves.cs, UpdateMoveLoops)
             bool shielding = f.state == FState.SHIELD || f.state == FState.SHIELD_STUN;

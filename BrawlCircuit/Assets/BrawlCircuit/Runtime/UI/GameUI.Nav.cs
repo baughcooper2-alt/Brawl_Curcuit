@@ -184,7 +184,10 @@ namespace BrawlCircuit
                     var v = r.center - from;
                     float along = Vector2.Dot(v, d);
                     if (along < 6) continue;
-                    float score = along + 2.5f * Mathf.Abs(v.x * d.y - v.y * d.x);
+                    // (beside it: how far apart they are, not their middles, so a wide button leads to the pair under it)
+                    var f = navFocus.Value;
+                    float side = dir.y != 0 ? Mathf.Max(0, Mathf.Max(r.xMin - f.xMax, f.xMin - r.xMax)) : Mathf.Max(0, Mathf.Max(r.yMin - f.yMax, f.yMin - r.yMax));
+                    float score = along + 2.5f * side + 0.02f * Mathf.Abs(v.x * d.y - v.y * d.x) + (dir.x != 0 ? 2.5f * Mathf.Abs(v.y) + (side > 0 ? 400 : 0) : 0); // (left and right keep to the row while there's anything along it)
                     if (score < bestScore) { bestScore = score; best = r; }
                 }
                 if (best.HasValue) { navFocus = best; game.PlayUi("ui/menu_move", 0.35f); } // the controller's focus moves on
@@ -211,6 +214,7 @@ namespace BrawlCircuit
         public void MatchMenuTick()
         {
             var (dir, confirm, _) = MenuInputAll();
+            if (PauseRowStep(dir.x)) dir.x = 0; // (a volume: GameUI.Pause.cs)
             NavTick(dir, confirm);
         }
 

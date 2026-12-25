@@ -1,7 +1,7 @@
 // Toon smoke (Smash Ultimate style): every puff of smoke, dust, launch trail and explosion cloud is one camera-facing
 // quad in a single shared mesh, so all of them together are one draw call (each used to be a sphere with its own
-// GameObject and material). The ToonSmoke shader rounds each quad into a lumpy two-tone cloud and eats it away with
-// noise as it ages, so a puff breaks up into its middle instead of fading out. Presentation only: EffectsView adds
+// GameObject and material). The ToonSmoke shader makes each quad a cartoon cloud of round billows that shrink and tear
+// into wisps as it ages, so a puff breaks up instead of fading out. Presentation only: EffectsView adds
 // the puffs and steps them.
 using System.Collections.Generic;
 using UnityEngine;
@@ -46,12 +46,7 @@ namespace BrawlCircuit.View
             if (shader == null) shader = Shader.Find("BrawlCircuit/ToonSmoke") ?? Shader.Find("Sprites/Default");
             this.faint = faint;
             mat = new Material(shader);
-            if (faint)
-            {
-                mat.SetFloat("_ZWrite", 0);
-                mat.SetFloat("_EdgeDark", 0); // (a soft glow, no inked edge)
-                mat.renderQueue = 3000;
-            }
+            if (faint) mat.renderQueue = 3000;
             mesh = new Mesh { name = "toon smoke" };
             mesh.MarkDynamic();
             go = new GameObject("Toon smoke");
@@ -83,7 +78,7 @@ namespace BrawlCircuit.View
                 p.age += dtFrames;
                 if (p.age >= p.life)
                 {
-                    puffs[i] = puffs[puffs.Count - 1]; // (order doesn't matter: the puffs are opaque)
+                    puffs[i] = puffs[puffs.Count - 1]; // (Rebuild puts them in order)
                     puffs.RemoveAt(puffs.Count - 1);
                     continue;
                 }
@@ -95,6 +90,8 @@ namespace BrawlCircuit.View
             Rebuild();
         }
 
+        static readonly System.Comparison<Puff> FarFirst = (a, b) => b.pos.z != a.pos.z ? b.pos.z.CompareTo(a.pos.z) : a.seed.CompareTo(b.seed);
+
         void Rebuild()
         {
             verts.Clear();
@@ -104,6 +101,7 @@ namespace BrawlCircuit.View
             shades.Clear();
             mesh.Clear();
             if (puffs.Count == 0) return;
+            if (!faint) puffs.Sort(FarFirst); // (soft edges: the nearer ones over the further)
             for (int i = 0; i < puffs.Count; i++)
             {
                 var p = puffs[i];

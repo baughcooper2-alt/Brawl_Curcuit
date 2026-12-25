@@ -300,6 +300,18 @@ namespace BrawlCircuit.EditorTools
                 yield return Press(UnityEngine.InputSystem.LowLevel.GamepadButton.Start, 0.6f);
                 Check(game.paused, "START pauses");
                 yield return Shot("pause_menu");
+                for (int i = 0; i < 5; i++) yield return Press(UnityEngine.InputSystem.LowLevel.GamepadButton.DpadDown, 0.15f);
+                float was = game.musicVolume;
+                yield return Press(UnityEngine.InputSystem.LowLevel.GamepadButton.DpadLeft, 0.3f);
+                Check(game.musicVolume < was, "left on MUSIC VOLUME turns it down: " + was + " to " + game.musicVolume);
+                yield return Shot("pause_volume");
+                yield return Press(UnityEngine.InputSystem.LowLevel.GamepadButton.DpadRight, 0.3f);
+                Check(Mathf.Abs(game.musicVolume - was) < 0.01f, "right turns it back up");
+                ui.GetType().GetField("pauseSongs").SetValue(ui, true);
+                yield return Wait(0.3f);
+                yield return Shot("pause_songs");
+                yield return Press(B);
+                Check(game.paused && !(bool)ui.GetType().GetField("pauseSongs").GetValue(ui), "back leaves SONGS for the pause menu");
                 Open(1);
                 yield return Wait(0.4f);
                 for (int i = 0; i < 4; i++)

@@ -72,7 +72,7 @@ namespace BrawlCircuit.View
             m.rotation = Quaternion.Euler(0, 0, -turn);
             if (run.phase != "fly" || frames <= 0) { Fade(frames); return; }
             if (path.Count == 0 || (path[path.Count - 1] - at).sqrMagnitude > 4) path.Add(at);
-            while (path.Count > 70) path.RemoveAt(0);
+            while (path.Count > 26) path.RemoveAt(0);
             Put();
         }
 

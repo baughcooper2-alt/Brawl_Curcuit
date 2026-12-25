@@ -2597,8 +2597,6 @@ namespace BrawlCircuit
             return t;
         }
 
-        // Pause: a dimmed screen, a panel of three big buttons (a controller moves between them and presses A;
-        // shortcuts still work) and the sound levels.
         bool overlayWas; // pause / results were up last draw
 
         // Pause and results open with the focus frame showing on their first button (for a controller).
@@ -2607,55 +2605,6 @@ namespace BrawlCircuit
             if (Event.current.type != EventType.Repaint) return;
             if (!overlayWas) navShown = true;
             overlayWas = true;
-        }
-
-        void DrawPause(float w, float h)
-        {
-            if (PausePageOpen) { DrawPausePage(); return; } // MOVES, CONTROLS (GameUI.PausePages.cs)
-            if (game.devMode && !pauseSongs) { DrawDevMenu(w, h); return; }
-            if (game.training && !pauseSongs && game.run == null) { DrawTrainingMenu(w, h); return; } // (GameUI.Training.cs)
-            OverlayOpened();
-            Fill(new Rect(0, 0, w, h), new Color(0.01f, 0.02f, 0.05f, 0.55f), false);
-            float extra = 0;
-            var r = new Rect(w / 2 - 270, 64, 540, 512 + extra);
-            // the owner's pause panel (ui/kit/pause: a nine-slice panel, its header plate across the top), else the box
-            var pausePanel = Kit("pause/panel.png");
-            if (pausePanel != null) Slice9(r, pausePanel, 48, 28);
-            else GUI.Box(r, GUIContent.none, box);
-            if (pauseSongs)
-            {
-                DrawPauseSongs(r);
-                Hints(r.yMax + 14, w / 2, ("A", "Play / switch"), ("D-PAD", "Move"), ("B", "Back"));
-                return;
-            }
-            var pauseHead = Kit("pause/header.png");
-            if (pauseHead != null)
-            {
-                var hr = new Rect(r.x, r.y - 22, r.width, r.width * 140f / 900f);
-                GUI.DrawTexture(hr, pauseHead);
-                var pausedWord = Kit("callouts/paused.png"); // (the UI motion pack's lettering; else the font's)
-                if (pausedWord != null)
-                {
-                    float ph = hr.height * 0.95f, pw = Mathf.Min(hr.width * 0.62f, ph * pausedWord.width / pausedWord.height);
-                    ph = pw * pausedWord.height / pausedWord.width;
-                    GUI.DrawTexture(new Rect(hr.center.x - pw / 2, hr.center.y - ph / 2, pw, ph), pausedWord);
-                }
-                else HText(hr, "PAUSED", 46, Color.white, TextAnchor.MiddleCenter, false);
-            }
-            else Title(new Vector2(r.x + 28, r.y + 14), "PAUSED");
-            float by = r.y + 96, bw = r.width - 56;
-            var resume = new Rect(r.x + 28, by, bw, 52);
-            NavDefault(resume);
-            bool lesson = game.run is FirstLesson, climb = game.run is ArcadeRun || game.run is StoryRun || game.Online; // (Arcade, Story: a fight isn't played over for nothing; online: nor for the others)
-            if (NavButton(resume, "RESUME", buttonOn)) game.paused = false;
-            if (climb) { if (NavButton(new Rect(r.x + 28, by + 62, bw, 46), game.Online ? "LEAVE MATCH" : "GIVE UP", button)) { if (game.Online) game.LeaveOnline(); else game.LeaveRun(); return; } }
-            else if (NavButton(new Rect(r.x + 28, by + 62, bw, 46), lesson ? "SKIP THIS STEP" : "RESTART", button)) { if (lesson) SkipLesson(); else { game.StartMatch(); return; } }
-            if (NavButton(new Rect(r.x + 28, by + 118, (bw - 10) / 2, 46), "MOVES", button)) OpenPausePage(PausePage.Moves);
-            if (NavButton(new Rect(r.x + 28 + (bw + 10) / 2, by + 118, (bw - 10) / 2, 46), "CONTROLS", button)) OpenPausePage(PausePage.Controls);
-            if (!climb && NavButton(new Rect(r.x + 28, by + 174, bw, 46), game.run != null ? "LEAVE" : "QUIT TO CHARACTER SELECT", button)) { if (game.run != null) game.LeaveRun(); else game.QuitToMenu(); return; }
-            DrawPauseSound(new Rect(r.x + 28, by + 242 + extra, bw, 146));
-            if (climb) Hints(r.yMax + 14, w / 2, ("A", "Select"), ("D-PAD", "Move"), ("B", "Resume"));
-            else Hints(r.yMax + 14, w / 2, ("A", "Select"), ("D-PAD", "Move"), ("B", "Resume"), ("X/Y", lesson ? "Skip step" : "Restart"));
         }
     }
 }

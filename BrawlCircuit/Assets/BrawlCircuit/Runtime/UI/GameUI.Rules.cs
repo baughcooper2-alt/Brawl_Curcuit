@@ -98,7 +98,7 @@ namespace BrawlCircuit
             rulesName ??= new GUIStyle(GUI.skin.textField) { fontSize = 18, alignment = TextAnchor.MiddleLeft };
             settingsHead ??= new GUIStyle(title) { fontSize = 40, fontStyle = FontStyle.Italic, alignment = TextAnchor.MiddleLeft };
 
-            var r = new Rect(w / 2 - 330, h / 2 - 356, 660, 708);
+            var r = new Rect(w / 2 - 330, h / 2 - 335, 660, 666);
             var nameR = new Rect(r.x + 98, r.y + 150, 250, 34);
             // a click anywhere off the NAME box: done typing (before any button takes the click)
             if (rulesTyping && e.type == EventType.MouseDown && !nameR.Contains(e.mousePosition)) GUI.FocusControl(null);
@@ -166,10 +166,6 @@ namespace BrawlCircuit
             hover = RuleRow(new Rect(x, y, rw, 38), "LAUNCH RATE", rules.LaunchRate.ToString("0.0") + "x", true,
                             (d, wrap) => rules.launchTenths = Step(rules.launchTenths, d, MatchRules.MinLaunch, MatchRules.MaxLaunch, wrap),
                             "How far every hit sends fighters flying (1.0x: as normal). Higher: earlier KOs.") ?? hover;
-            y += 42;
-            hover = RuleRow(new Rect(x, y, rw, 38), "MOVEMENT", rules.MovementName, true,
-                            (d, wrap) => rules.movement = Step(rules.movement, d, 0, Sim.MovementFeel.Presets.Count - 1, wrap),
-                            "How everyone moves and hits. SNAP: jumps leap off the floor, hang, then drop; a short hop is a quick tap of jump." + "\n" + "FLOW: more steering in the air. FAST: quicker still. CLASSIC: the old, floatier feel. HALFWAY: in between.") ?? hover;
             y += 42;
             hover = RuleRow(new Rect(x, y, rw, 38), "HAZARDS", rules.hazards ? "ON" : "OFF", true, (d, wrap) => rules.hazards = !rules.hazards,
                             "Every so often the stage strikes: a drone, a falling crate, a wave. A warning always comes first.") ?? hover;

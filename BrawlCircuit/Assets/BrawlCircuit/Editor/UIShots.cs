@@ -828,7 +828,7 @@ namespace BrawlCircuit.EditorTools
                 Set("hubLastPad", pad);
                 Set("hubLastKeys", false);
                 RulePresets.All.Clear();
-                RulePresets.All.Add(new MatchRules { name = "STANDARD", surge = false, meterMode = 0 });
+                RulePresets.All.Add(MatchRules.Parse("STANDARD\t0\t3\t0\t0\t1\t10\t0\t0\tsupers\t0\t0")); // (no surge; saved on CLASSIC movement, from when that was a rule)
                 RulePresets.Pick(0);
 
                 ui.GetType().GetMethod("OpenPick", Any).Invoke(ui, new[] { true, ScreenOf("HubTraining") });
@@ -905,6 +905,7 @@ namespace BrawlCircuit.EditorTools
                 yield return Wait(1);
                 var w = game.world;
                 Check("the match: 5 stocks each, 1:00, surge", w != null && w.fighters.TrueForAll(f => f.stocks == 5) && game.Rules.TimeLimitSeconds == 60 && game.Rules.surge);
+                Check("a set saved on CLASSIC movement plays SNAP", Sim.MovementFeel.Presets[Sim.MovementFeel.Current].name == "SNAP");
                 game.QuitToMenu();
                 yield return Wait(2);
 
@@ -927,6 +928,9 @@ namespace BrawlCircuit.EditorTools
                 Set("hubFocus", "ruReset");
                 yield return Tap(A);
                 Check("RESET", RulePresets.Online.stocks == 3);
+                ui.GetType().GetMethod("OpenRules", Any).Invoke(ui, new[] { ScreenOf("Settings") });
+                yield return Wait(1);
+                yield return Shot("rules_settings");
             }
 
             // PLAY, ONLINE, TRAINING, then button mapping with a made-up controller and name (both gone again at the end).

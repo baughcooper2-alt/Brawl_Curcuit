@@ -134,7 +134,7 @@ namespace BrawlCircuit
             var s = new NetSetup
             {
                 seed = (uint)Environment.TickCount, stocks = r.stocks, timeBattle = r.timed, timeLimit = r.TimeLimitSeconds, surge = r.surge, supers = r.Supers, surgeRate = r.SurgeRate,
-                launchRate = r.LaunchRate, movement = r.movement, hazards = r.hazards, items = r.items,
+                launchRate = r.LaunchRate, movement = MatchRules.Movement, hazards = r.hazards, items = r.items,
                 stageId = onlineStage >= 0 && onlineStage < st.Count ? st[onlineStage] : st[UnityEngine.Random.Range(0, st.Count)],
             };
             var all = HubRoster();

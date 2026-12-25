@@ -522,7 +522,7 @@ namespace BrawlCircuit
             var rules = arena != null || run != null ? new MatchRules() : Rules; // (the VFX arena and the modes: plain rules)
             var cfg = new WorldConfig { stageId = matchStageId, seed = (uint)Environment.TickCount, stocks = rules.stocks, platforms = platforms, battlefield = matchBf, layout = stageLayout, endless = devMode || training,
                                         skipCountdown = arena != null, timeBattle = rules.timed, timeLimit = rules.TimeLimitSeconds, surge = rules.surge,
-                                        surgeRate = rules.SurgeRate, launchRate = rules.LaunchRate, movement = rules.movement, supers = rules.Supers, hazards = rules.hazards, items = rules.items };
+                                        surgeRate = rules.SurgeRate, launchRate = rules.LaunchRate, movement = MatchRules.Movement, supers = rules.Supers, hazards = rules.hazards, items = rules.items };
             presets.Clear();
             foreach (var p in players)
             {

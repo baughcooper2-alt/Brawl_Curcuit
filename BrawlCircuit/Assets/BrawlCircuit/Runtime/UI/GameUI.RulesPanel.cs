@@ -75,7 +75,6 @@ namespace BrawlCircuit
             r.meterMode = Step(r.meterMode, Row("METER MODE", MatchRules.MeterModeNames[r.meterMode],
                 r.Supers ? "Right trigger + A plays the best super you have filled." : "Spend the meter on stronger specials, combo breaks and the Circuit Breaker.", r.surge), 0, MatchRules.MeterModeNames.Length - 1, true);
             r.launchTenths = Step(r.launchTenths, Row("LAUNCH RATE", r.LaunchRate.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + "x", "How far hits send fighters flying. Higher means earlier KOs."), MatchRules.MinLaunch, MatchRules.MaxLaunch, true);
-            r.movement = Step(r.movement, Row("MOVEMENT", r.MovementName, "How everyone runs, jumps and falls."), 0, Sim.MovementFeel.Presets.Count - 1, true);
             if (Row("HAZARDS", OnOff(r.hazards), "Every so often the stage strikes. A warning always comes first.", true, r.hazards ? 1 : 0) != 0) r.hazards = !r.hazards;
             r.items = Step(r.items, Row("ITEMS", MatchRules.ItemNames[r.items], "Things drop in to eat, wear or throw."), 0, MatchRules.ItemNames.Length - 1, true);
             if (changed) r.Clamp();
@@ -101,7 +100,7 @@ namespace BrawlCircuit
         void DrawPickRules()
         {
             HTex(new Rect(-2000, -2000, 5920, 5080), Tex(Color.white), new Color(0, 0.02f, 0.07f, 0.72f));
-            var p = new Rect(420, 122, 1080, 862);
+            var p = new Rect(420, 149, 1080, 807);
             HTex(new Rect(p.x + 8, p.y + 10, p.width, p.height), Tex(Color.white), new Color(0, 0, 0, 0.4f));
             HTex(p, Tex(Color.white), A(LNavy, 0.98f));
             Border(p, LAmber, 3);
@@ -131,8 +130,8 @@ namespace BrawlCircuit
         // ONLINE > RULES.
         void DrawOnlineRules()
         {
-            var row = new Rect(PageX + 10, 262, PageW - 20, 50);
-            if (RuleRows(RulePresets.Online, row, 58, out var help)) RulePresets.SaveOnline();
+            var row = new Rect(PageX + 10, 262, PageW - 20, 54);
+            if (RuleRows(RulePresets.Online, row, 64, out var help)) RulePresets.SaveOnline();
             if (RulesButton("ruReset", new Rect(PageX + PageW - 330, 862, 310, 66), "RESET"))
             {
                 RulePresets.ResetOnline();

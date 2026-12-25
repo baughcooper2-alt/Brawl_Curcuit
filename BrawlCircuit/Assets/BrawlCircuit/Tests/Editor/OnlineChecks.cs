@@ -1,9 +1,9 @@
 // =============================================================================
-// OnlineChecks.cs - online play's logic (Sim/Net; no Unity, no sockets: runs in SimTests too). The sim's own Sin / Cos /
-// Atan2 / Exp against System.Math; the session codes; the packets read back as written; and two NetPeers wired
-// together over a pretend network that loses, delays and shuffles packets, each playing its own copy of a match: both
-// copies must stay exactly the same as each other and as the match played on one machine with the same inputs, and a
-// copy pushed out of step must be caught.
+// OnlineChecks.cs - online play's logic (Sim/Net; no Unity: runs in SimTests too). The sim's own Sin / Cos / Atan2 / Exp
+// against System.Math; the room codes; the packets read back as written; a world's copy playing on exactly as the world does;
+// and whole matches between two and four machines and a server, over a pretend network that loses, delays and shuffles packets:
+// every machine's match must be the one the same inputs make on one machine. Then the ladder, the rooms, walking out, and
+// one short match over real sockets.
 // =============================================================================
 using System;
 using System.Collections.Generic;
@@ -18,11 +18,14 @@ namespace BrawlCircuit.Tests
             yield return ("online.trig: the sim's Sin / Cos / Atan2 / Exp within an ulp of System.Math", Trig);
             yield return ("online.codes: a fighter's name (5 letters at most) and 2 digits, typed in any case", Codes);
             yield return ("online.wire: setups, picks and inputs read back exactly as written", Wire);
-            yield return ("online.lockstep: two machines over a bad network play the very same match", SameMatch);
-            yield return ("online.lockstep: a machine that stops sending stops the other within the delay", Stalls);
-            yield return ("online.desync: a match pushed out of step is caught within two fingerprints", CatchesDesync);
-            yield return ("online.lobby: after a match nobody counts as READY until they say so again", ReadyAfterMatch);
-            yield return ("online.hash: a fingerprint takes under 15 ms", HashIsQuick);
+            yield return ("online.copy: a world's copy plays on exactly as the world does, for every fighter", CopyPlaysOn);
+            yield return ("online.match: four machines over a bad network play the very same match", SameMatch);
+            yield return ("online.squads: three fighters each, one after another", SquadMatch);
+            yield return ("online.leave: someone who walks out of a ranked match is out of it everywhere, and it counts", WalksOut);
+            yield return ("online.rooms: codes, teams, being ready, a wrong version, a full room", RoomsWork);
+            yield return ("online.apart: a match pushed out of step is noticed", CatchesApart);
+            yield return ("online.sockets: a match over real sockets on this machine", RealSockets);
+            yield return ("online.quick: going back ten ticks with four fighters fits in a frame", RewindIsQuick);
         }
 
         // --- the maths --------------------------------------------------------------------------------------------------
@@ -102,27 +105,26 @@ namespace BrawlCircuit.Tests
         // --- packets ----------------------------------------------------------------------------------------------------
         static string Wire()
         {
-            var s = new NetSetup { match = 513, delay = 5, seed = 0xdeadbeef, stageId = "thefinalline", battlefield = true, platforms = true, stocks = 4,
-                                   timeBattle = true, timeLimit = 180, surge = true, surgeRate = 1.5, launchRate = 0.8 };
-            s.players.Add(new NetSetup.Player { charId = "vanta", tapJump = true, skin = 3, skin2 = 0 });
-            s.players.Add(new NetSetup.Player { charId = "sable", cStickTilt = true, skin = 0, skin2 = 2 });
+            var s = new NetSetup { match = 513, delay = 5, seed = 0xdeadbeef, stageId = "arena_v2", layout = "trio", battlefield = true, platforms = true, stocks = 4,
+                                   timeBattle = true, timeLimit = 180, surge = true, surgeRate = 1.5, launchRate = 0.8, items = 2 };
+            s.players.Add(new NetSetup.Player { name = "ANN", charId = "darwin", squad = "darwin,echo,briggs", skins = "3,0,1", tapJump = true, team = 1 });
+            s.players.Add(new NetSetup.Player { name = "BO", charId = "kaiser", skins = "2", cStickTilt = true });
             var w = new NetWriter();
             s.Write(w);
             var r = new NetReader(w.ToArray(), w.Length, 0);
             var b = NetSetup.Read(ref r);
-            if (!r.ok || b.match != 513 || b.delay != 5 || b.seed != 0xdeadbeef || b.stageId != "thefinalline" || !b.battlefield || !b.platforms || b.stocks != 4
-                || !b.timeBattle || b.timeLimit != 180 || !b.surge || b.surgeRate != 1.5 || b.launchRate != 0.8 || b.players.Count != 2
-                || b.players[0].charId != "vanta" || !b.players[0].tapJump || b.players[0].skin != 3 || b.players[1].charId != "sable"
-                || !b.players[1].cStickTilt || b.players[1].skin2 != 2)
+            var w2 = new NetWriter();
+            b.Write(w2);
+            if (!r.ok || Convert.ToBase64String(w.ToArray()) != Convert.ToBase64String(w2.ToArray()) || b.players[0].team != 1 || b.players[1].team != -1 || b.surgeRate != 1.5)
                 return "NetSetup didn't come back the same";
-            var p = new NetPick { charId = "random", skin = 2, skin2 = 1, tapJump = true, ready = true, dataHash = 0x0123456789abcdefUL, stage = "summit@bf", platforms = true, rules = "3 STOCKS" };
+            var p = new NetPick { fighters = "darwin,echo,briggs", skins = "0,2,1", tapJump = true, ready = true, stage = "arena_v2:trio", rules = "3 STOCKS" };
             w = new NetWriter();
             p.Write(w);
             r = new NetReader(w.ToArray(), w.Length, 0);
             var q = NetPick.Read(ref r);
-            if (!r.ok || q.charId != "random" || q.skin != 2 || q.skin2 != 1 || !q.tapJump || q.cStickTilt || !q.ready || q.dataHash != p.dataHash
-                || q.stage != "summit@bf" || !q.platforms || q.rules != "3 STOCKS")
+            if (!r.ok || q.fighters != p.fighters || q.skins != p.skins || !q.tapJump || q.cStickTilt || !q.ready || q.stage != p.stage || q.rules != p.rules)
                 return "NetPick didn't come back the same";
+            if (Net.Name("<b>me</b>").IndexOf('<') >= 0) return "a name should lose its markup";
             // every stick position the game makes (InputFrame.Quantize's hundredths) and every button comes back bit for bit
             for (int k = -100; k <= 100; k++)
             {
@@ -138,40 +140,124 @@ namespace BrawlCircuit.Tests
             return null;
         }
 
-        // --- two machines -----------------------------------------------------------------------------------------------
-        // A pretend network: each packet arrives after `lagMin..lagMax` seconds, or not at all (`loss`), in any order.
-        sealed class Net
+        // --- machines and a server ---------------------------------------------------------------------------------------
+        sealed class Ladder : ILadder
         {
+            public readonly Dictionary<string, LadderEntry> all = new Dictionary<string, LadderEntry>();
+            public LadderEntry Get(string id) => all.TryGetValue(id, out var e) ? e : all[id] = new LadderEntry { id = id };
+            public void Put(LadderEntry e) => all[e.id] = e;
+            public List<LadderEntry> Top(int mode, int season, int n) => new List<LadderEntry>(all.Values);
+        }
+
+        // One player's machine: a client, its match, and what it presses.
+        sealed class Machine
+        {
+            public NetClient net;
+            public int pressed, shownKos, hits;
+            public bool cut, frozen;          // its packets stop getting through; the whole machine hangs
+            public readonly Dictionary<int, ulong> digests = new Dictionary<int, ulong>();
+            public int nudgeAt = -1, stopAt = int.MaxValue;
+            public SimWorld last;
+        }
+
+        // A pretend network: each packet arrives after `lagMin..lagMax` seconds, or not at all (`loss`), in any order.
+        sealed class Table
+        {
+            public readonly GameServer server;
+            public readonly Ladder ladder = new Ladder();
+            public readonly List<Machine> all = new List<Machine>();
+            public double now = 1;
             readonly Random rng;
             readonly double loss, lagMin, lagMax;
-            readonly List<(double at, int to, byte[] data)> flying = new List<(double, int, byte[])>();
-            public bool cut0; // machine 0's packets stop getting through
+            readonly List<(double at, int to, int from, byte[] data)> flying = new List<(double, int, int, byte[])>(); // (to -1: the server)
 
-            public Net(int seed, double loss, double lagMin, double lagMax)
+            public Table(int machines, int seed, double loss, double lagMin, double lagMax)
             {
                 rng = new Random(seed);
-                this.loss = loss;
-                this.lagMin = lagMin;
-                this.lagMax = lagMax;
+                (this.loss, this.lagMin, this.lagMax) = (loss, lagMin, lagMax);
+                server = new GameServer(ladder, "TEST", seed);
+                for (int i = 0; i < machines; i++) all.Add(new Machine { net = new NetClient("a secret of its own, number " + i) { name = "P" + i, data = 77 } });
             }
 
-            public void Send(int from, List<byte[]> outbox, double now)
+            void Fly(int from, int to, byte[] data)
             {
-                foreach (var d in outbox)
-                    if (!(from == 0 && cut0) && rng.NextDouble() >= loss) flying.Add((now + lagMin + rng.NextDouble() * (lagMax - lagMin), 1 - from, d));
-                outbox.Clear();
+                if (rng.NextDouble() >= loss) flying.Add((now + lagMin + rng.NextDouble() * (lagMax - lagMin), to, from, data));
             }
 
-            public void Deliver(NetPeer[] peers, double now)
+            public void Run(double seconds, Func<bool> until = null)
             {
-                for (int i = flying.Count - 1; i >= 0; i--)
-                    if (flying[i].at <= now)
+                for (double end = now + seconds; now < end; now += 1 / 60.0)
+                {
+                    for (int i = 0; i < all.Count; i++)
                     {
-                        var (_, to, data) = flying[i];
-                        flying.RemoveAt(i);
-                        peers[to].Receive(data, data.Length, now);
+                        var m = all[i];
+                        if (m.frozen) continue;
+                        Frame(i, m);
+                        foreach (var d in m.net.outbox) if (!m.cut) Fly(i, -1, d);
+                        m.net.outbox.Clear();
                     }
+                    for (int part = 0; part < 4; part++) // (the server looks more often than a game draws)
+                    {
+                        double t = now + part / 240.0;
+                        for (int i = flying.Count - 1; i >= 0; i--)
+                            if (flying[i].at <= t)
+                            {
+                                var (_, to, from, data) = flying[i];
+                                flying.RemoveAt(i);
+                                if (to < 0) server.Receive("m" + from, data, data.Length, t);
+                                else if (!all[to].cut && !all[to].frozen) all[to].net.Receive(data, data.Length, t);
+                            }
+                        server.Tick(t);
+                        foreach (var (to, data) in server.outbox) Fly(-1, int.Parse(((string)to).Substring(1)), data);
+                        server.outbox.Clear();
+                    }
+                    if (until != null && until()) return;
+                }
             }
+
+            void Frame(int i, Machine m)
+            {
+                var c = m.net;
+                c.Tick(now);
+                if (c.setup != null && c.play == null) { m.pressed = 0; m.shownKos = m.hits = 0; m.digests.Clear(); c.Begin(SimWorld.Create(c.setup.ToConfig())); }
+                if (c.play == null || !c.go) return;
+                if (c.play.CanPlay)
+                {
+                    if (m.nudgeAt == c.play.tick) c.play.world.fighters[0].percent += 1;
+                    c.PlayTick(m.pressed < m.stopAt ? Gen(c.me, m.pressed) : InputFrame.Neutral, now);
+                    m.pressed++;
+                    foreach (var e in c.play.events) if (e.type == "ko") m.shownKos++; else if (e.type == "hit") m.hits++;
+                    if (c.play.digestTick >= 0) m.digests[c.play.digestTick] = c.play.digest;
+                    m.last = c.play.world;
+                }
+                else c.SendInputs(now);
+            }
+
+            // Everybody in one room, ready, and the match started by whoever is in charge.
+            public string Seat(NetMode mode, NetSetup s, Func<int, string> brings = null)
+            {
+                all[0].net.Create(mode, true);
+                Run(8, () => all[0].net.where == NetClient.Where.Room);
+                if (all[0].net.where != NetClient.Where.Room) return "no room was made (" + all[0].net.where + " " + all[0].net.error + all[0].net.refused + ")";
+                for (int i = 1; i < all.Count; i++) all[i].net.Join(all[0].net.code.ToLowerInvariant());
+                Run(8, () => all.TrueForAll(m => m.net.where == NetClient.Where.Room));
+                if (!all.TrueForAll(m => m.net.where == NetClient.Where.Room)) return "not everybody got into the room";
+                foreach (var m in all) m.net.mine.ready = true;
+                Run(3, () => all[0].net.seats.TrueForAll(x => x.pick.ready));
+                all[0].net.Start(s);
+                Run(6, () => all.TrueForAll(m => m.net.play != null));
+                return all.TrueForAll(m => m.net.play != null) ? null : "the match didn't start for everybody (" + all[0].net.error + ")";
+            }
+        }
+
+        static readonly string[] Cast = { "darwin", "kaiser", "echo", "duddud", "kroakus", "grudge", "briggs" };
+
+        static NetSetup TestSetup(int players, string[] squads = null)
+        {
+            var s = new NetSetup { seed = 12345, stageId = "arena_v2", stocks = 3, surge = true, supers = true, items = squads == null ? 2 : 0 };
+            for (int i = 0; i < players; i++)
+                s.players.Add(new NetSetup.Player { charId = squads == null ? Cast[i] : squads[i].Split(',')[0], squad = squads == null ? "" : squads[i] });
+            return s;
         }
 
         // Port p's k-th input: sticks and buttons that change every few ticks (always the same for the same p, k).
@@ -186,185 +272,241 @@ namespace BrawlCircuit.Tests
             return InputFrame.Make(lx, ly, 0, 0, buttons);
         }
 
-        static NetSetup TestSetup(int delay)
-        {
-            var s = new NetSetup { delay = delay, seed = 12345, stageId = GameData.Stages.ContainsKey("thefinalline") ? "thefinalline" : GameData.StageOrder[0], stocks = 3 };
-            s.players.Add(new NetSetup.Player { charId = GameData.Characters.ContainsKey("vanta") ? "vanta" : GameData.CharacterOrder[0] });
-            s.players.Add(new NetSetup.Player { charId = GameData.Characters.ContainsKey("brik") ? "brik" : GameData.CharacterOrder[1] });
-            return s;
-        }
-
-        // Both machines from connected to `ticks` played (or the time runs out). desyncAt: machine 1's copy is nudged
-        // at that tick. Returns the two worlds and peers.
-        static (SimWorld[] worlds, NetPeer[] peers, string err) Play(int ticks, int delay, Net net, int desyncAt = -1, double maxSeconds = 120)
-        {
-            double now = 0, dt = 1 / 60.0;
-            var peers = new[] { new NetPeer(true, now), new NetPeer(false, now) };
-            var worlds = new SimWorld[2];
-            var made = new int[2];
-            peers[0].HostStart(TestSetup(delay));
-            for (int frame = 0; now < maxSeconds; frame++)
-            {
-                now = frame * dt + (frame % 3) * 0.002; // (a little frame jitter)
-                for (int m = 0; m < 2; m++)
-                {
-                    var peer = peers[m];
-                    if (peer.TakeStarted(out var s)) worlds[m] = SimWorld.Create(s.ToConfig());
-                    if (worlds[m] != null && peer.inMatch && peer.lockstep.next < ticks)
-                    {
-                        // one tick a frame, two when behind (the game's catch-up)
-                        int run = peer.lockstep.RemoteLead > peer.lockstep.delay + 3 ? 2 : 1;
-                        for (int k = 0; k < run; k++)
-                        {
-                            if (peer.lockstep.NeedLocal) peer.AddLocalInput(Gen(peer.LocalPort, made[m]++), now);
-                            if (!peer.lockstep.Ready) break;
-                            int t = peer.lockstep.next;
-                            worlds[m].Step(peer.lockstep.Take());
-                            if (m == 1 && t == desyncAt) worlds[m].fighters[0].percent += 1;
-                            peer.AfterTick(t, worlds[m]);
-                        }
-                    }
-                    peer.Tick(now);
-                    net.Send(m, peer.outbox, now);
-                }
-                net.Deliver(peers, now);
-                if (worlds[0] != null && worlds[1] != null && peers[0].lockstep.next >= ticks && peers[1].lockstep.next >= ticks) break;
-            }
-            for (int m = 0; m < 2; m++)
-                if (worlds[m] == null || peers[m].lockstep.next < ticks)
-                    return (worlds, peers, "machine " + m + " only got to tick " + (peers[m].lockstep?.next ?? -1) + " of " + ticks);
-            return (worlds, peers, null);
-        }
-
         // The same match on one machine: tick t plays each port's (t - delay)th input (nothing before `delay`).
-        static SimWorld Offline(int ticks, int delay)
+        static SimWorld Offline(NetSetup s, int ticks, out int kos, out int hits)
         {
-            var w = SimWorld.Create(TestSetup(delay).ToConfig());
+            var w = SimWorld.Create(s.ToConfig());
+            kos = hits = 0;
             for (int t = 0; t < ticks; t++)
             {
-                var a = new InputFrame[2];
-                for (int p = 0; p < 2; p++) a[p] = t < delay ? InputFrame.Neutral : NetInput.RoundTrip(Gen(p, t - delay));
+                var a = new InputFrame[s.players.Count];
+                for (int p = 0; p < a.Length; p++) a[p] = t < s.delay ? InputFrame.Neutral : NetInput.RoundTrip(Gen(p, t - s.delay));
                 w.Step(a);
+                foreach (var e in w.events) if (e.type == "ko") kos++; else if (e.type == "hit") hits++;
             }
             return w;
         }
 
+        static string CopyPlaysOn()
+        {
+            for (int k = 0; k < Cast.Length; k++)
+            {
+                var cfg = new WorldConfig { stageId = "arena_v2", seed = 5u + (uint)k, stocks = 9, surge = true, supers = true, items = 2, hazards = true, skipCountdown = true };
+                for (int i = 0; i < 4; i++) cfg.players.Add(new PlayerConfig { charId = Cast[(k + i) % Cast.Length] });
+                var w = SimWorld.Create(cfg);
+                var cpu = new CpuController[4];
+                for (int i = 0; i < 4; i++) cpu[i] = new CpuController(i, 9, 31u * (uint)i + (uint)k);
+                SimWorld copy = null;
+                var kept = new List<InputFrame[]>();
+                for (int t = 0; t < 2400; t++)
+                {
+                    if (t % 40 == 0)
+                    {
+                        if (copy != null)
+                        {
+                            foreach (var a in kept) copy.Step(a);
+                            if (WorldHash.Of(copy) != WorldHash.Of(w)) return Cast[k] + "'s match, tick " + t + ": the copy went another way: " + WorldHash.FirstDifference(w, copy);
+                        }
+                        copy = w.Clone();
+                        kept.Clear();
+                    }
+                    if (w.phase == "gameover") break;
+                    var inp = new InputFrame[4];
+                    for (int i = 0; i < 4; i++) inp[i] = NetInput.RoundTrip(cpu[i].Think(w));
+                    kept.Add(inp);
+                    w.Step(inp);
+                }
+            }
+            return null;
+        }
+
         static string SameMatch()
         {
-            const int ticks = 1500, delay = 4;
-            var (worlds, peers, err) = Play(ticks, delay, new Net(11, 0.2, 0.01, 0.09));
+            const int ticks = 2400;
+            var t = new Table(4, 11, 0.12, 0.015, 0.075);
+            var err = t.Seat(NetMode.Teams, TestSetup(4));
             if (err != null) return err;
-            ulong a = WorldHash.Of(worlds[0]), b = WorldHash.Of(worlds[1]), c = WorldHash.Of(Offline(ticks, delay));
-            if (a != b) return "the two machines' matches differ after " + ticks + " ticks";
-            if (a != c) return "the online match differs from the same inputs played on one machine";
-            if (peers[0].desyncTick >= 0 || peers[1].desyncTick >= 0) return "a desync was reported where there was none";
-            bool moved = false, hurt = false;
-            foreach (var f in worlds[0].fighters)
+            var s = t.all[0].net.setup;
+            t.Run(90, () => t.all.TrueForAll(m => m.digests.ContainsKey(ticks)));
+            var off = Offline(s, ticks, out int kos, out int hits);
+            ulong right = Rollback.Digest(off);
+            for (int i = 0; i < 4; i++)
             {
-                moved |= Math.Abs(f.x) > 1;
-                hurt |= f.percent > 0;
+                var m = t.all[i];
+                if (!m.digests.TryGetValue(ticks, out ulong d)) return "machine " + i + " only got to tick " + (m.net.play?.tick ?? -1) + " (" + m.net.where + ")";
+                if (d != right) return "machine " + i + "'s match isn't the one the same inputs make on one machine";
+                if (m.net.apart) return "told that the match had come apart when it hadn't";
             }
-            if (!moved) return "nobody moved: the inputs never reached the fighters";
-            if (peers[0].rtt <= 0 || peers[1].rtt <= 0) return "no round trip measured";
-            // and the fingerprint tells different worlds apart
-            var w2 = worlds[0].Clone();
-            if (WorldHash.Of(w2) != a) return "a world's copy should fingerprint the same (" + WorldHash.FirstDifference(worlds[0], w2) + " differs)";
-            w2.fighters[1].x += 1e-9;
-            if (WorldHash.Of(w2) == a) return "a moved fighter should change the fingerprint";
+            if (hits < 5) return "hardly a hit landed (" + hits + "): this proves nothing";
+            var p = t.all[0].net.play;
+            if (p.rewinds < 50) return "it hardly ever went back (" + p.rewinds + "): the network wasn't bad enough to prove anything";
+            // what was shown: every knockout once, and the hits, give or take the last moments
+            for (int i = 0; i < 4; i++) if (Math.Abs(t.all[i].hits - hits) > hits * 0.15 + 3) return "machine " + i + " showed " + t.all[i].hits + " hits, " + hits + " landed";
+            for (int i = 1; i < 4; i++) if (Math.Abs(t.all[i].net.play.tick - p.tick) > 8) return "machines " + p.tick + " and " + t.all[i].net.play.tick + " ticks in: they've drifted apart";
+            if (s.players[0].team != 0 || s.players[1].team != 0 && s.players[2].team != 0 && s.players[3].team != 0) return "teams wrong";
             return null;
         }
 
-        static string Stalls()
+        static string SquadMatch()
         {
-            var net = new Net(5, 0, 0.01, 0.02);
-            const int delay = 3;
-            double now = 0;
-            var peers = new[] { new NetPeer(true, now), new NetPeer(false, now) };
-            var worlds = new SimWorld[2];
-            peers[0].HostStart(TestSetup(delay));
-            int cutAt = -1;
-            for (int frame = 0; frame < 300 + (int)((NetPeer.TimeOut + 2) * 60); frame++)
+            var t = new Table(2, 5, 0.05, 0.01, 0.03);
+            var err = t.Seat(NetMode.Squads, TestSetup(2, new[] { "darwin,echo,briggs", "kaiser,duddud,grudge" }));
+            if (err != null) return err;
+            var w = SimWorld.Create(t.all[0].net.setup.ToConfig());
+            if (w.fighters[0].stocks != 3) return "three fighters should be three stocks, not " + w.fighters[0].stocks;
+            var seen = new List<string> { w.fighters[0].charId };
+            for (int i = 0; i < 6000 && w.phase != "gameover"; i++)
             {
-                now = frame / 60.0;
-                if (frame == 300) { net.cut0 = true; cutAt = peers[0].lockstep.Have(0); }
-                for (int m = 0; m < 2; m++)
+                if (i % 900 == 899) { w.fighters[0].y = -9999; w.fighters[0].grounded = false; } // (off the bottom)
+                w.Step(new InputFrame[2]);
+                if (w.fighters[0].IsActive && w.fighters[0].charId != seen[seen.Count - 1]) seen.Add(w.fighters[0].charId);
+            }
+            if (string.Join(",", seen) != "darwin,echo,briggs") return "they came in as " + string.Join(",", seen);
+            if (w.phase != "gameover" || w.winner != 1) return "with all three down the match should be the other's";
+            t.Run(20, () => t.all.TrueForAll(m => m.digests.ContainsKey(600)));
+            if (!t.all[0].digests.TryGetValue(600, out var a) || !t.all[1].digests.TryGetValue(600, out var b) || a != b) return "the two machines' squads differ";
+            return null;
+        }
+
+        static string WalksOut()
+        {
+            var t = new Table(2, 8, 0.05, 0.01, 0.04);
+            t.Run(4, () => t.all.TrueForAll(m => m.net.where == NetClient.Where.Idle));
+            foreach (var m in t.all) m.net.Search(NetMode.Solo, true);
+            t.Run(8, () => t.all.TrueForAll(m => m.net.where == NetClient.Where.Room));
+            if (!t.all[0].net.quick || !t.all[0].net.ranked) return "two in the same search should be in a room together (" + t.all[0].net.where + " " + t.all[0].net.error + ")";
+            foreach (var m in t.all) m.net.mine.ready = true;
+            t.Run(2);
+            var boss = t.all.Find(m => m.net.Hosting);
+            boss.net.Start(TestSetup(2));
+            t.Run(6, () => t.all.TrueForAll(m => m.net.play != null && m.net.play.tick > 300));
+            if (t.all[0].net.play == null || t.all[0].net.setup.items != 0) return "a ranked match has no items";
+            var quits = t.all[1];
+            var stays = t.all[0];
+            quits.cut = true; // (the cable is out)
+            int seat = stays.net.me;
+            t.Run(25, () => stays.net.play != null && stays.net.play.Over);
+            if (stays.net.play == null || !stays.net.play.Over) return "the one who stayed should have won by now (" + stays.net.where + ", tick " + stays.net.play?.tick + ", certain " + stays.net.play?.Certain + ", gone " + string.Join("/", stays.net.play?.goneAt ?? new int[0]) + ", " + stays.net.play?.world.phase + ", stocks " + stays.net.play?.world.fighters[1 - seat].stocks + " " + stays.net.play?.world.fighters[1 - seat].state + ")";
+            var w = stays.net.play.world;
+            if (w.winner != seat) return "the winner is " + w.winner + ", not the one who stayed (" + seat + ")";
+            stays.net.Result(w.winner);
+            t.Run(6, () => stays.net.change != 0);
+            if (stays.net.change <= 0 || stays.net.rating[0] <= 1000 || stays.net.wins[0] != 1) return "the win should count (" + stays.net.change + ", " + stays.net.rating[0] + ")";
+            int low = int.MaxValue;
+            foreach (var e in t.ladder.all.Values) low = Math.Min(low, e.rating[0]);
+            if (low >= 1000) return "walking out should cost something";
+            stays.net.AskTop(NetMode.Solo);
+            t.Run(3, () => stays.net.top.Count > 0);
+            if (stays.net.top.Count != 2 || !stays.net.top.Exists(x => x.me)) return "the ladder's top should have both";
+            // a season later everyone is half way back to the middle
+            int was = stays.net.rating[0];
+            t.server.utc = () => DateTime.UtcNow.AddMonths(4);
+            t.Run(2);
+            if (stays.net.rating[0] != 1000 + (was - 1000) / 2 || stays.net.last[0] != was) return "a new season: " + was + " became " + stays.net.rating[0];
+            return null;
+        }
+
+        static string RoomsWork()
+        {
+            var t = new Table(4, 3, 0.1, 0.01, 0.03);
+            t.all[3].net.data = 78; // (other numbers: another version of the game)
+            t.all[0].net.Create(NetMode.Solo, true);
+            t.Run(4, () => t.all[0].net.where == NetClient.Where.Room);
+            t.Run(1);
+            string code = t.all[0].net.code;
+            if (!SessionCode.IsValid(code)) return "the code " + code;
+            if (!t.all[1].net.open.Exists(o => o.code == code && o.host == "P0")) return "an open room should be listed";
+            t.all[3].net.Join(code);
+            t.Run(2, () => t.all[3].net.error != "");
+            if (t.all[3].net.error != "version") return "another version should be turned away, not \"" + t.all[3].net.error + "\"";
+            t.all[1].net.Join("NOPE12");
+            t.Run(2, () => t.all[1].net.error != "");
+            if (t.all[1].net.error != "nocode") return "a wrong code: \"" + t.all[1].net.error + "\"";
+            t.all[1].net.Join(code);
+            t.Run(2, () => t.all[1].net.where == NetClient.Where.Room);
+            t.all[2].net.Join(code);
+            t.Run(2, () => t.all[2].net.error != "");
+            if (t.all[2].net.error != "full") return "a full room: \"" + t.all[2].net.error + "\"";
+            t.all[0].net.Start(TestSetup(2));
+            t.Run(2, () => t.all[0].net.error != "");
+            if (t.all[0].net.error != "waiting") return "nobody was ready: \"" + t.all[0].net.error + "\"";
+            t.all[0].net.SetMode(NetMode.Teams);
+            t.Run(1);
+            t.all[2].net.Join(code);
+            t.Run(2);
+            var seats = t.all[2].net.seats;
+            if (seats.Count != 3 || seats[0].team != 0 || seats[1].team != 0 || seats[2].team != 1) return "three in a team room, two red and one blue, expected";
+            t.all[1].net.SwapTeam();
+            t.Run(1);
+            if (seats[1].team != 1) return "changing teams did nothing";
+            t.all[0].net.Leave();
+            t.Run(1);
+            if (t.all[1].net.seats.Count != 2 || !t.all[1].net.Hosting) return "with the first one gone, the next is in charge";
+            t.all[1].net.Bye();
+            t.all[2].cut = true;
+            t.Run(GameServer.GoneAfter + 3);
+            if (t.server.Rooms != 0) return "an empty room should be gone";
+            return null;
+        }
+
+        static string CatchesApart()
+        {
+            var t = new Table(2, 21, 0.05, 0.005, 0.02);
+            t.all[1].nudgeAt = 200;
+            var err = t.Seat(NetMode.Solo, TestSetup(2));
+            if (err != null) return err;
+            t.Run(12, () => t.all.TrueForAll(m => m.net.apart));
+            return t.all.TrueForAll(m => m.net.apart) ? null : "nobody noticed";
+        }
+
+        static string RealSockets()
+        {
+            using var host = new UdpHost(new GameServer(null, "HERE", 4), 0);
+            using var a = new UdpLink();
+            using var b = new UdpLink();
+            var links = new[] { a, b };
+            var nets = new[] { new NetClient("the first one's own secret"), new NetClient("the second one's own secret") };
+            var to = new System.Net.IPEndPoint(System.Net.IPAddress.Loopback, host.port);
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            int stage = 0;
+            while (clock.Elapsed.TotalSeconds < 12)
+            {
+                double now = clock.Elapsed.TotalSeconds;
+                for (int i = 0; i < 2; i++)
                 {
-                    var peer = peers[m];
-                    if (peer.TakeStarted(out var s)) worlds[m] = SimWorld.Create(s.ToConfig());
-                    if (worlds[m] != null && peer.inMatch)
-                    {
-                        if (peer.lockstep.NeedLocal) peer.AddLocalInput(InputFrame.Neutral, now);
-                        if (peer.lockstep.Ready) worlds[m].Step(peer.lockstep.Take());
-                    }
-                    peer.Tick(now);
-                    net.Send(m, peer.outbox, now);
+                    while (links[i].Take(out var d, out int n, out _)) nets[i].Receive(d, n, now);
+                    nets[i].Tick(now);
+                    if (nets[i].setup != null && nets[i].play == null) nets[i].Begin(SimWorld.Create(nets[i].setup.ToConfig()));
+                    if (nets[i].play != null && nets[i].go) { if (nets[i].play.CanPlay) nets[i].PlayTick(Gen(i, nets[i].play.tick), now); else nets[i].SendInputs(now); }
+                    foreach (var d in nets[i].outbox) links[i].Send(d, to);
+                    nets[i].outbox.Clear();
                 }
-                net.Deliver(peers, now);
+                if (stage == 0 && nets[0].where == NetClient.Where.Idle) { nets[0].Create(NetMode.Solo, false); stage = 1; }
+                if (stage == 1 && nets[0].where == NetClient.Where.Room && nets[1].where == NetClient.Where.Idle) { nets[1].Join(nets[0].code); stage = 2; }
+                if (stage == 2 && nets[0].seats.Count == 2) { nets[0].mine.ready = nets[1].mine.ready = true; stage = 3; }
+                if (stage == 3 && nets[0].seats.TrueForAll(x => x.pick.ready)) { nets[0].Start(TestSetup(2)); stage = 4; }
+                if (nets[0].play != null && nets[1].play != null && nets[0].play.digestTick >= 180 && nets[1].play.digestTick >= 180)
+                    return nets[0].apart || nets[1].apart ? "the two matches differ" : null;
+                System.Threading.Thread.Sleep(4);
             }
-            int guest = peers[1].lockstep.next;
-            if (guest > cutAt + 1) return "the guest played tick " + (guest - 1) + " though the host's inputs stopped at " + cutAt;
-            if (peers[0].lockstep.next > guest + delay + 1) return "the host ran " + (peers[0].lockstep.next - guest) + " ticks ahead of the stalled guest";
-            if (!peers[1].TimedOut(now)) return "the guest should time out after " + NetPeer.TimeOut + " s of nothing";
-            if (peers[0].TimedOut(now)) return "the host still hears the guest";
-            return null;
+            return "stopped at stage " + stage + " (" + nets[0].where + ", " + nets[1].where + ", tick " + (nets[0].play?.tick ?? -1) + ") " + host.failed;
         }
 
-        static string ReadyAfterMatch()
+        static string RewindIsQuick()
         {
-            var net = new Net(9, 0, 0.01, 0.02);
-            double now = 0;
-            var peers = new[] { new NetPeer(true, now), new NetPeer(false, now) };
-            void Run(double seconds)
-            {
-                for (double end = now + seconds; now < end; now += 1 / 60.0)
-                {
-                    for (int m = 0; m < 2; m++)
-                    {
-                        peers[m].Tick(now);
-                        net.Send(m, peers[m].outbox, now);
-                    }
-                    net.Deliver(peers, now);
-                }
-            }
-            peers[0].mine.ready = peers[1].mine.ready = true;
-            Run(0.5);
-            if (peers[0].theirs == null || !peers[0].theirs.ready) return "the host never saw the guest READY";
-            peers[0].HostStart(TestSetup(3));
-            Run(0.5);
-            if (!peers[1].TakeStarted(out _) || !peers[1].inMatch) return "the guest never got the START";
-            peers[0].EndMatch(false); // (the host's results are done first; the guest's are still up)
-            peers[0].mine.ready = true;
-            Run(1);
-            if (peers[0].theirs.ready) return "the host still sees the guest READY from before the match";
-            peers[1].EndMatch(false);
-            peers[1].mine.ready = true;
-            Run(0.5);
-            if (!peers[0].theirs.ready) return "the guest's READY after the match never reached the host";
-            return null;
-        }
-
-        static string HashIsQuick()
-        {
-            var w = SimWorld.Create(TestSetup(3).ToConfig());
-            for (int t = 0; t < 400; t++) w.Step(new[] { Gen(0, t), Gen(1, t) });
-            WorldHash.Of(w);
+            var cfg = TestSetup(4).ToConfig();
+            var w = SimWorld.Create(cfg);
+            for (int t = 0; t < 1200; t++) { var a = new InputFrame[4]; for (int p = 0; p < 4; p++) a[p] = Gen(p, t); w.Step(a); }
             var sw = System.Diagnostics.Stopwatch.StartNew();
-            for (int i = 0; i < 20; i++) WorldHash.Of(w);
-            double ms = sw.Elapsed.TotalMilliseconds / 20;
-            return ms < 15 ? null : "a fingerprint took " + ms.ToString("0.0") + " ms (once a second in a match)";
-        }
-
-        static string CatchesDesync()
-        {
-            const int at = 400;
-            var (_, peers, err) = Play(900, 3, new Net(21, 0.1, 0.01, 0.05), at);
-            if (err != null) return err;
-            foreach (var p in peers)
+            const int times = 60;
+            for (int k = 0; k < times; k++)
             {
-                if (p.desyncTick < 0) return "machine " + p.LocalPort + " never saw the matches part";
-                if (p.desyncTick < at || p.desyncTick > at + 2 * NetPeer.HashEvery) return "seen at tick " + p.desyncTick + ", nudged at " + at;
+                var c = w.Clone();
+                for (int t = 0; t < 10; t++) { c.Clone(); var a = new InputFrame[4]; for (int p = 0; p < 4; p++) a[p] = Gen(p, 1200 + k * 10 + t); c.Step(a); }
             }
-            return null;
+            double ms = sw.Elapsed.TotalMilliseconds / times;
+            Console.WriteLine($"       (back ten ticks: {ms:0.00} ms)");
+            return ms > 8 ? $"{ms:0.0} ms" : null;
         }
     }
 }

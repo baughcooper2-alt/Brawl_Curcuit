@@ -127,6 +127,7 @@ namespace BrawlCircuit.Sim
         public bool tapJump;
         public bool cStickTilt; // the right stick (C-stick) does tilt attacks on the ground instead of smash attacks
         public int team = -1;   // team battle: the team (0 red, 1 blue, 2 green, 3 yellow); -1: solo, on a team of their own
+        public string squad;    // SQUADS: who they bring, in order ("darwin,echo,briggs"; charId is the first): each stock lost sends in the next
         public string charm;    // the Knight's charm (CharacterDef.charms id; null: none)
         // Story mode (Sim/Story/StoryMatch.cs):
         public int stocks;          // their own stocks (0: the world's)
@@ -1293,6 +1294,11 @@ namespace BrawlCircuit.Sim
                     cStickTilt = p.cStickTilt, charm = def.Charm(p.charm) != null ? p.charm : null,
                     endless = p.endless, compacted = p.compacted, size = p.size > 0 ? p.size : 1, hp = p.hp, hpMax = p.hp, poise = p.poise, percent = p.startDamage, statPercent = p.startDamage,
                 };
+                if (!string.IsNullOrEmpty(p.squad))
+                {
+                    f.squad = p.squad.Split(',');
+                    if (!w.timeBattle) f.stocks = f.squad.Length;
+                }
                 if (p.team >= 0)
                 {
                     f.team = p.team; // (solo, everyone's team is their own port: hits, projectiles and traps skip only themselves)
@@ -1659,6 +1665,7 @@ namespace BrawlCircuit.Sim
         {
             var stage = Stage;
             if (!endless && !TimeScoring && !f.endless && !BossFell(f)) f.stocks--;
+            if (f.squad != null) f.squadAt++;
             if (f.stocks <= 0 && f.outAt < 0) f.outAt = frame;
             f.stats.falls++;
             if (f.lastHitBy < 0 || f.lastHitBy == f.port) f.stats.selfDestructs++; // nobody put them there
@@ -1718,11 +1725,35 @@ namespace BrawlCircuit.Sim
             f.shieldHP = Mech.SHIELD_MAX;
             f.lastHitBy = -1;
             f.ledgeFresh = true;
+            if (f.squad != null && f.squadAt > 0) NextInSquad(f);
             ClearStatus(f);
             f.RefreshAirResources();
             f.invincible = (int)Mech.RESPAWN_INVINCIBLE;
             f.EnterStateDeferred(FState.RESPAWN);
             events.Add(new SimEvent { type = "respawn", port = f.port, x = f.x, y = f.y });
+        }
+
+        // SQUADS: the next one they brought comes in where the last went out (ClearStatus then fills up his meters).
+        static void NextInSquad(Fighter f)
+        {
+            string id = f.squad[System.Math.Min(f.squadAt, f.squad.Length - 1)];
+            if (!GameData.Characters.TryGetValue(id, out var def) || def.duo != null) return;
+            f.baseChar = f.charId = def.id;
+            f.ammo = new double[def.shots.Count];
+            for (int i = 0; i < f.ammo.Length; i++) f.ammo[i] = 100;
+            f.staleQueue.Clear();
+        }
+
+        // A player who has left an online match: out of it, wherever they stand (between ticks, the same tick on every machine).
+        public void Forfeit(int port)
+        {
+            if (port < 0 || port >= fighters.Count || phase == "gameover") return;
+            var f = fighters[port];
+            f.endless = false;
+            f.stocks = System.Math.Min(f.stocks, 1);
+            if (f.IsActive) { f.lastHitBy = -1; KoFighter(f); }
+            f.stocks = 0;
+            if (f.outAt < 0) f.outAt = frame;
         }
 
         // Jostling (Smash's grounded body push). Fighters standing on the ground are solid to each other: a runner meeting

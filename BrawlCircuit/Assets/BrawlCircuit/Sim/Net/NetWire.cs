@@ -1,12 +1,13 @@
 // =============================================================================
-// NetWire.cs - the bytes of an online game's packets (Sim/Net/NetPeer.cs sends them, Runtime/Net/NetLink.cs carries
-// them over UDP). Every packet: 'B' 'C', the protocol version, its type, then its fields, little-endian.
-//   HELLO / HELLO_ACK   finding each other (Runtime/Net/OnlineSession.cs): the session code, a nonce
-//   LOBBY               a player's picks in the lobby (NetPick), sent over and over
-//   PING / PONG         the round trip (it sets the input delay)
-//   START / START_ACK   the host starts a match (NetSetup), resent until the guest has it
-//   INPUT               a player's inputs for the ticks the other may not have yet, their acks, the last state hash
-//   LEAVE_MATCH / BYE   out of the match / out of the game
+// NetWire.cs - the bytes of the online game's packets. NetClient (the game's side) and GameServer (the server's) write and
+// read them, UdpLink carries them. Every packet: 'B' 'C', the protocol version, its type, then its fields, little-endian.
+//   HELLO / WELCOME    who this is; the session number every later packet carries, and their ranks
+//   ASK / STATE        the game: its picks and what it wants next (one numbered request, until the server has done it);
+//                      the server: the room, the search or the open rooms, over and over
+//   INPUT / FRAME      a match: what this player pressed; what everybody pressed, who has gone, who is ahead
+//   FIND / FOUND       which servers there are on this network
+//   BYE                gone
+// A packet lost costs nothing: everything is sent again until the other side says it has it.
 // =============================================================================
 using System;
 using System.Collections.Generic;
@@ -16,9 +17,8 @@ namespace BrawlCircuit.Sim
 {
     public static class NetMsg
     {
-        public const byte Version = 5; // (a game whose packets differ: bump it, and data/online.json's version with it)
-        public const byte Hello = 1, HelloAck = 2, Lobby = 10, Ping = 11, Pong = 12, Start = 20, StartAck = 21, Input = 30,
-                          LeaveMatch = 40, Bye = 50;
+        public const byte Version = 6; // (a game whose packets differ: bump it)
+        public const byte Hello = 1, Welcome = 2, Ask = 3, State = 4, Input = 5, Frame = 6, Find = 7, Found = 8, Bye = 9;
 
         public static NetWriter Begin(byte type)
         {
@@ -175,45 +175,90 @@ namespace BrawlCircuit.Sim
         }
     }
 
-    // One player's picks in the online lobby. The host's also carry the stage and a line about the rules.
+    // What a player brings: their fighter (or three, in squads) and its look, and how they play.
     public sealed class NetPick
     {
-        public string charId = "sassy"; // or "random": the host rolls one at the start
-        public int skin, skin2;
+        public string fighters = "";    // "darwin", or "darwin,echo,briggs"
+        public string skins = "";       // "0", or "0,2,1": SkinTable's numbers
         public bool tapJump, cStickTilt, ready;
-        public ulong dataHash;          // the game data's fingerprint (OnlineSession.DataHash): different files, likely out of sync
-        public string stage = "";       // host: the stage choice ("random", "<id>", "<id>@bf")
-        public bool platforms;          // host: the PLATFORMS switch
-        public string rules = "";       // host: e.g. "3 STOCKS" (shown to the guest)
+        public string stage = "";       // the one in charge's: "random", or "<id>", "<id>:<layout>"
+        public string rules = "";       // ...and a line about their rules, for the others to read
 
         public void Write(NetWriter w)
         {
-            w.Str(charId);
-            w.U8(skin);
-            w.U8(skin2);
+            w.Str(fighters);
+            w.Str(skins);
             w.Bool(tapJump);
             w.Bool(cStickTilt);
             w.Bool(ready);
-            w.U64(dataHash);
             w.Str(stage);
-            w.Bool(platforms);
             w.Str(rules);
         }
 
         public static NetPick Read(ref NetReader r) => new NetPick
         {
-            charId = r.Str(), skin = r.U8(), skin2 = r.U8(), tapJump = r.Bool(), cStickTilt = r.Bool(), ready = r.Bool(),
-            dataHash = r.U64(), stage = r.Str(), platforms = r.Bool(), rules = r.Str(),
+            fighters = Net.Plain(r.Str(), 64), skins = Net.Plain(r.Str(), 24), tapJump = r.Bool(), cStickTilt = r.Bool(), ready = r.Bool(),
+            stage = Net.Plain(r.Str(), 40), rules = Net.Plain(r.Str(), 60),
         };
-
-        public NetPick Copy() => (NetPick)MemberwiseClone();
     }
 
-    // A match as the host started it: everything both machines need to build the same world.
+    // The kinds of match, in the order the menu has them.
+    public enum NetMode { Solo, Teams, Squads, TeamSquads }
+
+    public static class Net
+    {
+        public const int SquadSize = 3;
+        public static int Players(NetMode m) => m == NetMode.Teams || m == NetMode.TeamSquads ? 4 : 2;
+        public static bool Teams(NetMode m) => m == NetMode.Teams || m == NetMode.TeamSquads;
+        public static bool Squads(NetMode m) => m == NetMode.Squads || m == NetMode.TeamSquads;
+
+        // Text from another machine, made safe to show: letters, digits and a few signs, no longer than `max`.
+        public static string Plain(string s, int max)
+        {
+            var sb = new StringBuilder();
+            foreach (char c in s ?? "")
+            {
+                if (sb.Length >= max) break;
+                if (c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || " _-.,:%'".IndexOf(c) >= 0) sb.Append(c);
+            }
+            return sb.ToString();
+        }
+
+        public static string Name(string s)
+        {
+            string n = Plain(s, 12).Trim().ToUpperInvariant();
+            return n.Length > 0 ? n : "PLAYER";
+        }
+
+        // The ladder: a rating is a number round 1000, and these are its rungs.
+        public static readonly string[] Ranks = { "SPARK", "COPPER", "SILVER", "GOLD", "VOLT", "GRAND CIRCUIT" };
+        static readonly int[] From = { 0, 950, 1050, 1150, 1300, 1450 };
+        public static int Rank(int rating)
+        {
+            int r = 0;
+            while (r + 1 < From.Length && rating >= From[r + 1]) r++;
+            return r;
+        }
+        // How far up its rung a rating is, 0..1.
+        public static double Rung(int rating)
+        {
+            int r = Rank(rating);
+            if (r == From.Length - 1) return 1;
+            int lo = r == 0 ? 800 : From[r];
+            return Math.Max(0, Math.Min(1, (rating - lo) / (double)(From[r + 1] - lo)));
+        }
+
+        // A season is a quarter of a year; the first is January to March 2027.
+        public static int Season(DateTime utc) => (utc.Year - 2027) * 4 + (utc.Month - 1) / 3 + 1;
+        public static DateTime SeasonEnds(int season) => new DateTime(2027, 1, 1, 0, 0, 0, DateTimeKind.Utc).AddMonths(season * 3);
+        public static string SeasonName(int season) => season <= 0 ? "PRESEASON" : "SEASON " + season;
+    }
+
+    // A match as it was started: everything every machine needs to build the same world.
     public sealed class NetSetup
     {
-        public int match;    // its number in this session (1, 2...): old packets are told apart by it
-        public int delay;    // input delay in ticks (Lockstep)
+        public int match;    // its number in this room (1, 2...): old packets are told apart by it
+        public int delay;    // ticks between pressing and playing (Rollback)
         public uint seed;
         public string stageId = "", layout = "";
         public bool battlefield, platforms, flat, hazards;
@@ -225,9 +270,9 @@ namespace BrawlCircuit.Sim
 
         public sealed class Player
         {
-            public string charId;
+            public string name = "", charId = "", squad = "", skins = "";
+            public int team = -1;
             public bool tapJump, cStickTilt;
-            public int skin, skin2;
         }
 
         public void Write(NetWriter w)
@@ -253,11 +298,13 @@ namespace BrawlCircuit.Sim
             w.U8(players.Count);
             foreach (var p in players)
             {
+                w.Str(p.name);
                 w.Str(p.charId);
+                w.Str(p.squad);
+                w.Str(p.skins);
+                w.U8(p.team + 1);
                 w.Bool(p.tapJump);
                 w.Bool(p.cStickTilt);
-                w.U8(p.skin);
-                w.U8(p.skin2);
             }
         }
 
@@ -271,11 +318,27 @@ namespace BrawlCircuit.Sim
             };
             int n = Math.Min(r.U8(), 8);
             for (int i = 0; i < n; i++)
-                s.players.Add(new Player { charId = r.Str(), tapJump = r.Bool(), cStickTilt = r.Bool(), skin = r.U8(), skin2 = r.U8() });
+                s.players.Add(new Player { name = Net.Name(r.Str()), charId = r.Str(), squad = r.Str(), skins = Net.Plain(r.Str(), 24), team = r.U8() - 1, tapJump = r.Bool(), cStickTilt = r.Bool() });
             return s;
         }
 
-        // The world both machines build (solo battle: everyone on a team of their own).
+        // Can this machine play it: does it have every fighter and the stage, are the numbers sane? (It comes from someone else's.)
+        public bool Playable()
+        {
+            if (players.Count < 2 || players.Count > 4 || !GameData.Stages.ContainsKey(stageId)) return false;
+            if (stocks < 1 || stocks > 99 || timeLimit < 0 || timeLimit > 3600 || delay > 8 || !(surgeRate > 0 && surgeRate <= 10) || !(launchRate > 0 && launchRate <= 10)) return false;
+            foreach (var p in players)
+            {
+                if (!GameData.Characters.ContainsKey(p.charId) || p.team > 3) return false;
+                if (p.squad.Length == 0) continue;
+                var ids = p.squad.Split(',');
+                if (ids.Length > 5 || ids[0] != p.charId) return false;
+                foreach (var id in ids) if (!GameData.Characters.TryGetValue(id, out var d) || d.duo != null) return false;
+            }
+            return true;
+        }
+
+        // The world every machine builds.
         public WorldConfig ToConfig()
         {
             var cfg = new WorldConfig
@@ -284,7 +347,7 @@ namespace BrawlCircuit.Sim
                 timeBattle = timeBattle, timeLimit = timeLimit, surge = surge, surgeRate = surgeRate, launchRate = launchRate,
                 movement = movement, supers = supers,
             };
-            foreach (var p in players) cfg.players.Add(new PlayerConfig { charId = p.charId, tapJump = p.tapJump, cStickTilt = p.cStickTilt });
+            foreach (var p in players) cfg.players.Add(new PlayerConfig { charId = p.charId, squad = p.squad.Length > 0 ? p.squad : null, team = p.team, tapJump = p.tapJump, cStickTilt = p.cStickTilt });
             return cfg;
         }
     }

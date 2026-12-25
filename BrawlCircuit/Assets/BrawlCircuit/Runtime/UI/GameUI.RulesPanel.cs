@@ -2,7 +2,7 @@
 // GameUI.RulesPanel.cs - the match's rules in the broadcast look, in two places with the same rows:
 //   * LOCAL PLAY: over the character select once everyone's ready (the stage card's RULES plate, RB or R): the rule set in
 //     use (RulePresets.Current), which the next match plays by. NEW SET copies it, DELETE SET (pressed twice) removes it.
-//   * ONLINE > PREFERRED RULES: the rules this player would like online (RulePresets.Online), apart from the local ones.
+//   * ONLINE > RULES: what a match this player is in charge of is played by (RulePresets.Online), apart from the local ones.
 // Every change is kept at once. A rule that does nothing with the others as they are (stocks in a time battle, the meter's
 // speed with it off) is dimmed and takes no focus.
 // =============================================================================
@@ -14,9 +14,6 @@ namespace BrawlCircuit
     {
         bool pickRules, pickRulesClick; // the rules are open over the character select; the stage card's RULES was clicked
         bool rulesSure;                 // DELETE SET was pressed once
-        int onlineTab;
-        static readonly int[] OnlineTabIds = { 0, 1 };
-        static readonly string[] OnlineTabs = { "FIND MATCH", "PREFERRED RULES" };
 
         // R on the keyboard, RB on a controller (its colour button does nothing once ready).
         static bool RulesPressed(PickHand h) =>
@@ -131,7 +128,7 @@ namespace BrawlCircuit
             if (RulesButton("ruDone", new Rect(row.x + (bw + 20) * 2, by, bw, 66), "DONE", true)) { HubSfx("menu_back"); ClosePickRules(); }
         }
 
-        // ONLINE > PREFERRED RULES.
+        // ONLINE > RULES.
         void DrawOnlineRules()
         {
             var row = new Rect(PageX + 10, 262, PageW - 20, 50);

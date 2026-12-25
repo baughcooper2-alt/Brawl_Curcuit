@@ -315,7 +315,7 @@ namespace BrawlCircuit
             }
 
             // the words
-            var plate = new Rect(210, 794, 1500, 206);
+            var plate = new Rect(210, 750, 1500, 206);
             bool here = OnLeft(line.who, line.copy);
             var col = line.copy ? Hex("#B45CFF") : FighterMarks("bcsn", line.who, LCobalt).stripe;
             Slant(new Rect(plate.x + 12, plate.y + 14, plate.width, plate.height), CardLean, new Color(0, 0.02f, 0.08f, 0.5f));
@@ -333,7 +333,7 @@ namespace BrawlCircuit
             HBody(new Rect(plate.x + 74, plate.y + 38, plate.width - 148, plate.height - 50), line.words.Substring(0, shown) + "<color=#00000000>" + line.words.Substring(shown) + "</color>", 46, ink);
             bool whole = shown >= line.words.Length;
             if (whole && (calm || Mathf.Repeat(now, 0.9f) < 0.6f))
-                KeyLine(new Rect(plate.xMax - 190, plate.yMax - 58, 130, 44), 36, UsePadGlyphs ? hintPad : null, LAmber, ("A", ""));
+                HTex(new Rect(plate.xMax - 120, plate.yMax - 60, 44, 44), KitIcon("play", true), LAmber, ScaleMode.ScaleToFit);
             if (HubItem("talk", new Rect(0, 0, HW, HH - 100)))
             {
                 if (!whole) talkSince = -999;

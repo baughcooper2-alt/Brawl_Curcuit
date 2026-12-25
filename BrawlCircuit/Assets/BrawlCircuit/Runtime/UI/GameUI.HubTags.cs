@@ -22,6 +22,8 @@ namespace BrawlCircuit
             public int idx;      // the list's focus: 0 NO NAME, 1.. the names, last + NEW NAME
             public int key;      // the on-screen keyboard's focus (KeyRows)
             public string text = "";
+            public int max = NameTags.MaxLen; // letters at most
+            public bool colon;   // an address: "!" is ":"
         }
 
         readonly TagMenu[] tagMenus = { new TagMenu(), new TagMenu(), new TagMenu(), new TagMenu() };
@@ -145,6 +147,7 @@ namespace BrawlCircuit
                 for (int d = 0; d <= 9; d++)
                     if (kb[d == 0 ? Key.Digit0 : Key.Digit1 + (d - 1)].wasPressedThisFrame) TagType(m, (char)('0' + d));
                 if (kb.spaceKey.wasPressedThisFrame) TagType(m, ' ');
+                if (m.colon && kb.semicolonKey.wasPressedThisFrame) TagType(m, ':');
                 if (kb.minusKey.wasPressedThisFrame) TagType(m, '-');
                 if (kb.periodKey.wasPressedThisFrame) TagType(m, '.');
                 if (kb.backspaceKey.wasPressedThisFrame && m.text.Length > 0) m.text = m.text.Substring(0, m.text.Length - 1);
@@ -174,7 +177,8 @@ namespace BrawlCircuit
 
         static void TagType(TagMenu m, char c)
         {
-            if (m.text.Length >= NameTags.MaxLen) return;
+            if (m.text.Length >= m.max) return;
+            if (m.colon && c == '!') c = ':';
             if (c == ' ' && (m.text.Length == 0 || m.text[m.text.Length - 1] == ' ')) return; // (no leading or double spaces)
             m.text += c;
         }
@@ -270,7 +274,7 @@ namespace BrawlCircuit
             {
                 bool letter = i < letters;
                 var kr = letter ? new Rect(r.x + i % KeyCols * kw, r.y + i / KeyCols * kh, kw - 6, kh - 6) : new Rect(r.x + (i - letters) * aw, r.y + (rows - 1) * kh, aw - 6, kh - 6);
-                string label = !letter ? KeyActions[i - letters] : NameTags.Keys[i] == ' ' ? "␣" : NameTags.Keys[i].ToString();
+                string label = !letter ? KeyActions[i - letters] : NameTags.Keys[i] == ' ' ? "␣" : m.colon && NameTags.Keys[i] == '!' ? ":" : NameTags.Keys[i].ToString();
                 bool on = i == m.key;
                 Fill(kr, on ? LAmber : new Color(1, 1, 1, 0.08f));
                 HText(kr, label, size, on ? TileInk : Color.white, TextAnchor.MiddleCenter, false);

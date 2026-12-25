@@ -340,7 +340,7 @@ namespace BrawlCircuit
         string ResKey(int port)
         {
             int humans = 0;
-            foreach (var p in game.players) if (p.control != "cpu") humans++;
+            foreach (var p in game.players) if (p.control != "cpu" && p.control != "net") humans++;
             string control = port < game.players.Count ? game.players[port].control : "";
             if (humans <= 1) return UsePadGlyphs ? RoleKey("a").text : "ENTER";
             return control == "kbA" ? "ENTER" : control == "kbB" ? "COMMA" : RoleKey("a", PadOf(control)).text;

@@ -89,46 +89,6 @@ namespace BrawlCircuit
             if (ModeTile("homerun", "home-run", "HOME-RUN", 2, 3)) HubGo(Screen.HubHomeRun);
         }
 
-        int onlineMode;
-        static readonly string[] OnlineModes = { "SOLO", "TEAMS", "SQUADS", "TEAM SQUADS" };
-        static readonly string[] OnlineIcons = { "solo", "teams", "squads", "team-squads" };
-
-        void DrawHubOnline()
-        {
-            PageShade();
-            onlineTab = TabStrip(new Rect(PageX, 176, PageW, 68), "otab", OnlineTabIds, OnlineTabs, onlineTab);
-            if (onlineTab == 1) { DrawOnlineRules(); return; }
-            for (int i = 0; i < 4; i++)
-            {
-                string id = "online" + i;
-                var r = new Rect(PageX + 16 + i % 2 * 534, 276 + i / 2 * 240, 514, 216);
-                bool press = HubItem(id, r), chosen = onlineMode == i;
-                float f = LFocusAmt(id);
-                int mode = i;
-                ScaledAbout(r.center, Mathf.Lerp(1, 1.02f, f) * HubSquish(id), () =>
-                {
-                    CustPlate(r, f, TileLean);
-                    var block = new Rect(r.x, r.y, 170, r.height);
-                    Slant(block, TileLean, chosen ? LAmber : LCobalt);
-                    HTex(new Rect(block.center.x - 52, block.center.y - 52, 104, 104), KitIcon(OnlineIcons[mode], true), chosen ? TileInk : Color.white, ScaleMode.ScaleToFit);
-                    FitText(new Rect(r.x + 196, r.y, r.width - 230, r.height), OnlineModes[mode], 72, Color.white, TextAnchor.MiddleLeft);
-                    if (chosen) CustCheck(new Rect(r.xMax - 82, r.y + 16, 64, 40));
-                });
-                if (press) { onlineMode = i; HubSfx("menu_select"); }
-            }
-            const string find = "find";
-            var b = new Rect(PageX + 16, 764, PageW - 32, 146);
-            bool go = HubItem(find, b);
-            float ff = LFocusAmt(find);
-            ScaledAbout(b.center, Mathf.Lerp(1, 1.012f, ff) * HubSquish(find), () =>
-            {
-                CustPlate(b, ff, CardLean);
-                HText(b, "FIND MATCH", 84, Color.white);
-                SoonChip(new Rect(b.xMax - 190, b.center.y - 25, 132, 50));
-            });
-            if (go) { HubSfx("error", 0.6f); Soon("Online play"); }
-        }
-
         // ---------------------------------------------------------------- the fighters
 
         string customId;

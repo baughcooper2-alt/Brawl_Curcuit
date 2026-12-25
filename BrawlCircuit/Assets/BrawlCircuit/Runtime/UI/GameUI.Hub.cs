@@ -268,6 +268,7 @@ namespace BrawlCircuit
                     return;
                 case Screen.HubStats when RepCard: CloseReplayCard(); HubSfx("menu_back", 0.6f); return;
                 case Screen.HubArcade when ArcBack(): return;
+                case Screen.HubOnline when OnlineBackStep(): HubSfx("menu_back", 0.6f); return;
                 case Screen.HubStory when StoryBack(): return;
                 case Screen.HubStory: HubGo(Screen.HubPlay, -1); break;
                 case Screen.HubArcade: case Screen.HubHomeRun: HubGo(Screen.HubTraining, -1); break;
@@ -297,6 +298,7 @@ namespace BrawlCircuit
             HubPedestals();
             if (screen == Screen.HubPick && !pickRules) return TickPick(); // (its rules, open, work as a page does)
             if (screen == Screen.HubControls && mapName.typing) { TickRename(); return false; } // (letters are for the name)
+            if (screen == Screen.HubOnline && netTyped != Typed.Nothing) { TickOnlineTyping(); return false; }
 
             var (dir, confirm, back) = MenuInputAll();
             if (dir != Vector2Int.zero || confirm || back) hubMouse = false;
@@ -434,7 +436,7 @@ namespace BrawlCircuit
         // The fighter beside a page's column: STATS' most played one, else home's.
         void DrawPageFighter()
         {
-            string who = screen == Screen.HubStats && statsTop != null ? statsTop : screen == Screen.HubArcade || screen == Screen.HubHomeRun ? ModeFighter() : HomeFighter();
+            string who = screen == Screen.HubStats && statsTop != null ? statsTop : OnlineRoom ? OnlineTeam()[0] : screen == Screen.HubArcade || screen == Screen.HubHomeRun ? ModeFighter() : HomeFighter();
             if (who == null) return;
             LPreview(3, who, 1, new Rect(40, 240, 660, 800), 0);
             LFidget(3, who);
@@ -462,7 +464,7 @@ namespace BrawlCircuit
                 else GUI.DrawTexture(new Rect(0, 0, UnityEngine.Screen.width, UnityEngine.Screen.height), Tex(HNavy));
             }
             HubCanvas();
-            hubModal = LessonOffer || ArcPanel || StoryLost || RepCard;
+            hubModal = LessonOffer || ArcPanel || StoryLost || RepCard || OnlineModal;
             // the screen change: the page slides the last HubSlideX px in (eased out) while the stadium over it fades away
             float u = Mathf.Clamp01((Time.unscaledTime - hubGoT) / HubSlide);
             float ease = 1 - (1 - u) * (1 - u) * (1 - u);
@@ -522,21 +524,21 @@ namespace BrawlCircuit
         void HubChrome()
         {
             // the lobby's header: the logo, the top nav and the player chip; SELECT FIGHTER on the character select
-            if (screen == Screen.HubPick) LPickHeader(); else if (!ArcFull) LNav(); // (GameUI.Lobby.cs)
+            if (screen == Screen.HubPick) LPickHeader(); else if (!ArcFull && !OnlineRoom) LNav(); // (GameUI.Lobby.cs)
 
             var foot = new Rect(0, HH - 100, 1024, 100);
             KitDraw(foot, "footer-left");
             bool pads = UsePadGlyphs;
             float x = 56, y = foot.y + 24;
             bool onPick = screen == Screen.HubPick && !pickRules;
-            x = HubPrompt(x, y, "a", pads ? null : "ENTER", onPick ? "CONFIRM" : "SELECT");
-            if (screen != Screen.HubMain) x = HubPrompt(x + 30, y, "b", pads ? null : "ESC", onPick ? "CANCEL" : "BACK");
+            x = HubPrompt(x, y, "a", pads ? null : "ENTER", talk != null ? "NEXT" : onPick ? "CONFIRM" : "SELECT");
+            if (screen != Screen.HubMain) x = HubPrompt(x + 30, y, "b", pads ? null : "ESC", talk != null ? "SKIP" : onPick ? "CANCEL" : "BACK");
             if (screen == Screen.HubCustom)
             {
                 HTex(new Rect(x + 24, y + 2, 3, 52), Tex(Color.white), HMuted);
                 HText(new Rect(x + 44, y, 340, 56), pads ? RoleKey("lb").text + " / " + RoleKey("rb").text + "  ROTATE" : "Q / E  ROTATE", 38, Color.white, TextAnchor.MiddleLeft);
             }
-            if (onPick || pickRules || screen == Screen.HubSettings || (screen == Screen.HubOnline && onlineTab == 1) || (ReplayTab && repFiles != null && repFiles.Count > RepRows))
+            if (onPick || pickRules || screen == Screen.HubSettings || (screen == Screen.HubOnline && onlineTab == OnlineRulesTab && !OnlineRoom) || (ReplayTab && repFiles != null && repFiles.Count > RepRows))
             {
                 HTex(new Rect(x + 24, y + 2, 3, 52), Tex(Color.white), HMuted);
                 HTex(new Rect(x + 44, y + 6, 44, 44), KitIcon("arrow-left", true), Color.white, ScaleMode.ScaleToFit);
@@ -599,10 +601,11 @@ namespace BrawlCircuit
         {
             if (game.HomeRunNow != null) return; // (nobody was fought)
             if (w == null || w.fighters.Count == 0 || game.players.Count == 0 || quickFrom) return; // (not QUICK PLAY's test matches)
-            var me = w.fighters[0];
-            bool win = w.winner == 0 || (w.winnerTeam >= 0 && game.teamBattle && game.players[0].team == w.winnerTeam);
+            int seat = game.Online ? Mathf.Min(game.OnlineSeat, w.fighters.Count - 1) : 0; // (online, player 1 may be someone else)
+            var me = w.fighters[seat];
+            bool win = w.winner == seat || (w.winnerTeam >= 0 && game.teamBattle && game.players[seat].team == w.winnerTeam);
             var s = Stats();
-            var m = new HubMatch { mode = game.training ? "TRAINING" : "BRAWL", fighter = me.baseChar ?? me.charId, win = win, kos = me.stats.kos };
+            var m = new HubMatch { mode = game.Online ? "ONLINE" : game.training ? "TRAINING" : "BRAWL", fighter = me.baseChar ?? me.charId, win = win, kos = me.stats.kos };
             AddMastery(m); // (before it joins the list: an old save's mastery is counted from the list)
             s.matches.Add(m);
             if (s.matches.Count > 2000) s.matches.RemoveRange(0, s.matches.Count - 2000);

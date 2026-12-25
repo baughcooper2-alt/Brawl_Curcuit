@@ -29,6 +29,7 @@ namespace BrawlCircuit
         {
             var r = new Rolled();
             string stage = stageId;
+            if (online != null) { r.stage = stageId; r.bf = stageBf; r.chars.AddRange(OnlineCast()); return r; }
             if (!training && GameData.TrainingStageOrder.Contains(stage) && GameData.StageOrder.Count > 0) stage = GameData.StageOrder[0]; // (a training stage outside training)
             if (stage == "random") // (RANDOM: any tile the SHOW filter shows, a Battlefield form as likely as any)
             {
@@ -85,8 +86,8 @@ namespace BrawlCircuit
             foreach (var id in r.chars) ModelLibrary.Props(id, jobs);
             ProjectilesView.Files(r.chars, jobs);
             EffectsView.Files(r.chars, jobs);
-            if (Rules.hazards) EffectsView.HazardFiles(jobs);
-            if (Rules.items > 0) EffectsView.ItemFiles(jobs);
+            if (online != null ? online.hazards : Rules.hazards) EffectsView.HazardFiles(jobs);
+            if (online != null ? online.items > 0 : Rules.items > 0) EffectsView.ItemFiles(jobs);
             BreakerScenes.Files(r.chars, jobs);
             var seen = new HashSet<string>();
             jobs.RemoveAll(j => !seen.Add(j.path) || !System.IO.File.Exists(j.path));

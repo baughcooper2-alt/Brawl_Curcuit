@@ -106,6 +106,16 @@ namespace BrawlCircuit.EditorTools
                 ui.GetType().GetField("noOffer", BindingFlags.Static | BindingFlags.Public).SetValue(null, !lessons);
                 GameLoop.testFolder = Path.Combine(Dir, "..", "Replays");
                 yield return Wait(5);
+                if (Array.IndexOf(Environment.GetCommandLineArgs(), "-onlineOnly") >= 0)
+                {
+                    var online = new Dictionary<string, string>();
+                    foreach (var k in new[] { "bc.hub.stats", "bc.online.team", "bc.online.server" }) online[k] = PlayerPrefs.HasKey(k) ? PlayerPrefs.GetString(k) : null;
+                    PlayerPrefs.DeleteKey("bc.online.server");
+                    yield return OnlineShots.Run(game, (GameUI)ui, Shot, Set, (m, args) => Call(m, args), ScreenOf);
+                    foreach (var k in online.Keys) if (online[k] == null) PlayerPrefs.DeleteKey(k); else PlayerPrefs.SetString(k, online[k]);
+                    PlayerPrefs.Save();
+                    yield break;
+                }
                 if (Array.IndexOf(Environment.GetCommandLineArgs(), "-storyOnly") >= 0)
                 {
                     int had = PlayerPrefs.GetInt("bc.story.done", -1);
@@ -893,8 +903,8 @@ namespace BrawlCircuit.EditorTools
                 yield return Wait(0.3f);
                 yield return Shot("online_find");
                 Moves();
-                yield return Tap(Up); yield return Tap(Right);
-                Check("the PREFERRED RULES tab opens", (int)Get("onlineTab") == 1);
+                yield return Tap(Up); yield return Tap(Right); yield return Tap(Right); yield return Tap(Right);
+                Check("the PREFERRED RULES tab opens", (int)Get("onlineTab") == 3);
                 yield return Tap(Down); yield return Tap(Down); yield return Tap(Right);
                 Check("online stocks 4, local ones left alone", RulePresets.Online.stocks == 4 && r.stocks == 5);
                 yield return Wait(0.4f);

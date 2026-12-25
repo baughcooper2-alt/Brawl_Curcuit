@@ -105,6 +105,7 @@ namespace BrawlCircuit.View
         public string DefId => def.id; // the character this body is (Ben 10's aliens: GameLoop.SyncForms rebuilds it on a change)
         public readonly HitReactor react; // how this body takes hits (CombatFeel feeds it the hits; works for any model)
         int reactSerial;                  // the last hit it re-blended the hit clip for
+        public Vector2 slide; // (online: they were drawn this far from where they turned out to be; it fades in a few frames)
         public bool puppet; // drawn for something that isn't a fighter (Naruto's shadow clones): no tag, shield
         // The results screen: this clip plays (looping, at showClipTime seconds) whatever state the fighter is in.
         public string showClip;
@@ -2584,8 +2585,9 @@ namespace BrawlCircuit.View
                 UpdatePsychic(f, true, dtFrames);
                 return;
             }
-            float x = Mathf.Lerp((float)f.prevX, (float)f.x, alpha);
-            float y = Mathf.Lerp((float)f.prevY, (float)f.y, alpha);
+            float x = Mathf.Lerp((float)f.prevX, (float)f.x, alpha) + slide.x;
+            float y = Mathf.Lerp((float)f.prevY, (float)f.y, alpha) + slide.y;
+            if (slide != Vector2.zero) slide = slide.sqrMagnitude < 0.01f ? Vector2.zero : slide * Mathf.Pow(0.78f, dtFrames);
             // the hit reaction: shaking in the hitstop, a knockdown's bounce
             react.Update(f, dtFrames, time);
             var shake = react.Offset(f, time);

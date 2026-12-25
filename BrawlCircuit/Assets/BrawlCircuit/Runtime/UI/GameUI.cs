@@ -2646,9 +2646,9 @@ namespace BrawlCircuit
             float by = r.y + 96, bw = r.width - 56;
             var resume = new Rect(r.x + 28, by, bw, 52);
             NavDefault(resume);
-            bool lesson = game.run is FirstLesson, climb = game.run is ArcadeRun || game.run is StoryRun; // (Arcade, Story: a fight isn't played over for nothing)
+            bool lesson = game.run is FirstLesson, climb = game.run is ArcadeRun || game.run is StoryRun || game.Online; // (Arcade, Story: a fight isn't played over for nothing; online: nor for the others)
             if (NavButton(resume, "RESUME", buttonOn)) game.paused = false;
-            if (climb) { if (NavButton(new Rect(r.x + 28, by + 62, bw, 46), "GIVE UP", button)) { game.LeaveRun(); return; } }
+            if (climb) { if (NavButton(new Rect(r.x + 28, by + 62, bw, 46), game.Online ? "LEAVE MATCH" : "GIVE UP", button)) { if (game.Online) game.LeaveOnline(); else game.LeaveRun(); return; } }
             else if (NavButton(new Rect(r.x + 28, by + 62, bw, 46), lesson ? "SKIP THIS STEP" : "RESTART", button)) { if (lesson) SkipLesson(); else { game.StartMatch(); return; } }
             if (NavButton(new Rect(r.x + 28, by + 118, (bw - 10) / 2, 46), "MOVES", button)) OpenPausePage(PausePage.Moves);
             if (NavButton(new Rect(r.x + 28 + (bw + 10) / 2, by + 118, (bw - 10) / 2, 46), "CONTROLS", button)) OpenPausePage(PausePage.Controls);

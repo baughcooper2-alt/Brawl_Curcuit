@@ -40,6 +40,7 @@ namespace BrawlCircuit.Audio
         string lastMenuLine;
         float lastMenuAt = -99;
         SimWorld world;
+        public void Carry(SimWorld to) { if (world != null) world = to; } // (online: the same match, in another copy of it)
         bool paused;
 
         public float volume = 1; // the player's Effects x Voices volumes (GameLoop.ApplySound)

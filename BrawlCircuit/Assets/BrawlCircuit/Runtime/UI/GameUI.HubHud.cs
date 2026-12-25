@@ -23,6 +23,13 @@ namespace BrawlCircuit
         SimWorld hudRolledFor; // RANDOM: the match it last picked for, and its pick
         string hudRolled = "bcsn";
 
+        // Online: the same match goes on in another copy of its world (Sim/Net/Rollback.cs).
+        public void Carry(SimWorld was, SimWorld to)
+        {
+            if (hudRolledFor == was) hudRolledFor = to;
+            if (titleFor == was) titleFor = to;
+        }
+
         int HudNetworkIndex
         {
             get
@@ -177,6 +184,7 @@ namespace BrawlCircuit
                     TagReady(look, new Rect(x + w - 204, y - 42, 192, 36));
             }
             GUI.matrix = keep;
+            DrawOnlineHud(world);
         }
 
         // The network's tag, top left. (PLAIN has none.)
@@ -201,7 +209,7 @@ namespace BrawlCircuit
             float x = HW / 2 - 130;
             V5Art(x, 14, 260, 78, net + "-clock");
             HText(new Rect(x, 18, 260, 46), (secs / 60).ToString("00") + ":" + (secs % 60).ToString("00"), 46, last ? HCoral : Color.white);
-            string under = world.suddenDeath ? "SUDDEN DEATH" : game.run is FirstLesson ? "LESSON" : game.run is ArcadeRun ar ? StopName(ar.Now.kind) : game.run is StoryRun ? "STORY" : game.training ? "TRAINING" : world.endless ? "ENDLESS" : mode;
+            string under = world.suddenDeath ? "SUDDEN DEATH" : game.run is FirstLesson ? "LESSON" : game.run is ArcadeRun ar ? StopName(ar.Now.kind) : game.run is StoryRun ? "STORY" : game.Online ? game.net != null && game.net.ranked ? "RANKED" : "ONLINE" : game.training ? "TRAINING" : world.endless ? "ENDLESS" : mode;
             HText(new Rect(x, 62, 260, 24), under, 21, world.suddenDeath ? HCoral : look.soft, TextAnchor.MiddleCenter, false);
         }
 
@@ -225,6 +233,7 @@ namespace BrawlCircuit
             var old = GUI.color;
             GUI.color = new Color(1, 1, 1, gone ? 0.5f : 1);
             PlayerTab(new Rect(x + 62, y - 26, 0, 27), i, world, WideLean);
+            SquadLine(new Rect(x, y - 60, WideOpenW, 52), f);
             V5Art(x, y, world.surge ? WideW : WideOpenW, WideH, net + (world.surge ? "-wide" : "-wide-open"));
             var face = new Rect(x + 13, y + 2, 172 * 132f / 136, 132);
             Slant(new Rect(face.x + 132 * WideLean / 2, face.y, face.width - 132 * WideLean, 132), WideLean, A(stripe, 0.2f)); // (their colour behind them)
@@ -268,6 +277,7 @@ namespace BrawlCircuit
             var old = GUI.color;
             GUI.color = new Color(1, 1, 1, gone ? 0.5f : 1);
             PlayerTab(new Rect(x + 44, y - 26, 0, 27), i, world, SlimLean);
+            SquadLine(new Rect(x, y - 60, SlimW - 10, 52), f);
             V5Art(x, y, SlimW, h, net + (world.surge ? "-slim" : "-slim-open"));
             float bh = h - 4; // (the portrait as tall as the panel, the rest beside it)
             Slant(new Rect(x + 9 + bh * SlimLean / 2, y + 2, bh - bh * SlimLean, bh), SlimLean, A(stripe, 0.2f));

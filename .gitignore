@@ -23,3 +23,8 @@ steam_appid.txt
 BrawlCircuit/Captures/
 tools/ai/bin/
 tools/ai/obj/
+
+# The online server (tools/server)
+tools/server/bin/
+tools/server/obj/
+tools/server/*.tsv

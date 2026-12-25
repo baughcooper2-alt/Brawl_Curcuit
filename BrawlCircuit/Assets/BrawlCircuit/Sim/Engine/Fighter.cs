@@ -228,6 +228,8 @@ namespace BrawlCircuit.Sim
         public bool compacted;           // story: summarised (Compaction.cs): three specials forgotten, raw code when out
         public double size = 1;          // x their usual size (PlayerConfig.size)
         public double hp, hpMax, poise;  // hpMax > 0: a boss (PlayerConfig.hp)
+        public string[] squad;           // SQUADS: who this player brings, in order (null: only the one)
+        public int squadAt;              // ...how many of them are down
         public string baseChar;          // the character he is (charId can differ: a dev character swap)
         public int outAt = -1;           // the frame they lost their last stock (-1: still in): the results' placings
         public bool djumpBack;           // their last air jump went backward (the view flips them backward)

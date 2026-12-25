@@ -74,7 +74,7 @@ namespace BrawlCircuit
             HubSfx("menu_move", 0.55f);
         }
 
-        string ControlOf(Fighter f) => f.player >= 0 && f.player < game.players.Count ? game.players[f.player].control : "cpu";
+        string ControlOf(Fighter f) => f.player >= 0 && f.player < game.players.Count ? game.players[f.player].control : "cpu"; // ("net": someone at another machine)
 
         // MOVES: everyone fighting. CONTROLS: the people (nobody: the first fighter, on the keyboard's or the first pad's buttons).
         List<Fighter> PauseWho()
@@ -82,7 +82,7 @@ namespace BrawlCircuit
             var l = new List<Fighter>();
             if (game.world == null) return l;
             foreach (var f in game.world.fighters)
-                if (!f.duoSecond && (pausePage == PausePage.Moves || ControlOf(f) != "cpu")) l.Add(f);
+                if (!f.duoSecond && (pausePage == PausePage.Moves || ControlOf(f) != "cpu" && ControlOf(f) != "net")) l.Add(f);
             if (l.Count == 0 && game.world.fighters.Count > 0) l.Add(game.world.fighters[0]);
             return l;
         }

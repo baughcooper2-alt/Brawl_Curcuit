@@ -504,6 +504,7 @@ namespace BrawlCircuit
             foreach (var h in FighterView.MotionHistory) h.Clear(); // (the motion log starts over with the match)
             recording = null;
             if (watching != null) { LaunchReplay(); return; } // (GameLoop.Replay.cs)
+            if (online != null) { LaunchOnline(); return; } // (GameLoop.Online.cs)
             // a team battle needs two teams at least
             if (teamBattle && !devMode && players.TrueForAll(p => p.team == players[0].team))
             {
@@ -642,6 +643,7 @@ namespace BrawlCircuit
                 // every fighter (player or CPU, any character) gets hit reactions: their views join CombatFeel
                 feel.Register(f.port, fighterViews[fighterViews.Count - 1]);
             }
+            Bench();
             clock.Lap("fighters");
             effects = new EffectsView(viewRoot) { viewRect = cameraRig.ViewRect, cam = cameraRig.cam, lowFx = performance == PerformanceLow,
                                               liteFinish = performance < PerformanceHigh, bonePos = BoneAt, propBottom = PropBottomAt };
@@ -656,6 +658,7 @@ namespace BrawlCircuit
             // every prop model these fighters could put on the stage, loaded now rather than mid-fight
             var matchChars = new List<string>();
             foreach (var view in fighterViews) matchChars.Add(view.Def.id);
+            foreach (var f in world.fighters) if (f.squad != null) foreach (var id in f.squad) if (!matchChars.Contains(id)) matchChars.Add(id);
             ProjectilesView.Preload(matchChars);
             clock.Lap("projectiles");
             EffectsView.PreloadSheets(matchChars);
@@ -738,6 +741,8 @@ namespace BrawlCircuit
             homeRunView = null;
             foreach (var v in fighterViews) v.Destroy();
             fighterViews.Clear();
+            foreach (var b in bench.Values) { b.view.Destroy(); Destroy(b.home); }
+            bench.Clear();
             contactShadows?.Destroy();
             contactShadows = null;
             projectilesView?.Destroy();
@@ -787,6 +792,7 @@ namespace BrawlCircuit
         void Tick(bool firstTick, int tickInFrame = 0)
         {
             if (watching != null) { if (ReplayTick() is InputFrame[] kept) RunTick(kept, tickInFrame); return; }
+            if (online != null) { NetTick(firstTick, tickInFrame); return; }
             var inputs = new InputFrame[world.PlayerCount]; // (one a player: an M&M's partner plays itself, Sim/Engine/Duo.cs)
             for (int i = 0; i < inputs.Length; i++) inputs[i] = Poll(i, firstTick);
             motionScript?.Inputs(world, inputs); // (once a tick: the recorder's scripted run, Sim/Ai/MotionRuns.cs)
@@ -801,10 +807,16 @@ namespace BrawlCircuit
             motionScript?.After(world);
         }
 
-        // A tick played with these inputs (an online match's come from both machines: NetTick, GameLoop.Online.cs).
+        // A tick played with these inputs.
         void RunTick(InputFrame[] inputs, int tickInFrame)
         {
             world.Step(inputs);
+            ShowTick(tickInFrame);
+        }
+
+        // ...and shown: its events drawn, heard and felt. (An online match's ticks are played by Rollback: NetTick, GameLoop.Online.cs.)
+        void ShowTick(int tickInFrame)
+        {
             if (training) lab.OnTick(world); // the combo counter, locked damage put back (Sim/Engine/TrainingLab.cs)
             run?.OnTick(world);
             foreach (var e in world.events) if (e.type == "breaker") CloseUp(e);
@@ -976,9 +988,32 @@ namespace BrawlCircuit
             fighterViews[port].Destroy();
             feel.Unregister(port);
             var f = world.fighters[port];
-            fighterViews[port] = new FighterView(viewRoot, f, GameData.Character(f), alt) { morphPuff = MorphPuff };
+            if (f.squad != null && bench.TryGetValue((port, f.squadAt), out var ready)) // (built with the match)
+            {
+                bench.Remove((port, f.squadAt));
+                ready.home.SetActive(true);
+                fighterViews[port] = ready.view;
+            }
+            else fighterViews[port] = new FighterView(viewRoot, f, GameData.Character(f), alt) { morphPuff = MorphPuff };
             if (world.teams) fighterViews[port].SetTeam(f.team);
             feel.Register(port, fighterViews[port]);
+        }
+
+        // SQUADS: the bodies of those still to come, built with the match and kept out of sight: building one takes several
+        // frames' time, which would show when they come in.
+        readonly Dictionary<(int port, int at), (GameObject home, FighterView view)> bench = new Dictionary<(int, int), (GameObject, FighterView)>();
+
+        void Bench()
+        {
+            foreach (var f in world.fighters)
+                for (int k = f.squadAt + 1; f.squad != null && k < f.squad.Length; k++)
+                {
+                    if (!GameData.Characters.TryGetValue(f.squad[k], out var def)) continue;
+                    var home = new GameObject("Bench P" + (f.port + 1) + " " + (k + 1));
+                    home.transform.SetParent(viewRoot, false);
+                    home.SetActive(false);
+                    bench[(f.port, k)] = (home, new FighterView(home.transform, f, def, SquadSkin(f.port, k)) { morphPuff = MorphPuff });
+                }
         }
 
         // Ben 10's Omnitrix (Sim/Engine/Omnitrix.cs): the sim changed who he is (an alien, or himself again after a KO), so
@@ -989,6 +1024,7 @@ namespace BrawlCircuit
             {
                 var f = world.fighters[i];
                 if (fighterViews[i].DefId == f.charId) continue;
+                if (f.squad != null) { NewBody(i, SquadSkin(i, f.squadAt)); if (fighterAlts != null && i < fighterAlts.Length) fighterAlts[i] = SquadSkin(i, f.squadAt); continue; } // (SQUADS: the next one in)
                 NewBody(i, f.charId == (f.baseChar ?? f.charId) && fighterAlts != null && i < fighterAlts.Length ? fighterAlts[i] : 0);
             }
         }
@@ -1369,6 +1405,7 @@ namespace BrawlCircuit
             if (kb == null) return;
             if (mode != Mode.Match) return; // (on the fighter select Enter is a confirm: GameUI.Select.cs)
             if (arena != null && arena.typing) return; // (typing in one of the VFX arena's boxes)
+            if (Online) { if (paused && !ui.PausePageOpen && kb.qKey.wasPressedThisFrame) LeaveOnline(); return; } // (nothing that would touch the match the others are in)
             if (paused && !ui.PausePageOpen && kb.rKey.wasPressedThisFrame && !(run is ArcadeRun || run is StoryRun)) StartMatch();
             else if (paused && !ui.PausePageOpen && kb.qKey.wasPressedThisFrame) { if (run != null) LeaveRun(); else QuitToMenu(); }
             else if (kb.digit2Key.wasPressedThisFrame) showDebug = !showDebug;
@@ -1445,6 +1482,7 @@ namespace BrawlCircuit
 
             if (mode == Mode.Menu && ui.StartPressedOnPad()) RequestStart();
             if (mode == Mode.Menu) ui.RenderBackdrop(); // (the fighter select's background, into its texture)
+            TickOnline(); // (GameLoop.Online.cs)
             TickStartFade();
             if (mode != Mode.Match || world == null) return;
             if (!paused) CpuAwake.Beat();
@@ -1462,7 +1500,7 @@ namespace BrawlCircuit
                     resultsStage = new ResultsStage(transform, world, cameraRig.cam, fighterAlts, id => sfx?.Clip(id), sfxVolume * Sfx.BaseVolume,
                                                     performance < PerformanceHigh, reducedMotion, performance == PerformanceLow);
                 resultsStage.Update(viewTime, dt);
-                if (ui.ResultsTick()) { if (run != null) LeaveRun(); else QuitToMenu(); return; }
+                if (ui.ResultsTick()) { if (run != null) LeaveRun(); else if (Online) OnlineBack(); else QuitToMenu(); return; }
             }
             else if (!pauseToggled && paused && ui.PausePageOpen) ui.PausePageTick();
             // Controller buttons for the pause menu (jump restarts, back resumes); skipped on the frame pause toggles.
@@ -1471,7 +1509,7 @@ namespace BrawlCircuit
                 foreach (var d in Controllers.Pads())
                 {
                     var mi = Controllers.PollMenu(d);
-                    if (paused && mi.add && !(run is ArcadeRun || run is StoryRun)) { if (run is FirstLesson) { ui.SkipLesson(); break; } StartMatch(); return; }
+                    if (paused && mi.add && !Online && !(run is ArcadeRun || run is StoryRun)) { if (run is FirstLesson) { ui.SkipLesson(); break; } StartMatch(); return; }
                     if (mi.back && paused && (ui.ClosePauseSongs() || ui.CloseTrainingFighters())) break; // B leaves the song list (training: the fighters) first
                     if (mi.back) { paused = false; break; }
                 }
@@ -1479,7 +1517,7 @@ namespace BrawlCircuit
             }
 
             if (paused != pauseHeard) { pauseHeard = paused; PlayUi(paused ? "ui/pause" : "ui/resume", 0.7f); }
-            voiceLines.SetPaused(paused); // the fighters' lines hold while the match is paused
+            voiceLines.SetPaused(paused && !Online); // the fighters' lines hold while the match is paused
             if (!paused && InEntrance && !pauseToggled && EntranceSkipPressed()) SkipEntrances();
             if (!paused) TickEntrance(dt);
             if (mode != Mode.Match || world == null) return;
@@ -1488,9 +1526,9 @@ namespace BrawlCircuit
             // slow motion slows them too and a frame step moves them exactly the ticks it ran. (The finishing blow's freeze
             // leaves them be: its burst plays on while the action stands still.)
             float viewFrames = dtFrames;
-            if (!paused && !InEntrance) // (the sim waits for the entrances: the countdown starts after them)
+            if ((!paused || Online) && !InEntrance) // (the sim waits for the entrances: the countdown starts after them)
             {
-                if (stepMode)
+                if (stepMode && !Online)
                 {
                     bool first = true;
                     int stepped = 0;
@@ -1507,7 +1545,7 @@ namespace BrawlCircuit
                 {
                     // the finishing blow: stopped dead (at the game's pace too: in slow motion it all plays slower, its
                     // effects with it)
-                    double rate = watching != null ? replayHold ? 0 : replaySpeed : (slowmo ? 0.25 : 1.0) * (devMode || training ? devSpeed : 1);
+                    double rate = watching != null ? replayHold ? 0 : replaySpeed : Online ? NetPace : (slowmo ? 0.25 : 1.0) * (devMode || training ? devSpeed : 1);
                     if (world.slowTicks > 0) rate *= Mech.SLOWMO_RATE; // a Circuit Breaker's catch, before its cutscene (Sim Breaker.cs)
                     float pace = (float)rate;
                     viewFrames = dtFrames * pace;
@@ -1518,6 +1556,7 @@ namespace BrawlCircuit
                     int n = 0;
                     while (acc >= TickDt && n < MaxTicksPerFrame)
                     {
+                        if (Online && !NetCan) { acc = TickDt; break; } // (the others are too far behind: hold here)
                         using (SimMark.Auto()) Tick(n == 0, n);
                         acc -= TickDt;
                         n++;
@@ -1525,7 +1564,7 @@ namespace BrawlCircuit
                     if (n == MaxTicksPerFrame) acc = 0;
                     alpha = Mathf.Min(1, (float)(acc / TickDt));
                 }
-                if (world.phase == "gameover" && watching == null)
+                if (world.phase == "gameover" && watching == null && (!Online || onlineOver))
                 {
                     goTimer += dt;
                     if (run is HomeRun) { if (goTimer > 0.4f && HomeRunOver()) return; goTimer = Mathf.Min(goTimer, 1); }
@@ -1628,6 +1667,10 @@ namespace BrawlCircuit
             DrawFade(); // over everything
         }
 
-        void OnDestroy() => Controllers.StopAllRumble();
+        void OnDestroy()
+        {
+            OnlineQuit();
+            Controllers.StopAllRumble();
+        }
     }
 }

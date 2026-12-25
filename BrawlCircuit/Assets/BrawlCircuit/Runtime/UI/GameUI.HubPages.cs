@@ -1,7 +1,7 @@
 // =============================================================================
 // GameUI.HubPages.cs - the main menu's mode pages in the broadcast look: home's fighter on their podium on the left, the
 // modes on the right, the one that can be played on the big gold tile.
-//   PLAY       BRAWL (the character select) / STORY (GameUI.Story.cs)
+//   PLAY       BRAWL (the character select) / STORY (GameUI.Story.cs; marked SOON until StoryReady)
 //   ONLINE     two tabs: FIND MATCH (SOLO / TEAMS / SQUADS / TEAM SQUADS; online play is coming soon, and is marked so)
 //              and PREFERRED RULES (GameUI.RulesPanel.cs)
 //   GAME MODES  DUMMY MODE (the character select, then a match against a standing dummy) / HOW TO PLAY (GameUI.Lesson.cs) /
@@ -73,11 +73,16 @@ namespace BrawlCircuit
             return press;
         }
 
+        // STORY waits for its real story: the map, the talks and the fights work (GameUI.Story.cs), but every word in
+        // data/story.json is a draft. true opens it to players.
+        static readonly bool StoryReady = false;
+
         void DrawHubPlay()
         {
             PageShade();
             if (HeroTile("brawl", "BRAWL", 170, "darwin", "duddud")) OpenPick(false, Screen.HubPlay);
-            if (ModeTile("story", "story", "STORY")) { story = null; talk = null; storyLit = -1; HubGo(Screen.HubStory); StoryView(); }
+            if (!StoryReady) { if (SoonTile("story", "story", "STORY")) Soon("STORY"); }
+            else if (ModeTile("story", "story", "STORY")) { story = null; talk = null; storyLit = -1; HubGo(Screen.HubStory); StoryView(); }
         }
 
         void DrawHubTraining()

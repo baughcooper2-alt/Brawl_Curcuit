@@ -104,7 +104,7 @@ My opinion, out of 10, where 10 is "as good as the best". The first number is ye
 | Stage variety | 2 | 6 | Several layouts and hazards |
 | Computer opponent | 3 | 6 | Fights for real. Hardly ever parries |
 | Helping new players | 1 | 7 | First lesson, move list, true button hints |
-| Playing alone | 1 | 6 | Arcade, Home-Run and the first cut of Story |
+| Playing alone | 1 | 6 | Arcade and Home-Run. A draft of Story is built, but marked SOON until its real story is written |
 | Online | 1 | 4 | Works on one home network. The internet needs a server machine |
 | Amount of content | 3 | 5 | Seven fighters, eight stages, several modes |
 

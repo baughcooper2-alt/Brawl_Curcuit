@@ -60,7 +60,8 @@ A new fighter needs a stripe and dot colour (`FighterMarks`), a row in `KitState
   `RuleRows` once and shows in both.
 - ONLINE (`GameUI.Online.cs`): FIND MATCH, ROOMS, LEADERBOARD, RULES; in a room the page is the room, without the strip of pages. How online
   play works and what it needs: `docs/ONLINE.md`.
-- STORY (`GameUI.Story.cs`): the circuit's map, the talk over the arena, the fight. Every line of it is in `data/story.json`. ARCADE and
+- STORY (`GameUI.Story.cs`): the circuit's map, the talk over the arena, the fight. Every line of it is in `data/story.json`,
+  and all of them are a draft: the tile says SOON until `StoryReady` (`GameUI.HubPages.cs`) is true. ARCADE and
   HOME-RUN: `GameUI.Arcade.cs`. ITEMS and replays have rows on the rules panel and STATS.
 - VS screen (`GameUI.HubVs.cs`): `ui/kit/vs/panel.png` is grey and tinted per player. Fighter pictures (`characters/<id>-vs.png`,
   `-full.png`) must all face right; the code turns the ones on the right side.

@@ -1128,6 +1128,10 @@ namespace BrawlCircuit.EditorTools
                 Call("HubGo", ScreenOf("HubPlay"), 1);
                 yield return Wait(1.5f);
                 yield return Shot("story_play");
+                Set("hubPress", "story"); // (marked SOON: a word about it and nothing more; else its map)
+                yield return Wait(0.6f);
+                Debug.Log("[UIShots] STORY pressed: on " + ui.GetType().GetField("screen", Any).GetValue(ui));
+                yield return Shot("story_press");
                 Call("HubGo", ScreenOf("HubStory"), 1);
                 yield return Wait(1.5f);
                 yield return Shot("story_map0");

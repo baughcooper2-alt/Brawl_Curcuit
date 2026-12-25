@@ -18,6 +18,30 @@ using UnityEngine;
 
 namespace BrawlCircuit.View
 {
+    // On a camera: some things are not drawn in its picture, only in the other cameras'.
+    public class LeaveOut : MonoBehaviour
+    {
+        public List<GameObject> roots;
+        readonly List<Renderer> found = new List<Renderer>(), hidden = new List<Renderer>();
+
+        void OnPreCull()
+        {
+            hidden.Clear();
+            foreach (var go in roots)
+            {
+                if (go == null) continue;
+                go.GetComponentsInChildren(found);
+                foreach (var r in found) if (!r.forceRenderingOff) { r.forceRenderingOff = true; hidden.Add(r); }
+            }
+        }
+
+        void OnPostRender()
+        {
+            foreach (var r in hidden) if (r != null) r.forceRenderingOff = false;
+            hidden.Clear();
+        }
+    }
+
     public class ResultsStage
     {
         public class Shot
@@ -177,7 +201,23 @@ namespace BrawlCircuit.View
                 if (w.fighters[s.port].duoSecond || cardTex.ContainsKey(s.port)) continue;
                 float h = (float)s.def.height;
                 cardTex[s.port] = MakeCamera("Results card P" + (s.port + 1), main, new Vector3((float)s.fake.x, (float)s.fake.y + h * 0.55f, 0), h * 1.3f, CardPx, CardPx);
+                HideTheRest(s);
             }
+        }
+
+        // A card shows one player: teammates and guests stand close by on the podium, so its camera leaves them out.
+        void HideTheRest(Shot mine)
+        {
+            var roots = new List<GameObject>();
+            foreach (var s in winners)
+            {
+                if (s == mine || (mine.seq != null && s.seq == mine.seq)) continue; // (a partner in the same victory stays)
+                if (s.seq != null) s.seq.AddRoots(roots); else roots.Add(s.view.root);
+            }
+            foreach (var s in guests) roots.Add(s.view.root);
+            if (roots.Count == 0) return;
+            foreach (var (cam, tex) in cams)
+                if (tex == cardTex[mine.port]) cam.gameObject.AddComponent<LeaveOut>().roots = roots;
         }
 
         int AltOf(int port, SimWorld w) =>

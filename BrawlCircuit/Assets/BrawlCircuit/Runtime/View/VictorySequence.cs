@@ -44,6 +44,13 @@ namespace BrawlCircuit.View
         readonly List<Actor> actors = new List<Actor>();
         readonly List<PropState> props = new List<PropState>();
 
+        // Everything this sequence draws besides effects: its actors and its props.
+        public void AddRoots(List<GameObject> into)
+        {
+            foreach (var a in actors) if (a?.view?.root != null) into.Add(a.view.root);
+            foreach (var p in props) if (p.go != null) into.Add(p.go);
+        }
+
         // The highest point of the props on show, in the given space.
         public float PropsTop(Transform space)
         {

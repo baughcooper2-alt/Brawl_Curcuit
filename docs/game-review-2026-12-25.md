@@ -11,8 +11,8 @@ real hands on a controller, and fewer quiet moments in one-on-one matches.**
 
 - **Best things:** knockouts, final blows and ultimates that feel like events, four-player matches that never let up,
   seven fighters you can tell apart in a second, and the TV-broadcast style from the first screen to the trophy.
-- **Weakest things:** one-on-one goes quiet for about half of the match, almost nobody parries, two stages lag behind the
-  other six, and the voices are stand-ins.
+- **Weakest things:** one-on-one goes quiet for about half of the match, almost nobody parries, one stage lags behind the
+  other seven, and the voices are stand-ins.
 
 ![Koko's ultimate, a final blow, a knockout in the arena, and Briggs' exploding minecart](game-review-2026-12-25/good-moments.jpg)
 
@@ -31,6 +31,7 @@ real hands on a controller, and fewer quiet moments in one-on-one matches.**
 | Ultimate banners showed the standard picture even when a fighter wore another colour | The banner shows the colour being worn |
 | Four fighters took about 8 seconds to come in and count down | About 6 seconds, by letting each one land as the last one finishes speaking |
 | The mastery message covered the trophy on the podium | It sits above the arch |
+| A teammate's wing or hand poked into the other winner's picture on the results cards | Each card shows only its own player |
 
 ![Backgrounds before and now, on Redrock and Canopy](game-review-2026-12-25/backgrounds.jpg)
 
@@ -96,7 +97,7 @@ My opinion, out of 10, where 10 is "as good as the best". The first number is ye
 |---|---|---|---|
 | Fighter personality | 8 | 9 | Briggs, faces, four colours each. Real voices would finish it |
 | Presentation and theme | 8 | 9 | One look from title to trophy |
-| Stage art | 8 | 8 | Six great, Nightshift good, Proving Grounds behind |
+| Stage art | 8 | 8 | Seven good to great, Proving Grounds behind |
 | Hit feel | 6 | 8 | Meter, freeze, faces, sounds. Not yet judged by hand |
 | Movement and rules | 7 | 7 | Unchanged until someone plays it with a controller |
 | Balance and fairness | 3 | 6 | No match-breaking bugs left that I know of; win rates from 37 to 67% |
@@ -114,6 +115,9 @@ My opinion, out of 10, where 10 is "as good as the best". The first number is ye
   17 were played after the fixes above, to check them.
 - **Bigger tests without pictures:** 189 one-on-one matches between level 9 computers, and 56 more to find out what the
   quiet stretches are made of.
+
+- **Speed, with four fighters at High on a GTX 1650, 1920x1080:** 101.7 frames a second on average in the arena and 119.5
+  on Redrock. In the two runs together, 4 of 6,639 frames took longer than a sixtieth of a second.
 
 **What this cannot tell us.** Computers played, so nothing here says how a button press feels. Pictures were watched, not
 live video, so rhythm was judged from bursts of frames. Sounds were measured for loudness, never listened to. Online was

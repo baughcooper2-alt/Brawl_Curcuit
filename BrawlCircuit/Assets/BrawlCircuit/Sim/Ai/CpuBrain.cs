@@ -439,6 +439,7 @@ namespace BrawlCircuit.Sim
             bool ground = CanAct(me), air = s == FState.AIR || (s == FState.TUMBLE && me.hitstun <= 0);
             if (!ground && !air) return false;
             var sk = SkillOf;
+            if (w.hazardRuns.Count > 0 && StepClear(w, me, def, ground, out o)) return true;
             foreach (var f in w.fighters)
             {
                 if (f.team == me.team || !f.IsActive) continue;
@@ -500,6 +501,44 @@ namespace BrawlCircuit.Sim
             }
             return false;
         }
+
+        readonly Dictionary<int, bool> dangers = new Dictionary<int, bool>(); // the stage's hazards it has noticed, or missed
+
+        // The stage's own danger (Hazards.cs), announced to everyone: out from under it, or over it. The lower levels often miss it.
+        bool StepClear(SimWorld w, Fighter me, CharacterDef def, bool ground, out F o)
+        {
+            o = new F();
+            var d = w.Stage.hazard;
+            if (d == null) return false;
+            var deck = w.Stage.solids[0];
+            foreach (var r in w.hazardRuns)
+            {
+                if ((r.hit & (1 << me.port)) != 0) continue;
+                if (!dangers.TryGetValue(r.uid, out bool sees)) dangers[r.uid] = sees = rng.Chance(0.25 + 0.75 * SkillOf.guard);
+                if (!sees) continue;
+                double dx = me.x - r.x, half = d.w / 2 + Width(def);
+                if (d.kind == "cross" || d.kind == "wave")
+                {
+                    if (r.age < d.warn || !ground || dx * r.dir <= 0 || me.y > r.y + d.h) continue;
+                    double ticks = (Math.Abs(dx) - half) / d.speed;
+                    if (ticks > 13) continue;
+                    if (ticks < 5 || def.fullHop < 1) { queue = Repeat(new F(0, 0, Btn.Shield), 10); o = new F(0, 0, Btn.Shield); return true; }
+                    queue = Repeat(new F(-r.dir * 0.8, 0, Btn.Jump), 14); // over it
+                    o = new F(-r.dir * 0.8, 0, Btn.Jump);
+                    return true;
+                }
+                double until = d.warn - r.age + (d.kind == "drop" ? (r.y - deck.y2) / d.speed : 0);
+                if (until > 40 || (d.kind == "column" ? r.age > d.warn + d.live : r.burstAge > 8)) continue;
+                double reach = (d.kind == "drop" ? d.burst : d.w / 2) + Width(def) + 3;
+                if (Math.Abs(dx) > reach || me.y > r.y + d.h && d.kind == "column") continue;
+                int dir = dx >= 0 ? 1 : -1;
+                if (dir > 0 ? r.x + reach > deck.x2 - 3 : r.x - reach < deck.x1 + 3) dir = -dir; // (never off the edge)
+                o = new F(dir, 0);
+                return true;
+            }
+            return false;
+        }
+
         readonly double[] thX = new double[Ahead + 1], thY = new double[Ahead + 1];
 
         F Answer(Fighter me, int from, int at, int end, bool grab, bool ground)

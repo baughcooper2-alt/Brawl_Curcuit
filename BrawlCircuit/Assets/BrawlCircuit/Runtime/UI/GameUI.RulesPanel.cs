@@ -79,6 +79,7 @@ namespace BrawlCircuit
                 r.Supers ? "Right trigger + A plays the best super you have filled." : "Spend the meter on stronger specials, combo breaks and the Circuit Breaker.", r.surge), 0, MatchRules.MeterModeNames.Length - 1, true);
             r.launchTenths = Step(r.launchTenths, Row("LAUNCH RATE", r.LaunchRate.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + "x", "How far hits send fighters flying. Higher means earlier KOs."), MatchRules.MinLaunch, MatchRules.MaxLaunch, true);
             r.movement = Step(r.movement, Row("MOVEMENT", r.MovementName, "How everyone runs, jumps and falls."), 0, Sim.MovementFeel.Presets.Count - 1, true);
+            if (Row("HAZARDS", OnOff(r.hazards), "Every so often the stage strikes. A warning always comes first.", true, r.hazards ? 1 : 0) != 0) r.hazards = !r.hazards;
             if (changed) r.Clamp();
             help = says;
             return changed;
@@ -102,22 +103,22 @@ namespace BrawlCircuit
         void DrawPickRules()
         {
             HTex(new Rect(-2000, -2000, 5920, 5080), Tex(Color.white), new Color(0, 0.02f, 0.07f, 0.72f));
-            var p = new Rect(420, 134, 1080, 824);
+            var p = new Rect(420, 122, 1080, 862);
             HTex(new Rect(p.x + 8, p.y + 10, p.width, p.height), Tex(Color.white), new Color(0, 0, 0, 0.4f));
             HTex(p, Tex(Color.white), A(LNavy, 0.98f));
             Border(p, LAmber, 3);
             HText(new Rect(p.x + 40, p.y + 10, 500, 66), "RULES", 56, LAmber, TextAnchor.MiddleLeft);
 
-            const float step = 66;
-            var row = new Rect(p.x + 40, p.y + 82, p.width - 80, 56);
+            const float step = 55;
+            var row = new Rect(p.x + 40, p.y + 78, p.width - 80, 48);
             int d = SettingRow("ruSET", row, null, "RULE SET", RulePresets.Current.name);
             if (d != 0) RulePresets.Pick(RulePresets.CurrentIndex + d);
             string help = HubOn("ruSET") ? "Changes are kept in the set you pick." : null;
             row.y += step;
             if (RuleRows(RulePresets.Current, row, step, out var says)) RulePresets.Save();
-            HBody(new Rect(row.x, p.yMax - 142, row.width, 40), says ?? help, 26, LCyan);
+            HBody(new Rect(row.x, p.yMax - 126, row.width, 36), says ?? help, 26, LCyan);
 
-            float by = p.yMax - 92, bw = (row.width - 40) / 3;
+            float by = p.yMax - 86, bw = (row.width - 40) / 3;
             if (RulesButton("ruNew", new Rect(row.x, by, bw, 66), "NEW SET")) { RulePresets.AddCopy(); HubSfx("menu_select"); }
             if (!HubOn("ruDelete")) rulesSure = false;
             if (RulePresets.All.Count > 1 && RulesButton("ruDelete", new Rect(row.x + bw + 20, by, bw, 66), rulesSure ? "DELETE? PRESS AGAIN" : "DELETE SET"))
@@ -132,8 +133,8 @@ namespace BrawlCircuit
         // ONLINE > PREFERRED RULES.
         void DrawOnlineRules()
         {
-            var row = new Rect(PageX + 10, 270, PageW - 20, 60);
-            if (RuleRows(RulePresets.Online, row, 72, out var help)) RulePresets.SaveOnline();
+            var row = new Rect(PageX + 10, 262, PageW - 20, 50);
+            if (RuleRows(RulePresets.Online, row, 58, out var help)) RulePresets.SaveOnline();
             if (RulesButton("ruReset", new Rect(PageX + PageW - 330, 862, 310, 66), "RESET"))
             {
                 RulePresets.ResetOnline();

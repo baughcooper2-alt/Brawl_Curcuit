@@ -69,7 +69,7 @@ namespace BrawlCircuit.View
         Vector2 shakeDir = Vector2.right; float lean; // the last hard hit's direction: the shake leans along it
         Vector2 jolt, joltVel;     // a kick along the hit that springs back
         Vector2 punchAt; float punchAmt, punchDur = 0.25f, punchT = 99;
-        Vector2 focusAt; float focusFor = -99, focusK; const float FocusSnap = 0.3f;
+        Vector2 focusAt; float focusDist = 95, focusFor = -99, focusK; const float FocusSnap = 0.3f;
         Vector3 holdPose; float holdWeight;
 
         // Trauma 0..1 (it adds up, capped at 1): the shake is its square, so small knocks are faint and big ones violent.
@@ -124,8 +124,9 @@ namespace BrawlCircuit.View
         }
 
         // Zoom in on a point for a moment (the finishing blow).
-        public void Focus(Vector2 at, float seconds)
+        public void Focus(Vector2 at, float seconds, float distance = 95)
         {
+            focusDist = distance;
             focusAt = at;
             focusFor = seconds;
         }
@@ -343,7 +344,7 @@ namespace BrawlCircuit.View
                 float quick = focusFor > -FocusSnap ? 1 : e;
                 tx = Mathf.Lerp(tx, focusAt.x, e);
                 ty = Mathf.Lerp(ty, focusAt.y, e);
-                targetD = Mathf.Lerp(targetD, 95, e);
+                targetD = Mathf.Lerp(targetD, focusDist, e);
                 panTime = Mathf.Lerp(panTime, 0.03f, quick);
                 outTime = Mathf.Lerp(outTime, 0.06f, quick);
                 inTime = Mathf.Lerp(inTime, 0.06f, quick);

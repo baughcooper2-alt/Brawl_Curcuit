@@ -81,6 +81,7 @@
       "y": 80
     }
   ],
+  "hazard": {"kind": "column", "art": "laser", "name": "Test beam", "w": 16, "h": 170, "dmg": 9, "bkb": 45, "kbg": 75, "angle": 78, "every": 1080, "first": 540, "warn": 80, "live": 36},
   "theme": {
     "sky": 726576,
     "fog": 1319231,

@@ -61,7 +61,7 @@ namespace BrawlCircuit
         public string matchStageId;       // the stage actually being played
         public MatchRules Rules => RulePresets.Current; // the GAME RULES in use (stocks, time, the Surge Meter...: RulePresets.cs)
         public bool platforms;            // the stage select's PLATFORMS switch: standard platforms on every stage
-        public bool stageFlat;            // the stage select's BATTLEFIELD / FLAT switch: the stage's platforms taken away
+        public string stageLayout = "";   // the stage select's LAYOUT (StageLayouts); "": each stage's own
         // Every form of every stage is a choice of its own on the stage select: each stage as it is, and each walk-off or
         // closed stage again in its Battlefield form (StageDef.AsBattlefield). stageId is the stage, stageBf its form.
         public bool stageBf;              // the picked stage in its Battlefield form
@@ -387,7 +387,7 @@ namespace BrawlCircuit
             crowdVolume = PlayerPrefs.GetFloat("bc.crowdVolume", 1);
             music.OffList = PlayerPrefs.GetString("bc.musicOff", "");
             platforms = PlayerPrefs.GetInt("bc.platforms", 0) == 1;
-            stageFlat = PlayerPrefs.GetInt("bc.stageFlat", 0) == 1;
+            stageLayout = StageLayouts.Clean(PlayerPrefs.GetString("bc.stageLayout", ""));
             stageBf = PlayerPrefs.GetInt("bc.stageBf", 0) == 1 && HasForms(stageId);
             stageFilter = PlayerPrefs.GetInt("bc.stageFilter", -1);
             if (Array.IndexOf(StageFilters, stageFilter) < 0) stageFilter = -1;
@@ -480,7 +480,7 @@ namespace BrawlCircuit
             PlayerPrefs.SetString("bc.setup", string.Join("|", parts));
             PlayerPrefs.SetString("bc.mode", devMode ? "dev" : teamBattle ? "team" : "solo");
             PlayerPrefs.SetInt("bc.platforms", platforms ? 1 : 0);
-            PlayerPrefs.SetInt("bc.stageFlat", stageFlat ? 1 : 0);
+            PlayerPrefs.SetString("bc.stageLayout", stageLayout);
             PlayerPrefs.SetInt("bc.stageBf", stageBf ? 1 : 0);
             PlayerPrefs.SetInt("bc.stageFilter", stageFilter);
             PlayerPrefs.SetString("bc.randomOff", string.Join(",", randomOff));
@@ -513,9 +513,9 @@ namespace BrawlCircuit
             reading = null;
             (matchStageId, matchBf) = (roll.stage, roll.bf);
             var rules = arena != null ? new MatchRules() : Rules; // (the VFX arena: plain rules)
-            var cfg = new WorldConfig { stageId = matchStageId, seed = (uint)Environment.TickCount, stocks = rules.stocks, platforms = platforms, battlefield = matchBf, flat = stageFlat, endless = devMode || training,
+            var cfg = new WorldConfig { stageId = matchStageId, seed = (uint)Environment.TickCount, stocks = rules.stocks, platforms = platforms, battlefield = matchBf, layout = stageLayout, endless = devMode || training,
                                         skipCountdown = arena != null, timeBattle = rules.timed, timeLimit = rules.TimeLimitSeconds, surge = rules.surge,
-                                        surgeRate = rules.SurgeRate, launchRate = rules.LaunchRate, movement = rules.movement, supers = rules.Supers };
+                                        surgeRate = rules.SurgeRate, launchRate = rules.LaunchRate, movement = rules.movement, supers = rules.Supers, hazards = rules.hazards };
             presets.Clear();
             foreach (var p in players)
             {
@@ -741,7 +741,7 @@ namespace BrawlCircuit
         {
             world.Step(inputs);
             if (training) lab.OnTick(world); // the combo counter, locked damage put back (Sim/Engine/TrainingLab.cs)
-            foreach (var e in world.events) if (e.type == "breaker") PostFx.Glitch(); // a Circuit Breaker set off: the picture glitches
+            foreach (var e in world.events) if (e.type == "breaker") CloseUp(e);
             PostFx.reducedMotion = reducedMotion;
             feel.OnTick(world, tickInFrame); // measures the tick's hits: reactions and impact sounds (before the sparks, which use it)
             arena?.OnTick(world);
@@ -781,6 +781,17 @@ namespace BrawlCircuit
                 sfx.OnPhase(world);
             }
             RumbleForEvents();
+        }
+
+        // An ultimate set off: the picture glitches, and while the match holds still for its call-out the camera is right in on them.
+        void CloseUp(SimEvent e)
+        {
+            PostFx.Glitch();
+            if (world.breakerScene != "call" || e.port < 0 || e.port >= world.fighters.Count) return;
+            var f = world.fighters[e.port];
+            float tall = (float)GameData.Character(f.charId).height;
+            // (a little under their middle: the name's band covers the bottom of the picture)
+            cameraRig.Focus(new Vector2((float)f.x, (float)f.y + tall * 0.36f), world.breakerFrames / 60f, Mathf.Clamp(tall * 2.3f, 34, 60));
         }
 
         // A Circuit Breaker's cutscene (Sim Breaker.cs: the match held while it plays): built as it begins, played on the sim's
@@ -870,6 +881,7 @@ namespace BrawlCircuit
                     RumblePort(e.port, k, 0.06f + Mathf.Min(0.2f, (float)e.kb / 1000f));
                     if (e.attacker != e.port) RumblePort(e.attacker, k * 0.5f, 0.05f);
                 }
+                else if (e.type == "hazardHit") RumblePort(e.port, Mathf.Min(1, 0.4f + (float)e.kb / 160f), 0.2f);
                 else if (e.type == "ko" || e.type == "shieldBreak")
                     RumblePort(e.port, 1, e.type == "ko" ? 0.4f : 0.3f);
             }
@@ -1469,6 +1481,7 @@ namespace BrawlCircuit
                 // the entrance: not there until their turn, then dropping in
                 if (InEntrance && !entered[i]) { view.Hide(); continue; }
                 view.entranceDrop = InEntrance && (i >= scripts.Length || scripts[i] == null) ? EntranceDrop(entranceT - enterAt[i], (float)GameData.Character(f.charId).height) : 0;
+                view.Calling = world.breakerBy == i && world.breakerScene == "call" ? Mathf.Clamp01((world.breakerFrame + alpha) / Mathf.Max(1, world.breakerFrames)) : -1;
                 using (FighterMark.Auto()) view.Update(f, alpha, gameTime, viewFrames, partner);
                 view.UpdateGhosts(world.frame, ghosts && FrameLab);
                 // XLR8: a blue streak behind him whenever he's moving fast
@@ -1478,7 +1491,7 @@ namespace BrawlCircuit
             }
             if (contactShadows == null) contactShadows = new View.ContactShadows(viewRoot);
             contactShadows.Update(world, fighterViews);
-            using (ShotMark.Auto()) projectilesView?.Update(world, alpha, gameTime, viewFrames);
+            using (ShotMark.Auto()) { projectilesView?.Update(world, alpha, gameTime, viewFrames); effects?.UpdateHazards(world, alpha, viewFrames); }
             bool lightsOut = false;
             // the finishing blow: the stage gives way to its burst (EffectsView.FinishBackdrop) until they launch
             bool finishing = finishShow > 0, stageOff = finishing || lightsOut;
@@ -1488,7 +1501,7 @@ namespace BrawlCircuit
                 cameraRig.cam.backgroundColor = stageOff ? Color.black : Mats.Hex(world.Stage.sky);
             }
             UpdateBreakerScene(alpha, dt);
-            using (StageMark.Auto()) stageView.Update(viewTime, cameraRig.cam, world);
+            using (StageMark.Auto()) stageView.Update(viewTime, cameraRig.cam, world, alpha);
             if (effects.shakeRequest > 0)
             {
                 cameraRig.shake = Mathf.Max(cameraRig.shake, effects.shakeRequest);

@@ -143,6 +143,8 @@ namespace BrawlCircuit.Sim
         public bool platforms; // add the standard platforms to a stage without its own (StageDef.WithPlatforms)
         public bool battlefield; // walk-off and closed stages in their Battlefield form (StageDef.AsBattlefield)
         public bool flat;        // the stage's Flat form: its pass-through platforms taken away, the main deck only (StageDef.WithoutPlatforms)
+        public bool hazards;     // the stage's hazard now and then (Hazards.cs)
+        public string layout;    // the stage's platforms and deck laid out another way (StageLayouts); null or "": its own
         public bool endless;   // dev mode: a KO never costs a stock (the match goes on until it's quit)
         // The GAME RULES (Clock.cs, Surge.cs):
         public bool timeBattle;        // a TIME battle: falls cost no stock, the most KOs when time's up wins (needs a timeLimit)
@@ -220,12 +222,13 @@ namespace BrawlCircuit.Sim
 
         // The stage as played: its own geometry, with the standard platforms if they're switched on, a walk-off or closed stage in its
         // Battlefield form if that's switched on.
-        public StageDef BaseStage => StageAsPlayed(GameData.Stage(stageId), platforms, battlefield, flat);
-        public static StageDef StageAsPlayed(StageDef st, bool platforms, bool battlefield, bool flat = false)
+        public StageDef BaseStage => played ?? (played = StageAsPlayed(GameData.Stage(stageId), platforms, battlefield, flat, layout));
+        StageDef played; // (worked out once: shared by this world's copies, never changed)
+        public static StageDef StageAsPlayed(StageDef st, bool platforms, bool battlefield, bool flat = false, string layout = null)
         {
             if (battlefield && (st.WalkOff || st.Closed)) st = st.AsBattlefield(); // (bare: platforms only with PLATFORMS on)
             if (flat) return st.WithoutPlatforms(); // (the Flat form: the deck alone, whatever PLATFORMS says)
-            return platforms ? st.WithPlatforms() : st;
+            return StageLayouts.Apply(platforms ? st.WithPlatforms() : st, layout);
         }
 
         StageDef BuildGeo()
@@ -234,6 +237,11 @@ namespace BrawlCircuit.Sim
             var g = b.ShallowCopy();
             g.solids = new List<Solid>(b.solids);
             g.surfaces = new List<Surface>(b.surfaces);
+            if (b.lifts != null && b.lifts.Count > 0) // (the platforms that move are this world's own)
+            {
+                g.platforms = b.platforms.ConvertAll(p => new Surface { x1 = p.x1, x2 = p.x2, y = p.y, solidIndex = -1 });
+                foreach (var l in b.lifts) { int i = b.solids.Count + l.platform; var s = b.surfaces[i]; g.surfaces[i] = new Surface { x1 = s.x1, x2 = s.x2, y = s.y, solid = false, solidIndex = -1 }; }
+            }
             slotSolid0 = g.solids.Count;
             slotSurf0 = g.surfaces.Count;
             g.blockSolid0 = slotSolid0;
@@ -248,6 +256,7 @@ namespace BrawlCircuit.Sim
             SyncGlass();
             SyncBlocks();
             SyncIce();
+            SyncLifts();
             return g;
         }
 
@@ -1241,9 +1250,11 @@ namespace BrawlCircuit.Sim
         public static SimWorld Create(WorldConfig cfg)
         {
             MovementFeel.Use(cfg.movement); // (every fighter's movement numbers for this match: the GAME RULES' MOVEMENT)
-            var stage = StageAsPlayed(GameData.Stage(cfg.stageId), cfg.platforms, cfg.battlefield, cfg.flat);
+            var stage = StageAsPlayed(GameData.Stage(cfg.stageId), cfg.platforms, cfg.battlefield, cfg.flat, cfg.layout);
             var w = new SimWorld
             {
+                layout = StageLayouts.Clean(cfg.layout),
+                hazards = cfg.hazards,
                 seed = cfg.seed,
                 rng = new SeededRng(cfg.seed),
                 stageId = cfg.stageId,
@@ -1309,6 +1320,7 @@ namespace BrawlCircuit.Sim
             w.pendingPummels = new List<PendingPummel>(pendingPummels);
             w.pendingThrows = new List<PendingThrow>(pendingThrows);
             w.storms = storms.ConvertAll(st => st.Clone());
+            w.hazardRuns = hazardRuns.ConvertAll(r => r.Clone());
             return w;
         }
 
@@ -1907,6 +1919,7 @@ namespace BrawlCircuit.Sim
                 else if (f.reverseTimer > 0) inp = InputFrame.Make(-inp.lx, inp.ly, -inp.cx, inp.cy, inp.buttons);
                 f.ProcessInput(inp);
             }
+            if (live) TickLifts(); // (after prevX / prevY are taken: riders are drawn gliding with it)
 
             foreach (var f in fighters)
             {
@@ -1990,6 +2003,7 @@ namespace BrawlCircuit.Sim
             Projectiles.Step(this, stage);
             devContacts?.Clear();
             Combat.Resolve(this);
+            if (live) TickHazards(); // (after everyone's own hits: theirs come first)
 
             // Blast zones (and disintegrations).
             foreach (var f in fighters)

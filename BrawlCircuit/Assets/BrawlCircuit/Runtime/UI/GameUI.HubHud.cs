@@ -340,17 +340,19 @@ namespace BrawlCircuit
         {
             var setup = i < game.players.Count ? game.players[i] : null;
             string tag = setup != null && setup.control == "cpu" ? "CPU" : setup != null && !string.IsNullOrEmpty(setup.tag) ? setup.tag : "P" + (i + 1);
-            r.width = Mathf.Clamp(TextWidth(tag, 22) + 26, 54, 200);
+            float badge = world.teams ? 26 : 0; // (the team's shape beside it: the teams are told apart without their colours)
+            r.width = Mathf.Clamp(TextWidth(tag, 22) + 26 + badge, 54, 226);
             Slant(r, lean, world.teams ? TeamColor(world.fighters[i].team) : PortColor(i));
-            FitText(r, tag, 22, Color.white, TextAnchor.MiddleCenter);
+            FitText(new Rect(r.x + badge, r.y, r.width - badge, r.height), tag, 22, Color.white, TextAnchor.MiddleCenter);
+            if (badge > 0) TeamShape(new Rect(r.x + 11, r.center.y - 9, 18, 18), world.fighters[i].team, Color.white);
         }
 
         // The fighter's face, cut to the panel's slant (a fighter without its own cut: their portrait as it is).
         void Bust(Rect r, Fighter f, string id, string kind)
         {
             var cut = V5("bust-" + KitId(id) + "-" + kind);
-            if (cut != null) { HTex(r, cut, Color.white); return; }
-            var tex = HubPortrait(id) ?? (SkinPortraitId(f) is string spid ? Portrait(spid) : Portrait(id));
+            if (cut != null) { HTex(r, InLook(f, id, cut), Color.white); return; }
+            var tex = InLook(f, id, HubPortrait(id)) ?? (SkinPortraitId(f) is string spid ? Portrait(spid) : Portrait(id));
             HTex(new Rect(r.x + 14, r.y, r.width - 28, r.height), tex, Color.white, ScaleMode.ScaleToFit);
         }
 

@@ -292,7 +292,7 @@ namespace BrawlCircuit.Sim
                     if (!s.solid && f.ignorePlatforms) continue;
                     if (f.x < s.x1 || f.x > s.x2) continue;
                     double sy = s.YAt(f.x), sPrev = s.Sloped ? s.YAt(f.x - dx) : sy; // (a ramp: its height where he was, and is)
-                    if (prevBottom >= sPrev - 0.001 && f.y <= sy && sy > bestY)
+                    if (prevBottom >= sPrev - System.Math.Max(0, s.rise) - 0.001 && f.y <= sy && sy > bestY)
                     {
                         best = i;
                         bestY = sy;

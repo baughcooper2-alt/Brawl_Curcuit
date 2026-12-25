@@ -139,6 +139,9 @@ namespace BrawlCircuit.View
         // A palette skin (the looks pack's alt colours): the same model with another base-colour map, texture (under
         // StreamingAssets, "textures/darwin/cobalt.jpg") put on the materials whose names start with material
         public string texture, material;
+        // ...or with a table that repaints its own colours (SkinTable: "models/palettes/darwin-frostbite.png"); gold: shining like metal
+        public string table;
+        public bool gold;
     }
 
     // A model's "stow": its always-held item (attach) put on its back for the moves that say so (MoveDef.stow). On `bone` (the
@@ -323,7 +326,7 @@ namespace BrawlCircuit.View
                 foreach (var sk in Json.Arr(kv.Value, "skins") ?? new List<object>())
                 {
                     var skin = new SkinProfile { name = Json.Str(sk, "name"), file = Json.Str(sk, "file"), call = Json.Str(sk, "call"), parts = Json.Str(sk, "parts"), fit = (float)Json.Num(sk, "fit", 0),
-                                              texture = Json.Str(sk, "texture"), material = Json.Str(sk, "material") };
+                                              texture = Json.Str(sk, "texture"), material = Json.Str(sk, "material"), table = Json.Str(sk, "table"), gold = Json.Bool(sk, "gold") };
                     var sw = Json.Arr(sk, "swatch");
                     if (sw != null) skin.swatch = new Color((float)(double)sw[0], (float)(double)sw[1], (float)(double)sw[2], 1);
                     foreach (var c in Json.Obj(sk, "colors") ?? new Dictionary<string, object>())

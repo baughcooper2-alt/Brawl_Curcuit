@@ -9,6 +9,7 @@
 #   koko/     his twin blasters, the arm mounts opening and closing, rockets, lock-on
 #   echo/     sonar pings, sonic blasts and beams, wings, the belt's tune
 #   ui/       the menus' extra sounds (hover, tab, toggle, slide, pause, error, count, cash-in)
+#   hazard/   each stage's own danger: announced, striking, landing
 #   stage/    a quiet bed for each stage (wind, jungle, harbour, city, machines), as seamless loops
 #
 #   python3 tools/sounds/make_move_sounds.py [folder or folder/name ...]    (none: everything)
@@ -771,6 +772,153 @@ def s_bamboo(i, r):
 def s_hall(i, r):
     t = times(LOOP + 2)
     return lowpass(nz(r, t), 420) + bandpass(nz(r, t), 500, 1700) * 0.18 + tone(t, 60, ((1, 1), (2, .5))) * 0.06
+
+
+# --- hazard/: the stages' own dangers (Sim/Engine/Hazards.cs): <what>_warn as it is announced, _go as it strikes ----------------
+def horn(t, notes, buzz=0.45):
+    return softclip(sum(tone(t, f, ((1, 1), (2, buzz), (3, buzz * .7), (4, buzz * .4))) for f in notes) / len(notes), 1.6)
+
+
+@sound("hazard/warn", 1, 0.5)
+def z_warn(i, r):
+    t = times(0.75)
+    x = np.zeros_like(t)
+    for k in range(3):
+        p = times(0.17)
+        add(x, tone(p, 740 if k < 2 else 988, ((1, 1), (3, .28), (5, .1))) * env(p, 0.003, 0.055), k * 0.15)
+    return x
+
+
+@sound("hazard/laser_warn", 1, 0.42)
+def z_laser_warn(i, r):
+    t = times(1.3)
+    f = glide(t, 180, 1250, 1.25)
+    return tone(t, f, ((1, 1), (2, .4), (3.01, .25))) * np.clip(t / 1.2, 0, 1) ** 1.6 * (0.75 + 0.25 * np.sin(TAU * 21 * t)) * np.clip((1.3 - t) / 0.05, 0, 1)
+
+
+@sound("hazard/laser_go", 1, 0.72)
+def z_laser_go(i, r):
+    t = times(0.95)
+    a = np.clip((0.9 - t) / 0.3, 0, 1)
+    hum = tone(t, 92, ((1, 1), (2, .8), (3, .5), (5, .3))) * (0.8 + 0.2 * np.sin(TAU * 34 * t))
+    return (hum * 0.7 + bandpass(nz(r, t), 1200, 7000) * 0.35) * a * env(t, 0.004, 0.6) + np.sin(sweep_phase(t, 900, 60, 0.05)) * env(t, 0.001, 0.12) * 1.3
+
+
+@sound("hazard/drone_warn", 1, 0.45)
+def z_drone_warn(i, r):
+    t = times(1.35)
+    swell = np.sin(np.pi * np.clip(t / 1.3, 0, 1)) ** 1.2
+    return tone(t, 205 + 6 * np.sin(TAU * 5 * t), ((1, 1), (2, .8), (4, .5), (7, .3))) * swell * (0.8 + 0.2 * np.sin(TAU * 52 * t)) + bandpass(nz(r, t), 900, 3800) * swell * 0.25
+
+
+@sound("hazard/drone_go", 1, 0.5)
+def z_drone_go(i, r):
+    t = times(1.7)
+    b = bump(t, 0.75, 0.38)
+    f = 250 - 60 * np.clip((t - 0.55) / 0.4, 0, 1)
+    return tone(t, f, ((1, 1), (2, .8), (4, .5), (7, .35))) * b * (0.8 + 0.2 * np.sin(TAU * 60 * t)) + air(r, t, 900, 420, 1.5) * b * 0.6
+
+
+@sound("hazard/crate_warn", 1, 0.42)
+def z_crate_warn(i, r):
+    t = times(0.95)
+    return tone(t, glide(t, 1500, 640, 0.95), ((1, 1), (2, .12))) * np.sin(np.pi * np.clip(t / 0.95, 0, 1)) ** 0.6
+
+
+@sound("hazard/crate_land", 3, 0.75)
+def z_crate_land(i, r):
+    t = times(0.8)
+    x = np.sin(sweep_phase(t, 170, 46, 0.03)) * env(t, 0.001, 0.12) * 1.3 + modes(t, ((196, .8, .05), (344, .6, .04), (610, .4, .03), (980, .25, .02)), r, 0.05)
+    for _ in range(9):
+        p = times(0.12)
+        add(x, modes(p, ((r.uniform(320, 900), 1, .018), (r.uniform(900, 2100), .5, .01)), r), 0.02 + 0.4 * r.random() ** 1.5, r.uniform(0.15, 0.5))
+    return x + bandpass(nz(r, t), 700, 5000) * env(t, 0.001, 0.05) * 0.5
+
+
+@sound("hazard/sign_warn", 1, 0.45)
+def z_sign_warn(i, r):
+    t = times(1.3)
+    buzz = tone(t, 120, ((1, .6), (2, 1), (4, .5), (8, .3), (12, .2)))
+    gate = (np.interp(t / 0.055, np.arange(30), r.random(30)) > 0.45) * 1.0
+    x = lowpass(buzz * gate, 5200) * 0.5
+    for at in (0.3, 0.85):
+        p = times(0.4)
+        add(x, modes(p, ((410, .7, .09), (873, .4, .07), (1530, .2, .05)), r), at, 0.6)
+    return x * np.clip((1.3 - t) / 0.1, 0, 1)
+
+
+@sound("hazard/sign_land", 2, 0.78)
+def z_sign_land(i, r):
+    t = times(1.2)
+    x = np.sin(sweep_phase(t, 190, 50, 0.03)) * env(t, 0.001, 0.11) * 1.2 + modes(t, ((233, .8, .12), (517, .6, .12), (911, .4, .1), (1730, .25, .07)), r, 0.03)
+    return x + bandpass(nz(r, t), 3000, 11000) * env(t, 0.001, 0.09) * 0.7 + shimmer(r, t, 2600, 14, 1.2, 0.035) * 0.35
+
+
+@sound("hazard/buggy_warn", 1, 0.55)
+def z_buggy_warn(i, r):
+    t = times(1.25)
+    beep = (np.clip(np.sin(np.pi * np.clip(t / 0.2, 0, 1)) * 6, 0, 1) + np.clip(np.sin(np.pi * np.clip((t - 0.3) / 0.5, 0, 1)) * 9, 0, 1))
+    return horn(t, (392, 494)) * beep * 0.8 + lowpass(tone(t, 62 + 40 * t, ((1, 1), (2, .8), (3, .6))), 420) * np.clip(t, 0, 1) * 0.5
+
+
+@sound("hazard/buggy_go", 1, 0.68)
+def z_buggy_go(i, r):
+    t = times(1.7)
+    b = bump(t, 0.62, 0.34)
+    f = 150 - 48 * np.clip((t - 0.45) / 0.35, 0, 1)
+    engine = softclip(tone(t, f, ((.5, .8), (1, 1), (1.5, .6), (2, .6), (3, .4), (4, .25))) * (0.75 + 0.25 * np.sin(TAU * f / 2 * t)), 1.8)
+    return engine * b + bandpass(nz(r, t), 500, 4200) * b * 0.7
+
+
+@sound("hazard/firework_warn", 1, 0.4)
+def z_firework_warn(i, r):
+    t = times(1.25)
+    crackle = (r.random(len(t)) > 0.9975) * r.uniform(0.4, 1, len(t))
+    return bandpass(nz(r, t), 3500, 10000) * (0.35 + 0.3 * slow(r, t, 0.05)) * np.clip(t * 4, 0, 1) * np.clip((1.25 - t) * 12, 0, 1) + highpass(crackle * 6, 1500)
+
+
+@sound("hazard/firework_go", 3, 0.72)
+def z_firework_go(i, r):
+    t = times(1.5)
+    rise = tone(t, glide(t, 700, 2300, 0.36), ((1, 1), (2, .2))) * np.clip((0.38 - t) / 0.05, 0, 1) * np.clip(t / 0.02, 0, 1) * 0.35 + air(r, t, 900, 5200, 0.36) * np.clip((0.4 - t) / 0.06, 0, 1) * 0.6
+    p = times(1.05)
+    pop = np.sin(sweep_phase(p, 210, 48, 0.035)) * env(p, 0.001, 0.14) * 1.4 + bandpass(nz(r, p), 400, 7000) * env(p, 0.001, 0.06)
+    fizz = highpass((r.random(len(p)) > 0.994) * r.uniform(-1, 1, len(p)), 2500) * env(p, 0.05, 0.3) * 3
+    return add(rise, pop + fizz, 0.37)
+
+
+@sound("hazard/geyser_warn", 1, 0.45)
+def z_geyser_warn(i, r):
+    t = times(1.4)
+    x = lowpass(nz(r, t), 170) * np.clip(t / 1.3, 0, 1) * 3
+    for _ in range(16):
+        p = times(0.1)
+        add(x, np.sin(sweep_phase(p, r.uniform(260, 420), r.uniform(600, 950), 0.03)) * env(p, 0.004, 0.022), 1.2 * r.random() ** 0.6, r.uniform(0.2, 0.6))
+    return x * np.clip((1.4 - t) / 0.08, 0, 1)
+
+
+@sound("hazard/geyser_go", 2, 0.7)
+def z_geyser_go(i, r):
+    t = times(1.35)
+    a = env(t, 0.012, 0.75) * np.clip((1.3 - t) / 0.4, 0, 1)
+    return air(r, t, 700, 2600, 0.3, 0.8) * a + bandpass(nz(r, t), 2500, 9000) * a * 0.45 + np.sin(sweep_phase(t, 140, 48, 0.05)) * env(t, 0.002, 0.18) + shimmer(r, t, 2100, 8, 1.3, 0.06) * 0.2
+
+
+@sound("hazard/wave_warn", 1, 0.5)
+def z_wave_warn(i, r):
+    t = times(1.7)
+    bell = np.zeros_like(t)
+    for at in (0.05, 0.6):
+        p = times(1.0)
+        add(bell, modes(p, ((523, 1, .28), (1249, .5, .2), (2090, .25, .12), (2790, .12, .08)), r, 0.004), at)
+    return bell * 0.8 + bandpass(nz(r, t), 110, 700) * np.clip(t / 1.6, 0, 1) ** 1.5 * np.clip((1.7 - t) / 0.1, 0, 1) * 0.9
+
+
+@sound("hazard/wave_go", 1, 0.72)
+def z_wave_go(i, r):
+    t = times(2.4)
+    b = bump(t, 0.95, 0.5)
+    return bandpass(nz(r, t), 90, 800) * b * 1.2 + bandpass(nz(r, t), 1200, 7500) * bump(t, 1.15, 0.45) * 0.5
 
 
 # --- build ----------------------------------------------------------------------------------------------------------

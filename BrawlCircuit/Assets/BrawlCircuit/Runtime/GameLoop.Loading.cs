@@ -85,6 +85,7 @@ namespace BrawlCircuit
             foreach (var id in r.chars) ModelLibrary.Props(id, jobs);
             ProjectilesView.Files(r.chars, jobs);
             EffectsView.Files(r.chars, jobs);
+            if (Rules.hazards) EffectsView.HazardFiles(jobs);
             BreakerScenes.Files(r.chars, jobs);
             var seen = new HashSet<string>();
             jobs.RemoveAll(j => !seen.Add(j.path) || !System.IO.File.Exists(j.path));

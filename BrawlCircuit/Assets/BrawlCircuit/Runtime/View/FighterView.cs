@@ -26,7 +26,14 @@ namespace BrawlCircuit.View
         public static readonly string[] TeamNames = { "RED", "BLUE", "GREEN", "YELLOW" };
 
         // Team battle: the P1 / P2 tag over the fighter takes their team's colour instead of their port's.
-        public void SetTeam(int team) => tag.color = Mats.Hex(TeamColors[((team % 4) + 4) % 4]);
+        // Its arrow becomes the team's shape too, so colour isn't the only sign.
+        static readonly string[] TeamMarks = { "●", "■", "▲", "◆" };
+        public void SetTeam(int team)
+        {
+            team = ((team % 4) + 4) % 4;
+            tag.color = Mats.Hex(TeamColors[team]);
+            tag.text = tag.text.Replace("▼", TeamMarks[team]);
+        }
 
         // Procedural key poses (from src/render/poses.js): windup aFs,aBs,lFs,lBs,lean | strike aFs,aBs,lFs,lBs,lean | spin
         static readonly Dictionary<string, float[]> Poses = new Dictionary<string, float[]>
@@ -159,6 +166,10 @@ namespace BrawlCircuit.View
         float walkPhase, turnBlend = 1;
         int lastFacing;
         float faceBlend;    // 0..1: turned to face the camera (a move's viewFace)
+        // Their ultimate's call-out, the match held still (GameLoop): how far through it, 0..1 (-1: none). They turn to the camera and
+        // strike a pose of their own (BreakerSpec.pose), quick into it, then barely moving.
+        public float Calling = -1;
+        float callBlend;
         float moveYaw;      // degrees the body is turned further side-on in a move (eased)
         int djumpsSeen;     // jumps used, as last seen (a rise in the air: a double jump)
         bool wasAirborne;   // in AIR, off the ground, as last seen
@@ -166,7 +177,7 @@ namespace BrawlCircuit.View
         float djumpFlipDeg;    // how far over the body is turned, degrees (0 to 360)
         bool djumpFlipSettle;  // the flip was cut short: easing to upright
         const float DjumpFlipFrames = 22f;
-        const float MoveYaw = 14f;
+        const float MoveYaw = 14f, CallTurn = 0.62f;
         readonly bool runTurnInClip, turnInClip, fullLanding, crouchPlay, djumpFlip; // see ModelProfile
         readonly Dictionary<string, Vector3> crouchTuck;
         readonly List<string> crouchKeep;
@@ -636,6 +647,7 @@ namespace BrawlCircuit.View
             var sig = Mats.Hex(color ?? def.modelColor);
             bool skinned = profile != null && profile.skins.Count > 0;
             var skin = skinned ? profile.SkinAt(altIndex) : null;
+            var table = SkinTable.Get(skin?.table);
             if (skin != null) foreach (var sc in skin.colors.Values) { sig = sc; break; } // its rim light and tint in the new colour too
             if (skin?.swatch != null) sig = skin.swatch.Value; // (a skin model: its own colour's rim light and tint)
             if (profile != null) { tint = sig; shade = profile.shade; rimAmt = profile.rimAmt; tintAmt = profile.tintAmt; }
@@ -662,7 +674,13 @@ namespace BrawlCircuit.View
                     m.SetFloat("_Outline", m.HasProperty("_Cutoff") && m.GetFloat("_Cutoff") > 0 ? 0 : 0.0035f);
                     BrawlCircuit.Render.Looks.Apply(m, profile?.look ?? "cartoon"); // how the light sits on it (Runtime/Render/Looks.cs)
                     if (profile?.look == "painted") { m.SetFloat("_KeepColour", 1); m.SetFloat("_Sat", 1.14f); } // the lights keep its paint's colours (Toon.shader), a little richer
-                    if (m.name.Contains("_Mouth")) StyleMouth(m, altIndex); // (FighterView.Face.cs)
+                    if (table != null && m.HasProperty("_SkinOn"))
+                    {
+                        m.SetTexture("_Skin", table.texture);
+                        m.SetFloat("_SkinOn", 1);
+                        if (skin.gold) { m.SetFloat("_Spec", 0.9f); m.SetFloat("_Gloss", 60); m.SetFloat("_Metal", 1); m.SetFloat("_Sat", 1.1f); }
+                    }
+                    if (m.name.Contains("_Mouth")) StyleMouth(m, altIndex, skin != null && !skin.gold ? table : null); // (FighterView.Face.cs)
                     mats.Add(m);
                 }
                 r.materials = inst;
@@ -2159,6 +2177,12 @@ namespace BrawlCircuit.View
             float fr = f.stateFrame + subFrame;
             if (f.state == FState.JUMP_SQUAT) squatJump = true;
             else if (f.state != FState.AIR || f.stateFrame > TakeoffFrames || f.vy <= 0 || f.jumpsUsed > 1) squatJump = false;
+            if (Calling >= 0 && def.breaker?.pose != null && def.Move(def.breaker.pose) is MoveDef cp)
+            {
+                float hit = Mathf.Clamp01(Calling / 0.42f);
+                hit = 0.93f * (1 - (1 - hit) * (1 - hit)) + 0.07f * Calling;
+                return MoveSel(def.breaker.pose, cp, f.facing, Mathf.Lerp((float)def.breaker.poseFrom, (float)def.breaker.poseTo, hit));
+            }
             if (showClip != null)
             {
                 if (!showOnce) return new Sel { key = "show:" + showClip, clip = showClip, loop = true, value = showClipTime };
@@ -2650,7 +2674,10 @@ namespace BrawlCircuit.View
             // silhouette along the attack line), in over about 4 frames and back over about 8
             float wantYaw = inMove && !facing && f.IsActive ? -MoveYaw * lastFacing : 0;
             moveYaw = Mathf.Lerp(moveYaw, wantYaw, 1 - Mathf.Pow(wantYaw != 0 ? 0.55f : 0.75f, dtFrames));
-            root.transform.localRotation = Quaternion.Euler(0, Mathf.Lerp(yawDeg + moveYaw, 90, Mathf.SmoothStep(0, 1, faceBlend)), 0);
+            // (an ultimate's call-out: three quarters round to the camera)
+            callBlend = Mathf.MoveTowards(callBlend, Calling >= 0 ? 1 : 0, (Calling >= 0 ? 0.2f : 0.14f) * dtFrames);
+            float turned = Mathf.Max(Mathf.SmoothStep(0, 1, faceBlend), CallTurn * Mathf.SmoothStep(0, 1, callBlend));
+            root.transform.localRotation = Quaternion.Euler(0, Mathf.Lerp(yawDeg + moveYaw, 90, turned), 0);
             if (!float.IsNaN(entranceYaw)) root.transform.localRotation = Quaternion.Euler(0, entranceYaw, 0) * Quaternion.Euler(0, 0, -entrancePitch);
             else if (isModel) root.transform.localRotation = Quaternion.AngleAxis(MotionLean(f, dtFrames), Vector3.forward) * root.transform.localRotation;
             if (isModel) ApplyPivot(turnBlend < 1, dtFrames);
@@ -2790,7 +2817,8 @@ namespace BrawlCircuit.View
             Color emission = Color.black;
             bool blink = Mathf.FloorToInt(time * 20) % 2 == 0;
             var mv = f.move != null ? def.Move(f.move) : null;
-            if (f.mateLock) emission = new Color(0.35f, 0.2f, 0.6f) * (0.7f + 0.3f * Mathf.Sin(Time.unscaledTime * 5)); // Checkmate: a violet hold
+            if (Calling >= 0) emission = Color.black; // (their moment: in their own colours)
+            else if (f.mateLock) emission = new Color(0.35f, 0.2f, 0.6f) * (0.7f + 0.3f * Mathf.Sin(Time.unscaledTime * 5)); // Checkmate: a violet hold
             else if (f.invincible > 0 && blink) emission = new Color(0.5f, 0.5f, 0.5f);
             else if (f.intangible > 0 || f.iframe) emission = new Color(0.22f, 0.28f, 0.34f); // a cool tint: still reads as safe, but the pose shows through
             // charging: one short gold flash as the charge starts, then the rim light carries it (UpdateChargeRim), not a

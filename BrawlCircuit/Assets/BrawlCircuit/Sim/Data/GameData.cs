@@ -1372,9 +1372,12 @@ namespace BrawlCircuit.Sim
     // plays (its "cutscene" event, from a throw move, holds the match still for sceneFrames while the cutscene `scene` plays: data/
     // breakers.json, with sceneHits dealt along the way; its "outage" event is Freddy's blackout: OutageSpec). reach: the CPU only
     // unleashes it with a rival this close in front (0: anywhere).
+    // pose: what their body does through the call-out (the match held still): frames from..to of a move of theirs (a taunt), its face
+    // and its turn toward the camera the view's (FighterView.Calling).
     public class BreakerSpec
     {
-        public string name, move = "breaker", scene;
+        public string name, move = "breaker", scene, pose;
+        public double poseFrom, poseTo;
         public int sceneFrames;
         public List<ThrowHit> sceneHits = new List<ThrowHit>();
         public OutageSpec outage;
@@ -1387,6 +1390,7 @@ namespace BrawlCircuit.Sim
             var b = new BreakerSpec
             {
                 name = Json.Str(o, "name"), move = Json.Str(o, "move", "breaker"), scene = Json.Str(o, "scene"),
+                pose = Json.Str(Json.Obj(o, "pose"), "move"), poseFrom = Json.Num(Json.Obj(o, "pose"), "from"), poseTo = Json.Num(Json.Obj(o, "pose"), "to"),
                 sceneFrames = Json.Int(o, "sceneFrames"), reach = Json.Num(o, "reach"),
             };
             foreach (var h in Json.Arr(o, "sceneHits") ?? new List<object>()) b.sceneHits.Add(new ThrowHit { f = Json.Int(h, "f"), dmg = Json.Num(h, "dmg") });
@@ -2093,6 +2097,7 @@ namespace BrawlCircuit.Sim
     public class Surface
     {
         public double x1, x2, y; public bool solid; public int solidIndex;
+        public double rise;            // a lift's climb this tick (StageLayouts): what it passes, going up, it catches
         public double y2 = double.NaN; // a slope (Jonesy's ramps): its height at x2 (y is at x1); NaN: flat
         public bool Sloped => !double.IsNaN(y2);
         // its height at x (clamped to its ends)
@@ -2176,6 +2181,15 @@ namespace BrawlCircuit.Sim
         public double reflect;    // presentation: how glossy the main floor is (stage JSON "reflect" 0..1: FloorReflection)
         public object bfScenery;
         public bool bfOwnScenery; // (this Battlefield form wears bfScenery: its set's own deck is the floor)
+
+        public HazardDef hazard;          // what the stage does with HAZARDS on (Hazards.cs); null: nothing
+        public string ownLayout;          // the layout it is fought on (stage JSON "layout": StageLayouts); null: its platforms as built
+        // The layout this copy is in (StageLayouts.Apply; null: as built): which modelled piece each platform is (0 left, 1 right,
+        // 2 centre), the platforms that move, how much wider its deck is than the one built.
+        public string layout;
+        public List<int> pieces;
+        public List<LiftDef> lifts;
+        public double deckScale = 1;
 
         public StageDef ShallowCopy() => (StageDef)MemberwiseClone();
 
@@ -2312,6 +2326,8 @@ namespace BrawlCircuit.Sim
             s.minCamDist = Json.Num(o, "minCamDist", 0); // (a stage that keeps the camera further back: Brown Town)
             s.fixedForm = Json.Bool(o, "fixedForm");
             s.origin = Json.Str(o, "origin");
+            s.ownLayout = Json.Str(o, "layout");
+            s.hazard = HazardDef.Parse(Json.Obj(o, "hazard"));
             s.lighting = Json.Obj(o, "lighting");
             s.look = Json.Obj(o, "look");
             foreach (var r in Json.Arr(o, "replaces") ?? new List<object>()) if (r is string rs) s.replaces.Add(rs);

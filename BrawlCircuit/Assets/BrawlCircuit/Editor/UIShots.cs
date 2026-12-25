@@ -147,6 +147,9 @@ namespace BrawlCircuit.EditorTools
                     }
                     yield break;
                 }
+                if (Array.IndexOf(Environment.GetCommandLineArgs(), "-ultOnly") >= 0) { var run = Ultimates(); while (Flat(run, out var wait)) yield return wait; yield break; }
+                if (Array.IndexOf(Environment.GetCommandLineArgs(), "-layoutsOnly") >= 0) { var run = Layouts(); while (Flat(run, out var wait)) yield return wait; yield break; }
+                if (Array.IndexOf(Environment.GetCommandLineArgs(), "-hazardsOnly") >= 0) { var run = Hazards(); while (Flat(run, out var wait)) yield return wait; yield break; }
                 if (Array.IndexOf(Environment.GetCommandLineArgs(), "-surgeOnly") >= 0)
                 {
                     var pad = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Gamepad>();
@@ -610,6 +613,117 @@ namespace BrawlCircuit.EditorTools
                 yield return Wait(1);
             }
 
+            // The moment an ultimate starts, for every fighter: its call-out as it comes in and as it holds, and the first of the move.
+            IEnumerator Ultimates()
+            {
+                foreach (var id in GameData.CharacterOrder)
+                {
+                    game.players.Clear();
+                    game.players.Add(new PlayerSetup { charId = id, control = "kbA", team = 0 });
+                    game.players.Add(new PlayerSetup { charId = id == "darwin" ? "echo" : "darwin", control = "kbB", team = 1 });
+                    game.teamBattle = game.training = false;
+                    game.StartMatch();
+                    float t0 = Time.realtimeSinceStartup;
+                    while ((game.world == null || game.world.phase != "playing" || game.world.fighters[0].charId != id || game.world.phaseFrame < 90) && Time.realtimeSinceStartup - t0 < 45)
+                    {
+                        if (game.InEntrance) game.GetType().GetMethod("SkipEntrances", Any).Invoke(game, null);
+                        yield return null;
+                    }
+                    game.world.surge = game.world.supers = true;
+                    game.world.fighters[0].surge = 100;
+                    game.world.fighters[0].buf[BI.Super] = 6;
+                    int step = 0;
+                    var at = new[] { 5, 13, 30, 1000 };
+                    for (float t = Time.realtimeSinceStartup; step < at.Length && Time.realtimeSinceStartup - t < 12;)
+                    {
+                        bool now = step < 3 ? game.world.breakerBy >= 0 && game.world.breakerFrame >= at[step] : game.world.breakerBy < 0 && game.world.fighters[0].stateFrame >= 24;
+                        if (!now) { yield return null; continue; }
+                        Time.timeScale = 0;
+                        yield return Shot("ult_" + id + "_" + step++);
+                        Time.timeScale = 1;
+                    }
+                    game.QuitToMenu();
+                    yield return Wait(0.5f);
+                }
+            }
+
+            // Every stage in its own layout, and the arena in the ones no stage has: a heavy on the deck, a light on a platform.
+            IEnumerator Layouts()
+            {
+                var runs = new List<(string stage, string layout)>();
+                foreach (var id in GameData.StageOrder) runs.Add((id, ""));
+                foreach (var l in new[] { "stairs", "lifts" }) runs.Add(("arena_v2", l));
+                string was = game.stageId, wasLayout = game.stageLayout;
+                foreach (var (id, layout) in runs)
+                {
+                    game.players.Clear();
+                    game.players.Add(new PlayerSetup { charId = "darwin", control = "kbA", team = 0 });
+                    game.players.Add(new PlayerSetup { charId = "echo", control = "kbB", team = 1 });
+                    game.teamBattle = game.training = false;
+                    game.stageId = id; game.stageLayout = layout;
+                    game.StartMatch();
+                    float t0 = Time.realtimeSinceStartup;
+                    while ((game.world == null || game.world.phase != "playing" || game.world.stageId != id || game.world.phaseFrame < 100) && Time.realtimeSinceStartup - t0 < 45)
+                    {
+                        if (game.InEntrance) game.GetType().GetMethod("SkipEntrances", Any).Invoke(game, null);
+                        yield return null;
+                    }
+                    var plats = game.world.Stage.platforms;
+                    if (plats.Count > 0)
+                    {
+                        var f = game.world.fighters[1];
+                        int i = plats.Count - 1;
+                        f.x = (plats[i].x1 + plats[i].x2) / 2; f.y = plats[i].y; f.grounded = true; f.groundId = 1 + i; f.vx = f.vy = 0;
+                    }
+                    yield return Wait(1.5f);
+                    yield return Shot("layout_" + id + (layout == "" ? "" : "_" + layout));
+                    game.QuitToMenu();
+                    yield return Wait(0.5f);
+                }
+                game.stageId = was; game.stageLayout = wasLayout;
+                game.SaveSetup();
+            }
+
+            // Every stage's hazard: as it is announced, striking, and a moment later.
+            IEnumerator Hazards()
+            {
+                string was = game.stageId, wasLayout = game.stageLayout;
+                var args = Environment.GetCommandLineArgs();
+                int only = Array.IndexOf(args, "-only"); // (-only redrock,canopy: just those)
+                foreach (var id in GameData.StageOrder)
+                {
+                    var d = GameData.Stage(id).hazard;
+                    if (d == null || only > 0 && Array.IndexOf(args[only + 1].Split(','), id) < 0) continue;
+                    game.players.Clear();
+                    game.players.Add(new PlayerSetup { charId = "darwin", control = "kbA", team = 0 });
+                    game.players.Add(new PlayerSetup { charId = "echo", control = "kbB", team = 1 });
+                    game.teamBattle = game.training = false;
+                    game.stageId = id; game.stageLayout = "";
+                    game.StartMatch();
+                    float t0 = Time.realtimeSinceStartup;
+                    while ((game.world == null || game.world.phase != "playing" || game.world.stageId != id || game.world.phaseFrame < 60) && Time.realtimeSinceStartup - t0 < 45)
+                    {
+                        if (game.InEntrance) game.GetType().GetMethod("SkipEntrances", Any).Invoke(game, null);
+                        yield return null;
+                    }
+                    var w = game.world;
+                    w.hazards = true;
+                    w.hazardClock = d.first - 1;
+                    int from = w.frame, fall = d.kind == "drop" ? (int)(150 / d.speed) : 0, cross = d.kind == "cross" || d.kind == "wave" ? (int)(160 / d.speed) : 0;
+                    var at = new[] { d.warn * 3 / 5, d.warn + (cross > 0 ? cross : fall > 0 ? fall * 3 / 4 : 12), d.warn + (cross > 0 ? cross + 24 : fall > 0 ? fall + 6 : d.live - 4) };
+                    for (int k = 0; k < at.Length; k++)
+                    {
+                        t0 = Time.realtimeSinceStartup;
+                        while (w.frame - from < at[k] && Time.realtimeSinceStartup - t0 < 15) yield return null;
+                        yield return Shot("hazard_" + id + "_" + (k + 1));
+                    }
+                    game.QuitToMenu();
+                    yield return Wait(0.5f);
+                }
+                game.stageId = was; game.stageLayout = wasLayout;
+                game.SaveSetup();
+            }
+
             // The song's name plate, as when a song starts.
             IEnumerator Song(string name)
             {
@@ -917,24 +1031,23 @@ namespace BrawlCircuit.EditorTools
                 ((int[])ui.GetType().GetField("profPending", Any).GetValue(ui))[1] = 4;
                 yield return On(null, "apply", 0.5f);
                 yield return Shot("cust_apply");
-                yield return On("duddud", "skin0", 0.5f);
+                yield return On("duddud", "col0", 0.5f);
                 Set("custTab", 0);
-                yield return On(null, "skin0", 0.4f);
+                yield return On(null, "col0", 0.4f);
                 yield return Shot("cust_koko");
                 foreach (var id in new[] { "kaiser", "echo", "kroakus", "briggs" })
                 {
-                    yield return On(id, "skin0", 1.6f);
+                    yield return On(id, "col0", 1.6f);
                     yield return Shot("cust_room_" + id);
                 }
-                yield return On("darwin", "skin0", 0.3f);
+                yield return On("darwin", "col0", 0.3f);
                 yield return Shot("cust_glide");
-                // (no fighter has colours yet: two stand-ins, for this run only, to see the tab)
-                var kp = BrawlCircuit.View.ModelLibrary.Profiles[GameData.Character("kaiser").modelProfile];
-                foreach (var pal in new[] { "Arctic", "Cobalt" }) kp.skins.Add(new BrawlCircuit.View.SkinProfile { name = pal });
-                yield return On("kaiser", "ctab1", 0.4f);
-                yield return On(null, "col0", 0.4f);
-                yield return Shot("cust_colors");
-                kp.skins.Clear();
+                foreach (var id in new[] { "darwin", "duddud", "kaiser", "grudge", "echo", "kroakus", "briggs" })
+                    for (int a = 1; a < 6; a += Array.IndexOf(Environment.GetCommandLineArgs(), "-looks") > 0 ? 1 : 4)
+                    {
+                        yield return On(id, "col" + a, a == 1 ? 1.4f : 0.5f);
+                        yield return Shot("cust_look_" + id + "_" + a);
+                    }
             }
 
             // A match ended at once with port `win` the winner (-1: nobody): the victory as it lands and as it holds, the way across, the

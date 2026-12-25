@@ -8,7 +8,8 @@
     "kaiser": "kaiser_spawn",
     "grudge": "grudge_spawn",
     "kroakus": "kroakus_spawn",
-    "briggs": "briggs_spawn"
+    "briggs": "briggs_spawn",
+    "echo": "echo_spawn"
   },
   "victory": {
     "darwin": "darwin_victory",
@@ -16,7 +17,8 @@
     "kaiser": "kaiser_victory",
     "grudge": "grudge_victory",
     "kroakus": "kroakus_victory",
-    "briggs": "briggs_victory"
+    "briggs": "briggs_victory",
+    "echo": "echo_victory"
   },
   "counter": {
     "darwin": [

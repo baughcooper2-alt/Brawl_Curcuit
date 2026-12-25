@@ -67,7 +67,7 @@ using UnityEngine;
 
 namespace BrawlCircuit.View
 {
-    public class SceneryStage
+    public partial class SceneryStage
     {
         readonly Transform root;
         readonly object cfg;
@@ -149,6 +149,7 @@ namespace BrawlCircuit.View
         public SceneryStage(Transform parent, StageDef stage)
         {
             cfg = stage.scenery;
+            laid = stage;
             root = new GameObject("Scenery").transform;
             root.SetParent(parent, false);
             mist = Hex(Json.Str(cfg, "mist"), new Color(0.94f, 0.78f, 0.6f));
@@ -180,10 +181,6 @@ namespace BrawlCircuit.View
             shootEvery = Pair(sh, "every", new Vector2(6, 14));
             BuildSet();
             if (Keep) kept.UnionWith(inUse); else ReleaseOld();
-            // the Flat form (StageDef.WithoutPlatforms): a set with its platforms modelled hides them (its Platform* nodes)
-            if (OwnPlatforms && stage.platforms.Count == 0 && setGo != null)
-                foreach (var tr in setGo.GetComponentsInChildren<Transform>(true))
-                    if (tr.name.StartsWith("Platform", System.StringComparison.Ordinal)) tr.gameObject.SetActive(false);
             // the crowd's cards (Crowd_*: painted rows of fans, material CrowdRow_a / _b / _c): each plays its row's cheering
             // loop (backdrops/crowd/crowd-row-<a|b|c>-cheering.png, a 4 x 4 sheet), out of step with the others (Update)
             // (a stage's own crowd art: scenery "crowd": {"sheet": "fans-{0}.png", "spec": "fans.json"} in backdrops/crowd)
@@ -434,6 +431,7 @@ namespace BrawlCircuit.View
                     if (rr.gameObject.name.StartsWith(hd)) rr.enabled = false;
             }
             Dress(set);
+            FitLayout(set);
             foreach (var mc in Json.Arr(cfg, "movers") ?? new List<object>())
             {
                 var node = Find(set.transform, Json.Str(mc, "node"));
@@ -564,6 +562,7 @@ namespace BrawlCircuit.View
                     if (water != null && IsWater(m.name)) { m.shader = water; m.SetFloat("_Shade", 0.5f); }
                     m.SetFloat("_Toon", (float)Json.Num(cfg, "toon", 0));
                     if (Json.Num(cfg, "shade", -1) >= 0) m.SetFloat("_Shade", (float)Json.Num(cfg, "shade", 0.8)); // how much the sun shapes it
+                    if (m.name.StartsWith("deck") || m.name.StartsWith("platform")) m.SetFloat("_Quiet", (float)Json.Num(cfg, "quietFloor", 0.45));
                     m.SetColor("_Mist", mist);
                     m.SetVector("_MistY", mistY);
                     m.SetVector("_Haze", haze);
@@ -639,6 +638,7 @@ namespace BrawlCircuit.View
                 foreach (var n in Json.Arr(ic, "nodes") ?? new List<object>())
                     foreach (var r in set.GetComponentsInChildren<Renderer>(true))
                         if (r.name.StartsWith((string)n)) Mark(r.transform);
+            foreach (var p in pieces) Mark(p.at);
             foreach (Transform c in set.transform) if (c.name.StartsWith("bfdeck") || c.name.StartsWith("wall_")) Mark(c);
             var still = new List<GameObject>();
             foreach (var mr in set.GetComponentsInChildren<MeshRenderer>(true))
@@ -994,8 +994,9 @@ namespace BrawlCircuit.View
         // The set dressed for one still picture of it (StageReflection), before the match's first frame.
         public void Pose(Camera cam) { UpdateCrowd(0); UpdateCover(cam); }
 
-        public void Update(float time, Camera cam)
+        public void Update(float time, Camera cam, Sim.SimWorld world = null, float alpha = 1)
         {
+            if (world != null) MoveLifts(world, alpha);
             UpdateCrowd(time);
             UpdateSpots(time);
             UpdateCover(cam);

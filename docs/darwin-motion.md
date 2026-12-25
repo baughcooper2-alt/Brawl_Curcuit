@@ -22,3 +22,8 @@ Written 2026-12-23. His kit is in the moveset documents in `docs/`.
 The owner: "create for all characters a clapping animation for 2nd and 3rd place and then when you are first you are holding the trophy up showing it off".
 
 **Trophy:** hugs it, then hoists it on one giant open palm and thumps his chest twice with the other fist; holds it there, hand on hip. **Clap:** slow, wide and smug, hands like planks. Made by `tools/anim/podium.py`. (The character of each is inferred, not the owner's words.)
+
+## Idle (2026-12-25)
+
+The fists hang lower and nearer the body than before, and the head turns up to 17 degrees toward the camera while he stands, so his face shows. The change
+was carried into every other clip with `tools/anim/restance.py`. Awaiting the owner's verdict.

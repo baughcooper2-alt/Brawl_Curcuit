@@ -23,6 +23,7 @@
     <Compile Include="../BrawlCircuit/Assets/BrawlCircuit/Tests/Editor/GrudgeKitChecks.cs" />
     <Compile Include="../BrawlCircuit/Assets/BrawlCircuit/Tests/Editor/KroakusKitChecks.cs" />
     <Compile Include="../BrawlCircuit/Assets/BrawlCircuit/Tests/Editor/BriggsKitChecks.cs" />
+    <Compile Include="../BrawlCircuit/Assets/BrawlCircuit/Tests/Editor/LayoutChecks.cs" />
     <Compile Include="../BrawlCircuit/Assets/BrawlCircuit/Tests/Editor/EchoKitChecks.cs" />
     <Compile Include="../BrawlCircuit/Assets/BrawlCircuit/Tests/Editor/MenuNavChecks.cs" />
     <Compile Include="../BrawlCircuit/Assets/BrawlCircuit/Tests/Editor/RecipeChecks.cs" />

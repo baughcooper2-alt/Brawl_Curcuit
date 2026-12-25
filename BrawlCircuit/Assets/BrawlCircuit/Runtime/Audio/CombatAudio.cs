@@ -160,7 +160,8 @@ namespace BrawlCircuit.Audio
             if (jitter)
             {
                 vol *= 1 + ((float)rng.NextDouble() * 2 - 1) * t.volumeJitter;
-                pitch *= 1 + ((float)rng.NextDouble() * 2 - 1) * t.pitchJitter;
+                bool one = bank.TryGetValue(category, out var takes) && takes.Count == 1; // (only one recording of it: varied twice as much)
+                pitch *= 1 + ((float)rng.NextDouble() * 2 - 1) * t.pitchJitter * (one ? 2 : 1);
             }
             vol = Mathf.Clamp01(vol * t.master * volume);
             if (vol < 0.005f) return;

@@ -1187,6 +1187,7 @@ namespace BrawlCircuit.Sim
                         // form taking the middle of the sky); the move stops him there (a velMul 0)
                     {
                         var (tx, ty) = w.OverStage((e.x ?? 0) * f.facing, e.y ?? 0); // (x: the way he faces)
+                        if (e.id == "floor") ty = w.SolidFloor().top + (e.y ?? 0); // (over the ground itself, whatever platforms are above it)
                         double n = Math.Max(1, e.v);
                         f.vx = (tx - f.x) / n;
                         f.vy = (ty - f.y) / n;

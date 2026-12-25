@@ -569,7 +569,7 @@ namespace BrawlCircuit
         // ---------------------------------------------------------------- stats (kept between runs)
 
         [Serializable] class HubMatch { public string mode, fighter; public bool win; public int kos; }
-        [Serializable] class HubStatsData { public List<HubMatch> matches = new List<HubMatch>(); }
+        [Serializable] class HubStatsData { public List<HubMatch> matches = new List<HubMatch>(); public List<HubMastery> mastery = new List<HubMastery>(); }
         HubStatsData hubStats;
         const string StatsKey = "bc.hub.stats";
 
@@ -587,7 +587,9 @@ namespace BrawlCircuit
             var me = w.fighters[0];
             bool win = w.winner == 0 || (w.winnerTeam >= 0 && game.teamBattle && game.players[0].team == w.winnerTeam);
             var s = Stats();
-            s.matches.Add(new HubMatch { mode = game.training ? "TRAINING" : "BRAWL", fighter = me.baseChar ?? me.charId, win = win, kos = me.stats.kos });
+            var m = new HubMatch { mode = game.training ? "TRAINING" : "BRAWL", fighter = me.baseChar ?? me.charId, win = win, kos = me.stats.kos };
+            AddMastery(m); // (before it joins the list: an old save's mastery is counted from the list)
+            s.matches.Add(m);
             if (s.matches.Count > 2000) s.matches.RemoveRange(0, s.matches.Count - 2000);
             PlayerPrefs.SetString(StatsKey, JsonUtility.ToJson(s));
             PlayerPrefs.Save();

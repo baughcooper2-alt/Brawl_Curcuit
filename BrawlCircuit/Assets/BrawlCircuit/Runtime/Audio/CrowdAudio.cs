@@ -16,7 +16,7 @@ namespace BrawlCircuit.Audio
 {
     public class CrowdAudio
     {
-        const float AmbienceVol = 0.28f, ReactVol = 0.55f, GlobalGap = 1.6f, AmbienceFade = 1.2f;
+        const float AmbienceVol = 0.28f, ReactVol = 0.32f, GlobalGap = 1.6f, AmbienceFade = 1.2f;
         readonly Sfx sfx;
         readonly AudioSource ambience, react;
         readonly System.Random rng = new System.Random(7);

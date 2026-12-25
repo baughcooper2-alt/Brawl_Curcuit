@@ -2,6 +2,7 @@
   "id": "tidebreak",
   "name": "Tidebreak Harbor",
   "description": "The fleet is in ahead of the storm: people on the quay steps, the boats, the market balconies, and the crane still landing the catch.",
+  "layout": "lifts",
   "thumb": "tidebreak",
   "solids": [
     {
@@ -81,6 +82,7 @@
       "y": 80
     }
   ],
+  "hazard": {"kind": "wave", "art": "wave", "name": "Storm wave", "w": 44, "h": 15, "speed": 2.7, "dmg": 4, "bkb": 52, "kbg": 30, "angle": 28, "every": 1320, "first": 720, "warn": 95},
   "theme": {
     "sky": 7585525,
     "fog": 1099988,
@@ -291,7 +293,7 @@
       "ground": "#3c4448"
     },
     "rim": {
-      "color": "#ffd08a",
+      "color": "#bfe4ff",
       "amount": 1.0,
       "side": -0.6
     },

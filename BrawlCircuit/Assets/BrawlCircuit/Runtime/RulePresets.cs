@@ -3,7 +3,7 @@
 // in use; every match is played by it (GameLoop.StartMatch hands it to the sim: WorldConfig). Made, picked, renamed,
 // edited and deleted on the Game Rules screen; the fighter select's footer changes its stocks / time and shows it.
 // Stored in PlayerPrefs ("bc.rules", "bc.rule.<n>", "bc.rulesOn"), so they stay on this machine. The first run makes
-// three: STANDARD, SURGE BRAWL and TIME BATTLE.
+// four: STANDARD, SURGE BRAWL, TIME BATTLE and PARTY (the stages' hazards on).
 // Also the rules a player would like ONLINE ("bc.rulesOnline"): one set of its own, never played by a local match.
 // =============================================================================
 using System.Collections.Generic;
@@ -23,6 +23,8 @@ namespace BrawlCircuit
         public int meterMode = 1;   // ...what its bars buy: MeterModeNames (0 CLASSIC: amplified specials, combo break, breaker; 1 SUPERS)
         public int launchTenths = 10; // every launch x this / 10 (LAUNCH RATE)
         public int movement = DefaultMovement; // MOVEMENT: the movement / jump / hitlag preset (Sim MovementFeel; 0 CLASSIC)
+
+        public bool hazards;        // the stages' own dangers (Sim/Engine/Hazards.cs)
 
         // SNAP (mechanics.json MOVEMENT_PRESETS' fifth: FLOW's ground game, Smash-style jumps): new rule sets, ones saved
         // before MOVEMENT, and ones saved on the default of their day (FLOW, the fourth; before it the third) play it.
@@ -58,10 +60,10 @@ namespace BrawlCircuit
 
         // One line for the fighter select's footer: "3 STOCK · SURGE ON".
         public string Summary => (timed ? TimeText(minutes) + " TIME" : stocks + " STOCK" + (minutes > 0 ? " · " + TimeText(minutes) : ""))
-                                 + (surge ? (Supers ? " · SUPERS" : " · SURGE") : "") + (launchTenths != 10 ? " · " + LaunchRate.ToString("0.0") + "x" : "") + (movement != DefaultMovement ? " · " + MovementName : "");
+                                 + (surge ? (Supers ? " · SUPERS" : " · SURGE") : "") + (launchTenths != 10 ? " · " + LaunchRate.ToString("0.0") + "x" : "") + (movement != DefaultMovement ? " · " + MovementName : "") + (hazards ? " · HAZARDS" : "");
 
         public string Serialize() => string.Join("\t", name, timed ? "1" : "0", stocks.ToString(), minutes.ToString(), surge ? "1" : "0",
-                                                 surgeSpeed.ToString(), launchTenths.ToString(), movement.ToString(), meterMode.ToString(), SupersMark);
+                                                 surgeSpeed.ToString(), launchTenths.ToString(), movement.ToString(), meterMode.ToString(), SupersMark, hazards ? "1" : "0");
 
         public static MatchRules Parse(string s)
         {
@@ -77,6 +79,7 @@ namespace BrawlCircuit
             string mark = p.Length > 9 ? p[9] : "";
             if (mark != SupersMark) { r.surge = true; r.meterMode = 1; } // (saved before the Surge Meter and SUPERS were the standard rules: on, once)
             if (mark != SupersMark && mark != SnapMark && r.movement == (mark == FlowMark ? FlowMovement : FastMovement)) r.movement = DefaultMovement; // (the old default: the new one)
+            r.hazards = p.Length > 10 && p[10] == "1"; // (saved before HAZARDS: none)
             r.Clamp();
             return r;
         }
@@ -124,8 +127,17 @@ namespace BrawlCircuit
                 All.Add(new MatchRules { name = "SURGE BRAWL", stocks = 3, surgeSpeed = 2 });
                 All.Add(new MatchRules { name = "TIME BATTLE", timed = true, minutes = 3 });
             }
+            if (PlayerPrefs.GetInt("bc.rulesParty", 0) == 0) // (once: it can be deleted like any other)
+            {
+                PlayerPrefs.SetInt("bc.rulesParty", 1);
+                if (!All.Exists(x => x.name == "PARTY")) All.Add(Party());
+                Save();
+            }
             current = Mathf.Clamp(PlayerPrefs.GetInt("bc.rulesOn", 0), 0, All.Count - 1);
         }
+
+        // Everything on: the stages join in.
+        static MatchRules Party() => new MatchRules { name = "PARTY", stocks = 3, surgeSpeed = 2, hazards = true };
 
         public static void Save()
         {

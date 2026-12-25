@@ -137,7 +137,9 @@ namespace BrawlCircuit.Feel
 
         [Header("Mix limiter (on the listener: keeps chaotic fights from clipping)")]
         public bool limiter = true;
-        [Range(0.5f, 1)] public float limiterThreshold = 0.85f;
+        [Range(0.5f, 1)] public float limiterThreshold = 0.8f;
+        [Tooltip("How loud the whole mix is, before the limiter (0.38: a busy four-player match at about -20 LUFS).")]
+        [Range(0.1f, 1)] public float mixLevel = 0.38f;
 
         [Header("Per sound category")]
         public List<SoundCategoryTuning> categories = new List<SoundCategoryTuning>();

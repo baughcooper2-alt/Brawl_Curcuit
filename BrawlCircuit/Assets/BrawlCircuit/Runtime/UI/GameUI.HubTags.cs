@@ -60,16 +60,16 @@ namespace BrawlCircuit
         }
 
         // The Y / TAB press that opens a hand's menu this frame.
-        static bool TagOpenPressed(PickHand h)
+        bool TagOpenPressed(PickHand h)
         {
-            if (h.pad != null) return PadY(h.pad) || Controllers.PollMenu(h.pad).add;
+            if (h.pad != null) return PadY(h.pad) || !PickMany && Controllers.PollMenu(h.pad).add; // (with three or four, X picks the teams)
             var kb = Keyboard.current;
             return kb != null && kb.tabKey.wasPressedThisFrame;
         }
 
         // Y (or X) on a controller as laid out, whatever its button map says
-        static bool PadY(InputDevice d) =>
-            d is Gamepad g ? g.buttonNorth.wasPressedThisFrame || g.buttonWest.wasPressedThisFrame : Controllers.PollMenu(d).add;
+        bool PadY(InputDevice d) =>
+            d is Gamepad g ? g.buttonNorth.wasPressedThisFrame || !PickMany && g.buttonWest.wasPressedThisFrame : Controllers.PollMenu(d).add;
 
         // P1 on the keyboard (they got here with the mouse or keys) and a free controller presses Y: P1 takes that
         // controller and their NAME menu opens. True: it did.

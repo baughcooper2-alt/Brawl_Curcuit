@@ -2,6 +2,7 @@
   "id": "aurora",
   "name": "Aurora Reactor",
   "description": "Open day at the power station on the ice: warm benches cut in the glacier, hot cocoa, and the core burning green under the northern lights.",
+  "layout": "glide",
   "thumb": "aurora",
   "solids": [
     {
@@ -81,6 +82,7 @@
       "y": 80
     }
   ],
+  "hazard": {"kind": "column", "art": "geyser", "name": "Ice geyser", "w": 19, "h": 72, "dmg": 5, "bkb": 78, "kbg": 38, "angle": 88, "every": 1200, "first": 600, "warn": 85, "live": 60, "count": 2, "gap": 30},
   "theme": {
     "sky": 2447280,
     "fog": 5665508,

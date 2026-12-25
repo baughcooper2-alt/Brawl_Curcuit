@@ -2,6 +2,7 @@
   "id": "redrock",
   "name": "Redrock Overdrive",
   "description": "Race day over the red canyons: people on the ledges, on their trucks, along the pit wall, and the buggies tearing past below.",
+  "layout": "pair",
   "thumb": "redrock",
   "solids": [
     {
@@ -81,6 +82,7 @@
       "y": 80
     }
   ],
+  "hazard": {"kind": "cross", "art": "buggy", "name": "Runaway buggy", "w": 36, "h": 17, "speed": 5.2, "dmg": 13, "bkb": 55, "kbg": 78, "angle": 48, "every": 1380, "first": 720, "warn": 95},
   "theme": {
     "sky": 11035554,
     "fog": 14249568,
@@ -274,7 +276,7 @@
       "ground": "#52362e"
     },
     "rim": {
-      "color": "#ffc070",
+      "color": "#a8dcff",
       "amount": 1.0,
       "side": -0.6
     },

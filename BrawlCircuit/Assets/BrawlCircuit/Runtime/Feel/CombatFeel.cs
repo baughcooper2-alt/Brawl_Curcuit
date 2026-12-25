@@ -124,6 +124,7 @@ namespace BrawlCircuit.Feel
             {
                 limiter.active = at.limiter;
                 limiter.threshold = at.limiterThreshold;
+                limiter.level = at.mixLevel;
                 limiterGain = limiter.GainReduction;
             }
 
@@ -157,6 +158,12 @@ namespace BrawlCircuit.Feel
                         var jolt = current[e];
                         jolt.power *= 0.35;
                         foreach (var v in list) v.react.OnHit(e, jolt, f);
+                        break;
+                    }
+                    case "hazardHit": // (the stage's: nobody's attack, so it has no profile of its own)
+                    {
+                        var blow = new AttackInfo { power = Mathf.Clamp01((float)e.kb / 140f), tier = 2, launched = e.kb >= Mech.TUMBLE_THRESHOLD, fx = HitFx.Empty };
+                        foreach (var v in list) v.react.OnHit(e, blow, f);
                         break;
                     }
                     case "launch":

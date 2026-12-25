@@ -36,7 +36,7 @@ namespace BrawlCircuit
         {
             var prof = PickSkins(id);
             if (prof == null) return 0;
-            return Mathf.Clamp(PlayerPrefs.GetInt("bc.cos." + id + ".alt", 0), 0, prof.skins.Count);
+            return Mathf.Clamp(PlayerPrefs.GetInt("bc.cos." + id + ".alt", 0), 0, prof.skins.Count); // (only an open one is ever saved)
         }
 
         // Leaving CUSTOMIZE: nothing half-chosen stays (the applied colour shows again), the turn goes.
@@ -57,11 +57,10 @@ namespace BrawlCircuit
             if (customId == null) return;
             var def = GameData.Character(customId);
             var prof = PickSkins(customId);
-            var tabs = new List<int> { CustSkins };
-            if (prof != null) tabs.Add(CustColors);
+            var tabs = new List<int> { prof != null ? CustColors : CustSkins }; // (a fighter with colours has their own look among them)
             foreach (var tid in TauntIds) if (def?.Move(tid) != null) { tabs.Add(CustEmotes); break; }
             tabs.Add(CustProfile);
-            if (!tabs.Contains(custTab)) custTab = CustSkins;
+            if (!tabs.Contains(custTab)) custTab = tabs[0];
             if (custYawFor != customId) { custYawFor = customId; custYaw = CustFaceYaw; custYawVel = 0; custPickAlt = -1; custPlay = null; }
             if (Event.current.type == EventType.Repaint && hubFocus == null && !hubMouse) hubFocus = "cf" + roster.IndexOf(customId);
 
@@ -155,6 +154,16 @@ namespace BrawlCircuit
             Slant(Grow(r, 2), CardLean, A(LCyan, 0.85f));
             Slant(r, CardLean, Hex("#081A33"));
             Slant(new Rect(r.x, r.y, 18, r.height), CardLean, FighterMarks("bcsn", customId, LCyan).stripe);
+            // their mastery: the level, and a bar toward the next
+            int xp = MasteryOf(customId).xp;
+            var lv = new Rect(r.x + 16, r.y - 48, 210, 40);
+            var bar = new Rect(lv.xMax + 6, lv.y, r.width - 210 - 22, 40);
+            Slant(Grow(lv, 2), CardLean, A(LCyan, 0.7f));
+            Slant(lv, CardLean, LAmber);
+            FitText(new Rect(lv.x + 10, lv.y, lv.width - 20, lv.height), "MASTERY " + MasteryLevel(xp), 34, TileInk, TextAnchor.MiddleCenter, false);
+            Slant(Grow(bar, 2), CardLean, A(LCyan, 0.7f));
+            Slant(bar, CardLean, Hex("#081A33"));
+            Slant(new Rect(bar.x + 4, bar.y + 12, (bar.width - 8) * MasteryPart(xp), 16), CardLean, LAmber);
             float w = LCalm ? 1 : EaseOutCubic(Mathf.Clamp01(LSwapAge(5) / 0.22f));
             FitText(new Rect(r.x + 40 + 40 * (1 - w), r.y, r.width - 70, r.height), FighterName(customId).ToUpperInvariant(), 84, A(Color.white, w), TextAnchor.MiddleCenter);
         }
@@ -202,17 +211,20 @@ namespace BrawlCircuit
                 var r = new Rect(CustX + 14 + a % 3 * 220, 286 + a / 3 * 270, 200, 244);
                 bool press = HubItem(id, r), chosen = (custPickAlt >= 0 ? custPickAlt : applied) == a;
                 float f = LFocusAmt(id);
-                var pic = Kit("icons/stock-" + KitId(customId) + "-" + pal.ToLowerInvariant() + ".png") ?? HubPortrait(customId);
+                var pic = Kit("icons/stock-" + KitId(customId) + "-" + LookFile(pal) + ".png") ?? HubPortrait(customId);
+                bool open = LookOpen(customId, a);
+                int level = LookLevel(prof, a);
                 ScaledAbout(r.center, Mathf.Lerp(1, LFocusScale, f) * HubSquish(id), () =>
                 {
                     CustPlate(r, f, ResLean);
-                    HTex(new Rect(r.x + 14, r.y + 14, r.width - 28, r.height - 82), pic, Color.white, ScaleMode.ScaleToFit);
+                    HTex(new Rect(r.x + 14, r.y + 14, r.width - 28, r.height - 82), pic, open ? Color.white : new Color(0.16f, 0.2f, 0.3f, 1), ScaleMode.ScaleToFit);
+                    if (!open) HText(new Rect(r.x, r.y + 60, r.width, 70), "LEVEL " + level, 50, LAmber);
                     var foot = new Rect(r.x - (r.height - 58) / 2 * ResLean, r.yMax - 58, r.width, 58);
                     Slant(foot, ResLean, chosen ? LAmber : Hex("#0D2547"));
                     FitText(new Rect(foot.x + 12, foot.y, foot.width - 24, foot.height), pal.ToUpperInvariant(), 38, chosen ? TileInk : Color.white, TextAnchor.MiddleCenter, !chosen);
                     if (applied == a) CustCheck(new Rect(r.xMax - 52, r.y + 10, 50, 34));
                 });
-                if (press) { custPickAlt = a; HubSfx("menu_select"); }
+                if (press) { if (open) custPickAlt = a; HubSfx(open ? "menu_select" : "error"); }
                 if (HubOn(id)) custHoverAlt = a;
             }
         }

@@ -59,6 +59,13 @@ would move in life on this fighter gets a strip.
 Give each its own bone, resting where it is worn, and move it to the hand in the clips that use it. When a move throws it, the game hides
 the worn one and draws the flying one from `models/props` (made from the same shapes: `kroakus/props.py`), so there are never two.
 
+## Colours
+
+Every fighter has four colours and the golden CHAMPION besides their own. `palettes/palettes.py` holds them, a few lines each: which of the
+fighter's own colours change and to what. Run it after adding a fighter or changing a picture: it writes the colour tables
+(`models/palettes`), the little heads for the menus (`ui/kit/icons`) and the entries in `models.json`. `--sheet <file.jpg>` draws a preview
+of them all. The fifth colour opens at mastery level 5 and CHAMPION at 10 (`GameUI.Mastery.cs`).
+
 ## Where a new fighter has to be added
 
 Kroakus (2026-12-24) is the latest whole example. Data: `roster.json`, `characters/<id>.json`, `models.json`, `hitfx.json`, `voices.json`,

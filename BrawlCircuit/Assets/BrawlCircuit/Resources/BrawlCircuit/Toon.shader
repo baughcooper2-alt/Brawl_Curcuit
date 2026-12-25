@@ -34,6 +34,8 @@ Shader "BrawlCircuit/Toon"
         _Tint ("Tint", Color) = (1,1,1,1)
         _TintAmt ("Tint Amount", Float) = 0
         _Hue ("Hue Shift (turns)", Float) = 0
+        [NoScaleOffset] _Skin ("Palette table (what each of its colours becomes)", 3D) = "" {}
+        _SkinOn ("Palette table on", Float) = 0
         _Dim ("Dim", Float) = 1
         _Posterize ("Posterize Levels", Float) = 7
         _Emission ("Emission", Color) = (0,0,0,0)
@@ -162,6 +164,8 @@ Shader "BrawlCircuit/Toon"
             sampler2D _MainTex;
             float4 _MainTex_ST;
             fixed4 _Color, _Rim, _Tint, _Emission;
+            sampler3D _Skin;
+            float _SkinOn;
             float _RimKeep, _TintAmt, _Hue, _Dim, _Posterize, _FurUV, _Cutoff, _TrueColour;
             float _ShadeSoft, _Band2, _Spec, _Gloss, _Metal, _BC_Reflect;
             sampler2D _BumpMap, _OrmMap;
@@ -175,6 +179,7 @@ Shader "BrawlCircuit/Toon"
             fixed4 _BC_StageRim;
             float4 _BC_StageRimDir;
             float _BC_Fill;
+            float4 _MainTex_TexelSize;
             float _BC_Smooth;                       // a look stage: the painted fighters lit smoothly (light added up as light)
             float4 _BC_Bounce;                      // ...the floor's light coming back up onto them (a: 1 / how high it reaches)
             samplerCUBE _BC_EnvCube;                // ...and the stage itself mirrored in their metal and gloss (StageReflection)
@@ -260,10 +265,22 @@ Shader "BrawlCircuit/Toon"
             fixed4 frag (v2f i, fixed facing : VFACE) : SV_Target
             {
                 fixed4 t = tex2D(_MainTex, i.uv);
+                float small = 0;
+                if (_KeepColour > 0)
+                {
+                    // a painted fighter's fine grain (fur strokes, scratches) is only speckle a few pixels wide: small differences
+                    // from the paint around it are evened out, more the smaller they are drawn; big ones (eyes, seams, edges) stay
+                    float2 px = i.uv * _MainTex_TexelSize.zw, dx = ddx(px), dy = ddy(px);
+                    small = saturate(0.25 * log2(max(max(dot(dx, dx), dot(dy, dy)), 1)));
+                    float3 soft = tex2Dbias(_MainTex, float4(i.uv, 0, 2)).rgb, dif = t.rgb - soft;
+                    float big = smoothstep(0.05, 0.24, max(abs(dif.r), max(abs(dif.g), abs(dif.b))));
+                    t.rgb = soft + dif * lerp(1 - 0.85 * small, 1, big);
+                }
                 if (_Cutoff > 0) clip(t.a * _Color.a - _Cutoff); // cut-out decals (eyes, mouths)
                 float edge = 1;
                 if (_Dissolve > 0) { edge = DissolveEdge(i.wp); clip(edge); }
                 float3 c = t.rgb * _Color.rgb;
+                if (_SkinOn > 0) c = tex3Dlod(_Skin, float4(saturate(c) * (31.0 / 32) + 0.5 / 32, 0)).rgb;
                 c = hueShift(c, _Hue);
                 float l = dot(c, float3(0.299, 0.587, 0.114));
                 c = lerp(float3(l, l, l), c, _Sat);
@@ -277,8 +294,8 @@ Shader "BrawlCircuit/Toon"
                 if (_BumpAmt > 0)
                 {
                     // the model's normal map (plain RGB, OpenGL's green-up: not Unity's packed layout, so decoded here)
-                    float3 tn = tex2D(_BumpMap, i.uv).rgb * 2 - 1;
-                    tn.xy *= _BumpAmt;
+                    float3 tn = tex2Dbias(_BumpMap, float4(i.uv, 0, small)).rgb * 2 - 1;
+                    tn.xy *= _BumpAmt * (1 - 0.3 * small);
                     n = normalize(tn.x * normalize(i.wt) + tn.y * normalize(i.wb) + max(tn.z, 0.05) * n);
                 }
                 float ao = 1, gloss = 1, metalMap = 1, lamp = 0;

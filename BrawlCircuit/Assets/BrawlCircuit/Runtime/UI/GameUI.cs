@@ -948,10 +948,10 @@ namespace BrawlCircuit
             float fadeIn = StagesK(0, 0.22f);
             Title(new Vector2(28 - (1 - EaseOutCubic(StagesK(0, 0.3f))) * 60, 10), "CHOOSE A STAGE");
             if (NavButton(new Rect(w - 210, 14, 184, 40), BackLabel(), button)) LeaveStages();
-            // the stage's form: BATTLEFIELD (its platforms) or FLAT (the main deck alone)
-            if (NavButton(new Rect(w - 480, 14, 256, 40), "FORM:  " + (game.stageFlat ? "FLAT" : "BATTLEFIELD"), game.stageFlat ? button : buttonOn))
+            // the stage's layout (Sim StageLayouts)
+            if (NavButton(new Rect(w - 480, 14, 256, 40), "LAYOUT:  " + StageLayouts.Name(game.stageLayout), game.stageLayout == "" ? button : buttonOn))
             {
-                game.stageFlat = !game.stageFlat;
+                game.stageLayout = StageLayouts.Next("", game.stageLayout, 1);
                 game.SaveSetup();
             }
             // SHOW: every stage and form, or one kind only (Battlefield, Walk-Off, Closed, Open): the button, or Y / F
@@ -2429,7 +2429,7 @@ namespace BrawlCircuit
             bool arena = game.arena != null; // (the VFX arena: its panels are left and bottom, so the damage cards go on top)
             if (arena) { var va = ViewArea(w, h); x0 = va.x + (va.width - total) / 2; }
             // a Circuit Breaker's cutscene has the whole screen: no HUD over it (GameUI.Breaker.cs)
-            if (world.breakerBy >= 0 && world.breakerScene != null && world.breakerScene != "call")
+            if (world.breakerBy >= 0 && world.breakerScene != null && (world.breakerScene != "call" || world.breakerFrame < world.breakerFrames - 8))
             {
                 DrawBreaker(world, w, h);
                 if (game.paused) DrawPause(w, h);

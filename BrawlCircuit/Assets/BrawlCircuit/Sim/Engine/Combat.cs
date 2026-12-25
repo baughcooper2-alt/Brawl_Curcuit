@@ -24,7 +24,7 @@ namespace BrawlCircuit.Sim
         public double x, y;
     }
 
-    public static class Combat
+    public static partial class Combat
     {
         class HitSrc
         {

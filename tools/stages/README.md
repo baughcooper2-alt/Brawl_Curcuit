@@ -15,3 +15,11 @@ into the set a stage's `"scenery": {"model": ...}` loads from `StreamingAssets/m
   drawing its own.
 - The background is grown 2.4x so it fills the widest camera shot. The set is turned 180 degrees so the source's
   back is behind the fighters after GlbLoader mirrors x. Meshes are decimated to half.
+
+## Hazards: `hazards.py` (2026-12-25)
+
+    blender -b --python tools/stages/hazards.py -- BrawlCircuit/Assets/StreamingAssets/models/stages/hazards.glb
+
+The props of the stages' hazards, one node each: Drone, Crate, Sign (and its lit tubes, SignGlow), Rocket, Wave, Buggy. Built with the
+places' kit, each at its size in the game with its foot at the origin. The rules are in the stage JSONs (`"hazard"`) and
+`Sim/Engine/Hazards.cs`, the drawing in `Runtime/View/EffectsView.Hazards.cs`.

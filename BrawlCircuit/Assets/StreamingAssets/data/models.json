@@ -167,7 +167,56 @@
           0.92,
           0.12
         ]
-      }
+      },
+      "skins": [
+        {
+          "name": "Silverback",
+          "swatch": [
+            0.667,
+            0.706,
+            0.769
+          ],
+          "table": "models/palettes/darwin-silverback.png"
+        },
+        {
+          "name": "Toxic",
+          "swatch": [
+            0.557,
+            0.847,
+            0.227
+          ],
+          "table": "models/palettes/darwin-toxic.png"
+        },
+        {
+          "name": "Frostbite",
+          "swatch": [
+            0.863,
+            0.937,
+            1.0
+          ],
+          "table": "models/palettes/darwin-frostbite.png"
+        },
+        {
+          "name": "Magma",
+          "swatch": [
+            1.0,
+            0.353,
+            0.118
+          ],
+          "table": "models/palettes/darwin-magma.png"
+        },
+        {
+          "name": "Champion",
+          "swatch": [
+            1.0,
+            0.784,
+            0.227
+          ],
+          "table": "models/palettes/darwin-champion.png",
+          "gold": true
+        }
+      ],
+      "skinDefault": "Original"
     },
     "duddud": {
       "file": "assets/models/duddud.glb",
@@ -197,7 +246,56 @@
         "hands:walk": 1.101,
         "hands:run": 2.079,
         "hands:dash": 2.079
-      }
+      },
+      "skins": [
+        {
+          "name": "Snow Monkey",
+          "swatch": [
+            0.949,
+            0.925,
+            0.886
+          ],
+          "table": "models/palettes/duddud-snow-monkey.png"
+        },
+        {
+          "name": "Night Ops",
+          "swatch": [
+            0.29,
+            0.322,
+            0.439
+          ],
+          "table": "models/palettes/duddud-night-ops.png"
+        },
+        {
+          "name": "Jungle",
+          "swatch": [
+            0.91,
+            0.725,
+            0.227
+          ],
+          "table": "models/palettes/duddud-jungle.png"
+        },
+        {
+          "name": "Bubblegum",
+          "swatch": [
+            1.0,
+            0.498,
+            0.753
+          ],
+          "table": "models/palettes/duddud-bubblegum.png"
+        },
+        {
+          "name": "Champion",
+          "swatch": [
+            1.0,
+            0.784,
+            0.227
+          ],
+          "table": "models/palettes/duddud-champion.png",
+          "gold": true
+        }
+      ],
+      "skinDefault": "Original"
     },
     "kaiser": {
       "file": "assets/models/kaiser.glb",
@@ -257,7 +355,56 @@
       "ledgeShift": [
         1.7,
         -0.2
-      ]
+      ],
+      "skins": [
+        {
+          "name": "Desert",
+          "swatch": [
+            0.847,
+            0.722,
+            0.471
+          ],
+          "table": "models/palettes/kaiser-desert.png"
+        },
+        {
+          "name": "Navy",
+          "swatch": [
+            0.227,
+            0.4,
+            0.722
+          ],
+          "table": "models/palettes/kaiser-navy.png"
+        },
+        {
+          "name": "Wolf",
+          "swatch": [
+            0.722,
+            0.753,
+            0.8
+          ],
+          "table": "models/palettes/kaiser-wolf.png"
+        },
+        {
+          "name": "Arctic",
+          "swatch": [
+            0.933,
+            0.957,
+            0.98
+          ],
+          "table": "models/palettes/kaiser-arctic.png"
+        },
+        {
+          "name": "Champion",
+          "swatch": [
+            1.0,
+            0.784,
+            0.227
+          ],
+          "table": "models/palettes/kaiser-champion.png",
+          "gold": true
+        }
+      ],
+      "skinDefault": "Original"
     },
     "grudge": {
       "file": "assets/models/grudge.glb",
@@ -320,7 +467,91 @@
         1.0,
         0.0
       ],
-      "goodSide": 1
+      "goodSide": 1,
+      "skins": [
+        {
+          "name": "Acid",
+          "swatch": [
+            0.49,
+            0.918,
+            0.165
+          ],
+          "table": "models/palettes/grudge-acid.png",
+          "colors": {
+            "glow_claw": [
+              0.49,
+              0.918,
+              0.165
+            ]
+          }
+        },
+        {
+          "name": "Electric",
+          "swatch": [
+            0.145,
+            0.839,
+            1.0
+          ],
+          "table": "models/palettes/grudge-electric.png",
+          "colors": {
+            "glow_claw": [
+              0.145,
+              0.839,
+              1.0
+            ]
+          }
+        },
+        {
+          "name": "Hellcat",
+          "swatch": [
+            1.0,
+            0.227,
+            0.133
+          ],
+          "table": "models/palettes/grudge-hellcat.png",
+          "colors": {
+            "glow_claw": [
+              1.0,
+              0.227,
+              0.133
+            ]
+          }
+        },
+        {
+          "name": "Ghost",
+          "swatch": [
+            0.91,
+            0.894,
+            0.957
+          ],
+          "table": "models/palettes/grudge-ghost.png",
+          "colors": {
+            "glow_claw": [
+              0.91,
+              0.894,
+              0.957
+            ]
+          }
+        },
+        {
+          "name": "Champion",
+          "swatch": [
+            1.0,
+            0.784,
+            0.227
+          ],
+          "table": "models/palettes/grudge-champion.png",
+          "gold": true,
+          "colors": {
+            "glow_claw": [
+              1.0,
+              0.784,
+              0.227
+            ]
+          }
+        }
+      ],
+      "skinDefault": "Original"
     },
     "echo": {
       "file": "assets/models/echo.glb",
@@ -345,7 +576,56 @@
         "run": 1.985,
         "dash": 1.985,
         "walkSlow": 0.397
-      }
+      },
+      "skins": [
+        {
+          "name": "Vampire",
+          "swatch": [
+            0.878,
+            0.157,
+            0.275
+          ],
+          "table": "models/palettes/echo-vampire.png"
+        },
+        {
+          "name": "Albino",
+          "swatch": [
+            0.957,
+            0.933,
+            0.973
+          ],
+          "table": "models/palettes/echo-albino.png"
+        },
+        {
+          "name": "Fruit Bat",
+          "swatch": [
+            0.941,
+            0.596,
+            0.173
+          ],
+          "table": "models/palettes/echo-fruit-bat.png"
+        },
+        {
+          "name": "Reef",
+          "swatch": [
+            0.122,
+            0.816,
+            0.706
+          ],
+          "table": "models/palettes/echo-reef.png"
+        },
+        {
+          "name": "Champion",
+          "swatch": [
+            1.0,
+            0.784,
+            0.227
+          ],
+          "table": "models/palettes/echo-champion.png",
+          "gold": true
+        }
+      ],
+      "skinDefault": "Original"
     },
     "kroakus": {
       "file": "assets/models/kroakus.glb",
@@ -412,7 +692,56 @@
         1.0,
         0.0
       ],
-      "goodSide": 1
+      "goodSide": 1,
+      "skins": [
+        {
+          "name": "Poison Dart",
+          "swatch": [
+            0.165,
+            0.486,
+            1.0
+          ],
+          "table": "models/palettes/kroakus-poison-dart.png"
+        },
+        {
+          "name": "Red Ninja",
+          "swatch": [
+            0.91,
+            0.196,
+            0.173
+          ],
+          "table": "models/palettes/kroakus-red-ninja.png"
+        },
+        {
+          "name": "Royal",
+          "swatch": [
+            0.541,
+            0.29,
+            0.878
+          ],
+          "table": "models/palettes/kroakus-royal.png"
+        },
+        {
+          "name": "Tree Frog",
+          "swatch": [
+            1.0,
+            0.561,
+            0.416
+          ],
+          "table": "models/palettes/kroakus-tree-frog.png"
+        },
+        {
+          "name": "Champion",
+          "swatch": [
+            1.0,
+            0.784,
+            0.227
+          ],
+          "table": "models/palettes/kroakus-champion.png",
+          "gold": true
+        }
+      ],
+      "skinDefault": "Original"
     },
     "briggs": {
       "file": "assets/models/briggs.glb",
@@ -479,7 +808,56 @@
         1.0,
         0.0
       ],
-      "goodSide": 1
+      "goodSide": 1,
+      "skins": [
+        {
+          "name": "Coal Dust",
+          "swatch": [
+            0.91,
+            0.753,
+            0.251
+          ],
+          "table": "models/palettes/briggs-coal-dust.png"
+        },
+        {
+          "name": "Gold Rush",
+          "swatch": [
+            0.941,
+            0.761,
+            0.353
+          ],
+          "table": "models/palettes/briggs-gold-rush.png"
+        },
+        {
+          "name": "Star-Nose",
+          "swatch": [
+            1.0,
+            0.478,
+            0.659
+          ],
+          "table": "models/palettes/briggs-star-nose.png"
+        },
+        {
+          "name": "Snowdrift",
+          "swatch": [
+            0.894,
+            0.925,
+            0.957
+          ],
+          "table": "models/palettes/briggs-snowdrift.png"
+        },
+        {
+          "name": "Champion",
+          "swatch": [
+            1.0,
+            0.784,
+            0.227
+          ],
+          "table": "models/palettes/briggs-champion.png",
+          "gold": true
+        }
+      ],
+      "skinDefault": "Original"
     }
   },
   "rigs": {

@@ -179,6 +179,11 @@ namespace BrawlCircuit.View
         {
             float power = Mathf.Clamp01(faceHitPower);
             bool shake = !PostFxCalm;
+            if (Calling >= 0) // their ultimate's call-out: teeth clenched, then the shout with its name
+            {
+                if (Calling < 0.2f) Grit(1); else { Shout(1); F(BrowDown, 1); }
+                return 0.35f;
+            }
             if (showClip != null)
             {
                 string c = showClip.ToLowerInvariant();
@@ -358,13 +363,14 @@ namespace BrawlCircuit.View
         // light; only the eyelids, on the same little picture, take the fur's turn of hue.
         static readonly System.Collections.Generic.Dictionary<(Texture, int), Texture2D> mouthPictures = new System.Collections.Generic.Dictionary<(Texture, int), Texture2D>();
 
-        static void StyleMouth(Material m, int altIndex)
+        static void StyleMouth(Material m, int altIndex, SkinTable table = null)
         {
             m.SetFloat("_RimKeep", 0.12f);
             m.SetFloat("_TintAmt", 0);
             float hue = m.GetFloat("_Hue");
-            if (hue == 0) return;
+            if (hue == 0 && table == null) return;
             m.SetFloat("_Hue", 0);
+            if (table != null) m.SetFloat("_SkinOn", 0);
             if (!(m.GetTexture("_MainTex") is Texture2D was) || !was.isReadable) return;
             if (!mouthPictures.TryGetValue((was, altIndex), out var t) || t == null)
             {
@@ -374,6 +380,7 @@ namespace BrawlCircuit.View
                 for (int i = 0; i < px.Length; i++)
                 {
                     if (i % was.width / cell != 4) continue;
+                    if (table != null) { px[i] = table.Paint(px[i]); continue; }
                     Color.RGBToHSV(px[i], out float h, out float s, out float v);
                     px[i] = Color.HSVToRGB(Mathf.Repeat(h + hue, 1), s, v);
                 }

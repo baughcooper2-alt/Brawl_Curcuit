@@ -133,6 +133,7 @@ namespace BrawlCircuit.Audio
             var sheet = SoundSheet.Current;
             foreach (var e in w.events)
             {
+                if (e.type.StartsWith("hazard")) { Hazard(e, tickInFrame); continue; }
                 if (e.port < 0 || e.port >= w.fighters.Count) continue;
                 var f = w.fighters[e.port];
                 if (sheet.Of(f.charId)?.events.TryGetValue(e.type, out var own) == true) PlayCue(own, tickInFrame);
@@ -150,6 +151,7 @@ namespace BrawlCircuit.Audio
                         Moved(f, "land", e.heavy ? 1.15f : 0.7f, tickInFrame, e.heavy ? 0.92f : 1.05f);
                         Moved(f, "step_" + Floor, e.heavy ? 0.9f : 0.6f, tickInFrame);
                         break;
+                    case "wallLeap": Moved(f, "walljump", 1, tickInFrame); break;
                     case "dash": Moved(f, "dash", 0.7f, tickInFrame); break;
                     case "airdodge": if (OwnSound(w, e.port, "dodge") == null) Moved(f, "airdodge", 0.85f, tickInFrame); break;
                     case "ledge": Moved(f, "ledge", 0.95f, tickInFrame, 1, 1); break;
@@ -168,6 +170,20 @@ namespace BrawlCircuit.Audio
                 if (f.fastFalling && !fast) Moved(f, "fastfall", 0.8f, tickInFrame);
                 if (f.state != was) Changed(w, f, was, tickInFrame);
                 Cues(sheet, f, tickInFrame);
+            }
+        }
+
+        // The stage's own danger: announced, striking, landing, and whoever it catches.
+        void Hazard(SimEvent e, int tickInFrame)
+        {
+            void One(string sound, float vol, float pitch = 1) { if (bank.ContainsKey(sound)) Play(sound, vol, pitch, 2, tickInFrame, false); }
+            switch (e.type)
+            {
+                case "hazardWarn": One("hazard/warn", 0.45f); One("hazard/" + e.id + "_warn", e.id == "firework" ? 0.9f : 0.7f); break;
+                case "hazardGo": One("hazard/" + e.id + "_go", 0.8f); break;
+                case "hazardLand": One("hazard/" + e.id + "_land", 0.95f); break;
+                case "hazardHit": One("combat/hit_whack", 0.9f); One("combat/hit_boom", Mathf.Clamp01((float)e.kb / 160f)); break;
+                case "hazardBlock": One("combat/shield_hit", 0.8f); break;
             }
         }
 

@@ -259,6 +259,52 @@ namespace BrawlCircuit.GameInput
             d.GetType().Name.Contains("DualShock") || d.GetType().Name.Contains("DualSense") ||
             (d.description.manufacturer ?? "").IndexOf("Sony", StringComparison.OrdinalIgnoreCase) >= 0;
 
+        // --- What a button is marked ------------------------------------------------------------
+        // The marking of the button at `path`, in the names GameUI.Glyph draws: Xbox's a b x y lb rb lt rt start select ls rs
+        // (PlayStation's cross is "a"), and on a Nintendo pad its own letters (its A is on the right). Null: not known.
+        public static string ButtonId(InputDevice d, string path)
+        {
+            if (d == null || string.IsNullOrEmpty(path)) return null;
+            if (d is Gamepad)
+            {
+                bool nin = IsNintendo(d);
+                switch (path)
+                {
+                    case "buttonSouth": return nin ? "b" : "a";
+                    case "buttonEast": return nin ? "a" : "b";
+                    case "buttonNorth": return nin ? "x" : "y";
+                    case "buttonWest": return nin ? "y" : "x";
+                    case "leftShoulder": return "lb";
+                    case "rightShoulder": return "rb";
+                    case "leftTrigger": return "lt";
+                    case "rightTrigger": return "rt";
+                    case "leftStickPress": return "ls";
+                    case "rightStickPress": return "rs";
+                    case "start": case "select": return path;
+                    default: return path.StartsWith("dpad/") ? "dpad-" + path.Substring(5) : null;
+                }
+            }
+            int vid = VendorId(d), pid = ProductId(d);
+            if (vid == 0x2dc8) // an 8BitDo's numbered buttons (EightBitDo2C)
+                return path switch
+                {
+                    "trigger" => "a", "button2" => "b", "button4" => "x", "button5" => "y", "button7" => "lb", "button8" => "rb",
+                    "button9" => "lt", "button10" => "rt", "button11" => "select", "button12" => "start", _ => null,
+                };
+            if (vid == 0x057e && pid == 0x2006) // a Joy-Con (L) held sideways: its arrows as they then point
+                return path switch { "button2" => "dpad-up", "trigger" => "dpad-right", "button3" => "dpad-down", "button4" => "dpad-left", "button9" => "select", _ => null };
+            if (vid == 0x057e && pid == 0x2007)
+                return path switch { "trigger" => "a", "button2" => "x", "button3" => "b", "button4" => "y", "button10" => "start", _ => null };
+            return null;
+        }
+
+        // The control `action` is on, by the player's own button map (null: on none).
+        public static string PathOf(InputDevice d, ActionId action, int which = 0)
+        {
+            var paths = MapFor(d).buttons[(int)action];
+            return paths == null || paths.Length == 0 ? null : paths[Math.Min(which, paths.Length - 1)];
+        }
+
         // --- Menu navigation ------------------------------------------------------------------
         public struct MenuInput
         {

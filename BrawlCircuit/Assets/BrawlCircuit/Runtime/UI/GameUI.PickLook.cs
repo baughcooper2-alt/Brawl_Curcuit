@@ -128,9 +128,13 @@ namespace BrawlCircuit
             }
             if (solo || !PickMany && pick.seats[1].cpu)
             {
-                string join = hands[0]?.pad != null ? Controllers.Pads().Count > 1 ? "PLAYER 2: PRESS A (OR ENTER) TO JOIN" : "PLAYER 2: PRESS ENTER TO JOIN"
-                    : UsePadGlyphs ? "PLAYER 2: PRESS A TO JOIN" : "";
-                if (join.Length > 0) HBody(new Rect(1500, 912, 400, 34), join, 24, LCyan);
+                // (the button that joins, as the controller nobody has yet letters it)
+                UnityEngine.InputSystem.InputDevice free = null;
+                foreach (var d in Controllers.Pads()) if (free == null && d != hands[0]?.pad) free = d;
+                var jr = new Rect(1500, 912, 400, 34);
+                if (free != null && (hands[0]?.pad != null || UsePadGlyphs))
+                    KeyLine(jr, 24, free, LCyan, ("", "PLAYER 2: PRESS"), ("a", hands[0]?.pad != null ? "(OR ENTER) TO JOIN" : "TO JOIN"));
+                else if (hands[0]?.pad != null) HBody(jr, "PLAYER 2: PRESS ENTER TO JOIN", 24, LCyan);
             }
             if (pick == null) return;
             for (int s = 0; s < pick.Count; s++) DrawTagMenu(s, solo && s == 0 ? new Rect(60, 850, 600, 118) : SeatPanel(s));

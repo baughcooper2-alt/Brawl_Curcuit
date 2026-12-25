@@ -332,13 +332,13 @@ namespace BrawlCircuit
             y += 46;
             // effects and hit sounds side by side
             GUI.Label(new Rect(area.x, y, 100, 36), "EFFECTS", lab);
-            PauseVolume(new Rect(area.x + 100, y, 150, 36), 1);
+            PauseVolume(new Rect(area.x + 84, y, 150, 36), 1);
             GUI.Label(new Rect(rx - 150 - 72, y, 72, 36), "HITS", lab);
             PauseVolume(new Rect(rx - 150, y, 150, 36), 2);
             y += 46;
             // the fighters' voice lines and the crowd
             GUI.Label(new Rect(area.x, y, 100, 36), "VOICES", lab);
-            PauseVolume(new Rect(area.x + 100, y, 150, 36), 3);
+            PauseVolume(new Rect(area.x + 84, y, 150, 36), 3);
             GUI.Label(new Rect(rx - 150 - 86, y, 86, 36), "CROWD", lab);
             PauseVolume(new Rect(rx - 150, y, 150, 36), 4);
         }

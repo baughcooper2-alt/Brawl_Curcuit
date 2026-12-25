@@ -318,6 +318,7 @@ namespace BrawlCircuit.Audio
             next = (next + 1) % voices.Length;
             v.pitch = pitch * (0.95f + (float)rng.NextDouble() * 0.1f);
             v.PlayOneShot(clip, vol * volume);
+            CombatAudio.heard?.Invoke(clip.name, vol * volume, v.pitch, AudioSettings.dspTime);
         }
 
         // The Lego man's studs: a pickup chime as he earns them, at most one every StudGap frames however many hits
@@ -509,7 +510,7 @@ namespace BrawlCircuit.Audio
                     case "suddenDeath": Announce("sudden_death"); break;
                     case "duoBurst": Play(File("combat/hit_boom_1"), 0.95f); Play(File("po_belly"), 0.7f, 0.8f); break; // (Yellow bursting: a boom and a wet thump)
                     case "shieldBreak": if (File("combat/shield_break_1") == null) Play(shieldBreak, 0.8f); break; // (CombatAudio's shatter, when it's there)
-                    case "grab": Play(grab, 0.6f); break;
+                    case "grab": if (File("move/grab_catch_1") == null) Play(grab, 0.6f); break; // (CombatAudio's catch, when it's there)
                     // breakable glass (Titans Tower: Inside's windows): a slam cracks it, the last one smashes it
                     case "glassCrack": Play(File("combat/hit_crack_" + (1 + (int)e.level % 3)), 0.9f); break;
                     case "glassShatter": Play(File("jack/jar_shatter"), 1f); Play(File("combat/shield_break_1"), 0.75f); break;
@@ -519,7 +520,7 @@ namespace BrawlCircuit.Audio
                     case "spCarHit": Play(File("stage/car_pass"), 0.9f); Play(File("combat/hit_boom_1"), 0.7f); break;
                     case "roofBreak": Play(File("stage/roof_break"), 1f); break; // (smashed through a closed box's roof)
                     case "perryImpactKO": Play(File("combat/hit_boom_1"), 1f); Play(File("stage/vent_in"), 0.8f); break; // (Perry's Lair: a KO slam into its wall / roof)
-                    case "land": if (e.heavy) Play(land, 0.5f); break;
+                    case "land": if (e.heavy && File("move/land_1") == null) Play(land, 0.5f); break; // (CombatAudio.Moves.cs)
                     case "quake": Play(hitHeavy, 0.8f, 0.7f); break;
                     case "sfx": if (e.id != null) Play(Variant(e.id), 0.9f); break;
                     // a Mr. Meeseeks popping out of Rick's box: one of their lines, if any are recorded (sounds/rick/meeseeks_<n>.wav;

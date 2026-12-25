@@ -494,14 +494,33 @@ namespace BrawlCircuit.View
             finally { GlbLoader.compressTextures = was; }
         }
 
+        // A stage's models, for reading ahead (GameLoop.Loading.cs).
+        public static void Files(StageDef stage, List<(string, bool, System.Action)> into)
+        {
+            var cfg = stage?.scenery;
+            var shader = Shader.Find("BrawlCircuit/SceneryLit");
+            if (cfg == null || shader == null) return;
+            bool compress = Json.Bool(cfg, "compressTextures");
+            void One(string model, bool squeeze)
+            {
+                string path = model != null ? SetModelPath(model) : null;
+                if (path == null || models.ContainsKey(path)) return;
+                into.Add((path, squeeze, () => models[path] = GlbLoader.Load(path, (tex, col) => new Material(shader) { mainTexture = tex, color = col })));
+            }
+            One(Json.Str(cfg, "model"), compress);
+            foreach (var extra in Json.Arr(cfg, "extraModels") ?? new List<object>()) One(extra as string ?? Json.Str(extra, "model"), false);
+            foreach (var ac in Json.Arr(cfg, "actors") ?? new List<object>()) One(Json.Str(ac, "model"), false);
+            One(Json.Str(cfg, "deckModel"), false);
+        }
+
         // Reads a model Add will be asked for, ahead of time and off the main thread. Call it once a frame until it's true:
         // the model is in memory (each call does one short piece of what has to be done on the main thread).
         public bool Ready(string model)
         {
             string path = SetModelPath(model);
             if (models.ContainsKey(path) || !File.Exists(path)) return true;
-            var p = GlbLoader.Prepare(path);
-            if (!p.Read || p.TextureStep()) return false;
+            var p = GlbLoader.Prepare(path, Json.Bool(cfg, "compressTextures"));
+            if (!p.Read || p.Step()) return false;
             var shader = Shader.Find("BrawlCircuit/SceneryLit");
             if (shader != null) Asset(path, shader);
             return true;

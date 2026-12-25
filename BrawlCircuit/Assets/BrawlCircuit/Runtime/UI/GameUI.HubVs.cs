@@ -199,6 +199,7 @@ namespace BrawlCircuit
             GUI.matrix = Matrix4x4.identity;
             GUI.DrawTexture(new Rect(0, 0, sw, sh), Tex(Color.black));
             HubCanvas();
+            GUI.color = new Color(1, 1, 1, a * game.LoadingCardIn);
             var card = (game.stageId == "random" ? null : TryStagePreview(game.stageId) ?? TryStageThumb(game.stageId)) ?? Kit("backgrounds/loading.png");
             HTex(new Rect(0, 0, 1920, 1080), card, new Color(1, 1, 1, 0.22f), ScaleMode.ScaleAndCrop);
             HTex(new Rect(0, 0, 1920, 1080), Tex(Color.white), new Color(0, 0, 0, 0.45f));

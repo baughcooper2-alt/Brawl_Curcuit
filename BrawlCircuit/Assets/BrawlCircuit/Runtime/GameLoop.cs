@@ -107,6 +107,7 @@ namespace BrawlCircuit
         public readonly List<PlayerSetup> players = new List<PlayerSetup>();
         public SimWorld world;
         public bool paused, stepMode, slowmo, showDebug, resultsShown;
+        bool pauseHeard; // (the pause sound last played: it opening or closing)
         public bool ghosts, motionLog;    // the Frame Lab (training / dev mode): onion-skin ghosts, the motion log (FighterView.FrameLab.cs)
         public bool FrameLab => training || devMode;
         public MotionRun motionScript;    // the Frame Lab recorder's run being played (MotionRecorder.cs): its inputs replace you and the dummy's
@@ -507,27 +508,21 @@ namespace BrawlCircuit
             SaveSetup();
             Teardown();
             if (!training && GameData.TrainingStageOrder.Contains(stageId) && GameData.StageOrder.Count > 0) stageId = GameData.StageOrder[0]; // (a training stage outside training)
-            if (stageId == "random") // (RANDOM: any tile the SHOW filter shows, a Battlefield form as likely as any)
-            {
-                var pool = StageEntries(stageFilter);
-                if (pool.Count == 0) pool = StageEntries(-1);
-                (matchStageId, matchBf) = SplitEntry(pool[UnityEngine.Random.Range(0, pool.Count)]);
-            }
-            else { matchStageId = stageId; matchBf = stageBf && HasForms(stageId); }
+            var roll = rolled != null && rolled.chars.Count == players.Count ? rolled : Roll(); // (rolled as the match was read ahead: GameLoop.Loading.cs)
+            rolled = null;
+            reading = null;
+            (matchStageId, matchBf) = (roll.stage, roll.bf);
             var rules = arena != null ? new MatchRules() : Rules; // (the VFX arena: plain rules)
             var cfg = new WorldConfig { stageId = matchStageId, seed = (uint)Environment.TickCount, stocks = rules.stocks, platforms = platforms, battlefield = matchBf, flat = stageFlat, endless = devMode || training,
                                         skipCountdown = arena != null, timeBattle = rules.timed, timeLimit = rules.TimeLimitSeconds, surge = rules.surge,
                                         surgeRate = rules.SurgeRate, launchRate = rules.LaunchRate, movement = rules.movement, supers = rules.Supers };
-            // RANDOM rolls from the fighters left in its pool (everyone, if they've all been taken out)
-            var ids = GameData.CharacterOrder.FindAll(id => !randomOff.Contains(id));
-            if (ids.Count == 0) ids = GameData.CharacterOrder;
             presets.Clear();
             foreach (var p in players)
             {
                 // A named control preset brings its own tap jump and right stick settings (and mapping, see Poll).
                 var pre = p.control != "cpu" ? ControlPresets.Find(p.preset) : null;
                 presets.Add(pre);
-                cfg.players.Add(new PlayerConfig { charId = p.random ? ids[UnityEngine.Random.Range(0, ids.Count)] : p.charId, tapJump = pre != null ? pre.tapJump : p.tapJump,
+                cfg.players.Add(new PlayerConfig { charId = roll.chars[cfg.players.Count], tapJump = pre != null ? pre.tapJump : p.tapJump,
                     cStickTilt = pre != null && pre.CStickTilt, team = teamBattle && !devMode ? p.team : -1, charm = null }); // (the Knight's charms are out for now: no picker on the select, none in the match)
             }
             Launch(cfg);
@@ -537,7 +532,9 @@ namespace BrawlCircuit
         // lineup), the stage and the fighters' views. `presets` is filled in by the caller, one per player.
         void Launch(WorldConfig cfg)
         {
+            var clock = new LoadClock("match");
             world = SimWorld.Create(cfg);
+            clock.Lap("rules");
 
             cpus.Clear();
             devices.Clear();
@@ -563,6 +560,7 @@ namespace BrawlCircuit
                 stageView.living.clip = id => sfx?.Clip(id);
                 stageView.living.volume = sfxVolume * Sfx.BaseVolume;
             }
+            clock.Lap("stage");
             var counts = new Dictionary<string, int>();
             var taken = new Dictionary<string, HashSet<int>>();
             var alts = fighterAlts = new int[world.fighters.Count];
@@ -617,10 +615,12 @@ namespace BrawlCircuit
                 // every fighter (player or CPU, any character) gets hit reactions: their views join CombatFeel
                 feel.Register(f.port, fighterViews[fighterViews.Count - 1]);
             }
+            clock.Lap("fighters");
             effects = new EffectsView(viewRoot) { viewRect = cameraRig.ViewRect, cam = cameraRig.cam, lowFx = performance == PerformanceLow,
                                               liteFinish = performance < PerformanceHigh, bonePos = BoneAt, propBottom = PropBottomAt };
             effects.WarmKo(world);
             effects.WarmFinish(); // (the finishing blow's burst ready before it's needed)
+            clock.Lap("effects");
             launchDebug = new LaunchDebug(viewRoot);
             combatDebug = new CombatDebug(viewRoot);
             bubbles = new OffscreenBubbles(viewRoot, world.fighters.Count);
@@ -629,13 +629,20 @@ namespace BrawlCircuit
             var matchChars = new List<string>();
             foreach (var view in fighterViews) matchChars.Add(view.Def.id);
             ProjectilesView.Preload(matchChars);
+            clock.Lap("projectiles");
             EffectsView.PreloadSheets(matchChars);
+            clock.Lap("sheets");
             EffectsView.PreloadModels(matchChars);
+            clock.Lap("props");
             ui.WarmHud();
+            clock.Lap("hud");
             BreakerScenes.Preload(matchChars); // (and their Circuit Breaker cutscenes' sets)
+            clock.Lap("cutscenes");
             cameraRig.Snap();
             floorReflection = FloorReflection.Create(cameraRig.cam, viewRoot, world.Stage); // (a glossy floor: the fighters mirrored in it)
             BeginEntrance();
+            clock.Lap("entrance");
+            clock.Log();
             mode = Mode.Match;
             if (training)
             {
@@ -643,7 +650,7 @@ namespace BrawlCircuit
                 bool placed = lab.spot == "centre" || lab.Reset(world); // (the reset spot picked in the training menu)
                 Toast(placed ? "Training: pause for the training menu, 0 resets" : "Training: no ledge on this stage, so everyone starts on their spawns", 3);
             }
-            paused = false;
+            paused = pauseHeard = false;
             resultsShown = false;
             ui.ResultsReset();
             goTimer = 0;
@@ -656,7 +663,7 @@ namespace BrawlCircuit
             Teardown();
             world = null;
             mode = Mode.Menu;
-            paused = false;
+            paused = pauseHeard = false;
         }
 
         void Teardown()
@@ -1218,6 +1225,8 @@ namespace BrawlCircuit
         // From the VS screen: the fade goes to a loading card (GameUI.DrawLoadingCard) that holds a moment while the match
         // is built, and fades out with the fade in. Set by GameUI.TickVs.
         public bool loadingCard;
+        float loadingCardAt = -1;
+        public float LoadingCardIn => loadingCardAt < 0 || reducedMotion ? 1 : Mathf.Clamp01((Time.unscaledTime - loadingCardAt) / 0.2f);
         float StartFadeTotal => StartFadeOut + (loadingCard ? LoadingHold : 0);
 
         // Seconds since the start was pressed (the fade out running), -1 if it wasn't.
@@ -1233,11 +1242,18 @@ namespace BrawlCircuit
             }
             PlayUi("ui/menu_select", 0.9f);
             startFadeAt = Time.unscaledTime;
+            ReadAhead();
         }
 
         void TickStartFade()
         {
+            TickReading();
             if (startFadeAt < 0 || Time.unscaledTime - startFadeAt < StartFadeTotal) return;
+            if (reading != null)
+            {
+                if (!loadingCard) { loadingCard = true; loadingCardAt = Time.unscaledTime; } // (no VS screen before it: the card comes up over the black)
+                return;
+            }
             startFadeAt = -1;
             StartMatch();
             fadeInAt = Time.unscaledTime;
@@ -1252,7 +1268,7 @@ namespace BrawlCircuit
             else if (fadeInAt >= 0)
             {
                 a = 1 - Mathf.Clamp01((Time.unscaledTime - fadeInAt) / StartFadeIn);
-                if (a <= 0) { fadeInAt = -1; loadingCard = false; }
+                if (a <= 0) { fadeInAt = -1; loadingCard = false; loadingCardAt = -1; }
             }
             if (a <= 0 || Event.current.type != EventType.Repaint) return;
             if (loadingCard) { ui.DrawLoadingCard(a * a * (3 - 2 * a)); return; }
@@ -1275,8 +1291,8 @@ namespace BrawlCircuit
             if (kb == null) return;
             if (mode != Mode.Match) return; // (on the fighter select Enter is a confirm: GameUI.Select.cs)
             if (arena != null && arena.typing) return; // (typing in one of the VFX arena's boxes)
-            if (paused && kb.rKey.wasPressedThisFrame) StartMatch();
-            else if (paused && kb.qKey.wasPressedThisFrame) QuitToMenu();
+            if (paused && !ui.PausePageOpen && kb.rKey.wasPressedThisFrame) StartMatch();
+            else if (paused && !ui.PausePageOpen && kb.qKey.wasPressedThisFrame) QuitToMenu();
             else if (kb.digit2Key.wasPressedThisFrame) showDebug = !showDebug;
             else if (kb.digit3Key.wasPressedThisFrame) { slowmo = !slowmo; Toast("Slow motion " + (slowmo ? "ON" : "OFF")); }
             else if (kb.digit4Key.wasPressedThisFrame) { SetFrameStep(!stepMode); Toast(stepMode ? "Frame step: press 5 to advance" : "Frame step OFF"); }
@@ -1356,9 +1372,9 @@ namespace BrawlCircuit
             if (!paused) CpuAwake.Beat();
             bool pauseToggled = AnyPausePressed() && world.phase != "gameover" && !(arena != null && arena.typing);
             if (pauseToggled && arena != null) { arena.TogglePlay(); pauseToggled = false; } // (the arena has no pause menu: it stops the action)
-            // (Esc with training's fighters open goes back to its menu, as B does; START and P resume)
-            if (pauseToggled && paused && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame && ui.CloseTrainingFighters()) return;
-            if (pauseToggled) { paused = !paused; ui.ClosePauseSongs(); ui.CloseTrainingFighters(); }
+            // (Esc on one of the pause menu's pages goes back to the menu, as the back button does; START and P resume)
+            if (pauseToggled && paused && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame && (ui.CloseTrainingFighters() || ui.ClosePausePage())) return;
+            if (pauseToggled) { paused = !paused; ui.ClosePauseSongs(); ui.CloseTrainingFighters(); ui.ClosePausePage(); }
             // The results screen: each player moves their own panel on (A) and back (B); once everyone's through, back
             // to the fighter select.
             if (resultsShown)
@@ -1369,7 +1385,8 @@ namespace BrawlCircuit
                 resultsStage.Update(viewTime, dt);
                 if (ui.ResultsTick()) { QuitToMenu(); return; }
             }
-            // Controller buttons for the pause menu (X/Y restart, B quit); skipped on the frame pause toggles.
+            else if (!pauseToggled && paused && ui.PausePageOpen) ui.PausePageTick();
+            // Controller buttons for the pause menu (jump restarts, back resumes); skipped on the frame pause toggles.
             else if (!pauseToggled && paused)
             {
                 foreach (var d in Controllers.Pads())
@@ -1377,12 +1394,12 @@ namespace BrawlCircuit
                     var mi = Controllers.PollMenu(d);
                     if (paused && mi.add) { StartMatch(); return; }
                     if (mi.back && paused && (ui.ClosePauseSongs() || ui.CloseTrainingFighters())) break; // B leaves the song list (training: the fighters) first
-                    if (mi.back && (devMode || training)) { paused = false; break; } // (dev mode, training: B just resumes)
-                    if (mi.back) { QuitToMenu(); return; }
+                    if (mi.back) { paused = false; break; }
                 }
                 ui.MatchMenuTick(); // the stick / d-pad moves between the buttons, A presses
             }
 
+            if (paused != pauseHeard) { pauseHeard = paused; PlayUi(paused ? "ui/pause" : "ui/resume", 0.7f); }
             voiceLines.SetPaused(paused); // the fighters' lines hold while the match is paused
             if (!paused && InEntrance && !pauseToggled && EntranceSkipPressed()) SkipEntrances();
             if (!paused) TickEntrance(dt);

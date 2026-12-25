@@ -208,7 +208,7 @@ namespace BrawlCircuit
             foreach (var d in Controllers.Pads())
             {
                 var m = Controllers.PollMenu(d);
-                if (m.confirm || m.back || m.start || m.stick.sqrMagnitude > 0.4f) hubLastInput = 1;
+                if (m.confirm || m.back || m.start || m.stick.sqrMagnitude > 0.4f) { hubLastInput = 1; hintPad = d; }
             }
         }
         static bool IsNavId(string id) => id != null && id.StartsWith("nav");
@@ -501,7 +501,7 @@ namespace BrawlCircuit
         {
             { Screen.HubMain, "MAIN MENU" }, { Screen.HubPlay, "MAIN MENU / PLAY" }, { Screen.HubOnline, "MAIN MENU / ONLINE" },
             { Screen.HubCustom, "MAIN MENU / CUSTOMIZE" }, { Screen.HubSettings, "MAIN MENU / SETTINGS" }, { Screen.HubStats, "MAIN MENU / STATS" },
-            { Screen.HubTraining, "MAIN MENU / TRAINING" }, { Screen.HubControls, "MAIN MENU / SETTINGS / BUTTON MAPPING" }, { Screen.HubPick, "CHARACTER SELECT" },
+            { Screen.HubTraining, "MAIN MENU / GAME MODES" }, { Screen.HubControls, "MAIN MENU / SETTINGS / BUTTON MAPPING" }, { Screen.HubPick, "CHARACTER SELECT" },
         };
 
         // The header plate (where you are), the logo, the player chip, and the footer's button prompts.
@@ -515,12 +515,12 @@ namespace BrawlCircuit
             bool pads = UsePadGlyphs;
             float x = 56, y = foot.y + 24;
             bool onPick = screen == Screen.HubPick && !pickRules;
-            x = HubPrompt(x, y, "prompt-a", pads ? null : "ENTER", onPick ? "CONFIRM" : "SELECT");
-            if (screen != Screen.HubMain) x = HubPrompt(x + 30, y, "prompt-b", pads ? null : "ESC", onPick ? "CANCEL" : "BACK");
+            x = HubPrompt(x, y, "a", pads ? null : "ENTER", onPick ? "CONFIRM" : "SELECT");
+            if (screen != Screen.HubMain) x = HubPrompt(x + 30, y, "b", pads ? null : "ESC", onPick ? "CANCEL" : "BACK");
             if (screen == Screen.HubCustom)
             {
                 HTex(new Rect(x + 24, y + 2, 3, 52), Tex(Color.white), HMuted);
-                HText(new Rect(x + 44, y, 340, 56), pads ? "LB / RB  ROTATE" : "Q / E  ROTATE", 38, Color.white, TextAnchor.MiddleLeft);
+                HText(new Rect(x + 44, y, 340, 56), pads ? RoleKey("lb").text + " / " + RoleKey("rb").text + "  ROTATE" : "Q / E  ROTATE", 38, Color.white, TextAnchor.MiddleLeft);
             }
             if (onPick || pickRules || screen == Screen.HubSettings || (screen == Screen.HubOnline && onlineTab == 1))
             {
@@ -532,17 +532,15 @@ namespace BrawlCircuit
             // (no BCSN logo in the menus: the network's mark is on the fight HUD only)
         }
 
-        // A button prompt: the kit's A / B disc (a controller) or a key cap (the keyboard), then what it does.
-        float HubPrompt(float x, float y, string disc, string key, string what)
+        // A button prompt: the controller's own button for `role` (RoleKey) or a key cap (the keyboard), then what it does.
+        float HubPrompt(float x, float y, string role, string key, string what)
         {
             Rect r;
             if (key == null)
             {
-                // the controller's own glyph (Xbox / PlayStation / Nintendo, by the pad used last), else the kit's disc
+                // (Xbox / PlayStation / Nintendo, by the pad used last)
                 r = new Rect(x, y, 56, 56);
-                var g = Glyph(disc.Replace("prompt-", ""));
-                if (g != null) HTex(r, g, Color.white, ScaleMode.ScaleToFit);
-                else KitDraw(r, disc);
+                DrawKey(r, RoleKey(role));
             }
             else
             {

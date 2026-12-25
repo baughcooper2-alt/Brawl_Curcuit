@@ -399,6 +399,36 @@ namespace BrawlCircuit.View
             if (!cache.ContainsKey(p.file) && File.Exists(Resolve(p.file))) GlbLoader.Prepare(Resolve(p.file));
         }
 
+        // The models character `id` is made of, for reading ahead (GameLoop.Loading.cs): itself, its clips' model, what it wears.
+        public static void Files(string id, List<(string, bool, System.Action)> into)
+        {
+            if (!Sim.GameData.Characters.TryGetValue(id ?? "", out var def) || !Profiles.TryGetValue(def.modelProfile ?? "", out var p)) return;
+            File_(p.file, into);
+            if (p.rig != null && Rigs.TryGetValue(p.rig, out var rig)) File_(rig.anims, into);
+            foreach (var (file, _) in p.attach) File_(file, into);
+            foreach (var m in p.morphs.Values) File_(m, into);
+        }
+
+        // ...and the props its moves put in its hands (FighterView.AddMoveProps).
+        public static void Props(string id, List<(string, bool, System.Action)> into)
+        {
+            if (!Sim.GameData.Characters.TryGetValue(id ?? "", out var def)) return;
+            void Prop(string name) { if (!string.IsNullOrEmpty(name)) File_("assets/models/props/" + name + ".glb", into); }
+            foreach (var mv in def.moves.Values)
+            {
+                Prop(mv.prop);
+                Prop(mv.prop2);
+                Prop(mv.swapIfItem);
+                if (mv.propChoice != null) foreach (var pc in mv.propChoice) Prop(pc);
+            }
+            if (def.gauntlets != null) { Prop("gauntlet_r"); Prop("gauntlet_l"); }
+        }
+
+        public static void File_(string webPath, List<(string, bool, System.Action)> into)
+        {
+            if (webPath != null && !cache.ContainsKey(webPath)) into.Add((Resolve(webPath), false, () => Get(webPath)));
+        }
+
         public static GlbAsset Get(string webPath)
         {
             if (webPath == null) return null;

@@ -167,7 +167,7 @@ namespace BrawlCircuit
 
         // ---------------------------------------------------------------- the top nav
 
-        static readonly string[] NavTabs = { "HOME", "FIGHTERS", "CUSTOMIZE", "TRAINING", "STATS", "SETTINGS" };
+        static readonly string[] NavTabs = { "HOME", "FIGHTERS", "CUSTOMIZE", "GAME MODES", "STATS", "SETTINGS" };
         static readonly Rect TitleLogoRect = new Rect(620, 24, 680, 374), NavLogoRect = new Rect(36, 14, 250, 150);
         float logoFlightT = -10;
 
@@ -217,7 +217,7 @@ namespace BrawlCircuit
                 });
                 if (i < NavTabs.Length - 1 && i != cur && i + 1 != cur)
                     HText(new Rect(r.xMax - 4, r.y, 12, r.height), "/", 32, A(LCyan, 0.55f), TextAnchor.MiddleCenter, false);
-                if (press && !active) { HubSfx("menu_select"); NavGo(i); }
+                if (press && !active) { HubSfx("tab", 0.75f); NavGo(i); }
             }
             var chip = new Rect(1420, 40, 460, 76);
             LPlate(chip, A(LNavy, 0.88f), A(LCyan, 0.9f), 0.25f, 2);
@@ -282,7 +282,7 @@ namespace BrawlCircuit
                     LGlintBar(new Rect(lr.x + 120, lr.y + 60, lr.width - 240, lr.height - 120), Mathf.Repeat(g, 6f) / 0.8f, 0.1f, 0.28f);
             }
 
-            // PRESS A TO ENTER: fading in, then a gentle pulse every LIdlePulse
+            // PRESS (the button that confirms) TO ENTER: fading in, then a gentle pulse every LIdlePulse
             float pa = P(3.0f, 3.6f), pulse = LCalm ? 1 : 0.9f + 0.1f * Mathf.Cos(t * Mathf.PI * 2 / LIdlePulse);
             GUI.color = new Color(c0.r, c0.g, c0.b, c0.a * pa);
             var pr = new Rect(640, 900, 640, 86);
@@ -297,8 +297,7 @@ namespace BrawlCircuit
             if (pads)
             {
                 var gr = new Rect(x, pr.center.y - 30, 60, 60);
-                var gl = Glyph("a");
-                if (gl != null) HTex(gr, gl, Color.white, ScaleMode.ScaleToFit); else KitDraw(gr, "prompt-a");
+                DrawKey(gr, RoleKey("a"));
                 x += 80;
             }
             else

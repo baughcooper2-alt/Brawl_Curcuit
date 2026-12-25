@@ -108,7 +108,7 @@ namespace BrawlCircuit
             OutlinedText(new Rect(r.x + 28, r.y + 14, 400, 60), "GAME RULES", settingsHead, Color.white, 2);
             Fill(new Rect(r.x + 28, r.y + 76, 26, 4), Accent, false);
             Fill(new Rect(r.x + 58, r.y + 77, r.width - 90, 2), new Color(Neon.r, Neon.g, Neon.b, 0.8f), false);
-            if (NavButton(new Rect(r.xMax - 212, r.y + 22, 184, 40), "◄  BACK (Esc · B)", button)) { screen = rulesBack; navFocus = null; return; }
+            if (NavButton(new Rect(r.xMax - 212, r.y + 22, 184, 40), BackLabel(), button)) { screen = rulesBack; navFocus = null; return; }
 
             float x = r.x + 28, rw = r.width - 56, y = r.y + 94;
             string hover = null;
@@ -191,8 +191,8 @@ namespace BrawlCircuit
             const float valueW = 220;
             var left = new Rect(row.xMax - valueW - 8, row.y, 36, row.height);
             var right = new Rect(row.xMax - 44, row.y, 36, row.height);
-            if (GUI.Button(left, "", flat)) { change(-1, false); UiClick(); }
-            if (GUI.Button(right, "", flat)) { change(1, false); UiClick(); }
+            if (GUI.Button(left, "", flat)) { change(-1, false); HubSfx("slide", 0.7f); }
+            if (GUI.Button(right, "", flat)) { change(1, false); HubSfx("slide", 0.7f); }
             if (NavButton(row, "", button)) change(1, true);
             bool hot = row.Contains(e.mousePosition) || (navShown && navFocus.HasValue && SameRect(navFocus.Value, row));
             var dim = new Color(0.5f, 0.55f, 0.66f);

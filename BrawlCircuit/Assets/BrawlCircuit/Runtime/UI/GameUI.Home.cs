@@ -153,17 +153,29 @@ namespace BrawlCircuit
             const float lean = 0.3f;
             Slant(Grow(bar, 2), lean, A(LCyan, 0.85f));
             Slant(bar, lean, Hex("#081A33"));
-            float w = bar.width / NavTabs.Length;
+            // (each tab as wide as its word asks, the room left over shared out)
+            var tabs = new Rect[NavTabs.Length];
+            float words = 0, tabX = bar.x;
+            for (int i = 0; i < tabs.Length; i++) words += TextWidth(NavTabs[i], 30) + 38;
+            for (int i = 0; i < tabs.Length; i++)
+            {
+                tabs[i] = new Rect(tabX, bar.y, TextWidth(NavTabs[i], 30) + 38 + (bar.width - words) / tabs.Length, bar.height);
+                tabX = tabs[i].xMax;
+            }
             int cur = NavCurrent();
-            float target = bar.x + cur * w;
-            if (navGoldAt < 0 || LCalm) navGoldX = target;
-            else if (Event.current.type == EventType.Repaint) navGoldX = Mathf.Lerp(navGoldX, target, 1 - Mathf.Exp(-Time.unscaledDeltaTime * 22));
+            if (navGoldAt < 0 || LCalm) { navGoldX = tabs[cur].x; navGoldW = tabs[cur].width; }
+            else if (Event.current.type == EventType.Repaint)
+            {
+                float go = 1 - Mathf.Exp(-Time.unscaledDeltaTime * 22);
+                navGoldX = Mathf.Lerp(navGoldX, tabs[cur].x, go);
+                navGoldW = Mathf.Lerp(navGoldW, tabs[cur].width, go);
+            }
             navGoldAt = 1;
-            var gold = new Rect(navGoldX, bar.y, w, bar.height);
+            var gold = new Rect(navGoldX, bar.y, navGoldW, bar.height);
             Slant(gold, lean, LAmber);
             for (int i = 0; i < NavTabs.Length; i++)
             {
-                var r = new Rect(bar.x + i * w, bar.y, w, bar.height);
+                var r = tabs[i];
                 string id = "nav" + i;
                 bool press = HubItem(id, r);
                 float f = LFocusAmt(id), sq = HubSquish(id);
@@ -183,10 +195,10 @@ namespace BrawlCircuit
                     HTex(new Rect(x, r.center.y - iz / 2, iz, iz), Bc("Icons/" + NavArt[tab] + ".png"), tc, ScaleMode.ScaleToFit);
                     HText(new Rect(x + iz + 8, r.y, tw + 4, r.height), NavTabs[tab], size, tc, TextAnchor.MiddleLeft, !active);
                 });
-                if (press && !active) { HubSfx("menu_select"); BcBurst("Effects/Sheets/press_burst.png", r.center, r.height * 1.8f); NavGo(i); }
+                if (press && !active) { HubSfx("tab", 0.75f); BcBurst("Effects/Sheets/press_burst.png", r.center, r.height * 1.8f); NavGo(i); }
             }
             ProfileCard(new Rect(1440, 39, 440, 72), false); // the player's own banner, icon, name and title (GameUI.Profile.cs)
         }
-        float navGoldX, navGoldAt = -1;
+        float navGoldX, navGoldW, navGoldAt = -1;
     }
 }

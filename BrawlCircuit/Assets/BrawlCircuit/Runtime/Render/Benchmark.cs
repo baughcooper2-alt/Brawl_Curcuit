@@ -82,6 +82,9 @@ namespace BrawlCircuit.Render
             b.quitAfter = true;
             b.sampleSeconds = float.TryParse(Opt("seconds", "15"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var sec) ? Mathf.Clamp(sec, 3, 300) : 15;
             allMarks = Opt("marks", "0") == "1";
+            b.ahead = Opt("load", "") == "ahead"; // (load=ahead: from the menu, read ahead as behind the VS screen)
+            b.stems = Opt("stems", "0") == "1"; // (stems=1 with sounds=: each layer of the mix on its own for a while, the limiter off)
+            b.tap = SoundTap.On(Opt("sounds", "")); // (silent, always; sounds=<file.wav>: the match's mix written there)
             var size = Opt("size", "1920x1080").Split('x');
             if (size.Length == 2 && int.TryParse(size[0], out int sw) && int.TryParse(size[1], out int sh)) { sizeW = sw; sizeH = sh; }
             Application.runInBackground = true; // (a window behind another still runs flat out)
@@ -104,7 +107,7 @@ namespace BrawlCircuit.Render
                             g.stageId = stage;
                             g.players.Clear();
                             for (int i = 0; i < n; i++) g.players.Add(new PlayerSetup { charId = roster[i % roster.Count], control = "cpu", cpuLevel = 9 });
-                            g.StartMatch();
+                            if (!b.ahead) g.StartMatch(); // (else ReadAheadThenStart does, as the menus do)
                         }));
                     }
             b.StartCoroutine(b.WhenReady());
@@ -192,12 +195,57 @@ namespace BrawlCircuit.Render
             var (l, setup) = queue.Dequeue();
             var clock = System.Diagnostics.Stopwatch.StartNew();
             setup();
+            if (ahead) { StartCoroutine(ReadAheadThenStart(l)); return; }
             notes.AppendLine($"- {l}: set up in {clock.ElapsedMilliseconds} ms");
             Begin(l, 1.5f, sampleSeconds); // (of the match itself, after the countdown)
         }
 
+        bool ahead;
+        SoundTap tap;
+        bool stems;
+        int stem = -1;
+        static readonly (string name, float music, float sfx, float hit, float voice, float crowd)[] StemList =
+        {
+            ("all", 1, 1, 1, 1, 1), ("music", 1, 0, 0, 0, 0), ("effects", 0, 1, 0, 0, 0), ("effects+hits", 0, 1, 1, 0, 0), ("effects+voices", 0, 1, 0, 1, 0), ("effects+crowd", 0, 1, 0, 0, 1),
+        };
+
+        // The match's sound taken apart: a stretch of everything, then of each layer.
+        void Stems()
+        {
+            int i = Mathf.Clamp((int)((sampleSeconds - left) / sampleSeconds * StemList.Length), 0, StemList.Length - 1);
+            if (i == stem) return;
+            stem = i;
+            var s = StemList[i];
+            game.musicVolume = s.music; game.sfxVolume = s.sfx; game.hitVolume = s.hit; game.voiceVolume = s.voice; game.crowdVolume = s.crowd;
+            game.ApplySound(false);
+            Feel.CombatFeel.AudioTuning.limiter = false;
+            if (tap != null) { tap.scale = 0.25f; tap.Mark(s.name); }
+        }
+
+        System.Collections.IEnumerator ReadAheadThenStart(string l)
+        {
+            if (game.mode == GameLoop.Mode.Match) game.QuitToMenu();
+            for (int i = 0; i < 30; i++) yield return null;
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            game.ReadAhead();
+            float worst = 0; int over = 0, frames = 0;
+            while (game.ReadingAhead)
+            {
+                yield return null;
+                float ms = Time.unscaledDeltaTime * 1000;
+                worst = Mathf.Max(worst, ms); frames++;
+                if (ms > 33) over++;
+            }
+            long read = clock.ElapsedMilliseconds;
+            clock.Restart();
+            game.StartMatch();
+            notes.AppendLine($"- {l}: read ahead in {read} ms ({frames} frames, the worst {worst:0} ms, {over} over 33 ms), then set up in {clock.ElapsedMilliseconds} ms");
+            Begin(l, 1.5f, sampleSeconds);
+        }
+
         void Begin(string what, float warmupSeconds, float seconds)
         {
+            tap?.Begin();
             running = this;
             label = what;
             warmup = warmupSeconds;
@@ -232,6 +280,7 @@ namespace BrawlCircuit.Render
             if (queued > 0) QualitySettings.maxQueuedFrames = queued;
             if (queue != null && game.InEntrance) game.SkipEntrances();
             if (warmup > 0) { if (queue == null || (!game.InEntrance && game.world != null && game.world.phase == "playing")) warmup -= dt; return; }
+            if (stems) Stems();
             frames.Add(dt);
             FrameTimingManager.CaptureFrameTimings();
             if (FrameTimingManager.GetLatestTimings(1, timings) > 0)
@@ -319,6 +368,7 @@ namespace BrawlCircuit.Render
 
         void Finish(bool early)
         {
+            tap?.Save();
             if (label != null && !early) EndSample();
             if (label != null) { StopRecording(); label = null; }
             if (report.Length > 0)

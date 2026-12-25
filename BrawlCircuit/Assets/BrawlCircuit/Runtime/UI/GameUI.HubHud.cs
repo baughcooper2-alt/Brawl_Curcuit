@@ -97,13 +97,19 @@ namespace BrawlCircuit
         // held up that frame.
         public void WarmHud()
         {
+            foreach (var _ in WarmHudPieces()) { }
+            foreach (var f in game.world.fighters) FighterPortrait(f);
+        }
+
+        // Its pictures, one a piece (GameLoop.Loading.cs spreads them over the loading).
+        public System.Collections.Generic.IEnumerable<bool> WarmHudPieces()
+        {
             string dir = System.IO.Path.Combine(Application.streamingAssetsPath, "ui", "kit", "broadcast", "v5");
             if (System.IO.Directory.Exists(dir))
-                foreach (var f in System.IO.Directory.GetFiles(dir, "*.png")) V5(System.IO.Path.GetFileNameWithoutExtension(f));
+                foreach (var f in System.IO.Directory.GetFiles(dir, "*.png")) { V5(System.IO.Path.GetFileNameWithoutExtension(f)); yield return true; }
             Kit("fx/bar-filled.png");
             Kit("broadcast/tag-icon.png");
-            foreach (var n in new[] { "ready-sheet", "ready-word", "fight-sheet", "fight-word", "go", "game", "time", "sudden-death", "ko", "circuit-breaker" }) Kit("callouts/" + n + ".png");
-            foreach (var f in game.world.fighters) FighterPortrait(f);
+            foreach (var n in new[] { "ready-sheet", "ready-word", "fight-sheet", "fight-word", "go", "game", "time", "sudden-death", "ko", "circuit-breaker" }) { Kit("callouts/" + n + ".png"); yield return true; }
         }
 
         // Every letter a match can write, read out of the fonts as the game opens: the first use of each looked its kerning up, 15..20 ms
@@ -325,7 +331,7 @@ namespace BrawlCircuit
             if (Controllers.IsJoyConPair(control)) return "nintendo";
             if (!control.StartsWith("pad:") || !int.TryParse(control.Substring(4), out int id)) return null;
             foreach (var d in Controllers.Pads())
-                if (d.deviceId == id) return Controllers.IsPlayStation(d) ? "ps" : Controllers.IsNintendo(d) ? "nintendo" : "xbox";
+                if (d.deviceId == id) return FamilyOf(d);
             return null;
         }
 

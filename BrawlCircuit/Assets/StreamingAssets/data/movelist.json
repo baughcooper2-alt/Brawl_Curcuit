@@ -1,0 +1,367 @@
+{
+ "_about": "The pause menu's MOVES page (Runtime/UI/GameUI.PausePages.cs): each fighter's specials, what their supers do (the names are in the fighter's own file) and their attacks' names, in the order of `attacks`.",
+ "attacks": [
+  "jab",
+  "dash",
+  "ftilt",
+  "utilt",
+  "dtilt",
+  "fsmash",
+  "usmash",
+  "dsmash",
+  "nair",
+  "fair",
+  "bair",
+  "uair",
+  "dair",
+  "fthrow",
+  "bthrow",
+  "uthrow",
+  "dthrow"
+ ],
+ "fighters": [
+  {
+   "id": "darwin",
+   "specials": [
+    {
+     "input": "n",
+     "name": "BANANA LASER",
+     "note": "Hold for a stronger shot"
+    },
+    {
+     "input": "s",
+     "name": "GUN THROW",
+     "note": "Throws the banana gun. Walk over it to get it back"
+    },
+    {
+     "input": "u",
+     "name": "ROCK LIFT",
+     "note": "Rises on a rock and throws it. The rock breaks into shards"
+    },
+    {
+     "input": "d",
+     "name": "GAUNTLETS",
+     "note": "Builds one gauntlet at a time. Punches hit harder until it breaks"
+    }
+   ],
+   "supers": [
+    "A trap on the floor. Whoever steps on it is stunned",
+    "Two traps that lift and launch",
+    "Catches a rival ahead and drags them to the lair"
+   ],
+   "names": [
+    "BACKHAND, GUT PUNCH, UPPERCUT",
+    "KNUCKLE SLIDE",
+    "MEASURED HOOK",
+    "ARCING UPPERCUT",
+    "LOW SWEEP",
+    "HAYMAKER",
+    "CRANIAL GUARD",
+    "TECTONIC CLAP",
+    "GYRO GUARD",
+    "DOUBLE-KNUCKLE DROP",
+    "PIVOT KICK",
+    "SKULL SHIELD SWIPE",
+    "METEOR SLAM",
+    "FORWARD THROW",
+    "BACK THROW",
+    "UP THROW",
+    "PLANT"
+   ]
+  },
+  {
+   "id": "duddud",
+   "specials": [
+    {
+     "input": "n",
+     "name": "BLASTER FIRE",
+     "note": "Arm stance: one heavy bolt. Hand stance: hold for rapid fire"
+    },
+    {
+     "input": "s",
+     "name": "SERVO SLAM",
+     "note": "Hand stance: a sliding fan of shots"
+    },
+    {
+     "input": "u",
+     "name": "JET BOOST",
+     "note": "Blasts upward and hits anyone below"
+    },
+    {
+     "input": "d",
+     "name": "STANCE SWAP",
+     "note": "Moves the blasters between his backpack and his hands"
+    }
+   ],
+   "supers": [
+    "A cone of shots that pushes rivals back",
+    "Grabs the nearest rival for a long combo",
+    "Hovers and fires everything"
+   ],
+   "names": [
+    "LEFT, RIGHT, DOUBLE BLAST",
+    "SLIDE TACKLE",
+    "WRENCH SWIPE",
+    "ANTI-AIR POP",
+    "TAIL SWEEP",
+    "OVERCHARGED TWIN BLAST",
+    "CONVERGING PILLARS",
+    "LOW 360 SWEEP",
+    "SPARK SOMERSAULT",
+    "DIVING PUNCH",
+    "REAR BLAST",
+    "HEEL KICK AND SHOT",
+    "METEOR DROP",
+    "SLINGSHOT",
+    "OVER THE HEAD",
+    "HOIST AND FIRE",
+    "POINT-BLANK SLAM"
+   ]
+  },
+  {
+   "id": "kaiser",
+   "specials": [
+    {
+     "input": "n",
+     "name": "BARK COMMAND",
+     "note": "Interrupts rivals. Recon mode: a laser that Marks them"
+    },
+    {
+     "input": "s",
+     "name": "K9 TAKEDOWN",
+     "note": "Recon mode: a breach charge. Press again to set it off"
+    },
+    {
+     "input": "u",
+     "name": "RAPPEL LINE",
+     "note": "Reels him to ledges"
+    },
+    {
+     "input": "d",
+     "name": "GOGGLES",
+     "note": "Switches Recon mode on and off"
+    }
+   ],
+   "supers": [
+    "Marks every rival. Marked rivals take more damage",
+    "A drone that Marks and stuns for 12 seconds",
+    "Breaches the door and clears the room"
+   ],
+   "names": [
+    "LEFT, RIGHT CROSS, BITE",
+    "SHOULDER TACKLE",
+    "BATON THRUST",
+    "BATON ARC",
+    "ANKLE BITE",
+    "CHARGED BATON",
+    "FLASHBANG",
+    "THREE-WAY SWEEP",
+    "ALL-ROUND STRIKE",
+    "BREACH KICK",
+    "MULE KICK",
+    "SNAPPING BITE",
+    "DROP SPIKE",
+    "HIP TOSS",
+    "SHAKE AND FLING",
+    "HEAVE AND BARK",
+    "ZIP TIE"
+   ]
+  },
+  {
+   "id": "grudge",
+   "specials": [
+    {
+     "input": "n",
+     "name": "HONEY LICK",
+     "note": "Hold to heal. The jar refills slowly"
+    },
+    {
+     "input": "s",
+     "name": "PINK LIGHTNING",
+     "note": "Close: stuns. Far: claws the ground and lunges"
+    },
+    {
+     "input": "u",
+     "name": "CORKSCREW",
+     "note": "Sticks to a wall or ceiling and climbs it"
+    },
+    {
+     "input": "d",
+     "name": "SHRUG IT OFF",
+     "note": "Takes one hit at half damage"
+    }
+   ],
+   "supers": [
+    "Full rage for 8 seconds",
+    "A swarm that chases and stings",
+    "Two lunges you aim"
+   ],
+   "names": [
+    "SWIPE, SWIPE, RAPID CLAWS",
+    "HEADFIRST TACKLE",
+    "BACKHAND RAKE",
+    "CLAW CLAP",
+    "LOW DIG",
+    "TWO-CLAW SLAM",
+    "OVERHEAD ARC",
+    "BOTH-SIDES SLASH",
+    "SPIKY BALL",
+    "DIVING RAKE",
+    "SPINNING UPPERCUT",
+    "OVERHEAD RAKE",
+    "CLAW SPIKE",
+    "TWO-CLAW SHOVE",
+    "CLAMBER FLIP",
+    "BACKBREAKER",
+    "TRIPLE STOMP"
+   ]
+  },
+  {
+   "id": "echo",
+   "specials": [
+    {
+     "input": "n",
+     "name": "SONIC CHARGE",
+     "note": "Hold for a bigger blast"
+    },
+    {
+     "input": "s",
+     "name": "SONAR DISC",
+     "note": "Flies out and comes back. The way back pulls rivals in"
+    },
+    {
+     "input": "u",
+     "name": "WING BURST",
+     "note": "Rises on a blast of sound"
+    },
+    {
+     "input": "d",
+     "name": "HOP AND SLAM",
+     "note": "A short hop, then a slam"
+    }
+   ],
+   "supers": [
+    "A fast barrage of sonar waves",
+    "Locks rivals in place, then slams",
+    "A burst of sound that fills the arena"
+   ],
+   "names": [
+    "LEFT, CROSS, WING GUST",
+    "CHEST BUMP",
+    "SONAR SNAP KICK",
+    "GOGGLE UPPERCUT",
+    "WING SWEEP",
+    "SUB-BASS CLAP",
+    "DOME ERUPTION",
+    "TWIN-BOOT STOMP",
+    "ECHO BARRIER",
+    "SPINNING WING SLICE",
+    "DOUBLE KICK",
+    "BACKFLIP KICK",
+    "METEOR STOMP",
+    "SONIC SHOVE",
+    "PIVOT TOSS",
+    "UPDRAFT LAUNCH",
+    "FREQUENCY SLAM"
+   ]
+  },
+  {
+   "id": "kroakus",
+   "specials": [
+    {
+     "input": "n",
+     "name": "BLADE DASH",
+     "note": "Hold to aim, let go to dash through rivals"
+    },
+    {
+     "input": "s",
+     "name": "GIANT SHURIKEN",
+     "note": "Spins out and back. Press again to recall it"
+    },
+    {
+     "input": "u",
+     "name": "CHAIN KUNAI",
+     "note": "Hold to aim. Pulls rivals in, or him to a ledge"
+    },
+    {
+     "input": "d",
+     "name": "SMOKE BACKFLIP",
+     "note": "Timed against a hit, he strikes back"
+    }
+   ],
+   "supers": [
+    "Snatches a rival into a spinning dagger combo",
+    "Sweeping shuriken arcs, then a heavy finish",
+    "Smoke, then a storm of dagger strikes"
+   ],
+   "names": [
+    "SLASH, SLASH, SMOKE BOMB",
+    "SLIDING KICK",
+    "SHURIKEN SWING",
+    "KUNAI ARC",
+    "LOW DAGGER SWEEP",
+    "CROSS-ARM SLICE",
+    "OVERHEAD SHURIKEN",
+    "KUNAI CIRCLE",
+    "TORNADO SPIN",
+    "DOUBLE SLASH",
+    "BACK KICK",
+    "SPINNING HEEL KICK",
+    "KUNAI PLUNGE",
+    "FORWARD SLAM",
+    "DOUBLE SMOKE BOMB",
+    "HANDSTAND KICK",
+    "CRESCENT GRINDER"
+   ]
+  },
+  {
+   "id": "briggs",
+   "specials": [
+    {
+     "input": "n",
+     "name": "BOULDER PUSH",
+     "note": "Grows as it rolls"
+    },
+    {
+     "input": "s",
+     "name": "MINECART",
+     "note": "Ride it, then jump out and let it crash"
+    },
+    {
+     "input": "u",
+     "name": "CLAW DRILL",
+     "note": "Spins upward"
+    },
+    {
+     "input": "d",
+     "name": "BURROW",
+     "note": "Digs under the stage and bursts out"
+    }
+   ],
+   "supers": [
+    "A rolling wave of boulders",
+    "A cart full of TNT",
+    "Drags a rival into the mine"
+   ],
+   "names": [
+    "SWIPE, SWIPE, DOUBLE CLAW",
+    "SHOULDER CHARGE",
+    "CLAW SWEEP",
+    "CLAW SCOOP",
+    "GROUND SCRAPE",
+    "RAIL SWING",
+    "TNT BUNDLE",
+    "SINKHOLE",
+    "CLAW SPIN",
+    "CLAW SWIPE",
+    "BACKPACK BASH",
+    "DOUBLE CLAW UP",
+    "DRILL DIVE",
+    "ROCK BALL",
+    "CART KICK",
+    "BACKPACK CARRY",
+    "PLANT"
+   ]
+  }
+ ]
+}

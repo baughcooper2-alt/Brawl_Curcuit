@@ -4,7 +4,7 @@
 //   PLAY       BRAWL (the character select) / STORY (coming soon)
 //   ONLINE     two tabs: FIND MATCH (SOLO / TEAMS / SQUADS / TEAM SQUADS; online play is coming soon, and is marked so)
 //              and PREFERRED RULES (GameUI.RulesPanel.cs)
-//   TRAINING   DUMMY MODE (the character select, then a match against a standing dummy) / HOME-RUN (coming soon)
+//   GAME MODES  DUMMY MODE (the character select, then a match against a standing dummy) / ARCADE and HOME-RUN (coming soon)
 // CUSTOMIZE is GameUI.Custom.cs, SETTINGS GameUI.Settings.cs, STATS GameUI.StatsPage.cs, button mapping GameUI.Controls.cs.
 // =============================================================================
 using System.Collections.Generic;
@@ -38,10 +38,12 @@ namespace BrawlCircuit
                 FitText(new Rect(r.x + 74, r.y + 60, who.Length == 1 ? 520 : 335, 272), name, size, TileInk, TextAnchor.MiddleLeft, false);
             });
 
-        // A mode still to come: its picture, dimmed, its name on a band across the foot.
-        bool SoonTile(string id, string art, string name)
+        // A mode still to come: its picture, dimmed, its name on a band across the foot. `of`: that many side by side, this the `at`th.
+        bool SoonTile(string id, string art, string name, int at = 0, int of = 1)
         {
-            var r = new Rect(PageX + 22, 632, PageW - 44, 270);
+            const float gap = 24;
+            float tw = (PageW - 44 - gap * (of - 1)) / of;
+            var r = new Rect(PageX + 22 + at * (tw + gap), 632, tw, 270);
             bool press = HubItem(id, r);
             float f = LFocusAmt(id);
             ScaledAbout(r.center, Mathf.Lerp(1, 1.02f, f) * HubSquish(id), () =>
@@ -51,10 +53,11 @@ namespace BrawlCircuit
                 if (pic != null && Event.current.type == EventType.Repaint) Skewed(r, TileLean, () =>
                 {
                     // (the picture's window in its file: 916 x 438 at 24, 24 of 960 x 640; as much of its height as fits)
-                    float v = 912 * r.height / r.width / 640, mid = 1 - 243f / 640;
+                    float u = 912f / 960, v = 912 * r.height / r.width / 640, mid = 1 - 243f / 640;
+                    if (v > 438f / 640) { u *= 438f / 640 / v; v = 438f / 640; } // (a narrower tile: its sides cut instead)
                     var was = GUI.color;
                     GUI.color = was * Color.Lerp(new Color(0.5f, 0.55f, 0.65f), new Color(0.8f, 0.82f, 0.88f), f);
-                    GUI.DrawTextureWithTexCoords(r, pic, new Rect(24f / 960, mid - v / 2, 912f / 960, v));
+                    GUI.DrawTextureWithTexCoords(r, pic, new Rect(480f / 960 - u / 2, mid - v / 2, u, v));
                     GUI.color = was;
                 });
                 var band = new Rect(r.x - (r.height - 80) / 2 * TileLean, r.yMax - 80, r.width, 80);
@@ -62,7 +65,7 @@ namespace BrawlCircuit
                 HText(new Rect(band.x + 34, band.y, 700, band.height), name, 60, f > 0.5f ? TileInk : Color.white, TextAnchor.MiddleLeft, f <= 0.5f);
                 SoonChip(new Rect(r.x + 44, r.y + 18, 120, 46));
             });
-            if (press) HubSfx("menu_select");
+            if (press) HubSfx("error", 0.6f); // (not open yet)
             return press;
         }
 
@@ -77,7 +80,8 @@ namespace BrawlCircuit
         {
             PageShade();
             if (HeroTile("dummy", "DUMMY MODE", 130, "kaiser")) OpenPick(true, Screen.HubTraining);
-            if (SoonTile("homerun", "home-run", "HOME-RUN")) Soon("Home-Run");
+            if (SoonTile("arcade", "arcade", "ARCADE", 0, 2)) Soon("Arcade");
+            if (SoonTile("homerun", "home-run", "HOME-RUN", 1, 2)) Soon("Home-Run");
         }
 
         int onlineMode;
@@ -117,7 +121,7 @@ namespace BrawlCircuit
                 HText(b, "FIND MATCH", 84, Color.white);
                 SoonChip(new Rect(b.xMax - 190, b.center.y - 25, 132, 50));
             });
-            if (go) { HubSfx("menu_select"); Soon("Online play"); }
+            if (go) { HubSfx("error", 0.6f); Soon("Online play"); }
         }
 
         // ---------------------------------------------------------------- the fighters

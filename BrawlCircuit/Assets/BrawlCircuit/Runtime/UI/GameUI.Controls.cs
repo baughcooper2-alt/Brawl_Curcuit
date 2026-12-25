@@ -424,7 +424,8 @@ namespace BrawlCircuit
             HText(box, mapName.text + (caret ? "_" : " "), 76, Color.white);
             bool pad = UsePadGlyphs;
             if (pad) DrawTypeKeys(mapName, new Rect(790, 410, 840, 370), 38);
-            HText(new Rect(790, pad ? 800 : 400, 840, 60), pad ? "START  SAVE     B  RUB OUT" : "ENTER  SAVE     ESC  CANCEL", 36, HSilver);
+            if (pad) KeyLine(new Rect(790, 800, 840, 60), 36, null, ("start", "SAVE"), ("b", "RUB OUT"));
+            else HText(new Rect(790, 400, 840, 60), "ENTER  SAVE     ESC  CANCEL", 36, HSilver);
         }
 
         // ---------------------------------------------------------------- the pictures (600 units wide)

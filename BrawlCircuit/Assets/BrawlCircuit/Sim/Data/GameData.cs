@@ -1650,6 +1650,7 @@ namespace BrawlCircuit.Sim
         public ReconSpec recon;                              // Kaiser's Recon Mode and Marks (null for everyone else)
         public DroneSpec drone;                              // ...and his Recon Drone supers
         public GrudgeSpec grudge;                            // Grudge's kit (Engine/Grudge.cs; null for everyone else)
+        public Dictionary<string, CpuUse> cpu;               // where a CPU finds each special and super worth using (data/cpu.json)
         public HoneySpec honey;
         public ShrugSpec shrug;
         public ClimbSpec climb;
@@ -2414,6 +2415,14 @@ namespace BrawlCircuit.Sim
                 var c = CharacterDef.From(Json.Parse(File.ReadAllText(Path.Combine(dir, "characters", (string)id + ".json"))));
                 Characters[c.id] = c;
             }
+            string cpu = Path.Combine(dir, "cpu.json");
+            if (File.Exists(cpu))
+                foreach (var kv in (Dictionary<string, object>)Json.Parse(File.ReadAllText(cpu)))
+                    if (kv.Value is Dictionary<string, object> moves && Characters.TryGetValue(kv.Key, out var who))
+                    {
+                        who.cpu = new Dictionary<string, CpuUse>();
+                        foreach (var m in moves) who.cpu[m.Key] = CpuUse.From(m.Value);
+                    }
             foreach (var id in Json.Arr(roster, "stages"))
             {
                 string file = Path.Combine(dir, "stages", (string)id + ".json");

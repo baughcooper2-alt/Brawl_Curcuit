@@ -5,6 +5,7 @@
 //   Unity -projectPath <project> -executeMethod BrawlCircuit.EditorTools.UIShots.Run     (a window, not -batchmode; quits when done; -homeOnly: no matches;
 //   -resultsOnly: just the victory, placements and stats after a match; -customOnly, -pagesOnly, -modesOnly: CUSTOMIZE; SETTINGS and STATS; PLAY, ONLINE, TRAINING and button mapping;
 //   -surgeOnly: the Surge bars on the nameplates and the right trigger + A;
+//   -pauseOnly: the pause menu with its MOVES and CONTROLS, worked with a made-up controller;
 //   -trainOnly: training's pause menu and SWITCH FIGHTER, worked with a made-up controller;
 //   -menuSpeed: no pictures, the menus' arena timed (how long it takes to build, each screen's frames), to the log;
 //   -rulesOnly: the rules on the character select and ONLINE, changed with a made-up controller, then a match by them)
@@ -160,6 +161,13 @@ namespace BrawlCircuit.EditorTools
                     finally { UnityEngine.InputSystem.InputSystem.RemoveDevice(pad); }
                     yield break;
                 }
+                if (Array.IndexOf(Environment.GetCommandLineArgs(), "-pauseOnly") >= 0)
+                {
+                    var pad = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Gamepad>();
+                    try { var run = Pause(pad); while (Flat(run, out var wait)) yield return wait; }
+                    finally { UnityEngine.InputSystem.InputSystem.RemoveDevice(pad); }
+                    yield break;
+                }
                 if (Array.IndexOf(Environment.GetCommandLineArgs(), "-menuSpeed") >= 0) { yield return MenuSpeed(); yield break; }
                 if (pages) yield return Pages();
                 if (custom) yield return Customize();
@@ -208,6 +216,71 @@ namespace BrawlCircuit.EditorTools
                 yield return Match("team", "grudge", "kaiser", "darwin", "echo");
                 yield return Match("training", "duddud", "darwin");
                 yield return Match("four", "grudge", "kaiser", "duddud", "echo");
+            }
+
+            // The pause menu of a match: MOVES for everyone in it, CONTROLS for the controller and the keyboard, the back button at
+            // each step; then the same two pages out of TRAINING's menu.
+            IEnumerator Pause(UnityEngine.InputSystem.Gamepad pad)
+            {
+                IEnumerator Press(UnityEngine.InputSystem.LowLevel.GamepadButton b, float wait = 0.3f)
+                {
+                    UnityEngine.InputSystem.InputSystem.QueueStateEvent(pad, new UnityEngine.InputSystem.LowLevel.GamepadState().WithButton(b));
+                    for (int i = 0; i < 4; i++) yield return null;
+                    UnityEngine.InputSystem.InputSystem.QueueStateEvent(pad, new UnityEngine.InputSystem.LowLevel.GamepadState());
+                    for (int i = 0; i < 4; i++) yield return null;
+                    yield return Wait(wait);
+                }
+                void Check(bool ok, string what) { if (ok) Debug.Log("[UIShots] ok: " + what); else Debug.LogWarning("[UIShots] WRONG: " + what); }
+                bool Page() => (bool)ui.GetType().GetProperty("PausePageOpen", Any | System.Reflection.BindingFlags.Public).GetValue(ui);
+                void Open(int page) { var m = ui.GetType().GetMethod("OpenPausePage", Any); m.Invoke(ui, new[] { Enum.ToObject(m.GetParameters()[0].ParameterType, page) }); }
+                IEnumerator Begin(bool training, params string[] ids)
+                {
+                    game.players.Clear();
+                    for (int i = 0; i < ids.Length; i++)
+                        game.players.Add(new PlayerSetup { charId = ids[i], control = i == 0 ? "pad:" + pad.deviceId : i == 1 && !training ? "kbA" : "cpu", team = i, cpuLevel = 1 });
+                    game.teamBattle = false;
+                    game.training = training;
+                    game.StartMatch();
+                    for (float t = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t < 45 && (game.world == null || game.world.phase != "playing" || game.world.phaseFrame < 60);)
+                    {
+                        if (game.InEntrance) game.GetType().GetMethod("SkipEntrances", Any).Invoke(game, null);
+                        yield return null;
+                    }
+                }
+                var B = UnityEngine.InputSystem.LowLevel.GamepadButton.South; // (back: where the button map has Special)
+                yield return Begin(false, "darwin", "duddud", "kaiser", "grudge");
+                yield return Press(UnityEngine.InputSystem.LowLevel.GamepadButton.Start, 0.6f);
+                Check(game.paused, "START pauses");
+                yield return Shot("pause_menu");
+                Open(1);
+                yield return Wait(0.4f);
+                for (int i = 0; i < 4; i++)
+                {
+                    yield return Shot("pause_moves" + i);
+                    yield return Press(UnityEngine.InputSystem.LowLevel.GamepadButton.RightShoulder, 0.4f);
+                }
+                Set("hubLastInput", 1);
+                yield return Press(B);
+                Check(game.paused && !Page(), "back leaves MOVES for the pause menu");
+                Open(2);
+                yield return Wait(0.4f);
+                yield return Shot("pause_controls0");
+                yield return Press(UnityEngine.InputSystem.LowLevel.GamepadButton.DpadRight, 0.4f);
+                yield return Shot("pause_controls1");
+                yield return Press(B);
+                Check(game.paused && !Page(), "back leaves CONTROLS for the pause menu");
+                yield return Press(B, 0.6f);
+                Check(!game.paused && game.world != null && game.world.phase == "playing", "back again plays on");
+                yield return Begin(true, "echo", "briggs");
+                yield return Press(UnityEngine.InputSystem.LowLevel.GamepadButton.Start, 0.6f);
+                yield return Shot("pause_training");
+                Open(1);
+                yield return Wait(0.4f);
+                yield return Shot("pause_moves4");
+                yield return Press(UnityEngine.InputSystem.LowLevel.GamepadButton.RightShoulder, 0.4f);
+                yield return Shot("pause_moves5");
+                yield return Press(UnityEngine.InputSystem.LowLevel.GamepadButton.Start, 0.6f);
+                Check(!game.paused && !Page(), "START on a page plays on");
             }
 
             // TRAINING's pause menu: SWITCH FIGHTER opened, you and the dummy swapped for everyone in turn, all with the

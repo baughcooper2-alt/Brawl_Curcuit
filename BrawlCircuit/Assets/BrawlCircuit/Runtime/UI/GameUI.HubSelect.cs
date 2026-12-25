@@ -314,6 +314,7 @@ namespace BrawlCircuit
                     // the VS screen first (not for training, nor without its art): the match starts when it's done
                     if (pickTraining || Kit("backgrounds/loading.png") == null) return true;
                     vsAt = Time.unscaledTime;
+                    game.ReadAhead(); // (the match's models, while this plays)
                     HubSfx("menu_select");
                     game.Announce("enter_circuit"); // "Enter the Circuit!" over the VS screen
                     return false;

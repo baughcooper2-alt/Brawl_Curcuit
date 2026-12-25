@@ -64,12 +64,23 @@ namespace BrawlCircuit.View
         // Circuit Breaker lands.
         public static void Preload(IEnumerable<string> charIds)
         {
+            foreach (var m in Models(charIds)) ModelLibrary.Get(m);
+        }
+
+        // The same, for reading ahead (GameLoop.Loading.cs).
+        public static void Files(IEnumerable<string> charIds, List<(string, bool, System.Action)> into)
+        {
+            foreach (var m in Models(charIds)) ModelLibrary.File_(m, into);
+        }
+
+        static IEnumerable<string> Models(IEnumerable<string> charIds)
+        {
             foreach (var id in charIds)
             {
                 var def = For(GameData.Character(id)?.breaker?.scene);
                 if (def == null) continue;
                 foreach (var sp in def.set)
-                    if (sp.model != null) ModelLibrary.Get((sp.model.StartsWith("models/") ? "assets/" : "assets/models/props/") + sp.model + ".glb");
+                    if (sp.model != null) yield return (sp.model.StartsWith("models/") ? "assets/" : "assets/models/props/") + sp.model + ".glb";
             }
         }
 

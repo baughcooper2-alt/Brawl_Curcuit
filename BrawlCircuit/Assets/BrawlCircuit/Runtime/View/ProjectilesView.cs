@@ -597,8 +597,19 @@ namespace BrawlCircuit.View
         // character's data that's also a prop model counts.
         public static void Preload(IEnumerable<string> charIds)
         {
+            foreach (var name in Wanted(charIds)) ModelLibrary.Get("assets/models/props/" + name + ".glb");
+        }
+
+        // The same, for reading ahead (GameLoop.Loading.cs).
+        public static void Files(IEnumerable<string> charIds, List<(string, bool, System.Action)> into)
+        {
+            foreach (var name in Wanted(charIds)) ModelLibrary.File_("assets/models/props/" + name + ".glb", into);
+        }
+
+        static HashSet<string> Wanted(IEnumerable<string> charIds)
+        {
             string dir = Path.Combine(Application.streamingAssetsPath, "models", "props");
-            if (!Directory.Exists(dir)) return;
+            if (!Directory.Exists(dir)) return new HashSet<string>();
             var props = new HashSet<string>();
             foreach (var f in Directory.GetFiles(dir, "*.glb")) props.Add(Path.GetFileNameWithoutExtension(f));
             var want = new HashSet<string>();
@@ -615,7 +626,7 @@ namespace BrawlCircuit.View
                     }
                 if (PropExtras.TryGetValue(id, out var extra)) foreach (var e in extra) if (props.Contains(e)) want.Add(e);
             }
-            foreach (var name in want) ModelLibrary.Get("assets/models/props/" + name + ".glb");
+            return want;
         }
 
         // Freddy's Marionette box (the box model is 1 tall): drawn this many units tall, the Marionette at the same scale.

@@ -43,13 +43,16 @@ namespace BrawlCircuit
             float x = 1864;
             for (int i = items.Length - 1; i >= 0; i--)
             {
-                string key = UsePadGlyphs ? items[i].key : KeyboardHint(items[i].key);
-                float kw = TextWidth(key, 28) + 30, tw = TextWidth(items[i].what, 32) + 34;
+                bool pads = UsePadGlyphs;
+                var rk = pads ? RoleKey(items[i].key) : default;
+                string key = pads ? rk.text : KeyboardHint(items[i].key);
+                float kw = rk.tex != null ? 62 : TextWidth(key, 28) + 30, tw = TextWidth(items[i].what, 32) + 34;
                 x -= kw + tw;
                 var r = new Rect(x, 1008, kw + tw, 46);
                 Slant(r, CardLean, A(Hex("#081A33"), 0.92f));
                 Slant(new Rect(r.x, r.y, kw, r.height), CardLean, i == 0 ? LAmber : Hex("#24466F"));
-                HText(new Rect(r.x, r.y, kw, r.height), key, 28, i == 0 ? TileInk : Color.white, TextAnchor.MiddleCenter, i != 0);
+                if (rk.tex != null) HTex(new Rect(r.x + kw / 2 - 20, r.y + 3, 40, 40), rk.tex, Color.white, ScaleMode.ScaleToFit);
+                else HText(new Rect(r.x, r.y, kw, r.height), key, 28, i == 0 ? TileInk : Color.white, TextAnchor.MiddleCenter, i != 0);
                 HText(new Rect(r.x + kw, r.y, tw, r.height), items[i].what, 32, Color.white);
                 x -= 18;
             }
@@ -168,7 +171,7 @@ namespace BrawlCircuit
                     cards[i] = LerpRect(card, new Rect(tx + ResLabelW + 20 + i * (colW + 20), 150, colW, 216), stat);
                     // dealt in from below, the winner's first; each one's placing lands once it has
                     float di = 0.1f + 0.09f * i, pd = dealing && !calm ? Mathf.Clamp01((since - di) / 0.45f) : 1;
-                    if (dealing && pd > 0 && i >= panelsSounded) { panelsSounded = i + 1; game.PlayUi("ui/menu_move", 0.4f); }
+                    if (dealing && pd > 0 && i >= panelsSounded) { panelsSounded = i + 1; game.PlayUi("ui/stamp", i == 0 ? 0.6f : 0.4f); }
                     cards[i].y += (1 - EaseOutBack(pd)) * 260;
                     alpha[i] = Mathf.SmoothStep(0, 1, pd * 1.8f);
                     pop[i] = dealing && !calm ? Mathf.Clamp01((since - di - 0.28f) / 0.3f) : 1;
@@ -339,8 +342,8 @@ namespace BrawlCircuit
             int humans = 0;
             foreach (var p in game.players) if (p.control != "cpu") humans++;
             string control = port < game.players.Count ? game.players[port].control : "";
-            if (humans <= 1) return UsePadGlyphs ? "A" : "ENTER";
-            return control == "kbA" ? "ENTER" : control == "kbB" ? "COMMA" : "A";
+            if (humans <= 1) return UsePadGlyphs ? RoleKey("a").text : "ENTER";
+            return control == "kbA" ? "ENTER" : control == "kbB" ? "COMMA" : RoleKey("a", PadOf(control)).text;
         }
 
         // Which player leads a row (-1: the row isn't a contest, or it's shared).

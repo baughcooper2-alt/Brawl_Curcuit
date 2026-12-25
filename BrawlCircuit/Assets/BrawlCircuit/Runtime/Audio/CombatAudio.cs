@@ -43,7 +43,7 @@ using UnityEngine;
 
 namespace BrawlCircuit.Audio
 {
-    public class CombatAudio
+    public partial class CombatAudio
     {
         class Voice
         {
@@ -53,6 +53,9 @@ namespace BrawlCircuit.Audio
             public double start, end;
             public int port = -1; // a fighter's own voice sound: whose (-1: anything else)
         }
+
+        // Every sound as it starts (clip, loudness, pitch, its time on the audio clock): the speed test's sounds=<file> list.
+        public static System.Action<string, float, float, double> heard;
 
         readonly Voice[] voices;
         readonly Dictionary<string, List<AudioClip>> bank = new Dictionary<string, List<AudioClip>>();
@@ -85,6 +88,15 @@ namespace BrawlCircuit.Audio
                 string name = id.Substring(id.IndexOf('/') + 1);
                 int us = name.LastIndexOf('_');
                 string cat = us > 0 && int.TryParse(name.Substring(us + 1), out _) ? name.Substring(0, us) : name;
+                if (!bank.TryGetValue(cat, out var list)) bank[cat] = list = new List<AudioClip>();
+                list.Add(clip);
+            }
+            // every fighter's own gear and powers, and moving about: by folder and name (move/jump, darwin/pulse: CombatAudio.Moves.cs)
+            foreach (var (id, clip) in sfx.Loaded(""))
+            {
+                if (id.StartsWith("combat/") || id.StartsWith("voice/") || id.IndexOf('/') < 0) continue;
+                int us = id.LastIndexOf('_');
+                string cat = us > 0 && int.TryParse(id.Substring(us + 1), out _) ? id.Substring(0, us) : id;
                 if (!bank.TryGetValue(cat, out var list)) bank[cat] = list = new List<AudioClip>();
                 list.Add(clip);
             }
@@ -161,6 +173,7 @@ namespace BrawlCircuit.Audio
             v.src.volume = vol;
             v.src.pitch = Mathf.Clamp(pitch, 0.4f, 2.5f);
             v.src.PlayScheduled(when);
+            heard?.Invoke(clip.name, vol, v.src.pitch, when);
             v.category = category;
             v.priority = priority;
             v.port = port;
@@ -368,6 +381,7 @@ namespace BrawlCircuit.Audio
             }
 
             Swings(w, tickInFrame);
+            Moves(w, tickInFrame);
             Clones(w, hits, tickInFrame);
             Squats(w, tickInFrame);
         }
@@ -377,6 +391,7 @@ namespace BrawlCircuit.Audio
         {
             string c = charId + (left ? "_step_left" : "_step_right");
             if (bank.ContainsKey(c)) Play(c, tuning().landings * (running ? 0.55f : 0.4f), 1, 0, 0);
+            else SharedStep(port, charId, running);
         }
 
         // A fighter's own voice / sound category for this (voice/<character>_<what>_<n>), null if it has none.
@@ -565,7 +580,7 @@ namespace BrawlCircuit.Audio
                 {
                     if (ev.t != "proj" || string.IsNullOrEmpty(ev.id)) continue;
                     int at = Mathf.Max(1, ev.f - 1);
-                    if (at <= from || at > to || to - s.lastSwingFrame < 3) continue;
+                    if (at <= from || at > to || to - s.lastSwingFrame < 3 || OwnShot(f.charId, f.move, ev.id)) continue;
                     s.lastSwingFrame = to;
                     var pfx = HitFx.Resolve(f.charId, "proj:" + ev.id);
                     string cat = pfx.swing ?? fx.swing ?? (IsEnergy(pfx.Layer) ? "swing_energy" : "swing_light");
@@ -680,6 +695,7 @@ namespace BrawlCircuit.Audio
             lastState.Clear();
             lastHurt.Clear();
             lastLaunch.Clear();
+            ForgetMoves();
             StopAll();
         }
 

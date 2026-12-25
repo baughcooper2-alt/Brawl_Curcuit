@@ -71,6 +71,8 @@ namespace BrawlCircuit
             var r = new Rect((w - pw) / 2, Mathf.Max(16, (h - ph) / 2 - 16), pw, ph);
             GUI.Box(r, GUIContent.none, box);
             Title(new Vector2(r.x + 24, r.y + 10), "TRAINING");
+            if (NavButton(new Rect(r.xMax - 20 - 308, r.y + 18, 150, 40), "MOVES", button)) { OpenPausePage(PausePage.Moves); return; }
+            if (NavButton(new Rect(r.xMax - 20 - 150, r.y + 18, 150, 40), "CONTROLS", button)) { OpenPausePage(PausePage.Controls); return; }
 
             // the match: resume, restart, back to the select, speed, the hitboxes, the combo counter
             float bx = r.x + 20, bw = (pw - 40 - 6 * 8) / 7, by = r.y + 76;

@@ -204,7 +204,7 @@ namespace BrawlCircuit
             string tag = PickTag(seat);
             Slant(Grow(r, 2), CardLean, lit ? LAmber : A(LCyan, 0.7f));
             Slant(r, CardLean, Hex("#081A33"));
-            var g = hand.pad != null ? Glyph("y") : null;
+            var g = hand.pad != null ? TagKey(hand.pad).tex : null;
             var key = new Rect(r.x + 18, r.center.y - 17, 34, 34);
             if (g != null) HTex(key, g, Color.white, ScaleMode.ScaleToFit);
             else HText(new Rect(r.x + 14, r.y, 60, r.height), "TAB", 24, LAmber, TextAnchor.MiddleCenter, false);
@@ -243,8 +243,9 @@ namespace BrawlCircuit
                     bool worn = i > 0 && i < items.Count - 1 && items[i] == PickTag(seat) || i == 0 && PickTag(seat).Length == 0;
                     HText(row, items[i] + (worn ? "  ✓" : ""), 30, on ? TileInk : Color.white, TextAnchor.MiddleCenter, false);
                 }
-                HBody(new Rect(box.x, box.yMax - 44, box.width, 36),
-                      pad ? "A  WEAR     B  CLOSE     SELECT  DELETE" : "ENTER  WEAR     ESC  CLOSE     DEL  DELETE", 22, HSilver);
+                var foot = new Rect(box.x, box.yMax - 44, box.width, 36);
+                if (pad) KeyLine(foot, 22, hands[seat].pad, ("a", "WEAR"), ("b", "CLOSE"), ("select", "DELETE"));
+                else HBody(foot, "ENTER  WEAR     ESC  CLOSE     DEL  DELETE", 22, HSilver);
                 return;
             }
             HText(new Rect(box.x, box.y + 10, box.width, 46), "NEW NAME", 36, Color.white, TextAnchor.MiddleCenter);
@@ -255,7 +256,7 @@ namespace BrawlCircuit
             if (pad)
             {
                 DrawTypeKeys(m, new Rect(box.x + 30, box.y + 130, box.width - 60, 250), 26);
-                HBody(new Rect(box.x, box.yMax - 44, box.width, 36), "A  TYPE     B  RUB OUT     START  SAVE", 22, HSilver);
+                KeyLine(new Rect(box.x, box.yMax - 44, box.width, 36), 22, hands[seat].pad, ("a", "TYPE"), ("b", "RUB OUT"), ("start", "SAVE"));
             }
             else HBody(new Rect(box.x, box.yMax - 60, box.width, 50), "TYPE A NAME     ENTER  SAVE     ESC  BACK", 24, HSilver);
         }

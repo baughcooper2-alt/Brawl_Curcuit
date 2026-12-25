@@ -21,3 +21,5 @@ steam_appid.txt
 
 # Developer captures (the hit-mark capture, the Frame Lab recorder's runs)
 BrawlCircuit/Captures/
+tools/ai/bin/
+tools/ai/obj/

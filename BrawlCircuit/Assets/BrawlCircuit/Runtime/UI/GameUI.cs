@@ -827,15 +827,14 @@ namespace BrawlCircuit
         // Nintendo or Xbox (the default for any other pad). Null: no controller, the keyboard's own keys are shown.
         string GlyphFamily()
         {
-            var pads = Controllers.Pads();
-            var d = hubLastPad != null && pads.Contains(hubLastPad) ? hubLastPad : pads.Count > 0 ? pads[0] : null;
-            if (d == null) return null;
-            return Controllers.IsPlayStation(d) ? "ps" : Controllers.IsNintendo(d) ? "nintendo" : "xbox";
+            var d = HintPad();
+            return d == null ? null : FamilyOf(d);
         }
 
-        // A button's glyph (ui/kit/prompts/<family>-<button>.png) by what it does in the game's own (Xbox) names: a b x y,
-        // lb rb lt rt, start select, ls rs, dpad-up / -down / -left / -right. Null: no controller or no picture.
-        // (Nintendo pads confirm with A on the right: the game maps it there, so A / B are A / B on every family.)
+        // The picture of the button marked `button` on that family of controller (ui/kit/prompts/<family>-<button>.png), in Xbox
+        // names (PlayStation's cross is "a"): a b x y, lb rb lt rt, start select, ls rs, dpad-up / -down / -left / -right. Null: no
+        // controller or no picture. A prompt for what a button DOES (confirm, back...) asks RoleKey (GameUI.Prompts.cs) instead:
+        // the button that confirms is marked B on an Xbox pad and A on a Nintendo one.
         Texture2D Glyph(string button) => Glyph(button, GlyphFamily());
 
         Texture2D Glyph(string button, string fam)
@@ -859,20 +858,23 @@ namespace BrawlCircuit
             return Kit("prompts/" + fam + "-" + n + ".png");
         }
 
-        // A hint's key as glyphs ("A", "X/Y", "L / R", "START", "D-PAD"), or null to letter it.
-        List<Texture2D> HintGlyphs(string key)
+        // A hint's key (what the button does: RoleKey) as glyphs ("A", "X/Y", "L / R", "START", "D-PAD"), or null to letter it
+        // (`key` then as this controller letters it).
+        List<Texture2D> HintGlyphs(ref string key)
         {
-            if (GlyphFamily() == null) return null;
+            if (!UsePadGlyphs) return null;
             var list = new List<Texture2D>();
+            var words = new List<string>();
             foreach (var part in key.Split('/'))
             {
-                string p = part.Trim().ToUpperInvariant();
-                string b = p switch { "L" => "lb", "R" => "rb", "D-PAD" => "dpad-up", _ => p };
-                var g = b.Length > 0 ? Glyph(b) : null;
-                if (g == null) return null;
-                list.Add(g);
+                var k = RoleKey(part);
+                if (words.Contains(k.text)) continue;
+                words.Add(k.text);
+                if (k.tex != null) list.Add(k.tex);
             }
-            return list;
+            if (list.Count == words.Count) return list;
+            key = string.Join(" / ", words);
+            return null;
         }
 
         const float HintGlyph = 24;
@@ -880,7 +882,7 @@ namespace BrawlCircuit
         float HintWidth(string key, string what)
         {
             HintStyles();
-            var gl = HintGlyphs(key);
+            var gl = HintGlyphs(ref key);
             float kw = gl != null ? gl.Count * (HintGlyph + 2) - 2 : Mathf.Max(22, hintKey.CalcSize(new GUIContent(key)).x + 10);
             return kw + 5 + hintText.CalcSize(new GUIContent(what)).x;
         }
@@ -890,7 +892,7 @@ namespace BrawlCircuit
         {
             HintStyles();
             float tw = hintText.CalcSize(new GUIContent(what)).x;
-            var gl = HintGlyphs(key);
+            var gl = HintGlyphs(ref key);
             if (gl != null)
             {
                 for (int i = 0; i < gl.Count; i++) GUI.DrawTexture(new Rect(x + i * (HintGlyph + 2), y - 2, HintGlyph, HintGlyph), gl[i], ScaleMode.ScaleToFit);
@@ -945,7 +947,7 @@ namespace BrawlCircuit
             // slides in from the right (OpenStages)
             float fadeIn = StagesK(0, 0.22f);
             Title(new Vector2(28 - (1 - EaseOutCubic(StagesK(0, 0.3f))) * 60, 10), "CHOOSE A STAGE");
-            if (NavButton(new Rect(w - 210, 14, 184, 40), "◄  BACK (Esc · B)", button)) LeaveStages();
+            if (NavButton(new Rect(w - 210, 14, 184, 40), BackLabel(), button)) LeaveStages();
             // the stage's form: BATTLEFIELD (its platforms) or FLAT (the main deck alone)
             if (NavButton(new Rect(w - 480, 14, 256, 40), "FORM:  " + (game.stageFlat ? "FLAT" : "BATTLEFIELD"), game.stageFlat ? button : buttonOn))
             {
@@ -2585,12 +2587,13 @@ namespace BrawlCircuit
 
         void DrawPause(float w, float h)
         {
+            if (PausePageOpen) { DrawPausePage(); return; } // MOVES, CONTROLS (GameUI.PausePages.cs)
             if (game.devMode && !pauseSongs) { DrawDevMenu(w, h); return; }
             if (game.training && !pauseSongs) { DrawTrainingMenu(w, h); return; } // (GameUI.Training.cs)
             OverlayOpened();
             Fill(new Rect(0, 0, w, h), new Color(0.01f, 0.02f, 0.05f, 0.55f), false);
             float extra = 0;
-            var r = new Rect(w / 2 - 270, 120, 540, 456 + extra);
+            var r = new Rect(w / 2 - 270, 64, 540, 512 + extra);
             // the owner's pause panel (ui/kit/pause: a nine-slice panel, its header plate across the top), else the box
             var pausePanel = Kit("pause/panel.png");
             if (pausePanel != null) Slice9(r, pausePanel, 48, 28);
@@ -2621,9 +2624,11 @@ namespace BrawlCircuit
             NavDefault(resume);
             if (NavButton(resume, "RESUME", buttonOn)) game.paused = false;
             if (NavButton(new Rect(r.x + 28, by + 62, bw, 46), "RESTART", button)) game.StartMatch();
-            if (NavButton(new Rect(r.x + 28, by + 118, bw, 46), "QUIT TO CHARACTER SELECT", button)) game.QuitToMenu();
-            DrawPauseSound(new Rect(r.x + 28, by + 186 + extra, bw, 146));
-            Hints(r.yMax + 14, w / 2, ("A", "Select"), ("D-PAD", "Move"), ("START", "Resume"), ("X/Y", "Restart"), ("B", "Quit"));
+            if (NavButton(new Rect(r.x + 28, by + 118, (bw - 10) / 2, 46), "MOVES", button)) OpenPausePage(PausePage.Moves);
+            if (NavButton(new Rect(r.x + 28 + (bw + 10) / 2, by + 118, (bw - 10) / 2, 46), "CONTROLS", button)) OpenPausePage(PausePage.Controls);
+            if (NavButton(new Rect(r.x + 28, by + 174, bw, 46), "QUIT TO CHARACTER SELECT", button)) game.QuitToMenu();
+            DrawPauseSound(new Rect(r.x + 28, by + 242 + extra, bw, 146));
+            Hints(r.yMax + 14, w / 2, ("A", "Select"), ("D-PAD", "Move"), ("B", "Resume"), ("X/Y", "Restart"));
         }
     }
 }

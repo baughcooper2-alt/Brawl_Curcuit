@@ -297,7 +297,7 @@ namespace BrawlCircuit
                     HTex(new Rect(vx + vw - 40, r.center.y - 20, 40, 40), KitIcon("arrow-right", true), ac, ScaleMode.ScaleToFit);
                 }
             });
-            if (d != 0) HubSfx("menu_move", 0.5f);
+            if (d != 0) HubSfx(toggle == 1 ? "toggle_off" : toggle == 0 ? "toggle_on" : "slide", 0.7f);
             return d;
         }
     }

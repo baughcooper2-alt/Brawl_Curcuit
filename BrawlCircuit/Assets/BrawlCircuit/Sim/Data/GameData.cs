@@ -1708,6 +1708,7 @@ namespace BrawlCircuit.Sim
         {
             if (id == null) return null;
             if (moves.TryGetValue(id, out var m)) return m;
+            if (id.StartsWith("itemThrow") && StageItems.Move(id) is MoveDef away) return away; // (everyone's: StageItems.cs)
             if (borrowed.TryGetValue(id, out m)) return m;
             int c = id.Length > 1 && id[0] == '@' ? id.IndexOf(':') : -1;
             if (c <= 1 || !GameData.Characters.TryGetValue(id.Substring(1, c - 1), out var other)) return null;
@@ -2437,6 +2438,8 @@ namespace BrawlCircuit.Sim
                 var c = CharacterDef.From(Json.Parse(File.ReadAllText(Path.Combine(dir, "characters", (string)id + ".json"))));
                 Characters[c.id] = c;
             }
+            string story = Path.Combine(dir, "story.json");
+            if (File.Exists(story)) Story.Load(Json.Parse(File.ReadAllText(story))); // (Sim/Modes/StoryRun.cs)
             string cpu = Path.Combine(dir, "cpu.json");
             if (File.Exists(cpu))
                 foreach (var kv in (Dictionary<string, object>)Json.Parse(File.ReadAllText(cpu)))

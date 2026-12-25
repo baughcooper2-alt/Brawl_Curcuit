@@ -32,6 +32,7 @@ namespace BrawlCircuit.Sim
         {
             cfg.endless = cfg.skipCountdown = true;
             cfg.hazards = false;
+            cfg.items = 0;
             cfg.surge = cfg.supers = true;
             cfg.surgeRate = cfg.launchRate = 1;
             cfg.timeBattle = false;

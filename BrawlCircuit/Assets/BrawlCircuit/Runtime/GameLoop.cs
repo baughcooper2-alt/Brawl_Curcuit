@@ -99,6 +99,7 @@ namespace BrawlCircuit
         public readonly HashSet<string> randomOff = new HashSet<string>(); // fighters RANDOM never rolls (middle-click a square on the select)
         public bool teamBattle;           // the game mode (top left of the select screen): solo battle, or team battle
         public bool training;             // ...or TRAINING (from the title menu): endless stocks, CPUs as training dummies
+        public HomeRun HomeRunNow => run as HomeRun ?? (run as ArcadeRun)?.bonus; // (Home-Run, or Arcade's bonus stop)
         public ModeRun run;               // ...or a game mode of its own on top (the first lesson, Arcade...: Sim/Modes), null in a plain match
         readonly TrainingLab ownLab = new TrainingLab();
         public TrainingLab lab => run is FirstLesson l ? l.lab : ownLab; // TRAINING's dummy settings, reset spot and combo counter (kept all session)
@@ -132,6 +133,7 @@ namespace BrawlCircuit
         // Views.
         Transform viewRoot;
         StageView stageView;
+        HomeRunView homeRunView;
         readonly List<FighterView> fighterViews = new List<FighterView>();
         View.ContactShadows contactShadows; // (the soft discs under the fighters: View/ContactShadows.cs)
         public FighterView ViewOf(int port) => port >= 0 && port < fighterViews.Count ? fighterViews[port] : null; // (the Move Lab)
@@ -500,6 +502,8 @@ namespace BrawlCircuit
         {
             if (mode == Mode.Error) return;
             foreach (var h in FighterView.MotionHistory) h.Clear(); // (the motion log starts over with the match)
+            recording = null;
+            if (watching != null) { LaunchReplay(); return; } // (GameLoop.Replay.cs)
             // a team battle needs two teams at least
             if (teamBattle && !devMode && players.TrueForAll(p => p.team == players[0].team))
             {
@@ -517,7 +521,7 @@ namespace BrawlCircuit
             var rules = arena != null || run != null ? new MatchRules() : Rules; // (the VFX arena and the modes: plain rules)
             var cfg = new WorldConfig { stageId = matchStageId, seed = (uint)Environment.TickCount, stocks = rules.stocks, platforms = platforms, battlefield = matchBf, layout = stageLayout, endless = devMode || training,
                                         skipCountdown = arena != null, timeBattle = rules.timed, timeLimit = rules.TimeLimitSeconds, surge = rules.surge,
-                                        surgeRate = rules.SurgeRate, launchRate = rules.LaunchRate, movement = rules.movement, supers = rules.Supers, hazards = rules.hazards };
+                                        surgeRate = rules.SurgeRate, launchRate = rules.LaunchRate, movement = rules.movement, supers = rules.Supers, hazards = rules.hazards, items = rules.items };
             presets.Clear();
             foreach (var p in players)
             {
@@ -530,6 +534,7 @@ namespace BrawlCircuit
             run?.Setup(cfg);
             Launch(cfg);
             run?.Begin(world);
+            BeginRecording(cfg);
         }
 
         // Into a mode's match, by the same fade as any other. `line`: who plays it, the player first.
@@ -541,7 +546,8 @@ namespace BrawlCircuit
             stageId = stage;
             stageBf = false;
             stageLayout = null;
-            teamBattle = devMode = showDebug = false;
+            teamBattle = mode.Teams;
+            devMode = showDebug = false;
             training = asTraining;
             rolled = null;
             run = mode;
@@ -602,7 +608,8 @@ namespace BrawlCircuit
                     int kinds = prof.skins.Count + 1;
                     string key = f.charId + (f.duoSecond ? "#2" : "");
                     if (!taken.TryGetValue(key, out var used)) taken[key] = used = new HashSet<int>();
-                    int want = pick % kinds;
+                    if (pick == ModelProfile.CopySkin) { alts[f.port] = alt = pick; kinds = 0; } // (Story's copies: all in the one look)
+                    int want = kinds > 0 ? pick % kinds : pick;
                     if (pick == PlayerSetup.SkinRandom) // RANDOM: any one nobody else on him has (nor, a partner, its leader's)
                     {
                         var free = new List<int>();
@@ -644,6 +651,7 @@ namespace BrawlCircuit
             launchDebug = new LaunchDebug(viewRoot);
             combatDebug = new CombatDebug(viewRoot);
             bubbles = new OffscreenBubbles(viewRoot, world.fighters.Count);
+            if (HomeRunNow != null) homeRunView = new HomeRunView(viewRoot, stageView, (float)HomeRunNow.best);
             projectilesView = new ProjectilesView(viewRoot, effects, alts) { lowFx = performance == PerformanceLow };
             // every prop model these fighters could put on the stage, loaded now rather than mid-fight
             var matchChars = new List<string>();
@@ -677,12 +685,38 @@ namespace BrawlCircuit
             acc = 0;
         }
 
+        // The mode's match is over (or left): back to its own screen.
+        public void LeaveRun()
+        {
+            var was = run;
+            was?.GiveUp(); // (nothing, if the fight was played out)
+            QuitToMenu();
+            ui.RunOver(was);
+        }
+
+        // HOME-RUN's end: again at once, or back. True: this match is gone.
+        bool HomeRunOver()
+        {
+            var kb = Keyboard.current;
+            bool again = kb != null && (kb.enterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame), leave = kb != null && kb.escapeKey.wasPressedThisFrame;
+            foreach (var d in Controllers.Pads())
+            {
+                var mi = Controllers.PollMenu(d);
+                again |= mi.confirm;
+                leave |= mi.back;
+            }
+            if (again) { PlayUi("ui/menu_select", 0.9f); StartMatch(); }
+            else if (leave) { PlayUi("ui/menu_back", 0.6f); LeaveRun(); }
+            return again || leave;
+        }
+
         public void QuitToMenu()
         {
             bool early = world != null && world.phase != "gameover";
             Teardown();
             world = null;
             run = null;
+            watching = recording = null;
             mode = Mode.Menu;
             paused = pauseHeard = false;
         }
@@ -700,6 +734,8 @@ namespace BrawlCircuit
             stageView = null;
             floorReflection?.Destroy();
             floorReflection = null;
+            homeRunView?.Destroy();
+            homeRunView = null;
             foreach (var v in fighterViews) v.Destroy();
             fighterViews.Clear();
             contactShadows?.Destroy();
@@ -750,10 +786,18 @@ namespace BrawlCircuit
         // tickInFrame: which of this frame's ticks it is (0, 1...): sounds keep the ticks' spacing whatever the frame rate
         void Tick(bool firstTick, int tickInFrame = 0)
         {
+            if (watching != null) { if (ReplayTick() is InputFrame[] kept) RunTick(kept, tickInFrame); return; }
             var inputs = new InputFrame[world.PlayerCount]; // (one a player: an M&M's partner plays itself, Sim/Engine/Duo.cs)
             for (int i = 0; i < inputs.Length; i++) inputs[i] = Poll(i, firstTick);
             motionScript?.Inputs(world, inputs); // (once a tick: the recorder's scripted run, Sim/Ai/MotionRuns.cs)
+            run?.Inputs(world, inputs);
+            if (recording != null)
+            {
+                for (int i = 0; i < inputs.Length; i++) inputs[i] = Replay.Rounded(inputs[i]); // (played exactly as it's kept)
+                recording.Add(inputs);
+            }
             RunTick(inputs, tickInFrame);
+            recording?.After(world);
             motionScript?.After(world);
         }
 
@@ -903,7 +947,7 @@ namespace BrawlCircuit
                     RumblePort(e.port, k, 0.06f + Mathf.Min(0.2f, (float)e.kb / 1000f));
                     if (e.attacker != e.port) RumblePort(e.attacker, k * 0.5f, 0.05f);
                 }
-                else if (e.type == "hazardHit") RumblePort(e.port, Mathf.Min(1, 0.4f + (float)e.kb / 160f), 0.2f);
+                else if (e.type == "hazardHit" || e.type == "itemHit") RumblePort(e.port, Mathf.Min(1, 0.4f + (float)e.kb / 160f), 0.2f);
                 else if (e.type == "ko" || e.type == "shieldBreak")
                     RumblePort(e.port, 1, e.type == "ko" ? 0.4f : 0.3f);
             }
@@ -1325,8 +1369,8 @@ namespace BrawlCircuit
             if (kb == null) return;
             if (mode != Mode.Match) return; // (on the fighter select Enter is a confirm: GameUI.Select.cs)
             if (arena != null && arena.typing) return; // (typing in one of the VFX arena's boxes)
-            if (paused && !ui.PausePageOpen && kb.rKey.wasPressedThisFrame) StartMatch();
-            else if (paused && !ui.PausePageOpen && kb.qKey.wasPressedThisFrame) QuitToMenu();
+            if (paused && !ui.PausePageOpen && kb.rKey.wasPressedThisFrame && !(run is ArcadeRun || run is StoryRun)) StartMatch();
+            else if (paused && !ui.PausePageOpen && kb.qKey.wasPressedThisFrame) { if (run != null) LeaveRun(); else QuitToMenu(); }
             else if (kb.digit2Key.wasPressedThisFrame) showDebug = !showDebug;
             else if (kb.digit3Key.wasPressedThisFrame) { slowmo = !slowmo; Toast("Slow motion " + (slowmo ? "ON" : "OFF")); }
             else if (kb.digit4Key.wasPressedThisFrame) { SetFrameStep(!stepMode); Toast(stepMode ? "Frame step: press 5 to advance" : "Frame step OFF"); }
@@ -1393,7 +1437,7 @@ namespace BrawlCircuit
             HandleHotkeys();
             Gfx.UpdateShadowDistance(cameraRig?.cam); // the sun's shadows reach just past the fighters, wherever the camera is
             useGUILayout = mode == Mode.Error; // (the only screen laid out by GUILayout: every other was gone through twice a frame for it)
-            float dt = Mathf.Min(Time.unscaledDeltaTime, 0.25f);
+            float dt = ClipDone >= 0 ? 1f / Rate : Mathf.Min(Time.unscaledDeltaTime, 0.25f); // (a clip being saved: a tick a picture)
             float dtFrames = Mathf.Min(4, dt * 60);
             viewTime += dt;
             music.jingleDuck = Mathf.MoveTowards(music.jingleDuck, Time.unscaledTime < jingleUntil ? 0.2f : 1, dt * (Time.unscaledTime < jingleUntil ? 4 : 1));
@@ -1404,7 +1448,8 @@ namespace BrawlCircuit
             TickStartFade();
             if (mode != Mode.Match || world == null) return;
             if (!paused) CpuAwake.Beat();
-            bool pauseToggled = AnyPausePressed() && world.phase != "gameover" && !(arena != null && arena.typing);
+            if (watching != null && TickReplay()) return;
+            bool pauseToggled = watching == null && AnyPausePressed() && world.phase != "gameover" && !(arena != null && arena.typing);
             if (pauseToggled && arena != null) { arena.TogglePlay(); pauseToggled = false; } // (the arena has no pause menu: it stops the action)
             // (Esc on one of the pause menu's pages goes back to the menu, as the back button does; START and P resume)
             if (pauseToggled && paused && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame && (ui.CloseTrainingFighters() || ui.ClosePausePage())) return;
@@ -1417,7 +1462,7 @@ namespace BrawlCircuit
                     resultsStage = new ResultsStage(transform, world, cameraRig.cam, fighterAlts, id => sfx?.Clip(id), sfxVolume * Sfx.BaseVolume,
                                                     performance < PerformanceHigh, reducedMotion, performance == PerformanceLow);
                 resultsStage.Update(viewTime, dt);
-                if (ui.ResultsTick()) { QuitToMenu(); return; }
+                if (ui.ResultsTick()) { if (run != null) LeaveRun(); else QuitToMenu(); return; }
             }
             else if (!pauseToggled && paused && ui.PausePageOpen) ui.PausePageTick();
             // Controller buttons for the pause menu (jump restarts, back resumes); skipped on the frame pause toggles.
@@ -1426,7 +1471,7 @@ namespace BrawlCircuit
                 foreach (var d in Controllers.Pads())
                 {
                     var mi = Controllers.PollMenu(d);
-                    if (paused && mi.add) { if (run is FirstLesson) { ui.SkipLesson(); break; } StartMatch(); return; }
+                    if (paused && mi.add && !(run is ArcadeRun || run is StoryRun)) { if (run is FirstLesson) { ui.SkipLesson(); break; } StartMatch(); return; }
                     if (mi.back && paused && (ui.ClosePauseSongs() || ui.CloseTrainingFighters())) break; // B leaves the song list (training: the fighters) first
                     if (mi.back) { paused = false; break; }
                 }
@@ -1462,7 +1507,7 @@ namespace BrawlCircuit
                 {
                     // the finishing blow: stopped dead (at the game's pace too: in slow motion it all plays slower, its
                     // effects with it)
-                    double rate = (slowmo ? 0.25 : 1.0) * (devMode || training ? devSpeed : 1);
+                    double rate = watching != null ? replayHold ? 0 : replaySpeed : (slowmo ? 0.25 : 1.0) * (devMode || training ? devSpeed : 1);
                     if (world.slowTicks > 0) rate *= Mech.SLOWMO_RATE; // a Circuit Breaker's catch, before its cutscene (Sim Breaker.cs)
                     float pace = (float)rate;
                     viewFrames = dtFrames * pace;
@@ -1480,13 +1525,20 @@ namespace BrawlCircuit
                     if (n == MaxTicksPerFrame) acc = 0;
                     alpha = Mathf.Min(1, (float)(acc / TickDt));
                 }
-                if (world.phase == "gameover")
+                if (world.phase == "gameover" && watching == null)
                 {
                     goTimer += dt;
+                    if (run is HomeRun) { if (goTimer > 0.4f && HomeRunOver()) return; goTimer = Mathf.Min(goTimer, 1); }
+                    else if (goTimer > (run != null && run.Quick ? 1.2f : 2.0f) && !resultsShown && run != null)
+                    {
+                        run.Ended(world);
+                        if (run.OwnEnd) { if (!run.Quick) ui.RecordMatch(world); LeaveRun(); return; } // (the climb goes on; its last fight ends on the podium)
+                    }
                     if (goTimer > 2.0f && !resultsShown)
                     {
                         resultsShown = true; // (the GAME! call, then the wipe into the results)
                         ui.RecordMatch(world); // (player 1's result into the menus' STATS)
+                        KeepRecording();
                     }
                 }
             }
@@ -1511,9 +1563,14 @@ namespace BrawlCircuit
                     && ModelLibrary.Profiles.TryGetValue(GameData.Character(f).modelProfile ?? f.charId, out var sp) && sp.speedTrail)
                     effects.SpeedTrail((float)f.x, (float)f.y, (float)f.vx, (float)GameData.Character(f).height);
             }
+            if (homeRunView != null && HomeRunNow != null)
+            {
+                homeRunView.Update(HomeRunNow, world, fighterViews[1], alpha, viewFrames);
+                cameraRig.follow = HomeRunNow.broke ? 1 : -1;
+            }
             if (contactShadows == null) contactShadows = new View.ContactShadows(viewRoot);
             contactShadows.Update(world, fighterViews);
-            using (ShotMark.Auto()) { projectilesView?.Update(world, alpha, gameTime, viewFrames); effects?.UpdateHazards(world, alpha, viewFrames); }
+            using (ShotMark.Auto()) { projectilesView?.Update(world, alpha, gameTime, viewFrames); effects?.UpdateHazards(world, alpha, viewFrames); effects?.UpdateItems(world, fighterViews, alpha, viewFrames); }
             bool lightsOut = false;
             // the finishing blow: the stage gives way to its burst (EffectsView.FinishBackdrop) until they launch
             bool finishing = finishShow > 0, stageOff = finishing || lightsOut;
@@ -1567,7 +1624,7 @@ namespace BrawlCircuit
 
         void OnGUI()
         {
-            using (HudMark.Auto()) if (!Benchmark.hideHud) ui?.Draw();
+            using (HudMark.Auto()) if (!Benchmark.hideHud && (watching == null || replayHud || ClipDone < 0 && replayHold)) ui?.Draw(); // (a replay's HUD can be put away)
             DrawFade(); // over everything
         }
 

@@ -12,6 +12,7 @@ namespace BrawlCircuit.Sim
     {
         public string charId;
         public bool you, champion;     // champion: in their gold look
+        public bool copy;              // a copy made of static (Story): in that look
         public int team, level = 1, stocks = 1, skin;
         public double size = 1, hp, poise, damage;
 
@@ -42,5 +43,25 @@ namespace BrawlCircuit.Sim
         // The match is over and this mode takes it from there: no results screen (Ended is called instead, after GAME!).
         public virtual bool OwnEnd => false;
         public virtual void Ended(SimWorld w) { }
+        // Two sides; and everyone in the fight on now, the player first (null: just a match's line-up).
+        public virtual bool Teams => false;
+        public virtual List<RunSeat> Line => null;
+        // Out of the fight before its end: a loss, where there's one to take.
+        public virtual void GiveUp() { }
+
+        public bool raging;                            // the boss is past half their health
+        public event System.Action<SimWorld> Rage;     // (GameUI: their level goes up)
+
+        // A boss at half their health gets angry: two bars at once.
+        protected void WatchBoss(SimWorld w)
+        {
+            if (raging || w.phase != "playing") return;
+            var b = w.fighters[w.fighters.Count - 1];
+            if (b.hpMax <= 0 || b.hp > b.hpMax * 0.5 || b.hp <= 0) return;
+            raging = true;
+            b.surge = System.Math.Min(100, b.surge + 200 / 3.0);
+            w.Note(new SimEvent { type = "bossRage", port = b.port, x = b.x, y = b.y + GameData.Character(b).height * 0.5 });
+            Rage?.Invoke(w);
+        }
     }
 }

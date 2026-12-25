@@ -82,6 +82,7 @@ namespace BrawlCircuit.Sim
             var def = GameData.Character(f);
             var spec = def.breaker;
             bool own = spec != null && def.Move(spec.move) != null;
+            var with = TeamOpen(f);
             var owner = SurgeOwner(f);
             owner.surge = 0;
             owner.surgeFull = 0;
@@ -95,6 +96,7 @@ namespace BrawlCircuit.Sim
             breakerScene = own ? (hold ? "call" : null) : null;
             breakerFrames = (int)(own ? Mech.BREAKER_CALL_FRAMES : Mech.BREAKER_FRAMES);
             if (own) f.EnterState(FState.SPECIAL, spec.move);
+            TeamUltimate(f, with);
             events.Add(new SimEvent { type = "breaker", port = f.port, id = own ? spec.name : null, x = f.x, y = f.y + def.height * 0.5 });
             return true;
         }

@@ -148,6 +148,7 @@ namespace BrawlCircuit.Sim
         public bool battlefield; // walk-off and closed stages in their Battlefield form (StageDef.AsBattlefield)
         public bool flat;        // the stage's Flat form: its pass-through platforms taken away, the main deck only (StageDef.WithoutPlatforms)
         public bool hazards;     // the stage's hazard now and then (Hazards.cs)
+        public int items;        // things to pick up: 0 none, 1 a few, 2 many (StageItems.cs)
         public string layout;    // the stage's platforms and deck laid out another way (StageLayouts); null or "": its own
         public bool endless;   // dev mode: a KO never costs a stock (the match goes on until it's quit)
         // The GAME RULES (Clock.cs, Surge.cs):
@@ -1260,6 +1261,7 @@ namespace BrawlCircuit.Sim
             {
                 layout = StageLayouts.Clean(cfg.layout),
                 hazards = cfg.hazards,
+                itemRate = cfg.items,
                 seed = cfg.seed,
                 rng = new SeededRng(cfg.seed),
                 stageId = cfg.stageId,
@@ -1326,6 +1328,7 @@ namespace BrawlCircuit.Sim
             w.pendingThrows = new List<PendingThrow>(pendingThrows);
             w.storms = storms.ConvertAll(st => st.Clone());
             w.hazardRuns = hazardRuns.ConvertAll(r => r.Clone());
+            w.stageItems = stageItems.ConvertAll(i => i.Clone());
             return w;
         }
 
@@ -1421,7 +1424,8 @@ namespace BrawlCircuit.Sim
             f.studs = 0;
             f.armOut = false;    // ...and comes back with both arms (TickItems clears the lying one)
             f.hatOut = false;    // ...and his hat on (Pops: TickItems clears the lying one)
-            f.heldItem = -1;
+            f.heldItem = f.carry = -1;
+            f.rush = 0;
             f.brickCD = 0;
             f.endoStage = 0;     // Freddy comes back in his whole costume (Iron Man in a whole suit)
             f.maskTimer = 0;     // ...and nobody's still wearing one of his masks
@@ -2008,7 +2012,7 @@ namespace BrawlCircuit.Sim
             Projectiles.Step(this, stage);
             devContacts?.Clear();
             Combat.Resolve(this);
-            if (live) TickHazards(); // (after everyone's own hits: theirs come first)
+            if (live) { TickHazards(); TickStageItems(); TickTeam(); } // (after everyone's own hits: theirs come first)
             if (live) TickBosses();  // (what all of it did to a boss's health: Boss.cs)
 
             // Blast zones (and disintegrations).

@@ -36,8 +36,8 @@ namespace BrawlCircuit.Sim
         public bool Finished => played && won && at == stops.Count - 1;
         public readonly List<(string what, int points)> tally = new List<(string, int)>(); // what the last stop paid
         public HomeRun bonus;                   // the bonus stop's own rules
-        public bool raging;                     // the champion's past half
-        public event Action<SimWorld> Rage;     // (GameLoop: their level goes up)
+        public override bool Teams => Now.Teams;
+        public override List<RunSeat> Line => Now.seats;
 
         public ArcadeStop Now => stops[at];
         public override bool OwnEnd => !Finished; // (the last one ends on the podium, as any match does)
@@ -109,6 +109,7 @@ namespace BrawlCircuit.Sim
             tally.Clear();
             cfg.surge = cfg.supers = true;
             cfg.hazards = false;
+            cfg.items = 0;
             for (int i = 0; i < cfg.players.Count && i < Now.seats.Count; i++) Now.seats[i].Into(cfg.players[i], Now.Teams);
             bonus = Now.kind == "bonus" ? new HomeRun() : null;
             bonus?.Setup(cfg);
@@ -120,13 +121,7 @@ namespace BrawlCircuit.Sim
         public override void OnTick(SimWorld w)
         {
             bonus?.OnTick(w);
-            if (raging || Now.kind != "boss" || w.phase != "playing") return;
-            var b = w.fighters[w.fighters.Count - 1];
-            if (b.hpMax <= 0 || b.hp > b.hpMax * 0.5 || b.hp <= 0) return;
-            raging = true;
-            b.surge = Math.Min(100, b.surge + 200 / 3.0); // (two bars at once)
-            w.Note(new SimEvent { type = "bossRage", port = b.port, x = b.x, y = b.y + GameData.Character(b).height * 0.5 });
-            Rage?.Invoke(w);
+            if (Now.kind == "boss") WatchBoss(w);
         }
 
         public override void Ended(SimWorld w)
@@ -158,6 +153,7 @@ namespace BrawlCircuit.Sim
 
         // Up to the next stop.
         public void Climb() { if (played && won && at < stops.Count - 1) { at++; played = false; } }
+        public override void GiveUp() { if (!played) { played = true; won = false; tally.Clear(); } }
         // The same one again, for half the score.
         public void Again() { score = score / 20 * 10; tries++; played = false; }
     }

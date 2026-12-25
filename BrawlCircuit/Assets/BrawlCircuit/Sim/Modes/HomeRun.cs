@@ -21,6 +21,7 @@ namespace BrawlCircuit.Sim
         public const double Wall = 58, FieldY = -30;      // the glass, each side of the middle; the field's height
         public const double Break = 3.6;                  // this fast (units a tick) into the right glass: through it
         public const double Unit = 6;                     // units a metre
+        public const double Gate = 700 * Unit;            // the field's far end: it stops there
         public static readonly double[] Medals = { 40, 100, 180 }; // bronze, silver, gold (metres)
 
         public string phase = "hit";
@@ -29,7 +30,8 @@ namespace BrawlCircuit.Sim
         public int bounces;
         public double X { get; private set; }             // where the bag is, past the glass (units)
         public double Metres => Math.Max(0, Math.Round(X / Unit, 1));
-        public int Medal { get { int m = 0; foreach (var d in Medals) if (Metres >= d) m++; return m; } } // 0 none .. 3 gold
+        public int Medal => MedalFor(Metres);
+        public static int MedalFor(double metres) { int m = 0; foreach (var d in Medals) if (metres >= d) m++; return m; } // 0 none .. 3 gold
         public bool broke;                                // the right glass is gone
         public override bool Quick => true;
         public override bool OwnEnd => true;
@@ -39,6 +41,7 @@ namespace BrawlCircuit.Sim
             cfg.stageId = StageId;
             cfg.endless = true;
             cfg.hazards = false;
+            cfg.items = 0;
             cfg.surge = cfg.supers = true;
             cfg.layout = "";
             phase = "hit";
@@ -56,9 +59,16 @@ namespace BrawlCircuit.Sim
 
         public override void OnTick(SimWorld w)
         {
-            if (w.phase != "playing" || w.breakerBy >= 0) return; // (a cutscene costs no time)
             var you = w.fighters[0];
             var bag = w.fighters[1];
+            if (broke && phase == "done") // (it lies where it stopped: there's no floor out there but this)
+            {
+                bag.x = Wall + X;
+                bag.y = FieldY;
+                bag.kbx = bag.kby = bag.vx = bag.vy = 0;
+                bag.hitstun = 30;
+            }
+            if (w.phase != "playing" || w.breakerBy >= 0) return; // (a cutscene costs no time)
             since++;
             // off the pad: straight back on it, for the time it took
             if (you.y < FieldY + 4 && you.IsActive) Back(you);
@@ -118,6 +128,7 @@ namespace BrawlCircuit.Sim
             bag.x = Wall + X;
             double y = since == 1 ? bag.y : flyY;
             X += vx;
+            if (X >= Gate) { X = Gate; vx = 0; w.Note(new SimEvent { type = "bagWall", port = bag.port, x = Wall + X, y = y + 10 }); }
             vy -= 0.105;
             y += vy;
             if (y <= FieldY)

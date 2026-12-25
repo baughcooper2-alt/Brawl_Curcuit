@@ -104,7 +104,20 @@ namespace BrawlCircuit.EditorTools
                 ui = game.GetType().GetField("ui", Any).GetValue(game);
                 bool lessons = Array.IndexOf(Environment.GetCommandLineArgs(), "-lessonOnly") >= 0;
                 ui.GetType().GetField("noOffer", BindingFlags.Static | BindingFlags.Public).SetValue(null, !lessons);
+                GameLoop.testFolder = Path.Combine(Dir, "..", "Replays");
                 yield return Wait(5);
+                if (Array.IndexOf(Environment.GetCommandLineArgs(), "-storyOnly") >= 0)
+                {
+                    int had = PlayerPrefs.GetInt("bc.story.done", -1);
+                    string stats = PlayerPrefs.HasKey("bc.hub.stats") ? PlayerPrefs.GetString("bc.hub.stats") : null;
+                    yield return StoryShots();
+                    if (had < 0) PlayerPrefs.DeleteKey("bc.story.done"); else PlayerPrefs.SetInt("bc.story.done", had);
+                    if (stats == null) PlayerPrefs.DeleteKey("bc.hub.stats"); else PlayerPrefs.SetString("bc.hub.stats", stats);
+                    PlayerPrefs.Save();
+                    yield break;
+                }
+                if (Array.IndexOf(Environment.GetCommandLineArgs(), "-itemsOnly") >= 0) { yield return Items(); yield break; }
+                if (Array.IndexOf(Environment.GetCommandLineArgs(), "-replaysOnly") >= 0) { yield return Replays(); yield break; }
                 if (Array.IndexOf(Environment.GetCommandLineArgs(), "-resultsOnly") >= 0)
                 {
                     yield return Results("two", 0, "grudge", "kaiser");
@@ -150,6 +163,24 @@ namespace BrawlCircuit.EditorTools
                     yield break;
                 }
                 if (lessons) { var run = Lesson(); while (Flat(run, out var wait)) yield return wait; yield break; }
+                bool arcade = Array.IndexOf(Environment.GetCommandLineArgs(), "-arcadeOnly") >= 0, homeRun = Array.IndexOf(Environment.GetCommandLineArgs(), "-homerunOnly") >= 0;
+                if (arcade || homeRun)
+                {
+                    // (the player's own record, put back however it ends)
+                    var keep = new Dictionary<string, string>();
+                    foreach (var key in new[] { "bc.hub.stats", "bc.arcade.echo.1", "bc.homerun.echo" }) keep[key] = !PlayerPrefs.HasKey(key) ? null : key.StartsWith("bc.arcade") ? PlayerPrefs.GetInt(key).ToString() : key.StartsWith("bc.homerun") ? PlayerPrefs.GetFloat(key).ToString("R", System.Globalization.CultureInfo.InvariantCulture) : PlayerPrefs.GetString(key);
+                    try { var run = arcade ? Arcade() : HomeRunShots(); while (Flat(run, out var wait)) yield return wait; }
+                    finally
+                    {
+                        foreach (var k in keep)
+                            if (k.Value == null) PlayerPrefs.DeleteKey(k.Key);
+                            else if (k.Key.StartsWith("bc.arcade")) PlayerPrefs.SetInt(k.Key, int.Parse(k.Value));
+                            else if (k.Key.StartsWith("bc.homerun")) PlayerPrefs.SetFloat(k.Key, float.Parse(k.Value, System.Globalization.CultureInfo.InvariantCulture));
+                            else PlayerPrefs.SetString(k.Key, k.Value);
+                        PlayerPrefs.Save();
+                    }
+                    yield break;
+                }
                 if (Array.IndexOf(Environment.GetCommandLineArgs(), "-teamsOnly") >= 0) { var run = Teams(); while (Flat(run, out var wait)) yield return wait; yield break; }
                 if (Array.IndexOf(Environment.GetCommandLineArgs(), "-ultOnly") >= 0) { var run = Ultimates(); while (Flat(run, out var wait)) yield return wait; yield break; }
                 if (Array.IndexOf(Environment.GetCommandLineArgs(), "-layoutsOnly") >= 0) { var run = Layouts(); while (Flat(run, out var wait)) yield return wait; yield break; }
@@ -988,6 +1019,330 @@ namespace BrawlCircuit.EditorTools
                 ui.GetType().GetMethod("HubGo", Any).Invoke(ui, new[] { ScreenOf("HubTraining"), 1 });
                 yield return Wait(1.5f);
                 yield return Shot("mode_HubTraining");
+            }
+
+            object Call(string method, params object[] with) => ui.GetType().GetMethod(method, Any).Invoke(ui, with);
+
+            // Until the match is being fought (its entrances skipped).
+            IEnumerator Fighting(float into = 0.6f)
+            {
+                yield return Wait(1);
+                for (float t = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t < 45 && (game.world == null || game.world.phase != "playing");)
+                {
+                    if (game.world != null && game.InEntrance) game.GetType().GetMethod("SkipEntrances", Any).Invoke(game, null);
+                    yield return null;
+                }
+                yield return Wait(into);
+            }
+
+            // ARCADE: its page, the staircase, each kind of fight, the points, a loss, the champion and the ending.
+            IEnumerator Arcade()
+            {
+                Set("hubTitle", false);
+                Set("modeFighter", "echo");
+                Call("HubGo", ScreenOf("HubTraining"), 1);
+                yield return Wait(1.5f);
+                yield return Shot("arc_modes");
+                Call("HubGo", ScreenOf("HubArcade"), 1);
+                yield return Wait(1.5f);
+                yield return Shot("arc_page");
+                var arc = (BrawlCircuit.Sim.ArcadeRun)Call("StartArcade", "echo", 1, 7u);
+                yield return Wait(1.6f);
+                yield return Shot("arc_stairs0");
+                for (int i = 0; i < arc.stops.Count; i++)
+                {
+                    if (i == 3 || i == 6) { yield return Wait(1.2f); yield return Shot("arc_stairs" + i); }
+                    Call("ArcFight");
+                    yield return Fighting(i == 2 ? 1 : 2.5f);
+                    yield return Shot("arc_fight" + i + "_" + arc.Now.kind);
+                    if (arc.Now.kind == "boss")
+                    {
+                        var b = game.world.fighters[game.world.fighters.Count - 1];
+                        b.hp = b.hpMax * 0.5;
+                        yield return Wait(0.25f);
+                        yield return Shot("arc_rage");
+                        yield return Wait(1);
+                        yield return Shot("arc_rage2");
+                        game.world.Finish(b.port);
+                        yield return Wait(3.6f);
+                        yield return Shot("arc_lost");
+                        arc.Again();
+                        Call("ArcFight");
+                        yield return Fighting();
+                    }
+                    if (i == 0)
+                    {
+                        game.paused = true;
+                        yield return Wait(0.4f);
+                        yield return Shot("arc_pause");
+                        game.paused = false;
+                    }
+                    game.world.Finish(0);
+                    yield return Wait(i == 6 ? 9 : 4.2f);
+                    if (i == 6) break;
+                    if (i == 0 || i == 2) yield return Shot("arc_tally" + i);
+                    arc.Climb();
+                    Call("ArcView");
+                }
+                yield return Shot("arc_podium");
+                game.LeaveRun();
+                yield return Wait(2.2f);
+                yield return Shot("arc_ending");
+                foreach (var who in new[] { "darwin", "duddud", "grudge", "kaiser", "kroakus", "briggs" })
+                {
+                    typeof(BrawlCircuit.Sim.ArcadeRun).GetField("you").SetValue(arc, who);
+                    yield return Wait(0.2f);
+                    yield return Shot("arc_ending_" + who);
+                }
+            }
+
+            // REPLAYS: a short match played out by computers and kept, its row and card, the match again with the bar over it, a jump
+            // to a knockout, a clip saved, and that the match watched ends as the one played did.
+            // STORY: the map at the start, half way and done; talks; a fight with copies; both giants; a loss; the next chapter opening.
+            IEnumerator StoryShots()
+            {
+                Set("hubTitle", false);
+                PlayerPrefs.SetInt("bc.story.done", 0);
+                Call("HubGo", ScreenOf("HubPlay"), 1);
+                yield return Wait(1.5f);
+                yield return Shot("story_play");
+                Call("HubGo", ScreenOf("HubStory"), 1);
+                yield return Wait(1.5f);
+                yield return Shot("story_map0");
+                foreach (int i in new[] { 0, 1, 3, 6, 8, 9 })
+                {
+                    PlayerPrefs.SetInt("bc.story.done", i);
+                    Call("StoryStart", i);
+                    yield return Wait(2.6f);
+                    yield return Shot("story_talk" + i + "a");
+                    if (i == 1 || i == 3 || i == 8) { Set("talkAt", i == 3 ? 3 : 2); Set("talkSince", Time.unscaledTime); yield return Wait(0.9f); yield return Shot("story_talk" + i + "b"); }
+                    Call("StoryBack");
+                    yield return Fighting(i == 0 ? 1 : 2.2f);
+                    yield return Shot("story_fight" + i);
+                    if (i == 0)
+                    {
+                        game.paused = true;
+                        yield return Wait(0.4f);
+                        yield return Shot("story_pause");
+                        game.paused = false;
+                        game.world.Finish(1);
+                        yield return Wait(4);
+                        yield return Shot("story_lost");
+                        Call("StoryStart", i);
+                        Call("StoryBack");
+                        yield return Fighting(0.5f);
+                    }
+                    game.world.Finish(0);
+                    yield return Wait(4.6f);
+                    yield return Shot("story_after" + i);
+                    Call("StoryBack");
+                    yield return Wait(1.4f);
+                    yield return Shot("story_map" + (i + 1));
+                }
+            }
+
+            // ITEMS: coming down, lying there, carried, thrown, used, going off.
+            IEnumerator Items()
+            {
+                int had = game.Rules.items;
+                bool danger = game.Rules.hazards;
+                game.Rules.items = 1;
+                game.Rules.hazards = false;
+                foreach (var stage in new[] { "arena_v2", "redrock" })
+                {
+                    game.players.Clear();
+                    foreach (var who in new[] { "darwin", "kroakus" }) game.players.Add(new PlayerSetup { charId = who, control = who == "darwin" ? "kbA" : "kbB", cpuLevel = 1 });
+                    game.teamBattle = game.training = false;
+                    game.stageId = stage; game.stageLayout = "";
+                    game.StartMatch();
+                    yield return Fighting(0.5f);
+                    var w = game.world;
+                    w.itemClock = 100000;
+                    var (a, b) = (w.fighters[0], w.fighters[1]);
+                    var (x1, x2, top) = w.SolidFloor();
+                    double mid = (x1 + x2) / 2;
+                    a.x = mid - 62; b.x = mid + 62; a.y = b.y = top + 1; a.vx = b.vx = 0; a.facing = 1; b.facing = -1;
+                    for (int k = 0; k < 6; k++) w.DropStageItem(k, mid - 40 + 16 * k);
+                    yield return Wait(1.75f);
+                    yield return Shot("items_" + stage + "_fall");
+                    yield return Wait(1.9f);
+                    yield return Shot("items_" + stage + "_lying");
+                    // each in the hand of one of them, then thrown
+                    foreach (var kind in new[] { 3, 4 })
+                    {
+                        a.x = mid - 34; b.x = mid + 26; a.y = b.y = top; a.vx = b.vx = 0; a.facing = 1;
+                        w.stageItems.RemoveAll(i => i.kind < 3 || i.kind == 5);
+                        var it = w.stageItems.Find(i => i.kind == kind);
+                        if (it == null) continue;
+                        it.holder = 0; it.grounded = false; it.chute = false; a.carry = it.uid;
+                        yield return Wait(0.7f);
+                        yield return Shot("items_" + stage + "_hold" + kind);
+                        a.EnterState(BrawlCircuit.Sim.FState.ATTACK, "itemThrow");
+                        a.stateFrame = 0;
+                        int from = w.frame;
+                        while (w.frame - from < 11) yield return null;
+                        yield return Shot("items_" + stage + "_fly" + kind);
+                        for (float t = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t < 4 && !w.events.Exists(e => e.type == "itemHit" || e.type == "itemBoom");) yield return null;
+                        from = w.frame;
+                        while (w.frame - from < 3 && Time.timeScale > 0) yield return null;
+                        yield return Shot("items_" + stage + "_hit" + kind);
+                        yield return Wait(2.5f);
+                    }
+                    a.percent = 60; a.x = mid - 30; a.y = top; a.vx = 0; b.x = mid + 50; b.y = top;
+                    w.stageItems.Clear();
+                    foreach (var kind in new[] { 0, 5, 2 })
+                    {
+                        var it = w.DropStageItem(kind, a.x + 1);
+                        it.y = a.y; it.chute = false; it.grounded = true;
+                        yield return Wait(0.22f);
+                        yield return Shot("items_" + stage + "_use" + kind);
+                        yield return Wait(1.2f);
+                    }
+                    game.QuitToMenu();
+                    yield return Wait(0.5f);
+                }
+                // a TEAM ULTIMATE: the call to join in, the two of them named, and both under way
+                game.players.Clear();
+                int n = 0;
+                foreach (var who in new[] { "kaiser", "echo", "grudge", "briggs" }) game.players.Add(new PlayerSetup { charId = who, control = "cpu", cpuLevel = 1, team = n++ / 2 });
+                game.teamBattle = true; game.training = false;
+                game.stageId = "arena_v2"; game.stageLayout = "";
+                game.StartMatch();
+                yield return Fighting(0.5f);
+                {
+                    var w = game.world;
+                    var (x1, x2, top) = w.SolidFloor();
+                    for (int k = 0; k < 4; k++) { var f = w.fighters[k]; f.x = (x1 + x2) / 2 + new[] { -30, -55, 25, 45 }[k]; f.y = top; f.vx = f.vy = 0; f.facing = k < 2 ? 1 : -1; f.surge = k < 2 ? 100 : 0; }
+                    w.TryBreaker(w.fighters[0]);
+                    for (float t = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t < 6 && w.breakerBy >= 0;) yield return null;
+                    yield return Wait(0.35f);
+                    yield return Shot("team_call");
+                    w.TryBreaker(w.fighters[1]);
+                    while (w.breakerBy >= 0 && w.breakerFrame < 24) yield return null;
+                    yield return Shot("team_ult");
+                    for (float t = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t < 6 && w.breakerBy >= 0;) yield return null;
+                    yield return Wait(0.6f);
+                    yield return Shot("team_after");
+                }
+                game.QuitToMenu();
+                game.teamBattle = false;
+                game.Rules.items = had;
+                game.Rules.hazards = danger;
+                game.SaveSetup();
+            }
+
+            IEnumerator Replays()
+            {
+                object Get(string f) => ui.GetType().GetField(f, Any).GetValue(ui);
+                if (Directory.Exists(GameLoop.ReplayFolder)) foreach (var f in Directory.GetFiles(GameLoop.ReplayFolder)) File.Delete(f);
+                Set("hubTitle", false);
+                int stocks = game.Rules.stocks;
+                game.players.Clear();
+                foreach (var who in new[] { "grudge", "kaiser", "echo", "kroakus" }) game.players.Add(new PlayerSetup { charId = who, control = "cpu", cpuLevel = 9 });
+                game.teamBattle = game.training = false;
+                game.stageId = "canopy";
+                game.Rules.stocks = 1;
+                game.StartMatch();
+                game.Rules.stocks = stocks;
+                yield return Fighting();
+                for (float t = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t < 150 && game.world.phase != "gameover";) yield return null;
+                ulong ended = 0;
+                for (float t = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t < 20 && (!Directory.Exists(GameLoop.ReplayFolder) || Directory.GetFiles(GameLoop.ReplayFolder).Length == 0);) yield return null;
+                var made = Directory.GetFiles(GameLoop.ReplayFolder);
+                Debug.Log("[UIShots] replays kept: " + made.Length + (made.Length > 0 ? ", " + new FileInfo(made[0]).Length + " bytes" : ""));
+                if (made.Length == 0) yield break;
+                var bytes = File.ReadAllBytes(made[0]);
+                ended = BrawlCircuit.Sim.Replay.Read(bytes).end;
+                game.QuitToMenu();
+                yield return Wait(1);
+                // (made-up ones to fill the list: the same match on other days, an old version's among them)
+                for (int i = 1; i < 9; i++)
+                {
+                    var r = BrawlCircuit.Sim.Replay.Read(bytes);
+                    r.when -= TimeSpan.FromHours(7 * i + i * i).Ticks;
+                    r.saved = i % 4 == 2;
+                    r.winner = i % 4;
+                    if (i == 5) r.data++;
+                    if (i % 3 == 1) r.cfg.stageId = "redrock";
+                    File.WriteAllBytes(Path.Combine(GameLoop.ReplayFolder, "made" + i + ".bcr"), r.Bytes());
+                }
+                Set("statsTab", 3);
+                Call("HubGo", ScreenOf("HubStats"), 1);
+                Set("hubFocus", "stab3");
+                yield return Wait(1.5f);
+                Set("hubFocus", "rep1");
+                yield return Wait(0.4f);
+                yield return Shot("rep_list");
+                Set("hubPress", "rep0");
+                yield return Wait(0.6f);
+                yield return Shot("rep_card");
+                Set("hubPress", "modalWatch");
+                yield return Fighting(0.1f);
+                Set("repTouched", Time.unscaledTime + 60);
+                game.SeekReplay(600);
+                yield return Wait(1);
+                yield return Shot("rep_watch");
+                game.replayHold = true;
+                yield return Wait(0.3f);
+                yield return Shot("rep_hold");
+                Set("repTouched", 0f);
+                game.SeekReplay(game.watching.kos.Count > 0 ? game.watching.kos[0].tick + 60 : 900);
+                game.replayHold = false;
+                yield return Wait(0.8f);
+                yield return Shot("rep_ko");
+                float t0 = Time.realtimeSinceStartup;
+                game.SaveClip();
+                yield return null;
+                while (game.ClipDone >= 0 && Time.realtimeSinceStartup - t0 < 120) yield return null;
+                Debug.Log("[UIShots] clip in " + (Time.realtimeSinceStartup - t0).ToString("0.0") + " s: " + (game.lastClip == null ? "none" : new FileInfo(game.lastClip).Length + " bytes, " + game.lastClip));
+                yield return Shot("rep_saved");
+                game.SeekReplay(game.watching.ticks.Count);
+                Debug.Log("[UIShots] the replay ended the same: " + (BrawlCircuit.Sim.WorldHash.Of(game.world) == ended));
+                game.SeekReplay(game.watching.ticks.Count / 2);
+                game.replayHold = false;
+                game.replaySpeed = 4;
+                for (float t = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t < 60 && game.replayAt < game.watching.ticks.Count;) yield return null;
+                Debug.Log("[UIShots] and played at x 4 too: " + (BrawlCircuit.Sim.WorldHash.Of(game.world) == ended));
+                yield return Shot("rep_end");
+            }
+
+            // HOME-RUN: its page, the ten seconds, the bag on its way, and how it ends.
+            IEnumerator HomeRunShots()
+            {
+                Set("hubTitle", false);
+                Set("modeFighter", "echo");
+                Call("HubGo", ScreenOf("HubHomeRun"), 1);
+                yield return Wait(1.5f);
+                yield return Shot("hr_page");
+                Call("StartHomeRun", "echo");
+                yield return Fighting(1.2f);
+                yield return Shot("hr_hit");
+                var bag = game.world.fighters[1];
+                for (int go = 0; go < 3; go++)
+                {
+                    var h = (BrawlCircuit.Sim.HomeRun)game.run;
+                    bag = game.world.fighters[1];
+                    bag.percent = 90 + go * 40;
+                    if (go == 2) { h.left = 100; yield return Wait(0.5f); yield return Shot("hr_late"); }
+                    if (go < 2)
+                    {
+                        BrawlCircuit.Sim.Combat.StartLaunch(game.world, bag, 0, new BrawlCircuit.Sim.PendingLaunch { kb = 185 + go * 70, angle = 42 }, 4);
+                        for (int i = 0; i < 400 && h.phase == "hit"; i++) yield return null;
+                        yield return Wait(0.1f);
+                        yield return Shot("hr_away" + go);
+                        yield return Wait(1);
+                        yield return Shot("hr_fly" + go);
+                        yield return Wait(1.6f);
+                        yield return Shot("hr_far" + go);
+                    }
+                    for (float t = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t < 25 && game.world.phase != "gameover";) yield return null;
+                    yield return Wait(1);
+                    yield return Shot("hr_end" + go);
+                    if (go < 2) { game.StartMatch(); yield return Fighting(); }
+                }
+                game.LeaveRun();
+                yield return Wait(1.5f);
+                yield return Shot("hr_back");
             }
 
             // Teams in local play: the select with four, each way of pairing them, the VS screen, the match and its end.

@@ -132,6 +132,8 @@ namespace BrawlCircuit
             HubCanvas();
             TrackInputDevice();
             if (game.run is FirstLesson l) DrawLesson(l, world);
+            else if (HomeRunNow is HomeRun hr) DrawHomeRun(hr, world); // (GameUI.Arcade.cs)
+            else if (game.run?.Line != null) DrawBoss(game.run, world);
             GUI.matrix = keep;
         }
 

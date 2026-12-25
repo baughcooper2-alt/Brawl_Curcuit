@@ -3,7 +3,7 @@
 // in use; every match is played by it (GameLoop.StartMatch hands it to the sim: WorldConfig). Made, picked, renamed,
 // edited and deleted on the Game Rules screen; the fighter select's footer changes its stocks / time and shows it.
 // Stored in PlayerPrefs ("bc.rules", "bc.rule.<n>", "bc.rulesOn"), so they stay on this machine. The first run makes
-// four: STANDARD, SURGE BRAWL, TIME BATTLE and PARTY (the stages' hazards on).
+// four: STANDARD, SURGE BRAWL, TIME BATTLE and PARTY (the stages' hazards and items on).
 // Also the rules a player would like ONLINE ("bc.rulesOnline"): one set of its own, never played by a local match.
 // =============================================================================
 using System.Collections.Generic;
@@ -25,6 +25,8 @@ namespace BrawlCircuit
         public int movement = DefaultMovement; // MOVEMENT: the movement / jump / hitlag preset (Sim MovementFeel; 0 CLASSIC)
 
         public bool hazards;        // the stages' own dangers (Sim/Engine/Hazards.cs)
+        public int items;           // things to pick up (Sim/Engine/StageItems.cs): ItemNames
+        public static readonly string[] ItemNames = { "OFF", "A FEW", "MANY" };
 
         // SNAP (mechanics.json MOVEMENT_PRESETS' fifth: FLOW's ground game, Smash-style jumps): new rule sets, ones saved
         // before MOVEMENT, and ones saved on the default of their day (FLOW, the fourth; before it the third) play it.
@@ -53,6 +55,7 @@ namespace BrawlCircuit
             surgeSpeed = Mathf.Clamp(surgeSpeed, 0, SurgeSpeeds.Length - 1);
             meterMode = Mathf.Clamp(meterMode, 0, MeterModeNames.Length - 1);
             launchTenths = Mathf.Clamp(launchTenths, MinLaunch, MaxLaunch);
+            items = Mathf.Clamp(items, 0, ItemNames.Length - 1);
             movement = Mathf.Clamp(movement, 0, 9); // (the presets themselves may not be loaded yet: MovementName / the sim clamp to them)
         }
 
@@ -60,10 +63,10 @@ namespace BrawlCircuit
 
         // One line for the fighter select's footer: "3 STOCK · SURGE ON".
         public string Summary => (timed ? TimeText(minutes) + " TIME" : stocks + " STOCK" + (minutes > 0 ? " · " + TimeText(minutes) : ""))
-                                 + (surge ? (Supers ? " · SUPERS" : " · SURGE") : "") + (launchTenths != 10 ? " · " + LaunchRate.ToString("0.0") + "x" : "") + (movement != DefaultMovement ? " · " + MovementName : "") + (hazards ? " · HAZARDS" : "");
+                                 + (surge ? (Supers ? " · SUPERS" : " · SURGE") : "") + (launchTenths != 10 ? " · " + LaunchRate.ToString("0.0") + "x" : "") + (movement != DefaultMovement ? " · " + MovementName : "") + (hazards ? " · HAZARDS" : "") + (items > 0 ? " · ITEMS" : "");
 
         public string Serialize() => string.Join("\t", name, timed ? "1" : "0", stocks.ToString(), minutes.ToString(), surge ? "1" : "0",
-                                                 surgeSpeed.ToString(), launchTenths.ToString(), movement.ToString(), meterMode.ToString(), SupersMark, hazards ? "1" : "0");
+                                                 surgeSpeed.ToString(), launchTenths.ToString(), movement.ToString(), meterMode.ToString(), SupersMark, hazards ? "1" : "0", items.ToString());
 
         public static MatchRules Parse(string s)
         {
@@ -80,6 +83,8 @@ namespace BrawlCircuit
             if (mark != SupersMark) { r.surge = true; r.meterMode = 1; } // (saved before the Surge Meter and SUPERS were the standard rules: on, once)
             if (mark != SupersMark && mark != SnapMark && r.movement == (mark == FlowMark ? FlowMovement : FastMovement)) r.movement = DefaultMovement; // (the old default: the new one)
             r.hazards = p.Length > 10 && p[10] == "1"; // (saved before HAZARDS: none)
+            if (p.Length > 11) int.TryParse(p[11], out r.items);
+            else if (r.name == "PARTY" && r.hazards) r.items = 1; // (saved before ITEMS: only the party has them)
             r.Clamp();
             return r;
         }
@@ -137,7 +142,7 @@ namespace BrawlCircuit
         }
 
         // Everything on: the stages join in.
-        static MatchRules Party() => new MatchRules { name = "PARTY", stocks = 3, surgeSpeed = 2, hazards = true };
+        static MatchRules Party() => new MatchRules { name = "PARTY", stocks = 3, surgeSpeed = 2, hazards = true, items = 1 };
 
         public static void Save()
         {

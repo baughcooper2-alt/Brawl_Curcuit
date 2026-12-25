@@ -523,16 +523,14 @@ namespace BrawlCircuit.View
             var tagGo = new GameObject("Tag P" + (f.player + 1));
             tagGo.transform.SetParent(parent, false);
             tag = tagGo.AddComponent<TextMesh>();
-            tag.text = "P" + (f.player + 1) + "\n▼";
+            tag.text = f.charId == HomeRun.Bag ? "" : "P" + (f.player + 1) + "\n▼";
             tag.color = portColor;
             tag.anchor = TextAnchor.LowerCenter;
             tag.alignment = TextAlignment.Center;
             tag.fontSize = 48;
             tag.characterSize = 0.875f;
-            tag.fontStyle = FontStyle.Bold;
-            // A runtime TextMesh has no font until one is assigned (LegacyRuntime
-            // in 2022.2+/Unity 6, Arial before that).
-            var font = BuiltinFont();
+            // A runtime TextMesh has no font until one is assigned.
+            var font = WorldFont();
             if (font != null)
             {
                 tag.font = font;
@@ -575,6 +573,10 @@ namespace BrawlCircuit.View
                 go.GetComponent<MeshRenderer>().sharedMaterial = outlineMat;
             }
         }
+
+        // The game's own lettering, for words in the world itself (the menus': GameUI.Hub.cs); the built-in one if it's missing.
+        static Font worldFont;
+        internal static Font WorldFont() => worldFont != null ? worldFont : worldFont = Resources.Load<Font>("BrawlCircuit/Fonts/BarlowCondensed-ExtraBoldItalic") ?? BuiltinFont();
 
         static Font builtinFont;
         internal static Font BuiltinFont()
@@ -2866,6 +2868,11 @@ namespace BrawlCircuit.View
                     m.SetFloat("_TintAmt", Mathf.Lerp(tintAmt, 0.85f, frost));
                 }
                 frosted = frost > 0;
+            }
+            if (skinPick?.table == SkinTable.Static) // (a copy: it flickers, now and then almost out)
+            {
+                float n = Mathf.PerlinNoise(time * 11, port * 3.7f), cut = Mathf.PerlinNoise(time * 2.3f, port * 9.1f + 40);
+                emission += new Color(0.36f, 0.16f, 0.62f) * (0.10f + 0.30f * n * n) + (cut > 0.74f ? new Color(0.30f, 0.55f, 0.75f) * (0.6f * Mathf.Repeat(time * 17, 1)) : Color.black);
             }
             emission += SurgeGlow(f, time); // a full Surge Meter: the colours (FighterView.Surge.cs)
             foreach (var m in mats)

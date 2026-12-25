@@ -31,7 +31,7 @@ namespace BrawlCircuit
         bool stylesReady;
 
         enum Screen { Title, Settings, Select, Sound, Stages, Rules, Graphics, Story, StoryMap, Hub, Lessons, Online, Quick,
-                      HubMain, HubPlay, HubOnline, HubCustom, HubSettings, HubStats, HubTraining, HubControls, HubPick } // (the Hub* screens last: IsHub)
+                      HubMain, HubPlay, HubOnline, HubCustom, HubSettings, HubStats, HubTraining, HubArcade, HubHomeRun, HubStory, HubControls, HubPick } // (the Hub* screens last: IsHub)
         Screen screen = Screen.HubMain; // the controller-first main menu (GameUI.Hub.cs); F1 there opens QUICK PLAY, F1 there comes back
         int activePlayer;
 
@@ -563,9 +563,32 @@ namespace BrawlCircuit
             }
             else { HubLeave(); DrawMatch(w, h); DrawQuickStrip(w, h); }
             if (!string.IsNullOrEmpty(game.toast) && Time.unscaledTime < game.toastUntil)
-                GUI.Label(new Rect(w - 420, 14, 400, 30), game.toast, toastStyle ?? (toastStyle = new GUIStyle(label) { alignment = TextAnchor.UpperRight }));
+                DrawToast();
             if (game.musicOn) DrawNowPlaying(game.mode == GameLoop.Mode.Menu);
             DrawWipe(); // over everything
+        }
+
+        // A short message: a slanted plate in the middle near the top, there until its time is up.
+        string toastWas;
+        float toastSince;
+        void DrawToast()
+        {
+            if (game.toast != toastWas) { toastWas = game.toast; toastSince = Time.unscaledTime; }
+            if (Event.current.type != EventType.Repaint) return;
+            var keep = GUI.matrix;
+            var old = GUI.color;
+            HubCanvas();
+            float k = LCalm ? 1 : EaseOutCubic(Mathf.Clamp01((Time.unscaledTime - toastSince) / 0.18f)) * Mathf.Clamp01((game.toastUntil - Time.unscaledTime) / 0.2f);
+            string s = game.toast.ToUpperInvariant();
+            float w = Mathf.Clamp(TextWidth(s, 38) + 110, 320, 1240);
+            var r = new Rect((HW - w) / 2, 262 - 26 * (1 - k), w, 72);
+            GUI.color = new Color(1, 1, 1, k);
+            Slant(new Rect(r.x + 5, r.y + 7, r.width, r.height), SegLean, new Color(0, 0, 0, 0.4f * k));
+            Slant(r, SegLean, new Color(0.03f, 0.07f, 0.14f, 0.96f * k));
+            Slant(new Rect(r.x + 2, r.y, 9, r.height), SegLean, new Color(HudGold.r, HudGold.g, HudGold.b, k));
+            FitText(new Rect(r.x + 42, r.y, r.width - 74, r.height), s, 38, Color.white, TextAnchor.MiddleCenter);
+            GUI.color = old;
+            GUI.matrix = keep;
         }
 
         // The song's name as it starts: a slanted plate at the right edge for a few seconds, then gone. Along the bottom on
@@ -2395,10 +2418,9 @@ namespace BrawlCircuit
         // back out. Not in the VFX arena.
         SimWorld titleFor;
         float titleT; // how long it's been up (a long frame while the match loads doesn't use it up)
-        GUIStyle stageTitleStyle;
         void DrawStageTitle(SimWorld world, float w, float h)
         {
-            if (game.arena != null || game.run != null && game.run.Quick || world.stageId == null || GameData.Stage(world.stageId) is not Sim.StageDef st) return;
+            if (game.arena != null || game.watching != null || game.run != null && game.run.Quick || world.stageId == null || GameData.Stage(world.stageId) is not Sim.StageDef st) return;
             bool bf = world.Stage.battlefieldForm;
             if (titleFor != world) { titleFor = world; titleT = 0; }
             else if (Event.current.type == EventType.Repaint) titleT += Mathf.Min(Time.unscaledDeltaTime, 0.05f);
@@ -2406,18 +2428,18 @@ namespace BrawlCircuit
             const float In = 0.4f, Hold = 2.6f, Out = 0.35f;
             if (t < 0 || t > In + Hold + Out || Event.current.type != EventType.Repaint) return;
             float k = t < In ? EaseOutBack(t / In) : t < In + Hold ? 1 : 1 - EaseOutCubic((t - In - Hold) / Out);
-            stageTitleStyle ??= new GUIStyle(h2) { fontSize = 30, alignment = TextAnchor.MiddleLeft, clipping = TextClipping.Overflow };
-            string name = st.name.ToUpper();
-            float tw = stageTitleStyle.CalcSize(new GUIContent(name)).x;
-            float pw = Mathf.Min(w - 40, tw + 150), ph = 60;
-            var r = new Rect(-pw + (pw + 28) * k, 70, pw, ph); // (below the network's tag)
-            Plate(new Rect(r.x + 6, r.y + 6, r.width, r.height), new Color(0, 0, 0, 0.35f), Color.clear, 0);
-            Plate(r, new Color(0.04f, 0.05f, 0.12f, 0.92f), Color.clear, 0);
-            Plate(new Rect(r.x, r.yMax - 6, r.width, 6), Accent, Color.clear, 0);
-            float x = r.x + 22;
-            if (EmblemTex(GameLoop.StageKind(st.id, bf)) is Texture2D te) { GUI.DrawTexture(new Rect(x, r.y + 10, 40, 40), te, ScaleMode.ScaleToFit); x += 48; }
-            if (SeriesEmblem(st.id) is Texture2D se) x += DrawEmblemAt(x, r.y + 12, 36, se, Color.white, Ink, 1.2f) + 10;
-            LeanText(new Rect(x, r.y + 4, tw + 20, 50), name, stageTitleStyle, Color.white, 2);
+            string name = st.name.ToUpperInvariant();
+            var keep = GUI.matrix;
+            HubCanvas();
+            float pw = Mathf.Clamp(TextWidth(name, 50) + 150, 360, 760), ph = 82;
+            var r = new Rect(-pw - 30 + (pw + 66) * k, 118, pw, ph); // (below the network's tag)
+            Slant(new Rect(r.x + 6, r.y + 8, r.width, r.height), SegLean, new Color(0, 0, 0, 0.4f));
+            Slant(r, SegLean, new Color(0.03f, 0.07f, 0.14f, 0.95f));
+            Slant(new Rect(r.x + 2, r.y, 10, r.height), SegLean, HudGold);
+            float x = r.x + 58;
+            if (EmblemTex(GameLoop.StageKind(st.id, bf)) is Texture2D te) { GUI.DrawTexture(new Rect(x, r.y + 16, 50, 50), te, ScaleMode.ScaleToFit); x += 60; }
+            FitText(new Rect(x, r.y, r.xMax - x - 40, r.height), name, 50, Color.white, TextAnchor.MiddleLeft);
+            GUI.matrix = keep;
         }
 
         void DrawMatch(float w, float h)
@@ -2440,7 +2462,7 @@ namespace BrawlCircuit
                     DrawFighterHud(new Rect(x0 + i * (cw + gap), 8, cw, 100), i, world.fighters[i]);
             else
             {
-                DrawBroadcastHud(world); // the broadcast frames, the network logo, the clock, SUDDEN DEATH (GameUI.HubHud.cs)
+                if (game.HomeRunNow == null) DrawBroadcastHud(world); // the broadcast frames, the network logo, the clock, SUDDEN DEATH (GameUI.HubHud.cs)
             }
             DrawShotWheel(world, w, h);
             DrawBubbles(w, h);
@@ -2470,7 +2492,7 @@ namespace BrawlCircuit
                         Mathf.Clamp01((50 - world.phaseFrame) / 10f));
             else if (world.phase == "playing" && world.phaseFrame < 50 && !arena)
                 Banner("FIGHT!", new Color(1f, 0.95f, 0.45f), new Color(1f, 0.45f, 0.08f), true, w, h, world.phaseFrame);
-            else if (world.phase == "gameover" && !game.resultsShown)
+            else if (world.phase == "gameover" && !game.resultsShown && game.HomeRunNow == null)
                 DrawGameBanner(w, h, world.phaseFrame / 60f, world.timeUp && !world.suddenDeath ? "TIME!" : "GAME!"); // (the fighter select's READY TO FIGHT! banner, GameUI.Ready.cs)
 
             if (game.showDebug)
@@ -2499,6 +2521,7 @@ namespace BrawlCircuit
                 Fill(tag, new Color(Accent.r, Accent.g, Accent.b, 0.85f));
                 GUI.Label(tag, "DEV MODE  ·  PAUSE FOR THE MENU" + (game.devSpeed < 1 ? "  ·  ×" + game.devSpeed : ""), hudTagStyle ?? chip);
             }
+            else if (game.watching != null) DrawReplayBar(); // (GameUI.Replays.cs)
             else if (game.run != null) { if (!game.paused && !game.resultsShown) DrawRunHud(world); } // (GameUI.Lesson.cs)
             else if (game.training && !game.paused && !game.resultsShown) DrawTrainingHud(world, w, h); // (GameUI.Training.cs)
             DrawKoCards(w, h);
@@ -2623,14 +2646,16 @@ namespace BrawlCircuit
             float by = r.y + 96, bw = r.width - 56;
             var resume = new Rect(r.x + 28, by, bw, 52);
             NavDefault(resume);
-            bool lesson = game.run is FirstLesson;
+            bool lesson = game.run is FirstLesson, climb = game.run is ArcadeRun || game.run is StoryRun; // (Arcade, Story: a fight isn't played over for nothing)
             if (NavButton(resume, "RESUME", buttonOn)) game.paused = false;
-            if (NavButton(new Rect(r.x + 28, by + 62, bw, 46), lesson ? "SKIP THIS STEP" : "RESTART", button)) { if (lesson) SkipLesson(); else game.StartMatch(); }
+            if (climb) { if (NavButton(new Rect(r.x + 28, by + 62, bw, 46), "GIVE UP", button)) { game.LeaveRun(); return; } }
+            else if (NavButton(new Rect(r.x + 28, by + 62, bw, 46), lesson ? "SKIP THIS STEP" : "RESTART", button)) { if (lesson) SkipLesson(); else { game.StartMatch(); return; } }
             if (NavButton(new Rect(r.x + 28, by + 118, (bw - 10) / 2, 46), "MOVES", button)) OpenPausePage(PausePage.Moves);
             if (NavButton(new Rect(r.x + 28 + (bw + 10) / 2, by + 118, (bw - 10) / 2, 46), "CONTROLS", button)) OpenPausePage(PausePage.Controls);
-            if (NavButton(new Rect(r.x + 28, by + 174, bw, 46), game.run != null ? "LEAVE" : "QUIT TO CHARACTER SELECT", button)) game.QuitToMenu();
+            if (!climb && NavButton(new Rect(r.x + 28, by + 174, bw, 46), game.run != null ? "LEAVE" : "QUIT TO CHARACTER SELECT", button)) { if (game.run != null) game.LeaveRun(); else game.QuitToMenu(); return; }
             DrawPauseSound(new Rect(r.x + 28, by + 242 + extra, bw, 146));
-            Hints(r.yMax + 14, w / 2, ("A", "Select"), ("D-PAD", "Move"), ("B", "Resume"), ("X/Y", lesson ? "Skip step" : "Restart"));
+            if (climb) Hints(r.yMax + 14, w / 2, ("A", "Select"), ("D-PAD", "Move"), ("B", "Resume"));
+            else Hints(r.yMax + 14, w / 2, ("A", "Select"), ("D-PAD", "Move"), ("B", "Resume"), ("X/Y", lesson ? "Skip step" : "Restart"));
         }
     }
 }

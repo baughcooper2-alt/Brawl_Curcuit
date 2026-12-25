@@ -60,6 +60,7 @@ namespace BrawlCircuit.Sim
         void SceneHit(Fighter a, Fighter v, double dmg)
         {
             if (PlayerCount == 2) dmg *= Mech.ONE_V_ONE_DAMAGE_MULT;
+            if (a.teamBoost > 0) dmg *= TeamPower;
             dmg = SimMath.JsRound(dmg * 10) / 10;
             v.percent = Math.Min(999, v.percent + dmg);
             v.stats.damageTaken += dmg;

@@ -136,6 +136,7 @@ namespace BrawlCircuit
         public float HudCover(SimWorld world)
         {
             if (world == null || game.arena != null) return 0;
+            if (game.HomeRunNow != null) return 0.14f;
             int shown = 0;
             foreach (var f in world.fighters) if (!f.duoSecond) shown++;
             if (shown == 0) return 0;
@@ -200,7 +201,7 @@ namespace BrawlCircuit
             float x = HW / 2 - 130;
             V5Art(x, 14, 260, 78, net + "-clock");
             HText(new Rect(x, 18, 260, 46), (secs / 60).ToString("00") + ":" + (secs % 60).ToString("00"), 46, last ? HCoral : Color.white);
-            string under = world.suddenDeath ? "SUDDEN DEATH" : game.run is FirstLesson ? "LESSON" : game.training ? "TRAINING" : world.endless ? "ENDLESS" : mode;
+            string under = world.suddenDeath ? "SUDDEN DEATH" : game.run is FirstLesson ? "LESSON" : game.run is ArcadeRun ar ? StopName(ar.Now.kind) : game.run is StoryRun ? "STORY" : game.training ? "TRAINING" : world.endless ? "ENDLESS" : mode;
             HText(new Rect(x, 62, 260, 24), under, 21, world.suddenDeath ? HCoral : look.soft, TextAnchor.MiddleCenter, false);
         }
 
@@ -229,7 +230,7 @@ namespace BrawlCircuit
             Slant(new Rect(face.x + 132 * WideLean / 2, face.y, face.width - 132 * WideLean, 132), WideLean, A(stripe, 0.2f)); // (their colour behind them)
             Bust(face, f, id, "wide");
             Slant(new Rect(x + WideH * WideLean / 2, y + 2, 13, WideH - 4), WideLean, stripe);
-            FitText(new Rect(x + 188, y + 12, 188, 54), FighterName(GameData.Character(id).id).ToUpperInvariant(), 48, Color.white, TextAnchor.MiddleLeft);
+            FitText(new Rect(x + 188, y + 12, 188, 54), SeatName(f), 48, Color.white, TextAnchor.MiddleLeft);
             Slant(new Rect(x + 384, y + 20, 4, 40), WideLean, look.slash);
             Percent(new Rect(x + 392, y + 8, 122, 60), i, f, world, 60, TextAnchor.MiddleCenter);
             if (!world.endless) Slant(new Rect(x + 518, y + 20, 4, 40), WideLean, look.slash);
@@ -273,7 +274,7 @@ namespace BrawlCircuit
             Bust(new Rect(x + 9, y + 2, bh, bh), f, id, "slim");
             float tx = x + bh + 24; // where the words start
             Slant(new Rect(x + h * SlimLean / 2, y + 2, 9, h - 4), SlimLean, stripe);
-            FitText(new Rect(tx + 6, y + 2, x + 346 - tx, 34), FighterName(GameData.Character(id).id).ToUpperInvariant(), 34, Color.white, TextAnchor.MiddleLeft);
+            FitText(new Rect(tx + 6, y + 2, x + 346 - tx, 34), SeatName(f), 34, Color.white, TextAnchor.MiddleLeft);
             Stocks(new Rect(x + 356, y + 9, 72, 20), f, world, dots);
             Percent(new Rect(tx - 4, y + 36, 126, 58), i, f, world, 58, TextAnchor.MiddleLeft);
             if (!gone) KitState(new Rect(tx + 128, y + 46, x + 430 - tx - 128, 40), look, f, world, true);
@@ -361,13 +362,20 @@ namespace BrawlCircuit
         {
             if (f.state == FState.ELIMINATED) { FitText(r, "OUT", size * 0.8f, HMuted, a); return; }
             var cur = f.duoMate >= 0 ? world.Controlled(i) : f;
+            if (cur.hpMax > 0) // (a boss: what's left of their health, not a percent)
+            {
+                if (cur.hp < hudLastPct[i] - 0.5f) hudShakeUntil[i] = Time.unscaledTime + 0.3f;
+                hudLastPct[i] = (float)cur.hp;
+                FitText(r, Mathf.CeilToInt((float)cur.hp) + " HP", size * 0.72f, cur.hp < cur.hpMax * 0.5 ? HCoral : LAmber, a);
+                return;
+            }
             float p = (float)cur.percent;
             if (p > hudLastPct[i] + 0.5f) hudShakeUntil[i] = Time.unscaledTime + 0.3f;
             hudLastPct[i] = p;
             float shake = Mathf.Max(0, hudShakeUntil[i] - Time.unscaledTime) / 0.3f;
             var jolt = LCalm ? Vector2.zero : new Vector2(Random.Range(-1f, 1f), Random.Range(-1f, 1f)) * 6 * shake;
             // the boards' yellow, warming to orange and red as they get easier to launch
-            var col = Color.Lerp(HudPercent, DamageColor(p, 1), Mathf.InverseLerp(118, 160, p));
+            var col = Color.Lerp(HudPercent, new Color(1f, 0.36f, 0.27f), Mathf.InverseLerp(100, 160, p));
             if (shake > 0.5f) col = Color.Lerp(col, Color.white, 0.5f);
             FitText(new Rect(r.x + jolt.x, r.y + jolt.y, r.width, r.height), Mathf.FloorToInt(p) + "%", size, col, a);
         }
@@ -379,7 +387,7 @@ namespace BrawlCircuit
             if (world.endless) return;
             var dot = V5("icon-dot");
             float d = Mathf.Min(r.height, 22);
-            int total = Mathf.Max(world.stocks, f.stocks);
+            int total = Mathf.Max(game.run?.Line is List<RunSeat> seats && f.port < seats.Count ? seats[f.port].stocks : world.stocks, f.stocks);
             if (total > 3)
             {
                 HTex(new Rect(r.x, r.center.y - d / 2, d, d), dot, c);

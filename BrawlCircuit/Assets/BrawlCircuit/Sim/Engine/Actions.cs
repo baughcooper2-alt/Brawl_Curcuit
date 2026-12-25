@@ -580,6 +580,7 @@ namespace BrawlCircuit.Sim
         // ctx: idle | walk | dash | run | crouch | skid | turn
         static bool TryGroundActions(SimWorld w, Fighter f, CharacterDef def, string ctx)
         {
+            if (w.CarryActions(f) || w.TakeStageItem(f)) return true; // (StageItems.cs)
             if (f.heldItem >= 0 && f.Consume(BI.Attack)) { w.ThrowItem(f); return true; } // carrying the Lego arm: throw it
             bool running = ctx == "dash" || ctx == "run";
             bool attacksOnly = ctx == "dodge"; // end of a spot dodge: ground attacks and specials only
@@ -687,6 +688,7 @@ namespace BrawlCircuit.Sim
 
         static bool TryAirActions(SimWorld w, Fighter f, CharacterDef def, bool allowDodge = true, bool allowAttack = true, bool allowJump = true)
         {
+            if (allowAttack && (w.CarryActions(f) || w.TakeStageItem(f))) return true;
             if (allowAttack && f.heldItem >= 0 && f.Consume(BI.Attack)) { w.ThrowItem(f); return true; } // carrying the Lego arm: throw it
             if (allowAttack && f.Consume(BI.Special))
             {
@@ -990,6 +992,7 @@ namespace BrawlCircuit.Sim
                         f.cardBelt = false; // (a new card: its first enchanted hit earns a belt)
                         w.events.Add(new SimEvent { type = "cjEnchant", port = f.port, x = f.x, y = f.y + def.height, level = f.element, id = def.enchant.cycle[f.element - 1] });
                         break;
+                    case "itemAway": w.ThrowStageItem(f); break; // (StageItems.cs)
                     case "trash": // WALL-E: a bit of junk tossed out next to him
                         w.SpawnTrash(f, e.x ?? 0);
                         break;
@@ -1350,7 +1353,7 @@ namespace BrawlCircuit.Sim
                 f.EnterState(FState.TURN);
                 return;
             }
-            f.vx = SimMath.Approach(f.vx, SimMath.Sign(x) * WalkFraction(Math.Abs(x)) * def.walkSpeed * (f.recon ? def.recon.walk : 1), def.walkAccel);
+            f.vx = SimMath.Approach(f.vx, SimMath.Sign(x) * WalkFraction(Math.Abs(x)) * def.walkSpeed * StageItems.Speed(f) * (f.recon ? def.recon.walk : 1), def.walkAccel);
             f.noFriction = true;
         }
 
@@ -1428,7 +1431,7 @@ namespace BrawlCircuit.Sim
                 return;
             }
             if (OnPlatform(w, f) && SmashY(f, 1) < 0 && Ly(f) <= Mech.PLATFORM_DROP_Y) { DropThroughPlatform(w, f); return; }
-            f.vx = f.facing * def.initialDash * (f.recon ? def.recon.dash : 1);
+            f.vx = f.facing * def.initialDash * StageItems.Speed(f) * (f.recon ? def.recon.dash : 1);
             f.noFriction = true;
             if (f.stateFrame >= def.dashFrames)
             {
@@ -1445,7 +1448,7 @@ namespace BrawlCircuit.Sim
             if (Ly(f) <= Mech.CROUCH_Y && Math.Abs(Ly(f)) > Math.Abs(x)) { f.EnterState(FState.CROUCH); return; }
             if (Math.Abs(x) >= RUN_HOLD && SimMath.Sign(x) == -f.facing) { f.EnterState(FState.RUN_TURN); return; }
             if (Math.Abs(x) < RUN_HOLD) { f.EnterState(FState.SKID); return; }
-            f.vx = SimMath.Approach(f.vx, f.facing * def.runSpeed * (f.recon ? def.recon.run : 1), def.runAccel);
+            f.vx = SimMath.Approach(f.vx, f.facing * def.runSpeed * StageItems.Speed(f) * (f.recon ? def.recon.run : 1), def.runAccel);
             f.noFriction = true;
         }
 
@@ -1459,7 +1462,7 @@ namespace BrawlCircuit.Sim
                 return;
             }
             if (f.Consume(BI.Special) && DoSpecial(w, f, def)) return;
-            f.vx = SimMath.Approach(f.vx, f.facing * def.runSpeed * (f.recon ? def.recon.run : 1), def.traction * 1.5);
+            f.vx = SimMath.Approach(f.vx, f.facing * def.runSpeed * StageItems.Speed(f) * (f.recon ? def.recon.run : 1), def.traction * 1.5);
             f.noFriction = true;
             if (f.stateFrame >= Mech.RUN_TURN_FRAMES)
             {

@@ -176,7 +176,7 @@ namespace BrawlCircuit
             switch (screen)
             {
                 case Screen.HubCustom: return 2;
-                case Screen.HubTraining: return 3;
+                case Screen.HubTraining: case Screen.HubArcade: case Screen.HubHomeRun: return 3;
                 case Screen.HubStats: return 4;
                 case Screen.HubSettings: case Screen.HubControls: return 5;
                 default: return 0;

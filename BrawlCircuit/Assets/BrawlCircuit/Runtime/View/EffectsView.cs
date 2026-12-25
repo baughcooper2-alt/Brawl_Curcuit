@@ -167,9 +167,8 @@ namespace BrawlCircuit.View
             tm.anchor = TextAnchor.LowerCenter;
             tm.alignment = TextAlignment.Center;
             tm.fontSize = 64;
-            tm.characterSize = 0.4f;
-            tm.fontStyle = FontStyle.Bold;
-            var font = FighterView.BuiltinFont();
+            tm.characterSize = 0.62f;
+            var font = FighterView.WorldFont();
             var c = colour ?? new Color(1f, 0.93f, 0.55f);
             Material mat;
             if (font != null)
@@ -1597,6 +1596,20 @@ namespace BrawlCircuit.View
             if (GrudgeEvent(w, e)) return; // her claws, honey and bees (EffectsView.Grudge.cs)
             if (KaiserEvent(w, e)) return; // his recon gear (EffectsView.Kaiser.cs)
             if (KroakusEvent(w, e)) return; // his smoke, chain and blades (EffectsView.Kroakus.cs)
+            if (e.type == "teamCall") { CheatCode((float)e.x, (float)e.y + 5, "JOIN IN!", ItemGold, 80, 1); Ring((float)e.x, (float)e.y - 10, ItemGold, 26, 20); return; } // (TeamSuper.cs)
+            if (e.type == "teamSuper")
+            {
+                foreach (int p in new[] { e.port, e.attacker })
+                {
+                    var t = w.fighters[p];
+                    float ty = (float)(t.y + GameData.Character(t).height * 0.5);
+                    Flash((float)t.x, ty, ItemGold, 46, 18, 0.8f);
+                    ShockRing((float)t.x, ty, 44, 20, ItemGold, false);
+                    Sparks((float)t.x, ty, ItemGold, 20, 3.4f, 28);
+                }
+                return;
+            }
+            if (e.type.StartsWith("item") && ItemEvent(w, e)) return; // what drops in to pick up (EffectsView.Items.cs)
             if (e.type.StartsWith("hazard") && HazardEvent(w, e)) return; // the stage's own dangers (EffectsView.Hazards.cs)
             if (BriggsEvent(w, e)) return; // his dirt, rock and carts (EffectsView.Briggs.cs)
             if (EchoFx(e)) return; // Echo's (EffectsView.Echo.cs)
@@ -1635,6 +1648,27 @@ namespace BrawlCircuit.View
                     GlassBits(gx, gy, -e.dir, 5 + 3 * (int)e.level, 0.6f);
                     break;
                 }
+                case "bagAway": // Home-Run: out through the glass
+                    GlassBits(x, y, -1, 46, 1.4f);
+                    GlassBits(x, y + 26, -1, 16, 1.0f);
+                    Sparks(x, y, Color.white, 24, 3.6f, 18);
+                    Ring(x, y, new Color(0.72f, 0.45f, 1f), 22, 16);
+                    shakeRequest = Mathf.Max(shakeRequest, 3);
+                    break;
+                case "bagWall": Ring(x, y, new Color(0.6f, 0.9f, 1f), 16, 14); Sparks(x, y, new Color(0.75f, 0.95f, 1f), 8, 1.8f, 14); break;
+                case "bagBounce": Dust(x, y, 10, 10); Ring(x, y + 0.5f, new Color(0.62f, 0.85f, 0.45f), 18, 16, true); break;
+                case "bagStop": Dust(x, y, 6, 6); break;
+                case "bossRage": // Arcade's champion, half their health gone
+                    Ring(x, y, new Color(1f, 0.32f, 0.2f), 36, 26);
+                    Ring(x, y, new Color(1f, 0.75f, 0.3f), 22, 20);
+                    Sparks(x, y, new Color(1f, 0.5f, 0.2f), 36, 3.2f, 26);
+                    shakeRequest = Mathf.Max(shakeRequest, 4);
+                    break;
+                case "bossDown":
+                    Ring(x, y, new Color(1f, 0.82f, 0.35f), 48, 30);
+                    Sparks(x, y, new Color(1f, 0.85f, 0.4f), 50, 4f, 34);
+                    shakeRequest = Mathf.Max(shakeRequest, 5);
+                    break;
                 case "glassShatter":
                 {
                     // the pane smashed: shards bursting out the way they were flying, glints, a ring of light
@@ -3447,7 +3481,7 @@ namespace BrawlCircuit.View
         {
             ClearKaiser();
             ClearGrudge();
-            ClearKroakus(); ClearBriggs(); ClearHazards();
+            ClearKroakus(); ClearBriggs(); ClearHazards(); ClearItems();
             edgeWalls.Clear();
             foreach (var fx in live)
             {

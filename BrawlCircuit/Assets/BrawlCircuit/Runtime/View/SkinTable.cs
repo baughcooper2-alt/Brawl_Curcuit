@@ -16,11 +16,38 @@ namespace BrawlCircuit.View
         Color32[] cells; // red fastest, then green, then blue
         static readonly Dictionary<string, SkinTable> loaded = new Dictionary<string, SkinTable>();
 
+        public const string Static = "static"; // Story's copies: only light and dark left of anybody, from near-black violet to a cold white
+
+        void Upload(string name)
+        {
+            texture = new Texture3D(N, N, N, TextureFormat.RGBA32, false) { name = name, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+            texture.SetPixels32(cells);
+            texture.Apply(false, true);
+        }
+
+        static SkinTable MakeStatic()
+        {
+            var t = new SkinTable { cells = new Color32[N * N * N] };
+            Color dark = new Color(0.07f, 0.03f, 0.15f), mid = new Color(0.40f, 0.13f, 0.74f), light = new Color(0.62f, 0.86f, 1f);
+            for (int i = 0; i < t.cells.Length; i++)
+            {
+                float r = i % N / (N - 1f), g = i / N % N / (N - 1f), b = i / N / N / (N - 1f);
+                float l = Mathf.Clamp01(0.36f * r + 0.46f * g + 0.18f * b);
+                l = Mathf.SmoothStep(0, 1, l * 0.94f + 0.05f);
+                var c = l < 0.55f ? Color.Lerp(dark, mid, l / 0.55f) : Color.Lerp(mid, light, (l - 0.55f) / 0.45f);
+                c.a = 1;
+                t.cells[i] = c;
+            }
+            t.Upload(Static);
+            return t;
+        }
+
         // The table in StreamingAssets/<file> (null when there is none), read once.
         public static SkinTable Get(string file)
         {
             if (string.IsNullOrEmpty(file)) return null;
             if (loaded.TryGetValue(file, out var t) && (t == null || t.texture != null)) return t;
+            if (file == Static) return loaded[file] = MakeStatic();
             t = null;
             string path = Path.Combine(Application.streamingAssetsPath, file);
             var flat = new Texture2D(2, 2, TextureFormat.RGBA32, false);
@@ -31,9 +58,7 @@ namespace BrawlCircuit.View
                 for (int b = 0; b < N; b++)
                     for (int g = 0; g < N; g++)
                         for (int r = 0; r < N; r++) t.cells[r + N * (g + N * b)] = px[(N - 1 - g) * N * N + b * N + r];
-                t.texture = new Texture3D(N, N, N, TextureFormat.RGBA32, false) { name = file, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
-                t.texture.SetPixels32(t.cells);
-                t.texture.Apply(false, true);
+                t.Upload(file);
             }
             else Debug.LogWarning("[BrawlCircuit] Palette table missing: " + path);
             Object.Destroy(flat);

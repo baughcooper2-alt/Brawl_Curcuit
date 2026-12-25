@@ -160,6 +160,7 @@ namespace BrawlCircuit.Feel
                         foreach (var v in list) v.react.OnHit(e, jolt, f);
                         break;
                     }
+                    case "itemHit":
                     case "hazardHit": // (the stage's: nobody's attack, so it has no profile of its own)
                     {
                         var blow = new AttackInfo { power = Mathf.Clamp01((float)e.kb / 140f), tier = 2, launched = e.kb >= Mech.TUMBLE_THRESHOLD, fx = HitFx.Empty };

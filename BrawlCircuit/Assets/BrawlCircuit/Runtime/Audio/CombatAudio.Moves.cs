@@ -134,6 +134,7 @@ namespace BrawlCircuit.Audio
             foreach (var e in w.events)
             {
                 if (e.type.StartsWith("hazard")) { Hazard(e, tickInFrame); continue; }
+                if (e.type.StartsWith("item") && Item(e, tickInFrame)) continue;
                 if (e.port < 0 || e.port >= w.fighters.Count) continue;
                 var f = w.fighters[e.port];
                 if (sheet.Of(f.charId)?.events.TryGetValue(e.type, out var own) == true) PlayCue(own, tickInFrame);
@@ -171,6 +172,32 @@ namespace BrawlCircuit.Audio
                 if (f.state != was) Changed(w, f, was, tickInFrame);
                 Cues(sheet, f, tickInFrame);
             }
+        }
+
+        // What drops in to pick up (Sim/Engine/StageItems.cs). False: some other event whose name begins so.
+        bool Item(SimEvent e, int tickInFrame)
+        {
+            bool One(string sound, float vol, float spread = 0)
+            {
+                if (bank.ContainsKey(sound)) Play(sound, vol, 1 + UnityEngine.Random.Range(-spread, spread), 2, tickInFrame, false);
+                return true;
+            }
+            switch (e.type)
+            {
+                case "itemFall": return One("item/fall", 0.6f);
+                case "itemDown": return One("item/down", 0.6f, 0.06f);
+                case "itemLand": return One(e.id == "chair" ? "item/chair_land" : "item/boom_land", 0.7f, 0.05f);
+                case "itemFade": return true;
+                case "itemGet": return One("item/" + e.id, 0.85f);
+                case "itemTake": return One("item/take", 0.8f, 0.05f);
+                case "itemThrown": return One("item/throw", 0.8f, 0.06f);
+                case "itemHit":
+                    One(e.id == "boom" ? "combat/hit_boom" : "item/chair_hit", 0.9f, 0.05f);
+                    return One("combat/hit_whack", Mathf.Clamp01((float)e.kb / 160f));
+                case "itemBits": return One("item/chair_bits", 0.8f);
+                case "itemBoom": return One("item/boom_go", 1);
+            }
+            return false;
         }
 
         // The stage's own danger: announced, striking, landing, and whoever it catches.

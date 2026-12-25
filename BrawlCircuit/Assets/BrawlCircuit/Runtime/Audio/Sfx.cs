@@ -512,6 +512,13 @@ namespace BrawlCircuit.Audio
                     case "shieldBreak": if (File("combat/shield_break_1") == null) Play(shieldBreak, 0.8f); break; // (CombatAudio's shatter, when it's there)
                     case "grab": if (File("move/grab_catch_1") == null) Play(grab, 0.6f); break; // (CombatAudio's catch, when it's there)
                     // breakable glass (Titans Tower: Inside's windows): a slam cracks it, the last one smashes it
+                    // Home-Run's bag, Arcade's champion
+                    case "bagAway": Play(File("combat/shield_break_1"), 0.9f); Play(File("combat/hit_boom_2"), 0.8f); Play(File("combat/launch_blowaway_l_1"), 0.8f); Play(File("crowd/big_hit_crowd_roar"), 0.7f); break;
+                    case "bagWall": Play(File("combat/shield_hit_1"), 0.6f, 1.15f); break;
+                    case "bagBounce": Play(Variant("combat/land_thud"), Mathf.Clamp(0.35f + 0.012f * (float)e.kb, 0.35f, 0.9f), 0.9f); break;
+                    case "bagTime": Play(File("ui/stamp"), 0.8f); break;
+                    case "bossRage": Play(File("combat/hit_boom_1"), 0.8f, 0.8f); Play(File("combat/charge_1"), 0.7f, 0.7f); Play(File("crowd/clear_launch_gasp"), 0.7f); break;
+                    case "bossDown": Play(File("combat/hit_boom_1"), 1f, 0.7f); Play(File("crowd/knockout_crowd_roar"), 0.8f); break;
                     case "glassCrack": Play(File("combat/hit_crack_" + (1 + (int)e.level % 3)), 0.9f); break;
                     case "glassShatter": Play(File("jack/jar_shatter"), 1f); Play(File("combat/shield_break_1"), 0.75f); break;
                     case "sugarCarWarning": Play(File("stage/car_horn"), 0.55f, 1.3f); break; // (a Sugar Rush kart coming: a higher, toy horn)

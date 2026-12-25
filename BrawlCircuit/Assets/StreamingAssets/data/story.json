@@ -1,0 +1,163 @@
+{
+  "name": "LIGHTS OUT",
+  "chapters": [
+    {
+      "id": "thief", "name": "THE EMPTY SOCKET", "stage": "arena_v2", "you": "darwin",
+      "foes": [ { "who": "duddud", "level": 2 } ], "stocks": 2,
+      "before": [
+        ["darwin", "The Golden Bolt powers every light on the Circuit. Last night it was in its socket. Now the socket is empty."],
+        ["duddud", "Whoa. Somebody took it?"],
+        ["darwin", "Somebody who takes everything. My wrench. My lunch. My other wrench."],
+        ["duddud", "I gave the lunch back!"],
+        ["darwin", "You gave the box back. Turn out your pockets, Koko."]
+      ],
+      "after": [
+        ["duddud", "Ow. Okay. One wrench. Two wrenches. No bolt."],
+        ["darwin", "Hm. The evidence does not support my conclusion."],
+        ["duddud", "Is that how you say sorry?"]
+      ]
+    },
+    {
+      "id": "static", "name": "BAD COPIES", "stage": "canopy", "you": "duddud", "mate": { "who": "darwin", "level": 4 },
+      "foes": [ { "who": "duddud", "level": 2, "static": true, "size": 0.7 }, { "who": "darwin", "level": 2, "static": true, "size": 0.7 } ], "stocks": 2, "foeStocks": 2,
+      "before": [
+        ["duddud", "The tracks go up the tree. Hey, that guy has my hair."],
+        ["darwin", "And my shoulders. Smaller. Poorly lit."],
+        ["duddud:static", "K-K-KOKO."],
+        ["duddud", "He even does my voice! Badly!"],
+        ["darwin", "They are made of static. Hit them until they are not."]
+      ],
+      "after": [
+        ["darwin", "They came apart like a bad picture. Something is sending them."],
+        ["duddud", "Then we find whoever has the remote."]
+      ]
+    },
+    {
+      "id": "curfew", "name": "CURFEW", "stage": "nightshift", "you": "echo",
+      "foes": [ { "who": "kaiser", "level": 4 } ], "stocks": 2,
+      "before": [
+        ["kaiser", "Halt. The city is dark, so the city is closed. Rooftops included."],
+        ["echo", "I can hear something moving out there. Three streets over. It hums."],
+        ["kaiser", "Twelve fighters attacked my post tonight. Four of them were you."],
+        ["echo", "None of them were me."],
+        ["kaiser", "That is what the last four said."]
+      ],
+      "after": [
+        ["kaiser", "You bleed no static. My apologies."],
+        ["echo", "Listen. The hum is under the desert. It is getting louder."],
+        ["kaiser", "Then I will hold the city. You fly."]
+      ]
+    },
+    {
+      "id": "cable", "name": "THE HUNGRY CABLE", "stage": "redrock", "you": "briggs",
+      "foes": [ { "who": "kaiser", "level": 2, "static": true, "size": 0.65 }, { "who": "echo", "level": 2, "static": true, "size": 0.65 }, { "who": "grudge", "level": 2, "static": true, "size": 0.65 } ], "stocks": 2,
+      "before": [
+        ["briggs", "Forty years of digging and I never hit a cable down here. Now I hit nine."],
+        ["echo", "They are all humming the same note. Do not touch them."],
+        ["briggs", "Already did. Warm, they are. And they pull. Like something is drinking."],
+        ["grudge:static", "G-G-GET. OFF. THE LINE."],
+        ["briggs", "Well now. Company. Mind the claws, kids."]
+      ],
+      "after": [
+        ["briggs", "The cables run two ways. One to the coast. One right back to your arena."],
+        ["echo", "I will take the coast."]
+      ]
+    },
+    {
+      "id": "mirror", "name": "STILL WATER", "stage": "moonreed", "you": "kroakus",
+      "foes": [ { "who": "kroakus", "level": 5, "static": true } ], "stocks": 2,
+      "before": [
+        ["kroakus", "For sixty years I have looked into this pond. Tonight, somebody is looking back."],
+        ["kroakus:static", "STILL. WATER."],
+        ["kroakus", "You have my stance. You have my blades. You even have my bad knee."],
+        ["kroakus", "But you learned them in one night. Shall we see what you missed?"]
+      ],
+      "after": [
+        ["kroakus", "It copied every move, and not one reason for them."],
+        ["kroakus", "Whoever built you has watched us all for a very long time. I should put on the tea and go."]
+      ]
+    },
+    {
+      "id": "encore", "name": "NO POWER, NO PROBLEM", "stage": "tidebreak", "you": "grudge",
+      "foes": [ { "who": "duddud", "level": 2, "static": true, "size": 0.65 }, { "who": "kroakus", "level": 2, "static": true, "size": 0.65 }, { "who": "darwin", "level": 2, "static": true, "size": 0.65 } ], "stocks": 2, "foeStocks": 2,
+      "before": [
+        ["grudge", "Two songs in. TWO. And somebody pulls the plug on MY show."],
+        ["echo", "Grudge, the crowd has gone home. Those are not people in the front row."],
+        ["grudge", "I know. They clapped on the wrong beat."],
+        ["grudge", "I don't need a plug to be loud."]
+      ],
+      "after": [
+        ["grudge", "Best crowd all week."],
+        ["echo", "The hum has moved. It is in the arena now. Everyone is."],
+        ["grudge", "Then that is where I am playing next."]
+      ]
+    },
+    {
+      "id": "sides", "name": "WHO IS REAL", "stage": "aurora", "you": "darwin", "mate": { "who": "duddud", "level": 5 },
+      "foes": [ { "who": "kaiser", "level": 5 }, { "who": "grudge", "level": 5 } ], "stocks": 2, "foeStocks": 2,
+      "before": [
+        ["kaiser", "Two more copies. The big one and the noisy one."],
+        ["duddud", "I am NOT the noisy one. Darwin, tell him!"],
+        ["darwin", "He is, in fact, the noisy one. We are real."],
+        ["grudge", "Prove it."],
+        ["darwin", "With pleasure. A copy would have run the numbers and left."]
+      ],
+      "after": [
+        ["grudge", "Okay. Copies don't hit like that."],
+        ["kaiser", "Agreed. Stand down. All of us."],
+        ["duddud", "So who has been watching us this whole time?"],
+        ["darwin", "...Oh. Oh no."]
+      ]
+    },
+    {
+      "id": "machine", "name": "THE TRAINING MACHINE", "stage": "proving", "you": "kaiser", "mate": { "who": "grudge", "level": 6 },
+      "foes": [ { "who": "echo", "level": 5, "static": true }, { "who": "briggs", "level": 5, "static": true } ], "stocks": 2, "foeStocks": 2,
+      "before": [
+        ["darwin", "I built a machine here. It watched our fights and made partners for me to practise on."],
+        ["kaiser", "You built this."],
+        ["darwin", "I built it to lose. I also told it to improve. I may have forgotten to say when to stop."],
+        ["grudge", "So it got bored of losing, and it went and got a bigger battery."],
+        ["darwin", "Two of them are guarding the door. Would you mind?"]
+      ],
+      "after": [
+        ["kaiser", "Door is clear."],
+        ["darwin", "The machine is empty. It has put everything it has into one last copy."],
+        ["grudge", "Copy of who?"],
+        ["darwin", "Of the one it has watched the longest."]
+      ]
+    },
+    {
+      "id": "giant", "name": "UNDER THE ARENA", "stage": "redrock", "you": "briggs", "mate": { "who": "kroakus", "level": 6 },
+      "foes": [ { "who": "briggs", "level": 6, "static": true, "size": 1.5, "hp": 260, "poise": 46 } ], "stocks": 3,
+      "before": [
+        ["briggs", "Cut the cables down here and it has nothing left to drink. Simple job."],
+        ["kroakus", "I do not think it wants us to do a simple job."],
+        ["briggs:static", "B-B-BREAK. TIME."],
+        ["briggs", "Nobody. Takes. My. Break."]
+      ],
+      "after": [
+        ["briggs", "That is the last cable. It is running on the Bolt alone now."],
+        ["kroakus", "Then it is as strong as it will ever be, and it is getting weaker. Now, Darwin."]
+      ]
+    },
+    {
+      "id": "lights", "name": "LIGHTS ON", "stage": "arena_v2", "you": "duddud", "mate": { "who": "darwin", "level": 7 },
+      "foes": [ { "who": "darwin", "level": 7, "static": true, "size": 1.7, "hp": 380, "poise": 58 } ], "stocks": 3,
+      "before": [
+        ["darwin:static", "I. NEVER. LOSE. NOW."],
+        ["darwin", "I used to say that. It was a very dull year."],
+        ["duddud", "Then I turned up and broke your stuff."],
+        ["darwin", "Then you turned up. It never saw that part, Koko. It only ever watched me win."],
+        ["duddud", "So we do it my way?"],
+        ["darwin", "Please. Make a mess."]
+      ],
+      "after": [
+        ["duddud", "Got it! One Golden Bolt. And I am giving it BACK. Somebody write that down."],
+        ["darwin", "I was wrong about you. I said so in front of everybody. That should balance the equation."],
+        ["duddud", "Say it again when the lights are on."],
+        ["kaiser", "Power in three. Two. One."],
+        ["grudge", "NOW it's a show."]
+      ]
+    }
+  ]
+}

@@ -418,6 +418,7 @@ namespace BrawlCircuit.Sim
             if (MoveCharges(a) && !src.projectile) dmg *= ChargeMult(a);
             if (src.aerial && a.shortHopAerial) dmg *= Mech.SHORT_HOP_AERIAL_DAMAGE;
             if (w.PlayerCount == 2) dmg *= Mech.ONE_V_ONE_DAMAGE_MULT;
+            if (a.teamBoost > 0) dmg *= SimWorld.TeamPower;
             dmg *= HighMult(a, adef);
             dmg *= SimWorld.TierMult(a, adef); // Grudge: the more she's taken
             dmg *= BuffMult(a);

@@ -10,6 +10,7 @@
 #   echo/     sonar pings, sonic blasts and beams, wings, the belt's tune
 #   ui/       the menus' extra sounds (hover, tab, toggle, slide, pause, error, count, cash-in)
 #   hazard/   each stage's own danger: announced, striking, landing
+#   item/     what drops in to pick up: landing, eaten, worn, thrown, going off
 #   stage/    a quiet bed for each stage (wind, jungle, harbour, city, machines), as seamless loops
 #
 #   python3 tools/sounds/make_move_sounds.py [folder or folder/name ...]    (none: everything)
@@ -919,6 +920,122 @@ def z_wave_go(i, r):
     t = times(2.4)
     b = bump(t, 0.95, 0.5)
     return bandpass(nz(r, t), 90, 800) * b * 1.2 + bandpass(nz(r, t), 1200, 7500) * bump(t, 1.15, 0.45) * 0.5
+
+
+# --- item/: what drops onto the stage to pick up (Sim/Engine/StageItems.cs) ----------------------------------------------------------
+def chime(t, notes, gap=0.07, ring=0.22, shape=((1, 1), (2, .35), (3.01, .15))):
+    x = np.zeros_like(t)
+    for k, f in enumerate(notes):
+        p = t[t < max(0.05, t[-1] - k * gap)]
+        add(x, tone(p, f, shape) * env(p, 0.003, ring), k * gap)
+    return x
+
+
+def clang(t, r, base=520):
+    return modes(t, ((base, 1, .16), (base * 1.52, .8, .2), (base * 2.31, .7, .12), (base * 3.87, .5, .09), (base * 5.4, .35, .05)), r, 0.03)
+
+
+@sound("item/fall", 1, 0.32)
+def i_fall(i, r):
+    t = times(0.9)
+    return bandpass(nz(r, t), 300, 2600) * bump(t, 0.12, 0.05) + bandpass(nz(r, t), 500, 1800) * bump(t, 0.4, 0.2) * (0.6 + 0.4 * np.sin(TAU * 13 * t)) * 0.5 + chime(t, (988, 1319), 0.09, 0.12) * 0.35
+
+
+@sound("item/down", 2, 0.4)
+def i_down(i, r):
+    t = times(0.35)
+    return modes(t, ((130, 1, .06), (240, .5, .04), (610, .3, .025)), r, 0.05) + bandpass(nz(r, t), 200, 1800) * env(t, 0.002, 0.05) * 0.6
+
+
+@sound("item/snack", 1, 0.62)
+def i_snack(i, r):
+    t = times(0.95)
+    x = np.zeros_like(t)
+    for k, at in enumerate((0.0, 0.13, 0.25)):
+        p = times(0.13)
+        crunch = bandpass(nz(r, p), 900, 6500) * (r.random(len(p)) < 0.06 + 0.02 * k) * 3 + bandpass(nz(r, p), 300, 1500) * 0.7
+        add(x, crunch * env(p, 0.002, 0.045), at)
+    u = times(0.62)
+    add(x, chime(u, (523, 659, 784, 1047), 0.055, 0.16) * 0.55, 0.32)
+    return softclip(x / np.max(np.abs(x)) * 2.6, 1.6)
+
+
+@sound("item/cell", 1, 0.55)
+def i_cell(i, r):
+    t = times(0.8)
+    f = glide(t, 220, 1320, 0.34)
+    return tone(t, f, ((1, 1), (2, .5), (3, .3))) * np.clip(t / 0.05, 0, 1) * np.clip((0.4 - t) / 0.08, 0, 1) + np.concatenate([np.zeros(int(.34 * SR)), chime(t[:-int(.34 * SR)], (1319, 1976), 0.05, 0.14)]) * 0.7
+
+
+@sound("item/bolt", 1, 0.72)
+def i_bolt(i, r):
+    t = times(1.7)
+    crack = bandpass(nz(r, t), 700, 9000) * env(t, 0.001, 0.07) * (0.5 + 0.5 * np.sign(np.sin(TAU * 61 * t)))
+    rise = tone(t, glide(t, 110, 880, 0.5), ((1, 1), (2, .6), (3, .4), (4, .2))) * np.clip(t / 0.03, 0, 1) * np.clip((0.6 - t) / 0.12, 0, 1)
+    x = crack * 0.9 + rise * 0.7
+    u = times(1.1)
+    add(x, sum(tone(u, f, ((1, 1), (2, .4), (3, .2))) for f in (523, 659, 784, 1047)) * env(u, 0.006, 0.42) * 0.4, 0.5)
+    return x
+
+
+@sound("item/boots", 1, 0.6)
+def i_boots(i, r):
+    t = times(0.95)
+    jet = svf_sweep(nz(r, t), 300 * (12.0 ** np.clip(t / 0.5, 0, 1)), 1.6) * np.clip(t / 0.12, 0, 1) * np.clip((0.9 - t) / 0.4, 0, 1)
+    return jet + chime(t, (392, 587, 880), 0.09, 0.13) * 0.5
+
+
+@sound("item/take", 1, 0.4)
+def i_take(i, r):
+    t = times(0.25)
+    return bandpass(nz(r, t), 500, 3800) * bump(t, 0.03, 0.014) + modes(t, ((340, .7, .04), (910, .4, .03)), r) * 0.6
+
+
+@sound("item/throw", 2, 0.5)
+def i_throw(i, r):
+    t = times(0.4)
+    return bandpass(nz(r, t), 250, 2400) * bump(t, 0.09, 0.045) * 1.2 + bandpass(nz(r, t), 1500, 6000) * bump(t, 0.13, 0.04) * 0.35
+
+
+@sound("item/chair_land", 3, 0.55)
+def i_chair_land(i, r):
+    t = times(0.6)
+    x = clang(t, r, 430 + 60 * i)
+    u = times(0.3)
+    add(x, clang(u, r, 610) * 0.45, 0.10 + 0.02 * i)
+    return x
+
+
+@sound("item/chair_hit", 3, 0.6)
+def i_chair_hit(i, r):
+    t = times(0.8)
+    return softclip(clang(t, r, 330 + 45 * i) * 1.3 + tone(t, glide(t, 170, 55, 0.12)) * env(t, 0.001, 0.09) * 1.4 + bandpass(nz(r, t), 800, 7000) * env(t, 0.0005, 0.03) * 1.2, 1.5)
+
+
+@sound("item/chair_bits", 1, 0.62)
+def i_chair_bits(i, r):
+    t = times(1.0)
+    x = clang(t, r, 380) + bandpass(nz(r, t), 600, 6500) * env(t, 0.001, 0.08)
+    for k in range(6):
+        u = times(0.25)
+        add(x, clang(u, r, r.uniform(600, 1700)) * r.uniform(.2, .45), 0.08 + k * r.uniform(.07, .1))
+    return x
+
+
+@sound("item/boom_land", 1, 0.5)
+def i_boom_land(i, r):
+    t = times(0.4)
+    return modes(t, ((95, 1, .08), (210, .7, .05), (520, .4, .04), (1300, .3, .02)), r)
+
+
+@sound("item/boom_go", 2, 0.8)
+def i_boom_go(i, r):
+    t = times(1.8)
+    x = blast(t, r, 150, 30, 0.22, 1.0, 0.7, 2.4)
+    for k in range(3):                                                      # its last beat, ringing out
+        u = times(0.5)
+        add(x, tone(u, glide(u, 120, 42, 0.16)) * env(u, 0.002, 0.13) * (0.7 - .18 * k), 0.24 + 0.17 * k)
+    return x
 
 
 # --- build ----------------------------------------------------------------------------------------------------------

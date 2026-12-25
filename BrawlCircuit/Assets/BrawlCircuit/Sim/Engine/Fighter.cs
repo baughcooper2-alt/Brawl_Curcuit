@@ -162,6 +162,7 @@ namespace BrawlCircuit.Sim
         public double studs;             // the Lego man's studs (earned by dealing damage; lost on a KO)
         public int gearTier;             // ...gear he's built: 1 sword, 2 hook + helmet, 3 hurting bricks, 4 blaster (lost on a KO)
         public bool armOut;              // ...his arm is thrown / lying somewhere (one-armed until he walks over it)
+        public int carry = -1, rush;     // a stage item they carry (its uid), and ticks of turbo boots left (StageItems.cs)
         public int heldItem = -1;        // a world item this fighter carries (uid; an enemy holding the Lego arm), -1 = none
         public int brickCD;              // frames before the Lego man's bricks can hurt this fighter again
         public int tetherLedge = -1;     // grappling hook: the ledge it's hooked to (-1 = none)
@@ -232,6 +233,7 @@ namespace BrawlCircuit.Sim
         public bool djumpBack;           // their last air jump went backward (the view flips them backward)
         public bool launching;           // results stats: a launch is carrying them (from launchX / launchY)
         public double launchX, launchY, statPercent; // ...where it started; their percent as of last tick (healing)
+        public int ultAge, teamBoost; // ticks since their ultimate began (0: none lately), and left of a TEAM ULTIMATE's extra power (TeamSuper.cs)
         public int surgeHold;    // frames left in which what they hit doesn't fill the Surge Meter (just spent)
         public double statDealt; // the damage they'd dealt as of last tick (the Surge Meter)
         public int lastLandedInstance = int.MinValue; // ...the attack that last counted as landed (each attack counts once)

@@ -16,7 +16,57 @@ namespace BrawlCircuit.Tests
             yield return ("first lesson: a skipped step moves on, a fall doesn't end it", LessonSkips);
             yield return ("home-run: the bag stays in till a hard hit, then flies, stops and ends the match", HomeRunFlies);
             yield return ("arcade: every fighter's ladder is dealt right, at every difficulty", LadderDealt);
+            yield return ("replay: a four player match with hazards comes back from its file the same to the end", ReplaySame);
+            yield return ("replay: a damaged file is refused, not half played", ReplayDamaged);
+            yield return ("story: every chapter names real fighters and stages, its words fit, and it can be played to an end", StoryPlays);
             yield return ("arcade: computers can play every stop to an end; the champion's health goes down", LadderPlays);
+        }
+
+        static Replay Recorded(out SimWorld w)
+        {
+            var cfg = new WorldConfig { stageId = "canopy", seed = 41, stocks = 2, hazards = true, surge = true, supers = true, launchRate = 1.1 };
+            foreach (var id in new[] { "darwin", "duddud", "briggs", "kroakus" }) cfg.players.Add(new PlayerConfig { charId = id });
+            var r = new Replay { cfg = cfg, data = 7, when = 12345 };
+            for (int i = 0; i < 4; i++) { r.tags.Add(i == 0 ? "ONE" : ""); r.controls.Add("cpu"); r.skins.Add(i); r.levels.Add(7); }
+            w = SimWorld.Create(cfg);
+            var cpus = new List<CpuController>();
+            for (int i = 0; i < 4; i++) cpus.Add(new CpuController(i, 7, 5u + (uint)i));
+            for (int t = 0; t < 60 * 90 && w.phase != "gameover"; t++)
+            {
+                var inputs = new InputFrame[4];
+                for (int i = 0; i < 4; i++) inputs[i] = Replay.Rounded(cpus[i].Think(w));
+                r.Add(inputs);
+                w.Step(inputs);
+                r.After(w);
+            }
+            r.end = WorldHash.Of(w);
+            return r;
+        }
+
+        static string ReplaySame()
+        {
+            var r = Recorded(out _);
+            var file = r.Bytes();
+            var b = Replay.Read(file);
+            if (b == null) return "its own file isn't read";
+            if (b.ticks.Count != r.ticks.Count || b.kos.Count != r.kos.Count || b.tags[0] != "ONE" || b.skins[3] != 3 || b.when != r.when) return "something was lost in the file";
+            if (r.kos.Count == 0) return "no knockout in the whole match";
+            var w = SimWorld.Create(b.cfg);
+            foreach (var i in b.ticks) w.Step(i);
+            if (WorldHash.Of(w) != r.end) return "it ended differently";
+            var head = Replay.Read(file, true);
+            if (head == null || head.Length != r.ticks.Count || head.ticks.Count != 0) return "the list's short reading is wrong";
+            return file.Length > 200000 ? "the file is " + file.Length + " bytes" : null;
+        }
+
+        static string ReplayDamaged()
+        {
+            var file = Recorded(out _).Bytes();
+            var cut = new byte[file.Length / 2];
+            Array.Copy(file, cut, cut.Length);
+            if (Replay.Read(cut) != null) return "half a file was read";
+            file[0] = (byte)'X';
+            return Replay.Read(file) != null || Replay.Read(new byte[2]) != null ? "something that isn't a replay was read" : null;
         }
 
         static SimWorld Start(ModeRun run, string you, string foe)
@@ -187,6 +237,34 @@ namespace BrawlCircuit.Tests
                     if (r.won) r.Climb(); else { r.Again(); if (r.tries > 12) break; }
                 }
                 Console.WriteLine("  arcade, " + id + " " + ArcadeRun.Levels[d] + ":" + line + ", score " + r.score);
+            }
+            return bad.Count == 0 ? null : string.Join("; ", bad);
+        }
+
+        static string StoryPlays()
+        {
+            var bad = new List<string>();
+            if (Story.Chapters.Count < 10) return "only " + Story.Chapters.Count + " chapters were read";
+            for (int i = 0; i < Story.Chapters.Count; i++)
+            {
+                var c = Story.Chapters[i];
+                if (!GameData.StageOrder.Contains(c.stage)) bad.Add(c.id + ": no stage " + c.stage);
+                foreach (var s in c.seats) if (!GameData.CharacterOrder.Contains(s.charId)) bad.Add(c.id + ": nobody called " + s.charId);
+                foreach (var l in c.before) if (!GameData.CharacterOrder.Contains(l.who) || l.words.Length > 150) bad.Add(c.id + ": " + l.who + ", " + l.words.Length + " letters");
+                foreach (var l in c.after) if (!GameData.CharacterOrder.Contains(l.who) || l.words.Length > 150) bad.Add(c.id + ": " + l.who + ", " + l.words.Length + " letters");
+                if (c.before.Count == 0 || c.after.Count == 0 || !c.seats.Exists(s => s.team == 1)) bad.Add(c.id + ": something's missing");
+                if (bad.Count > 0) continue;
+                string line = "";
+                for (int d = 0; d < 3; d++)
+                {
+                    var r = new StoryRun(i, d);
+                    var w = Play(r, r.seats, c.stage, (uint)(20 + i), 7, 60 * 60 * 8);
+                    if (w.phase == "playing") { bad.Add(c.id + ": never ends"); break; }
+                    r.Ended(w);
+                    line += " " + ArcadeRun.Levels[d].ToLowerInvariant() + (r.won ? " won " : " lost ") + w.playedTicks / 60 + "s";
+                    if (c.Boss && r.won && w.fighters[w.fighters.Count - 1].hp > 0) bad.Add(c.id + ": the boss went out with health left");
+                }
+                Console.WriteLine("  story " + (i + 1) + " " + c.name + ":" + line);
             }
             return bad.Count == 0 ? null : string.Join("; ", bad);
         }

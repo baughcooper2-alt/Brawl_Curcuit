@@ -204,7 +204,7 @@ namespace BrawlCircuit
                 var spec = GameData.Character(who).breaker;
                 var old = GUI.color;
                 GUI.color = new Color(1, 1, 1, Mathf.Clamp01((world.breakerFrames - f) / 6f));
-                DrawBreakerCall(who, f, w, h, spec?.name);
+                DrawBreakerCall(who, f, w, h, world.breakerMate >= 0 ? "Team Ultimate" : spec?.name, world.breakerMate >= 0 ? world.fighters[world.breakerMate] : null);
                 GUI.color = old;
                 return;
             }
@@ -340,10 +340,10 @@ namespace BrawlCircuit
             return t;
         }
 
-        void DrawBreakerCall(Fighter who, int f, float w, float h, string own = null)
+        void DrawBreakerCall(Fighter who, int f, float w, float h, string own = null, Fighter mate = null)
         {
             bool calm = game.reducedMotion;
-            var pc = PortColor(who.player);
+            var pc = game.world.teams ? TeamColor(who.team) : PortColor(who.player);
             float left = Mathf.Clamp01((game.world.breakerFrames - f) / 6f), k = calm ? 1 : EaseOutCubic(Mathf.Clamp01(f / 7f));
             // the edges close in
             float bar = h * 0.09f * k * left;
@@ -366,12 +366,15 @@ namespace BrawlCircuit
             var pic = HubPortrait(who.baseChar ?? who.charId);
             float ps = h * 0.27f, pk = calm ? 1 : EaseOutBack(Mathf.Clamp01((f - 3) / 9f));
             if (pic != null) HTex(new Rect(Mathf.Lerp(-ps, w * 0.07f, pk), cy + bh / 2 - ps, ps, ps), pic, Color.white, ScaleMode.ScaleToFit);
+            // (a team's: the other of them at the far end, looking back in)
+            var other = mate != null ? HubPortrait(mate.baseChar ?? mate.charId) : null;
+            if (other != null) GUI.DrawTextureWithTexCoords(new Rect(Mathf.Lerp(w, w * 0.93f - ps, pk), cy + bh / 2 - ps, ps, ps), other, new Rect(1, 0, -1, 1));
             float nk = calm ? 1 : Mathf.Clamp01((f - 6) / 6f);
             if (nk <= 0) return;
             float drift = calm ? 0 : (f - 12) * w * 0.0004f;
-            var name = new Rect(w * 0.07f + ps + w * 0.015f + drift, cy - bh * 0.46f, w * 0.88f - ps - w * 0.07f, bh * 0.92f);
+            var name = new Rect(w * 0.07f + ps + w * 0.015f + drift, cy - bh * 0.46f, w * 0.88f - ps * (mate != null ? 2 : 1) - w * 0.07f, bh * 0.92f);
             ScaledAbout(new Vector2(name.x + name.width * 0.35f, cy), Mathf.Lerp(2.1f, 1, nk * nk), () =>
-                FitText(name, (own ?? "CIRCUIT BREAKER").ToUpperInvariant(), bh * 0.92f, new Color(HGold.r, HGold.g, HGold.b, nk), TextAnchor.MiddleLeft));
+                FitText(name, (own ?? "CIRCUIT BREAKER").ToUpperInvariant(), bh * 0.92f, new Color(HGold.r, HGold.g, HGold.b, nk), mate != null ? TextAnchor.MiddleCenter : TextAnchor.MiddleLeft));
             // it lands: a flash along the band
             float hit = (f - 12) / 9f;
             if (!calm && hit >= 0 && hit < 1) Slant(band, CardLean, new Color(1, 1, 1, 0.7f * (1 - hit) * (1 - hit)));

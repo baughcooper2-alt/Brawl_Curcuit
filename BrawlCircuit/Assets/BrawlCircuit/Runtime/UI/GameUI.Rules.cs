@@ -98,7 +98,7 @@ namespace BrawlCircuit
             rulesName ??= new GUIStyle(GUI.skin.textField) { fontSize = 18, alignment = TextAnchor.MiddleLeft };
             settingsHead ??= new GUIStyle(title) { fontSize = 40, fontStyle = FontStyle.Italic, alignment = TextAnchor.MiddleLeft };
 
-            var r = new Rect(w / 2 - 330, h / 2 - 346, 660, 672);
+            var r = new Rect(w / 2 - 330, h / 2 - 356, 660, 708);
             var nameR = new Rect(r.x + 98, r.y + 150, 250, 34);
             // a click anywhere off the NAME box: done typing (before any button takes the click)
             if (rulesTyping && e.type == EventType.MouseDown && !nameR.Contains(e.mousePosition)) GUI.FocusControl(null);
@@ -173,6 +173,9 @@ namespace BrawlCircuit
             y += 42;
             hover = RuleRow(new Rect(x, y, rw, 38), "HAZARDS", rules.hazards ? "ON" : "OFF", true, (d, wrap) => rules.hazards = !rules.hazards,
                             "Every so often the stage strikes: a drone, a falling crate, a wave. A warning always comes first.") ?? hover;
+            y += 42;
+            hover = RuleRow(new Rect(x, y, rw, 38), "ITEMS", MatchRules.ItemNames[rules.items], true, (d, wrap) => rules.items = Step(rules.items, d, 0, MatchRules.ItemNames.Length - 1, wrap),
+                            "Things drop in to eat, wear or throw. Attack picks one up and throws it, Grab puts it down.") ?? hover;
             y += 46;
             GUI.Label(new Rect(x, y, rw, r.yMax - y - 8), hover ?? "Point at a rule to see what it does. Changes are kept, and the next match plays by them.", rulesHelp);
             Hints(r.yMax + 14, w / 2, ("A", "Change"), ("◄ ►", "Change"), ("D-PAD", "Move"), ("B", "Back"));

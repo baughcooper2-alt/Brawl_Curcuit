@@ -592,6 +592,7 @@ namespace BrawlCircuit.Sim
             bool last = me.stocks <= 1 && me.percent > 80; // (about to go out with it unspent)
             if (bars < superPlan && !last) return false;
             if (!me.grounded || !CanAct(me)) return false;
+            if (bars == 3 && w.TeamOpen(me) != null) { superPlan = 0; return true; } // (a teammate's going: with them)
             string id = bars == 3 ? "breaker" : bars == 2 ? "super2" : "super1";
             if (!def.cpu.TryGetValue(id, out var u)) return false;
             double dx = foeX[6] - me.x, adx = Math.Abs(dx);
@@ -638,6 +639,7 @@ namespace BrawlCircuit.Sim
             foeWasOff = foeOff;
 
             if (Defend(w, me, def, out var answer)) { thinkIn = sk.think / 2; return answer; }
+            if (w.stageItems.Count > 0 && ItemPlay(w, me, opp, def, foeOff, out var fetch)) return fetch;
             if (SuperTime(w, me, opp, seen, def, stuck)) { queue = Repeat(new F(), 6); return new F(0, 0, Btn.Super); }
 
             var s = me.state;
@@ -756,6 +758,67 @@ namespace BrawlCircuit.Sim
             if (!guarding && (me.x < l + 8 || me.x > r - 8)) return new F(me.x < (l + r) / 2 ? 1 : -1, 0);
             double dx = foeX[4] - me.x;
             return new F(Math.Abs(dx) < 4 ? 0 : Math.Sign(dx), 0);
+        }
+
+        // ---- What dropped in to pick up (StageItems.cs) -------------------------------------------------------------------------
+        readonly Dictionary<int, bool> wanted = new Dictionary<int, bool>(); // the items it has noticed, or paid no mind to
+        int carried;    // how long it has carried this one
+
+        // Going to fetch one, picking it up, throwing it. False: nothing worth it now, so the fight goes on.
+        bool ItemPlay(SimWorld w, Fighter me, Fighter opp, CharacterDef def, bool foeOff, out F f)
+        {
+            f = new F();
+            double dx = foeX[6] - me.x, adx = Math.Abs(dx), dy = foeY[6] - me.y;
+            int dir = dx >= 0 ? 1 : -1;
+            if (me.carry >= 0)
+            {
+                carried++;
+                var mine = w.Carried(me);
+                if (mine == null) return false;
+                bool boom = StageItems.All[mine.kind].id == "boom", free = me.state == FState.AIR;
+                if (!CanAct(me) && !free) return false;
+                if (foeOff && carried < 240) { f = Steer(w, me, opp, def); return true; }
+                // far enough off for the blast, near enough to hit, about level (or straight above)
+                double near = boom ? 36 : 10, far = 62 + level * 4;
+                bool level0 = Math.Abs(dy) < 15 && adx > near && adx < far, above = adx < 9 && dy > 18 && dy < 70;
+                if ((level0 || above || carried > 420) && rng.Chance(0.04 + level * 0.05))
+                {
+                    carried = 0;
+                    queue = Repeat(new F(above ? 0 : dir, above ? 1 : 0), 8);
+                    f = new F(above ? 0 : dir * 0.6, above ? 0.6 : 0, Btn.Attack);
+                    return true;
+                }
+                goal = boom && adx < near + 6 ? "back" : "in";
+                goalFor = 20;
+                f = Steer(w, me, opp, def);
+                return true;
+            }
+            carried = 0;
+            if (!CanAct(me) || opp != null && adx < 22 && Math.Abs(dy) < 20) return false; // (someone's on them: that first)
+            Bounds(w, out double l, out double r, out double _);
+            StageItem best = null;
+            double least = 40 + level * 12;
+            foreach (var it in w.stageItems)
+            {
+                if (it.holder >= 0 || it.flying || it.x < l || it.x > r) continue;
+                if (!wanted.TryGetValue(it.uid, out bool wants)) wanted[it.uid] = wants = rng.Chance(0.35 + level * 0.06);
+                if (!wants || Math.Abs(it.y - me.y) > (it.chute ? 60 : 12)) continue;
+                string id = StageItems.All[it.kind].id;
+                if (id == "snack" && me.percent < 20 || (id == "cell" || id == "bolt") && w.SurgeReady(me)) continue;
+                double d = Math.Abs(it.x - me.x) - (id == "bolt" ? 80 : 0);
+                if (Math.Abs(it.x - opp.x) + 18 < Math.Abs(it.x - me.x) && !foeOff) continue; // (they'll have it first)
+                if (d < least) { least = d; best = it; }
+            }
+            if (best == null) return false;
+            double to = best.x - me.x;
+            if (StageItems.All[best.kind].carried && Math.Abs(to) < def.ecbW / 2 + 9 && best.y < me.y + 10)
+            {
+                queue = Repeat(new F(), 5);
+                f = new F(0, 0, Btn.Attack);
+                return true;
+            }
+            f = Math.Abs(to) < 3 ? new F() : new F(Math.Sign(to) * (Math.Abs(to) > 20 ? 1 : 0.6), 0);
+            return true;
         }
 
         // Carrying out where it decided to be.

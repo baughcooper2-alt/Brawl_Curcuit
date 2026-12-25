@@ -27,6 +27,7 @@
     <Compile Include="../BrawlCircuit/Assets/BrawlCircuit/Tests/Editor/LayoutChecks.cs" />
     <Compile Include="../BrawlCircuit/Assets/BrawlCircuit/Tests/Editor/EchoKitChecks.cs" />
     <Compile Include="../BrawlCircuit/Assets/BrawlCircuit/Tests/Editor/MenuNavChecks.cs" />
+    <Compile Include="../BrawlCircuit/Assets/BrawlCircuit/Tests/Editor/ItemChecks.cs" />
     <Compile Include="../BrawlCircuit/Assets/BrawlCircuit/Tests/Editor/RecipeChecks.cs" />
     <Compile Include="Program.cs" />
   </ItemGroup>

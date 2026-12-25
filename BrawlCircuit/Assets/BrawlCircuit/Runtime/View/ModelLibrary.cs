@@ -110,9 +110,13 @@ namespace BrawlCircuit.View
         // Stark this profile's): their part skins both put on his model
         public string skinProfile2;
 
+        // A copy made of static (Story): any fighter, in no palette of theirs; never on the select screen.
+        public const int CopySkin = 98;
+        static readonly SkinProfile Copy = new SkinProfile { name = "Static", table = SkinTable.Static, swatch = new Color(0.62f, 0.30f, 1f) };
+
         // Which skin altIndex picks (null: its own look).
         // (altIndex's hundreds: the pick from skinProfile2's skins, Iron Man's Tony)
-        public SkinProfile SkinAt(int altIndex) => altIndex % 100 > 0 && skins.Count > 0 ? skins[(altIndex % 100 - 1) % skins.Count] : null;
+        public SkinProfile SkinAt(int altIndex) => altIndex == CopySkin ? Copy : altIndex % 100 > 0 && skins.Count > 0 ? skins[(altIndex % 100 - 1) % skins.Count] : null;
         public string SkinName(int altIndex) => SkinAt(altIndex)?.name ?? skinDefault;
     }
 

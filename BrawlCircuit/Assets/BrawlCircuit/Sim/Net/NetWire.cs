@@ -217,7 +217,7 @@ namespace BrawlCircuit.Sim
         public uint seed;
         public string stageId = "", layout = "";
         public bool battlefield, platforms, flat, hazards;
-        public int stocks = 3, timeLimit;
+        public int stocks = 3, timeLimit, items;
         public bool timeBattle, surge, supers;
         public double surgeRate = 1, launchRate = 1;
         public int movement; // the GAME RULES' MOVEMENT preset (MovementFeel)
@@ -241,6 +241,7 @@ namespace BrawlCircuit.Sim
             w.Bool(flat);
             w.Str(layout);
             w.Bool(hazards);
+            w.U8(items);
             w.U8(stocks);
             w.Bool(timeBattle);
             w.I32(timeLimit);
@@ -264,7 +265,7 @@ namespace BrawlCircuit.Sim
         {
             var s = new NetSetup
             {
-                match = r.U16(), delay = r.U8(), seed = r.U32(), stageId = r.Str(), battlefield = r.Bool(), platforms = r.Bool(), flat = r.Bool(), layout = r.Str(), hazards = r.Bool(),
+                match = r.U16(), delay = r.U8(), seed = r.U32(), stageId = r.Str(), battlefield = r.Bool(), platforms = r.Bool(), flat = r.Bool(), layout = r.Str(), hazards = r.Bool(), items = r.U8(),
                 stocks = r.U8(), timeBattle = r.Bool(), timeLimit = r.I32(), surge = r.Bool(), surgeRate = r.F64(), launchRate = r.F64(),
                 movement = r.U8(), supers = r.Bool(),
             };
@@ -279,7 +280,7 @@ namespace BrawlCircuit.Sim
         {
             var cfg = new WorldConfig
             {
-                stageId = stageId, seed = seed, stocks = stocks, platforms = platforms, battlefield = battlefield, flat = flat, layout = layout, hazards = hazards,
+                stageId = stageId, seed = seed, stocks = stocks, platforms = platforms, battlefield = battlefield, flat = flat, layout = layout, hazards = hazards, items = items,
                 timeBattle = timeBattle, timeLimit = timeLimit, surge = surge, surgeRate = surgeRate, launchRate = launchRate,
                 movement = movement, supers = supers,
             };

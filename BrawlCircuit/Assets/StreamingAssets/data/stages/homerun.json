@@ -66,111 +66,117 @@
     }
   ],
   "theme": {
-    "sky": 726576,
-    "fog": 1319231,
-    "deck": 2768754,
-    "trim": 3070207,
-    "platform": 1846613
+    "sky": 658466,
+    "fog": 1316926,
+    "deck": 6447484,
+    "trim": 12084479,
+    "platform": 6977728
   },
   "scenery": {
+    "_about": "tools/stages/places/homerun.py: the pad at the game's size, the grass at y -30, 100 m a stretch (6 units a metre).",
     "model": "homerun",
     "ownPlatforms": true,
-    "far": 3000,
+    "far": 5200,
     "toon": 0,
-    "shade": 0.8,
-    "mist": "#14213f",
+    "shade": 0.86,
+    "materialDetail": 1.0,
+    "compressTextures": true,
+    "mist": "#141a3c",
     "mistY": [
-      -200,
-      -420
+      -255.0,
+      -475.0
     ],
     "haze": [
-      300,
-      2000,
-      0.3
+      700,
+      4200,
+      0.22
     ],
-    "glow": [
-      1.0,
-      1.0,
-      1.0
-    ],
+    "sky": {
+      "file": "arena_v2_sky",
+      "cover": true,
+      "z": 4200
+    },
+    "crowd": {
+      "sheet": "fans-{0}.png",
+      "spec": "fans.json"
+    },
     "receiveShadows": [
-      "Deck_",
-      "Plat_",
-      "Pillar_"
+      "MainDeck",
+      "Field"
     ],
     "castShadows": [
-      "Plat_"
-    ]
+      "MainDeck"
+    ],
+    "glassAlpha": 0.22
   },
   "look": {
-    "_about": "Navy and cyan test set: a cool key from the front right, a cyan fill and rim from the left, deep-navy shade, a polished deck, haze and height fog so the pillars and wall fall back, a cyan glow band low behind the deck, bloom only on the neon.",
     "key": {
-      "color": "#eef3ff",
-      "intensity": 0.9,
-      "pitch": 58,
-      "yaw": -20
+      "color": "#ffeeda",
+      "intensity": 1.02,
+      "pitch": 52,
+      "yaw": -18
     },
     "fill": {
-      "color": "#5ab8e6",
-      "intensity": 0.12,
+      "color": "#6f8cff",
+      "intensity": 0.2,
       "dir": [
         -0.7,
-        0.15,
+        0.2,
         -0.6
       ]
     },
     "ambient": {
-      "sky": "#3c4a66",
-      "equator": "#262f45",
-      "ground": "#141a2a"
+      "sky": "#5c6690",
+      "equator": "#40425f",
+      "ground": "#2a2432"
     },
     "rim": {
-      "color": "#46e8ff",
+      "color": "#5ae6ff",
       "amount": 1.0,
       "side": -0.6
     },
     "shadows": {
-      "strength": 0.85,
-      "color": "#0a1a44",
+      "strength": 0.82,
+      "color": "#0b1840",
       "tint": 0.5,
       "contact": 0.75,
       "contactSize": 1.05
     },
     "set": {
       "shade": 0.85,
-      "gloss": 0.22
+      "gloss": 0.2
     },
     "fog": {
-      "color": "#142542",
-      "near": 90,
-      "far": 700,
-      "amount": 0.35,
-      "heightTop": -25,
-      "heightBottom": -230,
-      "heightAmount": 0.65,
-      "glow": "#22c8ff",
-      "glowY": -70,
-      "glowWidth": 60,
-      "glowAmount": 0.14
+      "color": "#2a2c5c",
+      "near": 700,
+      "far": 3600,
+      "amount": 0.32,
+      "heightTop": -130.0,
+      "heightBottom": -315.0,
+      "heightAmount": 0.5,
+      "glow": "#ffb070",
+      "glowY": 60.0,
+      "glowWidth": 170,
+      "glowAmount": 0.05
     },
     "bloom": {
-      "threshold": 0.84,
-      "knee": 0.14,
-      "intensity": 0.6,
-      "tint": "#b0f0ff"
+      "threshold": 0.86,
+      "knee": 0.12,
+      "intensity": 0.55,
+      "tint": "#c8f4ff"
     },
     "grade": {
-      "contrast": 1.07,
-      "saturation": 1.0,
-      "warmth": -0.04,
-      "vignette": 0.15,
-      "shadows": "#0c1c44",
-      "highlights": "#fff4e8",
-      "tone": 0.06,
+      "contrast": 1.06,
+      "saturation": 1.03,
+      "warmth": 0.0,
+      "vignette": 0.14,
+      "shadows": "#0c1a44",
+      "highlights": "#fff2e2",
+      "tone": 0.08,
       "lift": [
         0.0,
-        0.004,
-        0.016
+        0.003,
+        0.012
       ],
       "gamma": [
         1.0,
@@ -180,12 +186,23 @@
       "gain": [
         1.0,
         1.0,
-        1.02
+        1.0
       ]
     },
+    "back": {
+      "near": 90,
+      "far": 320,
+      "saturation": 0.74,
+      "contrast": 0.74,
+      "dim": 0.86,
+      "tone": "#33386a",
+      "crowd": 0.8,
+      "soft": 0.7,
+      "sky": 0.9
+    },
     "bounce": {
-      "color": "#3f62e0",
-      "amount": 0.35,
+      "color": "#7f86d8",
+      "amount": 0.42,
       "height": 40
     }
   }

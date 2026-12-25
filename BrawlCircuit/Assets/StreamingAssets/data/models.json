@@ -858,6 +858,15 @@
         }
       ],
       "skinDefault": "Original"
+    },
+    "bag": {
+      "file": "assets/models/bag.glb",
+      "rig": "bag",
+      "fit": 1,
+      "look": "painted",
+      "tintAmt": 0,
+      "rimAmt": 0.8,
+      "credit": "Original Brawl Circuit prop (tools/stages/homerun_bag.py)"
     }
   },
   "rigs": {
@@ -3259,6 +3268,12 @@
           0.3
         ]
       }
+    },
+    "bag": {
+      "anims": null,
+      "rootBone": null,
+      "states": {},
+      "moves": {}
     }
   }
 }

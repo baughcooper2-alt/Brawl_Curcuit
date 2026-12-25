@@ -1,10 +1,11 @@
 // =============================================================================
 // GameUI.HubPages.cs - the main menu's mode pages in the broadcast look: home's fighter on their podium on the left, the
 // modes on the right, the one that can be played on the big gold tile.
-//   PLAY       BRAWL (the character select) / STORY (coming soon)
+//   PLAY       BRAWL (the character select) / STORY (GameUI.Story.cs)
 //   ONLINE     two tabs: FIND MATCH (SOLO / TEAMS / SQUADS / TEAM SQUADS; online play is coming soon, and is marked so)
 //              and PREFERRED RULES (GameUI.RulesPanel.cs)
-//   GAME MODES  DUMMY MODE (the character select, then a match against a standing dummy) / ARCADE and HOME-RUN (coming soon)
+//   GAME MODES  DUMMY MODE (the character select, then a match against a standing dummy) / HOW TO PLAY (GameUI.Lesson.cs) /
+//              ARCADE and HOME-RUN (GameUI.Arcade.cs)
 // CUSTOMIZE is GameUI.Custom.cs, SETTINGS GameUI.Settings.cs, STATS GameUI.StatsPage.cs, button mapping GameUI.Controls.cs.
 // =============================================================================
 using System.Collections.Generic;
@@ -76,7 +77,7 @@ namespace BrawlCircuit
         {
             PageShade();
             if (HeroTile("brawl", "BRAWL", 170, "darwin", "duddud")) OpenPick(false, Screen.HubPlay);
-            if (SoonTile("story", "story", "STORY")) Soon("Story mode");
+            if (ModeTile("story", "story", "STORY")) { story = null; talk = null; storyLit = -1; HubGo(Screen.HubStory); StoryView(); }
         }
 
         void DrawHubTraining()
@@ -84,8 +85,8 @@ namespace BrawlCircuit
             PageShade();
             if (HeroTile("dummy", "DUMMY MODE", 130, "kaiser")) OpenPick(true, Screen.HubTraining);
             if (ModeTile("lesson", "dummy-mode", "HOW TO PLAY", 0, 3)) StartLesson();
-            if (SoonTile("arcade", "arcade", "ARCADE", 1, 3)) Soon("Arcade");
-            if (SoonTile("homerun", "home-run", "HOME-RUN", 2, 3)) Soon("Home-Run");
+            if (ModeTile("arcade", "arcade", "ARCADE", 1, 3)) HubGo(Screen.HubArcade);
+            if (ModeTile("homerun", "home-run", "HOME-RUN", 2, 3)) HubGo(Screen.HubHomeRun);
         }
 
         int onlineMode;

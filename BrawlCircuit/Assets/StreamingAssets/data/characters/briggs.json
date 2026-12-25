@@ -87,6 +87,7 @@
       "crash": "cartCrash",
       "shot": "mineCart",
       "frames": 150,
+      "air": 14,
       "speed": 2.55,
       "accel": 0.075,
       "jump": 2.35

@@ -172,7 +172,7 @@ BRIGGS = dict(
         # neutral special: out of the floor at `ready`; pushed up to `hold` frames at `push`; its near side stays `gap` ahead of him; grows to `size` x after `grow` units; let go at from..to
         boulder=dict(ready=16, hold=80, shot='boulder', move='boulderPush', off='boulderOff', push=0.62, gap=6.2, size=2.4, power=2.0, grow=150, slow=1.45, fast=2.35),
         # side special: he's in it at `ready`; steers it for `frames`; out of it, it goes on by itself
-        cart=dict(ready=24, move='cartRide', out='cartOut', crash='cartCrash', shot='mineCart', frames=150, speed=2.55, accel=0.075, jump=2.35),
+        cart=dict(ready=24, move='cartRide', out='cartOut', crash='cartCrash', shot='mineCart', frames=150, air=14, speed=2.55, accel=0.075, jump=2.35),
         # down special: gone at `ready`; along the floor for up to `frames`
         burrow=dict(ready=16, land=8, move='burrowRun', out='burrowOut', dive='burrowDive', landMove='burrowLand', frames=100, min=12, speed=1.75),
         # up throw: in the crate for base + perPercent x their damage (at most `max` frames); a hit of `armor` or less doesn't make him drop them

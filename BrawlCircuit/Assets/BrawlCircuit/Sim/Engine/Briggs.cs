@@ -4,7 +4,8 @@
 //   * The boulder (neutral special): torn out of the floor and pushed along for as long as it's held; let go, it rolls on by itself.
 //     It gets bigger, harder and (let go) faster with every step of floor it covers, pushed or not. One of them at a time.
 //   * The minecart (side special): up out of the floor and he's in it. The stick speeds it up, brakes it and turns it round; jump,
-//     special, or the end of the ride, and he's out of it with the cart going on alone. Into a wall, it's a wreck.
+//     special, or the end of the ride, and he's out of it with the cart going on alone. Off the edge of the arena he hops out by himself.
+//     Into a wall, it's a wreck.
 //   * The burrow (down special): under the floor he stands on, out of reach, along it with the stick, and up out of it claws first when
 //     he lets go (or can't stay down any longer). In the air he dives, and goes under where he lands.
 //   * The crate (up throw: Actions.Carry does the walking about): whoever's in it stays in longer the more damage they've taken, and
@@ -140,6 +141,8 @@ namespace BrawlCircuit.Sim
             f.driftMult = 0;
             f.noFriction = true;
             if (f.stateFrame >= 40) f.stateFrame = 1;
+            // Off the edge of the arena with nothing under him, the ride's nearly over: he hops out in time to get back.
+            if (!f.grounded && !FloorUnder(f)) f.loopFrames = Math.Max(f.loopFrames, c.frames - c.air);
             bool jump = f.Consume(BI.Jump), done = ++f.loopFrames >= c.frames;
             if (jump || done || (f.loopFrames > 6 && f.Consume(BI.Special)))
             {
@@ -159,6 +162,13 @@ namespace BrawlCircuit.Sim
                     events.Add(new SimEvent { type = "cartTurn", port = f.port, x = f.x, y = f.y, dir = f.facing });
                 }
             }
+            else if (back) f.vx = SimMath.Approach(f.vx, 0, c.accel);
+            return false;
+        }
+
+        bool FloorUnder(Fighter f)
+        {
+            foreach (var s in Stage.solids) if (f.x > s.x1 && f.x < s.x2 && f.y >= s.y2 - 1) return true;
             return false;
         }
 

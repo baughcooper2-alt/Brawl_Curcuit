@@ -1548,7 +1548,7 @@ namespace BrawlCircuit.Sim
                 },
                 cart = new CartSpec
                 {
-                    ready = Json.Int(c, "ready"), frames = Json.Int(c, "frames"), move = Json.Str(c, "move"), outMove = Json.Str(c, "out"), crash = Json.Str(c, "crash"), shot = Json.Str(c, "shot"),
+                    ready = Json.Int(c, "ready"), frames = Json.Int(c, "frames"), air = Json.Int(c, "air", 14), move = Json.Str(c, "move"), outMove = Json.Str(c, "out"), crash = Json.Str(c, "crash"), shot = Json.Str(c, "shot"),
                     speed = Json.Num(c, "speed"), accel = Json.Num(c, "accel"), jump = Json.Num(c, "jump"),
                 },
                 burrow = new BurrowSpec
@@ -1565,7 +1565,7 @@ namespace BrawlCircuit.Sim
     // Neutral special: out of the floor at `ready`; pushed at `push` for up to `hold` frames, its near side `gap` ahead of him; `size` x as big and `power` x
     // as hard after `grow` units of floor; let go, it rolls at slow..fast by how big it is.
     public class BoulderSpec { public int ready, hold; public double push, gap, size, power, grow, slow, fast; public string shot, move, off; }
-    public class CartSpec { public int ready, frames; public double speed, accel, jump; public string move, outMove, crash, shot; }
+    public class CartSpec { public int ready, frames, air; public double speed, accel, jump; public string move, outMove, crash, shot; }
     public class BurrowSpec { public int ready, land, frames, min; public double speed; public string move, outMove, dive, landMove; }
     // Up throw: they're in the crate for floor + perPercent x their damage (max at most); a hit of `armor` or less doesn't shake them out.
     public class CargoSpec { public string move; public int floor, max; public double perPercent, armor; }

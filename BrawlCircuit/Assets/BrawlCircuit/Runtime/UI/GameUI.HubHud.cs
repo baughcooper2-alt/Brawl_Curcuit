@@ -121,6 +121,21 @@ namespace BrawlCircuit
         static void Slant(Rect r, float lean, Color c) => Skewed(r, lean, () => HTex(r, Tex(Color.white), c));
 
         // --- the whole broadcast layer ---------------------------------------------------------------------------------
+        const float HudPanelFoot = 26; // (the panels' gap from the bottom of the screen)
+        static float HudPanelH(int shown, SimWorld world) => shown <= 2 ? WideH : world.surge ? SlimH : SlimOpenH;
+
+        // How much of the screen, up from the bottom (0..1), is under the fighters' panels: the camera keeps everyone above it
+        // (CameraRig.hudCover). None in the VFX arena, whose panels are along the top.
+        public float HudCover(SimWorld world)
+        {
+            if (world == null || game.arena != null) return 0;
+            int shown = 0;
+            foreach (var f in world.fighters) if (!f.duoSecond) shown++;
+            if (shown == 0) return 0;
+            float sw = UnityEngine.Screen.width, sh = Mathf.Max(1, UnityEngine.Screen.height), k = Mathf.Min(sw / HW, sh / HH); // (HubCanvas)
+            return ((sh - HH * k) / 2 + (HudPanelH(shown, world) + HudPanelFoot) * k) / sh;
+        }
+
         void DrawBroadcastHud(SimWorld world)
         {
             var keep = GUI.matrix;
@@ -144,8 +159,8 @@ namespace BrawlCircuit
             BoardClock(net, look, teams ? "DUOS" : who.Count > 2 ? "FREE FOR ALL" : who.Count == 2 ? "SOLO" : "", world);
 
             bool wide = who.Count <= 2;
-            float w = wide ? world.surge ? WideW : WideOpenW : SlimW, h = wide ? WideH : world.surge ? SlimH : SlimOpenH;
-            float gap = wide ? world.surge ? 32 : 60 : 18, y = HH - h - 26;
+            float w = wide ? world.surge ? WideW : WideOpenW : SlimW, h = HudPanelH(who.Count, world);
+            float gap = wide ? world.surge ? 32 : 60 : 18, y = HH - h - HudPanelFoot;
             float x = (HW - who.Count * w - (who.Count - 1) * gap) / 2;
             for (int s = 0; s < who.Count; s++, x += w + gap)
             {

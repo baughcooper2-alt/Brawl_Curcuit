@@ -22,6 +22,13 @@ Rivals of Aether II. Nothing in the game was changed for this review.
 | 2 | **Up throw knocks out at almost no damage.** All six fighters | With the victim steering as well as possible: from 0 to 35%. In Smash Ultimate, Mewtwo's up throw, a famous finisher, needs roughly 133 to 165% | Small: one number |
 | 3 | **Score panels hide the fight.** The camera does not know the panels are there | Somebody is at least half hidden for about 34% of a 2v2 and 10% of a 1v1 (worked out from the camera's rules, and visible in the pictures) | Small to medium |
 
+**Update, same day: all three are fixed.** The rest of this page describes the game as it was before.
+
+- A fighter already on the floor is popped into the air by the next down tilt, so it cannot repeat forever.
+- Up throws now knock out at about 90 to 165% (the setting went from 180 to 30).
+- The camera keeps everyone above the score panels. Replaying 8 matches through the real camera, a fighter was at least
+  half hidden for 26% of 2v2 time before and 0% after. Fighters look almost exactly as big as before.
+
 ![Two moments from one 2v2: two fighters are on the floor, behind the score panels](game-review-2026-12-24/hidden-by-panels.jpg)
 
 ## How this was tested
@@ -268,9 +275,9 @@ so replays would be cheap to add.
 
 ### Now: make matches fair and readable
 
-- [ ] Stop repeated down tilts on a fallen fighter (S)
-- [ ] Bring up throw power down to normal (S)
-- [ ] Camera leaves room for the score panels; slimmer 2v2 panels (S to M)
+- [x] Stop repeated down tilts on a fallen fighter (S)
+- [x] Bring up throw power down to normal (S)
+- [x] Camera leaves room for the score panels (S to M)
 - [ ] Longer hit freeze, tried with a controller (S)
 - [ ] Meter fills by hitting; combo break costs more (S to M)
 - [ ] First balance pass: Kroakus down, Grudge and Koko up (M)

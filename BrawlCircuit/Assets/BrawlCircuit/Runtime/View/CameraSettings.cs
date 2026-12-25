@@ -37,6 +37,10 @@ namespace BrawlCircuit.View
         public float verticalOffset = 6f;
         [Tooltip("How far the fighters' middle moves up or down before the camera follows (units): hops don't bob it.")]
         public float verticalDeadzone = 7f;
+        [Tooltip("Floor kept in sight between the lowest fighter's feet and the top of the HUD's panels (units).")]
+        public float hudClearance = 5f;
+        [Tooltip("Room kept over the highest fighter's head when the HUD's panels take the bottom of the screen (units).")]
+        public float hudHeadroom = 14f;
 
         [Header("Zoom")]
         [Tooltip("Vertical field of view (degrees). Stage art is sized for 38.")]

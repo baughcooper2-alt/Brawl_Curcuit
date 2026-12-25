@@ -266,6 +266,8 @@ namespace BrawlCircuit.Sim
             (int)Math.Min(Mech.HITLAG_MAX, Math.Floor((d * Mech.HITLAG_PER_DMG + Mech.HITLAG_BASE
                 + Math.Max(0, d - Mech.HITLAG_HEAVY_FROM) * Mech.HITLAG_HEAVY_PER_DMG) * mult));
 
+        public static bool LyingDown(Fighter f) => f.state == FState.KNOCKDOWN || f.state == FState.DOWN_WAIT;
+
         // An up throw (its move "uthrow...", sending them up) sends them higher: UPTHROW_LIFT more knockback on top of a throw
         // with none, less and less as its own grows (none from UPTHROW_LIFT_FADE), and all of it UPTHROW_PER_PERCENT more for
         // each percent they have (up to UPTHROW_PERCENT_CAP): the higher their percent, the higher they soar. Only a throw that
@@ -638,8 +640,10 @@ namespace BrawlCircuit.Sim
                 return;
             }
 
-            // A trip (Jack's scabbard, the banana he drops): someone on the ground goes down flat instead of being launched
-            if (hb.trip && v.grounded && v.armorFrames == 0 && !armorHit && v.grabPartner < 0 && v.state != FState.FROZEN)
+            // A trip (Jack's scabbard, the banana he drops): someone on the ground goes down flat instead of being launched.
+            // Someone already down isn't tripped again: the hit's own launch pops them up off the floor, free to act. (Down tilts
+            // used to pin a fallen fighter there for good: they came round as fast as he lay there.)
+            if (hb.trip && v.grounded && !LyingDown(v) && v.armorFrames == 0 && !armorHit && v.grabPartner < 0 && v.state != FState.FROZEN)
             {
                 v.pendingLaunch = null;
                 v.hitstun = 0;

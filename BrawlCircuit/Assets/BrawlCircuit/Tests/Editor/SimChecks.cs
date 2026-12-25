@@ -830,6 +830,87 @@ namespace BrawlCircuit.Tests
             return a == b ? null : "two identical runs pushed differently";
         }
 
+        static SimWorld Pair(string p1, string p2, double gap, double percent = 0)
+        {
+            var cfg = new WorldConfig { stageId = "proving", seed = 1, stocks = 3, skipCountdown = true, movement = 4 }; // (SNAP, the game's own)
+            cfg.players.Add(new PlayerConfig { charId = p1 });
+            cfg.players.Add(new PlayerConfig { charId = p2 });
+            var w = SimWorld.Create(cfg);
+            Run(w, I(), 5);
+            var a = w.fighters[0];
+            var v = w.fighters[1];
+            a.x = a.prevX = 0;
+            v.x = v.prevX = gap;
+            a.y = a.prevY = v.y = v.prevY = 0;
+            a.facing = 1;
+            v.facing = -1;
+            a.grounded = v.grounded = true;
+            a.groundId = v.groundId = w.Stage.surfaces.FindIndex(q => q.solid);
+            v.percent = percent;
+            return w;
+        }
+
+        // A down tilt that trips can't keep someone on the floor: one who's already down is popped up by the next, not tripped
+        // again. (Darwin, Koko and Kaiser could each repeat it for good, whatever the one on the floor pressed.)
+        public static string NoTripLoop()
+        {
+            int trippers = 0;
+            foreach (var c in GameData.Characters)
+            {
+                var m = c.Value.Move("dtilt");
+                if (m == null || !m.hitboxes.Exists(h => h.trip)) continue;
+                trippers++;
+                bool popped = false;
+                foreach (double gap in new[] { 7.0, 9, 11 })
+                    for (int every = 1; every <= 4; every++)
+                    {
+                        var w = Pair(c.Key, "kaiser", gap);
+                        var v = w.fighters[1];
+                        for (int t = 0; t < 600; t++)
+                        {
+                            bool down = Combat.LyingDown(v);
+                            Run(w, I(0, -0.5, t % (every + 1) == 0 ? Btn.Attack : 0));
+                            foreach (var e in w.events)
+                            {
+                                if (e.port != v.port || !down) continue;
+                                if (e.type == "trip") return c.Key + "'s down tilt tripped someone already down (" + v.percent + "%)";
+                                if (e.type == "hit") popped = true;
+                            }
+                        }
+                    }
+                if (!popped) return c.Key + "'s down tilt never reached anyone lying down (the check needs new spacing)";
+            }
+            return trippers >= 4 ? null : "only " + trippers + " down tilts trip";
+        }
+
+        // Up throws finish worn-down fighters, not fresh ones: from the middle of the stage, with no steering, nobody is knocked
+        // out by one at 60%, and everyone but the heaviest is by 200%.
+        public static string UpThrowFinishes()
+        {
+            foreach (var id in new[] { "darwin", "duddud", "kaiser", "grudge", "echo", "kroakus" })
+            {
+                foreach (var (who, percent, dies) in new[] { ("echo", 60.0, false), ("kaiser", 60.0, false), ("darwin", 60.0, false), ("echo", 200.0, true), ("kaiser", 200.0, true) })
+                {
+                    bool thrown = false, ko = false;
+                    foreach (double gap in new[] { 11.0, 9, 14 })
+                    {
+                        if (thrown) break;
+                        var w = Pair(id, who, gap, percent);
+                        var a = w.fighters[0];
+                        for (int t = 0; t < 420 && !ko; t++)
+                        {
+                            Run(w, t == 0 ? I(0, 0, Btn.Grab) : a.state == FState.GRAB_HOLD && a.stateFrame > 3 ? I(0, 1) : I());
+                            if (a.state == FState.THROW) thrown = true;
+                            foreach (var e in w.events) if (e.type == "ko" && e.port == 1) ko = true;
+                        }
+                    }
+                    if (!thrown) return id + " never threw " + who;
+                    if (ko != dies) return id + "'s up throw " + (ko ? "knocks out " : "doesn't knock out ") + who + " at " + percent + "%";
+                }
+            }
+            return null;
+        }
+
         public static IEnumerable<(string, Func<string>)> All()
         {
             yield return ("jostle: running / walking into someone standing shoves them along", JostleRunAndWalk);
@@ -859,6 +940,8 @@ namespace BrawlCircuit.Tests
             yield return ("knockback formula", KnockbackFormula);
             yield return ("hitlag: longer on heavy hits", HeavyHitlag);
             yield return ("CPU: a high level punishes a whiffed smash", CpuPunishesWhiffs);
+            yield return ("down tilts: nobody already down is tripped again", NoTripLoop);
+            yield return ("up throws: no knockout at 60%, one by 200%", UpThrowFinishes);
             yield return ("walk speed curve by stick tilt", WalkCurve);
             yield return ("snapshot/restore replays identically", RollbackSnapshot);
             foreach (var c in RulesChecks.All()) yield return c;

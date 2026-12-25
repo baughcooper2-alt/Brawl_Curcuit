@@ -1478,6 +1478,7 @@ namespace BrawlCircuit
                     float entShake = sc.TakeShake();
                     if (entShake > 0) cameraRig.Shake(entShake, Vector2.up);
                 }
+            cameraRig.hudCover = ui != null && !Benchmark.hideHud ? ui.HudCover(world) : 0;
             cameraRig.Update(world, viewFrames, alpha);
             floorReflection?.Update(fighterViews);
             bubbles?.Update(world, viewRoot, cameraRig.cam);

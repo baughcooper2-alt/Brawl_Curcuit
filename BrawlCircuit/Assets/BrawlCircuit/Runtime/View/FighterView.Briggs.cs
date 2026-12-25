@@ -44,13 +44,15 @@ namespace BrawlCircuit.View
             }
         }
 
-        // Where the top of the crate is (stage space), and the way it opens.
+        // Where the top of the crate is (stage space), and the way it opens. Measured on the crate itself ("pack": its z runs up the
+        // crate): the rocks ("ore") sink to its floor when it's emptied, so they can't say which way is up.
+        static readonly Vector3 CrateRim = new Vector3(0, 0.135f, 0.15f);
         bool CrateMouth(out Vector3 at, out Vector3 up)
         {
             at = up = default;
-            if (!bones.TryGetValue("ore", out var ore) || !bones.TryGetValue("pack", out var pack)) return false;
-            up = (ToStage(ore.position) - ToStage(pack.position)).normalized;
-            at = ToStage(ore.position) + up * (float)def.height * 0.05f;
+            if (!bones.TryGetValue("pack", out var pack)) return false;
+            at = ToStage(pack.TransformPoint(CrateRim));
+            up = (at - ToStage(pack.TransformPoint(CrateRim - Vector3.forward * 0.2f))).normalized;
             return true;
         }
 
@@ -79,7 +81,8 @@ namespace BrawlCircuit.View
             var holderView = onStage[partner.port];
             if (holderView == null || !holderView.CrateMouth(out var rim, out var up) || !bones.TryGetValue("hips", out var hips)) return;
             var yaw = root.transform.localRotation;
-            float tip = Mathf.Atan2(up.x, up.y) * Mathf.Rad2Deg; // (the crate leans, and so do they)
+            float tip = Mathf.Atan2(up.x, up.y) * Mathf.Rad2Deg;
+            tip *= Mathf.Lerp(0.4f, 1, Mathf.Abs(tip) / 90); // (the crate leans, and so do they: a little as he walks, clear of his head; all the way when he's down)
             float struggle = PostFxCalm ? 0 : Mathf.Sin(time * 9.5f) * 7;
             pivot.localRotation = Quaternion.Inverse(yaw) * Quaternion.Euler(0, 0, (180 * -partner.facing) * to - (tip - struggle) * to) * yaw * Quaternion.Slerp(pivot.localRotation, Quaternion.identity, to);
             if (to > 0.75f && bones.TryGetValue("spine", out var spine)) // (their top half is down in it, whoever they are and however long)
@@ -88,15 +91,26 @@ namespace BrawlCircuit.View
                 crateSpineScale = spine.localScale;
                 spine.localScale = Vector3.one * 0.02f;
             }
-            var side = root.transform.rotation * Vector3.right;
-            float kick = to * 34, w = time * 15;
+            // their legs straight up out of it, clear of his head, scissoring; the knees give as they come forward
+            var stage = root.transform.parent;
+            var away = Quaternion.Euler(0, 0, -tip) * Vector3.up;
+            float w = time * 15, legs = 0;
             for (int i = 0; i < 2; i++)
             {
                 string s = i == 0 ? "l" : "r";
-                float ph = w + i * Mathf.PI;
-                if (bones.TryGetValue("upperleg" + s, out var ul)) ul.rotation = Quaternion.AngleAxis(Mathf.Sin(ph) * kick, side) * ul.rotation;
-                if (bones.TryGetValue("lowerleg" + s, out var ll)) ll.rotation = Quaternion.AngleAxis((0.6f + 0.6f * Mathf.Sin(ph + 1.1f)) * kick, side) * ll.rotation;
+                if (!bones.TryGetValue("upperleg" + s, out var ul) || !bones.TryGetValue("lowerleg" + s, out var ll)) continue;
+                bones.TryGetValue("foot" + s, out var ft);
+                float swing = Mathf.Sin(w + i * Mathf.PI), bend = 0.5f + 0.5f * Mathf.Sin(w + i * Mathf.PI + 1.1f);
+                Aim(ul, ll.position, swing * 26 - 8);
+                if (ft != null) { Aim(ll, ft.position, swing * 26 - 8 - bend * 42); legs = Mathf.Max(legs, Vector3.Distance(ToStage(ul.position), ToStage(ll.position)) + Vector3.Distance(ToStage(ll.position), ToStage(ft.position))); }
             }
+            // a bone turned so what hangs from it points `deg` from straight out of the crate (the way he faces: forward)
+            void Aim(Transform bone, Vector3 end, float deg)
+            {
+                var want = stage.TransformDirection(Quaternion.Euler(0, 0, -deg * partner.facing) * away);
+                bone.rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(end - bone.position, want), to) * bone.rotation;
+            }
+            if (legs > 0) rim += away * Mathf.Clamp((5.5f - legs) * 0.3f, 0, 0.7f); // (short legs: not so deep in it)
             root.transform.localPosition += (rim - ToStage(hips.position)) * to;
         }
 

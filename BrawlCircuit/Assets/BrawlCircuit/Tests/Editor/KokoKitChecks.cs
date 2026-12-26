@@ -1,7 +1,7 @@
 // =============================================================================
-// KokoKitChecks.cs - Koko's v5 kit (data/characters/duddud.json; Sim/Engine/Gadgets.cs): the Ammo Swap / Overcharge (reload,
-// overcharged shots, the mid-combo shockwave tap), the rapid jab out of his jab 2, the tripping tail sweep, walking while he
-// fires his Twin Blaster Volley, and his supers and Arsenal Overdrive set up. Each returns null on success or a failure
+// KokoKitChecks.cs - Koko's kit (data/characters/duddud.json, docs/koko-moveset-2026-12-23-stances.md): the Arm Stance / Hand Stance
+// swap, his heavy shot and his quick volley (walking while he fires), the rapid jab out of his jab 2, the tripping tail sweep,
+// and his supers and Arsenal Overdrive set up. Each returns null on success or a failure
 // message (run with SimChecks).
 // =============================================================================
 using System;
@@ -35,44 +35,73 @@ namespace BrawlCircuit.Tests
 
         static void Run(SimWorld w, int n) => Drive(w, n, k => InputFrame.Neutral);
 
-        // Down special on the ground: the reload, and then his next shots (OverchargeSpec.shots of them) are bigger and harder.
-        public static string OverchargeShots()
+        static void Swap(SimWorld w) { Drive(w, 1, k => I(0, -1, Btn.Special)); Run(w, 45); }
+
+        // Down special swaps his stance, both ways, on the ground and in the air; his moves follow it; a KO puts the blasters back on the backpack.
+        public static string StanceSwap()
         {
             var w = World();
             var a = w.fighters[0];
-            var oc = GameData.Character("duddud").overcharge;
-            if (oc == null) return "Koko has no overcharge";
             Run(w, 30);
             Drive(w, 1, k => I(0, -1, Btn.Special));
-            if (a.move != "dspecial") return "down special isn't the reload (" + a.move + ")";
-            Run(w, 70);
-            if (a.overcharge != oc.shots) return "the reload didn't overcharge him (" + a.overcharge + ")";
-            Projectile shot = null;
-            for (int k = 0; k < 60 && shot == null; k++)
+            if (a.move != "dspecial") return "down special isn't the swap (" + a.move + ")";
+            if (a.recon) return "the blasters changed hands on the first frame, not at the hand-off";
+            Run(w, 45);
+            if (!a.recon) return "the swap didn't put the blasters in his hands";
+            foreach (var (name, x, y, b) in new[] { ("nspecialH", 0.0, 0.0, Btn.Special), ("jab1H", 0.0, 0.0, Btn.Attack), ("grabH", 0.0, 0.0, Btn.Grab), ("dspecialH", 0.0, -1.0, Btn.Special) })
             {
-                Drive(w, 1, j => k == 0 ? I(0, 0, Btn.Special) : InputFrame.Neutral);
-                shot = w.projectiles.Find(p => p.owner == a.port && p.id == "bolt");
+                Drive(w, 1, k => I(x, y, b));
+                if (a.move != name) return "in the Hand Stance he did " + a.move + ", not " + name;
+                Run(w, 80);
             }
-            if (shot == null) return "his volley didn't fire (" + a.move + ")";
-            if (shot.big <= 1 || shot.power <= 1) return "the shot after the reload wasn't overcharged (" + shot.big + ", " + shot.power + ")";
-            if (a.overcharge != oc.shots - 1) return "the overcharged shot wasn't spent (" + a.overcharge + ")";
-            return null;
+            if (a.recon) return "the second swap didn't put them back";
+            Drive(w, 1, k => I(0, 0, Btn.Jump)); // and in the air
+            Run(w, 14);
+            Swap(w);
+            if (!a.recon) return "he can't swap in the air";
+            int stocks = a.stocks;
+            Drive(w, 1, k => I(0, 0, Btn.Jump));
+            Run(w, 10);
+            a.y = -400;
+            for (int k = 0; k < 400 && !(a.state == FState.IDLE && a.recon == false); k++) Run(w, 1);
+            if (a.stocks >= stocks) return "the KO test never knocked him out";
+            return a.recon ? "he came back from a KO still in the Hand Stance" : null;
         }
 
-        // Down special just after landing a hit: the shockwave tap, not the reload.
-        public static string OverchargeTapMidCombo()
+        // Neutral special: one slow heavy shot from the backpack's arms, or a quick stream of light ones from his hands.
+        public static string HeavyOrQuick()
         {
-            var w = World();
-            var a = w.fighters[0];
-            Run(w, 30);
-            a.landedAt = w.frame;
-            Drive(w, 1, k => I(0, -1, Btn.Special));
-            if (a.move != "dspecialTap") return "down special mid-combo isn't the tap (" + a.move + ")";
-            bool wave = false;
-            for (int k = 0; k < 12 && !wave; k++) { Run(w, 1); wave = w.projectiles.Exists(p => p.owner == a.port && p.id == "shockwave"); }
-            if (!wave) return "the tap didn't send out its shockwave";
-            if (a.overcharge != 0) return "the tap overcharged him";
-            return null;
+            int Shots(bool hands, string id, out double kb)
+            {
+                var w = World();
+                var a = w.fighters[0];
+                Run(w, 30);
+                if (hands) Swap(w);
+                int n = 0;
+                kb = GameData.Character("duddud").projectiles[id].hitbox.bkb;
+                for (int k = 0; k < 60; k++)
+                {
+                    Drive(w, 1, j => I(0, 0, Btn.Special));
+                    foreach (var e in w.events) if (e.type == "projectile" && e.id == id) n++;
+                }
+                return n;
+            }
+            int slow = Shots(false, "heavyBolt", out double heavy), quick = Shots(true, "quickBolt", out double light);
+            if (slow < 1 || slow > 2) return "the heavy shot fired " + slow + " times in a second";
+            if (quick < 8) return "the volley fired only " + quick + " in a second";
+            return heavy > light * 2 ? null : "the heavy shot doesn't hit harder than the quick ones";
+        }
+
+        // Every Hand Stance move his rules name is there, and what it reaches with is further for a grab than his own arms'.
+        public static string HandMoves()
+        {
+            var d = GameData.Character("duddud");
+            foreach (var kv in d.gearMoves) foreach (var (_, mv) in kv.Value) if (d.Move(mv) == null || d.Move(kv.Key) == null) return "no move " + mv;
+            double Reach(string m) { double r = 0; foreach (var h in d.Move(m).hitboxes) r = Math.Max(r, h.x + h.r); return r; }
+            if (Reach("grabH") <= Reach("grab")) return "the metal claws don't grab further than his hands";
+            foreach (var s in new[] { "nspecial", "sspecial", "uspecial", "dspecial" })
+                if (Meter.AmpOf(d, s) != s + "Amp" || Meter.AmpOf(d, s + "H") != s + "Amp") return "his " + s + " can't be amplified in both stances";
+            return Reach("jab1H") < Reach("sspecial") ? null : "his hands reach as far as the metal arms";
         }
 
         // Jab, jab, then Attack held: the rapid jab.
@@ -108,21 +137,22 @@ namespace BrawlCircuit.Tests
             return null;
         }
 
-        // Twin Blaster Volley: held, he keeps firing, and the stick walks him slowly meanwhile.
+        // The Hand Stance's volley: held, he keeps firing, and the stick walks him slowly meanwhile.
         public static string VolleyWalks()
         {
             var w = World();
             var a = w.fighters[0];
             Run(w, 30);
+            Swap(w);
             double x0 = a.x;
             int bolts = 0;
             for (int k = 0; k < 90; k++)
             {
                 Drive(w, 1, j => k < 20 ? I(0, 0, Btn.Special) : I(a.facing * 0.9, 0, Btn.Special)); // (neutral first: then the stick walks him)
 
-                bolts = Math.Max(bolts, w.projectiles.FindAll(p => p.owner == a.port && p.id == "bolt").Count);
+                bolts = Math.Max(bolts, w.projectiles.FindAll(p => p.owner == a.port && p.id == "quickBolt").Count);
             }
-            if (a.move != "nspecial") return "holding special isn't the volley (" + a.move + ")";
+            if (a.move != "nspecialH") return "holding special isn't the volley (" + a.move + ")";
             if (bolts < 3) return "the volley didn't keep firing (" + bolts + ")";
             if ((a.x - x0) * a.facing < 2) return "he didn't walk while firing (" + (a.x - x0) + ")";
             return null;
@@ -138,13 +168,33 @@ namespace BrawlCircuit.Tests
             return null;
         }
 
+        // A CPU playing him changes stance now and then, and fights in both.
+        public static string CpuUsesBoth()
+        {
+            var w = World();
+            var cpus = new[] { new CpuController(0, 7, 11), new CpuController(1, 7, 12) };
+            int hands = 0, arms = 0, swaps = 0;
+            bool was = false;
+            for (int k = 0; k < 60 * 90 && w.phase == "playing"; k++)
+            {
+                w.Step(new[] { cpus[0].Think(w), cpus[1].Think(w) });
+                bool now = w.fighters[0].recon;
+                if (now) hands++; else arms++;
+                if (now != was) swaps++;
+                was = now;
+            }
+            return swaps >= 2 && hands > 300 && arms > 300 ? null : $"swapped {swaps} times: {hands} frames in the Hand Stance, {arms} in the Arm Stance";
+        }
+
         public static IEnumerable<(string, Func<string>)> All()
         {
-            yield return ("Koko: overcharged shots", OverchargeShots);
-            yield return ("Koko: overcharge tap mid-combo", OverchargeTapMidCombo);
+            yield return ("Koko: the stance swap", StanceSwap);
+            yield return ("Koko: heavy shot or quick fire", HeavyOrQuick);
+            yield return ("Koko: Hand Stance moves", HandMoves);
             yield return ("Koko: rapid jab out of jab 2", RapidJabOutOfJab2);
             yield return ("Koko: tail sweep trips", TailSweepTrips);
             yield return ("Koko: walks while firing the volley", VolleyWalks);
+            yield return ("Koko: a CPU uses both stances", CpuUsesBoth);
             yield return ("Koko: supers and Arsenal Overdrive", SupersAndUltimate);
         }
     }

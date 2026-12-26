@@ -155,7 +155,7 @@ namespace BrawlCircuit.Sim
             int bars = w.SurgeBars(me);
             if (burstWanted && (me.state == FState.HITSTUN || me.state == FState.TUMBLE) && me.hitstun > 12 && bars >= 2) return true;
             return ampWanted && me.state == FState.SPECIAL && me.stateFrame <= 6 && bars >= 1 && me.move != null
-                   && GameData.Character(me.charId).Move(me.move + "Amp") != null;
+                   && Meter.AmpOf(GameData.Character(me.charId), me.move) is string amp && GameData.Character(me.charId).Move(amp) != null;
         }
 
         // The Surge Meter full: unleash the Circuit Breaker (Surge.cs) once it's been full a moment (sooner the stronger the
@@ -785,6 +785,7 @@ namespace BrawlCircuit.Sim
             if (adx < 45)
             {
                 int c = r.Int(0, 9);
+                if (def.recon != null && def.recon.pose == "hands" && adx > 40 && r.Chance(me.recon ? 0.07 : 0.22)) return new F(0, -1, Btn.Special); // (Koko, with room to: his other stance)
                 if (c < 3)
                 {
                     queue = new List<F> { new F(dir, 0), new F(dir, 0), new F(dir, 0), new F(dir, 0), new F(dir, 0), new F(dir, 0, Btn.Attack) };
@@ -818,6 +819,7 @@ namespace BrawlCircuit.Sim
                 return new F(dir * 0.5, 0);
             }
 
+            if (def.recon != null && def.recon.pose == "hands" && r.Chance(me.recon ? 0.08 : 0.3)) return new F(0, -1, Btn.Special);
             if (nsp != null && def.projectiles.Count > 0 && r.Chance(0.25))
             {
                 if (dir != me.facing) return new F(dir * 0.5, 0);

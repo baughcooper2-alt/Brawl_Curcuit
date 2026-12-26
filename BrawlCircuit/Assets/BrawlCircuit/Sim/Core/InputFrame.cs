@@ -14,7 +14,10 @@ namespace BrawlCircuit.Sim
         public const int Amp = 256;
         // The d-pad's left (TauntSide is then its right): a fighter's left taunt (Darwin's book), else their side taunt.
         public const int TauntLeft = 512;
-        public static readonly int[] List = { Attack, Special, Jump, Shield, Grab, Taunt, Amp };
+        // The right trigger and A together: the best super the Surge Meter has filled (Engine/Meter.cs). Unlike Amp it never
+        // breaks a combo or amplifies a special, so mashing out of a hit can't spend the bars.
+        public const int Super = 1024;
+        public static readonly int[] List = { Attack, Special, Jump, Shield, Grab, Taunt, Amp, Super };
     }
 
     public struct InputFrame

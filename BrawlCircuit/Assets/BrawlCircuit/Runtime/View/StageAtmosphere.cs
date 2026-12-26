@@ -1,7 +1,5 @@
 // The stage's air, for every stage (StageView): presentation only, the sim never sees it.
 //
-//   * Ledge glints: while anyone is off the stage, each ledge glows and twinkles (brightest on the side they're out on),
-//     so a recovering fighter can see where to grab (Smash lights its ledges for the same reason).
 //   * Motes (stage JSON "atmosphere": {"motes": ...}): "dust" (warm specks drifting in the light, indoors), "embers"
 //     (sparks rising off lava), "fireflies" (blinking yellow-green dots at night), "snow" (flakes drifting down),
 //     "sparkle" (candy-coloured glints), "petals" (pink, blowing across).
@@ -25,8 +23,7 @@ namespace BrawlCircuit.View
         readonly string motes, weather;
         readonly float clouds;
         readonly System.Random rng = new System.Random(11);
-        float moteAcc, rainAcc, glintT, last = -1;
-        readonly float[] ledgeGlow;
+        float moteAcc, rainAcc, last = -1;
         static Texture2D cloudTex;
         static readonly int CloudTexId = Shader.PropertyToID("_BC_CloudTex"), CloudId = Shader.PropertyToID("_BC_Cloud");
 
@@ -39,7 +36,6 @@ namespace BrawlCircuit.View
             clouds = cfg != null ? Mathf.Clamp01((float)Json.Num(cfg, "clouds", 0)) : 0;
             back = new SpriteBatch(root, 2990);
             front = new SpriteBatch(root, 3030);
-            ledgeGlow = new float[stage.ledges.Count];
             if (clouds > 0)
             {
                 Shader.SetGlobalTexture(CloudTexId, CloudTex());
@@ -64,7 +60,6 @@ namespace BrawlCircuit.View
             // cloud shadows drift with the wind
             if (clouds > 0)
                 Shader.SetGlobalVector(CloudId, new Vector4(clouds * 0.42f, 900, time * 0.006f, time * 0.0025f));
-            Ledges(dt, w);
             if (!string.IsNullOrEmpty(motes))
             {
                 moteAcc += dt * MoteRate(motes) * env;
@@ -85,46 +80,6 @@ namespace BrawlCircuit.View
             front.Step(dt, wind);
             back.Build(cam);
             front.Build(cam);
-        }
-
-        // --- ledges --------------------------------------------------------------------------------------------------------
-        void Ledges(float dt, SimWorld w)
-        {
-            if (ledgeGlow.Length == 0 || w == null) return;
-            var st = w.Stage;
-            if (st.ledges.Count != ledgeGlow.Length) return;
-            glintT += dt;
-            for (int i = 0; i < ledgeGlow.Length; i++)
-            {
-                var lg = st.ledges[i];
-                // someone off the stage (in the air past the floor's ends, or below its top), not KO'd / respawning: every
-                // ledge lights, the one on their side fully
-                float want = 0;
-                if (lg.solidIndex >= 0 && lg.solidIndex < st.solids.Count)
-                {
-                    var so = st.solids[lg.solidIndex];
-                    foreach (var f in w.fighters)
-                    {
-                        if (!f.IsActive || f.state == FState.RESPAWN || f.grounded) continue;
-                        bool beyond = f.x < so.x1 - 2 || f.x > so.x2 + 2 || f.y < so.y2 - 10;
-                        if (!beyond) continue;
-                        bool mySide = lg.side < 0 ? f.x < (so.x1 + so.x2) / 2 : f.x > (so.x1 + so.x2) / 2;
-                        want = Mathf.Max(want, mySide ? 1 : 0.45f);
-                    }
-                }
-                ledgeGlow[i] = Mathf.MoveTowards(ledgeGlow[i], want, dt * (want > ledgeGlow[i] ? 4 : 1.5f));
-                float g = ledgeGlow[i];
-                if (g <= 0.01f) continue;
-                float pulse = 0.6f + 0.4f * Mathf.Sin(glintT * 7 + i * 1.7f);
-                var at = new Vector3((float)lg.x, (float)lg.y, -6);
-                // the glow (a soft dot, refreshed every frame) and now and then a twinkle
-                front.Add(new SpriteBatch.P { pos = at, size = 7 + 3 * pulse, life = 0.05f, fade = 0.01f, cell = 0,
-                    col = new Color(1f, 0.95f, 0.6f, 0.55f * g * pulse) });
-                front.Add(new SpriteBatch.P { pos = at, size = 2.6f, life = 0.05f, fade = 0.01f, cell = 0, col = new Color(1, 1, 1, 0.9f * g) });
-                if (rng.NextDouble() < dt * 3 * g)
-                    front.Add(new SpriteBatch.P { pos = at + new Vector3(R(-3, 3), R(-2, 4), 0), vel = new Vector3(0, R(4, 10), 0), size = R(1.2f, 2.2f),
-                        life = R(0.4f, 0.7f), cell = 0, col = new Color(1, 0.92f, 0.55f, 0.85f * g) });
-            }
         }
 
         // --- motes ---------------------------------------------------------------------------------------------------------

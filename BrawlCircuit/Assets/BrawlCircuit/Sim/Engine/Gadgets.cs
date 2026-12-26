@@ -4,7 +4,8 @@
 //   * Eureka (EurekaSpec): his stacks (Combat.GainEureka) are spent the moment a physical strike starts (a ground or air
 //     attack, not a taunt): that attack plays faster (Haste) and launches harder (Combat.EurekaLive) for all its hits.
 //   * Gauntlets (GauntletSpec): down special builds one (the right, then the left: GauntletSpec.leftMove); both on, it does
-//     nothing. A build can be called off with the shield button before it's done. The move's "gauntlet" event puts it on.
+//     nothing. A build can be called off with the shield button before it's done; what was done is kept (Fighter.forgeR / forgeL)
+//     and the next try goes on from there. The move's "gauntlet" event puts it on.
 //   * The banana gun (CharacterDef.hatItem, a hat-like item): thrown with side special (its "proj" item), it's off his hands
 //     until he walks back over it; broken or gone off the stage it drops back on the stage hatRespawn frames later
 //     (SimWorld items). Picking it up plays his "hatPickup" move if he's free to.
@@ -19,6 +20,7 @@ namespace BrawlCircuit.Sim
         {
             if (f.droneLeft > 0) TickDrone(f, def);
             TickGrudge(f, def);
+            TickKroakus(f, def);
             TickScourge(f, def);
             if (def.eureka != null && f.eureka > 0 && (f.state == FState.ATTACK || f.state == FState.AIR_ATTACK) && f.eurekaInst != f.moveInstance)
             {
@@ -32,6 +34,16 @@ namespace BrawlCircuit.Sim
                 }
             }
             if (f.eurekaLive > 0 && f.eurekaInst != f.moveInstance) f.eurekaLive = 0; // (that strike is over)
+            if (def.gauntlets != null && f.state == FState.SPECIAL && !f.gauntletDone && Actions.MoveOf(f) is MoveDef fm && fm.gauntlet != null)
+            {
+                // picks up where the last try got to, whatever stopped it
+                bool left = fm.gauntlet == "left";
+                int on = fm.events.Find(v => v.t == "gauntlet")?.f ?? fm.total;
+                int kept = System.Math.Min(left ? f.forgeL : f.forgeR, on - 4);
+                if (kept > f.stateFrame) f.stateFrame = kept;
+                else if (left) f.forgeL = f.stateFrame;
+                else f.forgeR = f.stateFrame;
+            }
             if (def.gauntlets != null && f.state == FState.SPECIAL && Actions.MoveOf(f) is MoveDef gm && gm.gauntlet != null
                 && !f.gauntletDone && (f.input.buttons & ~f.prevInput.buttons & Btn.Shield) != 0)
             {
@@ -41,12 +53,13 @@ namespace BrawlCircuit.Sim
         }
 
         // --- Kaiser: Recon Mode, Marks and the Recon Drone (CharacterDef.recon / drone) --------------------------------------
-        // "recon": his goggles flip down (or back up).
+        // "recon": his goggles flip down (or back up). Koko: the blasters into his own hands (or back to the backpack's).
         public void ToggleRecon(Fighter f, CharacterDef def)
         {
             if (def.recon == null) return;
             f.recon = !f.recon;
-            events.Add(new SimEvent { type = f.recon ? "reconOn" : "reconOff", port = f.port, x = f.x, y = f.y + def.height * 0.85 });
+            bool hands = def.recon.pose == "hands";
+            events.Add(new SimEvent { type = hands ? (f.recon ? "stanceHands" : "stanceArms") : f.recon ? "reconOn" : "reconOff", port = f.port, x = f.x, y = f.y + def.height * 0.85 });
         }
 
         // v is Marked for `frames` (never cut short by a shorter Mark).
@@ -113,6 +126,7 @@ namespace BrawlCircuit.Sim
         {
             if (def.gauntlets == null) return;
             if (hand == "left") f.gauntletL = def.gauntlets.hits; else f.gauntletR = def.gauntlets.hits;
+            if (hand == "left") f.forgeL = 0; else f.forgeR = 0;
             f.gauntletDone = true;
             events.Add(new SimEvent { type = "gauntletOn", port = f.port, x = f.x, y = f.y + def.height * 0.5, id = hand ?? "right" });
         }

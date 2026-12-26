@@ -49,6 +49,9 @@ def render(glb, out):
         if act.slots:
             arm.animation_data.action_slot = act.slots[0]
         sc.frame_set(f)
+        sys.path.insert(0, os.path.join(HERE, '../kit'))
+        import wear
+        wear.wear(arm, glb, 'grudge', name)                        # (its expression: kit/wear.py)
         d = Vector(view).normalized()
         q = (-d).to_track_quat('-Z', 'Y')
         cam.rotation_euler = q.to_euler()

@@ -1,7 +1,7 @@
 {
   "id": "redrock",
   "name": "Redrock Overdrive",
-  "description": "A desert speedway's trackside rig above red canyon country.",
+  "description": "Race day over the red canyons: people on the ledges, on their trucks, along the pit wall, and the buggies tearing past below.",
   "thumb": "redrock",
   "solids": [
     {
@@ -89,31 +89,264 @@
     "platform": 11561530
   },
   "scenery": {
+    "_about": "Built in code (tools/stages/places/redrock.py): sculpted and painted like the arena, the deck and platforms at the gameplay sizes, a themed crowd sitting all round (backdrops/crowd/redrock-a..c.png, crowd.py).",
     "model": "redrock",
     "ownPlatforms": true,
     "far": 3000,
     "toon": 0,
-    "shade": 0.55,
-    "mist": "#d96e60",
+    "shade": 0.8,
+    "materialDetail": 1.0,
+    "compressTextures": true,
+    "mist": "#c8764e",
     "mistY": [
-      -200,
-      -420
+      -255.0,
+      -475.0
     ],
     "haze": [
-      260,
+      420,
       1800,
-      0.25
+      0.14
     ],
     "sky": {
       "file": "redrock_backdrop",
       "cover": true,
-      "z": 1400
-    }
+      "z": 2500
+    },
+    "crowd": {
+      "sheet": "redrock-{0}.png",
+      "spec": "seated.json"
+    },
+    "receiveShadows": [
+      "MainDeck",
+      "Platform"
+    ],
+    "castShadows": [
+      "Platform",
+      "MainDeck"
+    ],
+    "glassAlpha": 0.4,
+    "tint": [
+      0.8,
+      0.79,
+      0.83
+    ],
+    "sway": {
+      "amp": 3,
+      "y": [
+        -225,
+        40
+      ],
+      "grass": 2
+    },
+    "gusts": 0.7,
+    "petals": {
+      "rate": 1.6,
+      "color": "#e8b478",
+      "from": [
+        -460,
+        460,
+        60,
+        260,
+        40,
+        420
+      ]
+    },
+    "birds": {
+      "z": 1300,
+      "y": [
+        190,
+        340
+      ],
+      "every": [
+        12,
+        24
+      ]
+    },
+    "movers": [
+      {
+        "node": "Buggy0",
+        "pivot": [
+          0,
+          0,
+          0
+        ],
+        "travel": [
+          2600,
+          0,
+          0
+        ],
+        "travelPeriod": 7.5,
+        "phase": 0.0
+      },
+      {
+        "node": "Buggy1",
+        "pivot": [
+          0,
+          0,
+          0
+        ],
+        "travel": [
+          2600,
+          0,
+          0
+        ],
+        "travelPeriod": 7.85,
+        "phase": 0.06
+      },
+      {
+        "node": "Buggy2",
+        "pivot": [
+          0,
+          0,
+          0
+        ],
+        "travel": [
+          2600,
+          0,
+          0
+        ],
+        "travelPeriod": 8.2,
+        "phase": 0.12
+      },
+      {
+        "node": "WindPump",
+        "pivot": [
+          295.0,
+          110.9,
+          836.0
+        ],
+        "spin": [
+          0,
+          0,
+          64
+        ]
+      },
+      {
+        "node": "Balloon",
+        "pivot": [
+          0,
+          0,
+          0
+        ],
+        "bob": [
+          10,
+          9,
+          0
+        ],
+        "period": 13
+      }
+    ],
+    "lights": [
+      {
+        "prefix": "glow_red",
+        "mode": "toggle",
+        "dim": 0.2,
+        "on": [
+          1.2,
+          2.4
+        ],
+        "off": [
+          0.6,
+          1.4
+        ]
+      }
+    ]
   },
-  "grade": {
-    "saturation": 1.05,
-    "bloom": 0.5,
-    "bloomThreshold": 0.8,
-    "vignette": 0.1
+  "look": {
+    "key": {
+      "color": "#ffdcae",
+      "intensity": 1.1,
+      "pitch": 46,
+      "yaw": -26
+    },
+    "fill": {
+      "color": "#ff9ea0",
+      "intensity": 0.18,
+      "dir": [
+        -0.7,
+        0.2,
+        -0.6
+      ]
+    },
+    "ambient": {
+      "sky": "#94787c",
+      "equator": "#7a5a52",
+      "ground": "#52362e"
+    },
+    "rim": {
+      "color": "#ffc070",
+      "amount": 1.0,
+      "side": -0.6
+    },
+    "shadows": {
+      "strength": 0.82,
+      "color": "#3a1a34",
+      "tint": 0.5,
+      "contact": 0.75,
+      "contactSize": 1.05
+    },
+    "set": {
+      "shade": 0.88,
+      "gloss": 0.2
+    },
+    "fog": {
+      "color": "#e2a07c",
+      "near": 520,
+      "far": 1700,
+      "amount": 0.32,
+      "heightTop": -150.0,
+      "heightBottom": -330.0,
+      "heightAmount": 0.35,
+      "glow": "#ffe0a0",
+      "glowY": 60.0,
+      "glowWidth": 190,
+      "glowAmount": 0.08
+    },
+    "bloom": {
+      "threshold": 0.86,
+      "knee": 0.12,
+      "intensity": 0.38,
+      "tint": "#ffffff"
+    },
+    "grade": {
+      "contrast": 1.06,
+      "saturation": 1.05,
+      "warmth": 0.0,
+      "vignette": 0.13,
+      "shadows": "#3a1a34",
+      "highlights": "#fff2e2",
+      "tone": 0.07,
+      "lift": [
+        0.0,
+        0.002,
+        0.008
+      ],
+      "gamma": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "gain": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "back": {
+      "near": 90,
+      "far": 320,
+      "saturation": 0.82,
+      "contrast": 0.72,
+      "dim": 0.85,
+      "tone": "#c07a4c",
+      "crowd": 0.82,
+      "soft": 0.7,
+      "sky": 0.88
+    },
+    "bounce": {
+      "color": "#ffd2ac",
+      "amount": 0.4,
+      "height": 40
+    }
   }
 }

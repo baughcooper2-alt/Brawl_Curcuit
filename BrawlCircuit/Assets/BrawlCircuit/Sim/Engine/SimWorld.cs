@@ -43,6 +43,7 @@ namespace BrawlCircuit.Sim
         public int ownerInst;    // ProjectileDef.untilFrame: the owner's move it belongs to (its moveInstance), and where it
         public double relX, relY; // ...stays beside him (Naruto's Rasengan clone)
         public bool returning;   // flying back to its thrower now (Baymax's rocket fist: called back, or it hit something)
+        public int turnAt;       // turning back at this age, sooner than its returnAt (ProjectileDef.returnAfterHit; 0: not yet)
         public string charId, id;
         public string root;      // the ability that fired it, "@<character>:<move>" (what the crewmate copies when it hits him)
         public double x, y, prevX, prevY, vx, vy;
@@ -1387,6 +1388,7 @@ namespace BrawlCircuit.Sim
             f.droneLeft = 0;
             f.tier = f.attitude = f.honeySlow = f.shrug = f.climbUsed = 0; // Grudge starts over Scrappy (and nobody's still sticky)
             f.shrugOver = f.kneel = false;
+            f.smokeLeft = f.wallUsed = f.kunaiBack = 0;
             f.boundTimer = 0;    // Bill's Bound and his Power deal end with the stock
             f.boundBy = -1;
             f.dealBuff = false;
@@ -1822,6 +1824,7 @@ namespace BrawlCircuit.Sim
                     if (li >= 0) Actions.GrabLedge(this, f, def, li);
                 }
                 if (def.climb != null) GrudgeMoved(f, def, stage, res);
+                if (def.kroakus != null) KroakusMoved(f, def, res);
             }
             return def;
         }

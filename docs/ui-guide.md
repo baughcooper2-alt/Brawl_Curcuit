@@ -1,0 +1,92 @@
+# UI guide
+
+How Brawl Circuit's interface looks, how it is built, and how to check it. Read before any menu or HUD work.
+
+## The look
+
+Sports broadcast. Slanted plates (tops lean right), white extra-bold italic type, gold for the one thing to do next, the
+fighters breaking out of their frames.
+
+- **Gold** `#FFC629`: the main action, the page you are on, whatever has focus. **Navy** `#081A33` plates with a **cyan**
+  `#28E0F6` line for everything else. Dark ink `#0B1830` on gold, white on navy.
+- One hero per screen. On HOME it is PLAY.
+- No taglines or subheadings. Say it once: a name, a number, a state.
+- Type is Barlow Condensed (extra-bold italic; semi-bold for body), 18 px or larger on the 1920 x 1080 canvas.
+- Colour is never the only sign: focus also lifts, lights an edge or adds a bar; a lost stock is hollow as well as grey.
+
+## The match broadcast
+
+`Runtime/UI/GameUI.HubHud.cs`, after the owner's three boards of 2026-12-23. Chosen in SETTINGS > GRAPHICS > MATCH HUD.
+
+| Network | Plate | Accent | Surge bars | Gauges |
+|---|---|---|---|---|
+| BCSN | navy, thin cyan line | cyan | gold, with the word SURGE | filled chips |
+| CAGE | black, worn steel rails, red corners | red | red; gold edge when full | slanted outlined chips |
+| WAC | indigo, rounded, lavender line | lavender | lavender | filled chips |
+| PLAIN | near-black, grey line | grey | white | filled chips |
+
+Every panel reads left to right: stripe and portrait, name / damage / stocks, the fighter's own gauges, Surge (PWR 1, PWR 2,
+ULT; gold and glowing when all three are full). One on one uses wide panels, three or four players and 2 vs 2 slim ones; with the
+Surge Meter off in the rules both have shorter versions. The small tab over a panel (P1, CPU, a name tag) is the player.
+
+Gauges come from the live match (`KitStateRow`):
+
+- Grudge: SCRAPPY / RILED / UNHINGED, honey (lit when there is enough for one use), armour.
+- Kaiser: recon, a marked opponent, the drone and its seconds left.
+- Koko: where his blasters are (ARMS or HANDS).
+- Echo: his sonar disc, lit while it is out.
+- Darwin: charged gauntlet punches left, Eureka stacks.
+- Kroakus: his crescent (READY, OUT, RETURNING) and his chain (READY, ATTACHED, RETRACTING).
+
+A new fighter needs a stripe and dot colour (`FighterMarks`), a row in `KitStateRow` and `HasKitState`, and a face cut in
+`tools/ui/broadcast_art.py` (`FACE`). Without them it still works, with its player's colour and plain portrait.
+
+## The menus
+
+- `GameUI.Hub.cs`: screens, focus, input, screen changes, footer. `GameUI.Lobby.cs`: the title.
+  `GameUI.Custom.cs`: CUSTOMIZE.
+  `GameUI.Home.cs`: HOME and the strip of pages along the top. `GameUI.HubPages.cs`: PLAY, ONLINE, TRAINING.
+  `GameUI.Settings.cs`: SETTINGS, and the tab strip and rows other pages share. `GameUI.StatsPage.cs`: STATS. `GameUI.Controls.cs`: button mapping.
+  `GameUI.HubSelect.cs`: what the character select does; `GameUI.PickLook.cs`: how it looks. `View/MenuWorld.cs`: the 3D arena behind them and its camera per screen.
+- Everything is drawn in code with Unity's IMGUI on a 1920 x 1080 canvas (`HubCanvas`). Stay with it; do not add a second UI system.
+- `HubItem(id, rect)` makes a box focusable by stick, keys and mouse at once and returns true when pressed. `LFocusAmt(id)` is its
+  eased focus, `HubSquish(id)` its press. `Slant` and `Skewed` draw slanted shapes, `FitText` shrinks type to its box.
+- Character select: a hexagon lights in the colour of the player on it, rings nest when players share one, and the tag on its
+  foot says who. A new fighter needs a line in `HEX_CAST` (`tools/ui/broadcast_art.py`); without one their plain portrait is used.
+- Rules (`GameUI.RulesPanel.cs`): on the character select, once everyone is ready, the stage card's RULES (RB / R) opens them;
+  ONLINE > PREFERRED RULES has the same rows for `RulePresets.Online`, kept apart from the local sets. A new rule goes in `RuleRows`
+  once and shows in both. Online play itself is still to come: finding a match should read `RulePresets.Online`.
+- VS screen (`GameUI.HubVs.cs`): `ui/kit/vs/panel.png` is grey and tinted per player. Fighter pictures (`characters/<id>-vs.png`,
+  `-full.png`) must all face right; the code turns the ones on the right side.
+- CUSTOMIZE shows a tab only when there is something in it: COLORS appears by itself once a fighter's model lists skins.
+- Victory and results: `GameUI.Results.cs` is what they do, `GameUI.ResultsLook.cs` how they look. The call along the bottom, a card per
+  player with their live fighter (`ResultsStage.cardTex`), then those cards heading the stats table, the best of a row on gold.
+  Lettering on a player's colour goes through `ResInk` (dark on yellow).
+- Timing: focus 120 ms, press 80 ms down and 130 ms back, screens 300 ms. Motion never holds back input.
+- `LCalm` is the player's reduced-motion setting: no slides, glints, pulses or jolts when it is on.
+- Sounds: `HubSfx("menu_move" / "menu_select" / "menu_back")`.
+
+## The art
+
+`python -I tools/ui/broadcast_art.py` redraws the panels, clocks, tags, faces, icons (`ui/kit/broadcast/v5`) and HOME's tiles
+(`ui/kit/home`) and the character select's hexagons (`ui/kit/pick`) at twice their size; `--only=match`, `home`, `pick` or `vs` draws one set. Change the script, not the pictures. Anything that changes in play is drawn live, never
+baked in.
+
+## Checking
+
+- In Unity: **Brawl Circuit > UI Shots (Menu + Broadcast)** plays the game and saves pictures of the title, HOME with each
+  button focused, and the bars on every network with two to four players, teams and training, to `Captures/UIShots`.
+  From a command line: `-executeMethod BrawlCircuit.EditorTools.UIShots.Run`, plus `-homeOnly` for the menu alone or `-resultsOnly` for
+  the victory, placings and stats (two players, four, teams, and nobody winning), `-customOnly` for CUSTOMIZE, `-pagesOnly` for SETTINGS and STATS, `-modesOnly` for PLAY, ONLINE, TRAINING and button mapping, or `-rulesOnly` for the rules.
+- **UI Check** does the same for the character select, the VS screen and a match; `-selectOnly` stops before the match, `-vsOnly` shows only the VS and loading screens.
+- Look at them at full size beside the reference: text inside its plate, nothing over the fighters, focus obvious at a glance.
+- Run the rule tests (`SimTests`) if any game code changed.
+- Pictures cannot show how it feels: play it with a controller as well.
+
+### The Surge bar on the nameplates
+
+- Three parts, SUPER 1 / SUPER 2 / ULT, filling left to right. The one a press would play right now has a white ring.
+- Wide (two-player) plates also show the buttons that player would press and the move's name: grey while nothing is
+  filled, white for a super, gold for the ultimate. Three- and four-player plates have room for the bars and ring only.
+- The buttons come from the player's own controller (`PadFamily`): keep that when adding a new pad type.
+- Check it with `UI Shots -surgeOnly`: all four networks, and a real right trigger + A at 1, 2 and 3 bars.

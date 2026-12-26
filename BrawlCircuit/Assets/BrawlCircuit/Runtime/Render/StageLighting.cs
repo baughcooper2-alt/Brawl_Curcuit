@@ -37,7 +37,8 @@ namespace BrawlCircuit
         static readonly int LookId = Shader.PropertyToID("_BC_Look"), FillLightId = Shader.PropertyToID("_BC_FillLight"), FillDirId = Shader.PropertyToID("_BC_FillDir"),
             ShadowTintId = Shader.PropertyToID("_BC_ShadowTint"), LookSetId = Shader.PropertyToID("_BC_LookSet"), LookFogId = Shader.PropertyToID("_BC_LookFog"),
             LookFogColId = Shader.PropertyToID("_BC_LookFogColor"), LookHeightId = Shader.PropertyToID("_BC_LookHeight"), LookGlowId = Shader.PropertyToID("_BC_LookGlow"),
-            LookGlowBandId = Shader.PropertyToID("_BC_LookGlowBand");
+            LookGlowBandId = Shader.PropertyToID("_BC_LookGlowBand"), BackId = Shader.PropertyToID("_BC_LookBack"), BackToneId = Shader.PropertyToID("_BC_LookBackTone"),
+            BackSoftId = Shader.PropertyToID("_BC_LookBackSoft"), BounceId = Shader.PropertyToID("_BC_Bounce"), SmoothId = Shader.PropertyToID("_BC_Smooth");
         bool lookSet;
         Quaternion sunRotWas;
         float sunShadowWas;
@@ -147,6 +148,15 @@ namespace BrawlCircuit
             Shader.SetGlobalColor(LookGlowId, new Color(l.glow.r, l.glow.g, l.glow.b, Mathf.Clamp01(l.glowAmt)));
             Shader.SetGlobalVector(LookGlowBandId, new Vector4(l.glowY, Mathf.Max(1, l.glowWidth), 0, 0));
             Shader.SetGlobalFloat(LookId, 1);
+            // the background quieter than the fighters; the floor's light on them; light added up as real light, not as screen
+            // brightness (SceneryLit, Toon: _BC_Smooth), in a picture with room above white (Gfx.stageHdr)
+            Shader.SetGlobalVector(BackId, new Vector4(l.backNear, Mathf.Max(l.backNear + 1, l.backFar), l.backSat, l.backContrast));
+            Shader.SetGlobalColor(BackToneId, new Color(l.backTone.r, l.backTone.g, l.backTone.b, l.backDim));
+            Shader.SetGlobalVector(BackSoftId, new Vector4(l.backSoft, 0, 0, 0));
+            var bo = l.bounce.linear * l.bounceAmt; // (as light: Toon.shader adds it up with the others)
+            Shader.SetGlobalColor(BounceId, new Color(bo.r, bo.g, bo.b, 1 / Mathf.Max(5, l.bounceHeight)));
+            Shader.SetGlobalFloat(SmoothId, 1);
+            Gfx.StageHdr = true;
             // the contact shadows in the stage's shade colour
             ContactShadows.StageColor = Color.Lerp(new Color(0.02f, 0.03f, 0.08f), sc * 0.5f, l.shadowTint);
             ContactShadows.StageStrength = l.contact >= 0 ? l.contact / 0.62f : 1;
@@ -163,6 +173,11 @@ namespace BrawlCircuit
             Shader.SetGlobalVector(LookFogId, Vector4.zero);
             Shader.SetGlobalVector(LookHeightId, Vector4.zero);
             Shader.SetGlobalColor(LookGlowId, Color.clear);
+            Shader.SetGlobalVector(BackId, new Vector4(0, 0, 1, 1));
+            Shader.SetGlobalColor(BackToneId, Color.clear);
+            Shader.SetGlobalVector(BackSoftId, Vector4.zero);
+            Shader.SetGlobalColor(BounceId, Color.clear);
+            Shader.SetGlobalFloat(SmoothId, 0);
         }
 
         public void Release()
@@ -172,6 +187,7 @@ namespace BrawlCircuit
             {
                 ClearLookGlobals();
                 Gfx.stageShadowStrength = -1;
+                Gfx.StageHdr = false;
                 ContactShadows.StageColor = new Color(0.02f, 0.03f, 0.08f); ContactShadows.StageStrength = 1; ContactShadows.StageSize = 1;
                 if (sun != null) { sun.transform.rotation = sunRotWas; sun.shadowStrength = sunShadowWas; }
                 lookSet = false;

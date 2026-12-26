@@ -20,6 +20,10 @@ Copy-Item darwin_final.glb $M\models\darwin.glb
 For DudDud, run `python ..\rigfix\split_props.py duddud_final.glb duddud_split.glb` after `seams.py` and copy that one
 in: it cuts his pistols off his hands so the claws carry them without stretching strands between pistol and arm.
 
+Echo (`echo.py`, moves in `docs/echo-moveset.md`) is baked on his own live `echo.glb` too: bake what changed with `ANIM_ONLY`,
+then copy the new clips in with `..\rigfix\add_clips.py`, run `seams.py`, and `apply.py`. His spec sets `BODY_FRAME` (wings and
+ears turn with the body) and `FLOOR_FIT` (nothing pokes through the floor).
+
 The GLB carries Blender's own tangents (`export_tangents`): the game's loader uses them for the normal map, which
 lit every texture seam as a thin line on tangents it guessed itself.
 
@@ -198,3 +202,54 @@ python -I frames_to_gif.py ..\..\BrawlCircuit\Captures\MotionRuns
 ```
 
 makes `<run>.gif` beside each folder (30 fps: half speed, every frame shown; `--fps`, `--scale` to change).
+
+## A whole new set of clips at once (Darwin and Koko, 2026-12-22)
+
+`darwin_moveset.py` and `koko_moveset.py` hold every clip of theirs (moves and states), written with `posekit.py`'s short
+helpers. To change one and put it in the game, from `tools/anim` (`M` = `..\..\BrawlCircuit\Assets\StreamingAssets`):
+
+1. `blender -b --python animate.py -- %M%\models\darwin.glb baked.glb darwin_moveset.py report.json` (`ANIM_ONLY=idle,air,jab1`
+   bakes just those; for Koko, `duddud.glb` and `koko_moveset.py`).
+2. One clip: `python ..\rigfix\add_clips.py %M%\models\darwin.glb baked.glb out.glb Darwin_Jab_1`. All of them:
+   `python new_clips.py %M%\models\darwin.glb out.glb Darwin_ baked.glb`, which also throws every other clip out.
+3. `python ease_snaps.py out.glb out2.glb darwin %M%\data` (or `duddud`) spreads one-frame flips of a limb or the tail over a few
+   frames, leaving the poses on the frames that hit alone. Run it after 4 if the timings changed.
+4. `python apply_moveset.py darwin darwin_moveset.py report.json %M%\data <out dir>` writes the fighter's JSON and
+   `models.json`: clip names, timings, strides, hitboxes at the limb that hits, each move's `patch`.
+   (`darwin_moveset.py` reads the live `darwin.json`; `BRAWL_DATA` points it at another copy.)
+
+The older plans in `../rigfix/plans/` (`clip_fix.py`) are for the clips these replaced: running them on Darwin or Koko brings the
+old set back.
+
+Darwin's emote props (the bulb, the book) come from `..\props\darwin_emote_props.py`.
+
+Koko (`docs/koko-moveset-2026-12-23-stances.md`) has two stances. Arm Stance: the backpack's arms hold his blasters. Hand Stance: both
+blasters are in his own hands and the metal claws are free. The rules call it `recon` (Kaiser's goggles switch) with `"pose": "hands"`;
+his Hand Stance moves are the `...H` ones, and any clip listed as `hands:<state or move>` is played instead of the plain one while he's in
+it (`FighterView.Recon.cs`). In `koko_moveset.py`, `handed()` turns an Arm Stance clip into its Hand Stance one unless it has its own.
+`koko_stances.py` wrote those rules into his JSON (once: it refuses to run on a file that already has them). His wrench is
+a bone of its own on his belt: `ONBELT` / `INHAND` (`"clip.r"` 0 / 1) hand it over, drawn bigger while he holds it (`TOOL_BIG`).
+`tail(..., curl=)` winds the end of his tail into its spiral (`TAIL_CURL`, degrees a bone). A finger list's `"across"` lays the thumb
+over a closed fist, and `"sculpted"` closes a hand by the angles it was sculpted shut with (Darwin).
+
+## The last step for Darwin, Koko and Echo: `supple.py` (2026-12-23)
+
+    python tools/anim/supple.py <in.glb> <out.glb> <darwin|duddud|echo> BrawlCircuit/Assets/StreamingAssets/data
+
+Their specs never bend the spine, and about half of their attacks froze for 5 or more frames after the hit (Kaiser: 4 of 24). This
+shares the chest's bend with the spine and carries the body on after the last blow of an attack before it settles. Hit frames,
+the clip's last frame, and hands and feet on the floor stay put. Run it once, on clips that haven't had it (it refuses otherwise): after new clips are
+baked, start from the model at commit d9162a6, add the clips there, then run it. Frozen attacks went from 14 to 4 (Darwin),
+20 to 8 (Koko) and 16 to 9 (Echo).
+
+## The podium: trophy and clap (`podium.py`)
+
+    python tools/anim/podium.py <StreamingAssets/models> <StreamingAssets/data/victories.json> [fighter...] [--preview <dir>]
+
+Writes `<Name>_Trophy` (the raise), `<Name>_TrophyHold` (loop) and `<Name>_Clap` (loop) into all five fighters, their entries in
+`victories.json` (clips, and where the trophy sits in the hand) and their `clap` state in `models.json`. `--preview` writes
+copies with the trophy in hand and changes nothing in the game. **Run it last**: rebuilding a fighter (these tools, or
+`tools/fighters/kit` for Kaiser and Grudge) drops these clips. Safe to run again.
+
+Kaiser: raises it by the stem to attention, and salutes; claps stiffly and evenly. Grudge: gloats over it, thrusts it up in one
+claw with the other thrown wide, and shakes it; claps grudgingly, unevenly, looking away.

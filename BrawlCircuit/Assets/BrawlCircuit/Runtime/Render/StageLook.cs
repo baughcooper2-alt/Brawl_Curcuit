@@ -16,6 +16,11 @@
 //   "fog":     {"color", "near", "far" (depth behind the fighters' plane), "amount" (0..1), "heightTop",
 //              "heightBottom" (world y: fog thickens below the top, full at the bottom), "heightAmount" (0..1),
 //              "glow", "glowY", "glowWidth", "glowAmount" (a band of light in the air at a height)}
+//   "back":    {"near", "far" (depth: from where the set counts as background, fully by far), "saturation", "contrast",
+//              "dim" (0.2..1 each: how much of its colour, contrast and light the background keeps), "tone" (the colour its
+//              contrast closes in on), "crowd" (0.2..1, the crowd's own dimming on top), "soft" (0..3, texture detail
+//              softened, in mip levels), "sky" (0.2..1.2, the painted sky's light)}: quieter than the fighters
+//   "bounce":  {"color", "amount" (0..1), "height"}: the floor's light coming back up onto the fighters, gone "height" up
 //   "bloom":   {"threshold" (0.4..1), "knee" (0.02..0.5), "intensity" (0..1.5), "tint"}
 //   "grade":   {"exposure", "contrast", "saturation", "warmth", "vignette", "shoulder", "calm", "shadows" / "highlights"
 //              (split tone colours) + "tone", "lift" / "gamma" / "gain" ([r, g, b] curves), "lut" + "lutAmount"}
@@ -44,6 +49,11 @@ namespace BrawlCircuit.Render
         // the air
         public Color fogColor = new Color(0.5f, 0.55f, 0.65f), glow = Color.black;
         public float fogNear = 150, fogFar = 1400, fogAmt, heightTop = -20, heightBottom = -260, heightAmt, glowY, glowWidth = 60, glowAmt;
+        // the background, quieter than the fighters
+        public float backNear = 90, backFar = 320, backSat = 1, backContrast = 1, backDim = 1, backCrowd = 1, backSoft, backSky = 1;
+        public Color backTone = new Color(0.4f, 0.42f, 0.48f);
+        // the floor's light on the fighters
+        public Color bounce = Color.black; public float bounceAmt, bounceHeight = 40;
         // the post stack's part (StageGrade.For)
         public object bloom, grade;
 
@@ -104,6 +114,19 @@ namespace BrawlCircuit.Render
                 l.glowY = F(fg, "glowY", 0); l.glowWidth = F(fg, "glowWidth", 60);
                 l.glowAmt = F(fg, "glowAmount", 0);
             }
+            if (Json.Obj(o, "back") is object bk)
+            {
+                l.backNear = F(bk, "near", l.backNear); l.backFar = F(bk, "far", l.backFar);
+                l.backSat = F(bk, "saturation", 1); l.backContrast = F(bk, "contrast", 1); l.backDim = F(bk, "dim", 1);
+                l.backCrowd = F(bk, "crowd", 1); l.backSoft = F(bk, "soft", 0); l.backSky = F(bk, "sky", 1);
+                l.backTone = Col(bk, "tone", l.backTone);
+            }
+            if (Json.Obj(o, "bounce") is object bc)
+            {
+                l.bounce = Col(bc, "color", Color.gray);
+                l.bounceAmt = F(bc, "amount", 0.4f);
+                l.bounceHeight = F(bc, "height", l.bounceHeight);
+            }
             return l;
         }
 
@@ -127,6 +150,10 @@ namespace BrawlCircuit.Render
             else if (Out(l.fogAmt, 0, 1) || Out(l.heightAmt, 0, 1) || Out(l.glowAmt, 0, 1)) why = "fog amounts (0..1)";
             else if (l.fogFar <= l.fogNear) why = "fog far " + l.fogFar + " must be past near " + l.fogNear;
             else if (l.heightTop <= l.heightBottom) why = "fog heightTop " + l.heightTop + " must be above heightBottom " + l.heightBottom;
+            else if (l.backFar <= l.backNear) why = "back far " + l.backFar + " must be past near " + l.backNear;
+            else if (Out(l.backSat, 0.2f, 1) || Out(l.backContrast, 0.2f, 1) || Out(l.backDim, 0.2f, 1) || Out(l.backCrowd, 0.2f, 1)) why = "back saturation / contrast / dim / crowd (0.2..1)";
+            else if (Out(l.backSoft, 0, 3) || Out(l.backSky, 0.2f, 1.2f)) why = "back soft (0..3) / sky (0.2..1.2)";
+            else if (Out(l.bounceAmt, 0, 1) || Out(l.bounceHeight, 5, 200)) why = "bounce amount (0..1) / height (5..200)";
             else StageGrade.InRange(StageGrade.FromLook(l), out why);
             return why == null;
         }

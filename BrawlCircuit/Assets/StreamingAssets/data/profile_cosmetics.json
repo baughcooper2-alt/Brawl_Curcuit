@@ -20,6 +20,7 @@
     { "id": "koko", "name": "Koko", "image": "bc/Portraits/Koko/head.png" },
     { "id": "kaiser", "name": "Kaiser", "image": "bc/Portraits/Kaiser/head.png" },
     { "id": "grudge", "name": "Grudge", "image": "bc/Portraits/Grudge/head.png" },
+    { "id": "echo", "name": "Echo", "image": "portraits/echo.png" },
     { "id": "scourge", "name": "Scourge", "image": "bc/Portraits/Scourge/head.png" },
     { "id": "bolt", "name": "Bolt", "image": "bc/Icons/bolt.png", "color": "#FFCE32" },
     { "id": "star", "name": "Star", "image": "bc/Icons/star.png", "color": "#31DAFF" },

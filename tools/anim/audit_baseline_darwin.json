@@ -1,2069 +1,1921 @@
 {
  "clips": {
   "Darwin_Air": {
-   "flip": 1.4,
-   "flip_at": 46,
-   "flip_bone": "lowerleg.r",
-   "jolt": 0.7,
-   "jolt_at": 46,
-   "jolt_bone": "lowerleg.r"
-  },
-  "Darwin_AirDodge": {
-   "flip": 49.0,
-   "flip_at": 0,
-   "flip_bone": "upperleg.r",
-   "jolt": 48.1,
-   "jolt_at": 22,
-   "jolt_bone": "upperleg.r"
-  },
-  "Darwin_AirFight": {
-   "flip": 0.6,
-   "flip_at": 36,
-   "flip_bone": "lowerleg.l",
-   "jolt": 0.1,
-   "jolt_at": 1,
-   "jolt_bone": "lowerleg.l"
-  },
-  "Darwin_BAir": {
-   "flip": 178.7,
-   "flip_at": 7,
-   "flip_bone": "hand.r",
-   "jolt": 198.3,
-   "jolt_at": 7,
-   "jolt_bone": "Bone_025"
-  },
-  "Darwin_BAirM": {
-   "flip": 93.8,
-   "flip_at": 8,
-   "flip_bone": "upperleg.l",
-   "jolt": 93.8,
-   "jolt_at": 9,
-   "jolt_bone": "upperleg.l"
-  },
-  "Darwin_BThrow": {
-   "flip": 42.9,
-   "flip_at": 0,
-   "flip_bone": "hand.l",
-   "jolt": 17.3,
-   "jolt_at": 1,
-   "jolt_bone": "hand.l"
-  },
-  "Darwin_Breaker": {
-   "flip": 103.4,
-   "flip_at": 20,
+   "flip": 0.5,
+   "flip_at": 10,
    "flip_bone": "lowerarm.r",
-   "jolt": 105.6,
-   "jolt_at": 21,
+   "jolt": 0.1,
+   "jolt_at": 20,
    "jolt_bone": "lowerarm.r"
   },
-  "Darwin_BreakerChop": {
-   "flip": 66.2,
-   "flip_at": 2,
-   "flip_bone": "hand.l",
-   "jolt": 67.5,
-   "jolt_at": 3,
-   "jolt_bone": "hand.l"
+  "Darwin_Air_B": {
+   "flip": 85.3,
+   "flip_at": 8,
+   "flip_bone": "upperarm.l",
+   "jolt": 84.1,
+   "jolt_at": 9,
+   "jolt_bone": "upperarm.l"
   },
-  "Darwin_BreakerFinish": {
-   "flip": 35.4,
+  "Darwin_Air_D": {
+   "flip": 112.1,
    "flip_at": 13,
-   "flip_bone": "hand.l",
-   "jolt": 35.6,
+   "flip_bone": "upperarm.l",
+   "jolt": 143.6,
    "jolt_at": 14,
-   "jolt_bone": "hand.l"
+   "jolt_bone": "hand.r"
   },
-  "Darwin_BreakerKick": {
-   "flip": 54.9,
-   "flip_at": 2,
-   "flip_bone": "foot.r",
-   "jolt": 55.0,
-   "jolt_at": 3,
-   "jolt_bone": "toes.r"
-  },
-  "Darwin_BreakerPalm": {
-   "flip": 42.7,
-   "flip_at": 2,
+  "Darwin_Air_F": {
+   "flip": 75.2,
+   "flip_at": 0,
    "flip_bone": "hand.r",
-   "jolt": 44.1,
-   "jolt_at": 3,
+   "jolt": 38.5,
+   "jolt_at": 1,
+   "jolt_bone": "hand.r"
+  },
+  "Darwin_Air_N": {
+   "flip": 72.8,
+   "flip_at": 0,
+   "flip_bone": "hand.r",
+   "jolt": 43.0,
+   "jolt_at": 1,
+   "jolt_bone": "hand.r"
+  },
+  "Darwin_Air_U": {
+   "flip": 82.0,
+   "flip_at": 6,
+   "flip_bone": "upperarm.r",
+   "jolt": 82.2,
+   "jolt_at": 6,
+   "jolt_bone": "upperarm.r"
+  },
+  "Darwin_Banana_Laser": {
+   "flip": 26.9,
+   "flip_at": 0,
+   "flip_bone": "upperarm.r",
+   "jolt": 23.0,
+   "jolt_at": 41,
+   "jolt_bone": "upperarm.l"
+  },
+  "Darwin_Banana_Toss": {
+   "flip": 47.1,
+   "flip_at": 16,
+   "flip_bone": "lowerarm.r",
+   "jolt": 31.3,
+   "jolt_at": 16,
    "jolt_bone": "hand.r"
   },
   "Darwin_Captured": {
-   "flip": 7.6,
-   "flip_at": 30,
+   "flip": 6.9,
+   "flip_at": 28,
    "flip_bone": "upperarm.l",
-   "jolt": 1.4,
+   "jolt": 1.8,
    "jolt_at": 20,
-   "jolt_bone": "lowerarm.r"
+   "jolt_bone": "upperarm.l"
   },
   "Darwin_CapturedHit": {
-   "flip": 14.6,
-   "flip_at": 0,
-   "flip_bone": "shoulder.l",
-   "jolt": 8.2,
-   "jolt_at": 1,
-   "jolt_bone": "shoulder.l"
-  },
-  "Darwin_CounterHit": {
-   "flip": 61.7,
-   "flip_at": 0,
-   "flip_bone": "hand.r",
-   "jolt": 47.5,
-   "jolt_at": 6,
-   "jolt_bone": "hand.r"
-  },
-  "Darwin_Crouch": {
-   "flip": 0.4,
-   "flip_at": 10,
-   "flip_bone": "hand.r",
-   "jolt": 0.1,
-   "jolt_at": 20,
-   "jolt_bone": "Bone_025"
-  },
-  "Darwin_CrouchDown": {
-   "flip": 13.8,
-   "flip_at": 0,
-   "flip_bone": "lowerarm.r",
-   "jolt": 3.5,
-   "jolt_at": 4,
-   "jolt_bone": "hand.r"
-  },
-  "Darwin_CrouchUp": {
-   "flip": 23.9,
-   "flip_at": 0,
-   "flip_bone": "Bone_027",
-   "jolt": 13.2,
-   "jolt_at": 3,
-   "jolt_bone": "upperleg.r"
-  },
-  "Darwin_DAir": {
-   "flip": 50.2,
-   "flip_at": 0,
-   "flip_bone": "lowerarm.l",
-   "jolt": 43.2,
-   "jolt_at": 38,
-   "jolt_bone": "lowerleg.r"
-  },
-  "Darwin_DAirM": {
-   "flip": 74.4,
-   "flip_at": 13,
-   "flip_bone": "hand.l",
-   "jolt": 69.3,
-   "jolt_at": 15,
-   "jolt_bone": "hand.l"
-  },
-  "Darwin_DSmash": {
-   "flip": 136.6,
-   "flip_at": 14,
-   "flip_bone": "hand.r",
-   "jolt": 139.2,
-   "jolt_at": 15,
-   "jolt_bone": "hand.r"
-  },
-  "Darwin_DSmashM": {
-   "flip": 100.2,
-   "flip_at": 14,
-   "flip_bone": "hand.r",
-   "jolt": 99.5,
-   "jolt_at": 15,
-   "jolt_bone": "hand.r"
-  },
-  "Darwin_DSpecial": {
-   "flip": 29.9,
-   "flip_at": 3,
-   "flip_bone": "hand.l",
-   "jolt": 13.6,
-   "jolt_at": 2,
-   "jolt_bone": "upperarm.l"
-  },
-  "Darwin_DThrow": {
-   "flip": 29.6,
-   "flip_at": 25,
-   "flip_bone": "hand.l",
-   "jolt": 13.1,
-   "jolt_at": 23,
-   "jolt_bone": "hand.l"
-  },
-  "Darwin_DTilt": {
-   "flip": 42.9,
-   "flip_at": 5,
-   "flip_bone": "upperarm.r",
-   "jolt": 41.3,
-   "jolt_at": 6,
-   "jolt_bone": "upperarm.r"
-  },
-  "Darwin_DTiltM": {
-   "flip": 61.7,
-   "flip_at": 5,
-   "flip_bone": "lowerarm.l",
-   "jolt": 62.8,
-   "jolt_at": 6,
-   "jolt_bone": "lowerarm.l"
-  },
-  "Darwin_DashAttack": {
-   "flip": 93.0,
-   "flip_at": 0,
-   "flip_bone": "lowerleg.l",
-   "jolt": 92.7,
-   "jolt_at": 1,
-   "jolt_bone": "lowerleg.l"
-  },
-  "Darwin_DashAttackM": {
-   "flip": 88.5,
-   "flip_at": 0,
-   "flip_bone": "Bone_025",
-   "jolt": 40.6,
-   "jolt_at": 1,
-   "jolt_bone": "hand.r"
-  },
-  "Darwin_DashGrab": {
-   "flip": 53.6,
-   "flip_at": 8,
-   "flip_bone": "lowerleg.r",
-   "jolt": 53.6,
-   "jolt_at": 9,
-   "jolt_bone": "lowerleg.r"
-  },
-  "Darwin_DashTurn": {
-   "flip": 51.9,
-   "flip_at": 0,
-   "flip_bone": "upperleg.r",
-   "jolt": 44.1,
-   "jolt_at": 1,
-   "jolt_bone": "upperleg.r"
-  },
-  "Darwin_DashTurnM": {
-   "flip": 55.1,
-   "flip_at": 0,
-   "flip_bone": "upperleg.l",
-   "jolt": 47.7,
-   "jolt_at": 1,
-   "jolt_bone": "upperleg.l"
-  },
-  "Darwin_Dizzy": {
-   "flip": 2.3,
-   "flip_at": 43,
-   "flip_bone": "Bone_027",
-   "jolt": 0.4,
-   "jolt_at": 56,
-   "jolt_bone": "Bone_025"
-  },
-  "Darwin_Djump": {
-   "flip": 68.6,
-   "flip_at": 0,
-   "flip_bone": "upperleg.r",
-   "jolt": 68.6,
-   "jolt_at": 18,
-   "jolt_bone": "upperleg.r"
-  },
-  "Darwin_FAir": {
-   "flip": 84.5,
-   "flip_at": 12,
-   "flip_bone": "hand.r",
-   "jolt": 87.6,
-   "jolt_at": 12,
-   "jolt_bone": "Bone_024"
-  },
-  "Darwin_FAirM": {
-   "flip": 97.6,
-   "flip_at": 13,
-   "flip_bone": "hand.l",
-   "jolt": 96.9,
-   "jolt_at": 14,
-   "jolt_bone": "hand.l"
-  },
-  "Darwin_FSmash": {
-   "flip": 112.6,
-   "flip_at": 16,
-   "flip_bone": "shoulder.r",
-   "jolt": 114.1,
-   "jolt_at": 17,
-   "jolt_bone": "shoulder.r"
-  },
-  "Darwin_FThrow": {
-   "flip": 16.6,
-   "flip_at": 18,
-   "flip_bone": "hand.r",
-   "jolt": 6.4,
-   "jolt_at": 7,
-   "jolt_bone": "hand.r"
-  },
-  "Darwin_FTilt": {
-   "flip": 57.4,
-   "flip_at": 0,
-   "flip_bone": "hand.r",
-   "jolt": 38.0,
-   "jolt_at": 9,
-   "jolt_bone": "shoulder.r"
-  },
-  "Darwin_FTiltM": {
-   "flip": 119.4,
-   "flip_at": 7,
-   "flip_bone": "upperarm.r",
-   "jolt": 111.2,
-   "jolt_at": 8,
-   "jolt_bone": "upperarm.r"
-  },
-  "Darwin_Fall": {
-   "flip": 1.4,
-   "flip_at": 34,
-   "flip_bone": "lowerleg.r",
-   "jolt": 0.7,
-   "jolt_at": 34,
-   "jolt_bone": "lowerleg.r"
-  },
-  "Darwin_FallM": {
-   "flip": 0.9,
-   "flip_at": 8,
-   "flip_bone": "lowerleg.l",
-   "jolt": 0.2,
-   "jolt_at": 18,
-   "jolt_bone": "lowerleg.l"
-  },
-  "Darwin_FallSpecial": {
-   "flip": 10.6,
-   "flip_at": 22,
-   "flip_bone": "upperarm.r",
-   "jolt": 2.6,
-   "jolt_at": 15,
-   "jolt_bone": "Bone_024"
-  },
-  "Darwin_GSBThrow": {
-   "flip": 27.6,
-   "flip_at": 12,
-   "flip_bone": "upperarm.l",
-   "jolt": 19.2,
-   "jolt_at": 14,
-   "jolt_bone": "chest"
-  },
-  "Darwin_GSDThrow": {
-   "flip": 30.8,
-   "flip_at": 27,
-   "flip_bone": "hand.l",
-   "jolt": 15.4,
-   "jolt_at": 13,
-   "jolt_bone": "Bone_024"
-  },
-  "Darwin_GSFThrow": {
    "flip": 15.5,
    "flip_at": 0,
-   "flip_bone": "hand.r",
-   "jolt": 10.3,
-   "jolt_at": 12,
-   "jolt_bone": "Bone_024"
+   "flip_bone": "brain_dome",
+   "jolt": 9.5,
+   "jolt_at": 1,
+   "jolt_bone": "brain_dome"
   },
-  "Darwin_GSUThrow": {
-   "flip": 50.9,
+  "Darwin_Crawl": {
+   "flip": 10.5,
+   "flip_at": 30,
+   "flip_bone": "upperarm.r",
+   "jolt": 6.1,
+   "jolt_at": 24,
+   "jolt_bone": "upperarm.r"
+  },
+  "Darwin_Crouch": {
+   "flip": 0.2,
    "flip_at": 10,
-   "flip_bone": "hand.l",
-   "jolt": 21.0,
-   "jolt_at": 10,
+   "flip_bone": "upperarm.r",
+   "jolt": 0.0,
+   "jolt_at": 20,
+   "jolt_bone": "upperarm.r"
+  },
+  "Darwin_CrouchDown": {
+   "flip": 25.4,
+   "flip_at": 0,
+   "flip_bone": "upperarm.r",
+   "jolt": 11.6,
+   "jolt_at": 1,
+   "jolt_bone": "upperarm.r"
+  },
+  "Darwin_CrouchUp": {
+   "flip": 23.0,
+   "flip_at": 0,
+   "flip_bone": "upperarm.r",
+   "jolt": 10.6,
+   "jolt_at": 1,
+   "jolt_bone": "upperarm.r"
+  },
+  "Darwin_Dash_Attack": {
+   "flip": 90.2,
+   "flip_at": 0,
+   "flip_bone": "upperleg.l",
+   "jolt": 69.2,
+   "jolt_at": 8,
    "jolt_bone": "hand.l"
   },
-  "Darwin_GetUp": {
-   "flip": 31.9,
-   "flip_at": 9,
-   "flip_bone": "upperleg.r",
-   "jolt": 31.1,
-   "jolt_at": 8,
-   "jolt_bone": "upperleg.l"
-  },
-  "Darwin_GetupAttack": {
-   "flip": 179.7,
-   "flip_at": 17,
-   "flip_bone": "upperleg.l",
-   "jolt": 190.2,
-   "jolt_at": 17,
-   "jolt_bone": "lowerleg.l"
-  },
-  "Darwin_GetupAttackDown": {
-   "flip": 74.4,
-   "flip_at": 9,
-   "flip_bone": "lowerleg.r",
-   "jolt": 68.4,
-   "jolt_at": 9,
-   "jolt_bone": "lowerleg.r"
-  },
-  "Darwin_GetupAttackTrip": {
-   "flip": 109.5,
-   "flip_at": 12,
-   "flip_bone": "lowerleg.r",
-   "jolt": 109.4,
-   "jolt_at": 13,
-   "jolt_bone": "lowerleg.r"
-  },
-  "Darwin_Grab": {
-   "flip": 88.3,
+  "Darwin_Dash_Start": {
+   "flip": 57.8,
    "flip_at": 0,
-   "flip_bone": "hand.r",
-   "jolt": 52.4,
-   "jolt_at": 7,
-   "jolt_bone": "hand.r"
-  },
-  "Darwin_GrabHold": {
-   "flip": 0.6,
-   "flip_at": 30,
-   "flip_bone": "lowerarm.r",
-   "jolt": 0.1,
-   "jolt_at": 39,
-   "jolt_bone": "hand.r"
-  },
-  "Darwin_Hang": {
-   "flip": 0.5,
-   "flip_at": 10,
-   "flip_bone": "upperleg.l",
-   "jolt": 0.1,
-   "jolt_at": 20,
-   "jolt_bone": "upperleg.l"
-  },
-  "Darwin_HangM": {
-   "flip": 0.8,
-   "flip_at": 30,
-   "flip_bone": "upperleg.r",
-   "jolt": 0.2,
-   "jolt_at": 20,
+   "flip_bone": "hand.l",
+   "jolt": 32.0,
+   "jolt_at": 11,
    "jolt_bone": "upperleg.r"
   },
-  "Darwin_Hit": {
-   "flip": 71.2,
-   "flip_at": 0,
-   "flip_bone": "Bone_028",
-   "jolt": 37.6,
-   "jolt_at": 1,
-   "jolt_bone": "Bone_028"
-  },
-  "Darwin_HitHeavy": {
-   "flip": 59.9,
-   "flip_at": 0,
-   "flip_bone": "Bone_024",
-   "jolt": 26.1,
-   "jolt_at": 1,
-   "jolt_bone": "Bone_024"
-  },
-  "Darwin_Idle": {
-   "flip": 1.9,
-   "flip_at": 30,
-   "flip_bone": "hand.r",
-   "jolt": 0.9,
-   "jolt_at": 21,
-   "jolt_bone": "hand.r"
-  },
-  "Darwin_IdleFidget": {
-   "flip": 19.6,
-   "flip_at": 28,
-   "flip_bone": "lowerarm.r",
-   "jolt": 10.7,
-   "jolt_at": 41,
-   "jolt_bone": "Bone_024"
-  },
-  "Darwin_IdleFight": {
-   "flip": 0.2,
-   "flip_at": 22,
-   "flip_bone": "upperarm.r",
-   "jolt": 0.0,
-   "jolt_at": 45,
-   "jolt_bone": "upperarm.r"
-  },
-  "Darwin_InitialDash": {
-   "flip": 102.1,
-   "flip_at": 0,
-   "flip_bone": "lowerleg.l",
-   "jolt": 99.1,
-   "jolt_at": 1,
-   "jolt_bone": "lowerleg.l"
-  },
-  "Darwin_InitialDashM": {
-   "flip": 65.5,
-   "flip_at": 0,
-   "flip_bone": "lowerleg.l",
-   "jolt": 60.2,
-   "jolt_at": 1,
-   "jolt_bone": "lowerleg.l"
-  },
-  "Darwin_Jab1": {
-   "flip": 71.9,
-   "flip_at": 0,
-   "flip_bone": "hand.r",
-   "jolt": 43.6,
-   "jolt_at": 5,
-   "jolt_bone": "hand.r"
-  },
-  "Darwin_Jab1M": {
-   "flip": 63.6,
-   "flip_at": 4,
-   "flip_bone": "hand.l",
-   "jolt": 66.6,
-   "jolt_at": 5,
-   "jolt_bone": "hand.l"
-  },
-  "Darwin_Jab2": {
-   "flip": 62.7,
-   "flip_at": 0,
-   "flip_bone": "hand.r",
-   "jolt": 57.4,
-   "jolt_at": 5,
-   "jolt_bone": "hand.r"
-  },
-  "Darwin_Jab2M": {
-   "flip": 84.3,
-   "flip_at": 5,
-   "flip_bone": "upperarm.r",
-   "jolt": 89.0,
-   "jolt_at": 6,
-   "jolt_bone": "upperarm.r"
-  },
-  "Darwin_Jab3": {
-   "flip": 49.5,
-   "flip_at": 0,
-   "flip_bone": "hand.r",
-   "jolt": 34.2,
-   "jolt_at": 8,
-   "jolt_bone": "shoulder.l"
-  },
-  "Darwin_Jab3M": {
-   "flip": 48.6,
-   "flip_at": 8,
-   "flip_bone": "hand.l",
-   "jolt": 48.4,
-   "jolt_at": 9,
-   "jolt_bone": "upperarm.r"
-  },
-  "Darwin_JumpSquat": {
-   "flip": 20.9,
-   "flip_at": 8,
-   "flip_bone": "hand.r",
-   "jolt": 11.6,
-   "jolt_at": 8,
-   "jolt_bone": "hand.r"
-  },
-  "Darwin_JumpSquatM": {
-   "flip": 43.6,
-   "flip_at": 8,
-   "flip_bone": "upperarm.r",
-   "jolt": 30.9,
-   "jolt_at": 8,
-   "jolt_bone": "upperarm.r"
-  },
-  "Darwin_Land": {
-   "flip": 11.6,
-   "flip_at": 0,
-   "flip_bone": "hand.r",
-   "jolt": 8.0,
-   "jolt_at": 3,
-   "jolt_bone": "Bone_021"
-  },
-  "Darwin_LandFallSpecial": {
-   "flip": 57.4,
-   "flip_at": 0,
-   "flip_bone": "upperarm.r",
-   "jolt": 25.2,
-   "jolt_at": 1,
-   "jolt_bone": "Bone_028"
-  },
-  "Darwin_LandM": {
-   "flip": 28.1,
-   "flip_at": 0,
-   "flip_bone": "hand.r",
-   "jolt": 15.1,
-   "jolt_at": 1,
-   "jolt_bone": "hand.r"
-  },
-  "Darwin_LedgeAttack": {
-   "flip": 53.6,
-   "flip_at": 30,
-   "flip_bone": "hand.l",
-   "jolt": 44.0,
-   "jolt_at": 21,
-   "jolt_bone": "upperarm.l"
-  },
-  "Darwin_LedgeCatch": {
-   "flip": 9.4,
-   "flip_at": 0,
-   "flip_bone": "lowerleg.l",
-   "jolt": 2.7,
-   "jolt_at": 1,
-   "jolt_bone": "lowerleg.l"
-  },
-  "Darwin_LedgeGetup": {
-   "flip": 37.0,
-   "flip_at": 0,
-   "flip_bone": "hand.l",
-   "jolt": 11.2,
-   "jolt_at": 1,
-   "jolt_bone": "upperarm.l"
-  },
-  "Darwin_LedgeJump": {
-   "flip": 21.4,
-   "flip_at": 0,
+  "Darwin_Dash_Turn": {
+   "flip": 47.1,
+   "flip_at": 11,
    "flip_bone": "upperleg.r",
-   "jolt": 10.6,
-   "jolt_at": 6,
-   "jolt_bone": "upperleg.l"
+   "jolt": 32.0,
+   "jolt_at": 11,
+   "jolt_bone": "upperleg.r"
   },
-  "Darwin_LedgeRoll": {
-   "flip": 35.7,
-   "flip_at": 0,
-   "flip_bone": "upperarm.r",
-   "jolt": 21.9,
-   "jolt_at": 24,
-   "jolt_bone": "lowerleg.l"
-  },
-  "Darwin_LedgeTrumped": {
-   "flip": 75.3,
-   "flip_at": 0,
-   "flip_bone": "Bone_028",
-   "jolt": 36.9,
-   "jolt_at": 1,
-   "jolt_bone": "hand.l"
-  },
-  "Darwin_Lie": {
-   "flip": 0.1,
-   "flip_at": 44,
-   "flip_bone": "lowerleg.l",
-   "jolt": 0.0,
+  "Darwin_Dizzy": {
+   "flip": 1.5,
+   "flip_at": 46,
+   "flip_bone": "lowerarm.r",
+   "jolt": 0.2,
    "jolt_at": 30,
-   "jolt_bone": "lowerleg.l"
-  },
-  "Darwin_LieDown": {
-   "flip": 48.8,
-   "flip_at": 13,
-   "flip_bone": "upperleg.l",
-   "jolt": 49.1,
-   "jolt_at": 14,
-   "jolt_bone": "upperleg.l"
-  },
-  "Darwin_M_DSpecial": {
-   "flip": 10.4,
-   "flip_at": 8,
-   "flip_bone": "hand.r",
-   "jolt": 8.3,
-   "jolt_at": 28,
-   "jolt_bone": "upperarm.r"
-  },
-  "Darwin_M_FSmash": {
-   "flip": 32.0,
-   "flip_at": 12,
-   "flip_bone": "shoulder.l",
-   "jolt": 13.5,
-   "jolt_at": 10,
-   "jolt_bone": "shoulder.l"
-  },
-  "Darwin_M_NSpecial": {
-   "flip": 31.7,
-   "flip_at": 33,
-   "flip_bone": "Bone_025",
-   "jolt": 15.1,
-   "jolt_at": 36,
-   "jolt_bone": "Bone_025"
-  },
-  "Darwin_M_SSpecial": {
-   "flip": 20.2,
-   "flip_at": 28,
-   "flip_bone": "upperarm.l",
-   "jolt": 29.3,
-   "jolt_at": 30,
-   "jolt_bone": "upperarm.l"
-  },
-  "Darwin_M_USmash": {
-   "flip": 19.7,
-   "flip_at": 9,
-   "flip_bone": "hand.r",
-   "jolt": 8.0,
-   "jolt_at": 32,
-   "jolt_bone": "hand.r"
-  },
-  "Darwin_NAir": {
-   "flip": 103.2,
-   "flip_at": 4,
-   "flip_bone": "lowerarm.l",
-   "jolt": 107.4,
-   "jolt_at": 5,
    "jolt_bone": "lowerarm.l"
   },
-  "Darwin_NAirM": {
-   "flip": 46.8,
-   "flip_at": 4,
-   "flip_bone": "upperleg.l",
-   "jolt": 46.8,
-   "jolt_at": 5,
-   "jolt_bone": "upperleg.l"
-  },
-  "Darwin_NSpecial": {
-   "flip": 95.7,
-   "flip_at": 0,
-   "flip_bone": "hand.l",
-   "jolt": 42.0,
-   "jolt_at": 1,
-   "jolt_bone": "hand.l"
-  },
-  "Darwin_Parry": {
-   "flip": 29.4,
-   "flip_at": 2,
+  "Darwin_DoubleJump": {
+   "flip": 37.6,
+   "flip_at": 8,
    "flip_bone": "upperarm.r",
-   "jolt": 20.4,
-   "jolt_at": 3,
-   "jolt_bone": "upperarm.r"
-  },
-  "Darwin_Pummel": {
-   "flip": 11.2,
-   "flip_at": 0,
-   "flip_bone": "hand.r",
-   "jolt": 9.4,
-   "jolt_at": 1,
-   "jolt_bone": "hand.r"
-  },
-  "Darwin_Respawn": {
-   "flip": 2.3,
-   "flip_at": 48,
-   "flip_bone": "upperarm.r",
-   "jolt": 1.3,
-   "jolt_at": 48,
-   "jolt_bone": "upperarm.r"
-  },
-  "Darwin_Roll": {
-   "flip": 41.0,
-   "flip_at": 0,
-   "flip_bone": "lowerarm.l",
-   "jolt": 20.5,
-   "jolt_at": 1,
+   "jolt": 27.7,
+   "jolt_at": 10,
    "jolt_bone": "upperleg.r"
   },
-  "Darwin_RollBack": {
-   "flip": 44.3,
-   "flip_at": 0,
-   "flip_bone": "Bone_028",
-   "jolt": 19.6,
-   "jolt_at": 1,
-   "jolt_bone": "lowerleg.r"
-  },
-  "Darwin_Run": {
-   "flip": 2.5,
-   "flip_at": 8,
-   "flip_bone": "upperleg.l",
-   "jolt": 1.8,
-   "jolt_at": 4,
-   "jolt_bone": "upperleg.l"
-  },
-  "Darwin_RunM": {
-   "flip": 26.5,
-   "flip_at": 13,
-   "flip_bone": "upperleg.l",
-   "jolt": 29.8,
-   "jolt_at": 14,
-   "jolt_bone": "upperleg.l"
-  },
-  "Darwin_RunStart": {
-   "flip": 16.4,
-   "flip_at": 7,
-   "flip_bone": "Bone_027",
-   "jolt": 5.6,
-   "jolt_at": 1,
-   "jolt_bone": "Bone_028"
-  },
-  "Darwin_RunTurn": {
-   "flip": 45.6,
-   "flip_at": 19,
-   "flip_bone": "Bone_028",
-   "jolt": 27.8,
-   "jolt_at": 19,
-   "jolt_bone": "Bone_028"
-  },
-  "Darwin_SSpecial": {
-   "flip": 58.3,
-   "flip_at": 0,
+  "Darwin_Emote_Book": {
+   "flip": 18.4,
+   "flip_at": 64,
    "flip_bone": "hand.r",
-   "jolt": 21.2,
-   "jolt_at": 1,
-   "jolt_bone": "hand.r"
+   "jolt": 10.9,
+   "jolt_at": 69,
+   "jolt_bone": "lowerleg.l"
   },
-  "Darwin_Shield": {
-   "flip": 0.4,
-   "flip_at": 22,
-   "flip_bone": "Bone_025",
-   "jolt": 0.1,
-   "jolt_at": 15,
-   "jolt_bone": "hand.r"
-  },
-  "Darwin_ShieldBreak": {
-   "flip": 28.2,
-   "flip_at": 0,
-   "flip_bone": "lowerarm.l",
-   "jolt": 11.6,
-   "jolt_at": 3,
-   "jolt_bone": "upperleg.l"
-  },
-  "Darwin_ShieldHit": {
-   "flip": 17.4,
-   "flip_at": 0,
-   "flip_bone": "shoulder.l",
-   "jolt": 9.4,
-   "jolt_at": 1,
-   "jolt_bone": "shoulder.l"
-  },
-  "Darwin_ShieldOff": {
-   "flip": 9.7,
-   "flip_at": 0,
+  "Darwin_Emote_Eureka": {
+   "flip": 36.3,
+   "flip_at": 13,
    "flip_bone": "upperarm.r",
-   "jolt": 2.6,
-   "jolt_at": 1,
+   "jolt": 21.9,
+   "jolt_at": 12,
    "jolt_bone": "upperarm.r"
   },
-  "Darwin_ShieldOn": {
-   "flip": 20.0,
-   "flip_at": 0,
-   "flip_bone": "Bone_027",
-   "jolt": 9.1,
-   "jolt_at": 1,
-   "jolt_bone": "Bone_027"
+  "Darwin_Emote_Laugh": {
+   "flip": 19.2,
+   "flip_at": 47,
+   "flip_bone": "hand.r",
+   "jolt": 10.6,
+   "jolt_at": 46,
+   "jolt_bone": "hand.r"
   },
-  "Darwin_Skid": {
-   "flip": 11.7,
-   "flip_at": 9,
-   "flip_bone": "upperarm.r",
-   "jolt": 2.2,
-   "jolt_at": 16,
-   "jolt_bone": "upperarm.r"
-  },
-  "Darwin_SpotDodge": {
-   "flip": 21.8,
-   "flip_at": 0,
-   "flip_bone": "shoulder.l",
+  "Darwin_Emote_Ponder": {
+   "flip": 21.0,
+   "flip_at": 3,
+   "flip_bone": "hand.r",
    "jolt": 9.2,
-   "jolt_at": 1,
-   "jolt_bone": "shoulder.l"
+   "jolt_at": 47,
+   "jolt_bone": "hand.r"
   },
-  "Darwin_Stuck": {
-   "flip": 1.7,
-   "flip_at": 28,
-   "flip_bone": "upperarm.r",
-   "jolt": 0.4,
-   "jolt_at": 20,
-   "jolt_bone": "upperarm.r"
+  "Darwin_Fall": {
+   "flip": 0.7,
+   "flip_at": 22,
+   "flip_bone": "upperleg.l",
+   "jolt": 0.2,
+   "jolt_at": 15,
+   "jolt_bone": "lowerarm.r"
   },
-  "Darwin_TauntUp": {
-   "flip": 60.4,
-   "flip_at": 0,
-   "flip_bone": "hand.l",
-   "jolt": 17.8,
-   "jolt_at": 1,
-   "jolt_bone": "hand.l"
+  "Darwin_Fall_Helpless": {
+   "flip": 1.0,
+   "flip_at": 22,
+   "flip_bone": "chest",
+   "jolt": 0.3,
+   "jolt_at": 15,
+   "jolt_bone": "chest"
   },
-  "Darwin_Tech": {
-   "flip": 37.4,
+  "Darwin_Forge_L": {
+   "flip": 21.0,
+   "flip_at": 49,
+   "flip_bone": "hand.r",
+   "jolt": 12.9,
+   "jolt_at": 69,
+   "jolt_bone": "hand.r"
+  },
+  "Darwin_Forge_L_On": {
+   "flip": 39.4,
    "flip_at": 0,
    "flip_bone": "upperarm.l",
    "jolt": 19.3,
    "jolt_at": 1,
    "jolt_bone": "upperarm.r"
   },
-  "Darwin_TechRoll": {
-   "flip": 41.8,
-   "flip_at": 0,
-   "flip_bone": "lowerarm.l",
-   "jolt": 19.9,
-   "jolt_at": 1,
-   "jolt_bone": "upperleg.r"
+  "Darwin_Forge_R": {
+   "flip": 21.0,
+   "flip_at": 97,
+   "flip_bone": "hand.l",
+   "jolt": 12.9,
+   "jolt_at": 37,
+   "jolt_bone": "hand.l"
   },
-  "Darwin_TechRollBack": {
-   "flip": 44.3,
+  "Darwin_Forge_R_On": {
+   "flip": 39.4,
    "flip_at": 0,
-   "flip_bone": "Bone_028",
-   "jolt": 19.6,
-   "jolt_at": 1,
-   "jolt_bone": "lowerleg.r"
-  },
-  "Darwin_Thrown": {
-   "flip": 65.6,
-   "flip_at": 0,
-   "flip_bone": "upperleg.r",
-   "jolt": 42.6,
-   "jolt_at": 1,
-   "jolt_bone": "lowerleg.r"
-  },
-  "Darwin_Tumble": {
-   "flip": 8.1,
-   "flip_at": 10,
    "flip_bone": "upperarm.r",
-   "jolt": 2.6,
+   "jolt": 19.3,
+   "jolt_at": 1,
+   "jolt_bone": "upperarm.l"
+  },
+  "Darwin_Get_Up": {
+   "flip": 27.6,
+   "flip_at": 12,
+   "flip_bone": "lowerleg.r",
+   "jolt": 15.0,
+   "jolt_at": 9,
+   "jolt_bone": "lowerleg.r"
+  },
+  "Darwin_Get_Up_Front": {
+   "flip": 17.6,
+   "flip_at": 11,
+   "flip_bone": "hand.r",
+   "jolt": 9.5,
+   "jolt_at": 16,
+   "jolt_bone": "upperleg.l"
+  },
+  "Darwin_Get_Up_Trip": {
+   "flip": 18.7,
+   "flip_at": 5,
+   "flip_bone": "lowerleg.r",
+   "jolt": 9.7,
+   "jolt_at": 12,
+   "jolt_bone": "lowerleg.r"
+  },
+  "Darwin_Getup_Attack": {
+   "flip": 95.3,
+   "flip_at": 15,
+   "flip_bone": "brain_dome",
+   "jolt": 98.6,
+   "jolt_at": 16,
+   "jolt_bone": "head"
+  },
+  "Darwin_Getup_Pushup": {
+   "flip": 64.3,
+   "flip_at": 17,
+   "flip_bone": "hand.r",
+   "jolt": 64.3,
+   "jolt_at": 18,
+   "jolt_bone": "hand.r"
+  },
+  "Darwin_Getup_Trip": {
+   "flip": 89.7,
+   "flip_at": 10,
+   "flip_bone": "head",
+   "jolt": 93.1,
+   "jolt_at": 11,
+   "jolt_bone": "head"
+  },
+  "Darwin_Grab": {
+   "flip": 50.4,
+   "flip_at": 0,
+   "flip_bone": "upperarm.r",
+   "jolt": 28.9,
+   "jolt_at": 1,
+   "jolt_bone": "upperarm.r"
+  },
+  "Darwin_Grab_Dash": {
+   "flip": 78.4,
+   "flip_at": 0,
+   "flip_bone": "hand.l",
+   "jolt": 51.7,
+   "jolt_at": 1,
+   "jolt_bone": "lowerleg.l"
+  },
+  "Darwin_Grab_Hold": {
+   "flip": 0.5,
+   "flip_at": 30,
+   "flip_bone": "lowerarm.l",
+   "jolt": 0.1,
+   "jolt_at": 39,
+   "jolt_bone": "lowerarm.l"
+  },
+  "Darwin_Grab_Pivot": {
+   "flip": 86.1,
+   "flip_at": 0,
+   "flip_bone": "hand.l",
+   "jolt": 52.0,
+   "jolt_at": 1,
+   "jolt_bone": "hand.l"
+  },
+  "Darwin_Gun_Pickup": {
+   "flip": 18.4,
+   "flip_at": 16,
+   "flip_bone": "upperarm.l",
+   "jolt": 8.1,
+   "jolt_at": 21,
+   "jolt_bone": "hand.r"
+  },
+  "Darwin_Hang": {
+   "flip": 1.3,
+   "flip_at": 30,
+   "flip_bone": "upperleg.l",
+   "jolt": 0.3,
    "jolt_at": 39,
    "jolt_bone": "upperleg.l"
   },
-  "Darwin_Turn": {
-   "flip": 11.6,
+  "Darwin_Hit": {
+   "flip": 61.5,
    "flip_at": 0,
    "flip_bone": "upperarm.r",
-   "jolt": 4.2,
+   "jolt": 37.3,
    "jolt_at": 1,
    "jolt_bone": "upperarm.r"
   },
-  "Darwin_UAir": {
-   "flip": 52.2,
-   "flip_at": 6,
-   "flip_bone": "lowerarm.r",
-   "jolt": 54.2,
-   "jolt_at": 7,
-   "jolt_bone": "Bone_025"
+  "Darwin_HitHeavy": {
+   "flip": 70.6,
+   "flip_at": 0,
+   "flip_bone": "hand.r",
+   "jolt": 38.3,
+   "jolt_at": 1,
+   "jolt_bone": "hand.r"
   },
-  "Darwin_UAirM": {
-   "flip": 61.7,
+  "Darwin_Idle": {
+   "flip": 0.6,
    "flip_at": 8,
    "flip_bone": "upperarm.l",
-   "jolt": 61.4,
-   "jolt_at": 9,
+   "jolt": 0.1,
+   "jolt_at": 18,
    "jolt_bone": "upperarm.l"
   },
-  "Darwin_USmash": {
-   "flip": 112.3,
-   "flip_at": 0,
-   "flip_bone": "hand.l",
-   "jolt": 81.3,
-   "jolt_at": 13,
-   "jolt_bone": "hand.r"
-  },
-  "Darwin_USpecial": {
-   "flip": 134.0,
-   "flip_at": 0,
-   "flip_bone": "hand.l",
-   "jolt": 69.6,
-   "jolt_at": 6,
-   "jolt_bone": "upperleg.l"
-  },
-  "Darwin_UThrow": {
-   "flip": 32.6,
-   "flip_at": 15,
-   "flip_bone": "upperarm.r",
-   "jolt": 24.8,
-   "jolt_at": 16,
-   "jolt_bone": "upperarm.r"
-  },
-  "Darwin_UTilt": {
-   "flip": 69.0,
-   "flip_at": 7,
-   "flip_bone": "hand.r",
-   "jolt": 78.9,
-   "jolt_at": 8,
-   "jolt_bone": "hand.r"
-  },
-  "Darwin_UTiltM": {
-   "flip": 117.6,
-   "flip_at": 15,
-   "flip_bone": "hand.r",
-   "jolt": 95.1,
-   "jolt_at": 16,
-   "jolt_bone": "hand.r"
-  },
-  "Darwin_Walk": {
-   "flip": 1.8,
-   "flip_at": 14,
-   "flip_bone": "lowerleg.r",
-   "jolt": 0.8,
-   "jolt_at": 8,
-   "jolt_bone": "lowerleg.r"
-  },
-  "Darwin_WalkM": {
-   "flip": 7.0,
-   "flip_at": 3,
-   "flip_bone": "upperleg.l",
-   "jolt": 7.9,
-   "jolt_at": 24,
-   "jolt_bone": "upperleg.l"
-  },
-  "Darwin_WalkSlow": {
-   "flip": 1.1,
-   "flip_at": 15,
-   "flip_bone": "lowerleg.r",
-   "jolt": 0.5,
-   "jolt_at": 22,
-   "jolt_bone": "lowerleg.r"
-  },
-  "Darwin_WalkSlowM": {
-   "flip": 5.2,
-   "flip_at": 13,
-   "flip_bone": "Bone_020",
-   "jolt": 6.9,
-   "jolt_at": 14,
-   "jolt_bone": "foot.l"
-  },
-  "Meshy_Calcualted_Haymaker": {
-   "flip": 32.0,
-   "flip_at": 12,
-   "flip_bone": "shoulder.l",
-   "jolt": 13.5,
-   "jolt_at": 10,
-   "jolt_bone": "shoulder.l"
-  },
-  "Meshy_Cranial_Guard": {
-   "flip": 19.7,
-   "flip_at": 9,
-   "flip_bone": "hand.r",
-   "jolt": 7.3,
-   "jolt_at": 104,
-   "jolt_bone": "hand.r"
-  },
-  "Meshy_Darwin_Idle": {
-   "flip": 0.2,
-   "flip_at": 153,
-   "flip_bone": "hand.l",
-   "jolt": 0.0,
-   "jolt_at": 166,
-   "jolt_bone": "hand.l"
-  },
-  "Meshy_Darwin_Jog": {
-   "flip": 8.9,
-   "flip_at": 107,
-   "flip_bone": "Bone_022",
-   "jolt": 4.5,
-   "jolt_at": 34,
-   "jolt_bone": "toes.r"
-  },
-  "Meshy_Darwin_Run___Alternating_KNuckle_Drive": {
-   "flip": 12.4,
-   "flip_at": 75,
-   "flip_bone": "Bone_022",
-   "jolt": 4.5,
-   "jolt_at": 78,
-   "jolt_bone": "toes.r"
-  },
-  "Meshy_Darwin_Walk": {
-   "flip": 5.0,
-   "flip_at": 5,
-   "flip_bone": "Bone_019",
-   "jolt": 1.7,
-   "jolt_at": 74,
-   "jolt_bone": "Bone_022"
-  },
-  "Meshy_Face_Punch_Reaction": {
-   "flip": 13.6,
-   "flip_at": 40,
-   "flip_bone": "Bone_028",
-   "jolt": 5.8,
-   "jolt_at": 42,
-   "jolt_bone": "upperarm.l"
-  },
-  "Meshy_Gravity_Gauntlet": {
-   "flip": 10.5,
-   "flip_at": 62,
-   "flip_bone": "upperarm.l",
-   "jolt": 4.5,
-   "jolt_at": 24,
-   "jolt_bone": "upperarm.l"
-  },
-  "Meshy_Hit_Reaction": {
-   "flip": 10.4,
-   "flip_at": 38,
-   "flip_bone": "hand.l",
-   "jolt": 11.0,
-   "jolt_at": 40,
-   "jolt_bone": "upperleg.l"
-  },
-  "Meshy_Hit_Reaction_1": {
-   "flip": 14.4,
-   "flip_at": 10,
-   "flip_bone": "Bone_028",
-   "jolt": 10.1,
-   "jolt_at": 10,
-   "jolt_bone": "Bone_028"
-  },
-  "Meshy_Momentum_Swing___Meteor_Slam_": {
-   "flip": 21.5,
+  "Darwin_IdleFidget": {
+   "flip": 12.5,
    "flip_at": 3,
    "flip_bone": "hand.r",
-   "jolt": 12.8,
-   "jolt_at": 36,
-   "jolt_bone": "hand.r"
-  },
-  "Meshy_Running": {
-   "flip": 45.7,
-   "flip_at": 2,
-   "flip_bone": "Bone_022",
-   "jolt": 39.7,
-   "jolt_at": 4,
-   "jolt_bone": "Bone_022"
-  },
-  "Meshy_Slap_Reaction": {
-   "flip": 24.8,
-   "flip_at": 108,
-   "flip_bone": "hand.r",
-   "jolt": 12.5,
-   "jolt_at": 112,
-   "jolt_bone": "upperarm.r"
-  },
-  "Meshy_Synapse_Surge": {
-   "flip": 10.4,
-   "flip_at": 8,
-   "flip_bone": "hand.r",
-   "jolt": 2.7,
+   "jolt": 3.5,
    "jolt_at": 2,
    "jolt_bone": "hand.r"
   },
-  "Meshy_Tesla_Banana__Magnetic_Trap_": {
-   "flip": 10.9,
-   "flip_at": 50,
-   "flip_bone": "hand.l",
-   "jolt": 4.2,
-   "jolt_at": 46,
+  "Darwin_Jab_1": {
+   "flip": 79.1,
+   "flip_at": 4,
+   "flip_bone": "lowerarm.l",
+   "jolt": 70.4,
+   "jolt_at": 4,
    "jolt_bone": "hand.l"
   },
-  "Meshy_Tesla_Banana__Tap_Throw_": {
-   "flip": 31.7,
-   "flip_at": 39,
-   "flip_bone": "Bone_025",
-   "jolt": 15.1,
-   "jolt_at": 42,
-   "jolt_bone": "Bone_025"
+  "Darwin_Jab_2": {
+   "flip": 69.7,
+   "flip_at": 0,
+   "flip_bone": "hand.r",
+   "jolt": 48.1,
+   "jolt_at": 6,
+   "jolt_bone": "lowerleg.l"
   },
-  "Meshy_Walking": {
-   "flip": 22.3,
-   "flip_at": 50,
-   "flip_bone": "Bone_019",
-   "jolt": 18.9,
+  "Darwin_Jab_3": {
+   "flip": 81.8,
+   "flip_at": 8,
+   "flip_bone": "upperarm.r",
+   "jolt": 84.3,
+   "jolt_at": 9,
+   "jolt_bone": "upperarm.r"
+  },
+  "Darwin_Jog": {
+   "flip": 9.8,
+   "flip_at": 23,
+   "flip_bone": "lowerleg.r",
+   "jolt": 8.4,
+   "jolt_at": 14,
+   "jolt_bone": "lowerleg.l"
+  },
+  "Darwin_JumpSquat": {
+   "flip": 54.0,
+   "flip_at": 0,
+   "flip_bone": "upperarm.r",
+   "jolt": 47.1,
+   "jolt_at": 8,
+   "jolt_bone": "upperarm.r"
+  },
+  "Darwin_Lair": {
+   "flip": 14.0,
+   "flip_at": 112,
+   "flip_bone": "hand.r",
+   "jolt": 4.3,
+   "jolt_at": 92,
+   "jolt_bone": "upperarm.r"
+  },
+  "Darwin_Land": {
+   "flip": 66.8,
+   "flip_at": 0,
+   "flip_bone": "upperarm.r",
+   "jolt": 41.0,
+   "jolt_at": 1,
+   "jolt_bone": "hand.l"
+  },
+  "Darwin_LandFallSpecial": {
+   "flip": 19.0,
+   "flip_at": 0,
+   "flip_bone": "upperarm.l",
+   "jolt": 9.8,
+   "jolt_at": 1,
+   "jolt_bone": "hand.l"
+  },
+  "Darwin_LedgeCatch": {
+   "flip": 5.2,
+   "flip_at": 0,
+   "flip_bone": "upperleg.r",
+   "jolt": 2.0,
+   "jolt_at": 1,
+   "jolt_bone": "lowerarm.l"
+  },
+  "Darwin_LedgeGetup": {
+   "flip": 53.7,
+   "flip_at": 0,
+   "flip_bone": "upperarm.l",
+   "jolt": 31.3,
+   "jolt_at": 1,
+   "jolt_bone": "upperarm.l"
+  },
+  "Darwin_LedgeJump": {
+   "flip": 16.6,
+   "flip_at": 6,
+   "flip_bone": "upperarm.l",
+   "jolt": 7.2,
+   "jolt_at": 5,
+   "jolt_bone": "upperarm.l"
+  },
+  "Darwin_LedgeTrumped": {
+   "flip": 84.7,
+   "flip_at": 0,
+   "flip_bone": "hand.l",
+   "jolt": 52.3,
+   "jolt_at": 1,
+   "jolt_bone": "hand.l"
+  },
+  "Darwin_Ledge_Attack": {
+   "flip": 85.3,
+   "flip_at": 19,
+   "flip_bone": "lowerarm.r",
+   "jolt": 83.7,
+   "jolt_at": 20,
+   "jolt_bone": "hand.r"
+  },
+  "Darwin_Ledge_Roll": {
+   "flip": 56.2,
+   "flip_at": 0,
+   "flip_bone": "upperarm.l",
+   "jolt": 39.9,
+   "jolt_at": 24,
+   "jolt_bone": "upperarm.r"
+  },
+  "Darwin_Lie": {
+   "flip": 0.2,
+   "flip_at": 45,
+   "flip_bone": "brain_dome",
+   "jolt": 0.0,
+   "jolt_at": 30,
+   "jolt_bone": "brain_dome"
+  },
+  "Darwin_Lie_Fall": {
+   "flip": 13.2,
+   "flip_at": 7,
+   "flip_bone": "lowerleg.r",
+   "jolt": 8.3,
+   "jolt_at": 8,
+   "jolt_bone": "lowerleg.r"
+  },
+  "Darwin_Lie_Front": {
+   "flip": 0.2,
+   "flip_at": 44,
+   "flip_bone": "chest",
+   "jolt": 0.0,
+   "jolt_at": 30,
+   "jolt_bone": "head"
+  },
+  "Darwin_Parry": {
+   "flip": 50.0,
+   "flip_at": 0,
+   "flip_bone": "hand.r",
+   "jolt": 26.8,
+   "jolt_at": 3,
+   "jolt_bone": "hand.r"
+  },
+  "Darwin_Phase_Shift": {
+   "flip": 32.6,
+   "flip_at": 0,
+   "flip_bone": "upperleg.l",
+   "jolt": 17.8,
+   "jolt_at": 1,
+   "jolt_bone": "upperleg.l"
+  },
+  "Darwin_Portal_Cast": {
+   "flip": 38.8,
+   "flip_at": 21,
+   "flip_bone": "lowerleg.l",
+   "jolt": 38.8,
    "jolt_at": 22,
-   "jolt_bone": "Bone_021"
+   "jolt_bone": "lowerleg.l"
   },
-  "Meshy__1000_IQ_SIngularity": {
-   "flip": 8.8,
-   "flip_at": 100,
-   "flip_bone": "hand.l",
-   "jolt": 3.1,
-   "jolt_at": 186,
+  "Darwin_Portal_Hold": {
+   "flip": 0.0,
+   "flip_at": 0,
+   "flip_bone": "head",
+   "jolt": 0.0,
+   "jolt_at": 1,
+   "jolt_bone": "root"
+  },
+  "Darwin_Pummel": {
+   "flip": 71.7,
+   "flip_at": 0,
+   "flip_bone": "hand.r",
+   "jolt": 60.5,
+   "jolt_at": 1,
+   "jolt_bone": "hand.r"
+  },
+  "Darwin_Respawn": {
+   "flip": 0.5,
+   "flip_at": 16,
+   "flip_bone": "lowerleg.l",
+   "jolt": 0.1,
+   "jolt_at": 30,
+   "jolt_bone": "lowerleg.l"
+  },
+  "Darwin_Rock_Vault": {
+   "flip": 103.2,
+   "flip_at": 11,
+   "flip_bone": "upperarm.r",
+   "jolt": 110.3,
+   "jolt_at": 20,
    "jolt_bone": "hand.l"
+  },
+  "Darwin_Rock_Vault_Air": {
+   "flip": 103.2,
+   "flip_at": 11,
+   "flip_bone": "upperarm.r",
+   "jolt": 110.3,
+   "jolt_at": 20,
+   "jolt_bone": "hand.l"
+  },
+  "Darwin_RunTurn": {
+   "flip": 62.6,
+   "flip_at": 19,
+   "flip_bone": "hand.r",
+   "jolt": 36.2,
+   "jolt_at": 19,
+   "jolt_bone": "hand.r"
+  },
+  "Darwin_Run_Start": {
+   "flip": 47.1,
+   "flip_at": 13,
+   "flip_bone": "upperleg.r",
+   "jolt": 32.0,
+   "jolt_at": 13,
+   "jolt_bone": "upperleg.r"
+  },
+  "Darwin_Shield": {
+   "flip": 0.3,
+   "flip_at": 22,
+   "flip_bone": "hand.l",
+   "jolt": 0.1,
+   "jolt_at": 15,
+   "jolt_bone": "hand.l"
+  },
+  "Darwin_ShieldBreak": {
+   "flip": 96.4,
+   "flip_at": 0,
+   "flip_bone": "hand.r",
+   "jolt": 48.5,
+   "jolt_at": 1,
+   "jolt_bone": "hand.r"
+  },
+  "Darwin_ShieldHit": {
+   "flip": 21.0,
+   "flip_at": 0,
+   "flip_bone": "hand.r",
+   "jolt": 12.6,
+   "jolt_at": 1,
+   "jolt_bone": "hand.r"
+  },
+  "Darwin_ShieldOff": {
+   "flip": 42.6,
+   "flip_at": 0,
+   "flip_bone": "upperarm.l",
+   "jolt": 19.4,
+   "jolt_at": 1,
+   "jolt_bone": "upperarm.l"
+  },
+  "Darwin_ShieldOn": {
+   "flip": 68.8,
+   "flip_at": 0,
+   "flip_bone": "lowerarm.r",
+   "jolt": 41.3,
+   "jolt_at": 1,
+   "jolt_bone": "lowerarm.r"
+  },
+  "Darwin_Skid": {
+   "flip": 9.3,
+   "flip_at": 13,
+   "flip_bone": "upperarm.r",
+   "jolt": 2.4,
+   "jolt_at": 15,
+   "jolt_bone": "upperarm.r"
+  },
+  "Darwin_Smash_D": {
+   "flip": 97.2,
+   "flip_at": 14,
+   "flip_bone": "lowerarm.r",
+   "jolt": 129.8,
+   "jolt_at": 14,
+   "jolt_bone": "hand.r"
+  },
+  "Darwin_Smash_F": {
+   "flip": 101.9,
+   "flip_at": 13,
+   "flip_bone": "hand.l",
+   "jolt": 105.2,
+   "jolt_at": 13,
+   "jolt_bone": "hand.r"
+  },
+  "Darwin_Smash_U": {
+   "flip": 83.1,
+   "flip_at": 0,
+   "flip_bone": "hand.r",
+   "jolt": 47.0,
+   "jolt_at": 1,
+   "jolt_bone": "hand.r"
+  },
+  "Darwin_SpotDodge": {
+   "flip": 36.7,
+   "flip_at": 0,
+   "flip_bone": "upperarm.r",
+   "jolt": 22.4,
+   "jolt_at": 1,
+   "jolt_bone": "upperarm.r"
+  },
+  "Darwin_Sprint": {
+   "flip": 31.0,
+   "flip_at": 6,
+   "flip_bone": "lowerleg.r",
+   "jolt": 27.3,
+   "jolt_at": 9,
+   "jolt_bone": "lowerleg.l"
+  },
+  "Darwin_Stuck": {
+   "flip": 2.7,
+   "flip_at": 16,
+   "flip_bone": "upperarm.r",
+   "jolt": 1.5,
+   "jolt_at": 17,
+   "jolt_bone": "upperarm.r"
+  },
+  "Darwin_Super_Disc": {
+   "flip": 49.6,
+   "flip_at": 0,
+   "flip_bone": "hand.r",
+   "jolt": 23.8,
+   "jolt_at": 1,
+   "jolt_bone": "hand.r"
+  },
+  "Darwin_Super_Twin_Discs": {
+   "flip": 34.7,
+   "flip_at": 21,
+   "flip_bone": "hand.r",
+   "jolt": 25.8,
+   "jolt_at": 20,
+   "jolt_bone": "hand.r"
+  },
+  "Darwin_Tech": {
+   "flip": 43.2,
+   "flip_at": 0,
+   "flip_bone": "upperarm.l",
+   "jolt": 21.1,
+   "jolt_at": 1,
+   "jolt_bone": "upperarm.l"
+  },
+  "Darwin_Tech_Roll": {
+   "flip": 65.7,
+   "flip_at": 0,
+   "flip_bone": "upperarm.l",
+   "jolt": 50.1,
+   "jolt_at": 1,
+   "jolt_bone": "upperarm.l"
+  },
+  "Darwin_Tech_Roll_Back": {
+   "flip": 57.8,
+   "flip_at": 0,
+   "flip_bone": "upperleg.r",
+   "jolt": 41.9,
+   "jolt_at": 19,
+   "jolt_bone": "lowerleg.r"
+  },
+  "Darwin_Throw_B": {
+   "flip": 118.1,
+   "flip_at": 8,
+   "flip_bone": "hand.r",
+   "jolt": 105.2,
+   "jolt_at": 8,
+   "jolt_bone": "hand.l"
+  },
+  "Darwin_Throw_D": {
+   "flip": 92.8,
+   "flip_at": 7,
+   "flip_bone": "upperarm.r",
+   "jolt": 95.5,
+   "jolt_at": 8,
+   "jolt_bone": "upperarm.r"
+  },
+  "Darwin_Throw_F": {
+   "flip": 41.6,
+   "flip_at": 9,
+   "flip_bone": "chest",
+   "jolt": 37.1,
+   "jolt_at": 10,
+   "jolt_bone": "chest"
+  },
+  "Darwin_Throw_U": {
+   "flip": 47.7,
+   "flip_at": 11,
+   "flip_bone": "hand.l",
+   "jolt": 34.1,
+   "jolt_at": 13,
+   "jolt_bone": "upperleg.l"
+  },
+  "Darwin_Thrown": {
+   "flip": 40.0,
+   "flip_at": 0,
+   "flip_bone": "upperleg.r",
+   "jolt": 21.4,
+   "jolt_at": 1,
+   "jolt_bone": "lowerleg.r"
+  },
+  "Darwin_Thrown_Up": {
+   "flip": 1.0,
+   "flip_at": 6,
+   "flip_bone": "chest",
+   "jolt": 0.3,
+   "jolt_at": 12,
+   "jolt_bone": "upperarm.r"
+  },
+  "Darwin_Tilt_D": {
+   "flip": 91.9,
+   "flip_at": 0,
+   "flip_bone": "hand.r",
+   "jolt": 56.1,
+   "jolt_at": 1,
+   "jolt_bone": "hand.r"
+  },
+  "Darwin_Tilt_F": {
+   "flip": 107.6,
+   "flip_at": 7,
+   "flip_bone": "upperarm.l",
+   "jolt": 110.7,
+   "jolt_at": 7,
+   "jolt_bone": "upperarm.l"
+  },
+  "Darwin_Tilt_U": {
+   "flip": 100.2,
+   "flip_at": 6,
+   "flip_bone": "hand.r",
+   "jolt": 119.5,
+   "jolt_at": 20,
+   "jolt_bone": "lowerarm.r"
+  },
+  "Darwin_Tuck_Roll": {
+   "flip": 65.7,
+   "flip_at": 0,
+   "flip_bone": "upperarm.l",
+   "jolt": 50.1,
+   "jolt_at": 1,
+   "jolt_bone": "upperarm.l"
+  },
+  "Darwin_Tuck_Roll_Back": {
+   "flip": 57.8,
+   "flip_at": 0,
+   "flip_bone": "upperleg.r",
+   "jolt": 41.9,
+   "jolt_at": 19,
+   "jolt_bone": "lowerleg.r"
+  },
+  "Darwin_Tumble": {
+   "flip": 11.0,
+   "flip_at": 4,
+   "flip_bone": "upperarm.r",
+   "jolt": 5.8,
+   "jolt_at": 4,
+   "jolt_bone": "upperarm.r"
+  },
+  "Darwin_Turn": {
+   "flip": 6.3,
+   "flip_at": 0,
+   "flip_bone": "upperarm.l",
+   "jolt": 3.3,
+   "jolt_at": 1,
+   "jolt_bone": "upperarm.l"
+  },
+  "Darwin_Walk": {
+   "flip": 7.9,
+   "flip_at": 15,
+   "flip_bone": "lowerleg.l",
+   "jolt": 5.6,
+   "jolt_at": 20,
+   "jolt_bone": "lowerleg.l"
   }
  },
  "handoffs": {
   "idle>walk": {
-   "gap": 34.3,
-   "gap_bone": "upperleg.r",
-   "break": 6.7,
+   "gap": 81.7,
+   "gap_bone": "upperarm.r",
+   "break": 6.4,
    "exempt": false
   },
   "walk>idle": {
-   "gap": 36.8,
-   "gap_bone": "upperleg.r",
-   "break": 6.3,
+   "gap": 81.1,
+   "gap_bone": "upperarm.r",
+   "break": 7.0,
    "exempt": false
   },
   "idle>initialDash": {
-   "gap": 4.8,
-   "gap_bone": "upperarm.r",
-   "break": 65.5,
+   "gap": 7.5,
+   "gap_bone": "upperarm.l",
+   "break": 57.8,
    "exempt": false
   },
   "initialDash>run": {
    "gap": 0.0,
-   "gap_bone": "upperarm.r",
-   "break": 20.9,
+   "gap_bone": "hand.l",
+   "break": 64.3,
    "exempt": false
   },
   "initialDash>dashTurn": {
-   "gap": 0.0,
+   "gap": 100.8,
    "gap_bone": "upperleg.l",
-   "break": 77.8,
+   "break": 58.1,
    "exempt": false
   },
   "dashTurn>run": {
    "gap": 0.0,
-   "gap_bone": "upperarm.r",
-   "break": 20.9,
+   "gap_bone": "hand.l",
+   "break": 64.3,
    "exempt": false
   },
   "idle>runStart": {
-   "gap": 4.8,
-   "gap_bone": "upperarm.r",
-   "break": 10.9,
+   "gap": 7.5,
+   "gap_bone": "upperarm.l",
+   "break": 46.7,
    "exempt": false
   },
   "runStart>run": {
-   "gap": 123.8,
-   "gap_bone": "Bone_027",
-   "break": 26.1,
+   "gap": 0.0,
+   "gap_bone": "hand.l",
+   "break": 64.3,
    "exempt": false
   },
   "run>skid": {
-   "gap": 133.8,
-   "gap_bone": "upperarm.r",
-   "break": 11.0,
+   "gap": 141.0,
+   "gap_bone": "hand.l",
+   "break": 24.3,
    "exempt": false
   },
   "run>runTurn": {
-   "gap": 121.2,
-   "gap_bone": "upperarm.r",
-   "break": 10.2,
+   "gap": 149.7,
+   "gap_bone": "hand.r",
+   "break": 23.8,
    "exempt": false
   },
   "runTurn>run": {
-   "gap": 118.5,
-   "gap_bone": "Bone_028",
-   "break": 48.4,
+   "gap": 111.5,
+   "gap_bone": "hand.l",
+   "break": 62.6,
    "exempt": false
   },
   "runTurn>skid": {
-   "gap": 121.0,
-   "gap_bone": "Bone_028",
-   "break": 46.2,
+   "gap": 88.2,
+   "gap_bone": "lowerarm.r",
+   "break": 61.6,
    "exempt": false
   },
   "skid>idle": {
    "gap": 0.0,
-   "gap_bone": "hand.r",
-   "break": 0.4,
+   "gap_bone": "upperarm.r",
+   "break": 0.6,
    "exempt": false
   },
   "idle>turn": {
-   "gap": 4.8,
-   "gap_bone": "upperarm.r",
-   "break": 11.6,
+   "gap": 16.6,
+   "gap_bone": "brain_dome",
+   "break": 6.5,
    "exempt": false
   },
   "turn>idle": {
    "gap": 0.0,
    "gap_bone": "hand.r",
-   "break": 1.5,
+   "break": 0.8,
    "exempt": false
   },
   "walk>turn": {
-   "gap": 36.8,
-   "gap_bone": "upperleg.r",
-   "break": 11.8,
+   "gap": 81.1,
+   "gap_bone": "upperarm.r",
+   "break": 10.8,
    "exempt": false
   },
   "idle>jumpSquat": {
-   "gap": 4.8,
-   "gap_bone": "upperarm.r",
-   "break": 32.2,
+   "gap": 7.5,
+   "gap_bone": "upperarm.l",
+   "break": 54.0,
    "exempt": false
   },
   "jumpSquat>air": {
-   "gap": 49.0,
-   "gap_bone": "upperleg.r",
-   "break": 43.6,
+   "gap": 0.0,
+   "gap_bone": "lowerarm.l",
+   "break": 3.8,
    "exempt": false
   },
   "air>fall": {
-   "gap": 27.8,
-   "gap_bone": "hand.r",
-   "break": 0.2,
+   "gap": 68.3,
+   "gap_bone": "upperarm.r",
+   "break": 0.1,
    "exempt": false
   },
   "djump>fall": {
-   "gap": 90.0,
-   "gap_bone": "hand.l",
-   "break": 1.2,
+   "gap": 65.7,
+   "gap_bone": "lowerarm.r",
+   "break": 1.9,
    "exempt": false
   },
   "air>djump": {
-   "gap": 106.0,
-   "gap_bone": "lowerarm.l",
-   "break": 68.6,
+   "gap": 7.1,
+   "gap_bone": "lowerarm.r",
+   "break": 27.2,
    "exempt": false
   },
   "fall>land": {
    "gap": 34.7,
    "gap_bone": "upperleg.r",
-   "break": 28.1,
+   "break": 66.7,
    "exempt": false
   },
   "air>land": {
-   "gap": 47.1,
-   "gap_bone": "upperleg.r",
-   "break": 28.0,
+   "gap": 71.8,
+   "gap_bone": "upperarm.r",
+   "break": 66.7,
    "exempt": false
   },
   "land>idle": {
    "gap": 0.0,
-   "gap_bone": "hand.r",
-   "break": 0.6,
+   "gap_bone": "lowerarm.r",
+   "break": 1.0,
    "exempt": false
   },
   "land>walk": {
-   "gap": 34.3,
-   "gap_bone": "upperleg.r",
-   "break": 7.0,
+   "gap": 80.7,
+   "gap_bone": "upperarm.r",
+   "break": 7.3,
    "exempt": false
   },
   "land>run": {
-   "gap": 59.6,
-   "gap_bone": "upperleg.r",
-   "break": 26.0,
+   "gap": 136.5,
+   "gap_bone": "hand.l",
+   "break": 25.1,
    "exempt": false
   },
   "idle>crouchDown": {
-   "gap": 4.8,
-   "gap_bone": "upperarm.r",
-   "break": 13.8,
+   "gap": 16.6,
+   "gap_bone": "brain_dome",
+   "break": 25.3,
    "exempt": false
   },
   "crouchDown>crouch": {
-   "gap": 16.0,
-   "gap_bone": "head",
-   "break": 0.6,
+   "gap": 0.0,
+   "gap_bone": "lowerarm.r",
+   "break": 0.1,
    "exempt": false
   },
   "crouch>crouchUp": {
-   "gap": 5.9,
-   "gap_bone": "hand.r",
-   "break": 24.1,
+   "gap": 2.4,
+   "gap_bone": "upperarm.r",
+   "break": 23.0,
    "exempt": false
   },
   "crouchUp>idle": {
    "gap": 0.0,
-   "gap_bone": "hand.r",
-   "break": 2.4,
+   "gap_bone": "upperarm.r",
+   "break": 6.2,
    "exempt": false
   },
   "idle>shieldOn": {
-   "gap": 4.8,
-   "gap_bone": "upperarm.r",
-   "break": 20.0,
+   "gap": 16.6,
+   "gap_bone": "brain_dome",
+   "break": 68.8,
    "exempt": false
   },
   "shieldOn>shield": {
-   "gap": 16.0,
-   "gap_bone": "brain_dome",
-   "break": 1.6,
+   "gap": 0.0,
+   "gap_bone": "hand.l",
+   "break": 1.1,
    "exempt": false
   },
   "shield>shieldOff": {
-   "gap": 4.2,
-   "gap_bone": "lowerarm.r",
-   "break": 9.7,
+   "gap": 3.1,
+   "gap_bone": "lowerarm.l",
+   "break": 42.5,
    "exempt": false
   },
   "shieldOff>idle": {
    "gap": 0.0,
-   "gap_bone": "hand.r",
-   "break": 0.4,
+   "gap_bone": "upperarm.r",
+   "break": 0.2,
    "exempt": false
   },
   "shield>spotDodge": {
-   "gap": 35.6,
-   "gap_bone": "Bone_028",
-   "break": 21.8,
+   "gap": 112.7,
+   "gap_bone": "hand.r",
+   "break": 36.6,
    "exempt": false
   },
   "spotDodge>idle": {
    "gap": 0.0,
-   "gap_bone": "hand.r",
-   "break": 2.3,
+   "gap_bone": "upperarm.r",
+   "break": 4.5,
    "exempt": false
   },
   "shield>roll": {
-   "gap": 148.7,
-   "gap_bone": "Bone_028",
-   "break": 41.0,
+   "gap": 112.7,
+   "gap_bone": "hand.r",
+   "break": 65.7,
    "exempt": false
   },
   "roll>idle": {
-   "gap": 94.2,
-   "gap_bone": "hand.l",
-   "break": 0.6,
+   "gap": 0.0,
+   "gap_bone": "upperarm.l",
+   "break": 0.3,
    "exempt": false
   },
   "rollBack>idle": {
-   "gap": 94.2,
-   "gap_bone": "lowerarm.l",
-   "break": 0.6,
+   "gap": 0.0,
+   "gap_bone": "hand.r",
+   "break": 0.3,
    "exempt": false
   },
   "parry>idle": {
    "gap": 0.0,
    "gap_bone": "hand.r",
-   "break": 2.9,
+   "break": 7.5,
    "exempt": false
   },
   "hit>idle": {
    "gap": 0.0,
-   "gap_bone": "hand.r",
-   "break": 0.5,
+   "gap_bone": "upperarm.r",
+   "break": 0.7,
    "exempt": true
   },
   "hitHeavy>tumble": {
-   "gap": 141.3,
-   "gap_bone": "Bone_027",
-   "break": 3.2,
-   "exempt": true
-  },
-  "tumble>fall": {
-   "gap": 107.8,
+   "gap": 139.3,
    "gap_bone": "upperarm.r",
    "break": 2.3,
    "exempt": true
   },
+  "tumble>fall": {
+   "gap": 84.0,
+   "gap_bone": "upperarm.r",
+   "break": 0.6,
+   "exempt": true
+  },
   "tumble>lie": {
-   "gap": 176.6,
-   "gap_bone": "upperleg.r",
-   "break": 3.0,
+   "gap": 132.3,
+   "gap_bone": "lowerleg.l",
+   "break": 5.2,
    "exempt": true
   },
   "lie>getUp": {
-   "gap": 2.4,
-   "gap_bone": "lowerleg.l",
-   "break": 17.4,
+   "gap": 4.0,
+   "gap_bone": "head",
+   "break": 18.0,
    "exempt": false
   },
   "getUp>idle": {
-   "gap": 113.5,
-   "gap_bone": "hand.l",
-   "break": 0.8,
+   "gap": 0.0,
+   "gap_bone": "upperarm.r",
+   "break": 0.1,
    "exempt": false
   },
   "tech>idle": {
    "gap": 0.0,
-   "gap_bone": "hand.r",
-   "break": 0.6,
+   "gap_bone": "upperarm.r",
+   "break": 0.9,
    "exempt": false
   },
   "techRoll>idle": {
-   "gap": 94.2,
-   "gap_bone": "hand.l",
-   "break": 0.6,
+   "gap": 0.0,
+   "gap_bone": "upperarm.l",
+   "break": 0.3,
    "exempt": false
   },
   "fall>fallSpecial": {
-   "gap": 101.9,
-   "gap_bone": "upperarm.r",
-   "break": 1.4,
+   "gap": 7.2,
+   "gap_bone": "upperleg.l",
+   "break": 0.2,
    "exempt": false
   },
   "fallSpecial>landFallSpecial": {
-   "gap": 144.0,
-   "gap_bone": "Bone_027",
-   "break": 60.7,
+   "gap": 125.6,
+   "gap_bone": "upperarm.r",
+   "break": 19.0,
    "exempt": false
   },
   "landFallSpecial>idle": {
    "gap": 0.0,
-   "gap_bone": "hand.r",
+   "gap_bone": "upperarm.r",
    "break": 0.7,
    "exempt": false
   },
   "ledgeCatch>ledgeWait": {
    "gap": 0.0,
-   "gap_bone": "hand.r",
+   "gap_bone": "hand.l",
    "break": 0.1,
    "exempt": false
   },
   "ledgeWait>ledgeGetup": {
-   "gap": 10.4,
-   "gap_bone": "upperleg.r",
-   "break": 37.0,
+   "gap": 17.8,
+   "gap_bone": "upperleg.l",
+   "break": 53.7,
    "exempt": false
   },
   "ledgeGetup>idle": {
    "gap": 0.0,
-   "gap_bone": "hand.r",
-   "break": 0.5,
+   "gap_bone": "upperarm.r",
+   "break": 1.3,
    "exempt": false
   },
   "ledgeWait>ledgeRoll": {
-   "gap": 10.4,
-   "gap_bone": "upperleg.r",
-   "break": 35.7,
+   "gap": 132.0,
+   "gap_bone": "hand.l",
+   "break": 56.2,
    "exempt": false
   },
   "ledgeRoll>idle": {
-   "gap": 93.2,
-   "gap_bone": "lowerarm.l",
-   "break": 1.5,
-   "exempt": false
-  },
-  "ledgeWait>ledgeJump": {
-   "gap": 10.4,
-   "gap_bone": "upperleg.r",
-   "break": 21.2,
-   "exempt": false
-  },
-  "ledgeJump>fall": {
-   "gap": 105.8,
-   "gap_bone": "upperarm.r",
+   "gap": 0.0,
+   "gap_bone": "upperarm.l",
    "break": 0.2,
    "exempt": false
   },
-  "fall>ledgeCatch": {
-   "gap": 115.9,
+  "ledgeWait>ledgeJump": {
+   "gap": 17.8,
+   "gap_bone": "upperleg.l",
+   "break": 14.2,
+   "exempt": false
+  },
+  "ledgeJump>fall": {
+   "gap": 77.9,
    "gap_bone": "upperarm.r",
-   "break": 9.3,
+   "break": 0.1,
+   "exempt": false
+  },
+  "fall>ledgeCatch": {
+   "gap": 108.1,
+   "gap_bone": "upperarm.r",
+   "break": 5.3,
    "exempt": false
   },
   "airDodge>fall": {
-   "gap": 90.0,
-   "gap_bone": "hand.l",
-   "break": 0.5,
+   "gap": 0.0,
+   "gap_bone": "lowerarm.l",
+   "break": 3.3,
    "exempt": false
   },
   "respawn>fall": {
-   "gap": 100.8,
-   "gap_bone": "hand.l",
-   "break": 1.0,
+   "gap": 98.1,
+   "gap_bone": "upperarm.r",
+   "break": 0.1,
    "exempt": false
   },
   "dizzy>idle": {
-   "gap": 100.1,
-   "gap_bone": "lowerarm.l",
+   "gap": 72.6,
+   "gap_bone": "hand.l",
    "break": 0.3,
    "exempt": false
   },
   "idle>move:bair": {
-   "gap": 42.9,
-   "gap_bone": "upperleg.r",
-   "break": 15.5,
+   "gap": 63.7,
+   "gap_bone": "upperarm.r",
+   "break": 65.7,
    "exempt": true
   },
   "move:bair>idle": {
-   "gap": 42.9,
-   "gap_bone": "upperleg.r",
-   "break": 1.2,
+   "gap": 63.7,
+   "gap_bone": "upperarm.r",
+   "break": 1.0,
    "exempt": true
   },
   "idle>move:breaker": {
-   "gap": 113.5,
-   "gap_bone": "hand.l",
-   "break": 55.1,
+   "gap": 7.5,
+   "gap_bone": "upperarm.l",
+   "break": 21.8,
    "exempt": true
   },
   "move:breaker>idle": {
-   "gap": 113.5,
-   "gap_bone": "hand.l",
-   "break": 0.3,
+   "gap": 0.0,
+   "gap_bone": "hand.r",
+   "break": 0.9,
    "exempt": true
   },
   "idle>move:breakerChop": {
-   "gap": 137.1,
-   "gap_bone": "hand.l",
-   "break": 20.3,
+   "gap": 7.5,
+   "gap_bone": "upperarm.l",
+   "break": 98.3,
    "exempt": true
   },
   "move:breakerChop>idle": {
-   "gap": 112.8,
-   "gap_bone": "hand.l",
-   "break": 0.2,
+   "gap": 0.0,
+   "gap_bone": "foot.r",
+   "break": 1.6,
    "exempt": true
   },
   "idle>move:breakerFinish": {
-   "gap": 78.6,
-   "gap_bone": "hand.r",
-   "break": 8.3,
+   "gap": 7.5,
+   "gap_bone": "upperarm.l",
+   "break": 61.4,
    "exempt": true
   },
   "move:breakerFinish>idle": {
-   "gap": 113.5,
-   "gap_bone": "hand.l",
-   "break": 0.0,
+   "gap": 0.0,
+   "gap_bone": "upperarm.r",
+   "break": 1.0,
    "exempt": true
   },
   "idle>move:breakerKick": {
-   "gap": 110.9,
-   "gap_bone": "lowerleg.r",
-   "break": 14.1,
+   "gap": 7.5,
+   "gap_bone": "upperarm.l",
+   "break": 74.0,
    "exempt": true
   },
   "move:breakerKick>idle": {
-   "gap": 127.1,
-   "gap_bone": "lowerleg.r",
-   "break": 0.1,
+   "gap": 0.0,
+   "gap_bone": "hand.r",
+   "break": 1.7,
+   "exempt": true
+  },
+  "idle>move:breakerMate": {
+   "gap": 7.5,
+   "gap_bone": "upperarm.l",
+   "break": 21.8,
+   "exempt": true
+  },
+  "move:breakerMate>idle": {
+   "gap": 0.0,
+   "gap_bone": "hand.r",
+   "break": 0.9,
    "exempt": true
   },
   "idle>move:breakerPalm": {
-   "gap": 120.3,
-   "gap_bone": "hand.r",
-   "break": 10.7,
+   "gap": 22.1,
+   "gap_bone": "chest",
+   "break": 69.7,
    "exempt": true
   },
   "move:breakerPalm>idle": {
-   "gap": 88.8,
+   "gap": 0.0,
+   "gap_bone": "hand.r",
+   "break": 1.6,
+   "exempt": true
+  },
+  "idle>move:breakerThrow": {
+   "gap": 147.4,
+   "gap_bone": "hand.r",
+   "break": 0.1,
+   "exempt": true
+  },
+  "move:breakerThrow>idle": {
+   "gap": 146.4,
    "gap_bone": "hand.r",
    "break": 0.1,
    "exempt": true
   },
   "idle>move:bthrow": {
-   "gap": 72.8,
-   "gap_bone": "upperarm.r",
-   "break": 42.9,
+   "gap": 82.8,
+   "gap_bone": "upperarm.l",
+   "break": 32.6,
    "exempt": true
   },
   "move:bthrow>idle": {
-   "gap": 123.6,
-   "gap_bone": "hand.l",
-   "break": 0.0,
+   "gap": 10.2,
+   "gap_bone": "upperarm.l",
+   "break": 2.0,
    "exempt": true
   },
   "idle>move:burst": {
-   "gap": 172.2,
-   "gap_bone": "hand.l",
-   "break": 5.8,
+   "gap": 7.5,
+   "gap_bone": "upperarm.l",
+   "break": 83.1,
    "exempt": true
   },
   "move:burst>idle": {
-   "gap": 171.6,
-   "gap_bone": "hand.l",
-   "break": 2.8,
-   "exempt": true
-  },
-  "idle>move:counterHit": {
-   "gap": 120.5,
-   "gap_bone": "upperarm.r",
-   "break": 61.7,
-   "exempt": true
-  },
-  "move:counterHit>idle": {
-   "gap": 171.6,
-   "gap_bone": "hand.l",
-   "break": 0.1,
-   "exempt": true
-  },
-  "idle>move:dair": {
-   "gap": 42.9,
-   "gap_bone": "upperleg.r",
-   "break": 59.3,
-   "exempt": true
-  },
-  "move:dair>idle": {
-   "gap": 42.9,
-   "gap_bone": "upperleg.r",
-   "break": 1.1,
-   "exempt": true
-  },
-  "idle>move:dashAttack": {
-   "gap": 3.5,
-   "gap_bone": "upperarm.r",
-   "break": 88.5,
-   "exempt": true
-  },
-  "move:dashAttack>idle": {
-   "gap": 3.5,
-   "gap_bone": "upperarm.r",
-   "break": 1.3,
-   "exempt": true
-  },
-  "idle>move:dashGrab": {
-   "gap": 123.6,
-   "gap_bone": "hand.l",
-   "break": 53.4,
-   "exempt": true
-  },
-  "move:dashGrab>idle": {
-   "gap": 123.6,
-   "gap_bone": "hand.l",
-   "break": 0.0,
-   "exempt": true
-  },
-  "idle>move:dsmash": {
-   "gap": 3.5,
-   "gap_bone": "upperarm.r",
-   "break": 64.2,
-   "exempt": true
-  },
-  "move:dsmash>idle": {
-   "gap": 3.5,
-   "gap_bone": "upperarm.r",
-   "break": 0.4,
-   "exempt": true
-  },
-  "idle>move:dspecial": {
-   "gap": 110.7,
-   "gap_bone": "Bone_027",
-   "break": 3.1,
-   "exempt": true
-  },
-  "move:dspecial>idle": {
-   "gap": 113.3,
-   "gap_bone": "Bone_027",
-   "break": 1.6,
-   "exempt": true
-  },
-  "idle>move:dspecialAmp": {
-   "gap": 172.2,
-   "gap_bone": "hand.l",
-   "break": 5.8,
-   "exempt": true
-  },
-  "move:dspecialAmp>idle": {
-   "gap": 171.6,
-   "gap_bone": "hand.l",
-   "break": 2.8,
-   "exempt": true
-  },
-  "idle>move:dthrow": {
-   "gap": 82.8,
-   "gap_bone": "upperarm.r",
-   "break": 13.1,
-   "exempt": true
-  },
-  "move:dthrow>idle": {
-   "gap": 123.6,
-   "gap_bone": "hand.l",
-   "break": 0.1,
-   "exempt": true
-  },
-  "idle>move:dtilt": {
-   "gap": 3.5,
-   "gap_bone": "upperarm.r",
-   "break": 41.2,
-   "exempt": true
-  },
-  "move:dtilt>idle": {
-   "gap": 3.5,
+   "gap": 0.0,
    "gap_bone": "upperarm.r",
    "break": 0.5,
    "exempt": true
   },
-  "idle>move:fair": {
-   "gap": 42.9,
-   "gap_bone": "upperleg.r",
-   "break": 60.7,
+  "idle>move:counterHit": {
+   "gap": 22.1,
+   "gap_bone": "chest",
+   "break": 69.7,
    "exempt": true
   },
-  "move:fair>idle": {
-   "gap": 42.9,
-   "gap_bone": "upperleg.r",
-   "break": 1.2,
-   "exempt": true
-  },
-  "idle>move:fsmash": {
-   "gap": 119.7,
-   "gap_bone": "Bone_020",
-   "break": 17.1,
-   "exempt": true
-  },
-  "move:fsmash>idle": {
-   "gap": 108.8,
-   "gap_bone": "Bone_020",
-   "break": 2.4,
-   "exempt": true
-  },
-  "idle>move:fthrow": {
-   "gap": 89.5,
-   "gap_bone": "upperarm.r",
-   "break": 12.0,
-   "exempt": true
-  },
-  "move:fthrow>idle": {
-   "gap": 123.6,
-   "gap_bone": "hand.l",
-   "break": 0.1,
-   "exempt": true
-  },
-  "idle>move:ftilt": {
-   "gap": 3.5,
-   "gap_bone": "upperarm.r",
-   "break": 105.7,
-   "exempt": true
-  },
-  "move:ftilt>idle": {
-   "gap": 3.5,
-   "gap_bone": "upperarm.r",
-   "break": 0.8,
-   "exempt": true
-  },
-  "idle>move:getupAttack": {
-   "gap": 147.5,
-   "gap_bone": "hand.l",
-   "break": 7.9,
-   "exempt": true
-  },
-  "move:getupAttack>idle": {
-   "gap": 165.4,
-   "gap_bone": "hand.l",
-   "break": 0.1,
-   "exempt": true
-  },
-  "idle>move:getupAttackDown": {
-   "gap": 174.0,
-   "gap_bone": "hand.l",
-   "break": 22.8,
-   "exempt": true
-  },
-  "move:getupAttackDown>idle": {
-   "gap": 175.5,
-   "gap_bone": "hand.l",
-   "break": 2.3,
-   "exempt": true
-  },
-  "idle>move:getupAttackTrip": {
-   "gap": 174.0,
-   "gap_bone": "hand.l",
-   "break": 22.8,
-   "exempt": true
-  },
-  "move:getupAttackTrip>idle": {
-   "gap": 175.5,
-   "gap_bone": "hand.l",
-   "break": 2.3,
-   "exempt": true
-  },
-  "idle>move:grab": {
-   "gap": 123.6,
-   "gap_bone": "hand.l",
-   "break": 88.3,
-   "exempt": true
-  },
-  "move:grab>idle": {
-   "gap": 123.6,
-   "gap_bone": "hand.l",
-   "break": 0.0,
-   "exempt": true
-  },
-  "idle>move:gsBThrow": {
-   "gap": 70.4,
+  "move:counterHit>idle": {
+   "gap": 0.0,
    "gap_bone": "hand.r",
-   "break": 25.1,
+   "break": 1.6,
    "exempt": true
   },
-  "move:gsBThrow>idle": {
-   "gap": 123.6,
-   "gap_bone": "hand.l",
-   "break": 0.0,
-   "exempt": true
-  },
-  "idle>move:gsDThrow": {
-   "gap": 72.8,
+  "idle>move:dair": {
+   "gap": 63.7,
    "gap_bone": "upperarm.r",
+   "break": 41.6,
+   "exempt": true
+  },
+  "move:dair>idle": {
+   "gap": 63.7,
+   "gap_bone": "upperarm.r",
+   "break": 0.1,
+   "exempt": true
+  },
+  "idle>move:dashAttack": {
+   "gap": 138.0,
+   "gap_bone": "hand.l",
+   "break": 90.3,
+   "exempt": true
+  },
+  "move:dashAttack>idle": {
+   "gap": 0.0,
+   "gap_bone": "hips",
+   "break": 1.0,
+   "exempt": true
+  },
+  "idle>move:dashGrab": {
+   "gap": 138.0,
+   "gap_bone": "hand.l",
+   "break": 78.4,
+   "exempt": true
+  },
+  "move:dashGrab>idle": {
+   "gap": 0.0,
+   "gap_bone": "upperarm.r",
+   "break": 0.1,
+   "exempt": true
+  },
+  "idle>move:dsmash": {
+   "gap": 7.5,
+   "gap_bone": "upperarm.l",
+   "break": 59.9,
+   "exempt": true
+  },
+  "move:dsmash>idle": {
+   "gap": 0.0,
+   "gap_bone": "hips",
+   "break": 1.0,
+   "exempt": true
+  },
+  "idle>move:dspecial": {
+   "gap": 7.5,
+   "gap_bone": "upperarm.l",
    "break": 13.5,
    "exempt": true
   },
-  "move:gsDThrow>idle": {
-   "gap": 123.6,
+  "move:dspecial>idle": {
+   "gap": 125.6,
    "gap_bone": "hand.l",
-   "break": 0.1,
+   "break": 0.2,
    "exempt": true
   },
-  "idle>move:gsFThrow": {
-   "gap": 89.5,
+  "idle>move:dspecialAmp": {
+   "gap": 63.7,
    "gap_bone": "upperarm.r",
-   "break": 15.5,
+   "break": 72.8,
    "exempt": true
   },
-  "move:gsFThrow>idle": {
-   "gap": 123.6,
+  "move:dspecialAmp>idle": {
+   "gap": 63.7,
+   "gap_bone": "upperarm.r",
+   "break": 1.6,
+   "exempt": true
+  },
+  "idle>move:dspecialEquip": {
+   "gap": 127.1,
    "gap_bone": "hand.l",
-   "break": 0.1,
+   "break": 39.4,
    "exempt": true
   },
-  "idle>move:gsUThrow": {
-   "gap": 89.5,
+  "move:dspecialEquip>idle": {
+   "gap": 0.0,
+   "gap_bone": "hand.r",
+   "break": 0.5,
+   "exempt": true
+  },
+  "idle>move:dspecialLeft": {
+   "gap": 66.2,
+   "gap_bone": "upperarm.l",
+   "break": 13.5,
+   "exempt": true
+  },
+  "move:dspecialLeft>idle": {
+   "gap": 116.4,
+   "gap_bone": "lowerarm.r",
+   "break": 0.2,
+   "exempt": true
+  },
+  "idle>move:dspecialLeftEquip": {
+   "gap": 118.8,
+   "gap_bone": "lowerarm.r",
+   "break": 39.4,
+   "exempt": true
+  },
+  "move:dspecialLeftEquip>idle": {
+   "gap": 0.0,
+   "gap_bone": "hand.r",
+   "break": 0.9,
+   "exempt": true
+  },
+  "idle>move:dthrow": {
+   "gap": 82.8,
+   "gap_bone": "upperarm.l",
+   "break": 55.6,
+   "exempt": true
+  },
+  "move:dthrow>idle": {
+   "gap": 0.0,
+   "gap_bone": "upperarm.l",
+   "break": 2.7,
+   "exempt": true
+  },
+  "idle>move:dtilt": {
+   "gap": 7.5,
+   "gap_bone": "upperarm.l",
+   "break": 91.8,
+   "exempt": true
+  },
+  "move:dtilt>idle": {
+   "gap": 0.0,
    "gap_bone": "upperarm.r",
-   "break": 49.5,
+   "break": 1.5,
    "exempt": true
   },
-  "move:gsUThrow>idle": {
-   "gap": 123.6,
-   "gap_bone": "hand.l",
-   "break": 0.0,
-   "exempt": true
-  },
-  "idle>move:jab1": {
-   "gap": 3.5,
+  "idle>move:fair": {
+   "gap": 63.7,
    "gap_bone": "upperarm.r",
-   "break": 25.6,
+   "break": 75.2,
    "exempt": true
   },
-  "move:jab1>idle": {
-   "gap": 3.5,
+  "move:fair>idle": {
+   "gap": 63.7,
    "gap_bone": "upperarm.r",
-   "break": 1.2,
+   "break": 1.0,
    "exempt": true
   },
-  "idle>move:jab2": {
-   "gap": 3.5,
-   "gap_bone": "upperarm.r",
-   "break": 73.4,
+  "idle>move:fsmash": {
+   "gap": 7.5,
+   "gap_bone": "upperarm.l",
+   "break": 58.7,
    "exempt": true
   },
-  "move:jab2>idle": {
-   "gap": 3.5,
+  "move:fsmash>idle": {
+   "gap": 0.0,
+   "gap_bone": "foot.r",
+   "break": 0.5,
+   "exempt": true
+  },
+  "idle>move:fthrow": {
+   "gap": 82.8,
+   "gap_bone": "upperarm.l",
+   "break": 28.7,
+   "exempt": true
+  },
+  "move:fthrow>idle": {
+   "gap": 0.0,
    "gap_bone": "upperarm.r",
    "break": 1.3,
    "exempt": true
   },
-  "idle>move:jab3": {
-   "gap": 3.5,
-   "gap_bone": "upperarm.r",
-   "break": 22.3,
+  "idle>move:ftilt": {
+   "gap": 7.5,
+   "gap_bone": "upperarm.l",
+   "break": 98.3,
    "exempt": true
   },
-  "move:jab3>idle": {
-   "gap": 3.5,
+  "move:ftilt>idle": {
+   "gap": 0.0,
+   "gap_bone": "foot.r",
+   "break": 1.6,
+   "exempt": true
+  },
+  "idle>move:getupAttack": {
+   "gap": 124.9,
+   "gap_bone": "lowerleg.r",
+   "break": 7.3,
+   "exempt": true
+  },
+  "move:getupAttack>idle": {
+   "gap": 10.2,
+   "gap_bone": "upperarm.l",
+   "break": 0.4,
+   "exempt": true
+  },
+  "idle>move:getupAttackDown": {
+   "gap": 127.6,
+   "gap_bone": "hand.l",
+   "break": 10.0,
+   "exempt": true
+  },
+  "move:getupAttackDown>idle": {
+   "gap": 0.0,
+   "gap_bone": "foot.r",
+   "break": 0.7,
+   "exempt": true
+  },
+  "idle>move:getupAttackTrip": {
+   "gap": 173.1,
+   "gap_bone": "hand.l",
+   "break": 36.2,
+   "exempt": true
+  },
+  "move:getupAttackTrip>idle": {
+   "gap": 10.2,
+   "gap_bone": "upperarm.l",
+   "break": 0.3,
+   "exempt": true
+  },
+  "idle>move:grab": {
+   "gap": 7.5,
+   "gap_bone": "upperarm.l",
+   "break": 50.4,
+   "exempt": true
+  },
+  "move:grab>idle": {
+   "gap": 0.0,
    "gap_bone": "upperarm.r",
    "break": 0.3,
    "exempt": true
   },
-  "idle>move:ledgeAttack": {
-   "gap": 146.6,
-   "gap_bone": "hand.l",
-   "break": 25.6,
+  "idle>move:gsBThrow": {
+   "gap": 82.8,
+   "gap_bone": "upperarm.l",
+   "break": 32.6,
    "exempt": true
   },
-  "move:ledgeAttack>idle": {
-   "gap": 165.4,
-   "gap_bone": "hand.l",
-   "break": 2.7,
-   "exempt": true
-  },
-  "idle>move:nair": {
-   "gap": 42.9,
-   "gap_bone": "upperleg.r",
-   "break": 2.7,
-   "exempt": true
-  },
-  "move:nair>idle": {
-   "gap": 42.9,
-   "gap_bone": "upperleg.r",
-   "break": 0.0,
-   "exempt": true
-  },
-  "idle>move:nspecial": {
-   "gap": 103.7,
-   "gap_bone": "Bone_020",
-   "break": 13.4,
-   "exempt": true
-  },
-  "move:nspecial>idle": {
-   "gap": 108.3,
-   "gap_bone": "Bone_020",
-   "break": 3.9,
-   "exempt": true
-  },
-  "idle>move:nspecialAmp": {
-   "gap": 172.2,
-   "gap_bone": "hand.l",
-   "break": 95.7,
-   "exempt": true
-  },
-  "move:nspecialAmp>idle": {
-   "gap": 171.6,
-   "gap_bone": "hand.l",
-   "break": 4.5,
-   "exempt": true
-  },
-  "idle>move:pivotGrab": {
-   "gap": 123.6,
-   "gap_bone": "hand.l",
-   "break": 88.3,
-   "exempt": true
-  },
-  "move:pivotGrab>idle": {
-   "gap": 123.6,
-   "gap_bone": "hand.l",
-   "break": 0.0,
-   "exempt": true
-  },
-  "idle>move:pummel": {
-   "gap": 89.5,
-   "gap_bone": "upperarm.r",
-   "break": 11.2,
-   "exempt": true
-  },
-  "move:pummel>idle": {
-   "gap": 85.2,
-   "gap_bone": "upperarm.r",
-   "break": 0.1,
-   "exempt": true
-  },
-  "idle>move:sspecial": {
-   "gap": 116.9,
-   "gap_bone": "Bone_021",
-   "break": 0.7,
-   "exempt": true
-  },
-  "move:sspecial>idle": {
-   "gap": 110.5,
-   "gap_bone": "Bone_021",
+  "move:gsBThrow>idle": {
+   "gap": 10.2,
+   "gap_bone": "upperarm.l",
    "break": 2.0,
    "exempt": true
   },
-  "idle>move:sspecialAmp": {
-   "gap": 172.2,
-   "gap_bone": "hand.l",
-   "break": 58.3,
+  "idle>move:gsDThrow": {
+   "gap": 82.8,
+   "gap_bone": "upperarm.l",
+   "break": 55.6,
    "exempt": true
   },
-  "move:sspecialAmp>idle": {
-   "gap": 171.6,
-   "gap_bone": "hand.l",
-   "break": 4.8,
+  "move:gsDThrow>idle": {
+   "gap": 0.0,
+   "gap_bone": "upperarm.l",
+   "break": 2.7,
    "exempt": true
   },
-  "idle>move:tauntUp": {
-   "gap": 172.2,
-   "gap_bone": "hand.l",
-   "break": 60.4,
+  "idle>move:gsFThrow": {
+   "gap": 82.8,
+   "gap_bone": "upperarm.l",
+   "break": 28.7,
    "exempt": true
   },
-  "move:tauntUp>idle": {
-   "gap": 171.6,
-   "gap_bone": "hand.l",
-   "break": 4.6,
+  "move:gsFThrow>idle": {
+   "gap": 0.0,
+   "gap_bone": "upperarm.r",
+   "break": 1.3,
    "exempt": true
   },
-  "idle>move:uair": {
-   "gap": 42.9,
-   "gap_bone": "upperleg.r",
-   "break": 46.7,
+  "idle>move:gsUThrow": {
+   "gap": 82.8,
+   "gap_bone": "upperarm.l",
+   "break": 26.0,
    "exempt": true
   },
-  "move:uair>idle": {
-   "gap": 42.9,
-   "gap_bone": "upperleg.r",
+  "move:gsUThrow>idle": {
+   "gap": 0.0,
+   "gap_bone": "lowerarm.r",
    "break": 1.2,
    "exempt": true
   },
-  "idle>move:usmash": {
-   "gap": 111.3,
+  "idle>move:hatPickup": {
+   "gap": 7.5,
+   "gap_bone": "upperarm.l",
+   "break": 6.7,
+   "exempt": true
+  },
+  "move:hatPickup>idle": {
+   "gap": 0.0,
+   "gap_bone": "upperarm.r",
+   "break": 1.5,
+   "exempt": true
+  },
+  "idle>move:jab1": {
+   "gap": 7.5,
+   "gap_bone": "upperarm.l",
+   "break": 74.0,
+   "exempt": true
+  },
+  "move:jab1>idle": {
+   "gap": 0.0,
+   "gap_bone": "hand.r",
+   "break": 1.7,
+   "exempt": true
+  },
+  "idle>move:jab2": {
+   "gap": 22.1,
+   "gap_bone": "chest",
+   "break": 69.7,
+   "exempt": true
+  },
+  "move:jab2>idle": {
+   "gap": 0.0,
+   "gap_bone": "hand.r",
+   "break": 1.6,
+   "exempt": true
+  },
+  "idle>move:jab3": {
+   "gap": 7.5,
+   "gap_bone": "upperarm.l",
+   "break": 61.4,
+   "exempt": true
+  },
+  "move:jab3>idle": {
+   "gap": 0.0,
+   "gap_bone": "upperarm.r",
+   "break": 1.0,
+   "exempt": true
+  },
+  "idle>move:ledgeAttack": {
+   "gap": 53.2,
+   "gap_bone": "chest",
+   "break": 2.3,
+   "exempt": true
+  },
+  "move:ledgeAttack>idle": {
+   "gap": 0.0,
+   "gap_bone": "brain_dome",
+   "break": 0.4,
+   "exempt": true
+  },
+  "idle>move:nair": {
+   "gap": 63.7,
+   "gap_bone": "upperarm.r",
+   "break": 72.8,
+   "exempt": true
+  },
+  "move:nair>idle": {
+   "gap": 63.7,
+   "gap_bone": "upperarm.r",
+   "break": 1.6,
+   "exempt": true
+  },
+  "idle>move:nairPlain": {
+   "gap": 63.7,
+   "gap_bone": "upperarm.r",
+   "break": 72.8,
+   "exempt": true
+  },
+  "move:nairPlain>idle": {
+   "gap": 63.7,
+   "gap_bone": "upperarm.r",
+   "break": 1.6,
+   "exempt": true
+  },
+  "idle>move:nspecial": {
+   "gap": 7.5,
+   "gap_bone": "upperarm.l",
+   "break": 26.9,
+   "exempt": true
+  },
+  "move:nspecial>idle": {
+   "gap": 0.0,
+   "gap_bone": "foot.r",
+   "break": 0.7,
+   "exempt": true
+  },
+  "idle>move:nspecialAmp": {
+   "gap": 7.5,
+   "gap_bone": "upperarm.l",
+   "break": 61.4,
+   "exempt": true
+  },
+  "move:nspecialAmp>idle": {
+   "gap": 0.0,
+   "gap_bone": "upperarm.r",
+   "break": 1.0,
+   "exempt": true
+  },
+  "idle>move:pivotGrab": {
+   "gap": 138.0,
    "gap_bone": "hand.l",
-   "break": 5.4,
+   "break": 86.1,
+   "exempt": true
+  },
+  "move:pivotGrab>idle": {
+   "gap": 0.0,
+   "gap_bone": "upperarm.r",
+   "break": 0.3,
+   "exempt": true
+  },
+  "idle>move:pummel": {
+   "gap": 82.8,
+   "gap_bone": "upperarm.l",
+   "break": 71.7,
+   "exempt": true
+  },
+  "move:pummel>idle": {
+   "gap": 75.3,
+   "gap_bone": "upperarm.l",
+   "break": 3.1,
+   "exempt": true
+  },
+  "idle>move:sspecial": {
+   "gap": 7.5,
+   "gap_bone": "upperarm.l",
+   "break": 41.5,
+   "exempt": true
+  },
+  "move:sspecial>idle": {
+   "gap": 0.0,
+   "gap_bone": "upperarm.r",
+   "break": 1.0,
+   "exempt": true
+  },
+  "idle>move:sspecialAmp": {
+   "gap": 7.5,
+   "gap_bone": "upperarm.l",
+   "break": 21.8,
+   "exempt": true
+  },
+  "move:sspecialAmp>idle": {
+   "gap": 0.0,
+   "gap_bone": "hand.r",
+   "break": 0.9,
+   "exempt": true
+  },
+  "idle>move:super1": {
+   "gap": 7.5,
+   "gap_bone": "upperarm.l",
+   "break": 49.6,
+   "exempt": true
+  },
+  "move:super1>idle": {
+   "gap": 0.0,
+   "gap_bone": "upperarm.r",
+   "break": 0.5,
+   "exempt": true
+  },
+  "idle>move:super2": {
+   "gap": 7.5,
+   "gap_bone": "upperarm.l",
+   "break": 23.1,
+   "exempt": true
+  },
+  "move:super2>idle": {
+   "gap": 0.0,
+   "gap_bone": "lowerarm.r",
+   "break": 0.5,
+   "exempt": true
+  },
+  "idle>move:tauntDown": {
+   "gap": 7.5,
+   "gap_bone": "upperarm.l",
+   "break": 2.2,
+   "exempt": true
+  },
+  "move:tauntDown>idle": {
+   "gap": 0.0,
+   "gap_bone": "upperarm.r",
+   "break": 0.7,
+   "exempt": true
+  },
+  "idle>move:tauntLeft": {
+   "gap": 7.5,
+   "gap_bone": "upperarm.l",
+   "break": 14.9,
+   "exempt": true
+  },
+  "move:tauntLeft>idle": {
+   "gap": 0.0,
+   "gap_bone": "upperarm.r",
+   "break": 1.0,
+   "exempt": true
+  },
+  "idle>move:tauntSide": {
+   "gap": 7.5,
+   "gap_bone": "upperarm.l",
+   "break": 12.1,
+   "exempt": true
+  },
+  "move:tauntSide>idle": {
+   "gap": 0.0,
+   "gap_bone": "upperarm.r",
+   "break": 1.0,
+   "exempt": true
+  },
+  "idle>move:tauntUp": {
+   "gap": 7.5,
+   "gap_bone": "upperarm.l",
+   "break": 12.5,
+   "exempt": true
+  },
+  "move:tauntUp>idle": {
+   "gap": 0.0,
+   "gap_bone": "hand.r",
+   "break": 0.7,
+   "exempt": true
+  },
+  "idle>move:uair": {
+   "gap": 63.7,
+   "gap_bone": "upperarm.r",
+   "break": 25.1,
+   "exempt": true
+  },
+  "move:uair>idle": {
+   "gap": 63.7,
+   "gap_bone": "upperarm.r",
+   "break": 1.7,
+   "exempt": true
+  },
+  "idle>move:usmash": {
+   "gap": 7.5,
+   "gap_bone": "upperarm.l",
+   "break": 83.1,
    "exempt": true
   },
   "move:usmash>idle": {
-   "gap": 112.4,
-   "gap_bone": "hand.l",
-   "break": 6.2,
+   "gap": 0.0,
+   "gap_bone": "upperarm.r",
+   "break": 0.5,
    "exempt": true
   },
   "idle>move:uspecial": {
-   "gap": 126.5,
+   "gap": 63.7,
    "gap_bone": "upperarm.r",
-   "break": 134.0,
+   "break": 52.7,
    "exempt": true
   },
   "move:uspecial>idle": {
-   "gap": 123.2,
+   "gap": 107.3,
    "gap_bone": "upperarm.r",
-   "break": 5.5,
+   "break": 0.1,
+   "exempt": true
+  },
+  "idle>move:uspecialAir": {
+   "gap": 63.7,
+   "gap_bone": "upperarm.r",
+   "break": 52.7,
+   "exempt": true
+  },
+  "move:uspecialAir>idle": {
+   "gap": 107.3,
+   "gap_bone": "upperarm.r",
+   "break": 0.1,
    "exempt": true
   },
   "idle>move:uspecialAmp": {
-   "gap": 126.5,
-   "gap_bone": "upperarm.r",
-   "break": 134.0,
+   "gap": 7.5,
+   "gap_bone": "upperarm.l",
+   "break": 83.1,
    "exempt": true
   },
   "move:uspecialAmp>idle": {
-   "gap": 123.2,
+   "gap": 0.0,
    "gap_bone": "upperarm.r",
-   "break": 5.5,
+   "break": 0.5,
    "exempt": true
   },
   "idle>move:uthrow": {
-   "gap": 89.5,
-   "gap_bone": "upperarm.r",
-   "break": 11.5,
+   "gap": 82.8,
+   "gap_bone": "upperarm.l",
+   "break": 26.0,
    "exempt": true
   },
   "move:uthrow>idle": {
-   "gap": 123.6,
-   "gap_bone": "hand.l",
-   "break": 0.1,
+   "gap": 0.0,
+   "gap_bone": "lowerarm.r",
+   "break": 1.2,
    "exempt": true
   },
   "idle>move:utilt": {
-   "gap": 3.5,
-   "gap_bone": "upperarm.r",
-   "break": 7.5,
+   "gap": 50.6,
+   "gap_bone": "upperarm.l",
+   "break": 52.9,
    "exempt": true
   },
   "move:utilt>idle": {
-   "gap": 3.5,
-   "gap_bone": "upperarm.r",
-   "break": 0.1,
+   "gap": 10.2,
+   "gap_bone": "upperarm.l",
+   "break": 3.4,
    "exempt": true
   }
  }

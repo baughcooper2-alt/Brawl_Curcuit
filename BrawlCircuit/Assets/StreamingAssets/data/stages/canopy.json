@@ -1,7 +1,7 @@
 {
   "id": "canopy",
   "name": "Canopy Outpost",
-  "description": "A jungle research outpost: a mossy stone deck and three platforms in the trees.",
+  "description": "A research camp high in the jungle: tree houses, rope bridges and a waterfall, with the whole crew out on the decks to watch.",
   "thumb": "canopy",
   "solids": [
     {
@@ -89,31 +89,208 @@
     "platform": 11561530
   },
   "scenery": {
+    "_about": "Built in code (tools/stages/places/canopy.py): sculpted and painted like the arena, the deck and platforms at the gameplay sizes, a themed crowd sitting all round (backdrops/crowd/canopy-a..c.png, crowd.py).",
     "model": "canopy",
     "ownPlatforms": true,
     "far": 3000,
     "toon": 0,
-    "shade": 0.55,
-    "mist": "#cfe8de",
+    "shade": 0.8,
+    "materialDetail": 1.0,
+    "compressTextures": true,
+    "mist": "#6f9c86",
     "mistY": [
-      -200,
-      -420
+      -255.0,
+      -475.0
     ],
     "haze": [
-      260,
-      1800,
-      0.25
+      420,
+      1700,
+      0.16
     ],
     "sky": {
       "file": "canopy_backdrop",
       "cover": true,
-      "z": 1400
-    }
+      "z": 2500
+    },
+    "crowd": {
+      "sheet": "canopy-{0}.png",
+      "spec": "seated.json"
+    },
+    "receiveShadows": [
+      "MainDeck",
+      "Platform"
+    ],
+    "castShadows": [
+      "Platform",
+      "MainDeck"
+    ],
+    "glassAlpha": 0.4,
+    "tint": [
+      0.8,
+      0.8,
+      0.86
+    ],
+    "sway": {
+      "amp": 5,
+      "y": [
+        -210,
+        140
+      ],
+      "grass": 2
+    },
+    "gusts": 0.6,
+    "petals": {
+      "rate": 2.2,
+      "color": "#8fc85a",
+      "from": [
+        -420,
+        420,
+        150,
+        330,
+        60,
+        420
+      ]
+    },
+    "birds": {
+      "z": 1300,
+      "y": [
+        150,
+        330
+      ],
+      "every": [
+        8,
+        18
+      ]
+    },
+    "scroll": [
+      {
+        "prefix": "falls",
+        "uv": [
+          0,
+          0.42
+        ]
+      }
+    ],
+    "movers": [
+      {
+        "node": "Dish",
+        "pivot": [
+          615.0,
+          0,
+          860.0
+        ],
+        "swing": [
+          0,
+          34,
+          0
+        ],
+        "period": 16
+      }
+    ],
+    "lights": [
+      {
+        "prefix": "glow_leafy",
+        "mode": "pulse",
+        "dim": 0.55,
+        "speed": 1.4
+      }
+    ]
   },
-  "grade": {
-    "saturation": 1.05,
-    "bloom": 0.5,
-    "bloomThreshold": 0.8,
-    "vignette": 0.1
+  "look": {
+    "key": {
+      "color": "#fff0d4",
+      "intensity": 1.04,
+      "pitch": 50,
+      "yaw": -24
+    },
+    "fill": {
+      "color": "#8fd0ff",
+      "intensity": 0.2,
+      "dir": [
+        -0.7,
+        0.2,
+        -0.6
+      ]
+    },
+    "ambient": {
+      "sky": "#7f9f9a",
+      "equator": "#5f7566",
+      "ground": "#3a4030"
+    },
+    "rim": {
+      "color": "#d8ff9a",
+      "amount": 1.0,
+      "side": -0.6
+    },
+    "shadows": {
+      "strength": 0.82,
+      "color": "#10302c",
+      "tint": 0.5,
+      "contact": 0.75,
+      "contactSize": 1.05
+    },
+    "set": {
+      "shade": 0.88,
+      "gloss": 0.2
+    },
+    "fog": {
+      "color": "#a8cdb4",
+      "near": 480,
+      "far": 1500,
+      "amount": 0.34,
+      "heightTop": -150.0,
+      "heightBottom": -330.0,
+      "heightAmount": 0.4,
+      "glow": "#fff0b0",
+      "glowY": 60.0,
+      "glowWidth": 190,
+      "glowAmount": 0.08
+    },
+    "bloom": {
+      "threshold": 0.86,
+      "knee": 0.12,
+      "intensity": 0.36,
+      "tint": "#ffffff"
+    },
+    "grade": {
+      "contrast": 1.06,
+      "saturation": 0.94,
+      "warmth": 0.0,
+      "vignette": 0.13,
+      "shadows": "#10302c",
+      "highlights": "#fff2e2",
+      "tone": 0.07,
+      "lift": [
+        0.0,
+        0.002,
+        0.008
+      ],
+      "gamma": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "gain": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "back": {
+      "near": 90,
+      "far": 320,
+      "saturation": 0.84,
+      "contrast": 0.7,
+      "dim": 0.82,
+      "tone": "#5c9450",
+      "crowd": 0.84,
+      "soft": 0.8,
+      "sky": 0.9
+    },
+    "bounce": {
+      "color": "#c8a870",
+      "amount": 0.4,
+      "height": 40
+    }
   }
 }

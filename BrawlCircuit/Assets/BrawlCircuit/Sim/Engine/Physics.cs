@@ -67,6 +67,19 @@ namespace BrawlCircuit.Sim
                 f.vy = -def.fastFall;
                 return;
             }
+            if (f.jumpBurst > 0)
+            {
+                if (f.vy != f.burstVy || (f.state != FState.AIR && f.state != FState.AIR_ATTACK)) f.jumpBurst = 0;
+                else
+                {
+                    // the first frame at its full speed, then slowing; the last hands over to plain gravity
+                    f.jumpBurst--;
+                    if (f.burstStarted) f.vy -= f.burstStep;
+                    f.burstStarted = true;
+                    f.burstVy = f.vy;
+                    if (f.jumpBurst > 0) return;
+                }
+            }
             bool unpaced = Unpaced(f);
             double cap = (unpaced ? def.hitMaxFall : def.maxFall) * f.fallCapMult, g = (unpaced ? def.hitGravity : def.gravity) * f.gravityMult;
             // a sped-up launch (Combat.LaunchScale) falls on its faster clock while the hitstun lasts: gravity s² times, and

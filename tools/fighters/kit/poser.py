@@ -91,6 +91,8 @@ def torso(p):
     D, H = {'root': np.eye(3)}, {'root': A(0, 0, 0)}
 
     def child(n, R, move=A(0, 0, 0)):
+        if n not in PARENT:                             # (no ears, or a jaw that comes with the face)
+            return
         q = PARENT[n]
         D[n] = D[q] @ R
         H[n] = H[q] + D[q] @ (REST[n] - REST[q] + move)
@@ -188,6 +190,8 @@ def solve(p):
         D['foot' + s], H['foot' + s] = eul(p['foot' + s]), an
         child('toes' + s, rx(p['toes' + s]))
         gear.leg(p, child, s, D['hips'].T @ unit(kn - J) * m)
+    if hasattr(gear, 'carry'):                          # what he's holding, now that his hands are placed
+        gear.carry(p, D, H)
     if 'turn' in p:                                     # the whole posed body turned about a point (a flip, a roll, lying down)
         R, piv = eul(p['turn']), p['piv']
         for n in H:

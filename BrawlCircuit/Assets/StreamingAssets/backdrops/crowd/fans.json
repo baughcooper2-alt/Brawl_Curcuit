@@ -1,0 +1,13 @@
+{
+ "columns": 4,
+ "rows": 4,
+ "frames": 16,
+ "fps": 12,
+ "content": [
+  0,
+  0,
+  1,
+  1
+ ],
+ "perCell": 8
+}

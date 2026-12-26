@@ -200,6 +200,15 @@ namespace BrawlCircuit.Feel
             return false;
         }
 
+        // How far a fighter's swing has gone across the picture so far (FighterView.SwingSpan).
+        public static float SwingSpan(int port)
+        {
+            if (Instance == null || !Instance.views.TryGetValue(port, out var list)) return 0;
+            foreach (var v in list)
+                if (v != null && v.root != null && v.root.activeInHierarchy) return v.SwingSpan;
+            return 0;
+        }
+
         // How hard the camera shakes for a hit (it leans the way the hit sends them: EffectsView.ShakeToward): nothing for
         // light ones, but a faint one for the last hit of a jab combo; from shakeFrom a subtle one, growing with the attack's
         // weight to the full shake at full power; most for a critical hit.

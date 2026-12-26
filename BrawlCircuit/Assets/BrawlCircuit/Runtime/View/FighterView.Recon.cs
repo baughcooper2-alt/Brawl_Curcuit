@@ -4,6 +4,8 @@
 //   * The goggles themselves are worn over his eyes in every pose, his shared normals included: the goggles bone is set as his
 //     recon walk wears it, eased down (or back up) as he flips them. The glow they throw ahead shows while he's on the prowl
 //     (standing, moving, crouching), not in the middle of a kick.
+// Koko's Hand Stance (pose "hands") is the same swap, his moves too: a move listed as "hands:<clip key>" is the way he does it with
+// both blasters in his own hands.
 // Presentation only.
 // =============================================================================
 using System.Collections.Generic;
@@ -23,7 +25,7 @@ namespace BrawlCircuit.View
         // After the pose is set: the goggles over his eyes, whatever clip is playing.
         void WearGoggles(Fighter f, float dtFrames)
         {
-            if (def.recon == null || formRig == null) return;
+            if (def.recon == null || def.recon.pose != "recon" || formRig == null) return;
             gogglesDown = Mathf.MoveTowards(gogglesDown, f.recon ? 1 : 0, puppet ? 1 : dtFrames / FlipFrames);
             bool prowling = f.recon && !puppet && (f.state == FState.IDLE || f.state == FState.WALK || f.state == FState.DASH || f.state == FState.RUN || f.state == FState.CROUCH || f.state == FState.TURN);
             gogglesGlow = Mathf.MoveTowards(gogglesGlow, prowling ? 1 : 0, dtFrames / GlowFrames);

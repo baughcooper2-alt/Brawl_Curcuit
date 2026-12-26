@@ -3,7 +3,8 @@
     "rootNamespace": "BrawlCircuit.EditorTools",
     "references": [
         "BrawlCircuit.Runtime",
-        "BrawlCircuit.Sim"
+        "BrawlCircuit.Sim",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [
         "Editor"

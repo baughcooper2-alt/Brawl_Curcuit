@@ -15,7 +15,9 @@ namespace BrawlCircuit.View
     {
         sealed class SheetDef
         {
-            public Texture2D tex;
+            public Texture2D tex; // (null while it's still being unpacked: SheetLoader.cs)
+            public SheetLoader.Job job;
+            public readonly List<Material> waiting = new List<Material>(); // ...what's showing it meanwhile (nothing), given it once it's here
             public int cols = 4, rows = 4, frames = 16;
             public float fps = 30, scale = 1;
             public float aspect = 1; // a cell's height over its width (the KO column's are twice as tall as wide)
@@ -53,13 +55,82 @@ namespace BrawlCircuit.View
             if (sheetShader == null) sheetShader = Shader.Find("BrawlCircuit/FxSheet");
             if (sheetShader == null) return null;
             cols = d.cols; rows = d.rows; frames = d.frames; fps = d.fps;
-            var mat = new Material(sheetShader) { mainTexture = d.tex };
+            var mat = SheetMat(d);
             mat.SetFloat(AdditiveId, d.additive ? 1 : 0);
             mat.SetVector(FrameId, new Vector4(d.cols, d.rows, 0, 0));
             return mat;
         }
 
         public static Mesh SheetCardMesh() => SheetQuad();
+
+        static Texture2D noSheet;
+        static Texture2D NoSheet()
+        {
+            if (noSheet == null)
+            {
+                noSheet = new Texture2D(1, 1, TextureFormat.RGBA32, false) { name = "no sheet" };
+                noSheet.SetPixel(0, 0, Color.clear);
+                noSheet.Apply(false, true);
+            }
+            return noSheet;
+        }
+
+        // A material showing sheet `d`: see-through until the sheet is unpacked, if it's still on its way.
+        static Material SheetMat(SheetDef d)
+        {
+            if (d.tex != null) return new Material(sheetShader) { mainTexture = d.tex };
+            var mat = new Material(sheetShader) { mainTexture = NoSheet() };
+            if (d.job != null)
+            {
+                d.waiting.Add(mat);
+                SheetLoader.Hurry(d.job);
+            }
+            return mat;
+        }
+
+        static bool preloading;
+
+        // The sheets any fight plays, and each fighter's own: what a match can be expected to show. (One left out still
+        // plays: it's only a few frames late the first time.)
+        static readonly string[] MatchSheets =
+        {
+            "hit-spark-light", "hit-spark-medium", "hit-spark-heavy", "crit-flash", "shield-bubble", "shield-hit", "dust-puff-small", "dust-puff-big",
+            "skid-dust", "pivot-scuff", "air-jump-ring", "jump-ring", "launch-burst", "grab-flash", "grab-release", "parry-flash", "charge-swirl", "tech-flash", "wall-hit",
+            "ledge-glint", "shield-break-shards", "dizzy-stars", "respawn-pad", "respawn-beam", "final-ready-aura", "spike-burst", "fx60:shared/trip-hit",
+            "fx60t:shared/ko-edge-column", "hit-slash", "dodge-shimmer", "armor-up", "ko-chips", "respawn-leave", "clank-spark",
+        };
+        static readonly Dictionary<string, string[]> FighterSheets = new Dictionary<string, string[]>
+        {
+            { "darwin", new[] { "fx60t:shared/hit-light", "fx60t:shared/hit-medium", "fx60t:shared/hit-heavy", "fx60t:shared/spike-hit", "fx60t:shared/critical-flash",
+                "psy-motes", "psy-hover", "psy-palm-glow", "psy-djump", "counter-flash", "fx60:darwin/rock-throw-dust", "fx60:darwin/rock-trail", "fx60:darwin/rock-impact",
+                "fx60:darwin/gravity-gauntlet-field-loop", "fx60:darwin/gravity-rival-float-loop", "fx60:darwin/charged-punch-glow-loop", "fx60:darwin/banana-gun-flash",
+                "fx60:darwin/banana-laser-loop", "fx60:darwin/banana-laser-impact", "fx60:darwin/disc-spin-trail", "fx60:darwin/disc-shock", "fx60:darwin/disc-trap-pulse-loop",
+                "fx60:darwin/eureka-one", "fx60:darwin/eureka-two", "fx60:darwin/eureka-three", "fx60:darwin/eureka-spend", "fx60:darwin/portal-swirl-loop", "fx60:darwin/portal-caught" } },
+            { "duddud", new[] { "fx60t:shared/hit-light", "fx60t:shared/hit-medium", "fx60t:shared/hit-heavy", "fx60t:shared/spike-hit", "fx60t:shared/critical-flash",
+                "fx60:koko/blaster-bolt", "fx60:koko/overcharged-bolt", "fx60:koko/muzzle-right", "fx60:koko/twin-plasma-beam-loop", "shell-casing" } },
+            { "echo", new[] { "fx60t:shared/hit-light", "fx60t:shared/hit-medium", "fx60t:shared/hit-heavy", "fx60t:shared/spike-hit", "fx60t:shared/critical-flash" } },
+        };
+
+        // The sheets these fighters' match will want, unpacked behind the entrances and the countdown.
+        public static void PreloadSheets(List<string> fighters)
+        {
+            preloading = true;
+            void Want(string name)
+            {
+                if (LoadSheet(name) == null) return;
+                string real = Fx60Resolve(name);
+                if (!real.EndsWith("-loop")) return;
+                string stem = real.Substring(0, real.Length - 5);
+                LoadSheet(stem + "-start");
+                LoadSheet(stem + "-end");
+            }
+            try
+            {
+                foreach (var n in MatchSheets) Want(n);
+                foreach (var f in fighters) if (FighterSheets.TryGetValue(f, out var own)) foreach (var n in own) Want(n);
+            }
+            finally { preloading = false; }
+        }
 
         static Mesh SheetQuad()
         {
@@ -111,10 +182,20 @@ namespace BrawlCircuit.View
                 spec = sheetSpec;
             }
             if (!File.Exists(file)) return null;
+            d = new SheetDef();
+            var def = d;
             // (the new pack's cells are packed tight: no mipmaps, so neighbours don't bleed in)
-            var tex = new Texture2D(2, 2, TextureFormat.RGBA32, !fx60) { name = "fx " + name, wrapMode = TextureWrapMode.Clamp };
-            if (!tex.LoadImage(File.ReadAllBytes(file))) return null;
-            d = new SheetDef { tex = tex };
+            d.job = new SheetLoader.Job { file = file, name = "fx " + name, mips = !fx60 };
+            d.job.done = tex =>
+            {
+                def.tex = tex;
+                def.job = null;
+                foreach (var m in def.waiting) if (m != null) m.mainTexture = tex != null ? tex : NoSheet();
+                def.waiting.Clear();
+            };
+            // (an offline capture films frame by frame: its effects are there from their first)
+            if (!Application.isPlaying || Time.captureDeltaTime > 0) SheetLoader.Now(d.job);
+            else SheetLoader.Ask(d.job, !preloading);
             if (spec.TryGetValue(key, out var o))
             {
                 d.cols = (int)Json.Num(o, "columns", 4);
@@ -161,7 +242,7 @@ namespace BrawlCircuit.View
             go.transform.localRotation = Quaternion.Euler(0, 0, rot);
             go.transform.localScale = new Vector3(flip ? -size : size, size * d.aspect, 1);
             go.AddComponent<MeshFilter>().sharedMesh = SheetQuad();
-            var mat = new Material(sheetShader) { mainTexture = d.tex };
+            var mat = SheetMat(d);
             mat.SetFloat(AdditiveId, additive ? 1 : 0);
             mat.SetColor(ColorId, tint);
             mat.SetVector(FrameId, new Vector4(d.cols, d.rows, 0, 0));
@@ -203,7 +284,7 @@ namespace BrawlCircuit.View
             go.transform.localRotation = Quaternion.Euler(0, 0, rot);
             go.transform.localScale = new Vector3(size, size * d.aspect, 1);
             go.AddComponent<MeshFilter>().sharedMesh = SheetQuad();
-            var mat = new Material(sheetShader) { mainTexture = d.tex };
+            var mat = SheetMat(d);
             mat.SetFloat(AdditiveId, d.additive ? 1 : 0);
             mat.SetFloat(ZTestId, (float)UnityEngine.Rendering.CompareFunction.Always);
             mat.renderQueue = 3100 + order;
@@ -238,11 +319,20 @@ namespace BrawlCircuit.View
             float ang = (float)e.angle;
             bool left = e.dx < 0;
             float rot = left ? 180 - ang : ang;
-            Sheet(name, at.x, at.y, 14 + 22 * power, Color.white, true, rot, left, 1, -3.7f);
+            // (Darwin's, Koko's and Echo's in their own colour: the greyscale copy, tinted)
+            var tint = Color.white;
+            var by = FxFighter(e.attacker);
+            if (Fx60On && !info.lethal && by != null && OwnColour(by.charId, out var main, out var light, out _))
+            {
+                name = "fx60t:shared/hit-" + name.Substring(10);
+                tint = Color.Lerp(main, light, 0.45f);
+            }
+            Sheet(name, at.x, at.y, 14 + 22 * power, tint, true, rot, left, 1, -3.7f);
             if (power >= 0.3f && !info.multi) Sheet("hit-ring", at.x, at.y, 12 + 26 * power, Color.white, true, 0, false, 1.2f, -3.68f);
             if (info.fx?.spark == "slash") Sheet("hit-slash", at.x, at.y, 16 + 18 * power, Color.white, true, rot, left, 1.2f, -3.69f);
-            if (info.meteor) Sheet("spike-burst", at.x, at.y, 18 + 16 * power, Color.white, true, 180, false, 1, -3.66f);
-            if (info.crit) Sheet("crit-flash", at.x, at.y, 34 + 30 * power, Color.white, true, 0, false, 1, -3.65f);
+            bool own = tint != Color.white;
+            if (info.meteor) Sheet(own ? "fx60t:shared/spike-hit" : "spike-burst", at.x, at.y, 18 + 16 * power, tint, true, 180, false, 1, -3.66f);
+            if (info.crit) Sheet(own ? "fx60t:shared/critical-flash" : "crit-flash", at.x, at.y, (own ? 28 : 34) + 30 * power, tint, true, 0, false, 1, -3.65f);
         }
     }
 }

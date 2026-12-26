@@ -8,6 +8,8 @@ every fighter are in `../kit`. Run them from this folder:
     python3 ../kit/verify.py grudge.glb                                # skins the finished GLB: floor, loops, stretch
     blender -b --python ../kit/sheet.py -- grudge.glb out.png Grudge_Idle:s,Grudge_Walk:q   # contact sheets
 
+Then take the one-frame arm snaps out: `python3 ../kit/unflip.py grudge.glb grudge.glb <models.json> grudge Grudge_Jab1_LeftClaw` (her first jab is one fast swipe on purpose), and check with `../../anim/audit.py`.
+
 Then copy `grudge.glb` to `BrawlCircuit/Assets/StreamingAssets/models/` and run `python3 publish.py` (her `models.json` entry).
 The clips are kept out of the floor with the installed model's shape: after changing her body, bake one clip first and pass
 that file in `FIGHTER_GLB` for the full bake.

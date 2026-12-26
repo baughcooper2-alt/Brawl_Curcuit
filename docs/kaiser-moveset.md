@@ -39,7 +39,7 @@ lowers him to 42% of his height.
 
 ## Good to know
 
-- The supers need GAME RULES > METER MODE: SUPERS, with the Surge Meter on.
+- The supers need the Surge Meter on and METER MODE: SUPERS (both on by default): right trigger + A plays the best one filled.
 - No fighter can camouflage yet. The drone's Mark shows on everyone; a future camouflage should drop while `markTimer > 0`.
 - Sounds are synthesised (`sounds.py`), and the announcer, the chant and "Good boy." are macOS speech: placeholders for
   recordings. Menu art is rendered from the model (`art.py`). Replace any file with one of the same name.

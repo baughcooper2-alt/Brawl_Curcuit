@@ -10,8 +10,11 @@
 //     frames of a grab: the first bumper down a frame early starts one).
 // SUPERS mode (WorldConfig.supers, the GAME RULES' METER MODE) for a fighter with supers (CharacterDef.supers): from anything
 // they're free to act out of, 1 bar plays their SUPER 1, 2 bars their SUPER 2 and the full meter their Circuit Breaker (the
-// ULTIMATE). A plain press spends the most it can; held down it's always SUPER 1, held to the side SUPER 2 (saving the rest).
+// ULTIMATE): always the best one that's filled, whichever way the stick is held, and only the bars it costs.
 // The 2-bar break out of a combo still works; there are no amplified specials.
+// The right trigger + A (Btn.Super) plays the same supers (CLASSIC: the Circuit Breaker), and only them. The trigger is also the
+// shield and A also an attack, so it works from a shield and out of the first frames of the dodge or attack that whichever
+// was pressed first began.
 // Both bumpers also press grab (the first of them down a frame early starts one): a press that spends the meter eats it.
 // =============================================================================
 namespace BrawlCircuit.Sim
@@ -22,12 +25,14 @@ namespace BrawlCircuit.Sim
 
         public static void Use(SimWorld w, Fighter f, CharacterDef def)
         {
-            if (!w.surge || w.phase != "playing" || w.breakerBy >= 0 || !f.IsActive || !f.Buffered(BI.Amp)) return;
+            if (!w.surge || w.phase != "playing" || w.breakerBy >= 0 || !f.IsActive) return;
+            bool both = f.Buffered(BI.Amp), one = f.Buffered(BI.Super);
+            if (!both && !one) return;
             if (f.duoSecond || f.possessedBy >= 0) return;
             int bars = w.SurgeBars(f);
 
             // 2 bars: break out of a combo
-            if ((f.state == FState.HITSTUN || f.state == FState.TUMBLE) && bars >= 2)
+            if (both && (f.state == FState.HITSTUN || f.state == FState.TUMBLE) && bars >= 2)
             {
                 Spent(f);
                 w.SpendBars(f, 2);
@@ -48,12 +53,12 @@ namespace BrawlCircuit.Sim
             var sup = w.supers ? def.supers : null;
             if (sup != null)
             {
-                if (Free(f) || (f.state == FState.GRAB && f.stateFrame <= 3)) Super(w, f, def, sup, bars);
+                if (Ready(f, one, sup)) Super(w, f, def, sup, bars);
                 return;
             }
 
             // 1 bar, held: an amplified special that breaks the grab (Darwin's Total Recall)
-            if (f.state == FState.GRABBED && f.grabPartner >= 0 && bars >= 1 && def.Move("dspecialAmp") is MoveDef br && br.breaksGrab)
+            if (both && f.state == FState.GRABBED && f.grabPartner >= 0 && bars >= 1 && def.Move("dspecialAmp") is MoveDef br && br.breaksGrab)
             {
                 Spent(f);
                 w.SpendBars(f, 1);
@@ -64,9 +69,9 @@ namespace BrawlCircuit.Sim
             }
 
             // 1 bar: amplify the special just started
-            if (f.state == FState.SPECIAL && f.move != null && f.stateFrame <= Mech.AMP_WINDOW && bars >= 1)
+            if (both && f.state == FState.SPECIAL && f.move != null && f.stateFrame <= Mech.AMP_WINDOW && bars >= 1)
             {
-                string amp = AmpOf(f.move);
+                string amp = AmpOf(def, f.move);
                 if (amp != null && def.Move(amp) != null)
                 {
                     Spent(f);
@@ -82,47 +87,85 @@ namespace BrawlCircuit.Sim
             }
 
             // all of them: the Circuit Breaker
-            if (w.SurgeReady(f) && (Free(f) || (f.state == FState.GRAB && f.stateFrame <= 3)))
+            if (w.SurgeReady(f) && Ready(f, one, null))
             {
-                if (f.state == FState.GRAB) Actions.ToIdleOrAir(f);
+                Leave(f);
                 if (w.TryBreaker(f)) Spent(f);
             }
         }
 
-        // SUPERS mode: which level the press buys (down: SUPER 1, side: SUPER 2, else the most it can), and into it.
+        // SUPERS mode: the best the bars buy, and into it.
         static void Super(SimWorld w, Fighter f, CharacterDef def, SupersSpec sup, int bars)
         {
-            double lx = f.input.lx, ly = f.input.ly;
-            int level = ly <= -0.5 && System.Math.Abs(ly) >= System.Math.Abs(lx) ? 1
-                      : System.Math.Abs(lx) >= 0.5 ? 2
-                      : w.SurgeReady(f) ? 3 : bars;
+            int level = w.SurgeReady(f) ? 3 : bars;
             if (level == 3)
             {
-                if (f.state == FState.GRAB) Actions.ToIdleOrAir(f);
+                Leave(f);
                 if (w.TryBreaker(f)) Spent(f);
                 return;
             }
-            if (level < 1 || bars < level) return;
+            if (level < 1) return;
             string id = level == 1 ? sup.super1 : sup.super2;
             if (id == null || def.Move(id) == null) return;
             Spent(f);
             w.SpendBars(f, level);
-            if (f.state == FState.GRAB) Actions.ToIdleOrAir(f);
+            Leave(f);
             f.EnterState(FState.SPECIAL, id);
             w.events.Add(new SimEvent { type = "super", port = f.port, x = f.x, y = f.y + def.height * 0.5, id = id, level = level });
         }
 
-        // The press is used: nothing else (a grab) comes of it.
+        // Whether the press can act now. `one`: the right trigger + A, from what those two begin on their own as well.
+        const int EarlyDodge = 6, EarlyAttack = 4;
+        static bool Ready(Fighter f, bool one, SupersSpec sup)
+        {
+            if (Free(f) || (f.state == FState.GRAB && f.stateFrame <= 3)) return true;
+            if (!one) return false;
+            switch (f.state)
+            {
+                case FState.SHIELD: case FState.SHIELD_DROP: return true;
+                case FState.SPOT_DODGE: case FState.ROLL: case FState.AIR_DODGE: return f.stateFrame <= EarlyDodge;
+                case FState.ATTACK: case FState.AIR_ATTACK: return f.stateFrame <= EarlyAttack;
+                case FState.SPECIAL: return f.stateFrame <= EarlyAttack && (sup == null || (f.move != sup.super1 && f.move != sup.super2));
+            }
+            return false;
+        }
+
+        // Out of whatever they'd begun (Ready), as if it hadn't been: an air dodge isn't used up, nor its burst of speed kept.
+        static void Leave(Fighter f)
+        {
+            if (Free(f)) return;
+            if (f.state == FState.AIR_DODGE)
+            {
+                f.airdodges = System.Math.Max(0, f.airdodges - 1);
+                f.airdodgeUsed = false;
+                f.smokeLeft = 0; // (Master Kroakus's: he never went)
+                if (f.subState == 1) { f.vx *= 0.35; f.vy *= 0.35; }
+            }
+            Actions.ToIdleOrAir(f);
+        }
+
+        // The press is used: nothing else (a grab, or the trigger's shield and A's attack) comes of it.
         static void Spent(Fighter f)
         {
+            if (f.Consume(BI.Super))
+            {
+                f.Consume(BI.Shield);
+                f.Consume(BI.Attack);
+                f.Consume(BI.Special);
+            }
             f.Consume(BI.Amp);
             f.Consume(BI.Grab);
         }
 
         // A special's amplified move: "nspecial" -> "nspecialAmp" (a gear or air version keeps its own name: "airNspecialAmp").
-        static string AmpOf(string move)
+        // A stance's own special with no amplified move of its own (Koko's "nspecialH") turns into the plain one's.
+        public static string AmpOf(CharacterDef def, string move)
         {
             if (move.EndsWith("Amp")) return null; // (already amplified)
+            if (def.recon != null && def.Move(move + "Amp") == null)
+                foreach (var kv in def.gearMoves)
+                    foreach (var (gear, own) in kv.Value)
+                        if (System.Array.IndexOf(gear, "recon") >= 0 && own == move) { move = kv.Key; break; }
             foreach (var s in Specials)
                 if (move.IndexOf(s, System.StringComparison.OrdinalIgnoreCase) >= 0) return move + "Amp";
             return null;

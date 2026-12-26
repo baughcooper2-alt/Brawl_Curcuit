@@ -157,6 +157,10 @@ namespace BrawlCircuit.View
                             : Quaternion.Euler(0, 0, p.id == "breachStuck" ? 90 : n.sqrMagnitude < 1e-6f ? 0 : Mathf.Atan2(n.y, n.x) * Mathf.Rad2Deg - 90) * Quaternion.Euler(-35, 0, 0);
                         break;
                     }
+                    case "kroakusCrescent": // spinning flat, tipped a little towards the camera, quicker on its way home
+                        e.go.transform.localPosition = new Vector3(x, y, -1.5f);
+                        e.model.localRotation = Quaternion.Euler(-32, 14 * p.facing, 0) * Quaternion.Euler(0, 0, -(p.age + alpha) * (p.turnAt > 0 ? 40f : 32f) * p.facing);
+                        break;
                     case "kaiser_hook": // prongs first along the line
                         e.go.transform.localPosition = new Vector3(x, y, -1);
                         e.model.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(vel.y, vel.x) * Mathf.Rad2Deg) * Quaternion.Euler(p.age * 14f, 0, 0);
@@ -454,6 +458,7 @@ namespace BrawlCircuit.View
                         e.halo.SetColor("_Color", new Color(e.color.r, e.color.g, e.color.b, 0.3f + 0.15f * Mathf.Sin(time * 9)));
                         break;
                     }
+                    case string v when EchoShot(v): MoveEchoShot(e, p, pd, x, y, time); break; // Echo's
                     case "smokering":
                     {
                         // faces the camera, turned a little the way it's going; widens and thins out as it drifts
@@ -515,6 +520,7 @@ namespace BrawlCircuit.View
             { "handcuffs", (0.37f, 2.4f) }, { "ball", (0.27f, 2.1f) }, { "stud", (0.22f, 2.2f) }, { "flask", (0.2f, 2.4f) }, { "minibrick", (0.22f, 2.2f) },
             { "fourwheeler", (1f, 1.66f) },
             { "kaiser_flashbang", (0.1f, 2.4f) }, { "kaiser_charge", (0.09f, 1.7f) }, { "kaiser_hook", (0.11f, 2.2f) }, // Kaiser's flashbang, breach charge and grapple hook
+            { "kroakusCrescent", (1f, 3.5f) }, // Kroakus's bladed crescent, the size it is on his back
             { "explosive_slug", (0.2f, 3f) }, // Koko's Mag-Dump last round (0.2 long, nose along +X)
             { "trash_can", (0.2f, 1.4f) }, { "trash_boot", (0.2f, 1.4f) }, { "trash_fork", (0.2f, 1.4f) }, { "trash_bulb", (0.16f, 1.4f) },
             { "trash_rubik", (0.1f, 1f) }, { "trash_paper", (0.2f, 1.4f) }, { "trash_bottle", (0.2f, 1.4f) },
@@ -729,6 +735,8 @@ namespace BrawlCircuit.View
                 if (e.visual == "stud" || e.visual == "minibrick") AddTrail(e.go, A(Color.Lerp(e.color, Color.white, 0.35f), 0.75f), A(e.color, 0), 0.16f, e.r * 1.4f, 0, true);
                 else if (e.visual == "pvzmelon") AddTrail(e.go, new Color(0.55f, 0.95f, 0.35f, 0.7f), new Color(0.3f, 0.75f, 0.2f, 0), 0.22f, e.r * 1.6f, 0, true);
                 else if (e.visual == "pvzsquashfall") AddTrail(e.go, new Color(0.6f, 0.9f, 0.4f, 0.22f), new Color(0.6f, 0.9f, 0.4f, 0), 0.25f, e.r * 1.8f, e.r * 0.6f, false);
+                else if (e.visual == "kroakusCrescent") AddTrail(e.go, new Color(1, 1, 1, 0.55f), new Color(0.7f, 1f, 0.82f, 0), 0.14f, e.r * 1.5f, 0, true);
+                if (e.visual == "kroakusCrescent" && e.go.GetComponentInChildren<TrailRenderer>() is TrailRenderer wake) wake.widthCurve = new AnimationCurve(new Keyframe(0, 0), new Keyframe(0.25f, 1), new Keyframe(1, 0)); // (pointed at both ends)
                 if (e.visual == "bmfist" || e.visual == "mmmissile") // its rocket: a streak of flame behind it
                 {
                     var flame = e.go.AddComponent<TrailRenderer>();
@@ -748,6 +756,7 @@ namespace BrawlCircuit.View
                 Mats.Primitive(PrimitiveType.Sphere, e.go.transform, e.core).transform.localScale = Vector3.one * e.r * 1.1f;
                 return e;
             }
+            if (EchoShot(e.visual)) { MakeEchoShot(e, p); return e; } // Echo's (ProjectilesView.Echo.cs)
             if (e.visual == "smokering")
             {
                 e.halo = Mats.Unlit(new Color(e.color.r, e.color.g, e.color.b, 0.75f));

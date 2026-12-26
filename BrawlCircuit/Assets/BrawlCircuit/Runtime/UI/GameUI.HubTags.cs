@@ -8,6 +8,7 @@
 // =============================================================================
 using System.Collections.Generic;
 using BrawlCircuit.GameInput;
+using BrawlCircuit.Sim;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -23,7 +24,7 @@ namespace BrawlCircuit
             public string text = "";
         }
 
-        readonly TagMenu[] tagMenus = { new TagMenu(), new TagMenu() };
+        readonly TagMenu[] tagMenus = { new TagMenu(), new TagMenu(), new TagMenu(), new TagMenu() };
         string[] pickTags; // the name each seat wears ("" none)
 
         // the on-screen keyboard: four rows of ten letters, then DEL / SPACE / DONE
@@ -33,7 +34,7 @@ namespace BrawlCircuit
 
         string PickTag(int seat)
         {
-            if (pickTags == null) pickTags = new[] { NameTags.Seat(0), NameTags.Seat(1) };
+            if (pickTags == null) pickTags = new[] { NameTags.Seat(0), NameTags.Seat(1), NameTags.Seat(2), NameTags.Seat(3) };
             if (seat >= pickTags.Length) return "";
             if (pickTags[seat].Length > 0 && !NameTags.All.Contains(pickTags[seat])) pickTags[seat] = ""; // (deleted on the Controls screen)
             return pickTags[seat];
@@ -77,7 +78,7 @@ namespace BrawlCircuit
             if (hands[0] == null || hands[0].pad != null) return false;
             foreach (var d in Controllers.Pads())
             {
-                if (hands[1] != null && hands[1].pad == d) continue;
+                if (HandOf(d) >= 0) continue;
                 if (!PadY(d)) continue;
                 hands[0].pad = d;
                 hubLastPad = d;
@@ -103,7 +104,7 @@ namespace BrawlCircuit
                 {
                     string gone = NameTags.All[m.idx - 1];
                     NameTags.Remove(gone);
-                    for (int s = 0; s < 2; s++) if (PickTag(s) == gone) SetPickTag(s, "");
+                    for (int s = 0; s < PickFlow.MaxSeats; s++) if (PickTag(s) == gone) SetPickTag(s, "");
                     m.idx = Mathf.Min(m.idx, NameTags.All.Count + 1);
                     HubSfx("menu_back", 0.6f);
                 }
@@ -122,10 +123,24 @@ namespace BrawlCircuit
             }
 
             // typing a new name
+            int done = TypeStep(m, keys, dir, a, b, mi.start);
+            if (done < 0) { m.typing = false; HubSfx("menu_back", 0.6f); }
+            if (done <= 0) return;
+            string tag = NameTags.Add(m.text);
+            if (tag == null) { HubSfx("menu_back", 0.6f); if (NameTags.Clean(m.text).Length == 0) m.typing = false; return; }
+            SetPickTag(seat, tag);
+            m.typing = m.open = false;
+            HubSfx("pick_select");
+        }
+
+        // One frame of typing a name, on the keyboard (`keys`) or over the on-screen one. 1: save it, -1: given up, else 0.
+        int TypeStep(TagMenu m, bool keys, Vector2Int dir, bool a, bool b, bool start)
+        {
+            var kb = Keyboard.current;
             bool save = false;
             if (keys)
             {
-                if (kb == null) return;
+                if (kb == null) return 0;
                 for (Key k = Key.A; k <= Key.Z; k++) if (kb[k].wasPressedThisFrame) TagType(m, (char)('A' + (k - Key.A)));
                 for (int d = 0; d <= 9; d++)
                     if (kb[d == 0 ? Key.Digit0 : Key.Digit1 + (d - 1)].wasPressedThisFrame) TagType(m, (char)('0' + d));
@@ -133,7 +148,7 @@ namespace BrawlCircuit
                 if (kb.minusKey.wasPressedThisFrame) TagType(m, '-');
                 if (kb.periodKey.wasPressedThisFrame) TagType(m, '.');
                 if (kb.backspaceKey.wasPressedThisFrame && m.text.Length > 0) m.text = m.text.Substring(0, m.text.Length - 1);
-                if (kb.escapeKey.wasPressedThisFrame) { m.typing = false; HubSfx("menu_back", 0.6f); return; }
+                if (kb.escapeKey.wasPressedThisFrame) return -1;
                 save = kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame;
             }
             else
@@ -150,16 +165,11 @@ namespace BrawlCircuit
                 if (b)
                 {
                     if (m.text.Length > 0) m.text = m.text.Substring(0, m.text.Length - 1);
-                    else { m.typing = false; HubSfx("menu_back", 0.6f); return; }
+                    else return -1;
                 }
-                save |= mi.start;
+                save |= start;
             }
-            if (!save) return;
-            string tag = NameTags.Add(m.text);
-            if (tag == null) { HubSfx("menu_back", 0.6f); if (NameTags.Clean(m.text).Length == 0) m.typing = false; return; }
-            SetPickTag(seat, tag);
-            m.typing = m.open = false;
-            HubSfx("pick_select");
+            return save ? 1 : 0;
         }
 
         static void TagType(TagMenu m, char c)
@@ -186,18 +196,19 @@ namespace BrawlCircuit
         }
 
         // The NAME plate above a player's panel: their name (or + NAME) and the button that opens the menu.
-        void DrawTagPlate(int seat, Rect panel)
+        void DrawTagPlate(int seat, Rect r)
         {
             var hand = hands[seat];
-            if (hand == null || (seat == 1 && pick.seats[1].cpu)) return;
-            var r = new Rect(panel.x + 20, panel.y - 58, 380, 50);
+            if (hand == null || pick.seats[seat].cpu) return;
+            bool lit = tagMenus[seat].open || seat == 0 && hubMouse && r.Contains(Event.current.mousePosition);
             string tag = PickTag(seat);
-            KitSlice(r, tagMenus[seat].open ? "button-small-focused" : "button-small-idle", 0.4f);
+            Slant(Grow(r, 2), CardLean, lit ? LAmber : A(LCyan, 0.7f));
+            Slant(r, CardLean, Hex("#081A33"));
             var g = hand.pad != null ? Glyph("y") : null;
-            var key = new Rect(r.x + 10, r.y + 7, 36, 36);
+            var key = new Rect(r.x + 18, r.center.y - 17, 34, 34);
             if (g != null) HTex(key, g, Color.white, ScaleMode.ScaleToFit);
-            else HText(new Rect(r.x + 6, r.y, 64, r.height), "TAB", 22, HSilver, TextAnchor.MiddleCenter, false);
-            float tx = g != null ? key.xMax + 12 : r.x + 76;
+            else HText(new Rect(r.x + 14, r.y, 60, r.height), "TAB", 24, LAmber, TextAnchor.MiddleCenter, false);
+            float tx = g != null ? key.xMax + 12 : r.x + 84;
             HText(new Rect(tx, r.y, r.xMax - tx - 10, r.height), tag.Length > 0 ? tag : "+ NAME", 32, tag.Length > 0 ? Color.white : HSilver, TextAnchor.MiddleLeft, false);
             var e = Event.current;
             if (seat == 0 && e.type == EventType.MouseDown && e.button == 0 && r.Contains(e.mousePosition) && !tagMenus[0].open)
@@ -214,7 +225,7 @@ namespace BrawlCircuit
             if (!m.open) return;
             var box = new Rect(panel.x, panel.y - 520, panel.width, 450);
             Fill(box, new Color(0.03f, 0.04f, 0.09f, 0.94f));
-            KitSlice(box, "button-small-idle", 0.5f, new Color(1, 1, 1, 0.35f));
+            Border(box, LCyan, 2);
             bool pad = hands[seat]?.pad != null;
             if (!m.typing)
             {
@@ -228,9 +239,9 @@ namespace BrawlCircuit
                 {
                     var row = new Rect(box.x + 30, box.y + 70 + (i - first) * 52, box.width - 60, 46);
                     bool on = i == m.idx;
-                    KitSlice(row, on ? "button-small-focused" : "button-small-idle", 0.4f);
+                    Slant(row, 0.2f, on ? LAmber : Hex("#10294A"));
                     bool worn = i > 0 && i < items.Count - 1 && items[i] == PickTag(seat) || i == 0 && PickTag(seat).Length == 0;
-                    HText(row, items[i] + (worn ? "  ✓" : ""), 30, on ? Color.white : HSilver, TextAnchor.MiddleCenter, false);
+                    HText(row, items[i] + (worn ? "  ✓" : ""), 30, on ? TileInk : Color.white, TextAnchor.MiddleCenter, false);
                 }
                 HBody(new Rect(box.x, box.yMax - 44, box.width, 36),
                       pad ? "A  WEAR     B  CLOSE     SELECT  DELETE" : "ENTER  WEAR     ESC  CLOSE     DEL  DELETE", 22, HSilver);
@@ -243,31 +254,26 @@ namespace BrawlCircuit
             HText(field, m.text + (caret && m.text.Length < NameTags.MaxLen ? "_" : " "), 40, Color.white, TextAnchor.MiddleCenter, false);
             if (pad)
             {
-                int letters = NameTags.Keys.Length;
-                float kw = (box.width - 60) / KeyCols, kh = 44;
-                for (int i = 0; i < KeyCount; i++)
-                {
-                    Rect kr;
-                    string label;
-                    if (i < letters)
-                    {
-                        kr = new Rect(box.x + 30 + (i % KeyCols) * kw, box.y + 130 + (i / KeyCols) * (kh + 6), kw - 6, kh);
-                        label = NameTags.Keys[i] == ' ' ? "␣" : NameTags.Keys[i].ToString();
-                    }
-                    else
-                    {
-                        int a = i - letters;
-                        float aw = (box.width - 60) / KeyActions.Length;
-                        kr = new Rect(box.x + 30 + a * aw, box.y + 130 + ((letters + KeyCols - 1) / KeyCols) * (kh + 6), aw - 6, kh);
-                        label = KeyActions[a];
-                    }
-                    bool on = i == m.key;
-                    Fill(kr, on ? HCyan : new Color(1, 1, 1, 0.08f));
-                    HText(kr, label, 26, on ? HNavy : Color.white, TextAnchor.MiddleCenter, false);
-                }
+                DrawTypeKeys(m, new Rect(box.x + 30, box.y + 130, box.width - 60, 250), 26);
                 HBody(new Rect(box.x, box.yMax - 44, box.width, 36), "A  TYPE     B  RUB OUT     START  SAVE", 22, HSilver);
             }
             else HBody(new Rect(box.x, box.yMax - 60, box.width, 50), "TYPE A NAME     ENTER  SAVE     ESC  BACK", 24, HSilver);
+        }
+
+        // The on-screen keyboard filling `r`.
+        void DrawTypeKeys(TagMenu m, Rect r, int size)
+        {
+            int letters = NameTags.Keys.Length, rows = (letters + KeyCols - 1) / KeyCols + 1;
+            float kw = r.width / KeyCols, kh = r.height / rows, aw = r.width / KeyActions.Length;
+            for (int i = 0; i < KeyCount; i++)
+            {
+                bool letter = i < letters;
+                var kr = letter ? new Rect(r.x + i % KeyCols * kw, r.y + i / KeyCols * kh, kw - 6, kh - 6) : new Rect(r.x + (i - letters) * aw, r.y + (rows - 1) * kh, aw - 6, kh - 6);
+                string label = !letter ? KeyActions[i - letters] : NameTags.Keys[i] == ' ' ? "␣" : NameTags.Keys[i].ToString();
+                bool on = i == m.key;
+                Fill(kr, on ? LAmber : new Color(1, 1, 1, 0.08f));
+                HText(kr, label, size, on ? TileInk : Color.white, TextAnchor.MiddleCenter, false);
+            }
         }
     }
 }

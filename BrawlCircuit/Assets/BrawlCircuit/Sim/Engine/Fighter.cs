@@ -25,7 +25,7 @@ namespace BrawlCircuit.Sim
 
     public static class BI
     {
-        public const int Attack = 0, Special = 1, Jump = 2, Shield = 3, Grab = 4, Taunt = 5, Amp = 6;
+        public const int Attack = 0, Special = 1, Jump = 2, Shield = 3, Grab = 4, Taunt = 5, Amp = 6, Super = 7;
     }
 
     public class PendingLaunch
@@ -119,6 +119,7 @@ namespace BrawlCircuit.Sim
         public int overcharge;           // Koko: overcharged shots left (OverchargeSpec)
         public int landedAt = -9999;     // the frame (SimWorld.frame) this fighter last landed a hit on someone
         public int gauntletR, gauntletL; // Darwin's gauntlets: punches left on each (0: none on that hand; GauntletSpec)
+        public int forgeR, forgeL;       // ...how far a build called off or knocked out of him had got (move frames), kept for the next try
         public bool gauntletDone;        // ...this build's gauntlet is on (past the point its shield cancel works)
         public int eureka;               // Darwin's Eureka stacks (EurekaSpec)
         public int eurekaLive, eurekaInst = -1; // ...stacks a physical strike is spending, and its move instance
@@ -184,6 +185,9 @@ namespace BrawlCircuit.Sim
         public bool jumpCut;             // a ground jump still rising: letting go of jump now cuts it short (no lower than a short hop)
         public int jumpTicks;            // ...frames since it left the ground (MovementFeel.ShortHopWindow)
         public double jumpFromY;         // ...where it took off
+        public int jumpBurst;            // a full hop's burst off the ground (MovementFeel.JumpBurst): frames of it left
+        public bool burstStarted;
+        public double burstVy, burstStep; // ...its speed as last set (anything else setting vy ends it), what it loses a frame
         public int maskTimer, maskBy = -1; // wearing Freddy's jumpscare mask: frames left, whose (his lunge won't take them meanwhile)
         public double maskDps;           // ...damage it deals a second
         public int poisonTimer, poisonBy = -1; // poisoned (Rick's vial): frames left, by whom
@@ -267,6 +271,12 @@ namespace BrawlCircuit.Sim
         public int climbUsed;            // Claw Climb: frames of it used since she last stood on something
         public double climbDist;         // ...how far this climb has gone
         public bool kneel;               // stunned onto their knees (HitboxDef.kneel)
+        // Master Kroakus (Engine/Kroakus.cs)
+        public double aimLeft;           // how far his launch still has to go
+        public int smokeLeft;            // frames left gone in the smoke (his air dodge)...
+        public double smokeX, smokeY;    // ...and where he'll come out
+        public int wallUsed;             // frames clung to walls since he last stood on something
+        public int kunaiBack;            // the chain being hauled back in: frames left
         public int barShot, barLeft;     // Dash Barrage: which lunge, frames left to aim it...
         public double barAngle, barX, barY, barLen; // ...where the bar points, where the leap or the lunge began, how far this lunge goes
         public double overshield;        // Master Chief: his shield gauge (CharacterDef.overshield; empty while his Overshield is up)
@@ -329,8 +339,8 @@ namespace BrawlCircuit.Sim
         public bool tapJump;
         public bool cStickTilt;          // the right stick does tilts on the ground (Smash's "Right Stick: Tilt Attack")
         public InputFrame input, prevInput;
-        public int[] buf = { NEVER, NEVER, NEVER, NEVER, NEVER, NEVER, NEVER };
-        public int[] bufSmashX = new int[7], bufSmashY = new int[7];
+        public int[] buf = { NEVER, NEVER, NEVER, NEVER, NEVER, NEVER, NEVER, NEVER };
+        public int[] bufSmashX = new int[8], bufSmashY = new int[8];
         public int xSinceNeutral, ySinceNeutral, smashXAge = NEVER, smashXDir, smashYAge = NEVER, smashYDir, downCrossAge = NEVER,
             cAge = NEVER, cDirX, cDirY, shieldPressAge = NEVER;
         public bool techEligible = true;

@@ -349,6 +349,7 @@ namespace BrawlCircuit.Sim
             // and each brick costs him studs: short of them, his brick special does nothing
             if (def.studs != null && f.studs < def.studs.brickCost && m.events.Exists(e => e.t == "blockAuto")) return false;
             if (m.hideBone != null && f.armOut) return false;
+            if (m.hatThrow && f.hatOut && def.kroakus != null) return w.RecallBlade(f, def);
             if (m.hatThrow && f.hatOut) return false; // (Pops: his hat's off his head)
             if (m.oneOut != null)
             {
@@ -1521,6 +1522,18 @@ namespace BrawlCircuit.Sim
             f.grounded = false;
             f.groundId = -1;
             f.vy = (full ? def.fullHop : def.shortHop) * JumpMult(f, def);
+            f.jumpBurst = 0;
+            if (full)
+            {
+                int burst = MovementFeel.JumpBurst(f.vy, def.gravity, out double v0, out double step);
+                if (burst > 0)
+                {
+                    f.vy = f.burstVy = v0;
+                    f.burstStep = step;
+                    f.burstStarted = false;
+                    f.jumpBurst = burst + 1; // (Physics.ApplyGravity: the one after the last is plain gravity's)
+                }
+            }
             double vx = f.vx * def.jumpMomentum + Lx(f) * def.jumpHSpeed;
             double cap = Math.Max(def.airSpeed * SimWorld.Pace(f, def, m => m.air), def.runSpeed * SimWorld.Pace(f, def, m => m.run) * def.jumpMomentum);
             f.vx = SimMath.Clamp(vx, -cap, cap);
@@ -1554,6 +1567,8 @@ namespace BrawlCircuit.Sim
             f.jumpCut = false;
             double g = def.gravity, shortTop = def.shortHop * def.shortHop / (2 * g), risen = f.y - f.jumpFromY;
             double keep = Math.Sqrt(2 * g * Math.Max(0, shortTop - risen));
+            if (f.jumpBurst > 0) keep = Math.Max(keep, def.shortHop * 0.45); // (cut out of its burst: it still eases over the top)
+            f.jumpBurst = 0;
             if (window > 0) { f.vy = Math.Min(f.vy, keep); f.shortHopAerial = true; }
             else f.vy = Math.Min(f.vy, Math.Max(keep, f.vy * 0.5));
         }
@@ -1580,6 +1595,7 @@ namespace BrawlCircuit.Sim
 
         static void AIR_DODGE(SimWorld w, Fighter f, CharacterDef def)
         {
+            if (w.SmokeDodge(f, def)) return; // Master Kroakus's: gone in the smoke, out of it where the stick took it
             var neutral = Mech.AIRDODGE_NEUTRAL;
             var dir = Mech.AIRDODGE_DIR;
             if (f.stateFrame == 1)
@@ -1750,6 +1766,7 @@ namespace BrawlCircuit.Sim
         {
             var m = MoveOf(f);
             if (m == null) { ToIdleOrAir(f); return; }
+            if (w.KroakusAir(f, def)) return; // the chain he throws straight down
             RunMoveEvents(w, f, def, m);
             IcePath(w, f, m); // an aerial can lay ice too (Frozone's flying kick)
             if (m.airDrift != null) f.driftMult = m.airDrift.Value;
@@ -2021,6 +2038,7 @@ namespace BrawlCircuit.Sim
                 f.EnterState(FState.SPECIAL, Rel(f.move, m.next), true);
                 return;
             }
+            if (w.KroakusSpecial(f, def, m)) return; // his aimed launch, chain, wall cling and Powers (Kroakus.cs)
             if (w.ScourgeSpecial(f, def, m)) return; // Scourge reeling it in, or hauling himself to it (Scourge.cs)
             if (w.GrudgeSpecial(f, def, m)) return; // Grudge's jar, lunge, climbing and Dash Barrage (Grudge.cs)
             RunMoveEvents(w, f, def, m);

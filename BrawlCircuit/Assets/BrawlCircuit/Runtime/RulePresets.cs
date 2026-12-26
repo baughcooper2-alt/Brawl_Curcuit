@@ -4,6 +4,7 @@
 // edited and deleted on the Game Rules screen; the fighter select's footer changes its stocks / time and shows it.
 // Stored in PlayerPrefs ("bc.rules", "bc.rule.<n>", "bc.rulesOn"), so they stay on this machine. The first run makes
 // three: STANDARD, SURGE BRAWL and TIME BATTLE.
+// Also the rules a player would like ONLINE ("bc.rulesOnline"): one set of its own, never played by a local match.
 // =============================================================================
 using System.Collections.Generic;
 using BrawlCircuit.GameInput;
@@ -17,17 +18,17 @@ namespace BrawlCircuit
         public bool timed;          // a TIME battle (most KOs when time's up wins), else a STOCK battle
         public int stocks = 3;      // a stock battle's stocks
         public int minutes;         // the time limit (a time battle: 1 and up; a stock battle: 0 = none)
-        public bool surge;          // the Surge Meter and its Circuit Breaker
+        public bool surge = true;   // the Surge Meter and its Circuit Breaker
         public int surgeSpeed = 1;  // ...how fast it fills: SurgeSpeeds
-        public int meterMode;       // ...what its bars buy: MeterModeNames (0 CLASSIC: amplified specials, combo break, breaker; 1 SUPERS)
+        public int meterMode = 1;   // ...what its bars buy: MeterModeNames (0 CLASSIC: amplified specials, combo break, breaker; 1 SUPERS)
         public int launchTenths = 10; // every launch x this / 10 (LAUNCH RATE)
         public int movement = DefaultMovement; // MOVEMENT: the movement / jump / hitlag preset (Sim MovementFeel; 0 CLASSIC)
 
-        // FLOW (mechanics.json MOVEMENT_PRESETS' fourth: easy movement, Smash-style hits): new rule sets, ones saved before
-        // MOVEMENT, and ones saved on the old default (ULTIMATE, the third) before FLOW came in, play it.
-        public const int DefaultMovement = 3;
-        const int OldDefaultMovement = 2;
-        const string FlowMark = "flow"; // (the save's 10th field: saved since FLOW was the default)
+        // SNAP (mechanics.json MOVEMENT_PRESETS' fifth: FLOW's ground game, Smash-style jumps): new rule sets, ones saved
+        // before MOVEMENT, and ones saved on the default of their day (FLOW, the fourth; before it the third) play it.
+        public const int DefaultMovement = 4;
+        const int FlowMovement = 3, FastMovement = 2;
+        const string FlowMark = "flow", SnapMark = "snap", SupersMark = "supers"; // (the save's 10th field: which was the default when it was saved)
 
         public const int MaxStocks = 9, MaxMinutes = 10, MinLaunch = 5, MaxLaunch = 20;
         public static readonly string[] SurgeSpeedNames = { "SLOW", "NORMAL", "FAST" };
@@ -60,7 +61,7 @@ namespace BrawlCircuit
                                  + (surge ? (Supers ? " · SUPERS" : " · SURGE") : "") + (launchTenths != 10 ? " · " + LaunchRate.ToString("0.0") + "x" : "") + (movement != DefaultMovement ? " · " + MovementName : "");
 
         public string Serialize() => string.Join("\t", name, timed ? "1" : "0", stocks.ToString(), minutes.ToString(), surge ? "1" : "0",
-                                                 surgeSpeed.ToString(), launchTenths.ToString(), movement.ToString(), meterMode.ToString(), FlowMark);
+                                                 surgeSpeed.ToString(), launchTenths.ToString(), movement.ToString(), meterMode.ToString(), SupersMark);
 
         public static MatchRules Parse(string s)
         {
@@ -73,7 +74,9 @@ namespace BrawlCircuit
             if (!int.TryParse(p[6], out r.launchTenths)) r.launchTenths = 10;
             if (p.Length > 7) int.TryParse(p[7], out r.movement); // (saved before MOVEMENT: the default)
             if (p.Length > 8) int.TryParse(p[8], out r.meterMode); // (saved before METER MODE: CLASSIC)
-            if ((p.Length < 10 || p[9] != FlowMark) && r.movement == OldDefaultMovement) r.movement = DefaultMovement; // (the old default: the new one)
+            string mark = p.Length > 9 ? p[9] : "";
+            if (mark != SupersMark) { r.surge = true; r.meterMode = 1; } // (saved before the Surge Meter and SUPERS were the standard rules: on, once)
+            if (mark != SupersMark && mark != SnapMark && r.movement == (mark == FlowMark ? FlowMovement : FastMovement)) r.movement = DefaultMovement; // (the old default: the new one)
             r.Clamp();
             return r;
         }
@@ -84,6 +87,23 @@ namespace BrawlCircuit
         public static readonly List<MatchRules> All = new List<MatchRules>();
         static int current;
 
+        // ONLINE > PREFERRED RULES (GameUI.RulesPanel.cs): what finding a match should ask for once online play is in.
+        public static MatchRules Online { get; private set; } = NewOnline();
+        const string OnlineKey = "bc.rulesOnline";
+        static MatchRules NewOnline() => new MatchRules { name = "ONLINE" };
+
+        public static void SaveOnline()
+        {
+            PlayerPrefs.SetString(OnlineKey, Online.Serialize());
+            PlayerPrefs.Save();
+        }
+
+        public static void ResetOnline()
+        {
+            Online = NewOnline();
+            SaveOnline();
+        }
+
         public static MatchRules Current => All[Mathf.Clamp(current, 0, All.Count - 1)];
         public static int CurrentIndex => Mathf.Clamp(current, 0, All.Count - 1);
 
@@ -91,6 +111,7 @@ namespace BrawlCircuit
         public static void Load(int oldStocks)
         {
             All.Clear();
+            Online = MatchRules.Parse(PlayerPrefs.GetString(OnlineKey, "")) ?? NewOnline();
             int n = PlayerPrefs.GetInt("bc.rules", 0);
             for (int i = 0; i < n; i++)
             {
@@ -100,8 +121,8 @@ namespace BrawlCircuit
             if (All.Count == 0)
             {
                 All.Add(new MatchRules { name = "STANDARD", stocks = Mathf.Clamp(oldStocks, 1, MatchRules.MaxStocks) });
-                All.Add(new MatchRules { name = "SURGE BRAWL", stocks = 3, surge = true });
-                All.Add(new MatchRules { name = "TIME BATTLE", timed = true, minutes = 3, surge = true });
+                All.Add(new MatchRules { name = "SURGE BRAWL", stocks = 3, surgeSpeed = 2 });
+                All.Add(new MatchRules { name = "TIME BATTLE", timed = true, minutes = 3 });
             }
             current = Mathf.Clamp(PlayerPrefs.GetInt("bc.rulesOn", 0), 0, All.Count - 1);
         }

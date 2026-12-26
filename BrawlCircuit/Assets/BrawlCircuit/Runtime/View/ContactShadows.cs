@@ -41,6 +41,7 @@ namespace BrawlCircuit.View
                 if (f == null || view == null || view.root == null || !view.root.activeInHierarchy || !f.IsActive)
                 {
                     disc.enabled = false;
+                    HideSpotShadows(i);
                     continue;
                 }
                 var p = view.root.transform.localPosition;
@@ -48,19 +49,81 @@ namespace BrawlCircuit.View
                 if (!Floor(stage, p.x, p.y, out float floor))
                 {
                     disc.enabled = false;
+                    HideSpotShadows(i);
                     continue;
                 }
                 float up = Mathf.Max(0, p.y - floor) / (h * FadeHeights);
                 float a = Mathf.Clamp01(1 - up);
-                if (a <= 0.01f) { disc.enabled = false; continue; }
+                if (a <= 0.01f) { disc.enabled = false; HideSpotShadows(i); continue; }
                 disc.enabled = true;
                 float w = h * Size * StageSize * Mathf.Lerp(0.55f, 1f, a);
                 var t = disc.transform;
                 t.localPosition = new Vector3(p.x, floor + Lift, p.z);
                 t.localScale = new Vector3(w, 1, w * Depth);
                 mats[i].color = new Color(StageColor.r, StageColor.g, StageColor.b, Mathf.Clamp01(Strength * StageStrength * a * a));
+                SpotShadows(i, p, floor, h, w, a);
             }
             for (int i = views.Count; i < discs.Count; i++) if (discs[i] != null) discs[i].enabled = false;
+            for (int i = views.Count * StageSpots.Max; i < spotDiscs.Count; i++) if (spotDiscs[i] != null) spotDiscs[i].enabled = false;
+        }
+
+        // A stage spotlight on a fighter (StageSpots, "shadow" > 0): their shadow stretched across the floor away from
+        // the lamp, as long as the lamp's height makes it (a high lamp: short), as dark as the light on them is strong.
+        readonly List<MeshRenderer> spotDiscs = new List<MeshRenderer>();
+        readonly List<Material> spotMats = new List<Material>();
+
+        void SpotShadows(int i, Vector3 p, float floor, float h, float w, float a)
+        {
+            for (int s = 0; s < StageSpots.Max; s++)
+            {
+                var r = SpotDisc(i * StageSpots.Max + s);
+                if (r == null) continue;
+                float dark = s < StageSpots.Count ? StageSpots.shadow[s] : 0;
+                var chest = parent.TransformPoint(new Vector3(p.x, p.y + h * 0.5f, p.z));
+                float reach = dark > 0 ? StageSpots.Reach(s, chest) : 0;
+                if (reach * a < 0.02f) { r.enabled = false; continue; }
+                var lamp = parent.InverseTransformPoint((Vector3)StageSpots.pos[s]);
+                var flat = new Vector2(p.x - lamp.x, p.z - lamp.z);
+                float run = flat.magnitude, rise = Mathf.Max(1, lamp.y - floor);
+                var dir = run > 1e-3f ? flat / run : Vector2.up;
+                float len = Mathf.Min(h * run / rise, h * 2.5f) + w * 0.5f;
+                r.enabled = true;
+                var t = r.transform;
+                t.localPosition = new Vector3(p.x + dir.x * (len * 0.5f - w * 0.2f), floor + Lift * 1.2f, p.z + dir.y * (len * 0.5f - w * 0.2f));
+                t.localRotation = Quaternion.LookRotation(new Vector3(dir.x, 0, dir.y), Vector3.up);
+                t.localScale = new Vector3(w * 0.8f, 1, len);
+                spotMats[i * StageSpots.Max + s].color = new Color(StageColor.r, StageColor.g, StageColor.b, Mathf.Clamp01(dark * reach * a * a));
+            }
+        }
+
+        void HideSpotShadows(int i)
+        {
+            for (int s = 0; s < StageSpots.Max; s++)
+            {
+                int k = i * StageSpots.Max + s;
+                if (k < spotDiscs.Count && spotDiscs[k] != null) spotDiscs[k].enabled = false;
+            }
+        }
+
+        MeshRenderer SpotDisc(int k)
+        {
+            while (spotDiscs.Count <= k)
+            {
+                var shader = Shader.Find("BrawlCircuit/ContactShadow");
+                if (shader == null) { spotDiscs.Add(null); spotMats.Add(null); continue; }
+                var go = new GameObject("Spot shadow " + spotDiscs.Count);
+                go.transform.SetParent(parent, false);
+                go.AddComponent<MeshFilter>().sharedMesh = Quad();
+                var r = go.AddComponent<MeshRenderer>();
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                r.receiveShadows = false;
+                var m = new Material(shader) { mainTexture = Falloff() };
+                r.sharedMaterial = m;
+                r.enabled = false;
+                spotDiscs.Add(r);
+                spotMats.Add(m);
+            }
+            return spotDiscs[k];
         }
 
         // The highest walkable surface under x at or just below y (a little above too: feet sink into a slope).
@@ -148,6 +211,10 @@ namespace BrawlCircuit.View
             foreach (var m in mats) if (m != null) Object.Destroy(m);
             discs.Clear();
             mats.Clear();
+            foreach (var d in spotDiscs) if (d != null) Object.Destroy(d.gameObject);
+            foreach (var m in spotMats) if (m != null) Object.Destroy(m);
+            spotDiscs.Clear();
+            spotMats.Clear();
         }
     }
 }

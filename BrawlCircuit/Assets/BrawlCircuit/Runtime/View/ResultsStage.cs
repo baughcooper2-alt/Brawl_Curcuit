@@ -9,7 +9,7 @@
 // sequence says, on the victory stage (Smash 4's: an endless glowing grid floor under a sunset, VictoryGrid / VictorySky
 // shaders, a shadow under each winner), into a texture GameUI draws under the results. A fighter with no sequence plays their
 // own victory move or up taunt as before. Every player also gets a little camera of their own for their card on the
-// placements (cardTex: the winners in their pose, the losers applauding, Brawl_Applause), the stage left out of those.
+// placements (cardTex: the winners in their pose, the losers clapping: their "clap" state), the stage left out of those.
 // =============================================================================
 using System;
 using System.Collections.Generic;
@@ -43,8 +43,9 @@ namespace BrawlCircuit.View
         public readonly List<Shot> winners = new List<Shot>(), losers = new List<Shot>();
         // The victory set (models/stages/victory.glb, the owner's): an arena stage with three podiums, gold in the middle,
         // silver left, bronze right. The winner stands on the gold one (teammates on the others), the next placed fighters
-        // applaud from the rest ("guests": their own puppets; their cards still film the losers' copies far off), the
-        // trophy (models/props/trophy.glb) beside the winner. Without the set: the glowing grid floor as before.
+        // clap from the rest ("guests": their own puppets; their cards still film the losers' copies far off). The trophy
+        // (models/props/trophy.glb) is held up by the winner (their entry in victories.json: tools/anim/podium.py), or stands
+        // beside one who has no victory of their own. Without the set: the glowing grid floor as before.
         readonly List<Shot> guests = new List<Shot>();
         GameObject victorySet, trophy;
         readonly Vector2[] podiums = new Vector2[3]; // each podium's standing point (x, top), in the root's space
@@ -53,6 +54,7 @@ namespace BrawlCircuit.View
         public bool HasSet => victorySet != null;
         static GlbAsset setAsset, trophyAsset;
         const float SetPerHeight = 0.366f;           // the set's scale per fighter height: the podiums 1.5 heights apart
+        const int CardPx = 720; // (the card pictures: square, as tall as the biggest card draws them)
         public RenderTexture winnerTex;                                          // the winners' shot, the whole screen
         public readonly Dictionary<int, RenderTexture> loserTex = new Dictionary<int, RenderTexture>(); // by port
         public readonly Dictionary<int, RenderTexture> cardTex = new Dictionary<int, RenderTexture>();  // every player's card picture, by port
@@ -126,7 +128,7 @@ namespace BrawlCircuit.View
                 }
                 if (vd != null)
                     s.seq = new VictorySequence(vd, root.transform, fx, s.view, s.fake, s.def, mate?.view, mate?.fake, mate?.def,
-                                                AltOf(port, w), x, i > 0, audio, loadClip) { reducedMotion = reducedMotion, lowFx = lowFx, volume = volume };
+                                                AltOf(port, w), x, i > 0, audio, loadClip, y) { reducedMotion = reducedMotion, lowFx = lowFx, volume = volume };
                 else s.victory = VictoryMove(s.def);
                 if (mate != null)
                 {
@@ -145,7 +147,7 @@ namespace BrawlCircuit.View
                 rest.Sort((a, b) => places[a.port] != places[b.port] ? places[a.port].CompareTo(places[b.port]) : a.port.CompareTo(b.port));
                 for (int k = order.Count, j = 0; k < 3 && j < rest.Count; k++, j++)
                     guests.Add(Make(rest[j].port, w, podiums[k].x, podiums[k].x < 0 ? 1 : -1, podiums[k].y));
-                if (leader != null) MakeTrophy(leader);
+                if (leader != null && leader.seq == null) MakeTrophy(leader); // (in a victory of their own it's in their hands)
             }
             int li = 0;
             foreach (var f in w.fighters)
@@ -162,14 +164,14 @@ namespace BrawlCircuit.View
             {
                 if (w.fighters[s.port].duoSecond) continue; // (in her leader's window)
                 float h = (float)s.def.height;
-                loserTex[s.port] = cardTex[s.port] = MakeCamera("Results P" + (s.port + 1), main, new Vector3((float)s.fake.x, h * 0.55f, 0), h * 1.25f, 400, 330);
+                loserTex[s.port] = cardTex[s.port] = MakeCamera("Results P" + (s.port + 1), main, new Vector3((float)s.fake.x, h * 0.55f, 0), h * 1.25f, CardPx, CardPx);
             }
             // the winners' cards: each filmed where they stand on the stage, the stage itself left out
             foreach (var s in winners)
             {
                 if (w.fighters[s.port].duoSecond || cardTex.ContainsKey(s.port)) continue;
                 float h = (float)s.def.height;
-                cardTex[s.port] = MakeCamera("Results card P" + (s.port + 1), main, new Vector3((float)s.fake.x, (float)s.fake.y + h * 0.55f, 0), h * 1.3f, 400, 330);
+                cardTex[s.port] = MakeCamera("Results card P" + (s.port + 1), main, new Vector3((float)s.fake.x, (float)s.fake.y + h * 0.55f, 0), h * 1.3f, CardPx, CardPx);
             }
         }
 
@@ -239,6 +241,25 @@ namespace BrawlCircuit.View
             foreach (var s in guests) One(s);
         }
 
+        // The winners' cards, once their victory has settled: back far enough to take in the trophy they hold up.
+        int held;
+        void FrameWinnerCards()
+        {
+            foreach (var s in winners)
+            {
+                if (s.seq == null || !cardTex.TryGetValue(s.port, out var rt)) continue;
+                float h = (float)s.def.height, y = (float)s.fake.y, top = Mathf.Max(h, s.seq.PropsTop(root.transform) - y), span = Mathf.Max(h * 1.35f, top + h * 0.2f);
+                foreach (var (cam, tex) in cams)
+                {
+                    if (tex != rt) continue;
+                    float d = span * 0.5f / Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
+                    cam.transform.position = root.transform.TransformPoint(new Vector3((float)s.fake.x, y + span * 0.5f - h * 0.1f, 0)) - cam.transform.forward * d;
+                    cam.nearClipPlane = Mathf.Max(0.3f, d * 0.3f);
+                    cam.farClipPlane = d * 2.5f;
+                }
+            }
+        }
+
         Shot Make(int port, SimWorld w, float x, int facing, float y = 0)
         {
             var src = w.fighters[port];
@@ -259,6 +280,7 @@ namespace BrawlCircuit.View
             var go = new GameObject("Results winners");
             go.transform.SetParent(root.transform, false);
             winCam = go.AddComponent<Camera>();
+            winCam.allowHDR = false; // (its see-through background: the HDR format, R11G11B10, holds no alpha)
             winCam.clearFlags = CameraClearFlags.SolidColor;
             winCam.backgroundColor = new Color(0.02f, 0.05f, 0.15f, 1);
             winCam.fieldOfView = Fov;
@@ -275,6 +297,7 @@ namespace BrawlCircuit.View
             var go = new GameObject(name);
             go.transform.SetParent(root.transform, false);
             var cam = go.AddComponent<Camera>();
+            cam.allowHDR = false; // (its see-through background: the HDR format, R11G11B10, holds no alpha)
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = new Color(0, 0, 0, 0);
             cam.fieldOfView = Fov;
@@ -420,6 +443,9 @@ namespace BrawlCircuit.View
             fx.Clear();
         }
 
+        // How a fighter claps for the winner: their own clap, else the shared one.
+        static string ClapOf(FighterView v) => v.StateClip("clap") is string own && v.HasClip(own) ? own : v.HasClip("Brawl_Applause") ? "Brawl_Applause" : v.HasClip("Brawl_Clap") ? "Brawl_Clap" : null;
+
         public void Update(float time, float dt)
         {
             if (t0 < 0) t0 = time;
@@ -458,12 +484,13 @@ namespace BrawlCircuit.View
             for (int i = 0; i < guests.Count; i++)
             {
                 var s = guests[i];
-                s.view.showClip = s.view.HasClip("Brawl_Applause") ? "Brawl_Applause" : s.view.HasClip("Brawl_Clap") ? "Brawl_Clap" : null;
+                s.view.showClip = ClapOf(s.view);
                 s.view.showClipTime = t + 0.21f + i * 0.13f;
                 s.view.Update(s.fake, 1, time, dtFrames);
                 s.view.root.transform.localRotation = Quaternion.Euler(0, ModelLibrary.ShowYaw(s.def, s.fake.x < 0 ? 112 : 68), 0);
             }
             if (HasSet && ++settle == 12) GroundOnPodiums();
+            if (Holding && ++held == 3) FrameWinnerCards();
             fx.Update(dtFrames);
             PlaceCamera(time);
             UpdateVictoryStage();
@@ -471,7 +498,7 @@ namespace BrawlCircuit.View
             for (int i = 0; i < losers.Count; i++)
             {
                 var s = losers[i];
-                s.view.showClip = s.view.HasClip("Brawl_Applause") ? "Brawl_Applause" : s.view.HasClip("Brawl_Clap") ? "Brawl_Clap" : null;
+                s.view.showClip = ClapOf(s.view);
                 s.view.showClipTime = t + i * 0.13f;
                 s.view.Update(s.fake, 1, time, dtFrames);
                 s.view.root.transform.localRotation = Quaternion.Euler(0, ModelLibrary.ShowYaw(s.def, 72), 0); // to the camera, toward the winner

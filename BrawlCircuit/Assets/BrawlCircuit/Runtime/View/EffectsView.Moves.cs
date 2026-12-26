@@ -339,10 +339,13 @@ namespace BrawlCircuit.View
                 if (sheet == null || sheet == "-") continue;
                 var v = new Vector2((float)p.vx, (float)p.vy);
                 if (v.sqrMagnitude < 1e-8f) v = new Vector2(p.facing < 0 ? -1 : 1, 0);
+                if (p.charId == "duddud" && KokoShot("kshot:" + p.uid, p.id, (float)p.x, (float)p.y, v, (float)p.big)) continue;
                 float size = sheet.StartsWith("fx60") ? Fx60ShotSize(sheet) * (float)p.big : sheet == "psy-wave-shot" ? 30 : sheet == "slug-shell" ? 15 : 13;
                 KeepShot("shot:" + p.uid, sheet, (float)p.x, (float)p.y, size, v, -3.5f);
             }
             Props3DLoops(w); // the 3D effect props' loops: barrier, orb, brain glow, gripping hand, Koko's rounds (EffectsView.Props3D.cs)
+            EchoTrails(w); // Echo's rolls (EffectsView.Echo.cs)
+            KitTrails(w); // Darwin's and Koko's cues and trails (EffectsView.DarwinKoko.cs)
             Fx60Loops(w); // the new pack's character loops and move cues (EffectsView.Fx60.cs)
             lastTrailFrame = w.frame;
             // whatever isn't wanted now ends at once
@@ -440,21 +443,22 @@ namespace BrawlCircuit.View
             return false;
         }
 
-        // Koko's break: the canister clinks down at his feet, then the white pop (the sim's stun lands at once; the
-        // canister is only up for a few frames before it)
         static GlbAsset psyFistAsset;
         static bool psyFistTried;
+
+        static void PsyFistModel()
+        {
+            if (psyFistTried) return;
+            psyFistTried = true;
+            string path = Path.Combine(Application.streamingAssetsPath, "models", "props", "psy_fist.glb");
+            if (File.Exists(path)) psyFistAsset = GlbLoader.Load(path, (tex, col) => Mats.Unlit(Color.white, true));
+        }
 
         // Darwin's Mindbreaker Fist: the pack's giant see-through telekinetic fist (models/props/psy_fist.glb) driven out
         // from his punching hand to the burst, then held a moment and faded. Drawn in his violet, additive.
         void PsyFist(int port, float x, float y)
         {
-            if (!psyFistTried)
-            {
-                psyFistTried = true;
-                string path = Path.Combine(Application.streamingAssetsPath, "models", "props", "psy_fist.glb");
-                if (File.Exists(path)) psyFistAsset = GlbLoader.Load(path, (tex, col) => Mats.Unlit(Color.white, true));
-            }
+            PsyFistModel();
             if (psyFistAsset == null || root == null) return;
             float h = HeightOf(port);
             float facing = (FxFighter(port)?.facing ?? 1) < 0 ? -1 : 1;
@@ -490,25 +494,28 @@ namespace BrawlCircuit.View
             live.Add(fx);
         }
 
+        static void CanisterModel()
+        {
+            if (canisterTried) return;
+            canisterTried = true;
+            string path = Path.Combine(Application.streamingAssetsPath, "models", "props", "flashbang-canister.glb");
+            if (!File.Exists(path)) return;
+            canisterAsset = GlbLoader.Load(path, (tex, col) => Mats.Model(col, tex));
+            if (canisterAsset == null) return;
+            foreach (var r in canisterAsset.template.GetComponentsInChildren<Renderer>(true))
+                foreach (var mm in r.sharedMaterials)
+                    if (mm != null) { BrawlCircuit.Render.Looks.Apply(mm, "painted"); mm.SetFloat("_Outline", 0); }
+        }
+
+        // Koko's break: the canister clinks down at his feet, then the white pop (the sim's stun lands at once; the
+        // canister is only up for a few frames before it)
         void Flashbang(int port, float x, float y)
         {
             float h = HeightOf(port);
             var fighter = FxFighter(port);
             float floorY = fighter != null ? (float)fighter.y : y;
             GameObject can = null;
-            if (!canisterTried)
-            {
-                canisterTried = true;
-                string path = Path.Combine(Application.streamingAssetsPath, "models", "props", "flashbang-canister.glb");
-                if (File.Exists(path))
-                {
-                    canisterAsset = GlbLoader.Load(path, (tex, col) => Mats.Model(col, tex));
-                    if (canisterAsset != null)
-                        foreach (var r in canisterAsset.template.GetComponentsInChildren<Renderer>(true))
-                            foreach (var mm in r.sharedMaterials)
-                                if (mm != null) { BrawlCircuit.Render.Looks.Apply(mm, "painted"); mm.SetFloat("_Outline", 0); }
-                }
-            }
+            CanisterModel();
             if (canisterAsset != null && root != null)
             {
                 can = canisterAsset.Instantiate(root);

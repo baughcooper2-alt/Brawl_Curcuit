@@ -70,45 +70,9 @@ namespace BrawlCircuit.View
         const string K = "duddud", D = "darwin";
         static readonly Cue[] Cues =
         {
-            // Koko (frame cues: monkey-fighter-animation-spec.md)
-            C(K, "jab3", 9, "fx60:koko/muzzle-left", "gun.l", 0.7f), C(K, "jab3", 9, "fx60:koko/muzzle-right", "gun.r", 0.7f),
-            C(K, "rapidJab", 3, "fx60:koko/muzzle-left", "gun.l", 0.45f), C(K, "rapidJab", 9, "fx60:koko/muzzle-right", "gun.r", 0.45f),
-            C(K, "rapidJab", 29, "fx60:koko/plasma-impact", "far", 1.1f),
-            C(K, "dashAttack", 4, "fx60:koko/slide-trail", "feet", 1.6f, true), C(K, "dashAttack", 10, "fx60:koko/haymaker-smear", "front", 1.3f),
-            C(K, "dtilt", 8, "fx60:koko/tail-sweep", "frontFeet", 1.5f, true),
-            L(K, "fsmash", 7, 22, "fx60:koko/plasma-muzzle-charge-loop", "gun.l", 0.6f), L(K, "fsmash", 7, 22, "fx60:koko/plasma-muzzle-charge-loop", "gun.r", 0.6f),
-            L(K, "fsmash", 22, 29, "fx60:koko/beam-heat-haze", "front", 3.0f),
-            C(K, "usmash", 20, "fx60:koko/v-energy-pillars", "feet", 2.4f),
-            C(K, "dsmash", 11, "fx60:koko/down-smash-spin", "body", 1.8f), C(K, "dsmash", 17, "fx60:koko/down-smash-side-blasts", "body", 2.6f),
-            C(K, "dsmash", 17, "fx60:koko/down-smash-floor-sparks", "feet", 2.2f, true),
-            C(K, "nair", 11, "fx60:koko/neutral-air-spark-ring", "body", 1.9f),
-            C(K, "dair", 13, "fx60:koko/down-air-recoil-smoke", "under", 1.3f, true),
-            C(K, "uair", 11, "fx60:koko/up-air-three-bolts", "above", 1.4f),
-            C(K, "nspecial", 24, "fx60:koko/muzzle-left", "gun.l", 0.6f), C(K, "nspecial", 28, "fx60:koko/muzzle-right", "gun.r", 0.6f),
-            C(K, "nspecial", 32, "fx60:koko/muzzle-left", "gun.l", 0.6f), C(K, "nspecial", 36, "fx60:koko/muzzle-right", "gun.r", 0.6f),
-            C(K, "nspecial", 24, "fx60:koko/volley-alternating", "front", 1.2f), C(K, "nspecial", 30, "fx60:koko/volley-casings", "body", 1f, true),
-            L(K, "sspecial", 10, 17, "fx60:koko/servo-thrust", "front", 1.2f), C(K, "sspecial", 14, "fx60:koko/servo-clamp", "far", 1.0f),
-            C(K, "sspecial", 19, "fx60:koko/servo-reel-back", "front", 1.2f),
-            L(K, "uspecial", 11, 26, "fx60:koko/jetpack-jets-loop", "backpack", 1.3f), L(K, "uspecial", 11, 26, "fx60:koko/jetpack-rise-smoke", "under", 1.4f),
-            C(K, "uspecial", 11, "fx60:koko/jetpack-scorch", "feet", 1.6f, true),
-            C(K, "dspecial", 10, "fx60:koko/ammo-clip-glint", "hand.l", 0.5f, true), C(K, "dspecial", 32, "fx60:koko/ammo-clip-glint", "hand.r", 0.5f, true),
-            C(K, "fthrow", 23, "fx60:koko/throw-forward-shot", "gun.r", 0.9f), C(K, "dthrow", 20, "fx60:koko/throw-floor-blast", "frontFeet", 1.6f, true),
-            C(K, "uthrow", 33, "fx60:koko/throw-up-shots", "above", 1.4f),
-            C(K, "super1", 20, "fx60:koko/barrage-cone", "front", 2.6f), C(K, "super1", 36, "fx60:koko/barrage-cone", "front", 2.6f),
-            C(K, "super1", 24, "fx60:koko/barrage-casings", "body", 1.2f, true), C(K, "super1", 44, "fx60:koko/barrage-casings", "body", 1.2f, true),
-            C(K, "super2", 12, "fx60:koko/pummel-lock", "front", 1.3f),
-            C(K, "super2Combo", 24, "fx60:koko/pummel-combo", "front", 1.3f), C(K, "super2Combo", 31, "fx60:koko/pummel-combo", "front", 1.3f),
-            C(K, "super2Combo", 41, "fx60:koko/pummel-combo", "front", 1.3f), C(K, "super2Combo", 60, "fx60:koko/pummel-close-shots", "front", 1.3f),
-            C(K, "super2Combo", 68, "fx60:koko/pummel-close-shots", "front", 1.3f), C(K, "super2Combo", 92, "fx60:koko/pummel-finisher", "far", 2.2f),
-            L(K, "breaker", 6, 40, "fx60:koko/overdrive-rise", "under", 1.8f), C(K, "breaker", 36, "fx60:koko/overdrive-servo-split", "body", 2.2f),
-            C(K, "breaker", 139, "fx60:koko/overdrive-whiteout", "screen", 1f, true),
-            L(K, "tauntSide", 24, 44, "fx60:koko/twirl-glint", "hand.r", 0.6f), C(K, "tauntUp", 26, "fx60:koko/spinning-blaster-blur", "above", 1.2f),
-            C(K, "tauntUp", 48, "fx60:koko/spinning-blaster-blur", "above", 1.2f),
+            // (Koko's are all drawn live now, in his own colours: EffectsView.DarwinKoko.cs, EffectsView.Fancy.cs)
             // Darwin
-            C(D, "getupAttackTrip", -1, "fx60:darwin/trip-getup-sweep", "body", 1.6f, true),
-            C(D, "getupAttackDown", -1, "fx60:darwin/prone-getup-sweep", "body", 1.6f, true),
             C(D, "uspecial", -1, "fx60:darwin/rock-throw-dust", "feet", 1.6f, true),
-            L(D, "nair", -1, -1, "fx60:darwin/neutral-air-forcefield-loop", "body", 1.7f),
             L(D, "sspecial", -1, -1, "fx60:darwin/gravity-gauntlet-field-loop", "far", 2.0f),
             C(D, "hatPickup", 1, "fx60:darwin/dropped-gun-glint", "hand.r", 0.6f),
         };
@@ -129,12 +93,12 @@ namespace BrawlCircuit.View
                     bool back = f.facing < 0;
                     if (f.charId == K)
                     {
-                        if (e.id == "shockwave") Sheet("fx60:koko/shockwave-tap", (float)f.x, (float)f.y, h * 2.4f, Color.white, false);
-                        else if (e.id == "puff") Sheet("fx60:koko/up-tilt-energy-puffs", x, y, h * 1.1f, Color.white);
-                        else if (e.id == "burstDown") Sheet("fx60:koko/down-air-cone", x, y - h * 0.2f, h * 1.3f, Color.white, true, 0, back);
-                        else if (e.id.StartsWith("cone")) Sheet("fx60:koko/barrage-muzzle-strobe", x, y, h * 0.7f, Color.white, true, 0, back);
-                        else if (e.id.StartsWith("ult") && f.stateFrame % 8 < 4) Sheet("fx60:koko/overdrive-barrage-rain", x + f.facing * h, y - h * 0.6f, h * 2.2f, Color.white, true, 0, back);
-                        else if (e.id == "megaBeam") Sheet("fx60:koko/overdrive-megabeam-start", x, y, h * 5.5f, Color.white, true, -12 * f.facing, back);
+                        float ahead = back ? 180 : 0;
+                        if (e.id == "shockwave") KitBurst("floor", (float)f.x, (float)f.y, h * 1.1f, f.facing, false);
+                        else if (e.id == "puff") KitBurst("ventUp", x, y, h * 0.5f, f.facing, false);
+                        else if (e.id == "burstDown") KitBurst("muzzleDown", x, y, h * 0.8f, f.facing, false);
+                        else if (e.id.StartsWith("cone") || e.id.StartsWith("ult")) { Jet(x, y, ahead, h * 0.65f, 0.24f, DkOrange, 7); Jet(x, y, ahead, h * 0.4f, 0.15f, DkYellow, 6, 0, 1, -2.9f); }
+                        else if (e.id == "megaBeam") { KitBurst("blast", x, y, h * 1.2f, f.facing, false); KitBurst("muzzle", x, y, h * 2.2f, f.facing, false); }
                     }
                     else if (f.charId == D)
                     {
@@ -151,7 +115,7 @@ namespace BrawlCircuit.View
                     if (mv == null) break;
                     var at = CombatFeel.ContactPoint(w, e);
                     float h = HeightOf(e.port);
-                    if (mv == "proj:twinBeam" || mv == "proj:megaBeam") Sheet("fx60:koko/plasma-impact", at.x, at.y, h * (mv == "proj:megaBeam" ? 2.4f : 1.3f), Color.white);
+                    if (mv == "proj:twinBeam" || mv == "proj:blazeBeam" || mv == "proj:heavyBolt" || mv == "proj:megaBeam") { if (mv != "proj:megaBeam") break; Blast(at.x, at.y, h * (mv == "proj:megaBeam" ? 1.2f : 0.7f), DkOrange, 18); Spray(at.x, at.y, 90, 180, 10, h * 0.1f, DkYellow, 20, h * 0.06f); }
                     else if (mv == "proj:bananaLaser" || mv == "proj:discLaser") Sheet("fx60:darwin/banana-laser-impact", at.x, at.y, h * 1.1f, Color.white);
                     else if (mv.StartsWith("proj:rock")) Sheet("fx60:darwin/rock-impact", at.x, at.y, h * 1.4f, Color.white, false);
                     else if (mv == "proj:discShock" || mv == "proj:discTrap") Sheet("fx60:darwin/disc-shock", at.x, at.y, h * 1.4f, Color.white);
@@ -165,7 +129,7 @@ namespace BrawlCircuit.View
                     if (f != null)
                     {
                         float h = HeightOf(e.port);
-                        Sheet("fx60:koko/overcharge-ready", (float)f.x, (float)f.y + h * 0.55f, h * 1.6f, Color.white, false);
+KitBurst("core", (float)f.x, (float)f.y + h * 0.55f, h * 0.9f, f.facing, false); KitBurst("ring", (float)f.x, (float)f.y + h * 0.55f, h, f.facing, false);
                     }
                     break;
                 case "eurekaSpend":
@@ -231,6 +195,7 @@ namespace BrawlCircuit.View
                 if (inMove)
                 {
                     var m = def.Move(f.move);
+                    if (fresh && f.state != FState.THROW && f.state != FState.SPECIAL) PokeArc(f, m, h);
                     foreach (var c in Cues)
                     {
                         if (c.ch != f.charId || c.move != f.move) continue;
@@ -255,15 +220,15 @@ namespace BrawlCircuit.View
                     }
                 }
                 cueLast[f.port] = inMove ? (f.move, f.stateFrame) : (null, 0);
-                // Koko overcharged: the glow round him and on both blasters
+                // Koko overcharged: flame licking off both forearms and round him
                 if (f.charId == K && f.overcharge > 0)
                 {
-                    KeepLoop("oc:" + f.port, "fx60:koko/overcharge-body-loop", x, y + h * 0.5f, h * 1.5f, Color.white, flip, -3.4f);
-                    foreach (var g in new[] { "gun.l", "gun.r" })
+                    foreach (var g in new[] { "muzzle.l", "muzzle.r" })
                     {
                         var gp = bonePos?.Invoke(f.port, g);
-                        if (gp.HasValue) KeepLoop("ocg:" + f.port + g, "fx60:koko/overcharge-blaster-loop", gp.Value.x, gp.Value.y, h * 0.5f, Color.white, flip, -3.7f);
+                        if (gp.HasValue) KeepFancy("ocg:" + f.port + g, VJet, new Vector4(0.22f, 0, 0, 0), DkOrange, new Vector3(gp.Value.x, gp.Value.y - h * 0.04f, -2.9f), 90 + (flip ? -1 : 1) * 14, new Vector2(0.42f, 0.34f) * h);
                     }
+                    KeepFancy("oc:" + f.port, VGlow, Vector4.zero, new Color(DkOrange.r, DkOrange.g, DkOrange.b, 0.4f), new Vector3(x, y + h * 0.5f, 6), 0, Vector2.one * h * 0.95f);
                 }
                 // Darwin: his Eureka stacks over his head, a gauntlet's glow on each hand that wears one, the build's sparks
                 if (f.charId == D)
@@ -347,10 +312,10 @@ namespace BrawlCircuit.View
             if (!Fx60On || id == null) return null;
             if (charId == K)
             {
-                if (id == "twinBeam") return "fx60:koko/twin-plasma-beam-loop";
+                if (id == "twinBeam" || id == "blazeBeam") return "fx60:koko/twin-plasma-beam-loop";
                 if (id == "megaBeam") return "fx60:koko/overdrive-megabeam-loop";
                 if (id == "shockwave" || id == "puff" || id == "burstDown") return "-";
-                if (id == "bolt" || id.StartsWith("boltUp") || id.StartsWith("cone") || id.StartsWith("ult") || id == "bullet" || id == "bulletDown")
+                if (id == "bolt" || id == "heavyBolt" || LightRound(id) || id.StartsWith("boltUp") || id.StartsWith("cone") || id.StartsWith("ult") || id == "bullet" || id == "bulletDown")
                     return overcharged ? "fx60:koko/overcharged-bolt" : "fx60:koko/blaster-bolt";
             }
             if (charId == D && id == "bananaLaser") return "fx60:darwin/banana-laser-loop";

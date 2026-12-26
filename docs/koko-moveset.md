@@ -1,5 +1,13 @@
 # Koko (fighter id `duddud`): v5 model and moveset
 
+> **2026-12-22: every clip remade.** The owner asked for all of Koko's animations to be scrapped and made again from
+> `darwin-koko-moveset-2026-12-22.md`. The clips are now `Koko_*`, posed from scratch in `tools/anim/koko_moveset.py`; the
+> `Koko_V5_*` and `DudDud_*` clips described below are gone from the model. His twin beam and up tilt puff are yellow-red
+> instead of blue. Effects: `EffectsView.DarwinKoko.cs`.
+
+> **2026-12-23: new model, new move sheet.** His hands are empty now: two blasters ride on his backpack's arms and a wrench
+> hangs on his belt. Every clip was made again from `koko-moveset-2026-12-23.md`, on the model in `tools/fighters/koko`.
+
 Status as of 2026-12-19. Uncommitted, awaiting the owner's play-test.
 
 ## Model

@@ -102,11 +102,12 @@ FAR = 0.05
 
 
 class Field:
-    def __init__(self, lo, hi, voxel):
+    def __init__(self, lo, hi, voxel, far=FAR):
+        self.far = far                       # (how far off the surface it still knows its distance)
         self.lo = np.asarray(lo, float)
         self.vox = voxel
         self.n = np.ceil((np.asarray(hi, float) - self.lo) / voxel).astype(int) + 1
-        self.d = np.full(self.n, FAR, dtype=np.float32)
+        self.d = np.full(self.n, far, dtype=np.float32)
 
     def _slab(self, s, pad):
         i0 = np.clip(np.floor((s.lo - pad - self.lo) / self.vox).astype(int), 0, self.n - 1)
@@ -115,14 +116,15 @@ class Field:
         g = np.stack(np.meshgrid(*ax, indexing='ij'), -1).reshape(-1, 3).astype(np.float32)
         return tuple(slice(a, b) for a, b in zip(i0, i1)), g
 
-    def _op(self, s, f, pad=FAR):
+    def _op(self, s, f, pad=None):
+        pad = self.far if pad is None else pad
         sl, g = self._slab(s, pad)
         cur = self.d[sl]
-        self.d[sl] = np.clip(f(cur.ravel(), s(g)), -FAR, FAR).reshape(cur.shape)
+        self.d[sl] = np.clip(f(cur.ravel(), s(g)), -self.far, self.far).reshape(cur.shape)
         return self
 
     def add(self, s, k=0.0):
-        return self._op(s, lambda a, b: smin(a, np.minimum(b, FAR), k))
+        return self._op(s, lambda a, b: smin(a, np.minimum(b, self.far), k))
 
     def cut(self, s, k=0.0):
         return self._op(s, lambda a, b: smax(a, -b, k))
@@ -158,7 +160,7 @@ class Field:
             for e in (0, -1):
                 sl[ax] = e
                 d[tuple(sl)] = np.maximum(d[tuple(sl)], self.vox)
-        g = openvdb.FloatGrid(FAR)
+        g = openvdb.FloatGrid(self.far)
         g.copyFromArray(d, tolerance=0.0)
         pts, quads = g.convertToQuads(0.0)
         return pts.astype(np.float64) * self.vox + self.lo, quads[:, ::-1]

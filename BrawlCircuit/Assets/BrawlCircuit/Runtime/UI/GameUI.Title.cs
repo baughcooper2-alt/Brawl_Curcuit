@@ -300,14 +300,6 @@ namespace BrawlCircuit
             navFocus = null;
         }
 
-        void OpenControls(Screen back)
-        {
-            settingsBack = back;
-            screen = Screen.Controls;
-            controlsDevice = FirstPadId();
-            controlsPreset = null;
-        }
-
         void OpenSound(Screen back)
         {
             settingsBack = back;
@@ -455,7 +447,7 @@ namespace BrawlCircuit
 
         // The title-to-menu cover, in screen pixels: a red slab with slanted edges crossing left to right (its leading
         // edge in, then its trailing edge out), a white and a red stripe riding each edge; a plain fade with reduced motion.
-        void DrawSweep(float cin, float cout, bool reduced)
+        void DrawSweep(float cin, float cout, bool reduced, Color? body = null, Color? rim = null)
         {
             if (cin <= 0 || cout >= 1) return;
             float W = UnityEngine.Screen.width, H = UnityEngine.Screen.height;
@@ -466,18 +458,19 @@ namespace BrawlCircuit
                 return;
             }
             const float Lean = 0.45f;
+            Color slab = body ?? menuSet.sweepColor, edge = rim ?? menuSet.sweepEdgeColor;
             var shear = Matrix4x4.identity;
             shear.m01 = -Lean; // x - Lean * y: the edges lean like the art's slashes
             GUI.matrix = shear;
             float span = W + Lean * H + 80, u = H / 1080f;
             float lead = Smooth(cin) * span, trail = Smooth(cout) * span - 80;
-            Tinted(new Rect(trail, 0, lead - trail, H), Texture2D.whiteTexture, menuSet.sweepColor);
-            var dark = Color.Lerp(menuSet.sweepColor, Color.black, 0.45f);
+            Tinted(new Rect(trail, 0, lead - trail, H), Texture2D.whiteTexture, slab);
+            var dark = Color.Lerp(slab, Color.black, 0.45f);
             Tinted(new Rect(trail + (lead - trail) * 0.35f, 0, 90 * u, H), Texture2D.whiteTexture, dark); // a darker slash through it
-            Tinted(new Rect(lead, 0, 16 * u, H), Texture2D.whiteTexture, menuSet.sweepEdgeColor);
-            Tinted(new Rect(lead + 34 * u, 0, 12 * u, H), Texture2D.whiteTexture, menuSet.sweepColor);
-            Tinted(new Rect(trail - 16 * u, 0, 16 * u, H), Texture2D.whiteTexture, menuSet.sweepEdgeColor);
-            Tinted(new Rect(trail - 46 * u, 0, 12 * u, H), Texture2D.whiteTexture, menuSet.sweepColor);
+            Tinted(new Rect(lead, 0, 16 * u, H), Texture2D.whiteTexture, edge);
+            Tinted(new Rect(lead + 34 * u, 0, 12 * u, H), Texture2D.whiteTexture, slab);
+            Tinted(new Rect(trail - 16 * u, 0, 16 * u, H), Texture2D.whiteTexture, edge);
+            Tinted(new Rect(trail - 46 * u, 0, 12 * u, H), Texture2D.whiteTexture, slab);
         }
 
         static float Smooth(float v) => v * v * (3 - 2 * v);

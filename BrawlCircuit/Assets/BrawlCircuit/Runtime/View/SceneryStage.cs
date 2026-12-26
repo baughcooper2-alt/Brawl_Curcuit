@@ -122,6 +122,26 @@ namespace BrawlCircuit.View
         readonly System.Random rng = new System.Random(11);
 
         static readonly Dictionary<string, GlbAsset> models = new Dictionary<string, GlbAsset>();
+        static readonly HashSet<string> inUse = new HashSet<string>(); // (those of the stage being built)
+
+        // The stages of long ago out of memory: each is about 300 MB of it, and after eight the graphics card (4 GB) was nearly
+        // full. This one's stay for the rematch, and those of the Recent before it: reading one again takes seconds.
+        const int Recent = 2;
+        static readonly List<HashSet<string>> lately = new List<HashSet<string>>(); // (the last stages' models, the newest last)
+
+        static void ReleaseOld()
+        {
+            lately.RemoveAll(s => s.SetEquals(inUse));
+            lately.Add(new HashSet<string>(inUse));
+            while (lately.Count > Recent + 1) lately.RemoveAt(0);
+            var old = new List<string>();
+            foreach (var k in models.Keys) if (!lately.Exists(s => s.Contains(k))) old.Add(k);
+            foreach (var k in old) { models[k]?.Release(); models.Remove(k); }
+        }
+        static bool Cached(string path, out GlbAsset asset) { inUse.Add(path); return models.TryGetValue(path, out asset); }
+
+        readonly Render.StageLook backLook;
+        readonly float crowdDim = 1;
 
         public SceneryStage(Transform parent, StageDef stage)
         {
@@ -132,6 +152,8 @@ namespace BrawlCircuit.View
             var my = Json.Arr(cfg, "mistY");
             mistY = my != null ? new Vector4((float)(double)my[0], (float)(double)my[1], 0, 0) : new Vector4(-110, -330, 0, 0);
             wind = Json.Obj(cfg, "wind") != null ? 0.6f : (float)Json.Num(cfg, "wind", 0.6);
+            backLook = Render.StageLook.Parse(stage.look); // (its "back" block: the sky and the crowd quieter than the fighters)
+            crowdDim = backLook?.backCrowd ?? 1;
             KeepDeck = Json.Bool(cfg, "keepDeck");
             OwnPlatforms = Json.Bool(cfg, "ownPlatforms") && !stage.battlefieldForm;
             OverBackdrop = Json.Bool(cfg, "overBackdrop");
@@ -154,14 +176,17 @@ namespace BrawlCircuit.View
             shootZ = sh != null ? (float)Json.Num(sh, "z", 1900) : 0;
             shootEvery = Pair(sh, "every", new Vector2(6, 14));
             BuildSet();
+            ReleaseOld();
             // the Flat form (StageDef.WithoutPlatforms): a set with its platforms modelled hides them (its Platform* nodes)
             if (OwnPlatforms && stage.platforms.Count == 0 && setGo != null)
                 foreach (var tr in setGo.GetComponentsInChildren<Transform>(true))
                     if (tr.name.StartsWith("Platform", System.StringComparison.Ordinal)) tr.gameObject.SetActive(false);
             // the crowd's cards (Crowd_*: painted rows of fans, material CrowdRow_a / _b / _c): each plays its row's cheering
             // loop (backdrops/crowd/crowd-row-<a|b|c>-cheering.png, a 4 x 4 sheet), out of step with the others (Update)
-            if (setGo != null) SetUpCrowd();
+            // (a stage's own crowd art: scenery "crowd": {"sheet": "fans-{0}.png", "spec": "fans.json"} in backdrops/crowd)
+            if (setGo != null) SetUpCrowd(Json.Obj(cfg, "crowd"));
             SetLight();
+            SetUpSpots(Json.Arr(cfg, "spots"));
             // "cameos": four-frame flipbook cameos in the stage's world units (StageCameos: Quagmire, the Choomahs)
             StageCameos.Spawn(root, Json.Arr(cfg, "cameos"));
             // "spriteCameos": flat 2D characters standing and walking in the set (SceneryCameos, its own space: model units)
@@ -215,7 +240,10 @@ namespace BrawlCircuit.View
                     mesh.SetTriangles(new[] { 0, 2, 1, 0, 3, 2 }, 0);
                     mesh.RecalculateBounds();
                     mesh.bounds = new Bounds(Vector3.zero, Vector3.one * 100000); // (never culled: it moves with the camera)
-                    cover = Show("Backdrop", mesh, NewCardMat(tex, q)).transform;
+                    var skyMat = NewCardMat(tex, q);
+                    float sd = backLook?.backSky ?? 1;
+                    skyMat.color = new Color(sd, sd, sd, 1);
+                    cover = Show("Backdrop", mesh, skyMat).transform;
                 }));
             }
             else if (sky != null)
@@ -344,8 +372,16 @@ namespace BrawlCircuit.View
             string path = Path.Combine(Application.streamingAssetsPath, "models", "stages", Json.Str(cfg, "model") + ".glb");
             var shader = Shader.Find("BrawlCircuit/SceneryLit");
             if (!File.Exists(path) || shader == null) return;
-            if (!models.TryGetValue(path, out var asset))
-                models[path] = asset = GlbLoader.Load(path, (tex, col) => new Material(shader) { mainTexture = tex, color = col });
+            inUse.Clear();
+            if (!Cached(path, out var asset))
+            {
+                // "compressTextures": the set's maps as DXT whatever the TEXTURE QUALITY setting (a PBR set's 2048 maps
+                // uncompressed cost Arena V2 ~2 ms a frame on a GTX 1650 at 1080p)
+                bool was = GlbLoader.compressTextures;
+                if (Json.Bool(cfg, "compressTextures")) GlbLoader.compressTextures = true;
+                try { models[path] = asset = GlbLoader.Load(path, (tex, col) => new Material(shader) { mainTexture = tex, color = col }); }
+                finally { GlbLoader.compressTextures = was; }
+            }
             var set = asset.Instantiate(root);
             set.name = "Set";
             setGo = set;
@@ -357,7 +393,7 @@ namespace BrawlCircuit.View
                 string en = extra as string ?? Json.Str(extra, "model");
                 string ep = en != null ? SetModelPath(en) : null;
                 if (ep == null || !File.Exists(ep)) continue;
-                if (!models.TryGetValue(ep, out var ea))
+                if (!Cached(ep, out var ea))
                     models[ep] = ea = GlbLoader.Load(ep, (tex, col) => new Material(shader) { mainTexture = tex, color = col });
                 var eg = ea.Instantiate(set.transform);
                 eg.name = en;
@@ -369,7 +405,7 @@ namespace BrawlCircuit.View
                 string am = Json.Str(ac, "model");
                 string ap = am != null ? SetModelPath(am) : null;
                 if (am == null || !File.Exists(ap)) { Debug.LogWarning("Scenery actor missing: " + am); continue; }
-                if (!models.TryGetValue(ap, out var aa))
+                if (!Cached(ap, out var aa))
                     models[ap] = aa = GlbLoader.Load(ap, (tex, col) => new Material(shader) { mainTexture = tex, color = col });
                 var inst = aa.Instantiate(set.transform);
                 inst.name = am;
@@ -391,7 +427,7 @@ namespace BrawlCircuit.View
                     string dn = Json.Str(cfg, "deck") ?? "platform";
                     foreach (var rr in set.GetComponentsInChildren<Renderer>())
                         if (rr.gameObject.name.StartsWith(dn)) rr.enabled = false;
-                    if (!models.TryGetValue(dp, out var da))
+                    if (!Cached(dp, out var da))
                         models[dp] = da = GlbLoader.Load(dp, (tex, col) => new Material(shader) { mainTexture = tex, color = col });
                     da.Instantiate(set.transform).name = "DeckModel";
                 }
@@ -440,6 +476,16 @@ namespace BrawlCircuit.View
                         m.SetFloat("_Shade", 0.35f); // (shines on its own, a little of its shape kept)
                         m.SetFloat("_Glow", 1);       // (and stays self-lit under a look profile: SceneryLit)
                         m.SetColor("_Warm", Rgb(glow, Color.white));
+                    }
+                    else if (mn.StartsWith("glass_"))
+                    {
+                        // tinted glass (Arena V2's broadcast booth window): blended over what's behind it, a sheen kept
+                        m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+                        m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                        m.SetFloat("_ZWrite", 0);
+                        m.SetFloat("_Alpha", (float)Json.Num(cfg, "glassAlpha", 0.38));
+                        m.SetFloat("_Shade", 0.5f);
+                        m.renderQueue = 3000;
                     }
                     else if (tint != null) m.SetColor("_Warm", Rgb(tint, Color.white));
                     if (sway != null && mn.Contains("sway_"))
@@ -543,7 +589,10 @@ namespace BrawlCircuit.View
                 if (mf == null || mf.sharedMesh == null || !mf.sharedMesh.isReadable) continue;
                 still.Add(mr.gameObject);
             }
-            if (still.Count > 1) StaticBatchingUtility.Combine(still.ToArray(), set);
+            if (still.Count <= 1) return;
+            StaticBatchingUtility.Combine(still.ToArray(), set);
+            foreach (var go in still) // (the combined copies are this stage's to clear away: Release)
+                if (go.GetComponent<MeshFilter>().sharedMesh is Mesh made && go.GetComponent<MeshRenderer>().isPartOfStaticBatch && !meshes.Contains(made)) meshes.Add(made);
         }
 
         static Transform Find(Transform t, string name)
@@ -712,23 +761,25 @@ namespace BrawlCircuit.View
         float crowdFps = 12;
         Rect crowdContent = new Rect(0, 0, 1, 1); // the row art inside each cell (top-left, 0..1 of the cell)
 
-        static Texture2D CrowdSheet(string v)
+        static Texture2D CrowdSheet(string pattern, string v)
         {
-            if (crowdSheets.TryGetValue(v, out var t) && t != null) return t;
-            string f = Path.Combine(Application.streamingAssetsPath, "backdrops", "crowd", "crowd-row-" + v + "-cheering.png");
+            string name = string.Format(pattern, v);
+            if (crowdSheets.TryGetValue(name, out var t) && t != null) return t;
+            string f = Path.Combine(Application.streamingAssetsPath, "backdrops", "crowd", name);
             t = null;
             if (File.Exists(f))
             {
                 t = new Texture2D(2, 2, TextureFormat.RGBA32, true) { name = "crowd " + v, wrapMode = TextureWrapMode.Clamp, anisoLevel = 2 };
                 if (!t.LoadImage(File.ReadAllBytes(f))) t = null;
             }
-            crowdSheets[v] = t;
+            crowdSheets[name] = t;
             return t;
         }
 
-        void SetUpCrowd()
+        void SetUpCrowd(object own)
         {
-            string spec = Path.Combine(Application.streamingAssetsPath, "backdrops", "crowd", "animation.json");
+            string pattern = own != null ? Json.Str(own, "sheet", "crowd-row-{0}-cheering.png") : "crowd-row-{0}-cheering.png";
+            string spec = Path.Combine(Application.streamingAssetsPath, "backdrops", "crowd", own != null ? Json.Str(own, "spec", "animation.json") : "animation.json");
             if (File.Exists(spec))
             {
                 var j = Json.Parse(File.ReadAllText(spec));
@@ -746,9 +797,10 @@ namespace BrawlCircuit.View
                 var mat = r.material;
                 string mn = mat.name.Replace(" (Instance)", "");
                 string v = mn.Length > 0 ? mn.Substring(mn.Length - 1) : "a";
-                var sheet = CrowdSheet(v);
+                var sheet = CrowdSheet(pattern, v);
                 if (sheet == null) continue;
                 mat.mainTexture = sheet;
+                mat.SetFloat("_Crowd", crowdDim);
                 var scale = new Vector2(crowdContent.width / crowdCols, crowdContent.height / crowdRows);
                 crowd.Add((mat, scale, (n * 0.61f) % 1.3f));
                 n++;
@@ -786,9 +838,107 @@ namespace BrawlCircuit.View
             cover.localScale = new Vector3(w, h, 1);
         }
 
+        // --- the moving spotlights (scenery "spots", StageSpots) ---------------------------------------------------------
+        // each: "from" the lamp, "aim" where it points, "sweep" how far the aim swings either way (x y z) at "speed"
+        // (radians a second) from "phase", "angle" the cone's half-width (degrees), "color", "intensity", "beam" (the visible
+        // beam's strength, 0 none), "shadow" (the fighters' shadow from it, 0 none)
+        readonly List<(Vector3 from, Vector3 aim, Vector3 sweep, float speed, float phase, float tan, Transform beam)> spots = new List<(Vector3, Vector3, Vector3, float, float, float, Transform)>();
+        static Mesh beamCone;
+
+        static Vector3 Vec(object o, string key, Vector3 fallback) =>
+            Json.Arr(o, key) is List<object> a && a.Count == 3 ? new Vector3((float)(double)a[0], (float)(double)a[1], (float)(double)a[2]) : fallback;
+
+        void SetUpSpots(List<object> list)
+        {
+            StageSpots.Clear();
+            if (list == null) return;
+            foreach (var o in list)
+            {
+                int i = spots.Count;
+                if (i >= StageSpots.Max) break;
+                float ang = (float)Json.Num(o, "angle", 6) * Mathf.Deg2Rad;
+                var colr = Hex(Json.Str(o, "color"), Color.white) * (float)Json.Num(o, "intensity", 0.6);
+                StageSpots.col[i] = new Vector4(colr.r, colr.g, colr.b, Mathf.Cos(ang * 0.55f));
+                StageSpots.dir[i].w = Mathf.Cos(ang);
+                StageSpots.pos[i].w = (float)Json.Num(o, "reach", 5000);
+                StageSpots.shadow[i] = (float)Json.Num(o, "shadow", 0);
+                Transform beam = null;
+                float ba = (float)Json.Num(o, "beam", 0);
+                var sh = ba > 0 ? Shader.Find("BrawlCircuit/LightBeam") : null;
+                if (sh != null)
+                {
+                    var m = new Material(sh) { color = new Color(colr.r, colr.g, colr.b, ba) };
+                    mats.Add(m);
+                    var go = new GameObject("Spot beam " + i);
+                    go.transform.SetParent(root, false);
+                    go.AddComponent<MeshFilter>().sharedMesh = BeamCone();
+                    var r = go.AddComponent<MeshRenderer>();
+                    r.sharedMaterial = m;
+                    r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    r.receiveShadows = false;
+                    beam = go.transform;
+                }
+                spots.Add((Vec(o, "from", new Vector3(0, 600, -300)), Vec(o, "aim", Vector3.zero), Vec(o, "sweep", Vector3.zero),
+                           (float)Json.Num(o, "speed", 0.5), (float)Json.Num(o, "phase", 0), Mathf.Tan(ang), beam));
+                StageSpots.Count = spots.Count;
+            }
+            UpdateSpots(0);
+        }
+
+        void UpdateSpots(float time)
+        {
+            if (spots.Count == 0) return;
+            for (int i = 0; i < spots.Count; i++)
+            {
+                var (from, aim, sweep, speed, phase, tan, beam) = spots[i];
+                // a sweep with a slower drift on top: never quite the same pass twice
+                float a = time * speed + phase;
+                var target = aim + sweep * (0.8f * Mathf.Sin(a) + 0.2f * Mathf.Sin(a * 0.37f + 1.3f));
+                var wFrom = root.TransformPoint(from);
+                var wTo = root.TransformPoint(target);
+                var d = wTo - wFrom;
+                float len = d.magnitude;
+                var u = d / Mathf.Max(len, 1e-3f);
+                StageSpots.pos[i] = new Vector4(wFrom.x, wFrom.y, wFrom.z, StageSpots.pos[i].w);
+                StageSpots.dir[i] = new Vector4(u.x, u.y, u.z, StageSpots.dir[i].w);
+                if (beam != null)
+                {
+                    beam.position = wFrom;
+                    beam.rotation = Quaternion.LookRotation(u);
+                    beam.localScale = new Vector3(len * tan, len * tan, len); // (ends where it lands, faded out: none of it under the floor)
+                }
+            }
+            StageSpots.Push();
+        }
+
+        // An open cone along +z, its tip at 0 and its rim (radius 1) at z 1; uv.y runs tip to rim, normals point outward.
+        static Mesh BeamCone()
+        {
+            if (beamCone != null) return beamCone;
+            const int N = 24;
+            var v = new List<Vector3>(); var n = new List<Vector3>(); var uv = new List<Vector2>(); var tri = new List<int>();
+            for (int k = 0; k <= N; k++)
+            {
+                float a = k * Mathf.PI * 2 / N;
+                var rim = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 1);
+                var nor = new Vector3(Mathf.Cos(a), Mathf.Sin(a), -0.05f).normalized;
+                v.Add(new Vector3(0, 0, 0)); n.Add(nor); uv.Add(new Vector2(k / (float)N, 0));
+                v.Add(rim); n.Add(nor); uv.Add(new Vector2(k / (float)N, 1));
+            }
+            for (int k = 0; k < N; k++) { int b = k * 2; tri.AddRange(new[] { b, b + 1, b + 3, b, b + 3, b + 2 }); }
+            beamCone = new Mesh { name = "Spot beam" };
+            beamCone.SetVertices(v); beamCone.SetNormals(n); beamCone.SetUVs(0, uv); beamCone.SetTriangles(tri, 0);
+            beamCone.RecalculateBounds();
+            return beamCone;
+        }
+
+        // The set dressed for one still picture of it (StageReflection), before the match's first frame.
+        public void Pose(Camera cam) { UpdateCrowd(0); UpdateCover(cam); }
+
         public void Update(float time, Camera cam)
         {
             UpdateCrowd(time);
+            UpdateSpots(time);
             UpdateCover(cam);
             if (far > 0 && cam != null && cam.farClipPlane < far)
             {
@@ -1228,6 +1378,7 @@ namespace BrawlCircuit.View
                 lightSet = false;
             }
             if (farCam != null) { farCam.farClipPlane = farWas; farCam = null; }
+            if (spots.Count > 0) { spots.Clear(); StageSpots.Clear(); }
             foreach (var m in meshes) Object.Destroy(m);
             foreach (var m in mats) Object.Destroy(m);
         }

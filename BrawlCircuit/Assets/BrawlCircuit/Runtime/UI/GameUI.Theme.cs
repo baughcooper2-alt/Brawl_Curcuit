@@ -96,14 +96,6 @@ namespace BrawlCircuit
             if (Event.current.type == EventType.Repaint) GUI.DrawTexture(new Rect(r.x + rad, r.y, r.width - 2 * rad, r.height), Tex(c));
         }
 
-        // A key cap ("J", "SPACE"): a dark chip with an edge in its action's colour.
-        void KeyCap(Rect r, string key, Color edge)
-        {
-            Fill(r, SysRowB);
-            Frame(r, edge, 2);
-            GUI.Label(r, key, chip);
-        }
-
         // A gold pill with dark letters ("✓ DONE").
         void GoldTag(Rect r, string text)
         {

@@ -2,7 +2,7 @@
 // the path they actually fly (white while the hitstun lasts, grey after it, a dot where the hitstun ran out and one at
 // the peak), and measured: the launch velocity it left with, its speed-up (Combat.LaunchScale), the gravity and fall
 // speed it flew under, its hitstun, its peak, when the hitstun ran out and when they landed (or were KO'd). The last
-// one per fighter shows in the readout; each is logged to the console once it's over. Read-only: sim state and events.
+// one per fighter shows in the readout; each is logged to the console once it's over, while the readout is up. Read-only: sim state and events.
 using System.Collections.Generic;
 using BrawlCircuit.Sim;
 using UnityEngine;
@@ -82,7 +82,8 @@ namespace BrawlCircuit.View
         {
             fl.done = true;
             fl.summary = Summary(port, fl);
-            Debug.Log("[BrawlCircuit] launch " + fl.summary + " (" + how + ")");
+            // (only while the readout is up: a line in the log is a write to disk, once over 100 ms in the middle of a fight)
+            if (shown) Debug.Log("[BrawlCircuit] launch " + fl.summary + " (" + how + ")");
         }
 
         static string Summary(int port, Flight fl)
@@ -102,8 +103,11 @@ namespace BrawlCircuit.View
         }
 
         // Per rendered frame: the paths, while the debug readout is on.
+        bool shown;
+
         public void Draw(bool on)
         {
+            shown = on;
             root.gameObject.SetActive(on);
             if (!on) return;
             foreach (var kv in flights)

@@ -15,6 +15,10 @@
 // Painted models (look "painted": the owner's detailed, textured fighters): _Sat 1 keeps their colours as painted (the
 // v1 boost is 1.3), _BumpMap / _BumpAmt bring in their normal map, _OrmMap / _OrmAmt their glTF occlusion / roughness /
 // metal map (shade in the creases; the speculars only where it's glossy, the sheen only where it's metal).
+// _KeepColour (the fighters with the painted look, FighterView): the lights model them without washing out their paint. The
+// sun, the ambient and the spotlights together stop a little over full brightness and lose most of their own tint, the
+// highlights keep their hue instead of clipping toward white, and the rim lights are thin, softer and part of the paint's
+// colour. 0 is the shader as it was.
 // A stage's look profile (StageLook) adds its fill light (_BC_FillLight, _BC_FillDir) to the ambient and leans the shade
 // toward its shadow colour (_BC_ShadowTint, a: how far); both 0 off.
 // _GlowMap / _GlowAmt: a model's own light (its glTF emissive map: Scourge's anchor); _Paint: painted over in one colour, still
@@ -28,6 +32,7 @@ Shader "BrawlCircuit/Toon"
         _MainTex ("Texture", 2D) = "white" {}
         _Color ("Color", Color) = (1,1,1,1)
         _Rim ("Rim Colour", Color) = (0,0,0,1)
+        _RimKeep ("How much rim light reaches it (0 inside a mouth)", Float) = 1
         _Tint ("Tint", Color) = (1,1,1,1)
         _TintAmt ("Tint Amount", Float) = 0
         _Hue ("Hue Shift (turns)", Float) = 0
@@ -57,6 +62,7 @@ Shader "BrawlCircuit/Toon"
         _BumpAmt ("Normal map strength (0 = off)", Float) = 0
         _OrmMap ("Occlusion / roughness / metal (glTF)", 2D) = "white" {}
         _OrmAmt ("ORM map in use (0 = off)", Float) = 0
+        _KeepColour ("Lights keep the paint's colours (fighters)", Float) = 0
         _GlowMap ("Its own light (glTF emissive)", 2D) = "black" {}
         _GlowAmt ("Its own light: how bright", Float) = 1
         _Paint ("Painted over (a: how much)", Color) = (0,0,0,0)
@@ -161,10 +167,10 @@ Shader "BrawlCircuit/Toon"
             sampler2D _MainTex;
             float4 _MainTex_ST;
             fixed4 _Color, _Rim, _Tint, _Emission;
-            float _TintAmt, _Hue, _Dim, _Posterize, _FurUV, _Cutoff, _TrueColour;
+            float _RimKeep, _TintAmt, _Hue, _Dim, _Posterize, _FurUV, _Cutoff, _TrueColour;
             float _ShadeSoft, _Band2, _Spec, _Gloss, _Metal, _BC_Reflect;
             sampler2D _BumpMap, _OrmMap;
-            float _Sat, _BumpAmt, _OrmAmt;
+            float _Sat, _BumpAmt, _OrmAmt, _KeepColour;
             // the stage's own rim light (StageLighting: its colour, a its strength; from behind on one side and above) and how
             // far out the camera is (CameraRig: 0 close .. 1 far: more contrast and rim, so small fighters still read)
             // cloud shadows drifting over everything (StageAtmosphere: _BC_Cloud x strength, y tile size, zw drift)
@@ -174,7 +180,35 @@ Shader "BrawlCircuit/Toon"
             fixed4 _BC_StageRim;
             float4 _BC_StageRimDir;
             float _BC_Fill;
+            float _BC_Smooth;                       // a look stage: the painted fighters lit smoothly (light added up as light)
+            float4 _BC_Bounce;                      // ...the floor's light coming back up onto them (a: 1 / how high it reaches)
+            samplerCUBE _BC_EnvCube;                // ...and the stage itself mirrored in their metal and gloss (StageReflection)
+            float _BC_EnvAmt;
             float4 _BC_FillLight, _BC_FillDir, _BC_ShadowTint; // a stage's look profile (StageLighting): its fill light, its shade's colour
+            // a stage's moving spotlights (StageSpots): diffuse light by the surface's facing (toon: stepped; wrap: half-lambert), and through
+            // rimOut a rim on the edges turned toward them
+            float4 _BC_SpotPos[6], _BC_SpotDir[6], _BC_SpotCol[6];
+            float _BC_SpotN;
+            float3 StageSpots(float3 wp, float3 n, float3 v, float toon, float wrap, out float3 rimOut)
+            {
+                float3 d = 0;
+                rimOut = 0;
+                for (int s = 0; s < 6; s++)
+                {
+                    if (s >= (int)_BC_SpotN) break;
+                    float3 L = _BC_SpotPos[s].xyz - wp;
+                    float dist = length(L);
+                    L /= max(dist, 1e-3);
+                    float cosA = dot(-L, _BC_SpotDir[s].xyz);
+                    if (cosA <= _BC_SpotDir[s].w || dist > _BC_SpotPos[s].w) continue; // (outside its cone: most of the screen)
+                    float cone = smoothstep(_BC_SpotDir[s].w, _BC_SpotCol[s].w, cosA);
+                    float nl = saturate(dot(n, L) * (1 - 0.5 * wrap) + 0.5 * wrap); // (wrap: a lamp low over the floor still lights it)
+                    nl = lerp(nl, smoothstep(0.12, 0.28, nl), toon);
+                    d += _BC_SpotCol[s].rgb * cone * nl;
+                    rimOut += _BC_SpotCol[s].rgb * cone * pow(1 - saturate(dot(n, v)), 2.5) * saturate(dot(n, L) * 0.6 + 0.4);
+                }
+                return d;
+            }
             fixed4 _DissolveGlow, _SpecCol;
             struct v2f
             {
@@ -214,6 +248,20 @@ Shader "BrawlCircuit/Toon"
                 float3 over = max(x - k, 0);
                 return min(x, k) + (1 - k) * (1 - exp(-over / (1 - k)));
             }
+            // The same on the brightest channel alone, the others following: the hue and saturation stay.
+            float3 shoulderHue (float3 x)
+            {
+                float m = max(max(x.r, x.g), max(x.b, 1e-4));
+                return x * (shoulder(m.xxx).x / m);
+            }
+            // All the light on a painted fighter: past 1 it eases to 1.18 at most, the shade a little lifted, its tint more than half gone.
+            float3 calmLight (float3 x)
+            {
+                float m = max(dot(x, float3(0.299, 0.587, 0.114)), 1e-4);
+                float to = m > 1 ? 1 + 0.18 * (1 - exp(-(m - 1) / 0.45)) : lerp(m, 1, 0.22);
+                return lerp(x / m, float3(1, 1, 1), _BC_Smooth > 0 ? 0.45 : 0.6) * to; // (a look stage's light tints them a little more)
+            }
+            float3 toLin (float3 x) { return pow(max(x, 0), 2.2); }
             sampler2D _GlowMap;
             float _GlowAmt;
             fixed4 _Paint;
@@ -242,13 +290,15 @@ Shader "BrawlCircuit/Toon"
                     tn.xy *= _BumpAmt;
                     n = normalize(tn.x * normalize(i.wt) + tn.y * normalize(i.wb) + max(tn.z, 0.05) * n);
                 }
-                float ao = 1, gloss = 1, metalMap = 1;
+                float ao = 1, gloss = 1, metalMap = 1, lamp = 0;
                 if (_OrmAmt > 0)
                 {
                     float3 orm = tex2D(_OrmMap, i.uv).rgb; // r occlusion, g roughness, b metal (glTF)
                     ao = lerp(1, orm.r, _OrmAmt);
                     gloss = lerp(1, saturate(1.15 - orm.g), _OrmAmt);
                     metalMap = lerp(1, orm.b, _OrmAmt);
+                    // full metal with no roughness at all, which no painted surface is: a lamp, giving its own light
+                    lamp = smoothstep(0.86, 0.96, orm.b) * (1 - smoothstep(0.05, 0.14, orm.g)) * _OrmAmt;
                 }
                 float3 L = normalize(_WorldSpaceLightPos0.xyz);
                 float nl = saturate(dot(n, L));
@@ -266,8 +316,26 @@ Shader "BrawlCircuit/Toon"
                     float3 full = _LightColor0.rgb + ShadeSH9(float4(0, 1, 0, 1)); // the sunlit side's light
                     light *= 1.1 / max(dot(full, float3(0.299, 0.587, 0.114)), 0.001);
                 }
+                if (_BC_Smooth > 0 && _KeepColour > 0)
+                {
+                    // a look stage: a wide, even turn from lit to shaded instead of the cel step, the sun, the air and the floor's
+                    // light added up as light. The broad shading follows the body more than the fine normal map (less grain).
+                    float3 gn = normalize(i.wn) * (facing < 0 ? -1 : 1);
+                    float3 sn = normalize(lerp(n, gn, 0.4));
+                    float wrap = smoothstep(0, 1, saturate((dot(sn, L) + 0.3) / 1.3));
+                    float up = saturate(0.5 - 0.5 * sn.y);
+                    float3 floorLight = _BC_Bounce.rgb * up * exp(-max(i.wp.y, 0) * _BC_Bounce.a) * step(-12, i.wp.y);
+                    float3 key = toLin(_LightColor0.rgb);
+                    float3 sum = key * lerp(0.38, 1, wrap * atten * lerp(1, CloudShade(i.wp), 0.8)) + toLin(ambT) + floorLight;
+                    sum *= lerp(0.62, 1, smoothstep(0.6, 0.98, dot(n, gn))); // creases: where the fine surface turns away from the body's own
+                    float whole = dot(key + toLin(ShadeSH9(float4(0, 1, 0, 1))), float3(0.299, 0.587, 0.114));
+                    light = pow(max(sum * 1.4 / max(whole, 0.001), 1e-5), 1 / 2.2);
+                }
+                float3 spotRim;
+                light += StageSpots(i.wp, n, normalize(_WorldSpaceCameraPos - i.wp), 1, 0, spotRim);
+                if (_KeepColour > 0) light = lerp(light, calmLight(light), _KeepColour);
                 float3 lit = c * light * ao;
-                if (_TrueColour > 0) lit = shoulder(lit);
+                if (_TrueColour > 0) lit = lerp(shoulder(lit), shoulderHue(lit), _KeepColour);
                 float3 v = normalize(_WorldSpaceCameraPos - i.wp);
                 float fres = 1 - saturate(dot(n, v));
                 float rim = pow(fres, 2.4);
@@ -277,6 +345,8 @@ Shader "BrawlCircuit/Toon"
                     // a sheen of the sky and ground (the ambient's gradient) at grazing angles, and a bright streak of the sun
                     float3 env = lerp(unity_AmbientGround.rgb, unity_AmbientSky.rgb, n.y * 0.5 + 0.5) * 1.4;
                     float3 r = reflect(-v, n);
+                    // (the stage lies behind them: what faces the camera mirrors it as if it went all the way round)
+                    if (_BC_EnvAmt > 0) env = lerp(env, texCUBElod(_BC_EnvCube, float4(r.x, r.y, abs(r.z), 1 + 4 * (1 - gloss))).rgb * 1.5, _BC_EnvAmt);
                     env += _LightColor0.rgb * pow(saturate(dot(r, L)), 10) * 0.8 * atten;
                     float m = _Metal * refl * metalMap;
                     lit = lit * (1 - 0.3 * m) + env * c * m * (0.35 + 0.65 * fres);
@@ -290,10 +360,17 @@ Shader "BrawlCircuit/Toon"
                     lit += _SpecCol.rgb * _LightColor0.rgb * sp * _Spec * refl * gloss * gloss;
                 }
                 // the stage's rim: from its side and above, strongest on the edges facing it (Smash's directional rim)
-                float face = saturate(dot(n, _BC_StageRimDir.xyz) * 0.7 + 0.3);
-                lit += _BC_StageRim.rgb * _BC_StageRim.a * pow(fres, 2.0) * face * (1 + 0.8 * _BC_Fill) * atten * 0.5
-                     + _BC_StageRim.rgb * _BC_StageRim.a * pow(fres, 3.0) * face * 0.35;
-                lit += _Rim.rgb * rim * 1.1 * (1 + 0.5 * _BC_Fill) + _Emission.rgb + tex2D(_GlowMap, i.uv).rgb * _GlowAmt * (1 - _Paint.a);
+                float face = saturate(dot(n, _BC_StageRimDir.xyz) * 0.7 + 0.3) * _RimKeep;
+                // (a painted fighter's: a thin line, half as strong, mixed with the paint under it)
+                float3 rimCol = lerp(float3(1, 1, 1), 0.3 + 0.7 * c, _KeepColour) * lerp(1, 0.75, _KeepColour);
+                float3 before = lit;
+                lit += _BC_StageRim.rgb * _BC_StageRim.a * pow(fres, 2.0 + 2.0 * _KeepColour) * face * (1 + 0.8 * _BC_Fill) * atten * 0.5
+                     + _BC_StageRim.rgb * _BC_StageRim.a * pow(fres, 3.0 + 1.5 * _KeepColour) * face * 0.35;
+                lit += _Rim.rgb * pow(rim, 1 + 0.7 * _KeepColour) * _RimKeep * 1.1 * (1 + 0.5 * _BC_Fill);
+                lit += spotRim * 0.7 * _RimKeep; // (a spotlight on a fighter: its edges catch it)
+                if (_KeepColour > 0) lit = before + (lit - before) * rimCol;
+                lit += _Emission.rgb + tex2D(_GlowMap, i.uv).rgb * _GlowAmt * (1 - _Paint.a);
+                if (lamp > 0) lit = lerp(lit, c * (1.45 + 0.2 * sin(_Time.y * 3.1)) + 0.06, lamp); // (breathing slowly)
                 // far out: a little more contrast round the middle tones
                 if (_BC_Fill > 0) lit = lerp(lit, saturate((lit - 0.42) * 1.16 + 0.42), _BC_Fill * 0.6);
                 if (_Dissolve > 0) lit += _DissolveGlow.rgb * (1 - saturate(edge / 0.05)) * 1.5; // the glowing edge

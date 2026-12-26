@@ -1,7 +1,7 @@
 {
   "id": "aurora",
   "name": "Aurora Reactor",
-  "description": "A reactor deck under the northern lights, its platforms floating over the cooling vents.",
+  "description": "Open day at the power station on the ice: warm benches cut in the glacier, hot cocoa, and the core burning green under the northern lights.",
   "thumb": "aurora",
   "solids": [
     {
@@ -89,31 +89,222 @@
     "platform": 11561530
   },
   "scenery": {
+    "_about": "Built in code (tools/stages/places/aurora.py): sculpted and painted like the arena, the deck and platforms at the gameplay sizes, a themed crowd sitting all round (backdrops/crowd/aurora-a..c.png, crowd.py).",
     "model": "aurora",
     "ownPlatforms": true,
     "far": 3000,
     "toon": 0,
-    "shade": 0.55,
-    "mist": "#5672e4",
+    "shade": 0.8,
+    "materialDetail": 1.0,
+    "compressTextures": true,
+    "mist": "#4c86ac",
     "mistY": [
-      -200,
-      -420
+      -255.0,
+      -475.0
     ],
     "haze": [
-      260,
-      1800,
-      0.25
+      420,
+      1700,
+      0.16
     ],
     "sky": {
       "file": "aurora_backdrop",
       "cover": true,
-      "z": 1400
-    }
+      "z": 2500
+    },
+    "crowd": {
+      "sheet": "aurora-{0}.png",
+      "spec": "seated.json"
+    },
+    "receiveShadows": [
+      "MainDeck",
+      "Platform"
+    ],
+    "castShadows": [
+      "Platform",
+      "MainDeck"
+    ],
+    "glassAlpha": 0.4,
+    "tint": [
+      0.74,
+      0.77,
+      0.82
+    ],
+    "sway": {
+      "amp": 1.6,
+      "y": [
+        -150,
+        420
+      ],
+      "grass": 1
+    },
+    "gusts": 0.6,
+    "petals": {
+      "rate": 16,
+      "color": "#f2f8ff",
+      "from": [
+        -440,
+        440,
+        150,
+        340,
+        -60,
+        440
+      ]
+    },
+    "shooting": {
+      "z": 1900,
+      "every": [
+        9,
+        20
+      ]
+    },
+    "scroll": [
+      {
+        "prefix": "glow_stream",
+        "uv": [
+          0,
+          0.35
+        ]
+      }
+    ],
+    "movers": [
+      {
+        "node": "Ring0",
+        "pivot": [
+          535.0,
+          205.0,
+          830.0
+        ],
+        "spin": [
+          0,
+          26,
+          0
+        ]
+      },
+      {
+        "node": "Ring1",
+        "pivot": [
+          535.0,
+          255.0,
+          830.0
+        ],
+        "spin": [
+          0,
+          -38,
+          0
+        ]
+      }
+    ],
+    "lights": [
+      {
+        "prefix": "glow_heat",
+        "mode": "pulse",
+        "dim": 0.72,
+        "speed": 2.6
+      },
+      {
+        "prefix": "glow_core",
+        "mode": "pulse",
+        "dim": 0.7,
+        "speed": 1.7
+      }
+    ]
   },
-  "grade": {
-    "saturation": 1.05,
-    "bloom": 0.5,
-    "bloomThreshold": 0.8,
-    "vignette": 0.1
+  "look": {
+    "key": {
+      "color": "#ffe6d2",
+      "intensity": 0.96,
+      "pitch": 50,
+      "yaw": -22
+    },
+    "fill": {
+      "color": "#5affd0",
+      "intensity": 0.22,
+      "dir": [
+        -0.7,
+        0.2,
+        -0.6
+      ]
+    },
+    "ambient": {
+      "sky": "#6a90ba",
+      "equator": "#54749a",
+      "ground": "#3a5070"
+    },
+    "rim": {
+      "color": "#7affd8",
+      "amount": 1.0,
+      "side": -0.6
+    },
+    "shadows": {
+      "strength": 0.82,
+      "color": "#0c2050",
+      "tint": 0.5,
+      "contact": 0.75,
+      "contactSize": 1.05
+    },
+    "set": {
+      "shade": 0.88,
+      "gloss": 0.2
+    },
+    "fog": {
+      "color": "#5c8cb4",
+      "near": 460,
+      "far": 1550,
+      "amount": 0.36,
+      "heightTop": -150.0,
+      "heightBottom": -330.0,
+      "heightAmount": 0.35,
+      "glow": "#6affd0",
+      "glowY": 60.0,
+      "glowWidth": 190,
+      "glowAmount": 0.08
+    },
+    "bloom": {
+      "threshold": 0.86,
+      "knee": 0.12,
+      "intensity": 0.55,
+      "tint": "#ffffff"
+    },
+    "grade": {
+      "contrast": 1.06,
+      "saturation": 1.05,
+      "warmth": 0.0,
+      "vignette": 0.13,
+      "shadows": "#0c2050",
+      "highlights": "#fff2e2",
+      "tone": 0.07,
+      "lift": [
+        0.0,
+        0.002,
+        0.008
+      ],
+      "gamma": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "gain": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "back": {
+      "near": 90,
+      "far": 320,
+      "saturation": 0.86,
+      "contrast": 0.74,
+      "dim": 0.8,
+      "tone": "#4f8cb8",
+      "crowd": 0.86,
+      "soft": 0.7,
+      "sky": 0.88
+    },
+    "bounce": {
+      "color": "#dfeeff",
+      "amount": 0.45,
+      "height": 40
+    }
   }
 }

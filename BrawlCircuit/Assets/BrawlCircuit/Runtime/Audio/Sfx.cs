@@ -441,6 +441,15 @@ namespace BrawlCircuit.Audio
                     case "clawGrip": case "clawOff": Play(Variant("grudge/claw"), 0.6f); break;
                     case "clawStep": Play(Variant("grudge/claw"), 0.25f, 1.2f); break;
                     case "stingerFlick": Play(File("grudge/flick"), 0.6f); break;
+                    // Kroakus: his blades and chain, his smoke
+                    case "smokeIn": case "smokeOut": case "kroSmoke": Play(Variant("kroakus/smoke"), e.type == "smokeOut" ? 0.7f : 0.55f); break;
+                    case "bladeLaunch": Play(File("kroakus/launch"), 0.85f); break;
+                    case "bladeRecall": Play(File("kroakus/crescent_back"), 0.35f, 0.8f); break;
+                    case "bladeSnap": case "kroCatch": Play(File("kroakus/crescent_back"), 0.7f); break;
+                    case "kroCut": Play(Variant("kroakus/cut"), 0.7f, 0.95f + 0.02f * (float)e.level); break;
+                    case "kroCrash": Play(File("kroakus/crash"), 0.9f); break;
+                    case "wallCling": case "wallLeap": Play(File("kroakus/wall"), 0.6f, e.type == "wallLeap" ? 1.2f : 1); break;
+                    case "hook" when e.port >= 0 && e.port < w.fighters.Count && w.fighters[e.port].charId == "kroakus": Play(File("kroakus/chain_bite"), 0.8f); break;
                     // Scourge: iron and chain, powder, ink, seawater, and the Kraken
                     case "scourgeScuff": Play(Variant("scourge/scuff"), 0.35f); break;
                     case "scourgeSlap": Play(Variant("scourge/slap"), 0.45f); break;
@@ -474,6 +483,9 @@ namespace BrawlCircuit.Audio
                     case "reconOn": Play(File("kaiser/nvg_on"), 0.6f); break;
                     case "reconOff": Play(File("kaiser/nvg_off"), 0.6f); break;
                     case "marked": Play(File("kaiser/mark"), 0.55f); break;
+                    // Koko's blasters changing hands: a clack onto the grips, the catch going home
+                    case "stanceHands": Play(File("kaiser/charge_stick"), 0.7f, 1.25f); Play(File("kaiser/baton"), 0.45f, 1.3f); break;
+                    case "stanceArms": Play(File("kaiser/charge_stick"), 0.7f, 1.0f); break;
                     case "batonOut": Play(File("kaiser/baton"), 0.5f); break;
                     case "chargeStuck": Play(File("kaiser/charge_stick"), 0.7f); break;
                     case "droneOn": Play(File("kaiser/drone_up"), 0.5f); break;
@@ -491,6 +503,7 @@ namespace BrawlCircuit.Audio
                     case "counter": Play(parry, 0.5f, 0.8f); break;
                     case "ko":
                         Play(ko, 1f);
+                        Play(File("combat/shield_break_1"), 0.5f); // (the arena's edge breaking: EffectsView.Barrier.cs)
                         // Announcer B: KNOCKOUT! for a stock lost, ELIMINATED! for the last one (one call, never both)
                         if (e.port >= 0 && e.port < w.fighters.Count && w.fighters[e.port].outAt == w.frame) { elimFrame = w.frame; Announce("eliminated"); }
                         else Announce("knockout");

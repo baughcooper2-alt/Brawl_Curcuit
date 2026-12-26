@@ -1,5 +1,14 @@
 # Darwin: the new moveset
 
+> **2026-12-22: every clip remade.** The owner asked for all of Darwin's animations to be scrapped and made again from
+> `darwin-koko-moveset-2026-12-22.md`. The clips are now `Darwin_*`, posed from scratch in `tools/anim/darwin_moveset.py`;
+> none of the older clips described below are in the model any more. Rules that changed with it: Exposed Cortex 1.3x with
+> next to no extra hitstun, gauntlets 1.35x and 2 s a hand (an interrupted build is kept), up special lifts him as well as
+> the rock, on the ground and in the air (then he falls helpless; he can grab a ledge), down throw plants the rival for a
+> moment. Effects: `EffectsView.DarwinKoko.cs`.
+
+> **2026-12-23: new model** (`tools/fighters/darwin`), the same clips fitted to it.
+
 Darwin's moveset is being rebuilt around the Meshy model and its motion packs, one batch at a time. This file holds the
 design (from the owner, 2026-12-18) and, per move, where it stands in the game.
 
@@ -29,8 +38,9 @@ states the packs don't cover. The old rig's files are backed up, untracked, in `
   left is a fourth taunt button (`Btn.TauntLeft`, move `tauntLeft` = `Emote_Left`; fighters without one do their side
   taunt); the get-up picks `State_GetUp_Trip` after a trip, `State_GetUp_FaceDown` after landing on his front.
 - **METER MODE rule (Rules screen, under SURGE SPEED):** CLASSIC keeps the amplified specials and the Circuit Breaker.
-  SUPERS: both bumpers spend the most the meter allows (full: the ultimate, 2 bars SUPER 2, 1 bar SUPER 1; down forces
-  SUPER 1, the side SUPER 2); the 2-bar combo break still works. The HUD chips then show the fighter's `supers.names`
+  SUPERS (on by default, with the Surge Meter): right trigger + A (`Btn.Super`; both bumpers and the keyboard's Surge key
+  do the same) plays the best super the meter has filled and spends only its bars (3: the ultimate, 2: SUPER 2, 1:
+  SUPER 1). The stick's direction doesn't matter. The 2-bar combo break stays on both bumpers. The HUD chips then show the fighter's `supers.names`
   (Darwin: DISC TRAP, TWIN DISCS, PORTAL). It goes over the wire in online matches.
 - **Supers:** SUPER 1 throws a disc trap (armed for 4 s; stepping on it stuns 3 s). SUPER 2 throws two (stepping on one
   holds them 3 s, lifts them a height, then launches them up). Models: `props/darwin_disc1|2.glb`, held versions fitted to

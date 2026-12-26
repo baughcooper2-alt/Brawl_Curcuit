@@ -6,7 +6,8 @@
 //     for opposite directions, walk/tilt modifier, taps latched between ticks.
 //   * Gamepads, by position: bottom (Xbox A / Cross / Switch B) = special, right (Xbox B / Circle / Switch A) = attack,
 //     top and left = jump, triggers = shield / dodge, bumpers = grab, right stick = smash attacks (a C-stick), and
-//     both bumpers together = the Surge Meter (Btn.Amp, Sim/Engine/Meter.cs)
+//     both bumpers together = the Surge Meter (Btn.Amp, Sim/Engine/Meter.cs), right trigger + the button marked A (Cross) =
+//     the best super it has filled (Btn.Super)
 //       Xbox / PlayStation : A/Cross (bottom) = special, B/Circle (right) = attack
 //       Switch Pro (Unity's SwitchProControllerHID, Win/Mac) and other
 //       Nintendo pads: A (right) = attack, B (bottom) = special, X/Y = jump,
@@ -214,6 +215,7 @@ namespace BrawlCircuit.GameInput
             if (vid == 0x057e && pid == 0x2006) return "Joy-Con (L)";
             if (vid == 0x057e && pid == 0x2007) return "Joy-Con (R)";
             if (vid == 0x057e && pid == 0x200e) return "Joy-Con (L+R) grip";
+            if (vid == 0x2dc8) return "8BitDo controller"; // (some give only their numbers as a name)
             string n = d.description.product;
             if (string.IsNullOrEmpty(n)) n = d.displayName;
             return n.Length > 30 ? n.Substring(0, 30) + "…" : n;
@@ -437,7 +439,18 @@ namespace BrawlCircuit.GameInput
             if (Pressed(d, map.buttons[(int)ActionId.Shield], firstTickOfFrame)) b |= Btn.Shield;
             if (Pressed(d, map.buttons[(int)ActionId.Grab], firstTickOfFrame)) b |= Btn.Grab;
             if (BumpersHeld(d, map)) b |= Btn.Amp;
+            if (SuperHeld(d)) b |= Btn.Super;
             return InputFrame.Make(s.x, s.y, c.x, c.y, b);
+        }
+
+        // The right trigger and A held (Btn.Super): the button marked A, on the right on a Nintendo pad, at the bottom (Cross) on a
+        // PlayStation one. Any other pad may be either kind underneath (an 8BitDo says it's an Xbox pad with its A on the
+        // right), so there both count.
+        static bool SuperHeld(InputDevice d)
+        {
+            if (!(d is Gamepad) || !IsHeld(d, "rightTrigger")) return false;
+            if (IsNintendo(d)) return IsHeld(d, "buttonEast");
+            return IsHeld(d, "buttonSouth") || (!IsPlayStation(d) && IsHeld(d, "buttonEast"));
         }
 
         // Both bumpers held (a gamepad's L and R shoulders; another controller's first two grab buttons, or its shield and
@@ -570,6 +583,7 @@ namespace BrawlCircuit.GameInput
             if (Pressed(r, new[] { "button16" }, t) || Pressed(l, new[] { "button16" }, t)) b |= Btn.Shield;
             if (Pressed(r, new[] { "button15" }, t) || Pressed(l, new[] { "button15" }, t)) b |= Btn.Grab;
             if (IsHeld(r, "button15") && IsHeld(l, "button15")) b |= Btn.Amp; // (L + R: the Surge Meter)
+            if (IsHeld(r, "button16") && IsHeld(r, "trigger")) b |= Btn.Super; // (ZR + A: a super)
             return InputFrame.Make(s.x, s.y, c.x, c.y, b);
         }
 

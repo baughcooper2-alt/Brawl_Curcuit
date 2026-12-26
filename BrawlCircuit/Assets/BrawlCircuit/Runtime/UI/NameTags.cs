@@ -3,7 +3,7 @@
 // the Controls screen (ControlPresets: a name with its own buttons, tap jump, right stick, rumble). Wearing one shows
 // its name on the HUD and the results in place of "P1" / "P2", and uses its controls that match. A name made on the
 // plate is a new profile (the standard controls) that the Controls screen can then set up.
-// The name each seat last wore is kept in PlayerPrefs "bc.seatTags" (seat 0 | seat 1).
+// The name each seat last wore is kept in PlayerPrefs "bc.seatTags" (seat 0 | seat 1 | seat 2 | seat 3).
 // =============================================================================
 using System.Collections.Generic;
 using BrawlCircuit.GameInput;

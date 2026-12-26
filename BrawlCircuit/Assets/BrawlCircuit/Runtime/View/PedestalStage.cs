@@ -187,6 +187,7 @@ namespace BrawlCircuit.View
                 var go = new GameObject("Pedestal camera");
                 go.transform.SetParent(root.transform, false);
                 s.cam = go.AddComponent<Camera>();
+                s.cam.allowHDR = false; // (its see-through background: the HDR format, R11G11B10, holds no alpha)
                 s.cam.clearFlags = CameraClearFlags.SolidColor;
                 s.cam.backgroundColor = new Color(0, 0, 0, 0);
                 s.cam.fieldOfView = Fov;

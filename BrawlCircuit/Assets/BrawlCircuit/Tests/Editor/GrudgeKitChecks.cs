@@ -248,8 +248,8 @@ namespace BrawlCircuit.Tests
         {
             var w = World(40, true);
             var a = w.fighters[0];
-            a.surge = 100;
-            Drive(w, 1, k => I(0, -1, Btn.Amp));
+            a.surge = SimWorld.SurgeBar + 1;
+            Drive(w, 1, k => I(0, 0, Btn.Amp));
             if (a.move != "super1") return "one bar isn't Bad Attitude (" + a.move + ")";
             int n = 0;
             Run(w, 560, () => { if (a.attitude > 0) { n++; if (SimWorld.Tier(a, GameData.Character("grudge")) != 2) n = -9999; } });
@@ -257,8 +257,8 @@ namespace BrawlCircuit.Tests
             w = World(40, true);
             a = w.fighters[0];
             var b = w.fighters[1];
-            a.surge = 100;
-            Drive(w, 1, k => I(1, 0, Btn.Amp));
+            a.surge = 2 * SimWorld.SurgeBar + 1;
+            Drive(w, 1, k => I(0, 0, Btn.Amp));
             if (a.move != "super2") return "two bars isn't Bee Swarm (" + a.move + ")";
             int stings = 0;
             Run(w, 440, () => { foreach (var e in w.events) if (e.type == "hit" && e.port == 1 && e.move == "proj:beeSwarm") stings++; if (a.percent > 0) stings = -99; });

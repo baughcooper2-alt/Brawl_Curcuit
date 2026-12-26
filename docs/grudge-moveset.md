@@ -47,7 +47,7 @@ Hit during the honey lick, she takes the damage and the honey bursts on whoever 
 
 ## Good to know
 
-- The supers need GAME RULES > METER MODE: SUPERS, with the Surge Meter on.
+- The supers need the Surge Meter on and METER MODE: SUPERS (both on by default): right trigger + A plays the best one filled.
 - Dash Barrage: the first perch is on the left of the stage (the bar turns from 30 to 230 degrees, 0 being straight up,
   clockwise), the second is the mirror image on the right. She never lunges past the blast zones.
 - Her rules are in `Sim/Engine/Grudge.cs`, her effects in `Runtime/View/EffectsView.Grudge.cs` and `FighterView.Grudge.cs`.

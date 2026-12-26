@@ -689,12 +689,13 @@ namespace BrawlCircuit.Sim
                 // of that move (hit, or it ended) it comes home
                 if (def.steer > 0 && !p.returning && p.owner >= 0 && p.owner < w.fighters.Count) Steer(w, p, def); // (one that only comes back when it hits: Iron Man's gauntlet, out and back on its own)
                 // A boomerang (Perry's hat): from returnAt it turns and flies back to its thrower, who catches it.
-                if (((def.returnAt > 0 && p.age >= def.returnAt && p.itemOwner < 0) || p.returning) && p.owner >= 0 && p.owner < w.fighters.Count) // (thrown by someone else as an item: straight on)
+                int turnAt = p.turnAt > 0 ? p.turnAt : def.returnAt; // (one that hit someone may turn back sooner: Echo's disc)
+                if (((def.returnAt > 0 && p.age >= turnAt && p.itemOwner < 0) || p.returning) && p.owner >= 0 && p.owner < w.fighters.Count) // (thrown by someone else as an item: straight on)
                 {
                     var o = w.fighters[p.owner];
                     double tx = o.x, ty = o.y + GameData.Character(o.charId).height * 0.55;
                     double dx = tx - p.x, dy = ty - p.y, dd = SimMath.Hypot(dx, dy);
-                    if (p.age == def.returnAt && !def.returnOnHit) p.hitPorts.Clear(); // it can hit them again on the way back (the hat; not the fist)
+                    if (p.age == turnAt && !def.returnOnHit) p.hitPorts.Clear(); // it can hit them again on the way back (the hat; not the fist)
                     // a hat that can be left lying (Pops', like K. Rool's crown) turns back once, toward where he was, and flies on in a
                     // straight line: caught only if he's still in its way (within his body's width), else it flies past and drops
                     bool crown = def.item != null && !p.returning;

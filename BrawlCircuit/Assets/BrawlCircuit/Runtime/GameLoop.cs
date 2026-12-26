@@ -262,8 +262,7 @@ namespace BrawlCircuit
         void Awake()
         {
             // The graphics settings (SETTINGS > GRAPHICS: Runtime/Render/GfxSettings.cs): vsync, the frame cap, shadows, AA,
-            // the post stack... Among them Unity's queued-frames limit of 1 (a frame less of input lag, which a fighting game
-            // feels). Applied once the camera and the sun exist (SetupScene).
+            // the post stack... Applied once the camera and the sun exist (SetupScene).
             Gfx.Load();
             Gfx.Changed += () => performance = Gfx.Current.particles; // (the PARTICLES row is the old PERFORMANCE level)
             // every shader of ours loaded and compiled now, not the first time its effect shows in the middle of a match
@@ -285,6 +284,7 @@ namespace BrawlCircuit
             LoadSetup();
             Gfx.Apply();
             ui = new GameUI(this);
+            CodeWarmup.Begin(); // (every method compiled now, not the first time a move needs it)
             Benchmark.FromCommandLine(this); // (-bcbench: the reproducible performance tests, docs/GRAPHICS.md)
             if (VfxArenaScene.Current != null && mode != Mode.Error)
             {
@@ -619,6 +619,7 @@ namespace BrawlCircuit
             }
             effects = new EffectsView(viewRoot) { viewRect = cameraRig.ViewRect, cam = cameraRig.cam, lowFx = performance == PerformanceLow,
                                               liteFinish = performance < PerformanceHigh, bonePos = BoneAt, propBottom = PropBottomAt };
+            effects.WarmKo(world);
             effects.WarmFinish(); // (the finishing blow's burst ready before it's needed)
             launchDebug = new LaunchDebug(viewRoot);
             combatDebug = new CombatDebug(viewRoot);
@@ -629,6 +630,9 @@ namespace BrawlCircuit
             var matchChars = new List<string>();
             foreach (var view in fighterViews) matchChars.Add(view.Def.id);
             ProjectilesView.Preload(matchChars);
+            EffectsView.PreloadSheets(matchChars);
+            EffectsView.PreloadModels(matchChars);
+            ui.WarmHud();
             BreakerScenes.Preload(matchChars); // (and their Circuit Breaker cutscenes' sets)
             cameraRig.Snap();
             floorReflection = FloorReflection.Create(cameraRig.cam, viewRoot, world.Stage); // (a glossy floor: the fighters mirrored in it)
@@ -736,7 +740,7 @@ namespace BrawlCircuit
             arena?.OnTick(world);
             launchDebug?.OnTick(world);
             combatDebug?.OnTick(world, showDebug);
-            effects.OnEvents(world);
+            using (HitFxMark.Auto()) effects.OnEvents(world);
             stageView?.OnEvents(world); // (the stage's own: cracks in Titans Tower: Inside's glass)
             foreach (var e in world.events)
             {
@@ -762,10 +766,13 @@ namespace BrawlCircuit
                     StartFinish(e);
             }
             ui.OnEvents(world); // KO call-outs
-            effects.OnFighters(world);
-            sfx.OnEvents(world);
-            voiceLines.OnEvents(world);
-            sfx.OnPhase(world);
+            using (HitFxMark.Auto()) effects.OnFighters(world);
+            using (SoundMark.Auto())
+            {
+                sfx.OnEvents(world);
+                voiceLines.OnEvents(world);
+                sfx.OnPhase(world);
+            }
             RumbleForEvents();
         }
 
@@ -1037,7 +1044,7 @@ namespace BrawlCircuit
         // Skipping the entrances (A / Start on a pad, Enter / Space): at any point, all of them at once. Whatever's playing is
         // cleaned up, everyone is shown on their spot, lines stop, the stage's opening jumps to its end, and the countdown
         // starts (the sim's controls come on once, after it, as always).
-        void SkipEntrances()
+        internal void SkipEntrances()
         {
             FinishEntrances();
             for (int i = 0; i < entered.Length; i++) entered[i] = landed[i] = spoke[i] = true;
@@ -1289,6 +1296,11 @@ namespace BrawlCircuit
             return n >= 1 && System.Math.Abs(dt - n * TickDt) < 0.001 ? n * TickDt : dt;
         }
 
+        // (named slices of the frame, for the Profiler and Benchmark's development-build report)
+        static readonly Unity.Profiling.ProfilerMarker SimMark = new Unity.Profiling.ProfilerMarker("BC.Sim"), FighterMark = new Unity.Profiling.ProfilerMarker("BC.Fighters"),
+            ShotMark = new Unity.Profiling.ProfilerMarker("BC.Shots"), StageMark = new Unity.Profiling.ProfilerMarker("BC.Stage"), EffectMark = new Unity.Profiling.ProfilerMarker("BC.Effects"),
+            HitFxMark = new Unity.Profiling.ProfilerMarker("BC.EffectEvents"), SoundMark = new Unity.Profiling.ProfilerMarker("BC.Sound"), HudMark = new Unity.Profiling.ProfilerMarker("BC.Hud");
+
         void Update()
         {
             // Scripts recompiled while playing (the editor reloads code mid-Play): the plain C# objects
@@ -1304,6 +1316,7 @@ namespace BrawlCircuit
             sfx.Tick(Time.unscaledDeltaTime); // (the crowd's ambience fading with the match)
             HandleHotkeys();
             Gfx.UpdateShadowDistance(cameraRig?.cam); // the sun's shadows reach just past the fighters, wherever the camera is
+            useGUILayout = mode == Mode.Error; // (the only screen laid out by GUILayout: every other was gone through twice a frame for it)
             float dt = Mathf.Min(Time.unscaledDeltaTime, 0.25f);
             float dtFrames = Mathf.Min(4, dt * 60);
             viewTime += dt;
@@ -1312,7 +1325,6 @@ namespace BrawlCircuit
 
             if (mode == Mode.Menu && ui.StartPressedOnPad()) RequestStart();
             if (mode == Mode.Menu) ui.RenderBackdrop(); // (the fighter select's background, into its texture)
-            else if (mode == Mode.Match && resultsShown) ui.RenderResultsBackdrop(); // (the same, behind the results' cards)
             TickStartFade();
             if (mode != Mode.Match || world == null) return;
             bool pauseToggled = AnyPausePressed() && world.phase != "gameover" && !(arena != null && arena.typing);
@@ -1381,7 +1393,7 @@ namespace BrawlCircuit
                     int n = 0;
                     while (acc >= TickDt && n < MaxTicksPerFrame)
                     {
-                        Tick(n == 0, n);
+                        using (SimMark.Auto()) Tick(n == 0, n);
                         acc -= TickDt;
                         n++;
                     }
@@ -1412,7 +1424,7 @@ namespace BrawlCircuit
                 if (InEntrance && !entered[i]) { view.Hide(); continue; }
                 view.entranceDrop = InEntrance && (i >= scripts.Length || scripts[i] == null) ? EntranceDrop(entranceT - enterAt[i], (float)GameData.Character(f.charId).height) : 0;
                 MeshyTestDrive(i, f, view); // TEMPORARY: the Meshy motion test (GameLoop.MeshyTest.cs)
-                view.Update(f, alpha, gameTime, viewFrames, partner);
+                using (FighterMark.Auto()) view.Update(f, alpha, gameTime, viewFrames, partner);
                 view.UpdateGhosts(world.frame, ghosts && FrameLab);
                 // XLR8: a blue streak behind him whenever he's moving fast
                 if (effects != null && f.IsActive && Math.Abs(f.vx) > 2.6 && (int)(gameTime * 60) % 3 == 0
@@ -1421,7 +1433,7 @@ namespace BrawlCircuit
             }
             if (contactShadows == null) contactShadows = new View.ContactShadows(viewRoot);
             contactShadows.Update(world, fighterViews);
-            projectilesView?.Update(world, alpha, gameTime, viewFrames);
+            using (ShotMark.Auto()) projectilesView?.Update(world, alpha, gameTime, viewFrames);
             bool lightsOut = false;
             // the finishing blow: the stage gives way to its burst (EffectsView.FinishBackdrop) until they launch
             bool finishing = finishShow > 0, stageOff = finishing || lightsOut;
@@ -1431,7 +1443,7 @@ namespace BrawlCircuit
                 cameraRig.cam.backgroundColor = stageOff ? Color.black : Mats.Hex(world.Stage.sky);
             }
             UpdateBreakerScene(alpha, dt);
-            stageView.Update(viewTime, cameraRig.cam, world);
+            using (StageMark.Auto()) stageView.Update(viewTime, cameraRig.cam, world);
             if (effects.shakeRequest > 0)
             {
                 cameraRig.shake = Mathf.Max(cameraRig.shake, effects.shakeRequest);
@@ -1448,7 +1460,7 @@ namespace BrawlCircuit
                 cameraRig.Punch(effects.punchRequest);
                 effects.punchRequest = 0;
             }
-            effects.Update(viewFrames);
+            using (EffectMark.Auto()) effects.Update(viewFrames);
             launchDebug?.Draw(showDebug);
             combatDebug?.Draw(world, showDebug);
             // the stage's opening takes the camera while it plays; its mesa landing shakes it
@@ -1475,7 +1487,7 @@ namespace BrawlCircuit
 
         void OnGUI()
         {
-            ui?.Draw();
+            using (HudMark.Auto()) if (!Benchmark.hideHud) ui?.Draw();
             MeshyTestGUI(); // TEMPORARY: the Meshy motion test (GameLoop.MeshyTest.cs)
             DrawFade(); // over everything
         }

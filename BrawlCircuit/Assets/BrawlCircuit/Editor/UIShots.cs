@@ -1,0 +1,686 @@
+// =============================================================================
+// UIShots.cs - Brawl Circuit > UI Shots (Menu + Broadcast): plays the game and saves Game view pictures to Captures/UIShots of
+// the title, HOME (each button focused), and the match HUD on every network with two and four players, the fighters' gauges
+// set to the states that crowd the bars most. For looking at the UI after a change; see docs/ui-guide.md.
+//   Unity -projectPath <project> -executeMethod BrawlCircuit.EditorTools.UIShots.Run     (a window, not -batchmode; quits when done; -homeOnly: no matches;
+//   -resultsOnly: just the victory, placements and stats after a match; -customOnly, -pagesOnly, -modesOnly: CUSTOMIZE; SETTINGS and STATS; PLAY, ONLINE, TRAINING and button mapping;
+//   -surgeOnly: the Surge bars on the nameplates and the right trigger + A;
+//   -rulesOnly: the rules on the character select and ONLINE, changed with a made-up controller, then a match by them)
+// The player's saved setup is put back at the end.
+// =============================================================================
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Reflection;
+using BrawlCircuit.Sim;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+namespace BrawlCircuit.EditorTools
+{
+    public static class UIShots
+    {
+        const string Pending = "BrawlCircuit.UIShots.pending";
+        static string Dir => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Captures", "UIShots"));
+        static readonly string[] Keys = { "bc.setup", "bc.mode", "bc.stageFilter", "bc.randomOff", "bc.seatTags", "bc.hub.stats", "bc.cpuLevels", "bc.homeFighter" };
+
+        [MenuItem("Brawl Circuit/UI Shots (Menu + Broadcast)")]
+        static void Menu()
+        {
+            if (EditorApplication.isPlaying) { Debug.LogWarning("[UIShots] stop play mode first"); return; }
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            SessionState.SetString(Pending, "1");
+            EditorSceneManager.OpenScene("Assets/BrawlCircuit/Scenes/Main.unity", OpenSceneMode.Single);
+            EditorApplication.EnterPlaymode();
+        }
+
+        public static void Run() { SessionState.SetInt(Pending + ".quit", 1); Menu(); }
+
+        [InitializeOnLoadMethod]
+        static void Hook()
+        {
+            EditorApplication.playModeStateChanged += s =>
+            {
+                if (s != PlayModeStateChange.EnteredPlayMode || SessionState.GetString(Pending, "") == "") return;
+                SessionState.EraseString(Pending);
+                Application.runInBackground = true;
+                new GameObject("[UIShots]").AddComponent<Driver>();
+            };
+        }
+
+        class Driver : MonoBehaviour
+        {
+            const BindingFlags Any = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
+            readonly Dictionary<string, string> saved = new Dictionary<string, string>();
+            object ui;
+            GameLoop game;
+
+            void Start() => StartCoroutine(Guard(Go()));
+
+            // Runs `inner`; an exception is logged and ends the run (never a window left hanging).
+            IEnumerator Guard(IEnumerator inner)
+            {
+                var stack = new Stack<IEnumerator>();
+                stack.Push(inner);
+                while (stack.Count > 0)
+                {
+                    object cur;
+                    try
+                    {
+                        if (!stack.Peek().MoveNext()) { stack.Pop(); continue; }
+                        cur = stack.Peek().Current;
+                    }
+                    catch (Exception e) { Debug.LogError("[UIShots] " + e); break; }
+                    if (cur is IEnumerator sub) stack.Push(sub); else yield return cur;
+                }
+                foreach (var k in Keys) if (saved.TryGetValue(k, out var v)) PlayerPrefs.SetString(k, v); else PlayerPrefs.DeleteKey(k);
+                PlayerPrefs.Save();
+                Debug.Log("[UIShots] done");
+                if (SessionState.GetInt(Pending + ".quit", 0) == 1) EditorApplication.Exit(0); else EditorApplication.ExitPlaymode();
+            }
+
+            void Set(string field, object v) => ui.GetType().GetField(field, Any).SetValue(ui, v);
+            object ScreenOf(string name) => Enum.Parse(typeof(GameUI).GetNestedType("Screen", BindingFlags.NonPublic), name);
+            static WaitForSecondsRealtime Wait(float s) => new WaitForSecondsRealtime(s);
+
+            IEnumerator Shot(string name)
+            {
+                Directory.CreateDirectory(Dir);
+                ScreenCapture.CaptureScreenshot(Path.Combine(Dir, name + ".png"));
+                Debug.Log("[UIShots] " + name);
+                yield return Wait(0.25f);
+            }
+
+            IEnumerator Go()
+            {
+                foreach (var k in Keys) if (PlayerPrefs.HasKey(k)) saved[k] = PlayerPrefs.GetString(k);
+                yield return Wait(2);
+                game = FindAnyObjectByType<GameLoop>();
+                ui = game.GetType().GetField("ui", Any).GetValue(game);
+                yield return Wait(5);
+                if (Array.IndexOf(Environment.GetCommandLineArgs(), "-resultsOnly") >= 0)
+                {
+                    yield return Results("two", 0, "grudge", "kaiser");
+                    yield return Results("four", 2, "darwin", "kaiser", "duddud", "echo");
+                    yield return Results("none", -1, "kaiser", "echo", "grudge");
+                    yield return Results("team", 3, "grudge", "kaiser", "darwin", "echo");
+                    yield return Results("cup", 1, "duddud", "kaiser", "grudge"); // (with the others, every fighter holds the trophy and claps once)
+                    yield break;
+                }
+                bool pages = Array.IndexOf(Environment.GetCommandLineArgs(), "-pagesOnly") >= 0, custom = Array.IndexOf(Environment.GetCommandLineArgs(), "-customOnly") >= 0;
+                if (Array.IndexOf(Environment.GetCommandLineArgs(), "-modesOnly") >= 0) { yield return Modes(); yield break; }
+                if (Array.IndexOf(Environment.GetCommandLineArgs(), "-rulesOnly") >= 0)
+                {
+                    // (the player's own rules, put back however it ends)
+                    var keep = RulePresets.All.ConvertAll(x => x.Serialize());
+                    int on = RulePresets.CurrentIndex;
+                    string online = RulePresets.Online.Serialize();
+                    var pad = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Gamepad>();
+                    try { var run = Rules(pad); while (Flat(run, out var wait)) yield return wait; }
+                    finally
+                    {
+                        UnityEngine.InputSystem.InputSystem.RemoveDevice(pad);
+                        PlayerPrefs.SetString("bc.rulesOnline", online);
+                        RulePresets.All.Clear();
+                        foreach (var x in keep) RulePresets.All.Add(MatchRules.Parse(x));
+                        RulePresets.Pick(on);
+                        RulePresets.Load(3);
+                    }
+                    yield break;
+                }
+                if (Array.IndexOf(Environment.GetCommandLineArgs(), "-surgeOnly") >= 0)
+                {
+                    var pad = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Gamepad>();
+                    try { var run = Surge(pad); while (Flat(run, out var wait)) yield return wait; }
+                    finally { UnityEngine.InputSystem.InputSystem.RemoveDevice(pad); }
+                    yield break;
+                }
+                if (pages) yield return Pages();
+                if (custom) yield return Customize();
+                if (pages || custom) yield break;
+                yield return Shot("title");
+                Set("hubTitle", false);
+                Set("hubFocus", null);
+                Set("homeId", "darwin");
+                yield return Wait(2);
+                yield return Shot("home");
+                foreach (var id in new[] { "homeFighter" })
+                {
+                    Set("hubFocus", id);
+                    if (id == "homeFighter") Set("homeId", "grudge");
+                    yield return Wait(1.2f);
+                    yield return Shot("home_" + id);
+                }
+                Set("homeId", "echo");
+                yield return Wait(1.2f);
+                yield return Shot("home_echo");
+
+                foreach (var id in new[] { "local", "onlineMatch" })
+                {
+                    for (float t = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t < 0.6f;) // (held: a mouse left over the window would take it)
+                    {
+                        Set("hubMouse", false);
+                        Set("hubFocus", id);
+                        yield return null;
+                    }
+                    yield return Shot("home_" + id);
+                }
+                Moves();
+                if (Array.IndexOf(Environment.GetCommandLineArgs(), "-homeOnly") >= 0)
+                {
+                    foreach (var page in new[] { "HubPlay", "HubOnline", "HubCustom", "HubTraining", "HubStats", "HubSettings" })
+                    {
+                        ui.GetType().GetMethod("HubGo", Any).Invoke(ui, new[] { ScreenOf(page), 1 });
+                        yield return Wait(1.5f);
+                        yield return Shot("page_" + page);
+                    }
+                    yield break;
+                }
+                yield return Match("two", "grudge", "kaiser");
+                yield return Match("mixed", "darwin", "duddud", "echo");
+                yield return Match("team", "grudge", "kaiser", "darwin", "echo");
+                yield return Match("training", "duddud", "darwin");
+                yield return Match("four", "grudge", "kaiser", "duddud", "echo");
+            }
+
+            // Where each direction leads from every box on HOME, to the log: nothing may be out of a controller's reach.
+            void Moves()
+            {
+                var ids = new List<string>();
+                var items = new List<FocusNav.Item>();
+                foreach (var spot in (IEnumerable)ui.GetType().GetField("hubSpots", Any).GetValue(ui))
+                {
+                    var r = (Rect)spot.GetType().GetField("r").GetValue(spot);
+                    ids.Add((string)spot.GetType().GetField("id").GetValue(spot));
+                    items.Add(new FocusNav.Item(r.x, r.y, r.width, r.height));
+                }
+                var step = ui.GetType().GetMethod("PageStep", Any);
+                string To(int i, int x, int y) { int to = (int)step.Invoke(ui, new object[] { i, x, y, FocusNav.Step(items, i, x, y) }); return to < 0 ? "-" : ids[to]; }
+                for (int i = 0; i < ids.Count; i++) Debug.Log("[UIShots] from " + ids[i] + ": up " + To(i, 0, -1) + ", down " + To(i, 0, 1) + ", left " + To(i, -1, 0) + ", right " + To(i, 1, 0));
+            }
+
+            IEnumerator Match(string name, params string[] who)
+            {
+                game.players.Clear();
+                for (int i = 0; i < who.Length; i++)
+                    game.players.Add(new PlayerSetup { charId = who[i], control = i % 2 == 1 ? "cpu" : "kbA", team = i, cpuLevel = 1 });
+                game.teamBattle = name == "team";
+                game.training = name == "training";
+                if (game.teamBattle) for (int i = 0; i < 4; i++) game.players[i].team = i / 2;
+                game.StartMatch();
+                if (name == "two")
+                {
+                    for (float t = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t < 20 && ui.GetType().GetField("titleFor", Any).GetValue(ui) != game.world;) yield return null;
+                    yield return Wait(1.2f);
+                    yield return Shot("start");
+                } // (the stage's name plate, the entrances)
+                float t0 = Time.realtimeSinceStartup;
+                while ((game.world == null || game.world.phase != "playing" || game.world.fighters.Count != who.Length || game.world.phaseFrame < 90) && Time.realtimeSinceStartup - t0 < 45)
+                {
+                    if (game.InEntrance) game.GetType().GetMethod("SkipEntrances", Any).Invoke(game, null);
+                    yield return null;
+                }
+                for (int net = 0; net < 4; net++)
+                {
+                    if ((name == "team" && net != 2) || (name == "training" && net != 0) || (name == "mixed" && net != 1)) continue;
+                    Set("hudNetwork", net);
+                    Dress(game.world);
+                    yield return Wait(0.6f);
+                    yield return Shot("hud_" + name + "_" + new[] { "bcsn", "cage", "wac", "plain" }[net]);
+                }
+                game.QuitToMenu();
+                yield return Wait(1);
+            }
+
+            // The Surge bars on the nameplates (SUPERS): none, one, two and all filled, on each network; then the right trigger + A on a
+            // made-up controller, the best one played each time and only its bars gone; then four players.
+            IEnumerator Surge(UnityEngine.InputSystem.Gamepad pad)
+            {
+                IEnumerator Fight(params string[] who)
+                {
+                    game.players.Clear();
+                    for (int i = 0; i < who.Length; i++)
+                        game.players.Add(new PlayerSetup { charId = who[i], control = i == 0 ? "pad:" + pad.deviceId : i == 1 && who.Length == 2 ? "kbA" : "cpu", team = i, cpuLevel = 1 });
+                    game.teamBattle = game.training = false;
+                    game.StartMatch();
+                    float t0 = Time.realtimeSinceStartup;
+                    while ((game.world == null || game.world.phase != "playing" || game.world.fighters.Count != who.Length || game.world.phaseFrame < 90) && Time.realtimeSinceStartup - t0 < 45)
+                    {
+                        if (game.InEntrance) game.GetType().GetMethod("SkipEntrances", Any).Invoke(game, null);
+                        yield return null;
+                    }
+                    Debug.Log("[UIShots] standard rules: surge " + game.world.surge + ", supers " + game.world.supers);
+                    game.world.surge = game.world.supers = true;
+                }
+                double bar = SimWorld.SurgeBar;
+                yield return Fight("darwin", "echo");
+                var nets = new[] { "bcsn", "cage", "wac", "plain" };
+                for (int net = 0; net < 4; net++)
+                {
+                    Set("hudNetwork", net);
+                    game.world.fighters[0].surge = bar * new[] { 1.6, 2.4, 3, 0.6 }[net];
+                    game.world.fighters[1].surge = bar * new[] { 3, 1.3, 0.4, 2.2 }[net];
+                    yield return Wait(0.8f);
+                    yield return Shot("surge_two_" + nets[net]);
+                }
+                Set("hudNetwork", 0);
+                var f = game.world.fighters[0];
+                foreach (var (bars, want, left) in new[] { (1.2, "super1", 0), (2.2, "super2", 0), (3.0, GameData.Character("darwin").breaker.move, 0) })
+                {
+                    for (float t = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t < 12 && !(f.grounded && f.state == FState.IDLE);) yield return null;
+                    f.surge = bar * bars;
+                    yield return Wait(0.3f);
+                    var held = new UnityEngine.InputSystem.LowLevel.GamepadState { rightTrigger = 1 };
+                    UnityEngine.InputSystem.InputSystem.QueueStateEvent(pad, held);
+                    yield return Wait(0.05f);
+                    UnityEngine.InputSystem.InputSystem.QueueStateEvent(pad, held.WithButton(UnityEngine.InputSystem.LowLevel.GamepadButton.South));
+                    yield return Wait(0.12f);
+                    UnityEngine.InputSystem.InputSystem.QueueStateEvent(pad, new UnityEngine.InputSystem.LowLevel.GamepadState());
+                    string got = f.move;
+                    bool ok = got == want && game.world.SurgeBars(f) == left;
+                    if (ok) Debug.Log("[UIShots] ok: RT + A with " + bars + " bars: " + got); else Debug.LogWarning("[UIShots] WRONG: RT + A with " + bars + " bars: " + f.state + " " + got + ", " + game.world.SurgeBars(f) + " bars left");
+                    yield return Wait(0.3f);
+                    yield return Shot("surge_play_" + want);
+                }
+                game.QuitToMenu();
+                yield return Wait(1);
+                yield return Fight("grudge", "kaiser", "duddud", "kroakus");
+                for (int net = 0; net < 4; net += 2)
+                {
+                    Set("hudNetwork", net);
+                    for (int i = 0; i < 4; i++) game.world.fighters[i].surge = bar * new[] { 1.4, 3, 2.3, 0.7 }[i];
+                    yield return Wait(0.6f);
+                    yield return Shot("surge_four_" + nets[net]);
+                }
+                game.QuitToMenu();
+                yield return Wait(1);
+            }
+
+            // One step of a routine and the ones inside it.
+            readonly Stack<IEnumerator> flat = new Stack<IEnumerator>();
+            bool Flat(IEnumerator top, out object wait)
+            {
+                if (flat.Count == 0) flat.Push(top);
+                wait = null;
+                while (flat.Count > 0)
+                {
+                    if (!flat.Peek().MoveNext()) { flat.Pop(); continue; }
+                    if (flat.Peek().Current is IEnumerator sub) { flat.Push(sub); continue; }
+                    wait = flat.Peek().Current;
+                    return true;
+                }
+                return false;
+            }
+
+            // The rules by controller: RB opens them over the stage card, every row steps, B closes, A fights by them.
+            IEnumerator Rules(UnityEngine.InputSystem.Gamepad pad)
+            {
+                object Get(string f) => ui.GetType().GetField(f, Any).GetValue(ui);
+                IEnumerator Tap(UnityEngine.InputSystem.LowLevel.GamepadButton b)
+                {
+                    UnityEngine.InputSystem.InputSystem.QueueStateEvent(pad, new UnityEngine.InputSystem.LowLevel.GamepadState().WithButton(b));
+                    yield return Wait(0.08f);
+                    UnityEngine.InputSystem.InputSystem.QueueStateEvent(pad, new UnityEngine.InputSystem.LowLevel.GamepadState());
+                    yield return Wait(0.12f);
+                }
+                const UnityEngine.InputSystem.LowLevel.GamepadButton A = UnityEngine.InputSystem.LowLevel.GamepadButton.East, B = UnityEngine.InputSystem.LowLevel.GamepadButton.South, // (confirm and back, as the game lays them out)
+                   
+                    RB = UnityEngine.InputSystem.LowLevel.GamepadButton.RightShoulder, Up = UnityEngine.InputSystem.LowLevel.GamepadButton.DpadUp, Down = UnityEngine.InputSystem.LowLevel.GamepadButton.DpadDown,
+                    Left = UnityEngine.InputSystem.LowLevel.GamepadButton.DpadLeft, Right = UnityEngine.InputSystem.LowLevel.GamepadButton.DpadRight;
+                // (a warning: an error could pause the editor, and the run with it)
+                void Check(string what, bool ok) { if (ok) Debug.Log("[UIShots] ok: " + what); else Debug.LogWarning("[UIShots] WRONG: " + what + " (focus " + Get("hubFocus") + ", " + RulePresets.Current.Summary + ")"); }
+                void Ready() { var p = (PickFlow)Get("pick"); for (int s = 0; s < p.Count; s++) { p.seats[s].pick = p.slots[s] ?? p.slots[0]; p.seats[s].ready = true; } }
+                Set("hubTitle", false);
+                Set("hubLastPad", pad);
+                Set("hubLastKeys", false);
+                RulePresets.All.Clear();
+                RulePresets.All.Add(new MatchRules { name = "STANDARD", surge = false, meterMode = 0 });
+                RulePresets.Pick(0);
+
+                ui.GetType().GetMethod("OpenPick", Any).Invoke(ui, new[] { true, ScreenOf("HubTraining") });
+                yield return Wait(1.5f);
+                Ready();
+                yield return Wait(1);
+                yield return Tap(RB);
+                Check("training has no rules to open", !(bool)Get("pickRules"));
+                yield return Shot("rules_training");
+                ui.GetType().GetMethod("OpenPick", Any).Invoke(ui, new[] { false, ScreenOf("HubPlay") });
+                yield return Wait(1);
+                yield return Tap(RB);
+                Check("not before everyone is ready", !(bool)Get("pickRules"));
+                Ready();
+                yield return Wait(1);
+                yield return Shot("rules_card");
+                yield return Tap(RB);
+                Check("RB opens the rules", (bool)Get("pickRules"));
+                yield return Wait(0.4f);
+                yield return Shot("rules_open");
+                Moves();
+                var r = RulePresets.Current;
+                yield return Tap(Down); yield return Tap(Right); yield return Tap(Right);
+                Check("stocks 3 to 5", r.stocks == 5);
+                yield return Tap(Down); yield return Tap(Right);
+                Check("time limit 1:00", r.minutes == 1);
+                yield return Tap(Down); yield return Tap(A);
+                Check("surge on with A", r.surge);
+                yield return Tap(Down); yield return Tap(Right);
+                Check("surge fast", r.surgeSpeed == 2);
+                yield return Tap(Down); yield return Tap(Right);
+                Check("supers", r.meterMode == 1);
+                yield return Tap(Down); yield return Tap(Right);
+                Check("launch 1.1x", r.launchTenths == 11);
+                yield return Wait(0.4f);
+                yield return Shot("rules_changed");
+                yield return Tap(B);
+                Check("B closes the rules, still ready", !(bool)Get("pickRules") && ((PickFlow)Get("pick")).AllReady);
+                Set("pickRulesClick", true); // (the stage card's RULES, by the mouse)
+                yield return Wait(0.2f);
+                Check("a click opens them too", (bool)Get("pickRules"));
+                yield return Tap(Up);
+                Check("up to RULE SET", (string)Get("hubFocus") == "ruSET");
+                Set("hubFocus", "ruNew");
+                yield return Tap(A);
+                Check("NEW SET", RulePresets.All.Count == 2 && RulePresets.CurrentIndex == 1);
+                Set("hubFocus", "ruDelete");
+                yield return Tap(A);
+                Check("DELETE SET asks first", RulePresets.All.Count == 2);
+                yield return Shot("rules_delete");
+                yield return Tap(A);
+                Check("DELETE SET", RulePresets.All.Count == 1);
+                Set("hubFocus", "ruNew");
+                yield return Tap(Right);
+                Check("NEW SET right to DONE", (string)Get("hubFocus") == "ruDone");
+                Set("hubFocus", "ruBATTLE");
+                yield return Tap(A);
+                yield return Wait(0.4f);
+                Check("a time battle, 1:00 up to 3:00", r.timed && r.minutes == 3);
+                yield return Shot("rules_time");
+                yield return Tap(A);
+                yield return Tap(Down); yield return Tap(Down); yield return Tap(Right);
+                Set("hubFocus", "ruDone");
+                yield return Tap(A);
+                Check("DONE closes, no match started", !(bool)Get("pickRules") && (float)Get("vsAt") < 0);
+                ui.GetType().GetMethod("PickAdd", Any).Invoke(ui, null);
+                ui.GetType().GetMethod("PickAdd", Any).Invoke(ui, null);
+                Ready();
+                yield return Wait(1);
+                yield return Shot("rules_card_four");
+                yield return Tap(A);
+                float t0 = Time.realtimeSinceStartup;
+                while (game.world == null && Time.realtimeSinceStartup - t0 < 40) yield return null;
+                yield return Wait(1);
+                var w = game.world;
+                Check("the match: 5 stocks each, 1:00, surge", w != null && w.fighters.TrueForAll(f => f.stocks == 5) && game.Rules.TimeLimitSeconds == 60 && game.Rules.surge);
+                game.QuitToMenu();
+                yield return Wait(2);
+
+                ui.GetType().GetMethod("HubGo", Any).Invoke(ui, new[] { ScreenOf("HubOnline"), 1 });
+                Set("onlineTab", 0);
+                yield return Wait(1.2f);
+                Set("hubFocus", "online0");
+                yield return Wait(0.3f);
+                yield return Shot("online_find");
+                Moves();
+                yield return Tap(Up); yield return Tap(Right);
+                Check("the PREFERRED RULES tab opens", (int)Get("onlineTab") == 1);
+                yield return Tap(Down); yield return Tap(Down); yield return Tap(Right);
+                Check("online stocks 4, local ones left alone", RulePresets.Online.stocks == 4 && r.stocks == 5);
+                yield return Wait(0.4f);
+                yield return Shot("online_rules");
+                Moves();
+                RulePresets.Load(3);
+                Check("kept after a restart", RulePresets.Online.stocks == 4);
+                Set("hubFocus", "ruReset");
+                yield return Tap(A);
+                Check("RESET", RulePresets.Online.stocks == 3);
+            }
+
+            // PLAY, ONLINE, TRAINING, then button mapping with a made-up controller and name (both gone again at the end).
+            IEnumerator Modes()
+            {
+                object Get(string f) => ui.GetType().GetField(f, Any).GetValue(ui);
+                IEnumerator On(string focus, float wait, string press = null)
+                {
+                    if (press != null) Set("hubPress", press);
+                    for (float t = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t < wait;) { Set("hubMouse", false); Set("hubLastInput", 1); if (focus != null) Set("hubFocus", focus); yield return null; }
+                }
+                Set("hubTitle", false);
+                Set("homeId", "grudge");
+                foreach (var (page, focus) in new[] { ("HubPlay", "brawl"), ("HubOnline", "online1"), ("HubTraining", "homerun") })
+                {
+                    ui.GetType().GetMethod("HubGo", Any).Invoke(ui, new[] { ScreenOf(page), 1 });
+                    yield return On(focus, 1.6f);
+                    yield return Shot("mode_" + page);
+                    Moves();
+                }
+                ui.GetType().GetMethod("HubGo", Any).Invoke(ui, new[] { ScreenOf("HubSettings"), 1 });
+                var pad = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Gamepad>();
+                yield return On(null, 0.3f);
+                ui.GetType().GetMethod("OpenControls", Any).Invoke(ui, new[] { ScreenOf("HubSettings") });
+                yield return On("ml0", 0.6f);
+                yield return Shot("map_keyboard");
+                Moves();
+                int pads = BrawlCircuit.GameInput.Controllers.Pads().Count; // (the made-up one is the last)
+                for (int i = 0; i < pads - 1; i++)
+                {
+                    yield return On("ml" + (i + 1), 0.5f);
+                    yield return Shot("map_real" + i);
+                    Moves();
+                }
+                yield return On("ml" + pads, 0.4f);
+                yield return On("mapbuttonNorth", 0.4f);
+                yield return Shot("map_pad");
+                Moves();
+                yield return On(null, 0.5f, "mapbuttonNorth");
+                yield return Shot("map_jobs");
+                Moves();
+                Set("popupPath", null);
+                BrawlCircuit.GameInput.Controllers.SaveMap(pad, BrawlCircuit.GameInput.Controllers.Standard.Clone());
+                yield return On("reset", 0.3f);
+                yield return On(null, 0.4f, "reset");
+                Debug.Log("[UIShots] from reset: its own buttons gone " + !BrawlCircuit.GameInput.Controllers.HasCustomMap(pad) + ", still open " + ((int)Get("controlsDevice") == pad.deviceId) + ", focus " + Get("hubFocus"));
+                var name = new BrawlCircuit.GameInput.ControlPreset { name = "UI SHOTS", map = BrawlCircuit.GameInput.Controllers.Standard.Clone() };
+                BrawlCircuit.GameInput.ControlPresets.All.Add(name);
+                yield return On("ml" + (BrawlCircuit.GameInput.ControlPresets.All.Count + pads), 0.4f);
+                Debug.Log("[UIShots] from list opens " + ((BrawlCircuit.GameInput.ControlPreset)Get("controlsPreset"))?.name);
+                yield return On("opt1", 0.4f, "opt1");
+                yield return On(null, 0.2f, "mapbuttonNorth");
+                yield return On(null, 0.3f, "job4");
+                Debug.Log("[UIShots] from name: right stick " + name.rightStick + " (2), Y does " + name.map.ActionOf("buttonNorth") + " (4), list closed " + (Get("popupPath") == null) + ", focus " + Get("hubFocus"));
+                yield return On("opt1", 0.4f);
+                yield return Shot("map_name");
+                Moves();
+                yield return On("rename", 0.5f, "rename");
+                yield return Shot("map_typing");
+                var typing = Get("mapName");
+                typing.GetType().GetField("typing").SetValue(typing, false);
+                yield return On("delete", 0.3f, "delete");
+                yield return Shot("map_delete");
+                yield return On(null, 0.4f, "delete");
+                Debug.Log("[UIShots] from delete: gone " + !BrawlCircuit.GameInput.ControlPresets.All.Contains(name) + ", focus " + Get("hubFocus"));
+                BrawlCircuit.GameInput.ControlPresets.All.Remove(name);
+                BrawlCircuit.GameInput.ControlPresets.Save();
+                UnityEngine.InputSystem.InputSystem.RemoveDevice(pad);
+                yield return On(null, 0.4f);
+                ui.GetType().GetMethod("HubBack", Any).Invoke(ui, null);
+                ui.GetType().GetMethod("HubBack", Any).Invoke(ui, null);
+                Debug.Log("[UIShots] from back: on " + Get("screen"));
+                // the character select's names, whose typing is shared with RENAME
+                ui.GetType().GetMethod("OpenPick", Any).Invoke(ui, new[] { false, ScreenOf("HubPlay") });
+                yield return Wait(1.5f);
+                var menu = ((Array)Get("tagMenus")).GetValue(0);
+                foreach (var f in new[] { "open", "typing" }) menu.GetType().GetField(f).SetValue(menu, true);
+                yield return Wait(0.4f);
+                yield return Shot("map_select");
+            }
+
+            // SETTINGS and STATS: each tab, a volume stepped (and put back), no matches and made-up ones (never saved).
+            IEnumerator Pages()
+            {
+                object Get(string f) => ui.GetType().GetField(f, Any).GetValue(ui);
+                IEnumerator On(string focus, float wait)
+                {
+                    for (float t = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t < wait;) { Set("hubMouse", false); Set("hubFocus", focus); yield return null; }
+                }
+                Set("hubTitle", false);
+                Set("homeId", "kaiser");
+                ui.GetType().GetMethod("HubGo", Any).Invoke(ui, new[] { ScreenOf("HubSettings"), 1 });
+                yield return On("tab0", 2);
+                yield return Shot("set_display");
+                Moves();
+                bool calm = game.reducedMotion;
+                Set("hubPress", "calm");
+                yield return On("calm", 0.3f);
+                Debug.Log("[UIShots] from reduced motion " + calm + " to " + game.reducedMotion);
+                game.SetReducedMotion(calm);
+                yield return On("tab1", 0.4f);
+                yield return On("gfx0", 0.5f);
+                yield return Shot("set_quality");
+                Moves();
+                yield return On("tab2", 0.4f);
+                float was = game.crowdVolume;
+                Set("hubSide", was > 0.5f ? -1 : 1);
+                Set("hubSideId", "vol4");
+                yield return On("vol4", 0.5f);
+                Debug.Log("[UIShots] from crowd volume " + was + " to " + game.crowdVolume + ", kept as " + PlayerPrefs.GetFloat("bc.crowdVolume", -1));
+                yield return Shot("set_audio");
+                game.crowdVolume = was;
+                game.ApplySound();
+                yield return On("tab3", 0.5f);
+                yield return On("mapping", 0.4f);
+                yield return Shot("set_controls");
+                Moves();
+                var hs = ui.GetType().GetField("hubStats", Any);
+                var kept = Get("hubStats");
+                hs.SetValue(ui, JsonUtility.FromJson("{}", hs.FieldType));
+                ui.GetType().GetMethod("HubGo", Any).Invoke(ui, new[] { ScreenOf("HubStats"), 1 });
+                yield return On("stab0", 1.5f);
+                yield return Shot("stats_none");
+                string M(string mode, string who, bool win, int kos) => "{\"mode\":\"" + mode + "\",\"fighter\":\"" + who + "\",\"win\":" + (win ? "true" : "false") + ",\"kos\":" + kos + "}";
+                hs.SetValue(ui, JsonUtility.FromJson("{\"matches\":[" + string.Join(",", M("BRAWL", "grudge", true, 3), M("BRAWL", "darwin", false, 1), M("TRAINING", "echo", true, 4),
+                    M("BRAWL", "grudge", true, 3), M("BRAWL", "duddud", false, 0), M("BRAWL", "kaiser", true, 12), M("BRAWL", "grudge", false, 2), M("TRAINING", "echo", true, 5)) + "]}", hs.FieldType));
+                yield return On("stab0", 2);
+                yield return Shot("stats_all");
+                Moves();
+                yield return On("stab2", 2);
+                yield return Shot("stats_training");
+                hs.SetValue(ui, kept);
+            }
+
+            // CUSTOMIZE: each tab, an emote part way through, a changed profile, and where the stick leads.
+            IEnumerator Customize()
+            {
+                Set("hubTitle", false);
+                Set("customId", "darwin");
+                ui.GetType().GetMethod("HubGo", Any).Invoke(ui, new[] { ScreenOf("HubCustom"), 1 });
+                yield return Wait(2);
+                yield return Shot("cust_skins");
+                Moves();
+                IEnumerator On(string who, string focus, float wait)
+                {
+                    if (who != null) { Set("customId", who); yield return Wait(1.4f); }
+                    for (float t = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t < wait;) { Set("hubMouse", false); Set("hubFocus", focus); yield return null; }
+                }
+                yield return On("echo", "ctab2", 0.5f);
+                yield return On(null, "emote1", 0.3f);
+                Set("hubPress", "emote1");
+                yield return On(null, "emote1", 0.7f);
+                yield return Shot("cust_emotes");
+                Moves();
+                yield return On("grudge", "ctab3", 0.5f);
+                yield return Shot("cust_profile");
+                Moves();
+                yield return On(null, "prof1", 0.3f);
+                ((int[])ui.GetType().GetField("profPending", Any).GetValue(ui))[1] = 4;
+                yield return On(null, "apply", 0.5f);
+                yield return Shot("cust_apply");
+                yield return On("duddud", "skin0", 0.5f);
+                Set("custTab", 0);
+                yield return On(null, "skin0", 0.4f);
+                yield return Shot("cust_koko");
+                // (no fighter has colours yet: two stand-ins, for this run only, to see the tab)
+                var kp = BrawlCircuit.View.ModelLibrary.Profiles[GameData.Character("kaiser").modelProfile];
+                foreach (var pal in new[] { "Arctic", "Cobalt" }) kp.skins.Add(new BrawlCircuit.View.SkinProfile { name = pal });
+                yield return On("kaiser", "ctab1", 0.4f);
+                yield return On(null, "col0", 0.4f);
+                yield return Shot("cust_colors");
+                kp.skins.Clear();
+            }
+
+            // A match ended at once with port `win` the winner (-1: nobody): the victory as it lands and as it holds, the way across, the
+            // placements, the stats (with nobody's OK, then player 1's).
+            IEnumerator Results(string name, int win, params string[] who)
+            {
+                game.players.Clear();
+                for (int i = 0; i < who.Length; i++)
+                    game.players.Add(new PlayerSetup { charId = who[i], control = i % 2 == 1 ? "cpu" : "kbA", team = name == "team" ? i / 2 : i, cpuLevel = 1, tag = i == 2 ? "COOP" : "" });
+                game.teamBattle = name == "team";
+                game.training = false;
+                game.StartMatch();
+                float t0 = Time.realtimeSinceStartup;
+                while ((game.world == null || game.world.phase != "playing" || game.world.fighters.Count != who.Length) && Time.realtimeSinceStartup - t0 < 45)
+                {
+                    if (game.InEntrance) game.GetType().GetMethod("SkipEntrances", Any).Invoke(game, null);
+                    yield return null;
+                }
+                var w = game.world;
+                for (int i = 0; i < w.fighters.Count; i++)
+                {
+                    var s = w.fighters[i].stats;
+                    bool won = i == win;
+                    s.kos = won ? 3 : i; s.falls = won ? 1 : 3; s.selfDestructs = i == 1 ? 1 : 0;
+                    s.damageDealt = 312.4 - i * 41; s.damageTaken = 154.2 + i * 38; s.healing = i * 12.5; s.peakDamage = 141 + i * 9; s.launchDistance = 2210 - i * 300;
+                    s.groundFrames = 5400; s.airFrames = 2950; s.attacks = 84 + i * 7; s.attacksLanded = 41 - i * 3; s.grabs = 6; s.throws = 5; s.ledgeGrabs = 3; s.projectiles = i * 8;
+                    w.fighters[i].stocks = won ? 2 : 0;
+                    if (!won) w.fighters[i].outAt = 1000 + i * 100;
+                }
+                w.GetType().GetMethod("EndMatch", Any).Invoke(w, new object[] { win });
+                while (!game.resultsShown || game.resultsStage == null || !game.resultsStage.WinsShown) yield return null;
+                yield return Wait(0.12f);
+                yield return Shot("res_" + name + "_1call");
+                while (!game.resultsStage.Holding) yield return null;
+                yield return Wait(1);
+                yield return Shot("res_" + name + "_2hold");
+                Set("sweepAt", Time.unscaledTime);
+                yield return Wait(0.2f);
+                yield return Shot("res_" + name + "_3across");
+                yield return Wait(1.6f);
+                yield return Shot("res_" + name + "_4placed");
+                Set("resPrev", 2); Set("resPhase", 3); Set("resPhaseAt", Time.unscaledTime);
+                var ready = (bool[])ui.GetType().GetField("ready", Any).GetValue(ui);
+                for (int i = 0; i < ready.Length; i++) ready[i] = i % 2 == 1;
+                yield return Wait(1.6f);
+                yield return Shot("res_" + name + "_5stats");
+                ready[0] = true;
+                Set("resScroll", 4);
+                yield return Wait(0.4f);
+                yield return Shot("res_" + name + "_6ok");
+                game.QuitToMenu();
+                yield return Wait(0.6f);
+            }
+
+            // The crowded states: every gauge showing something.
+            static void Dress(SimWorld w)
+            {
+                w.surge = true;
+                double[] pct = { 117, 65, 38, 91 };
+                double[] surge = { 84, 52, 100, 18 };
+                for (int i = 0; i < w.fighters.Count; i++)
+                {
+                    var f = w.fighters[i];
+                    f.percent = pct[i];
+                    f.surge = surge[i];
+                    f.stocks = 3 - i % 2;
+                    f.honey = 58;
+                    f.attitude = 400;
+                    f.gauntletR = 4;
+                    f.eureka = 2;
+                    if (f.charId == "kaiser" || (f.charId == "duddud" && w.fighters.Count == 4)) f.recon = true;
+                    if (f.charId == "kaiser") { f.droneLeft = 360; f.droneLevel = 1; w.fighters[0].markTimer = 400; w.fighters[0].markBy = f.port; }
+                }
+            }
+        }
+    }
+}

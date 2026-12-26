@@ -9,6 +9,11 @@
     "background": "Assets/BrawlCircuit/UI/Fighter_Select/Backgrounds/koko_background.png",
     "suggested_menu_room": "Robotics garage"
   },
+  "Echo": {
+    "portrait_directory": "Assets/BrawlCircuit/UI/Portraits/Echo",
+    "background": "Assets/BrawlCircuit/UI/Fighter_Select/Backgrounds/echo_background.png",
+    "suggested_menu_room": "Stealth dojo"
+  },
   "Croakus": {
     "portrait_directory": "Assets/BrawlCircuit/UI/Portraits/Croakus",
     "background": "Assets/BrawlCircuit/UI/Fighter_Select/Backgrounds/croakus_background.png",

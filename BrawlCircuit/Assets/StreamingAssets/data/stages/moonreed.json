@@ -1,7 +1,7 @@
 {
   "id": "moonreed",
   "name": "Moonreed Sanctuary",
-  "description": "A moonlit marsh shrine on a stone raft, its upper decks raised on bamboo stems.",
+  "description": "Festival night at the marsh shrine: lantern boats among the reeds, families on the steps and the shore, a full moon over it all.",
   "thumb": "moonreed",
   "solids": [
     {
@@ -89,31 +89,186 @@
     "platform": 11561530
   },
   "scenery": {
+    "_about": "Built in code (tools/stages/places/moonreed.py): sculpted and painted like the arena, the deck and platforms at the gameplay sizes, a themed crowd sitting all round (backdrops/crowd/moonreed-a..c.png, crowd.py).",
     "model": "moonreed",
     "ownPlatforms": true,
     "far": 3000,
     "toon": 0,
-    "shade": 0.55,
-    "mist": "#2e7f8c",
+    "shade": 0.8,
+    "materialDetail": 1.0,
+    "compressTextures": true,
+    "mist": "#6e94a0",
     "mistY": [
-      -200,
-      -420
+      -255.0,
+      -475.0
     ],
     "haze": [
-      260,
-      1800,
-      0.25
+      420,
+      1700,
+      0.18
     ],
     "sky": {
       "file": "moonreed_backdrop",
       "cover": true,
-      "z": 1400
-    }
+      "z": 2500
+    },
+    "crowd": {
+      "sheet": "moonreed-{0}.png",
+      "spec": "seated.json"
+    },
+    "receiveShadows": [
+      "MainDeck",
+      "Platform"
+    ],
+    "castShadows": [
+      "Platform",
+      "MainDeck"
+    ],
+    "glassAlpha": 0.4,
+    "tint": [
+      0.76,
+      0.78,
+      0.82
+    ],
+    "sway": {
+      "amp": 5,
+      "y": [
+        -215,
+        130
+      ],
+      "grass": 2
+    },
+    "gusts": 0.5,
+    "petals": {
+      "rise": true,
+      "rate": 5,
+      "color": "#d8ff8a",
+      "from": [
+        -420,
+        420,
+        -200,
+        40,
+        60,
+        460
+      ]
+    },
+    "shooting": {
+      "z": 1900,
+      "every": [
+        8,
+        18
+      ]
+    },
+    "lights": [
+      {
+        "prefix": "glow_fly",
+        "mode": "pulse",
+        "dim": 0.2,
+        "speed": 1.6
+      },
+      {
+        "prefix": "glow_rose",
+        "mode": "pulse",
+        "dim": 0.75,
+        "speed": 2.0
+      }
+    ]
   },
-  "grade": {
-    "saturation": 1.05,
-    "bloom": 0.5,
-    "bloomThreshold": 0.8,
-    "vignette": 0.1
+  "look": {
+    "key": {
+      "color": "#ffeac0",
+      "intensity": 0.98,
+      "pitch": 50,
+      "yaw": 24
+    },
+    "fill": {
+      "color": "#7ab8ff",
+      "intensity": 0.3,
+      "dir": [
+        -0.7,
+        0.2,
+        -0.6
+      ]
+    },
+    "ambient": {
+      "sky": "#5e7c98",
+      "equator": "#48606e",
+      "ground": "#2c3a40"
+    },
+    "rim": {
+      "color": "#bfe4ff",
+      "amount": 1.0,
+      "side": -0.6
+    },
+    "shadows": {
+      "strength": 0.82,
+      "color": "#0c2440",
+      "tint": 0.5,
+      "contact": 0.75,
+      "contactSize": 1.05
+    },
+    "set": {
+      "shade": 0.88,
+      "gloss": 0.2
+    },
+    "fog": {
+      "color": "#7fa6b2",
+      "near": 440,
+      "far": 1500,
+      "amount": 0.38,
+      "heightTop": -150.0,
+      "heightBottom": -330.0,
+      "heightAmount": 0.5,
+      "glow": "#ffd890",
+      "glowY": 60.0,
+      "glowWidth": 190,
+      "glowAmount": 0.08
+    },
+    "bloom": {
+      "threshold": 0.86,
+      "knee": 0.12,
+      "intensity": 0.56,
+      "tint": "#ffffff"
+    },
+    "grade": {
+      "contrast": 1.06,
+      "saturation": 1.05,
+      "warmth": 0.0,
+      "vignette": 0.13,
+      "shadows": "#0c2440",
+      "highlights": "#fff2e2",
+      "tone": 0.07,
+      "lift": [
+        0.0,
+        0.002,
+        0.008
+      ],
+      "gamma": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "gain": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "back": {
+      "near": 90,
+      "far": 320,
+      "saturation": 0.82,
+      "contrast": 0.74,
+      "dim": 0.85,
+      "tone": "#4c7a80",
+      "crowd": 0.82,
+      "soft": 0.7,
+      "sky": 0.9
+    },
+    "bounce": {
+      "color": "#9cb0b4",
+      "amount": 0.4,
+      "height": 40
+    }
   }
 }

@@ -76,13 +76,13 @@ namespace BrawlCircuit.Sim
         }
     }
 
-    // The character select's rules, with no drawing: two seats (P1, P2), a 4 x 3 grid where only filled slots can be
+    // The character select's rules, with no drawing: two to four seats (Add / Remove), a 4 x 3 grid where only filled slots can be
     // focused, each seat's focus independent of its pick, A to pick then A again to be ready, B to step back (unready,
-    // then unpick, then leave). Seat 2 is a CPU until a second player joins; once P1 is ready, P1's input picks for the CPU.
-    // Both seats may pick the same fighter. Runtime/UI/GameUI.HubSelect.cs draws it; Tests/Editor/MenuNavChecks.cs checks it.
+    // then unpick, then leave). Every seat but P1's is a CPU until a player joins it; once P1 is ready, P1's input picks for the CPUs, one after another.
+    // Seats may pick the same fighter. Runtime/UI/GameUI.HubSelect.cs draws it; Tests/Editor/MenuNavChecks.cs checks it.
     public sealed class PickFlow
     {
-        public const int Cols = 4, Rows = 3, Slots = Cols * Rows;
+        public const int Cols = 4, Rows = 3, Slots = Cols * Rows, MaxSeats = 4;
 
         public sealed class Seat
         {
@@ -95,7 +95,8 @@ namespace BrawlCircuit.Sim
         public enum Out { None, Moved, Picked, Readied, Unreadied, Unpicked, Leave, Blocked, Start }
 
         public readonly string[] slots = new string[Slots];
-        public readonly Seat[] seats = { new Seat { cpu = false }, new Seat() };
+        public readonly Seat[] seats = { new Seat { cpu = false }, new Seat(), new Seat(), new Seat() };
+        public int Count { get; private set; } = 2; // the seats in play: seats[0 .. Count - 1]
 
         public PickFlow(IList<string> roster)
         {
@@ -123,22 +124,53 @@ namespace BrawlCircuit.Sim
                 seats[s].ready = false;
                 seats[s].focus = first;
             }
-            if (Slots > 1 && slots[1] != null) seats[1].focus = 1;
+            for (int s = 1; s < seats.Length; s++) if (slots[s] != null) seats[s].focus = s;
+        }
+
+        // One more seat (a CPU, nothing picked): its number, or -1 with every seat taken.
+        public int Add()
+        {
+            if (Count >= MaxSeats) return -1;
+            var s = seats[Count];
+            s.cpu = true;
+            s.pick = null;
+            s.ready = false;
+            s.focus = slots[Count] != null ? Count : Math.Max(0, FocusNav.FirstFilled(Filled));
+            return Count++;
+        }
+
+        // Seat `seat` goes and the ones after it move up. Never P1's, and never below two.
+        public bool Remove(int seat)
+        {
+            if (Count <= 2 || seat < 1 || seat >= Count) return false;
+            var gone = seats[seat];
+            for (int s = seat; s < MaxSeats - 1; s++) seats[s] = seats[s + 1];
+            seats[MaxSeats - 1] = gone;
+            Count--;
+            return true;
         }
 
         public bool AllReady
         {
             get
             {
-                foreach (var s in seats) if (s.pick == null || !s.ready) return false;
+                for (int s = 0; s < Count; s++) if (seats[s].pick == null || !seats[s].ready) return false;
                 return true;
             }
         }
 
-        // The seat a human's input drives: their own, or the CPU's once they're ready and it isn't.
+        // The seat a human's input drives: their own; for a ready P1 the first CPU still to pick for, else the last CPU.
         public int Active(int human)
         {
-            return human == 0 && seats[0].ready && seats[1].cpu ? 1 : human;
+            if (human != 0 || !seats[0].ready) return human;
+            int last = 0;
+            for (int s = 1; s < Count; s++)
+            {
+                if (!seats[s].cpu) continue;
+                if (!seats[s].ready) return s;
+                last = s;
+            }
+            return last;
         }
 
         public Out Move(int seat, int dx, int dy)
@@ -173,8 +205,10 @@ namespace BrawlCircuit.Sim
             var s = seats[seat];
             if (s.cpu && seat > 0)
             {
-                // the CPU's picker: unpick it, else hand back to P1 unready
+                // the CPU's picker: unpick it, else the CPU before it, else hand back to P1 unready
                 if (s.pick != null) { s.pick = null; s.ready = false; return Out.Unpicked; }
+                for (int p = seat - 1; p > 0; p--)
+                    if (seats[p].cpu) { seats[p].pick = null; seats[p].ready = false; return Out.Unpicked; }
                 seats[0].ready = false;
                 return Out.Unreadied;
             }
@@ -183,7 +217,7 @@ namespace BrawlCircuit.Sim
             return Out.Leave;
         }
 
-        // A second player joins seat 2 (it stops being a CPU and starts over).
+        // A player joins a CPU's seat (it stops being a CPU and starts over).
         public void Join(int seat)
         {
             var s = seats[seat];
@@ -193,7 +227,7 @@ namespace BrawlCircuit.Sim
             s.ready = false;
         }
 
-        // The second player leaves: seat 2 is a CPU again.
+        // A player leaves: their seat is a CPU again.
         public void Drop(int seat)
         {
             if (seat == 0) return;

@@ -48,6 +48,27 @@ namespace BrawlCircuit.View
             return a;
         }
 
+        // The models these fighters' effects show, read as the match is set up (each took 10..30 ms on the frame it first appeared).
+        public static void PreloadModels(List<string> fighters)
+        {
+            Prop3D("shockwave_ring", true);
+            Prop3D("smoke_puff_cluster", true);
+            foreach (var n in RockNames) Prop3D(n, false);
+            if (fighters.Contains("darwin"))
+            {
+                foreach (var n in new[] { "psy_barrier_dome", "psy_barrier_sphere", "psy_energy_orb", "brain_glow_shell", "psy_hand_grip" }) Prop3D(n, true);
+                PsyFistModel();
+            }
+            if (fighters.Contains("duddud"))
+            {
+                Prop3D("energy_bullet", true);
+                Prop3D("muzzle_flash_cone", true);
+                CanisterModel();
+            }
+            if (fighters.Contains("kaiser")) foreach (var n in new[] { "kaiser_drone", "kaiser_drone_armed" }) ModelLibrary.Get("assets/models/props/" + n + ".glb");
+            if (fighters.Contains("grudge")) ModelLibrary.Get("assets/models/props/grudge_bee.glb");
+        }
+
         // An instance of a prop as a live effect, its largest side `size` stage units. Glow props get one tinted material of
         // their own (faded through fx.mat); opaque ones a copy of their first material, so the effect can own and free it.
         Fx PropFx(string name, bool glow, Color tint, float size, float life, out float scale, bool additive = true)

@@ -428,7 +428,8 @@ def build(src, dst, V):
             grin[len(q) + i:len(q) + j] = True
     fade = np.concatenate([np.ones(len(q)), np.clip(np.abs(Is), 0, 1)])
     D = {}
-    act = np.nonzero((softA | grin) & (Q[:, 1] < V.FRONT))[0]
+    cling = ownI & bool(getattr(V, 'CLING', False))                                         # (see `inner`)
+    act = np.nonzero((softA | grin | cling) & (Q[:, 1] < V.FRONT + .16 * cling))[0]
     P = Q[act]
     ax, sg = np.abs(P[:, 0]), np.where(P[:, 0] < 0, -1.0, 1.0)
     uu, zz, oo = ln.near(P)
@@ -449,8 +450,11 @@ def build(src, dst, V):
     up, lo = np.maximum(0, np.sign(sd)), np.maximum(0, -np.sign(sd))
     dz = P[:, 2] - zz
     cor = np.where((sg > 0)[:, None], ln.p[-1], ln.p[0])
-    gc = np.exp(-(((P - cor) / (V.CORNER * a)) ** 2).sum(1))
-    front = smooth(ln.p[[0, -1], 1].max() + .35 * a, ln.p[[0, -1], 1].max() - .05 * a, P[:, 1])
+    # (V.CLING: the gums behind the lips go exactly as the lips in front of them do, or a wide mouth's show at its corners)
+    inner = (act >= len(q)) & bool(getattr(V, 'CLING', False))
+    Pf = np.where(inner[:, None], np.stack([P[:, 0], np.minimum(P[:, 1], cor[:, 1]), P[:, 2]], 1), P)
+    gc = np.exp(-(((Pf - cor) / (V.CORNER * a)) ** 2).sum(1))
+    front = smooth(ln.p[[0, -1], 1].max() + .35 * a, ln.p[[0, -1], 1].max() - .05 * a, Pf[:, 1])
     m = V.LIP * a
     D['smile'] = gc[:, None] * v3(sg * .30 * m, .20 * m, .85 * m)
     mid = np.sin(np.pi * np.clip(uu, 0, 1))                                                 # 1 in the middle of the mouth, 0 at its corners
@@ -470,7 +474,7 @@ def build(src, dst, V):
     for n, d in D.items():
         g = grin[act]
         if n in ('smile', 'frown', 'narrow'):
-            d = np.where(g[:, None], d * A(1, 1, .8), d * fade[act][:, None])
+            d = np.where(g[:, None], d * A(1, 1, .8), d * np.where(inner, 1, fade[act])[:, None])
         else:
             d = np.where(g[:, None], 0, d * fade[act][:, None])
         d = d * (1 - nose[:, None]) + nose[:, None] * v3(0, 0, {'lipUp': .30, 'shut': -.10, 'browDown': -.10, 'browUp': .12, 'browSad': .10}.get(n, 0) * m)

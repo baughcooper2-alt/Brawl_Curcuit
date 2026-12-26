@@ -18,10 +18,11 @@ HINGE = (0, -.235, .480)
 SLOPE, HANG, CHIN, FRONT = .55, .46, .110, -.20
 CHIN_SOFT, GIVES = .95, ('belly', 'neck', 'chest', 'cheek.l', 'cheek.r')
 OLD_LIDS = []
-LIDS = dict(tilt=-.10, start=104, low_start=74, low_tilt=.04, yaw=32)
+LIDS = dict(tilt=-.10, start=104, low_start=74, low_tilt=.04, yaw=32, r=1.055)
 GAZE, IRIS = tuple(EYE + EYE_R * unit(A(*_G))), .76
 BROW, BROW_FALL, BROW_K = [tuple(EYE + EYE_R * 1.06 * unit(A(np.sin(np.radians(a)) + .18, -.62, np.cos(np.radians(a))))) for a in (-68, -36, -4, 30, 60)], .60, .55   # (over the eye, inner end first)
 CORNER, LIP, OPEN = .30, .085, .006
+CLING = True
 C = A(0, -.250, .480)
 TEETH = []
 NOSE = (0, -.9, .60), (.02, .02, .02)                                    # (none)

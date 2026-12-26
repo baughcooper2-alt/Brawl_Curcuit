@@ -81,3 +81,6 @@ Always a little too happy. Big eyes do most of the work, the teeth show in every
 ## Feedback
 - 2026-12-25, the owner, on the first model: "make his eyes bigger so he looks cuter he looks a little odd". Eyes made larger; keep them the biggest thing on his face.
 - 2026-12-25, the owner: "i also think his mouth should be bigger and more teeth". Mouth widened, 28 small sharp teeth.
+- 2026-12-25, found while making the preview: his lids stopped halfway (asleep, he looked smug) and gums showed past the corners of his mouth when hurt.
+  Lids now shut fully (`lidU` 140, `lidD` 48 in `FighterView.Face.cs`) and `CLING` in `visage.py` keeps the gums behind the lips. Look at new expressions
+  close up in the game, not only in Blender.

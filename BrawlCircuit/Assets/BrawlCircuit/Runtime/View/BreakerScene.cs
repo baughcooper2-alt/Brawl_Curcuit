@@ -290,7 +290,7 @@ namespace BrawlCircuit.View
             float C(string k, float fb) => VictoryData.Eval(keys, k, s, fb);
             var pos = new Vector3(C("x", 0), C("y", 0.6f), C("z", -3)) * H;
             var at = new Vector3(C("tx", 0), C("ty", 0.5f), C("tz", 0)) * H;
-            float shake = seq != null ? seq.Shake(s) : 0;
+            float shake = seq != null ? seq.Shake(seq.Real) : 0;
             if (shake > 0)
                 pos += new Vector3(Mathf.PerlinNoise(time * 30, 0.3f) - 0.5f, Mathf.PerlinNoise(0.7f, time * 30) - 0.5f, 0) * 2 * shake * H * 0.04f;
             float hand = C("hand", 0) * (reducedMotion ? 0.2f : 1), step = C("step", 0) * (reducedMotion ? 0.2f : 1);
@@ -314,11 +314,28 @@ namespace BrawlCircuit.View
             cam.fieldOfView = C("fov", 40);
         }
 
+        // Every blow stops the picture for a moment (longer the harder it is), and it catches up right after.
+        float Held(float s)
+        {
+            if (def == null) return s;
+            foreach (var e in def.seq.events)
+            {
+                if (e.hit <= 0 || s < e.t) continue;
+                float hold = 0.04f + 0.09f * e.hit, after = s - e.t - hold;
+                if (after <= 0) return e.t;
+                const float Catch = 0.16f;
+                if (after < Catch) return e.t + after * (Catch + hold) / Catch;
+            }
+            return s;
+        }
+
         // s: seconds into the cutscene (the sim's clock); time, dt: the view's.
         public void Update(float s, float time, float dt)
         {
             float dtFrames = Mathf.Min(4, Mathf.Max(0, s - Mathf.Max(0, lastT)) * 60);
             lastT = s;
+            if (seq != null) seq.Real = s;
+            s = Held(s);
             seq?.Update(s, time, dt);
             PlaceSet(s);
             PlaceCamera(s, time);

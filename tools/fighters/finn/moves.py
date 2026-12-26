@@ -188,7 +188,7 @@ FINN = dict(
         wave=dict(ready=14, move='waveRide', out='waveOut', shot='wave', frames=74, min=8, air=10, speed=2.35, accel=0.10, jump=2.30, puddle=9),
         # the whirlpool draws everyone near toward it
         whirl=dict(move='super2', to=112, reach=62, high=34, pull=0.92, lift=0.05, puddle=26, life=600, at=116, **{'from': 16})),
-    breaker=dict(name='THE BIG DEEP', pose={'move': 'tauntSide', 'from': 46, 'to': 74}, move='breaker', reach=50, scene='finn_sea', sceneFrames=480, sceneHits=[dict(f=f, dmg=d) for f, d in ((110, 3), (190, 4), (250, 3), (310, 3), (392, 7))]),
+    breaker=dict(name='THE BIG DEEP', pose={'move': 'tauntSide', 'from': 46, 'to': 74}, move='breaker', reach=50, scene='finn_sea', sceneFrames=480, sceneHits=[dict(f=f, dmg=d) for f, d in ((110, 3), (190, 4), (250, 3), (276, 1), (292, 1), (310, 1), (392, 7))]),
     supers=dict(super1='super1', super2='super2', names=['BUBBLE BLITZ', 'WHIRLPOOL', 'THE BIG DEEP']),
     projectiles=P, moves=M)
 

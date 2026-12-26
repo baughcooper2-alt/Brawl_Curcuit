@@ -236,6 +236,7 @@ namespace BrawlCircuit.EditorTools
                     Set("customId", two[0]);
                     yield return Wait(4);
                     yield return Shot("with_custom");
+                    yield return Cutscene(two);
                     yield return Match("two", two);
                     yield return Results("with", 0, two);
                     yield return Results("cup", 0, two);
@@ -1284,6 +1285,29 @@ namespace BrawlCircuit.EditorTools
                 game.Rules.items = had;
                 game.Rules.hazards = danger;
                 game.SaveSetup();
+            }
+
+            // The first one's ultimate with a cutscene of its own: the one caught, their damage card climbing.
+            IEnumerator Cutscene(string[] two)
+            {
+                var spec = GameData.Character(two[0]).breaker;
+                if (spec == null || spec.scene == null) yield break;
+                game.players.Clear();
+                for (int i = 0; i < 2; i++) game.players.Add(new PlayerSetup { charId = two[i], control = i == 0 ? "kbA" : "kbB", team = i });
+                game.teamBattle = game.training = false;
+                game.StartMatch();
+                yield return Fighting(0.5f);
+                var w = game.world;
+                w.StartScene(w.fighters[0], w.fighters[1]);
+                for (int k = 0; k < spec.sceneHits.Count; k += 2)
+                {
+                    while (w.breakerBy >= 0 && w.breakerFrame < spec.sceneHits[k].f + 4) yield return null;
+                    Time.timeScale = 0;
+                    yield return Shot("with_scene_" + k);
+                    Time.timeScale = 1;
+                }
+                game.QuitToMenu();
+                yield return Wait(0.5f);
             }
 
             IEnumerator Replays()

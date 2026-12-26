@@ -20,6 +20,15 @@ namespace BrawlCircuit.View
 
         static readonly Color VicGold = new Color(1f, 0.82f, 0.3f), VicPale = new Color(0.85f, 0.95f, 1f);
 
+        // A blow in a cutscene: the match's own hit mark, sized to the one it lands on, with a flash and sparks. k: 0..1 how hard.
+        public void SceneBlow(Vector3 p, float degrees, float body, float k)
+        {
+            var d = new Vector2(Mathf.Cos(degrees * Mathf.Deg2Rad), Mathf.Sin(degrees * Mathf.Deg2Rad));
+            Flash(p.x, p.y, Color.white, body * (0.25f + 0.3f * k), 6, 0.8f);
+            BluntMark(p.x, p.y, d, d, body * 0.95f, k, 4 + 6 * k, SmashPalette("default", k > 0.7f ? MarkLook.Smash : MarkLook.Plain), k > 0.7f, k > 0.35f, false, false);
+            BurstSparks(p.x, p.y, VicGold, lowFx ? 4 : 6 + (int)(8 * k), body * (0.05f + 0.05f * k), d, 0.5f, 16, body * 0.022f);
+        }
+
         // One victory effect at p. c: its colour (white: the effect's own), s: the fighter's scale, n: how many (0: the
         // usual), dur: seconds, for the ones that last (a portal, a spotlight, a scan).
         public void VictoryFx(string kind, Vector3 p, Color c, float s, int n = 0, float dur = 0.6f)

@@ -1736,6 +1736,7 @@ namespace BrawlCircuit
             Circle(c, 42, new Color(pc.r * 0.45f, pc.g * 0.45f, pc.b * 0.45f, 0.95f * fade));
             Circle(c, 35, new Color(pc.r, pc.g, pc.b, 0.3f * fade));
             var tex = SkinPortraitId(f) is string spid ? Portrait(spid) : Portrait(baseDef.id);
+            if (tex == null && V5("bust-" + KitId(baseDef.id) + "-slim") is Texture2D cut) tex = InLook(f, baseDef.id, cut); // (this game's own fighters: the match panel's face)
             var oldColor = GUI.color;
             GUI.color = new Color(1, 1, 1, fade);
             if (tex != null) GUI.DrawTexture(new Rect(c.x - 46, c.y - 50, 92, 92), tex, ScaleMode.ScaleAndCrop);

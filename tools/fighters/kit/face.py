@@ -503,6 +503,13 @@ def build(src, dst, V):
         tn = norm(b - (b @ g)[:, None] * g)
         x[e] = ((np.cos(an)[:, None] * g + np.sin(an)[:, None] * tn) * rr - b * rr) * ER
     full['iris'] = x
+    # shapes only this fighter has (V.more: name -> how far every point goes), off his eyes and lids
+    more = []
+    if hasattr(V, 'more'):
+        eye = np.concatenate([B.w, Iw])[:, [i for n, i in ix.items() if n.startswith(('ball.', 'lid'))]].sum(1) > .5
+        for n, d in V.more(Q, EL, ER).items():
+            full[n] = np.where(eye[:, None], 0, d)
+            more.append(n)
     # --- normals, then out --------------------------------------------------------------------------------------------------
     PA = to(Q)
     FA = np.concatenate([B.F, IF + len(q)])
@@ -512,7 +519,7 @@ def build(src, dst, V):
     base = normals(PA, FA, ids)
     NA = np.concatenate([B.n, base[len(q):]])
     T = []
-    for n in SHAPES:
+    for n in SHAPES + more:
         d = full[n] * k
         moved = np.linalg.norm(d, axis=1) > 2e-5
         near = np.zeros(ids.max() + 1, bool)

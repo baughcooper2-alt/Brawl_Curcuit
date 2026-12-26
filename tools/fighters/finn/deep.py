@@ -8,11 +8,11 @@ behind; and out they go.
 Times in seconds, lengths in Finn's heights: +x is along the reef (yaw 0 faces it, 90 the camera), the camera looks from -z."""
 import json
 import os
-from math import cos, pi, sin
+from math import cos, exp as np_exp, pi, sin
 
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../BrawlCircuit/Assets/StreamingAssets/data/breakers.json')
 F, V = 0, 1
-BUMP, REEF1, REEF2, TAIL, OUT = HITS = [f / 60 for f in (110, 190, 250, 310, 392)]     # (moves.py, breaker.sceneHits)
+BUMP, REEF1, REEF2, LAP1, LAP2, TAIL, OUT = HITS = [f / 60 for f in (110, 190, 250, 276, 292, 310, 392)]     # (moves.py, breaker.sceneHits)
 END = 8.0
 GO, RISE = BUMP + 0.24, TAIL + 0.16
 B1, B2 = 7.4, 12.2                                                          # the two round corals
@@ -29,8 +29,8 @@ shake = lambda t, a, s, d=0.25: dict(t=round(t, 4), actor=a, shake=s, dur=d)
 
 clips = [clip(0, F, 'Swim', loop=True), clip(1.36, F, 'SwimFast', loop=True, fade=8), clip(BUMP + 0.04, F, 'SwimLaugh', loop=True, fade=5), clip(GO + 0.12, F, 'SwimFast', loop=True, fade=8),
          clip(2.72, F, 'SwimTwirl', fade=5), clip(3.50, F, 'SwimFast', loop=True, fade=6), clip(TAIL + 0.10, F, 'SwimFast', loop=True, fade=6), clip(OUT + 0.02, F, 'SwimLaugh', loop=True, fade=6),
-         state(0, V, 'tumble'), state(BUMP, V, 'hitAir', fade=1), state(BUMP + 0.45, V, 'tumble', fade=8), state(REEF1, V, 'hitAir', fade=1), state(REEF1 + 0.30, V, 'tumble', fade=8), state(REEF2, V, 'hitAir', fade=1),
-         state(REEF2 + 0.30, V, 'tumble', fade=8), state(TAIL, V, 'launch', fade=1), state(OUT, V, 'launch', fade=1)]
+         state(0, V, 'tumble'), state(BUMP, V, 'hitAir', fade=1), state(BUMP + 0.62, V, 'tumble', fade=8), state(REEF1, V, 'hitAir', fade=1), state(REEF1 + 0.50, V, 'tumble', fade=8), state(REEF2, V, 'hitAir', fade=1),
+         state(LAP1, V, 'hitAir', fade=1), state(LAP2, V, 'hitAir', fade=1), state(TAIL, V, 'launch', fade=1), state(OUT, V, 'launch', fade=1)]
 path = [at(0, V, x=0.2, y=4.4, z=0, yaw=160, tilt=-30), at(1.45, V, x=0.75, y=1.55, z=0, tilt=30, ease='out'), at(BUMP, V, x=0.78, y=1.42, z=0, tilt=20),
         at(BUMP + 0.30, V, x=1.7, y=2.35, z=0.1, tilt=170, ease='out'), at(GO + 0.30, V, x=2.3, y=2.0, z=0.1, tilt=230)]
 # he comes up out of the dark, straight at the camera; stops, looks; then a nudge
@@ -42,12 +42,13 @@ path += [at(t, F, x=x, y=y, z=z, yaw=0, tilt=q, ease='linear') for t, x, y, z, q
 path += [at(2.72, V, x=3.0, y=1.55, z=0.0, tilt=330, ease='in'), at(REEF1, V, x=B1 - 0.32, y=1.28, z=0.0, tilt=560, ease='linear'), at(REEF1 + 0.34, V, x=B1 + 1.6, y=2.55, z=-0.1, tilt=760, ease='out'), at(REEF2, V, x=B2 - 0.30, y=1.25, z=0.0, tilt=1060, ease='in'),
          at(REEF2 + 0.42, V, x=MID, y=2.15, z=0.0, tilt=1300, ease='out')]
 # rings round them, faster and faster, tighter and tighter
-n, t0 = 18, REEF2
+n, t0 = 30, REEF2
 for i in range(1, n + 1):
     u = i / n
     a = pi * 0.92 + 2 * pi * 2.25 * (0.55 * u + 0.45 * u * u)
-    r = 1.75 - 0.45 * u
-    path.append(at(t0 + (TAIL - 0.06 - t0) * u, F, x=MID + r * -cos(a), y=1.55 + 0.35 * sin(a * 0.5) - 0.35 * u, z=-r * sin(a), yaw=round(-(a * 180 / pi) + 90 + 180, 1), tilt=0, ease='linear'))
+    ram = max(np_exp(-((t0 + (TAIL - 0.06 - t0) * u - h) / 0.05) ** 2) for h in (LAP1, LAP2))   # (in at them, twice)
+    r = 1.75 - 0.45 * u - 0.75 * ram
+    path.append(at(t0 + (TAIL - 0.06 - t0) * u, F, x=MID + r * -cos(a), y=1.55 + 0.35 * sin(a * 0.5) - 0.35 * u + 0.45 * ram, z=-r * sin(a), yaw=round(-(a * 180 / pi) + 90 + 180, 1), tilt=0, ease='linear'))
 path[-n] = {**path[-n], 'yaw': path[-n]['yaw']}
 lag = path[-1]['yaw']
 for i, u in enumerate((0.25, 0.5, 0.75, 1.0)):
@@ -64,6 +65,10 @@ path += [at(OUT + 0.55, V, x=MID + 1.6, y=TOP + 5.6, z=-1.6, tilt=3100, ease='ou
 face = round(lag / 360) * 360 + 90
 path = [{**k, 'yaw': face} if k['actor'] == F and k['t'] >= round(OUT + 0.42, 4) and 'yaw' in k else k for k in path]
 path.append(at(OUT + 0.10, F, yaw=lag))
+# flattened by every blow, and springing back out of it
+path += [at(0, V, sx=1.0, sy=1.0)]
+for t, k in ((BUMP, .8), (REEF1, 1.0), (REEF2, 1.0), (LAP1, .5), (LAP2, .5), (TAIL, .8), (OUT, 1.0)):
+    path += [at(t - 0.03, V, sx=1.0, sy=1.0), at(t, V, sx=1 + .30 * k, sy=1 - .34 * k, ease='linear'), at(t + 0.09, V, sx=1 - .16 * k, sy=1 + .22 * k, ease='out'), at(t + 0.19, V, sx=1.0, sy=1.0)]
 
 pieces = []
 def put(model, keys, on=None, size=(1, 1, 1), **kw):
@@ -100,7 +105,7 @@ camera = [
     # beside them down the reef
     key(2.72, x=4.0, y=1.35, z=-4.0, tx=3.9, ty=1.40, tz=0, fov=46, roll=3, ease='linear'), key(REEF1, x=7.2, y=1.20, z=-3.9, tx=7.2, ty=1.45, fov=44, roll=0), key(3.45, x=8.8, y=1.35, z=-4.1, tx=8.6, ty=1.75, fov=46),
     # from in front: he's coming, and so are they
-    key(3.455, x=15.4, y=1.05, z=-1.5, tx=10.0, ty=1.55, tz=0.1, fov=40, roll=-5, ease='linear'), key(REEF2, x=16.0, y=1.15, z=-2.0, tx=12.2, ty=1.45, tz=0, fov=42, roll=-3), key(REEF2 + 0.28, x=16.0, y=1.25, z=-2.4, tx=13.0, ty=1.70, fov=42, roll=0),
+    key(3.455, x=15.4, y=1.05, z=-1.5, tx=10.0, ty=1.55, tz=0.1, fov=40, roll=-5, ease='linear'), key(REEF2, x=14.9, y=1.15, z=-3.1, tx=12.1, ty=1.45, tz=0, fov=42, roll=-3), key(REEF2 + 0.28, x=16.0, y=1.25, z=-2.4, tx=13.0, ty=1.70, fov=42, roll=0),
     # the rings
     key(REEF2 + 0.285, x=MID, y=3.4, z=-4.6, tx=MID, ty=1.5, tz=0, fov=46, roll=0), key(TAIL, x=MID + 0.5, y=2.5, z=-4.5, tx=MID, ty=1.7, fov=46, roll=7), key(RISE, x=MID + 0.5, y=2.3, z=-4.5, tx=MID, ty=1.9, roll=0)]
 for i in range(1, 9):                                                       # up with them
@@ -111,6 +116,14 @@ camera += [key(OUT + 0.005, x=MID - 1.2, y=TOP + 0.75, z=-5.6, tx=MID + 0.1, ty=
 events = [sfx(0, 'finn/under', 0.9), sfx(0.55, 'finn/giggle', 0.8), fx(0.02, V, 'bubbles', (0, 0.2, -0.3), count=8), sfx(1.40, 'finn/huh', 0.8)]
 for t, p in ((BUMP, 0.9), (REEF1, 1.05), (REEF2, 1.15), (TAIL, 0.9)):
     events += [sfx(t, 'finn/bonk' if t in (BUMP, TAIL) else 'finn/boing', 1.0, pitch=p), shake(t, V, 1.3), fx(t, V, 'stars', (0, 0.5, -0.2), count=7), fx(t, V, 'bubbles', (0, 0.4, -0.3), count=9), fx(t, V, 'ring', (0, 0.4, -0.2), color='#9ef1ff', size=0.9), fx(t, V, 'flash', (0, 0.4, -0.2), color='#c8f6ff', size=0.7)]
+# what lands: the match's own hit mark, a crack of coral off the reef, and the picture held for a moment (BreakerScene.Held)
+hit = lambda t, k, d, p=(0, 0.45, -0.25): dict(t=round(t, 4), actor=V, hit=k, dir=d, at=list(p))
+events += [hit(BUMP, .7, 40), hit(REEF1, .9, 50), hit(REEF2, .9, 40), hit(LAP1, .4, 180), hit(LAP2, .4, 0), hit(TAIL, .7, 90), hit(OUT, 1.0, 80)]
+for t in (REEF1, REEF2):
+    events += [fx(t, V, 'bricks', (0, -0.05, -0.2), size=1.3, count=9, color='#ff6f9c'), shake(t, V, 2.4, 0.35), sfx(t, 'finn/slam', 0.9)]
+for t in (LAP1, LAP2):
+    events += [sfx(t, 'finn/bonk', 0.9, pitch=1.15), shake(t, V, 1.2), fx(t, V, 'bubbles', (0, 0.4, -0.3), count=5)]
+events += [sfx(BUMP, 'finn/slam', 0.7, pitch=1.2), sfx(TAIL, 'finn/slam', 0.8, pitch=1.1), shake(BUMP, V, 2.0, 0.3), shake(TAIL, V, 2.0, 0.3)]
 events += [sfx(BUMP + 0.12, 'finn/giggle', 0.9), sfx(GO + 0.05, 'finn/current', 0.9), sfx(2.72, 'finn/current', 0.9, pitch=1.15), sfx(3.45, 'finn/giggle', 0.9, pitch=1.08), sfx(REEF2 + 0.3, 'finn/whirl', 0.9), sfx(TAIL - 0.05, 'finn/tail', 1.0),
            sfx(RISE, 'finn/tide', 1.0), shake(RISE, F, 1.0, 1.2), sfx(OUT, 'finn/geyser', 1.0), sfx(OUT, 'finn/erupt', 1.0), shake(OUT, F, 3.0, 0.8), sfx(OUT + 0.4, 'finn/giggle', 1.0), fx(OUT + 0.02, F, 'splash', (0, 0.6, 0), size=2.4), fx(OUT + 0.05, F, 'spray', (0.4, 1.0, -0.6), size=2.2),
            fx(OUT + 0.10, F, 'spray', (-0.9, 0.8, -0.6), size=2.0)]
@@ -119,7 +132,7 @@ events += [fx(OUT + 0.2 + 0.13 * i, F, 'spray', ((0.9, -1.1, 1.6, -0.3)[i % 4], 
 USED = {os.path.splitext(q)[0] for q in os.listdir(os.path.join(os.path.dirname(DATA), '../sounds/finn'))}
 missing = sorted({e['sfx'][5:] for e in events if e.get('sfx', '').startswith('finn/')} - USED)
 
-scene = dict(title='The Big Deep', end=END, bg='#04103a', white=[[OUT - 0.02, 0.30]], silent=[0, END], actors=[dict(char='victim')], status=dict(sounds='placeholder: made in sounds.py'),
+scene = dict(title='The Big Deep', end=END, bg='#04103a', white=[[OUT - 0.02, 0.30]], silent=[0, END], hud=[BUMP - 0.15, OUT + 0.9], actors=[dict(char='victim')], status=dict(sounds='placeholder: made in sounds.py'),
              clips=sorted(clips, key=lambda c: c['t']), path=sorted(path, key=lambda c: c['t']), camera=sorted(camera, key=lambda c: c['t']), events=sorted(events, key=lambda c: c['t']),
              emitters=[{'from': 0.1, 'to': 6.4, 'fx': 'bubbles', 'actor': V, 'at': [0, 0.3, -0.2], 'rate': 5, 'size': 0.8}, {'from': 0.4, 'to': 6.4, 'fx': 'bubbles', 'actor': F, 'at': [0.2, 0.3, 0.2], 'rate': 7, 'size': 0.7},
                        {'from': 0, 'to': 5.2, 'fx': 'dustDrift', 'actor': V, 'at': [0, -0.6, 0.6], 'rate': 6, 'size': 1.0, 'color': '#7ff4ff'}], set=pieces)

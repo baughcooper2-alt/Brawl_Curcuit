@@ -84,3 +84,8 @@ Always a little too happy. Big eyes do most of the work, the teeth show in every
 - 2026-12-25, found while making the preview: his lids stopped halfway (asleep, he looked smug) and gums showed past the corners of his mouth when hurt.
   Lids now shut fully (`lidU` 140, `lidD` 48 in `FighterView.Face.cs`) and `CLING` in `visage.py` keeps the gums behind the lips. Look at new expressions
   close up in the game, not only in Blender.
+- 2026-12-25, the user, after seeing the preview: "when he grabs people and puts them in their mouth hes mouth should grow bigger like theres soemone actually
+  in there"; "when he throws them out of his mouth it should look better it just looks like they pop out"; "on the ultimate you should make the hits throughout
+  the ultimate look like they are actually damaging him". Done: four shapes of his own (`more` in `visage.py`: `stuffed`, `kickL`, `kickR`, `kickF`, driven by
+  `Mouthful` in `FighterView.Finn.cs`), a throw that starts small at his lips and stretches out with a blast of water (`OutOfHisMouth`, `SpitOut`), and
+  seven blows in the ultimate, each with the match's own hit mark, a held picture, a flattened body and a cry of pain (`hit` events in `deep.py`).

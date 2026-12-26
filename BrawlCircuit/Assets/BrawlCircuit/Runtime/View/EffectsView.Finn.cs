@@ -339,6 +339,34 @@ namespace BrawlCircuit.View
             return false;
         }
 
+        // Somebody shot out of his mouth, n frames ago: a blast of water with them, then it streams off them as they fly.
+        void SpitOut(SimWorld w, Fighter f, int n, float x, float y, float dir)
+        {
+            if (n < 1 || n > 15) return;
+            if (n == 1)
+            {
+                var d = f.move == "fthrow" ? new Vector2(dir, 0.10f) : f.move == "dthrow" ? new Vector2(dir * 0.75f, -0.65f) : new Vector2(dir * 0.12f, 1);
+                d.Normalize();
+                float mx = x + dir * (f.move == "fthrow" || f.move == "dthrow" ? 11 : 6), my = y + (f.move == "fthrow" ? 7.5f : f.move == "dthrow" ? 5.5f : 15);
+                SeaJet(mx - d.x * 3, my - d.y * 3, d, f.move == "dthrow" ? 11 : 20, 5.5f, 12);
+                SeaPop(mx, my, 6);
+                Flash(mx, my, SeaPale, 17, 7, 0.75f);
+                Ring(mx + d.x * 4, my + d.y * 4, SeaPale, 15, 12);
+                SeaSpray(mx + d.x * 2, my + d.y * 2, 6.5f, d);
+                for (int i = -2; i <= 2; i++) { var s = Turn(d, i * 21); Streak(mx + s.x * 6, my + s.y * 6, s, 17 - Mathf.Abs(i) * 3, 1.1f, SeaPale, 11); }
+                shakeRequest = Mathf.Max(shakeRequest, 3.6f);
+            }
+            if (n < 4 || n % 3 != 0) return;
+            foreach (var v in w.fighters)
+            {
+                if (v == f || v.state != FState.THROWN || Mathf.Abs((float)(v.x - f.x)) > 45) continue;
+                var back = new Vector2(-(float)(v.x - v.prevX), -(float)(v.y - v.prevY));
+                float vy = (float)(v.y + GameData.Character(v).height * 0.45);
+                SeaSpray((float)v.x + back.x * 2, vy + back.y * 2, 3.4f, back);
+                Droplets((float)v.x, vy, SeaPale, lowFx ? 2 : 5, back.sqrMagnitude > 0.01f ? back.normalized : Vector2.up, 0.7f, 0.9f, 1.2f, 26);
+            }
+        }
+
         // The bubble he blows, watches, chases and at last pops on his nose.
         void TauntBubble(int port, float dx, float dy)
         {
@@ -439,6 +467,8 @@ namespace BrawlCircuit.View
                 if (on && w.frame % 3 == 0) { SeaSpray(x + dir * 9, y + 4, 4.5f, new Vector2(-dir * 0.4f, 1)); SeaSpray(x - dir * 13, y + 0.5f, 3.4f, new Vector2(-dir, 0.5f)); }
                 // through his own water at a run: it flies up behind him
                 if (f.swift > 0 && f.grounded && (f.state == FState.RUN || f.state == FState.DASH) && w.frame % 4 == 0) SeaSpray(x - dir * 6, y + 0.4f, 3.6f, new Vector2(-dir, 0.8f));
+                if (f.state == FState.GRAB_HOLD && w.frame % 14 == 0) Droplets(x + dir * 12, y + 5, SeaPale, 2, Vector2.down, 0.5f, 0.5f, 0.9f, 22); // (his mouth's too full)
+                if (f.state == FState.THROW && f.move != null && def.Move(f.move) is MoveDef tm && tm.victimHide) SpitOut(w, f, f.stateFrame - tm.victimHideTo, x, y, dir);
                 if (f.state != FState.SPECIAL && f.state != FState.ATTACK) continue;
                 if (f.move == def.finn.inhale.move && f.stateFrame >= def.finn.inhale.from && w.frame % 2 == 0) Suck(x + dir * 9, y + (float)def.finn.inhale.y, dir);
                 if (f.move == "uspecial" && f.stateFrame >= 12 && f.stateFrame < 38 && w.frame % 2 == 0) { SeaSpray(x, y + 1, 5, Vector2.down); Droplets(x, y + 2, SeaPale, 3, Vector2.down, 0.35f, 1.6f, 1.3f, 20); }

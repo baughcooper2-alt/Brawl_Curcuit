@@ -33,6 +33,19 @@ def inside(p, ln):
     return (off < .03) & (u > .006) & (u < .994) & (np.abs(p[:, 2] - z) < .008)
 
 
+def more(Q, E, R):
+    """Somebody in his mouth: everything below his eyes blown up like a balloon round them (stuffed), and where they kick (left, right, front)."""
+    c = A(0, -.330, .400)
+    d = (Q - c) / A(.330, .330, .270)
+    near = np.min([np.linalg.norm((Q - E * A(m, 1, 1)) / R, axis=1) for m in (1, -1)], 0)
+    w = smooth(1.55, .80, np.linalg.norm(d, axis=1)) * smooth(1.02, 1.75, near) * smooth(.66, .54, Q[:, 2])
+    out = {'stuffed': (Q - c) * A(.86, .62, .50) * w[:, None] + A(0, -.035, -.010) * w[:, None]}
+    for n, p in (('kickL', (.262, -.420, .380)), ('kickR', (-.262, -.420, .380)), ('kickF', (0, -.560, .400))):
+        g = np.exp(-(np.linalg.norm(Q - A(*p), axis=1) / .115) ** 2) * smooth(1.02, 1.6, near)
+        out[n] = unit(A(*p) - c + A(0, 0, .02)) * .125 * g[:, None]
+    return out
+
+
 def pocket(B, q, skin, ln):
     pass
 

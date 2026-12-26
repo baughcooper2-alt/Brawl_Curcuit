@@ -2846,6 +2846,7 @@ namespace BrawlCircuit.View
             if (isModel && !rig.states.ContainsKey("lie") && (f.state == FState.KNOCKDOWN || f.state == FState.DOWN_WAIT))
                 pivot.localRotation = Quaternion.Euler(0, 0, 90);
             InTheCrate(f, partner, time); // head down on Briggs's back (FighterView.Briggs.cs)
+            OutOfHisMouth(f, partner, alpha); // (spat out by Finn: FighterView.Finn.cs)
 
             // Flashes.
             Color emission = Color.black;

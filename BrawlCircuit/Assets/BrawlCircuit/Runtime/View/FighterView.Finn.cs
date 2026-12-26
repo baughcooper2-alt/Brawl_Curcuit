@@ -19,6 +19,60 @@ namespace BrawlCircuit.View
             return partner.state == FState.PUMMEL || partner.state == FState.GRAB_HOLD && partner.stateFrame >= 3;
         }
 
+        // Somebody in his mouth: it's as big as they are. They kick at his cheeks from inside, it swells as he winds up to throw
+        // them, they're squeezed up against his lips, and it's flat again the moment they're out.
+        float Mouthful(Fighter f, float time, float speed)
+        {
+            bool held = f.state == FState.GRAB_HOLD || f.state == FState.PUMMEL;
+            var m = f.state == FState.THROW && f.move != null ? def.Move(f.move) : null;
+            if (m != null && !m.victimHide) m = null;
+            if (!held && m == null) return speed;
+            float t = f.stateFrame, big = 1, kick = 0.8f;
+            if (m != null)
+            {
+                float left = m.victimHideTo - t; // (frames till they're out)
+                if (left < 0) { faceNow[Stuffed] = faceNow[KickL] = faceNow[KickR] = faceNow[KickF] = 0; return speed; }
+                big = 1 + 0.4f * Mathf.Clamp01(1 - left / 12f);
+                kick = 1.1f;
+                if (left < 5) F(KickF, 1.5f);
+            }
+            else if (f.state == FState.PUMMEL) { big = 1.12f; kick = 1.5f; }
+            else if (t < 9) big = 1.25f; // (gulp: they're in)
+            F(Stuffed, big + 0.05f * Mathf.Sin(time * 11));
+            float a = time * 7.5f;
+            F(KickL, kick * Mathf.Pow(Mathf.Max(0, Mathf.Sin(a)), 3));
+            F(KickR, kick * Mathf.Pow(Mathf.Max(0, Mathf.Sin(a + 2.3f)), 3));
+            F(KickF, 0.8f * kick * Mathf.Pow(Mathf.Max(0, Mathf.Sin(a * 0.7f + 4)), 4));
+            faceTo[Smile] = 0; faceTo[Jaw] = 0; faceTo[Cheek] = 0;
+            F(BrowUp, 0.7f); F(BrowSad, 0.35f); Lids(f.state == FState.PUMMEL ? 0.35f : 0.05f);
+            return 0.5f;
+        }
+
+        // Out of his mouth: they come through his lips small and stretched the way they fly, and are themselves again a few
+        // frames on, head over heels.
+        bool spatOut;
+        void OutOfHisMouth(Fighter f, Fighter partner, float alpha)
+        {
+            var m = partner != null && f.state == FState.THROWN && partner.state == FState.THROW && partner.move != null && GameData.Character(partner)?.finn != null
+                ? GameData.Character(partner).Move(partner.move) : null;
+            float t = m != null && m.victimHide ? partner.stateFrame + Mathf.Clamp01(alpha) - m.victimHideTo - 1 : -1;
+            if (t < 0)
+            {
+                if (spatOut) { root.transform.localScale = Vector3.one; spatOut = false; }
+                return;
+            }
+            spatOut = true;
+            float u = Mathf.Clamp01(t / 8f), size = Mathf.Lerp(0.34f, 1, 1 - (1 - u) * (1 - u)), pull = 1 + 0.75f * (1 - u) - 0.16f * Mathf.Sin(Mathf.Clamp01((t - 5) / 9f) * Mathf.PI);
+            bool up = partner.move == "uthrow" || partner.move == "bthrow";
+            float thin = 1 / Mathf.Sqrt(pull);
+            root.transform.localScale = new Vector3(up ? thin : pull, up ? pull : thin, thin) * size;
+            root.transform.localPosition += Vector3.up * (1 - size) * (float)def.height * 0.5f; // (their middle at his lips, not their feet)
+            float turns = partner.move == "dthrow" ? 0 : partner.move == "bthrow" ? 1.5f : 1, over = Mathf.Max(6, m.throwData.frame - m.victimHideTo - 1);
+            float v = Mathf.Clamp01(t / over);
+            var yaw = root.transform.localRotation;
+            pivot.localRotation = Quaternion.Inverse(yaw) * Quaternion.AngleAxis(360 * Mathf.Floor(turns) * v * partner.facing, Vector3.back) * yaw * pivot.localRotation;
+        }
+
         // How his moves look on his face; returned: how fast it gets there, 0 for a move that's happy with everyone's.
         float FinnFace(Fighter f, MoveDef m, float time)
         {

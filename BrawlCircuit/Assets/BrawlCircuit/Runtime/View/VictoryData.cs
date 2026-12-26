@@ -111,6 +111,8 @@ namespace BrawlCircuit.View
 
     public class VicEvent
     {
+        public float hit;          // a blow landing on them, 0..1 how hard: everything stops for a moment, they shake and cry out, the match's own hit mark; `dir`: which way it sends them (degrees)
+        public float dir;
         public float t, vol = 0.8f, pitch = 1, size = 1, dur = 0.3f, amount;
         public int actor, count;
         public string fx, sfx, banner, morph, bone;
@@ -223,7 +225,7 @@ namespace BrawlCircuit.View
             foreach (var e in Json.Arr(o, "events") ?? new List<object>())
                 d.events.Add(new VicEvent
                 {
-                    t = (float)Json.Num(e, "t"), actor = Json.Int(e, "actor"), fx = Json.Str(e, "fx"), sfx = Json.Str(e, "sfx"),
+                    t = (float)Json.Num(e, "t"), hit = (float)Json.Num(e, "hit"), dir = (float)Json.Num(e, "dir"), actor = Json.Int(e, "actor"), fx = Json.Str(e, "fx"), sfx = Json.Str(e, "sfx"),
                     banner = Json.Str(e, "banner"), bone = Json.Str(e, "bone"), vol = (float)Json.Num(e, "vol", 0.8),
                     pitch = (float)Json.Num(e, "pitch", 1), size = (float)Json.Num(e, "size", 1), dur = (float)Json.Num(e, "dur", 0.3),
                     amount = (float)Json.Num(e, "shake"), shake = Json.Has(e, "shake"), count = Json.Int(e, "count"),

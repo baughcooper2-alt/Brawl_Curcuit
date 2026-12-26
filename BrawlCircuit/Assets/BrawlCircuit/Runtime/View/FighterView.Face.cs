@@ -12,8 +12,9 @@ namespace BrawlCircuit.View
     {
         // the model's shapes, by face.py's names; then what the joints do
         const int BrowDown = 0, BrowUp = 1, BrowSad = 2, Smile = 3, Frown = 4, LipUp = 5, LipDown = 6, Shut = 7, Cheek = 8, Narrow = 9, Iris = 10, BrowCock = 11,
-                  Jaw = 12, LidL = 13, LidR = 14, FaceParts = 15; // Jaw 0..1 of as far as it goes; lids 0 as sculpted .. 1 shut, a little below 0 wide
-        static readonly string[] FaceShapes = { "browDown", "browUp", "browSad", "smile", "frown", "lipUp", "lipDown", "shut", "cheek", "narrow", "iris", "browCock" };
+                  Stuffed = 12, KickL = 13, KickR = 14, KickF = 15, // (Finn's own: somebody in his mouth, and where they kick)
+                  Jaw = 16, LidL = 17, LidR = 18, FaceParts = 19; // Jaw 0..1 of as far as it goes; lids 0 as sculpted .. 1 shut, a little below 0 wide
+        static readonly string[] FaceShapes = { "browDown", "browUp", "browSad", "smile", "frown", "lipUp", "lipDown", "shut", "cheek", "narrow", "iris", "browCock", "stuffed", "kickL", "kickR", "kickF" };
 
         // How each one wears it. jaw: degrees at a full shout; lidU / lidD: degrees that shut each lid; look: how far the eyes turn;
         // sour: how far the mouth's corners must drop to turn down (a sculpted grin's start high up);
@@ -106,6 +107,8 @@ namespace BrawlCircuit.View
 
             System.Array.Clear(faceTo, 0, FaceParts);
             float speed = Express(f, time);
+            if (ouch > 0) { System.Array.Clear(faceTo, 0, FaceParts); Wince(Mathf.Min(1, ouch)); F(Jaw, 0.9f * Mathf.Min(1, ouch)); ouch -= 0.018f * Mathf.Max(0.3f, dtFrames); speed = 0.75f; }
+            if (def.finn != null) speed = Mouthful(f, time, speed);
             if (face.pinch > 0) faceTo[Narrow] = Mathf.Min(faceTo[Narrow], face.pinch);
             if (face.worry > 0) { faceTo[BrowSad] *= face.worry; if (faceTo[BrowSad] > 0.5f) faceTo[BrowUp] *= 0.7f; }
             Blink(f, dtFrames);
@@ -138,6 +141,10 @@ namespace BrawlCircuit.View
                 for (int i = 0; i < faceMeshes.Length; i++) if (faceIndex[i][k] >= 0 && faceMeshes[i] != null) faceMeshes[i].SetBlendShapeWeight(faceIndex[i][k], v);
             }
         }
+
+        // Struck in a cutscene: this hard (0..1), and it shows on their face until it has worn off.
+        float ouch;
+        public void Ouch(float k) { ouch = Mathf.Max(ouch, 0.6f + 0.6f * k); winceSide = 1 - winceSide; }
 
         void F(int part, float v) => faceTo[part] = Mathf.Max(faceTo[part], v);
         void Lids(float v) { faceTo[LidL] = v; faceTo[LidR] = v; }

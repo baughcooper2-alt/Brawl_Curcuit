@@ -1,10 +1,11 @@
 // =============================================================================
 // GameUI.HubPages.cs - the main menu's mode pages in the broadcast look: home's fighter on their podium on the left, the
 // modes on the right, the one that can be played on the big gold tile.
-//   PLAY       BRAWL (the character select) / STORY (coming soon)
+//   PLAY       BRAWL (the character select) / STORY (GameUI.Story.cs; marked SOON until StoryReady)
 //   ONLINE     two tabs: FIND MATCH (SOLO / TEAMS / SQUADS / TEAM SQUADS; online play is coming soon, and is marked so)
 //              and PREFERRED RULES (GameUI.RulesPanel.cs)
-//   TRAINING   DUMMY MODE (the character select, then a match against a standing dummy) / HOME-RUN (coming soon)
+//   GAME MODES  DUMMY MODE (the character select, then a match against a standing dummy) / HOW TO PLAY (GameUI.Lesson.cs) /
+//              ARCADE and HOME-RUN (GameUI.Arcade.cs)
 // CUSTOMIZE is GameUI.Custom.cs, SETTINGS GameUI.Settings.cs, STATS GameUI.StatsPage.cs, button mapping GameUI.Controls.cs.
 // =============================================================================
 using System.Collections.Generic;
@@ -38,10 +39,15 @@ namespace BrawlCircuit
                 FitText(new Rect(r.x + 74, r.y + 60, who.Length == 1 ? 520 : 335, 272), name, size, TileInk, TextAnchor.MiddleLeft, false);
             });
 
-        // A mode still to come: its picture, dimmed, its name on a band across the foot.
-        bool SoonTile(string id, string art, string name)
+        // A mode still to come: dimmed, marked SOON.
+        bool SoonTile(string id, string art, string name, int at = 0, int of = 1) => ModeTile(id, art, name, at, of, true);
+
+        // A mode: its picture, its name on a band across the foot. `of`: that many side by side, this the `at`th.
+        bool ModeTile(string id, string art, string name, int at = 0, int of = 1, bool soon = false)
         {
-            var r = new Rect(PageX + 22, 632, PageW - 44, 270);
+            const float gap = 24;
+            float tw = (PageW - 44 - gap * (of - 1)) / of;
+            var r = new Rect(PageX + 22 + at * (tw + gap), 632, tw, 270);
             bool press = HubItem(id, r);
             float f = LFocusAmt(id);
             ScaledAbout(r.center, Mathf.Lerp(1, 1.02f, f) * HubSquish(id), () =>
@@ -51,73 +57,41 @@ namespace BrawlCircuit
                 if (pic != null && Event.current.type == EventType.Repaint) Skewed(r, TileLean, () =>
                 {
                     // (the picture's window in its file: 916 x 438 at 24, 24 of 960 x 640; as much of its height as fits)
-                    float v = 912 * r.height / r.width / 640, mid = 1 - 243f / 640;
+                    float u = 912f / 960, v = 912 * r.height / r.width / 640, mid = 1 - 243f / 640;
+                    if (v > 438f / 640) { u *= 438f / 640 / v; v = 438f / 640; } // (a narrower tile: its sides cut instead)
                     var was = GUI.color;
-                    GUI.color = was * Color.Lerp(new Color(0.5f, 0.55f, 0.65f), new Color(0.8f, 0.82f, 0.88f), f);
-                    GUI.DrawTextureWithTexCoords(r, pic, new Rect(24f / 960, mid - v / 2, 912f / 960, v));
+                    GUI.color = was * (soon ? Color.Lerp(new Color(0.5f, 0.55f, 0.65f), new Color(0.8f, 0.82f, 0.88f), f) : Color.Lerp(new Color(0.86f, 0.88f, 0.92f), Color.white, f));
+                    GUI.DrawTextureWithTexCoords(r, pic, new Rect(480f / 960 - u / 2, mid - v / 2, u, v));
                     GUI.color = was;
                 });
                 var band = new Rect(r.x - (r.height - 80) / 2 * TileLean, r.yMax - 80, r.width, 80);
                 Slant(band, TileLean, Color.Lerp(Hex("#07162C"), LAmber, f));
-                HText(new Rect(band.x + 34, band.y, 700, band.height), name, 60, f > 0.5f ? TileInk : Color.white, TextAnchor.MiddleLeft, f <= 0.5f);
-                SoonChip(new Rect(r.x + 44, r.y + 18, 120, 46));
+                FitText(new Rect(band.x + 34, band.y, band.width - 60, band.height), name, 60, f > 0.5f ? TileInk : Color.white, TextAnchor.MiddleLeft, f <= 0.5f);
+                if (soon) SoonChip(new Rect(r.x + 44, r.y + 18, 120, 46));
             });
-            if (press) HubSfx("menu_select");
+            if (press) HubSfx(soon ? "error" : "menu_select", soon ? 0.6f : 1); // (not open yet)
             return press;
         }
+
+        // STORY waits for its real story: the map, the talks and the fights work (GameUI.Story.cs), but every word in
+        // data/story.json is a draft. true opens it to players.
+        static readonly bool StoryReady = false;
 
         void DrawHubPlay()
         {
             PageShade();
             if (HeroTile("brawl", "BRAWL", 170, "darwin", "duddud")) OpenPick(false, Screen.HubPlay);
-            if (SoonTile("story", "story", "STORY")) Soon("Story mode");
+            if (!StoryReady) { if (SoonTile("story", "story", "STORY")) Soon("STORY"); }
+            else if (ModeTile("story", "story", "STORY")) { story = null; talk = null; storyLit = -1; HubGo(Screen.HubStory); StoryView(); }
         }
 
         void DrawHubTraining()
         {
             PageShade();
             if (HeroTile("dummy", "DUMMY MODE", 130, "kaiser")) OpenPick(true, Screen.HubTraining);
-            if (SoonTile("homerun", "home-run", "HOME-RUN")) Soon("Home-Run");
-        }
-
-        int onlineMode;
-        static readonly string[] OnlineModes = { "SOLO", "TEAMS", "SQUADS", "TEAM SQUADS" };
-        static readonly string[] OnlineIcons = { "solo", "teams", "squads", "team-squads" };
-
-        void DrawHubOnline()
-        {
-            PageShade();
-            onlineTab = TabStrip(new Rect(PageX, 176, PageW, 68), "otab", OnlineTabIds, OnlineTabs, onlineTab);
-            if (onlineTab == 1) { DrawOnlineRules(); return; }
-            for (int i = 0; i < 4; i++)
-            {
-                string id = "online" + i;
-                var r = new Rect(PageX + 16 + i % 2 * 534, 276 + i / 2 * 240, 514, 216);
-                bool press = HubItem(id, r), chosen = onlineMode == i;
-                float f = LFocusAmt(id);
-                int mode = i;
-                ScaledAbout(r.center, Mathf.Lerp(1, 1.02f, f) * HubSquish(id), () =>
-                {
-                    CustPlate(r, f, TileLean);
-                    var block = new Rect(r.x, r.y, 170, r.height);
-                    Slant(block, TileLean, chosen ? LAmber : LCobalt);
-                    HTex(new Rect(block.center.x - 52, block.center.y - 52, 104, 104), KitIcon(OnlineIcons[mode], true), chosen ? TileInk : Color.white, ScaleMode.ScaleToFit);
-                    FitText(new Rect(r.x + 196, r.y, r.width - 230, r.height), OnlineModes[mode], 72, Color.white, TextAnchor.MiddleLeft);
-                    if (chosen) CustCheck(new Rect(r.xMax - 82, r.y + 16, 64, 40));
-                });
-                if (press) { onlineMode = i; HubSfx("menu_select"); }
-            }
-            const string find = "find";
-            var b = new Rect(PageX + 16, 764, PageW - 32, 146);
-            bool go = HubItem(find, b);
-            float ff = LFocusAmt(find);
-            ScaledAbout(b.center, Mathf.Lerp(1, 1.012f, ff) * HubSquish(find), () =>
-            {
-                CustPlate(b, ff, CardLean);
-                HText(b, "FIND MATCH", 84, Color.white);
-                SoonChip(new Rect(b.xMax - 190, b.center.y - 25, 132, 50));
-            });
-            if (go) { HubSfx("menu_select"); Soon("Online play"); }
+            if (ModeTile("lesson", "dummy-mode", "HOW TO PLAY", 0, 3)) StartLesson();
+            if (ModeTile("arcade", "arcade", "ARCADE", 1, 3)) HubGo(Screen.HubArcade);
+            if (ModeTile("homerun", "home-run", "HOME-RUN", 2, 3)) HubGo(Screen.HubHomeRun);
         }
 
         // ---------------------------------------------------------------- the fighters
@@ -127,7 +101,7 @@ namespace BrawlCircuit
         List<string> HubRoster()
         {
             var l = new List<string>();
-            foreach (var id in new[] { "darwin", "duddud", "kaiser", "grudge", "echo", "kroakus", "scourge" }) if (GameData.Characters.ContainsKey(id)) l.Add(id);
+            foreach (var id in new[] { "darwin", "duddud", "kaiser", "grudge", "echo", "kroakus", "briggs", "finn", "scourge" }) if (GameData.Characters.ContainsKey(id)) l.Add(id);
             if (l.Count == 0) foreach (var id in GameData.CharacterOrder) if (l.Count < 2) l.Add(id);
             return l;
         }

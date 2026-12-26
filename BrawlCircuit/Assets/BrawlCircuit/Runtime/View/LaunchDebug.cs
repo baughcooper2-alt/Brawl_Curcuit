@@ -43,7 +43,7 @@ namespace BrawlCircuit.View
                 if (e.type == "launch" && e.kb > 0)
                 {
                     var f = w.fighters[e.port];
-                    var def = GameData.Character(f.charId);
+                    var def = GameData.Character(f);
                     double s = e.r > 0 ? e.r : 1;
                     if (flights.TryGetValue(e.port, out var was) && !was.done) Finish(e.port, was, "hit again");
                     flights[e.port] = new Flight

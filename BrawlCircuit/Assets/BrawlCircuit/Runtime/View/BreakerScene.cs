@@ -14,6 +14,7 @@
 //            its keys (Mr. Monopoly's board and the giant boot hopping over it, Perry's rooftop and Danville behind it); a
 //            model's own animation: clip (its name in the .glb), clipAt (the scene time it starts), clipSpeed (Iron Man's
 //            Hulkbuster suiting up and throwing its uppercut)
+//            or water: "funnel" (a whirl, 1 high), "spout" (a jet along x, 1 long), "geyser" (the same, falling back over itself) or "top" (the surface, seen from below)
 //   bg       the colour behind everything; static [from, to]: TV static over the screen (GameUI); hud [from, to]: the one caught's
 //            damage card shown over it (the crewmate's: their % climbing out in space); silent [from, to]: the music off; then
 //   bodyCam  a caption ("K9 UNIT 07"): the shot is footage off somebody's chest (GameUI.Breaker draws its recording overlay, the
@@ -33,7 +34,7 @@ namespace BrawlCircuit.View
 {
     public class SetPieceDef
     {
-        public string model, shape, image;
+        public string model, shape, image, water; // (water: "funnel", "spout", "geyser" or "top", drawn by SeaWater.shader: EffectsView.Finn.cs)
         public Color color = Color.white;
         public Vector3 size = Vector3.one;
         public Vector4 uv = new Vector4(0, 0, 1, 1);
@@ -64,12 +65,23 @@ namespace BrawlCircuit.View
         // Circuit Breaker lands.
         public static void Preload(IEnumerable<string> charIds)
         {
+            foreach (var m in Models(charIds)) ModelLibrary.Get(m);
+        }
+
+        // The same, for reading ahead (GameLoop.Loading.cs).
+        public static void Files(IEnumerable<string> charIds, List<(string, bool, System.Action)> into)
+        {
+            foreach (var m in Models(charIds)) ModelLibrary.File_(m, into);
+        }
+
+        static IEnumerable<string> Models(IEnumerable<string> charIds)
+        {
             foreach (var id in charIds)
             {
                 var def = For(GameData.Character(id)?.breaker?.scene);
                 if (def == null) continue;
                 foreach (var sp in def.set)
-                    if (sp.model != null) ModelLibrary.Get((sp.model.StartsWith("models/") ? "assets/" : "assets/models/props/") + sp.model + ".glb");
+                    if (sp.model != null) yield return (sp.model.StartsWith("models/") ? "assets/" : "assets/models/props/") + sp.model + ".glb";
             }
         }
 
@@ -103,7 +115,7 @@ namespace BrawlCircuit.View
                 {
                     var sp = new SetPieceDef
                     {
-                        model = Json.Str(p, "model"), image = Json.Str(p, "image"), lit = Json.Bool(p, "lit"),
+                        model = Json.Str(p, "model"), image = Json.Str(p, "image"), water = Json.Str(p, "water"), lit = Json.Bool(p, "lit"),
                         clip = Json.Str(p, "clip"), clipAt = (float)Json.Num(p, "clipAt"), clipSpeed = (float)Json.Num(p, "clipSpeed", 1),
                         shape = Json.Has(p, "box") ? "box" : Json.Has(p, "cyl") ? "cyl" : Json.Has(p, "sphere") ? "sphere" : null,
                     };
@@ -158,7 +170,7 @@ namespace BrawlCircuit.View
             this.reducedMotion = reducedMotion;
             root = new GameObject("Circuit Breaker cutscene " + id);
             root.transform.SetParent(parent, false);
-            root.transform.position = new Vector3(0, -50000, 0); // (clear of the menus' arena, MenuWorld, at -40000)
+            root.transform.position = new Vector3(0, -50000, 0); // (clear of the menus' arena, MenuWorld, off to the side)
             fx = new EffectsView(root.transform) { lowFx = lowFx };
             audio = root.AddComponent<AudioSource>();
             audio.playOnAwake = false;
@@ -201,8 +213,9 @@ namespace BrawlCircuit.View
         // A set piece, under a holder of its own (the holder is what its keys move).
         Transform Build(SetPieceDef sp)
         {
-            var holder = new GameObject("Set " + (sp.model ?? sp.image ?? sp.shape)).transform;
+            var holder = new GameObject("Set " + (sp.model ?? sp.image ?? sp.water ?? sp.shape)).transform;
             holder.SetParent(root.transform, false);
+            if (sp.water != null) { seas.Add(EffectsView.SeaPiece(holder, sp.water)); made.Add(seas[seas.Count - 1]); return holder; }
             if (sp.model != null)
             {
                 // a prop (assets/models/props), or "models/<name>": a whole model (Iron Man's suits flying in, his own model)
@@ -251,8 +264,11 @@ namespace BrawlCircuit.View
             return holder;
         }
 
+        readonly List<Material> seas = new List<Material>(); // the set's moving water
+
         void PlaceSet(float s)
         {
+            foreach (var m in seas) m.SetFloat("_T", s);
             foreach (var (sp, t) in set)
             {
                 bool on = s >= sp.on0 && (sp.on1 < 0 || s < sp.on1);
@@ -274,7 +290,7 @@ namespace BrawlCircuit.View
             float C(string k, float fb) => VictoryData.Eval(keys, k, s, fb);
             var pos = new Vector3(C("x", 0), C("y", 0.6f), C("z", -3)) * H;
             var at = new Vector3(C("tx", 0), C("ty", 0.5f), C("tz", 0)) * H;
-            float shake = seq != null ? seq.Shake(s) : 0;
+            float shake = seq != null ? seq.Shake(seq.Real) : 0;
             if (shake > 0)
                 pos += new Vector3(Mathf.PerlinNoise(time * 30, 0.3f) - 0.5f, Mathf.PerlinNoise(0.7f, time * 30) - 0.5f, 0) * 2 * shake * H * 0.04f;
             float hand = C("hand", 0) * (reducedMotion ? 0.2f : 1), step = C("step", 0) * (reducedMotion ? 0.2f : 1);
@@ -298,11 +314,28 @@ namespace BrawlCircuit.View
             cam.fieldOfView = C("fov", 40);
         }
 
+        // Every blow stops the picture for a moment (longer the harder it is), and it catches up right after.
+        float Held(float s)
+        {
+            if (def == null) return s;
+            foreach (var e in def.seq.events)
+            {
+                if (e.hit <= 0 || s < e.t) continue;
+                float hold = 0.04f + 0.09f * e.hit, after = s - e.t - hold;
+                if (after <= 0) return e.t;
+                const float Catch = 0.16f;
+                if (after < Catch) return e.t + after * (Catch + hold) / Catch;
+            }
+            return s;
+        }
+
         // s: seconds into the cutscene (the sim's clock); time, dt: the view's.
         public void Update(float s, float time, float dt)
         {
             float dtFrames = Mathf.Min(4, Mathf.Max(0, s - Mathf.Max(0, lastT)) * 60);
             lastT = s;
+            if (seq != null) seq.Real = s;
+            s = Held(s);
             seq?.Update(s, time, dt);
             PlaceSet(s);
             PlaceCamera(s, time);

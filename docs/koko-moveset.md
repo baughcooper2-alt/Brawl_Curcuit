@@ -48,8 +48,11 @@ Frame cues follow monkey-fighter-animation-spec.md (60 fps, one clip frame = one
 
 The amplified specials (`*Amp`), `burst` and `counterHit` are kept and point at the closest v5 clips.
 
+## Settled on 2026-12-25
+
+- Robo-Pummel deals its damage punch by punch, the last blast the biggest.
+- Arsenal Overdrive leaps to the middle of the stage before it opens fire.
+
 ## Still open
 
-- The Robo-Pummel combo deals its damage at the final blast, not hit by hit.
-- Arsenal Overdrive rises in place; it doesn't leap to the stage centre or lock onto targets.
 - The old Monkey Business jungle cutscene (breakers.json `duddud_jungle`) is unused; its clips are gone from the model.

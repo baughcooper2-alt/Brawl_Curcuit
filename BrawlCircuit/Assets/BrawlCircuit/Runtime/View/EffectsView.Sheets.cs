@@ -39,9 +39,7 @@ namespace BrawlCircuit.View
         // partner: its player's), lifted toward white by `white` so the hot cores stay bright.
         Color PlayerTint(int port, float white = 0.3f)
         {
-            var f = FxFighter(port);
-            int who = f != null ? f.player : port;
-            return Color.Lerp(Mats.Hex(FighterView.PortColors[Mathf.Max(0, who) % 4]), Color.white, white);
+            return Color.Lerp(FighterView.SideColor(fxWorld, port), Color.white, white);
         }
 
         // A pack sheet for another view to draw on cards of its own (Darwin's motes and palm glow: FighterView.Psychic.cs):

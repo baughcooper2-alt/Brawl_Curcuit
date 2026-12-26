@@ -3,7 +3,7 @@
 // in use; every match is played by it (GameLoop.StartMatch hands it to the sim: WorldConfig). Made, picked, renamed,
 // edited and deleted on the Game Rules screen; the fighter select's footer changes its stocks / time and shows it.
 // Stored in PlayerPrefs ("bc.rules", "bc.rule.<n>", "bc.rulesOn"), so they stay on this machine. The first run makes
-// three: STANDARD, SURGE BRAWL and TIME BATTLE.
+// four: STANDARD, SURGE BRAWL, TIME BATTLE and PARTY (the stages' hazards and items on).
 // Also the rules a player would like ONLINE ("bc.rulesOnline"): one set of its own, never played by a local match.
 // =============================================================================
 using System.Collections.Generic;
@@ -22,13 +22,15 @@ namespace BrawlCircuit
         public int surgeSpeed = 1;  // ...how fast it fills: SurgeSpeeds
         public int meterMode = 1;   // ...what its bars buy: MeterModeNames (0 CLASSIC: amplified specials, combo break, breaker; 1 SUPERS)
         public int launchTenths = 10; // every launch x this / 10 (LAUNCH RATE)
-        public int movement = DefaultMovement; // MOVEMENT: the movement / jump / hitlag preset (Sim MovementFeel; 0 CLASSIC)
 
-        // SNAP (mechanics.json MOVEMENT_PRESETS' fifth: FLOW's ground game, Smash-style jumps): new rule sets, ones saved
-        // before MOVEMENT, and ones saved on the default of their day (FLOW, the fourth; before it the third) play it.
-        public const int DefaultMovement = 4;
-        const int FlowMovement = 3, FastMovement = 2;
-        const string FlowMark = "flow", SnapMark = "snap", SupersMark = "supers"; // (the save's 10th field: which was the default when it was saved)
+        public bool hazards;        // the stages' own dangers (Sim/Engine/Hazards.cs)
+        public int items;           // things to pick up (Sim/Engine/StageItems.cs): ItemNames
+        public static readonly string[] ItemNames = { "OFF", "A FEW", "MANY" };
+
+        // How everyone moves, in every match: SNAP (mechanics.json MOVEMENT_PRESETS' fifth: FLOW's ground game, Smash-style
+        // jumps). Not a rule to choose: the presets before it are only there for replays recorded on them and the checks.
+        public const int Movement = 4;
+        const string SupersMark = "supers"; // (the save's 10th field: saved since SUPERS were the standard rules)
 
         public const int MaxStocks = 9, MaxMinutes = 10, MinLaunch = 5, MaxLaunch = 20;
         public static readonly string[] SurgeSpeedNames = { "SLOW", "NORMAL", "FAST" };
@@ -38,7 +40,6 @@ namespace BrawlCircuit
 
         public double SurgeRate => SurgeSpeeds[Mathf.Clamp(surgeSpeed, 0, SurgeSpeeds.Length - 1)];
         public double LaunchRate => launchTenths / 10.0;
-        public string MovementName => BrawlCircuit.Sim.MovementFeel.Presets[BrawlCircuit.Sim.MovementFeel.Clamp(movement)].name;
         public int TimeLimitSeconds => timed ? Mathf.Max(1, minutes) * 60 : minutes * 60;
 
         public MatchRules Copy() => (MatchRules)MemberwiseClone();
@@ -51,17 +52,17 @@ namespace BrawlCircuit
             surgeSpeed = Mathf.Clamp(surgeSpeed, 0, SurgeSpeeds.Length - 1);
             meterMode = Mathf.Clamp(meterMode, 0, MeterModeNames.Length - 1);
             launchTenths = Mathf.Clamp(launchTenths, MinLaunch, MaxLaunch);
-            movement = Mathf.Clamp(movement, 0, 9); // (the presets themselves may not be loaded yet: MovementName / the sim clamp to them)
+            items = Mathf.Clamp(items, 0, ItemNames.Length - 1);
         }
 
         public static string TimeText(int minutes) => minutes <= 0 ? "NONE" : minutes + ":00";
 
         // One line for the fighter select's footer: "3 STOCK · SURGE ON".
         public string Summary => (timed ? TimeText(minutes) + " TIME" : stocks + " STOCK" + (minutes > 0 ? " · " + TimeText(minutes) : ""))
-                                 + (surge ? (Supers ? " · SUPERS" : " · SURGE") : "") + (launchTenths != 10 ? " · " + LaunchRate.ToString("0.0") + "x" : "") + (movement != DefaultMovement ? " · " + MovementName : "");
+                                 + (surge ? (Supers ? " · SUPERS" : " · SURGE") : "") + (launchTenths != 10 ? " · " + LaunchRate.ToString("0.0") + "x" : "") + (hazards ? " · HAZARDS" : "") + (items > 0 ? " · ITEMS" : "");
 
         public string Serialize() => string.Join("\t", name, timed ? "1" : "0", stocks.ToString(), minutes.ToString(), surge ? "1" : "0",
-                                                 surgeSpeed.ToString(), launchTenths.ToString(), movement.ToString(), meterMode.ToString(), SupersMark);
+                                                 surgeSpeed.ToString(), launchTenths.ToString(), Movement.ToString(), meterMode.ToString(), SupersMark, hazards ? "1" : "0", items.ToString());
 
         public static MatchRules Parse(string s)
         {
@@ -72,11 +73,13 @@ namespace BrawlCircuit
             int.TryParse(p[3], out r.minutes);
             int.TryParse(p[5], out r.surgeSpeed);
             if (!int.TryParse(p[6], out r.launchTenths)) r.launchTenths = 10;
-            if (p.Length > 7) int.TryParse(p[7], out r.movement); // (saved before MOVEMENT: the default)
+            // (p[7]: the movement it was saved with, from when that was a rule)
             if (p.Length > 8) int.TryParse(p[8], out r.meterMode); // (saved before METER MODE: CLASSIC)
             string mark = p.Length > 9 ? p[9] : "";
             if (mark != SupersMark) { r.surge = true; r.meterMode = 1; } // (saved before the Surge Meter and SUPERS were the standard rules: on, once)
-            if (mark != SupersMark && mark != SnapMark && r.movement == (mark == FlowMark ? FlowMovement : FastMovement)) r.movement = DefaultMovement; // (the old default: the new one)
+            r.hazards = p.Length > 10 && p[10] == "1"; // (saved before HAZARDS: none)
+            if (p.Length > 11) int.TryParse(p[11], out r.items);
+            else if (r.name == "PARTY" && r.hazards) r.items = 1; // (saved before ITEMS: only the party has them)
             r.Clamp();
             return r;
         }
@@ -124,8 +127,17 @@ namespace BrawlCircuit
                 All.Add(new MatchRules { name = "SURGE BRAWL", stocks = 3, surgeSpeed = 2 });
                 All.Add(new MatchRules { name = "TIME BATTLE", timed = true, minutes = 3 });
             }
+            if (PlayerPrefs.GetInt("bc.rulesParty", 0) == 0) // (once: it can be deleted like any other)
+            {
+                PlayerPrefs.SetInt("bc.rulesParty", 1);
+                if (!All.Exists(x => x.name == "PARTY")) All.Add(Party());
+                Save();
+            }
             current = Mathf.Clamp(PlayerPrefs.GetInt("bc.rulesOn", 0), 0, All.Count - 1);
         }
+
+        // Everything on: the stages join in.
+        static MatchRules Party() => new MatchRules { name = "PARTY", stocks = 3, surgeSpeed = 2, hazards = true, items = 1 };
 
         public static void Save()
         {

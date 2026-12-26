@@ -89,7 +89,7 @@ namespace BrawlCircuit
                 float off = 1 - In(s * 0.04f, 0.26f);
                 float x0 = s == 0 ? -200 : s * w, x1 = s == n - 1 ? 2120 : (s + 1) * w;
                 var r = new Rect(x0 + (n == 2 ? Side(s) * 1200 * off : 0), n == 2 ? 0 : Side(s) * 1150 * off, x1 - x0, 1080);
-                var col = Color.Lerp(SeatColor(s), Color.white, 0.06f);
+                var col = Color.Lerp(game.teamBattle ? TeamColor(game.players[s].team) : SeatColor(s), Color.white, 0.06f);
                 Skewed(r, VsLean, () => HTex(r, Kit("vs/panel.png"), col));
             }
             // the gold slashes between them, cut in once they've met
@@ -139,7 +139,7 @@ namespace BrawlCircuit
             Slant(Grow(plate, 2), CardLean, A(LCyan, 0.85f));
             Slant(plate, CardLean, Hex("#081A33"));
             Slant(new Rect(plate.x, plate.y, 16, plate.height), CardLean, LAmber);
-            FitText(new Rect(plate.x + 44, plate.y, plate.width - 78, plate.height), StageName(game.stageId).ToUpperInvariant() + (game.stageFlat ? "  ·  FLAT" : ""), 42, Color.white, TextAnchor.MiddleCenter);
+            FitText(new Rect(plate.x + 44, plate.y, plate.width - 78, plate.height), StageName(game.stageId).ToUpperInvariant() + (game.stageLayout != "" ? "  ·  " + Sim.StageLayouts.Name(game.stageLayout) : ""), 42, Color.white, TextAnchor.MiddleCenter);
 
             // VS lands with a flash (two players; more have their slashes)
             if (t >= VsHit && vsHitFor != vsAt) { vsHitFor = vsAt; HubSfx("pick_ready"); }
@@ -166,7 +166,7 @@ namespace BrawlCircuit
         {
             var p = game.players[s];
             bool cpu = p.control == "cpu";
-            var pc = SeatColor(s);
+            var pc = game.teamBattle ? TeamColor(p.team) : SeatColor(s);
             string under = cpu ? p.cpuLevel > 0 ? "LEVEL " + p.cpuLevel : "" : p.tag ?? "";
             Slant(new Rect(r.x + 8, r.y + 10, r.width, r.height), CardLean, new Color(0, 0.02f, 0.08f, 0.45f));
             Slant(Grow(r, 3), CardLean, Color.white);
@@ -177,8 +177,9 @@ namespace BrawlCircuit
             var block = new Rect(r.x + 20, r.y, bw, r.height);
             Slant(block, CardLean, pc);
             HText(block, cpu ? "CPU" : "P" + (s + 1), cpu ? 46 : 62, Color.white);
+            if (game.teamBattle) TeamBadge(new Vector2(r.xMax - 34, r.y + 30), 36, p.team);
             float left = bw + 44, nh = under.Length > 0 ? r.height * 0.62f : r.height;
-            FitText(OnCard(r, left, 2, r.width - left - 30, nh), FighterName(p.charId).ToUpperInvariant(), r.width > 500 ? 88 : 66, Color.white, TextAnchor.MiddleLeft);
+            FitText(OnCard(r, left, 2, r.width - left - (game.teamBattle ? 70 : 30), nh), FighterName(p.charId).ToUpperInvariant(), r.width > 500 ? 88 : 66, Color.white, TextAnchor.MiddleLeft);
             if (under.Length == 0) return;
             var bar = OnCard(r, left, nh, r.width > 500 ? 240 : 176, r.height - nh - 12);
             Slant(bar, CardLean, Hex("#24466F"));
@@ -199,6 +200,7 @@ namespace BrawlCircuit
             GUI.matrix = Matrix4x4.identity;
             GUI.DrawTexture(new Rect(0, 0, sw, sh), Tex(Color.black));
             HubCanvas();
+            GUI.color = new Color(1, 1, 1, a * game.LoadingCardIn);
             var card = (game.stageId == "random" ? null : TryStagePreview(game.stageId) ?? TryStageThumb(game.stageId)) ?? Kit("backgrounds/loading.png");
             HTex(new Rect(0, 0, 1920, 1080), card, new Color(1, 1, 1, 0.22f), ScaleMode.ScaleAndCrop);
             HTex(new Rect(0, 0, 1920, 1080), Tex(Color.white), new Color(0, 0, 0, 0.45f));

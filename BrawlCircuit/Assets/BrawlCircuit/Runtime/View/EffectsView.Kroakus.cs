@@ -65,11 +65,11 @@ namespace BrawlCircuit.View
                     Ring(x + dx, y + dy, Jade, h * 0.5f, 12);
                     Streak(x + dx, y + dy, new Vector2(1, 0.25f).normalized, h * 1.4f, 1.1f, Color.white, 8);
                     return true;
-                case "counterReady" when FxFighter(e.port) is Fighter q && GameData.Character(q.charId)?.kroakus != null: return true; // (no star: the smoke is all he gives away)
+                case "counterReady" when FxFighter(e.port) is Fighter q && GameData.Character(q)?.kroakus != null: return true; // (no star: the smoke is all he gives away)
                 case "wallCling": Dust(x, y, 3, 2.5f); return true;
                 case "wallLeap": Dust(x, y, 5, 3); Debris(x, y, 3, 0.6f, 0.8f); return true;
                 case "kroCut": Cut(x, y, h, e.level); return true;
-                case "hook" when e.port >= 0 && FxFighter(e.port) is Fighter k && GameData.Character(k.charId)?.kroakus != null:
+                case "hook" when e.port >= 0 && FxFighter(e.port) is Fighter k && GameData.Character(k)?.kroakus != null:
                     Flash(x, y, Color.white, 6, 7, 0.8f);
                     Sparks(x, y, new Color(1, 0.92f, 0.7f), 7, 1.5f, 12);
                     return true;
@@ -123,7 +123,7 @@ namespace BrawlCircuit.View
         {
             foreach (var f in w.fighters)
             {
-                var def = GameData.Character(f.charId);
+                var def = GameData.Character(f);
                 var k = def?.kroakus;
                 bool blade = k != null && f.IsActive && f.state == FState.SPECIAL && f.move == "nspecial" && f.loopFrames > 0;
                 bool chain = k != null && f.IsActive && f.state == FState.SPECIAL && f.move == "uspecial" && f.stateFrame >= 3;

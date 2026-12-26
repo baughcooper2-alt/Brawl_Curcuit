@@ -161,6 +161,11 @@
   },
   "breaker": {
     "name": "THOUSAND CUTS",
+    "pose": {
+      "move": "tauntUp",
+      "from": 16,
+      "to": 46
+    },
     "move": "breaker",
     "reach": 170
   },

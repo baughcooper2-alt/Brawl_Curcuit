@@ -253,3 +253,10 @@ copies with the trophy in hand and changes nothing in the game. **Run it last**:
 
 Kaiser: raises it by the stem to attention, and salutes; claps stiffly and evenly. Grudge: gloats over it, thrusts it up in one
 claw with the other thrown wide, and shakes it; claps grudgingly, unevenly, looking away.
+
+## A change to a fighter's stance: `restance.py` (2026-12-25)
+
+    python tools/anim/restance.py <old.glb> <new.glb> <out.glb> <idle clip> <bone,bone,...>
+
+After a rebake of only the idle clip, this carries the change into the start and end of every other clip, so moves still begin and end
+in the stance. It moves a limb only where it stood as in the old stance; strikes are left alone. Used for Darwin's calmer idle hands.

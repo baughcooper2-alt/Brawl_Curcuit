@@ -22,7 +22,7 @@ namespace BrawlCircuit
     {
         const int RingLights = 28;
         static Texture2D puffTex, ringTex, skyHot, skyCold;
-        GUIStyle clockStyle, clockCents, sdStyle, sdBig, breakerCall, breakerName, breakerCaption, koScoreStyle;
+        GUIStyle clockStyle, clockCents, sdStyle, sdBig, breakerCaption, koScoreStyle;
         float breakerFlashAt = -1;  // when the last Circuit Breaker ended (its white-out fades off the game)
         bool breakerWas;
 
@@ -201,10 +201,10 @@ namespace BrawlCircuit
             // a fighter's own: its call-out (the breaker's name), fading off as play goes on
             if (world.breakerScene == "call")
             {
-                var spec = GameData.Character(who.charId).breaker;
+                var spec = GameData.Character(who).breaker;
                 var old = GUI.color;
                 GUI.color = new Color(1, 1, 1, Mathf.Clamp01((world.breakerFrames - f) / 6f));
-                DrawBreakerCall(who, f, w, h, spec?.name);
+                DrawBreakerCall(who, f, w, h, world.breakerMate >= 0 ? "Team Ultimate" : spec?.name, world.breakerMate >= 0 ? world.fighters[world.breakerMate] : null);
                 GUI.color = old;
                 return;
             }
@@ -314,48 +314,71 @@ namespace BrawlCircuit
             }
         }
 
-        // The call-out (with a call-out hold, Mech.BREAKER_CALL_FRAMES > 0): the stage dims, a slanted band in their colour sweeps in with their portrait, their name and
-        // CIRCUIT BREAKER! (a fighter's own: its name, CIRCUIT BREAKER over it), rainbow streaks racing across it.
-        void DrawBreakerCall(Fighter who, int f, float w, float h, string own = null)
+        // An ultimate's call-out (Mech.BREAKER_CALL_FRAMES: the match holds still, the camera rushes in on them, GameLoop.CloseUp):
+        // a flash, the picture's edges closing in, lines racing outward from the fighter, and the ultimate's name slamming onto
+        // a band in their colour, a head shot at its end. Reduced motion: the band and the name alone, without the lines or the slam.
+        Texture2D[] rays;
+
+        // Lines racing in from the edges toward a clear middle (white, their strength in the alpha).
+        static Texture2D RayTex(int seed)
         {
-            breakerCall ??= new GUIStyle(banner) { fontSize = 92, alignment = TextAnchor.MiddleLeft, clipping = TextClipping.Overflow, wordWrap = false };
-            breakerName ??= new GUIStyle(title) { fontSize = 30, alignment = TextAnchor.MiddleLeft, clipping = TextClipping.Overflow };
-            float t = f / 60f, inK = Mathf.SmoothStep(0, 1, Mathf.Clamp01(f / 9f));
-            Fill(new Rect(0, 0, w, h), new Color(0, 0, 0, 0.78f * Mathf.Clamp01(f / 6f)), false);
-            var pc = PortColor(who.player);
-            float cy = h * 0.5f, bandH = 210;
-            // rainbow streaks behind the band
-            for (int i = 0; i < 14; i++)
+            const int n = 512;
+            var px = new Color32[n * n];
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float dx = (x + 0.5f) / n - 0.5f, dy = (y + 0.5f) / n - 0.5f, r = Mathf.Sqrt(dx * dx + dy * dy) * 2;
+                    float at = (Mathf.Atan2(dy, dx) / (Mathf.PI * 2) + 0.5f) * 150;
+                    int i = Mathf.FloorToInt(at) % 150;
+                    float across = Mathf.Abs(at - Mathf.Floor(at) - 0.5f) * 2, from = 0.52f + 0.4f * Hash(i, seed), wide = 0.25f + 0.65f * Hash(i, seed + 1);
+                    float a = Hash(i, seed + 2) < 0.45f ? 0 : Mathf.Clamp01((r - from) / 0.35f) * Mathf.Clamp01((wide * Mathf.Clamp01((r - from) * 2.4f) - across) * 5);
+                    px[y * n + x] = new Color32(255, 255, 255, (byte)(a * 255));
+                }
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, false) { hideFlags = HideFlags.DontSave, wrapMode = TextureWrapMode.Clamp };
+            t.SetPixels32(px);
+            t.Apply(false, true);
+            return t;
+        }
+
+        void DrawBreakerCall(Fighter who, int f, float w, float h, string own = null, Fighter mate = null)
+        {
+            bool calm = game.reducedMotion;
+            var pc = game.world.teams ? TeamColor(who.team) : PortColor(who.player);
+            float left = Mathf.Clamp01((game.world.breakerFrames - f) / 6f), k = calm ? 1 : EaseOutCubic(Mathf.Clamp01(f / 7f));
+            // the edges close in
+            float bar = h * 0.09f * k * left;
+            var dark = new Color(0.01f, 0.03f, 0.08f, 0.94f);
+            Fill(new Rect(0, 0, w, bar), dark, false);
+            Fill(new Rect(0, h - bar, w, bar), dark, false);
+            if (!calm)
             {
-                float y = cy - bandH * 0.9f + Hash(i, 1) * bandH * 1.8f;
-                float x = Mathf.Repeat(Hash(i, 2) * w * 2 + t * w * (2.5f + Hash(i, 3) * 2), w * 2) - w * 0.5f;
-                var sc = Rainbow(Hash(i, 4) + t);
-                Fill(new Rect(x, y, 160 + Hash(i, 5) * 280, 3 + Hash(i, 6) * 4), new Color(sc.r, sc.g, sc.b, 0.75f), false);
+                rays ??= new[] { RayTex(3), RayTex(31), RayTex(57) };
+                float wide = 1.22f * (1.15f - 0.15f * k), side = w * wide; // (as wide as the picture: its clear middle on the fighter)
+                var mid = new Rect((w - side) / 2, h * (0.44f - wide / 2), side, h * wide);
+                HTex(mid, rays[f / 3 % 3], new Color(0.01f, 0.03f, 0.08f, 0.75f * k * left));
+                HTex(Grow(mid, side * 0.04f), rays[(f / 3 + 1) % 3], Color.Lerp(pc, Color.white, 0.55f) * new Color(1, 1, 1, 0.55f * k * left));
             }
-            Leaning(cy, 0.18f, () =>
-            {
-                float slide = (1 - inK) * -w;
-                Fill(new Rect(slide - 40, cy - bandH / 2 - 8, w + 80, bandH + 16), new Color(Ink.r, Ink.g, Ink.b, 0.9f), false);
-                Fill(new Rect(slide - 40, cy - bandH / 2, w + 80, bandH), new Color(pc.r * 0.55f, pc.g * 0.55f, pc.b * 0.55f, 0.97f), false);
-                Fill(new Rect(slide - 40, cy - bandH / 2, w + 80, 6), Rainbow(t * 2), false);
-                Fill(new Rect(slide - 40, cy + bandH / 2 - 6, w + 80, 6), Rainbow(t * 2 + 0.5f), false);
-            });
-            float px = Mathf.Lerp(-300, w * 0.1f, inK);
-            var tex = FighterPortrait(who);
-            if (tex != null) GUI.DrawTexture(new Rect(px, cy - 150, 300, 300), tex, ScaleMode.ScaleAndCrop);
-            float tx = Mathf.Lerp(w, w * 0.1f + 320, Mathf.SmoothStep(0, 1, Mathf.Clamp01((f - 4) / 10f)));
-            var def = GameData.Character(who.baseChar ?? who.charId);
-            OutlinedText(new Rect(tx + 6, cy - 82, w, 40), "P" + (who.player + 1) + "  ·  " + def.name.ToUpper(), breakerName, Color.Lerp(pc, Color.white, 0.4f), 2);
-            float pulse = 1 + 0.04f * Mathf.Sin(t * 30);
-            string big = own != null ? own : "CIRCUIT BREAKER!";
-            // (a long name shrunk to fit the band)
-            float room = w - tx - 40, wide = breakerCall.CalcSize(new GUIContent(big)).x, fit = wide > room ? room / wide : 1;
-            if (own != null)
-                OutlinedText(new Rect(tx + 6, cy + 58, w, 40), "CIRCUIT BREAKER", breakerName, Rainbow(t * 1.5f, 0.35f), 2);
-            // (the owner's CIRCUIT BREAKER call-out picture for the shared call; a fighter's own name stays lettered)
-            if (own == null && Callout("circuit-breaker", tx + Mathf.Min(room, 900) / 2, cy + 12, Mathf.Min(room, 900), pulse)) return;
-            ScaledAbout(new Vector2(tx, cy + 12), pulse * fit, () =>
-                GradientText(new Rect(tx, cy - 46, w / Mathf.Max(0.2f, fit), 116), big, breakerCall, Rainbow(t * 1.5f, 0.35f), Rainbow(t * 1.5f + 0.15f), Color.white, 6f, Ink, 3f));
+            // the band, and on it the name
+            float cy = h * 0.735f, bh = h * 0.135f, slide = (1 - k) * -w;
+            var band = new Rect(-w * 0.1f + slide, cy - bh / 2, w * 1.2f, bh);
+            Slant(new Rect(band.x, band.y - h * 0.011f, band.width, bh + h * 0.022f), CardLean, pc);
+            Slant(band, CardLean, HNavy);
+            var pic = InLook(who, who.baseChar ?? who.charId, HubPortrait(who.baseChar ?? who.charId)); // (in the colours they're wearing)
+            float ps = h * 0.27f, pk = calm ? 1 : EaseOutBack(Mathf.Clamp01((f - 3) / 9f));
+            if (pic != null) HTex(new Rect(Mathf.Lerp(-ps, w * 0.07f, pk), cy + bh / 2 - ps, ps, ps), pic, Color.white, ScaleMode.ScaleToFit);
+            // (a team's: the other of them at the far end, looking back in)
+            var other = mate != null ? InLook(mate, mate.baseChar ?? mate.charId, HubPortrait(mate.baseChar ?? mate.charId)) : null;
+            if (other != null) GUI.DrawTextureWithTexCoords(new Rect(Mathf.Lerp(w, w * 0.93f - ps, pk), cy + bh / 2 - ps, ps, ps), other, new Rect(1, 0, -1, 1));
+            float nk = calm ? 1 : Mathf.Clamp01((f - 6) / 6f);
+            if (nk <= 0) return;
+            float drift = calm ? 0 : (f - 12) * w * 0.0004f;
+            var name = new Rect(w * 0.07f + ps + w * 0.015f + drift, cy - bh * 0.46f, w * 0.88f - ps * (mate != null ? 2 : 1) - w * 0.07f, bh * 0.92f);
+            ScaledAbout(new Vector2(name.x + name.width * 0.35f, cy), Mathf.Lerp(2.1f, 1, nk * nk), () =>
+                FitText(name, (own ?? "CIRCUIT BREAKER").ToUpperInvariant(), bh * 0.92f, new Color(HGold.r, HGold.g, HGold.b, nk), mate != null ? TextAnchor.MiddleCenter : TextAnchor.MiddleLeft));
+            // it lands: a flash along the band
+            float hit = (f - 12) / 9f;
+            if (!calm && hit >= 0 && hit < 1) Slant(band, CardLean, new Color(1, 1, 1, 0.7f * (1 - hit) * (1 - hit)));
+            if (!calm && f < 5) Fill(new Rect(0, 0, w, h), new Color(1, 1, 1, 0.55f * (1 - f / 5f)), false);
         }
 
         // The blast, s seconds after the cut: the sky, a city skyline, the flash, the fireball rising into a mushroom cloud

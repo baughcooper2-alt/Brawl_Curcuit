@@ -21,6 +21,8 @@ namespace BrawlCircuit.Sim
             if (f.droneLeft > 0) TickDrone(f, def);
             TickGrudge(f, def);
             TickKroakus(f, def);
+            TickBriggs(f, def);
+            TickFinn(f, def);
             TickScourge(f, def);
             if (def.eureka != null && f.eureka > 0 && (f.state == FState.ATTACK || f.state == FState.AIR_ATTACK) && f.eurekaInst != f.moveInstance)
             {
@@ -66,14 +68,14 @@ namespace BrawlCircuit.Sim
         public void Mark(int by, Fighter v, int frames)
         {
             if (frames <= 0) return;
-            if (v.markTimer <= 0) events.Add(new SimEvent { type = "marked", port = v.port, attacker = by, x = v.x, y = v.y + GameData.Character(v.charId).height * 0.5 });
+            if (v.markTimer <= 0) events.Add(new SimEvent { type = "marked", port = v.port, attacker = by, x = v.x, y = v.y + GameData.Character(v).height * 0.5 });
             v.markTimer = System.Math.Max(v.markTimer, frames);
             v.markBy = by;
         }
 
         // The spec of the Mark on v: what the hits they take are multiplied by (null: not Marked).
         public ReconSpec MarkOn(Fighter v) =>
-            v.markTimer > 0 && v.markBy >= 0 && v.markBy < fighters.Count ? GameData.Character(fighters[v.markBy].charId).recon : null;
+            v.markTimer > 0 && v.markBy >= 0 && v.markBy < fighters.Count ? GameData.Character(fighters[v.markBy]).recon : null;
 
         // "drone": the quadcopter leaves his hand (a second one takes the first one's place).
         public void LaunchDrone(Fighter f, CharacterDef def, int level, double x, double y)
@@ -111,7 +113,7 @@ namespace BrawlCircuit.Sim
             {
                 Projectiles.SpawnAt(this, f.port, f.charId, d.shot, f.droneX, f.droneY, near.x >= f.droneX ? 1 : -1);
                 var p = projectiles[projectiles.Count - 1];
-                double vy = near.y + GameData.Character(near.charId).height * 0.5 - f.droneY, vx = near.x - f.droneX;
+                double vy = near.y + GameData.Character(near).height * 0.5 - f.droneY, vx = near.x - f.droneX;
                 double len = System.Math.Max(1e-6, SimMath.Hypot(vx, vy)), speed = System.Math.Abs(p.vx);
                 p.vx = vx / len * speed;
                 p.vy = vy / len * speed;

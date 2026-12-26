@@ -16,7 +16,7 @@ namespace BrawlCircuit.Audio
 {
     public class CrowdAudio
     {
-        const float AmbienceVol = 0.28f, ReactVol = 0.55f, GlobalGap = 1.6f, AmbienceFade = 1.2f;
+        const float AmbienceVol = 0.28f, ReactVol = 0.32f, GlobalGap = 1.6f, AmbienceFade = 1.2f;
         readonly Sfx sfx;
         readonly AudioSource ambience, react;
         readonly System.Random rng = new System.Random(7);
@@ -25,6 +25,8 @@ namespace BrawlCircuit.Audio
         readonly HashSet<int> tense = new HashSet<int>();
         float lastAny = -99, matchSeen = -99, ambienceK;
         SimWorld seenWorld;
+        readonly AudioSource bed; // the stage's own air (sounds.json's beds): the jungle, the harbour, the wind
+        SoundSheet.Bed bedNow;
 
         public CrowdAudio(GameObject host, Sfx sfx)
         {
@@ -33,6 +35,10 @@ namespace BrawlCircuit.Audio
             ambience.playOnAwake = false;
             ambience.loop = true;
             ambience.spatialBlend = 0;
+            bed = host.AddComponent<AudioSource>();
+            bed.playOnAwake = false;
+            bed.loop = true;
+            bed.spatialBlend = 0;
             react = host.AddComponent<AudioSource>();
             react.playOnAwake = false;
             react.spatialBlend = 0;
@@ -41,7 +47,7 @@ namespace BrawlCircuit.Audio
         // Each sim tick of a match: the ambience stays up while it's being played.
         public void OnPhase(SimWorld w)
         {
-            if (w != seenWorld) { seenWorld = w; tense.Clear(); }
+            if (w != seenWorld) { seenWorld = w; tense.Clear(); SoundSheet.Current.beds.TryGetValue(w.stageId ?? "", out bedNow); }
             if (w.phase == "countdown" || w.phase == "playing") matchSeen = Time.unscaledTime;
         }
 
@@ -58,7 +64,15 @@ namespace BrawlCircuit.Audio
             }
             else if (ambience.isPlaying) ambience.Stop();
             float duck = sfx.AnnouncerLeft > 0 ? 0.6f : 1f; // (about -4.5 dB under a line)
-            ambience.volume = AmbienceVol * ambienceK * duck * sfx.volume;
+            ambience.volume = AmbienceVol * ambienceK * duck * sfx.volume * (bedNow != null ? bedNow.crowd : 1); // (far fewer of them out in the jungle)
+            var air = bedNow?.sound != null ? sfx.Clip(bedNow.sound) : null;
+            if (ambienceK > 0 && air != null)
+            {
+                if (bed.clip != air) { bed.Stop(); bed.clip = air; }
+                if (!bed.isPlaying) { bed.time = (float)(rng.NextDouble() * air.length * 0.9); bed.Play(); }
+                bed.volume = bedNow.volume * ambienceK * duck * sfx.volume;
+            }
+            else if (bed.isPlaying) bed.Stop();
             if (react.isPlaying) react.volume = Mathf.MoveTowards(react.volume, ReactVol * duck * sfx.volume, dt * 2);
         }
 

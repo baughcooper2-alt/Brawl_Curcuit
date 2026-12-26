@@ -56,7 +56,7 @@ for g, group in enumerate(a[2].split('/')):      # (a / between clips starts ano
         end = act.frame_range[1]
         dr = Vector(VIEWS[v]).normalized()
         cam.rotation_euler = (-dr).to_track_quat('-Z', 'Y').to_euler()
-        cam.data.ortho_scale = 1.25 if v != 'h' else 0.6
+        cam.data.ortho_scale = float(os.environ.get('SHEET_WIDE', 1.25)) if v != 'h' else 0.6
         row = []
         hit = next((i for n, i in CLIP_OF.values() if n == clip), None)
         for i in range(N):

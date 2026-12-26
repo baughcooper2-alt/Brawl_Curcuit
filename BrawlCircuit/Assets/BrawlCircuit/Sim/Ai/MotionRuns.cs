@@ -80,14 +80,14 @@ namespace BrawlCircuit.Sim
             if (!Floor(w, out double left, out double right, out var edge)) { failure = "no stage with a ledge on both sides"; return false; }
             double span = right - left;
             var me = w.fighters[you];
-            var defMe = GameData.Character(me.charId);
+            var defMe = GameData.Character(me);
             bool ok;
             switch (id)
             {
                 case "hittech":
                     {
                         double x = left + span * 0.35;
-                        var defD = GameData.Character(w.fighters[dummy].charId);
+                        var defD = GameData.Character(w.fighters[dummy]);
                         ok = w.DevPlace(you, x, 1) && w.DevPlace(dummy, x + MoveInputs.Reach(defMe, "fsmash", defD), -1);
                         w.SetPercent(dummy, HitPercent);
                         break;
@@ -95,7 +95,7 @@ namespace BrawlCircuit.Sim
                 case var m when m.StartsWith("move:"):
                     {
                         double x = left + span * 0.35;
-                        var defD = GameData.Character(w.fighters[dummy].charId);
+                        var defD = GameData.Character(w.fighters[dummy]);
                         ok = w.DevPlace(you, x, 1) && w.DevPlace(dummy, x + MoveInputs.Reach(defMe, m.Substring(5), defD), -1);
                         break;
                     }
@@ -122,7 +122,7 @@ namespace BrawlCircuit.Sim
         {
             var me = w.fighters[you];
             var dm = w.fighters[dummy];
-            var def = GameData.Character(me.charId);
+            var def = GameData.Character(me);
             int pt = t - phaseAt;
             InputFrame mine = InputFrame.Neutral, his = InputFrame.Neutral;
             if (tail >= 0) { /* the run's over: everyone still while the tail plays */ }
@@ -247,9 +247,14 @@ namespace BrawlCircuit.Sim
         }
 
         // What the run should show (TrainingChecks and the recorder's summary): null if it did, else what's missing.
-        // The end of the jab chain: a third jab, or the rapid jab for whoever goes straight into it (Grudge).
+        // The end of the jab chain: a third jab, or the rapid jab for whoever goes straight into it (Grudge; Finn, whose quick headbutts come right after the first).
         string lastJab = "jab3";
-        string LastJab(CharacterDef def) => lastJab = def.Move("jab3") != null ? "jab3" : def.Move("jabRapid") != null ? "jabRapid" : "jab2"; // (Grudge's flurry; Scourge has two)
+        bool oneJab; // (no second jab before it)
+        string LastJab(CharacterDef def) // (Scourge's last is his second)
+        {
+            oneJab = def.Move("jab2") == null;
+            return lastJab = def.Move("jab3") != null ? "jab3" : def.Move("jabRapid") != null ? "jabRapid" : def.Move("rapidJab") != null ? "rapidJab" : oneJab ? "jab3" : "jab2";
+        }
 
         public string Verdict()
         {
@@ -258,7 +263,7 @@ namespace BrawlCircuit.Sim
             switch (id)
             {
                 case "dashdance": return Count("DASH") >= 3 ? null : $"{Count("DASH")} dashes, expected 3 or more";
-                case "jab3": return InOrder("ATTACK jab1", "ATTACK jab2") && InOrder("ATTACK jab1", "ATTACK " + lastJab) ? null : "the jab chain didn't reach " + lastJab;
+                case "jab3": return (oneJab || lastJab == "jab2" ? InOrder("ATTACK jab1", "ATTACK " + lastJab) : InOrder("ATTACK jab1", "ATTACK jab2", "ATTACK " + lastJab)) ? null : "the jab chain didn't reach " + lastJab;
                 case "runturnskid": return InOrder("RUN", "RUN_TURN", "SKID", "IDLE") ? null : "not run > run turn > skid > standing";
                 case "shorthopfair": return InOrder("JUMP_SQUAT", "AIR_ATTACK fair", "LANDING") ? null : "not jump squat > forward air > landing";
                 case "hittech": return InOrder("HITSTUN|TUMBLE", "TECH|TECH_ROLL", "IDLE") ? null : "not launched > tech > standing";

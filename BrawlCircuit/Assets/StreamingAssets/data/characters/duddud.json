@@ -2938,8 +2938,11 @@
         },
         {
           "f": 6,
-          "t": "vel",
-          "y": 2.0
+          "t": "toPoint",
+          "id": "floor",
+          "x": 0,
+          "y": 25,
+          "v": 14
         },
         {
           "f": 20,
@@ -3056,6 +3059,18 @@
           "id": "megaBeam",
           "x": 6.23,
           "y": 7.12
+        },
+        {
+          "f": 20,
+          "t": "faceNearest"
+        },
+        {
+          "f": 40,
+          "t": "faceNearest"
+        },
+        {
+          "f": 110,
+          "t": "faceNearest"
         }
       ],
       "hitboxes": []
@@ -3804,13 +3819,59 @@
       ],
       "throw": {
         "frame": 92,
-        "dmg": 22,
+        "dmg": 10,
         "angle": 42,
         "bkb": 85,
-        "kbg": 92,
+        "kbg": 165,
         "releaseX": 7.12,
         "releaseY": 8.01
-      }
+      },
+      "hits": [
+        {
+          "f": 7,
+          "dmg": 0.8
+        },
+        {
+          "f": 12,
+          "dmg": 0.8
+        },
+        {
+          "f": 17,
+          "dmg": 0.8
+        },
+        {
+          "f": 22,
+          "dmg": 0.8
+        },
+        {
+          "f": 27,
+          "dmg": 0.8
+        },
+        {
+          "f": 32,
+          "dmg": 0.8
+        },
+        {
+          "f": 37,
+          "dmg": 0.8
+        },
+        {
+          "f": 40,
+          "dmg": 0.8
+        },
+        {
+          "f": 46,
+          "dmg": 1.6
+        },
+        {
+          "f": 52,
+          "dmg": 0.8
+        },
+        {
+          "f": 69,
+          "dmg": 3.2
+        }
+      ]
     },
     "dspecialH": {
       "kind": "special",
@@ -5153,6 +5214,11 @@
   },
   "breaker": {
     "name": "ARSENAL OVERDRIVE",
+    "pose": {
+      "move": "tauntLeft",
+      "from": 28,
+      "to": 44
+    },
     "move": "breaker"
   },
   "supers": {

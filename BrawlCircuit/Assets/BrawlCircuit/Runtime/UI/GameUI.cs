@@ -31,7 +31,7 @@ namespace BrawlCircuit
         bool stylesReady;
 
         enum Screen { Title, Settings, Select, Sound, Stages, Rules, Graphics, Story, StoryMap, Hub, Lessons, Online, Quick,
-                      HubMain, HubPlay, HubOnline, HubCustom, HubSettings, HubStats, HubTraining, HubControls, HubPick } // (the Hub* screens last: IsHub)
+                      HubMain, HubPlay, HubOnline, HubCustom, HubSettings, HubStats, HubTraining, HubArcade, HubHomeRun, HubStory, HubControls, HubPick } // (the Hub* screens last: IsHub)
         Screen screen = Screen.HubMain; // the controller-first main menu (GameUI.Hub.cs); F1 there opens QUICK PLAY, F1 there comes back
         int activePlayer;
 
@@ -563,41 +563,58 @@ namespace BrawlCircuit
             }
             else { HubLeave(); DrawMatch(w, h); DrawQuickStrip(w, h); }
             if (!string.IsNullOrEmpty(game.toast) && Time.unscaledTime < game.toastUntil)
-                GUI.Label(new Rect(w - 420, 14, 400, 30), game.toast, toastStyle ?? (toastStyle = new GUIStyle(label) { alignment = TextAnchor.UpperRight }));
-            if (game.musicOn) DrawNowPlaying(game.mode == GameLoop.Mode.Menu ? 66 : 16);
+                DrawToast();
+            if (game.musicOn) DrawNowPlaying(game.mode == GameLoop.Mode.Menu);
             DrawWipe(); // over everything
         }
 
-        // "Now playing": as each song starts, a banner slides in from the left with its title
-        // (top left: under the screen title on menus), stays a few seconds, then slides away.
-        GUIStyle npLabel, npTitle, npSource;
+        // A short message: a slanted plate in the middle near the top, there until its time is up.
+        string toastWas;
+        float toastSince;
+        void DrawToast()
+        {
+            if (game.toast != toastWas) { toastWas = game.toast; toastSince = Time.unscaledTime; }
+            if (Event.current.type != EventType.Repaint) return;
+            var keep = GUI.matrix;
+            var old = GUI.color;
+            HubCanvas();
+            float k = LCalm ? 1 : EaseOutCubic(Mathf.Clamp01((Time.unscaledTime - toastSince) / 0.18f)) * Mathf.Clamp01((game.toastUntil - Time.unscaledTime) / 0.2f);
+            string s = game.toast.ToUpperInvariant();
+            float w = Mathf.Clamp(TextWidth(s, 38) + 110, 320, 1240);
+            float top = game.resultsStage != null ? 24 : 262; // (the podium: over the arch, clear of the trophy)
+            var r = new Rect((HW - w) / 2, top - 26 * (1 - k), w, 72);
+            GUI.color = new Color(1, 1, 1, k);
+            Slant(new Rect(r.x + 5, r.y + 7, r.width, r.height), SegLean, new Color(0, 0, 0, 0.4f * k));
+            Slant(r, SegLean, new Color(0.03f, 0.07f, 0.14f, 0.96f * k));
+            Slant(new Rect(r.x + 2, r.y, 9, r.height), SegLean, new Color(HudGold.r, HudGold.g, HudGold.b, k));
+            FitText(new Rect(r.x + 42, r.y, r.width - 74, r.height), s, 38, Color.white, TextAnchor.MiddleCenter);
+            GUI.color = old;
+            GUI.matrix = keep;
+        }
 
-        void DrawNowPlaying(float y)
+        // The song's name as it starts: a slanted plate at the right edge for a few seconds, then gone. Along the bottom on
+        // menus (the logo and tabs have the top), along the top in a match (the network's tag has the left, the panels the bottom).
+        void DrawNowPlaying(bool menu)
         {
             var music = game.music;
             var track = music?.Now;
-            if (track == null) return;
+            if (track == null || Event.current.type != EventType.Repaint) return;
             float age = Time.unscaledTime - music.startedAt;
             if (age > 5.5f) return;
             float show = Mathf.SmoothStep(0, 1, Mathf.Clamp01(age / 0.35f)) * (1 - Mathf.SmoothStep(0, 1, Mathf.Clamp01((age - 4.9f) / 0.5f)));
-            if (npTitle == null)
-            {
-                npLabel = new GUIStyle(h2) { fontSize = 12, normal = { textColor = Sun } };
-                npTitle = new GUIStyle(h2) { fontSize = 22, normal = { textColor = Color.white } };
-                npSource = new GUIStyle(h2) { fontSize = 14, normal = { textColor = new Color(0.8f, 0.82f, 0.9f) } };
-            }
-            string title = track.title ?? track.file;
-            float tw = npTitle.CalcSize(new GUIContent(title)).x;
-            float sw = string.IsNullOrEmpty(track.source) ? 0 : npSource.CalcSize(new GUIContent(track.source)).x + 12;
-            float bw = Mathf.Max(tw + sw, 120) + 70, x = -bw * (1 - show);
+            var keep = GUI.matrix;
             var old = GUI.color;
+            HubCanvas();
+            string song = (track.title ?? track.file).ToUpperInvariant();
+            const float h = 58;
+            float w = Mathf.Clamp(TextWidth(song, 32) + 132, 260, 620), x = HW - 36 - w + (LCalm ? 0 : (1 - show) * 90), y = menu ? HH - 78 : 24;
             GUI.color = new Color(1, 1, 1, show);
-            Slant(new Rect(x - 10, y, bw + 10, 54), new Color(0, 0, 0, 0.72f * show)); // Slant sets its own tint
-            Slant(new Rect(x - 10, y + 50, bw - 14, 4), new Color(Accent.r, Accent.g, Accent.b, show));
-            GUI.Label(new Rect(x + 18, y + 3, 200, 18), "♪  NOW PLAYING", npLabel);
-            OutlinedText(new Rect(x + 18, y + 18, tw + 10, 32), title, npTitle, Color.white, 1.5f);
-            if (sw > 0) GUI.Label(new Rect(x + 18 + tw + 12, y + 25, sw, 24), track.source, npSource);
+            Slant(new Rect(x, y, w, h), SegLean, new Color(0.03f, 0.07f, 0.14f, 0.94f * show));
+            Slant(new Rect(x + 2, y, 8, h), SegLean, new Color(HudGold.r, HudGold.g, HudGold.b, show));
+            HText(new Rect(x + 34, y, 44, h), "\u266a", 38, HudGold, TextAnchor.MiddleLeft, false);
+            FitText(new Rect(x + 74, y, w - 108, h), song, 32, Color.white, TextAnchor.MiddleLeft);
             GUI.color = old;
+            GUI.matrix = keep;
         }
 
         // --- Fighter select ---------------------------------------------------------------------------------
@@ -834,15 +851,14 @@ namespace BrawlCircuit
         // Nintendo or Xbox (the default for any other pad). Null: no controller, the keyboard's own keys are shown.
         string GlyphFamily()
         {
-            var pads = Controllers.Pads();
-            var d = hubLastPad != null && pads.Contains(hubLastPad) ? hubLastPad : pads.Count > 0 ? pads[0] : null;
-            if (d == null) return null;
-            return Controllers.IsPlayStation(d) ? "ps" : Controllers.IsNintendo(d) ? "nintendo" : "xbox";
+            var d = HintPad();
+            return d == null ? null : FamilyOf(d);
         }
 
-        // A button's glyph (ui/kit/prompts/<family>-<button>.png) by what it does in the game's own (Xbox) names: a b x y,
-        // lb rb lt rt, start select, ls rs, dpad-up / -down / -left / -right. Null: no controller or no picture.
-        // (Nintendo pads confirm with A on the right: the game maps it there, so A / B are A / B on every family.)
+        // The picture of the button marked `button` on that family of controller (ui/kit/prompts/<family>-<button>.png), in Xbox
+        // names (PlayStation's cross is "a"): a b x y, lb rb lt rt, start select, ls rs, dpad-up / -down / -left / -right. Null: no
+        // controller or no picture. A prompt for what a button DOES (confirm, back...) asks RoleKey (GameUI.Prompts.cs) instead:
+        // the button that confirms is marked B on an Xbox pad and A on a Nintendo one.
         Texture2D Glyph(string button) => Glyph(button, GlyphFamily());
 
         Texture2D Glyph(string button, string fam)
@@ -866,20 +882,23 @@ namespace BrawlCircuit
             return Kit("prompts/" + fam + "-" + n + ".png");
         }
 
-        // A hint's key as glyphs ("A", "X/Y", "L / R", "START", "D-PAD"), or null to letter it.
-        List<Texture2D> HintGlyphs(string key)
+        // A hint's key (what the button does: RoleKey) as glyphs ("A", "X/Y", "L / R", "START", "D-PAD"), or null to letter it
+        // (`key` then as this controller letters it).
+        List<Texture2D> HintGlyphs(ref string key)
         {
-            if (GlyphFamily() == null) return null;
+            if (!UsePadGlyphs) return null;
             var list = new List<Texture2D>();
+            var words = new List<string>();
             foreach (var part in key.Split('/'))
             {
-                string p = part.Trim().ToUpperInvariant();
-                string b = p switch { "L" => "lb", "R" => "rb", "D-PAD" => "dpad-up", _ => p };
-                var g = b.Length > 0 ? Glyph(b) : null;
-                if (g == null) return null;
-                list.Add(g);
+                var k = RoleKey(part);
+                if (words.Contains(k.text)) continue;
+                words.Add(k.text);
+                if (k.tex != null) list.Add(k.tex);
             }
-            return list;
+            if (list.Count == words.Count) return list;
+            key = string.Join(" / ", words);
+            return null;
         }
 
         const float HintGlyph = 24;
@@ -887,7 +906,7 @@ namespace BrawlCircuit
         float HintWidth(string key, string what)
         {
             HintStyles();
-            var gl = HintGlyphs(key);
+            var gl = HintGlyphs(ref key);
             float kw = gl != null ? gl.Count * (HintGlyph + 2) - 2 : Mathf.Max(22, hintKey.CalcSize(new GUIContent(key)).x + 10);
             return kw + 5 + hintText.CalcSize(new GUIContent(what)).x;
         }
@@ -897,7 +916,7 @@ namespace BrawlCircuit
         {
             HintStyles();
             float tw = hintText.CalcSize(new GUIContent(what)).x;
-            var gl = HintGlyphs(key);
+            var gl = HintGlyphs(ref key);
             if (gl != null)
             {
                 for (int i = 0; i < gl.Count; i++) GUI.DrawTexture(new Rect(x + i * (HintGlyph + 2), y - 2, HintGlyph, HintGlyph), gl[i], ScaleMode.ScaleToFit);
@@ -952,11 +971,11 @@ namespace BrawlCircuit
             // slides in from the right (OpenStages)
             float fadeIn = StagesK(0, 0.22f);
             Title(new Vector2(28 - (1 - EaseOutCubic(StagesK(0, 0.3f))) * 60, 10), "CHOOSE A STAGE");
-            if (NavButton(new Rect(w - 210, 14, 184, 40), "◄  BACK (Esc · B)", button)) LeaveStages();
-            // the stage's form: BATTLEFIELD (its platforms) or FLAT (the main deck alone)
-            if (NavButton(new Rect(w - 480, 14, 256, 40), "FORM:  " + (game.stageFlat ? "FLAT" : "BATTLEFIELD"), game.stageFlat ? button : buttonOn))
+            if (NavButton(new Rect(w - 210, 14, 184, 40), BackLabel(), button)) LeaveStages();
+            // the stage's layout (Sim StageLayouts)
+            if (NavButton(new Rect(w - 480, 14, 256, 40), "LAYOUT:  " + StageLayouts.Name(game.stageLayout), game.stageLayout == "" ? button : buttonOn))
             {
-                game.stageFlat = !game.stageFlat;
+                game.stageLayout = StageLayouts.Next("", game.stageLayout, 1);
                 game.SaveSetup();
             }
             // SHOW: every stage and form, or one kind only (Battlefield, Walk-Off, Closed, Open): the button, or Y / F
@@ -1701,7 +1720,7 @@ namespace BrawlCircuit
 
         void DrawFighterHud(Rect r, int i, Fighter f)
         {
-            var def = GameData.Character(f.charId);
+            var def = GameData.Character(f);
             var baseDef = GameData.Character(f.baseChar ?? f.charId); // (after a dev swap: still who they were)
             bool gone = f.state == FState.ELIMINATED;
             float fade = gone ? 0.35f : 1f;
@@ -1717,6 +1736,7 @@ namespace BrawlCircuit
             Circle(c, 42, new Color(pc.r * 0.45f, pc.g * 0.45f, pc.b * 0.45f, 0.95f * fade));
             Circle(c, 35, new Color(pc.r, pc.g, pc.b, 0.3f * fade));
             var tex = SkinPortraitId(f) is string spid ? Portrait(spid) : Portrait(baseDef.id);
+            if (tex == null && V5("bust-" + KitId(baseDef.id) + "-slim") is Texture2D cut) tex = InLook(f, baseDef.id, cut); // (this game's own fighters: the match panel's face)
             var oldColor = GUI.color;
             GUI.color = new Color(1, 1, 1, fade);
             if (tex != null) GUI.DrawTexture(new Rect(c.x - 46, c.y - 50, 92, 92), tex, ScaleMode.ScaleAndCrop);
@@ -1861,7 +1881,7 @@ namespace BrawlCircuit
         // The portrait id of the skin a fighter is in this match (its "call": skin_carter...; null: its own look's portrait).
         string SkinPortraitId(Fighter m)
         {
-            var cdef = GameData.Character(m.charId);
+            var cdef = GameData.Character(m);
             if (m.baseChar != null || cdef == null || m.port >= game.fighterAlts.Length) return null;
             string profId = m.duoSecond && cdef.duo?.partnerProfile != null ? cdef.duo.partnerProfile : cdef.modelProfile;
             if (!View.ModelLibrary.Profiles.TryGetValue(profId ?? "", out var prof)) return null;
@@ -2294,7 +2314,7 @@ namespace BrawlCircuit
             {
                 var wm = f.state == FState.SPECIAL ? Actions.MoveOf(f) : null; // Rick's gun (neutral B), Buzz's belt (down B)
                 if (wm == null || wm.wheelFrame < 0 || f.subState != 1) continue;
-                var def = GameData.Character(f.charId);
+                var def = GameData.Character(f);
                 if (def.shots.Count == 0) continue;
                 var sp = cam.WorldToScreenPoint(new Vector3((float)f.x, (float)(f.y + def.height * 0.55), 0));
                 float s = UnityEngine.Screen.height / 720f;
@@ -2400,10 +2420,9 @@ namespace BrawlCircuit
         // back out. Not in the VFX arena.
         SimWorld titleFor;
         float titleT; // how long it's been up (a long frame while the match loads doesn't use it up)
-        GUIStyle stageTitleStyle;
         void DrawStageTitle(SimWorld world, float w, float h)
         {
-            if (game.arena != null || world.stageId == null || GameData.Stage(world.stageId) is not Sim.StageDef st) return;
+            if (game.arena != null || game.watching != null || game.run != null && game.run.Quick || world.stageId == null || GameData.Stage(world.stageId) is not Sim.StageDef st) return;
             bool bf = world.Stage.battlefieldForm;
             if (titleFor != world) { titleFor = world; titleT = 0; }
             else if (Event.current.type == EventType.Repaint) titleT += Mathf.Min(Time.unscaledDeltaTime, 0.05f);
@@ -2411,18 +2430,18 @@ namespace BrawlCircuit
             const float In = 0.4f, Hold = 2.6f, Out = 0.35f;
             if (t < 0 || t > In + Hold + Out || Event.current.type != EventType.Repaint) return;
             float k = t < In ? EaseOutBack(t / In) : t < In + Hold ? 1 : 1 - EaseOutCubic((t - In - Hold) / Out);
-            stageTitleStyle ??= new GUIStyle(h2) { fontSize = 30, alignment = TextAnchor.MiddleLeft, clipping = TextClipping.Overflow };
-            string name = st.name.ToUpper();
-            float tw = stageTitleStyle.CalcSize(new GUIContent(name)).x;
-            float pw = Mathf.Min(w - 40, tw + 150), ph = 60;
-            var r = new Rect(-pw + (pw + 28) * k, 70, pw, ph); // (below the network's tag)
-            Plate(new Rect(r.x + 6, r.y + 6, r.width, r.height), new Color(0, 0, 0, 0.35f), Color.clear, 0);
-            Plate(r, new Color(0.04f, 0.05f, 0.12f, 0.92f), Color.clear, 0);
-            Plate(new Rect(r.x, r.yMax - 6, r.width, 6), Accent, Color.clear, 0);
-            float x = r.x + 22;
-            if (EmblemTex(GameLoop.StageKind(st.id, bf)) is Texture2D te) { GUI.DrawTexture(new Rect(x, r.y + 10, 40, 40), te, ScaleMode.ScaleToFit); x += 48; }
-            if (SeriesEmblem(st.id) is Texture2D se) x += DrawEmblemAt(x, r.y + 12, 36, se, Color.white, Ink, 1.2f) + 10;
-            LeanText(new Rect(x, r.y + 4, tw + 20, 50), name, stageTitleStyle, Color.white, 2);
+            string name = st.name.ToUpperInvariant();
+            var keep = GUI.matrix;
+            HubCanvas();
+            float pw = Mathf.Clamp(TextWidth(name, 50) + 150, 360, 760), ph = 82;
+            var r = new Rect(-pw - 30 + (pw + 66) * k, 118, pw, ph); // (below the network's tag)
+            Slant(new Rect(r.x + 6, r.y + 8, r.width, r.height), SegLean, new Color(0, 0, 0, 0.4f));
+            Slant(r, SegLean, new Color(0.03f, 0.07f, 0.14f, 0.95f));
+            Slant(new Rect(r.x + 2, r.y, 10, r.height), SegLean, HudGold);
+            float x = r.x + 58;
+            if (EmblemTex(GameLoop.StageKind(st.id, bf)) is Texture2D te) { GUI.DrawTexture(new Rect(x, r.y + 16, 50, 50), te, ScaleMode.ScaleToFit); x += 60; }
+            FitText(new Rect(x, r.y, r.xMax - x - 40, r.height), name, 50, Color.white, TextAnchor.MiddleLeft);
+            GUI.matrix = keep;
         }
 
         void DrawMatch(float w, float h)
@@ -2434,7 +2453,7 @@ namespace BrawlCircuit
             bool arena = game.arena != null; // (the VFX arena: its panels are left and bottom, so the damage cards go on top)
             if (arena) { var va = ViewArea(w, h); x0 = va.x + (va.width - total) / 2; }
             // a Circuit Breaker's cutscene has the whole screen: no HUD over it (GameUI.Breaker.cs)
-            if (world.breakerBy >= 0 && world.breakerScene != null && world.breakerScene != "call")
+            if (world.breakerBy >= 0 && world.breakerScene != null && (world.breakerScene != "call" || world.breakerFrame < world.breakerFrames - 8))
             {
                 DrawBreaker(world, w, h);
                 if (game.paused) DrawPause(w, h);
@@ -2445,7 +2464,7 @@ namespace BrawlCircuit
                     DrawFighterHud(new Rect(x0 + i * (cw + gap), 8, cw, 100), i, world.fighters[i]);
             else
             {
-                DrawBroadcastHud(world); // the broadcast frames, the network logo, the clock, SUDDEN DEATH (GameUI.HubHud.cs)
+                if (game.HomeRunNow == null) DrawBroadcastHud(world); // the broadcast frames, the network logo, the clock, SUDDEN DEATH (GameUI.HubHud.cs)
             }
             DrawShotWheel(world, w, h);
             DrawBubbles(w, h);
@@ -2475,7 +2494,7 @@ namespace BrawlCircuit
                         Mathf.Clamp01((50 - world.phaseFrame) / 10f));
             else if (world.phase == "playing" && world.phaseFrame < 50 && !arena)
                 Banner("FIGHT!", new Color(1f, 0.95f, 0.45f), new Color(1f, 0.45f, 0.08f), true, w, h, world.phaseFrame);
-            else if (world.phase == "gameover" && !game.resultsShown)
+            else if (world.phase == "gameover" && !game.resultsShown && game.HomeRunNow == null)
                 DrawGameBanner(w, h, world.phaseFrame / 60f, world.timeUp && !world.suddenDeath ? "TIME!" : "GAME!"); // (the fighter select's READY TO FIGHT! banner, GameUI.Ready.cs)
 
             if (game.showDebug)
@@ -2504,6 +2523,8 @@ namespace BrawlCircuit
                 Fill(tag, new Color(Accent.r, Accent.g, Accent.b, 0.85f));
                 GUI.Label(tag, "DEV MODE  ·  PAUSE FOR THE MENU" + (game.devSpeed < 1 ? "  ·  ×" + game.devSpeed : ""), hudTagStyle ?? chip);
             }
+            else if (game.watching != null) DrawReplayBar(); // (GameUI.Replays.cs)
+            else if (game.run != null) { if (!game.paused && !game.resultsShown) DrawRunHud(world); } // (GameUI.Lesson.cs)
             else if (game.training && !game.paused && !game.resultsShown) DrawTrainingHud(world, w, h); // (GameUI.Training.cs)
             DrawKoCards(w, h);
             if (world.breakerBy >= 0) DrawBreaker(world, w, h); // a Circuit Breaker: the whole screen (GameUI.Breaker.cs)
@@ -2543,7 +2564,7 @@ namespace BrawlCircuit
                 var dir = at - c;
                 if (dir.sqrMagnitude < 1) dir = Vector2.up;
                 dir.Normalize();
-                var col = PortColor(i);
+                var col = FighterView.SideColor(game.world, i);
                 // the arrow, just outside the ring, pointing their way
                 var tip = c + dir * (BubbleR + 9);
                 var saved = GUI.matrix;
@@ -2578,8 +2599,6 @@ namespace BrawlCircuit
             return t;
         }
 
-        // Pause: a dimmed screen, a panel of three big buttons (a controller moves between them and presses A;
-        // shortcuts still work) and the sound levels.
         bool overlayWas; // pause / results were up last draw
 
         // Pause and results open with the focus frame showing on their first button (for a controller).
@@ -2588,49 +2607,6 @@ namespace BrawlCircuit
             if (Event.current.type != EventType.Repaint) return;
             if (!overlayWas) navShown = true;
             overlayWas = true;
-        }
-
-        void DrawPause(float w, float h)
-        {
-            if (game.devMode && !pauseSongs) { DrawDevMenu(w, h); return; }
-            if (game.training && !pauseSongs) { DrawTrainingMenu(w, h); return; } // (GameUI.Training.cs)
-            OverlayOpened();
-            Fill(new Rect(0, 0, w, h), new Color(0.01f, 0.02f, 0.05f, 0.55f), false);
-            float extra = 0;
-            var r = new Rect(w / 2 - 270, 120, 540, 456 + extra);
-            // the owner's pause panel (ui/kit/pause: a nine-slice panel, its header plate across the top), else the box
-            var pausePanel = Kit("pause/panel.png");
-            if (pausePanel != null) Slice9(r, pausePanel, 48, 28);
-            else GUI.Box(r, GUIContent.none, box);
-            if (pauseSongs)
-            {
-                DrawPauseSongs(r);
-                Hints(r.yMax + 14, w / 2, ("A", "Play / switch"), ("D-PAD", "Move"), ("B", "Back"));
-                return;
-            }
-            var pauseHead = Kit("pause/header.png");
-            if (pauseHead != null)
-            {
-                var hr = new Rect(r.x, r.y - 22, r.width, r.width * 140f / 900f);
-                GUI.DrawTexture(hr, pauseHead);
-                var pausedWord = Kit("callouts/paused.png"); // (the UI motion pack's lettering; else the font's)
-                if (pausedWord != null)
-                {
-                    float ph = hr.height * 0.95f, pw = Mathf.Min(hr.width * 0.62f, ph * pausedWord.width / pausedWord.height);
-                    ph = pw * pausedWord.height / pausedWord.width;
-                    GUI.DrawTexture(new Rect(hr.center.x - pw / 2, hr.center.y - ph / 2, pw, ph), pausedWord);
-                }
-                else HText(hr, "PAUSED", 46, Color.white, TextAnchor.MiddleCenter, false);
-            }
-            else Title(new Vector2(r.x + 28, r.y + 14), "PAUSED");
-            float by = r.y + 96, bw = r.width - 56;
-            var resume = new Rect(r.x + 28, by, bw, 52);
-            NavDefault(resume);
-            if (NavButton(resume, "RESUME", buttonOn)) game.paused = false;
-            if (NavButton(new Rect(r.x + 28, by + 62, bw, 46), "RESTART", button)) game.StartMatch();
-            if (NavButton(new Rect(r.x + 28, by + 118, bw, 46), "QUIT TO CHARACTER SELECT", button)) game.QuitToMenu();
-            DrawPauseSound(new Rect(r.x + 28, by + 186 + extra, bw, 146));
-            Hints(r.yMax + 14, w / 2, ("A", "Select"), ("D-PAD", "Move"), ("START", "Resume"), ("X/Y", "Restart"), ("B", "Quit"));
         }
     }
 }

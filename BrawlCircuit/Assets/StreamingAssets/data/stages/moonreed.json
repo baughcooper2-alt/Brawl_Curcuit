@@ -2,6 +2,7 @@
   "id": "moonreed",
   "name": "Moonreed Sanctuary",
   "description": "Festival night at the marsh shrine: lantern boats among the reeds, families on the steps and the shore, a full moon over it all.",
+  "layout": "flat",
   "thumb": "moonreed",
   "solids": [
     {
@@ -81,6 +82,7 @@
       "y": 80
     }
   ],
+  "hazard": {"kind": "column", "art": "firework", "name": "Fireworks", "w": 13, "h": 130, "dmg": 7, "bkb": 48, "kbg": 66, "angle": 82, "every": 1140, "first": 600, "warn": 75, "live": 24, "count": 3, "gap": 24},
   "theme": {
     "sky": 5526660,
     "fog": 3047308,
@@ -257,11 +259,11 @@
     "back": {
       "near": 90,
       "far": 320,
-      "saturation": 0.82,
+      "saturation": 0.7,
       "contrast": 0.74,
-      "dim": 0.85,
+      "dim": 0.8,
       "tone": "#4c7a80",
-      "crowd": 0.82,
+      "crowd": 0.76,
       "soft": 0.7,
       "sky": 0.9
     },

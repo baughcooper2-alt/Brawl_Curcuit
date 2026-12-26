@@ -1,0 +1,237 @@
+{
+ "_about": "The arena behind the menus (View/MenuWorld.cs): its set and its look, in the same words as a stage's file (SceneryStage, StageLook). Models: models/menu/*.glb, built by tools/stages/menu. 'keep': they stay in memory between matches.",
+ "scenery": {
+  "model": "menu/arena",
+  "keep": true,
+  "far": 0,
+  "toon": 0,
+  "shade": 0.8,
+  "materialDetail": 1.0,
+  "compressTextures": true,
+  "mist": "#141a3c",
+  "mistY": [
+   -255.0,
+   -475.0
+  ],
+  "haze": [
+   420,
+   1700,
+   0.16
+  ],
+  "crowd": {
+   "sheet": "fans-{0}.png",
+   "spec": "fans.json"
+  },
+  "receiveShadows": [
+   "Field",
+   "Podium",
+   "Room",
+   "Floor"
+  ],
+  "castShadows": [
+   "Podium"
+  ],
+  "glassAlpha": 0.22,
+  "spots": [
+   {
+    "from": [
+     -105,
+     132,
+     226
+    ],
+    "aim": [
+     -40,
+     0,
+     40
+    ],
+    "sweep": [
+     60,
+     0,
+     30
+    ],
+    "speed": 0.5,
+    "phase": 0,
+    "angle": 3.0,
+    "color": "#9fe8ff",
+    "intensity": 0.5,
+    "beam": 0.26
+   },
+   {
+    "from": [
+     105,
+     132,
+     226
+    ],
+    "aim": [
+     40,
+     0,
+     40
+    ],
+    "sweep": [
+     60,
+     0,
+     30
+    ],
+    "speed": 0.46,
+    "phase": 2.1,
+    "angle": 3.0,
+    "color": "#ffd98a",
+    "intensity": 0.5,
+    "beam": 0.26
+   },
+   {
+    "from": [
+     -220,
+     132,
+     117
+    ],
+    "aim": [
+     -80,
+     0,
+     70
+    ],
+    "sweep": [
+     80,
+     0,
+     40
+    ],
+    "speed": 0.38,
+    "phase": 1.0,
+    "angle": 3.0,
+    "color": "#5ae6ff",
+    "intensity": 0.8,
+    "beam": 0.18
+   },
+   {
+    "from": [
+     220,
+     132,
+     117
+    ],
+    "aim": [
+     80,
+     0,
+     70
+    ],
+    "sweep": [
+     80,
+     0,
+     40
+    ],
+    "speed": 0.41,
+    "phase": 3.3,
+    "angle": 3.0,
+    "color": "#ffc85a",
+    "intensity": 0.8,
+    "beam": 0.18
+   }
+  ],
+  "scroll": [
+   {
+    "prefix": "glow_ribbon",
+    "uv": [
+     0.012,
+     0
+    ]
+   }
+  ]
+ },
+ "look": {
+  "_about": "The stage arena's dusk (stages/arena_v2.json) fitted to the smaller bowl: the haze and the quieter background start behind the podiums.",
+  "key": {
+   "color": "#ffeeda",
+   "intensity": 1.02,
+   "pitch": 52,
+   "yaw": -18
+  },
+  "fill": {
+   "color": "#6f8cff",
+   "intensity": 0.2,
+   "dir": [
+    -0.7,
+    0.2,
+    -0.6
+   ]
+  },
+  "ambient": {
+   "sky": "#5c6690",
+   "equator": "#40425f",
+   "ground": "#2a2432"
+  },
+  "rim": {
+   "color": "#5ae6ff",
+   "amount": 1.0,
+   "side": -0.6
+  },
+  "shadows": {
+   "strength": 0.82,
+   "color": "#0b1840",
+   "tint": 0.5,
+   "contact": 0.75,
+   "contactSize": 1.05
+  },
+  "set": {
+   "shade": 0.85,
+   "gloss": 0.2
+  },
+  "fog": {
+   "color": "#2a2c5c",
+   "near": 110,
+   "far": 420,
+   "amount": 0.3,
+   "heightTop": -130.0,
+   "heightBottom": -315.0,
+   "heightAmount": 0,
+   "glow": "#ffb070",
+   "glowY": 70,
+   "glowWidth": 60,
+   "glowAmount": 0.05
+  },
+  "bloom": {
+   "threshold": 0.86,
+   "knee": 0.12,
+   "intensity": 0.55,
+   "tint": "#c8f4ff"
+  },
+  "grade": {
+   "contrast": 1.06,
+   "saturation": 1.03,
+   "warmth": 0.0,
+   "vignette": 0.14,
+   "shadows": "#0c1a44",
+   "highlights": "#fff2e2",
+   "tone": 0.08,
+   "lift": [
+    0.0,
+    0.003,
+    0.012
+   ],
+   "gamma": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "gain": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "back": {
+   "near": 70,
+   "far": 260,
+   "saturation": 0.8,
+   "contrast": 0.8,
+   "dim": 0.88,
+   "tone": "#33386a",
+   "crowd": 0.8,
+   "soft": 0.7,
+   "sky": 0.9
+  },
+  "bounce": {
+   "color": "#7f86d8",
+   "amount": 0.42,
+   "height": 40
+  }
+ }
+}

@@ -129,6 +129,11 @@
   },
   "breaker": {
     "name": "DASH BARRAGE",
+    "pose": {
+      "move": "tauntSide",
+      "from": 50,
+      "to": 78
+    },
     "move": "breaker",
     "reach": 400
   },

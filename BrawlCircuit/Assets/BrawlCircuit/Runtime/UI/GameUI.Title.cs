@@ -516,7 +516,7 @@ namespace BrawlCircuit
                 GUI.matrix = m0;
                 GUI.color = c0;
             }
-            if (f.Interactive) HintAt(HintAt(HintAt(24, h - 32, "CLICK", "Select") + 18, h - 32, "STICK + A", "Controller") + 18, h - 32, "ESC · B",
+            if (f.Interactive) HintAt(HintAt(HintAt(24, h - 32, "CLICK", "Select") + 18, h - 32, "STICK + " + RoleKey("a").text, "Controller") + 18, h - 32, "ESC · " + RoleKey("b").text,
                                       f.page == MainMenuFlow.MainPage ? "Title" : "Back");
         }
 
@@ -550,7 +550,7 @@ namespace BrawlCircuit
                 game.SetFx60(!View.EffectsView.Fx60On);
                 game.PlayUi("ui/menu_move", 0.35f);
             }
-            if (NavButton(new Rect(r.x + 28, by + 336, bw, 46), "◄  BACK (Esc · B)", button)) screen = settingsHome;
+            if (NavButton(new Rect(r.x + 28, by + 336, bw, 46), BackLabel(), button)) screen = settingsHome;
         }
     }
 }

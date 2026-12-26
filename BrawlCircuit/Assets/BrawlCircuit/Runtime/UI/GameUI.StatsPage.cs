@@ -1,6 +1,6 @@
 // =============================================================================
 // GameUI.StatsPage.cs - STATS in the broadcast look: player 1's most played fighter in 3D on the left over their name, the
-// totals and the latest matches on the right; all of it, or one mode. (The numbers are kept by GameUI.Hub.cs.)
+// totals and the latest matches on the right; all of it, or one mode; REPLAYS is GameUI.Replays.cs. (The numbers are kept by GameUI.Hub.cs.)
 // =============================================================================
 using System.Collections.Generic;
 using UnityEngine;
@@ -9,15 +9,17 @@ namespace BrawlCircuit
 {
     public partial class GameUI
     {
-        int statsTab; // 0 overview, 1 brawl, 2 training
+        int statsTab; // 0 overview, 1 brawl, 2 training, 3 replays
         string statsTop; // the most played fighter in the open tab (null: no matches)
-        static readonly int[] StatTabIds = { 0, 1, 2 };
-        static readonly string[] StatTabs = { "OVERVIEW", "BRAWL", "TRAINING" };
+        static readonly int[] StatTabIds = { 0, 1, 2, ReplayTabId };
+        static readonly string[] StatTabs = { "OVERVIEW", "BRAWL", "TRAINING", "REPLAYS" };
 
         void DrawHubStats()
         {
             PageShade();
             statsTab = TabStrip(new Rect(PageX, 176, PageW, 68), "stab", StatTabIds, StatTabs, statsTab);
+            if (statsTab == ReplayTabId) { DrawReplayList(); return; }
+            repFiles = null;
 
             var ms = new List<HubMatch>();
             foreach (var m in Stats().matches) if (statsTab == 0 || m.mode == StatTabs[statsTab]) ms.Add(m);

@@ -83,6 +83,7 @@ namespace BrawlCircuit.Sim
         public int jumpsUsed;
         public bool airdodgeUsed;
         public int airdodges; // air dodges taken this time in the air (airdodgeUsed once it reaches Mech.AIR_DODGES)
+        public bool chased; // has had a chase's jump back since they last touched the ground (Combat.Chase)
         public List<string> usedAir = new List<string>();
         public bool fastFalling;
         // Damage
@@ -162,6 +163,7 @@ namespace BrawlCircuit.Sim
         public double studs;             // the Lego man's studs (earned by dealing damage; lost on a KO)
         public int gearTier;             // ...gear he's built: 1 sword, 2 hook + helmet, 3 hurting bricks, 4 blaster (lost on a KO)
         public bool armOut;              // ...his arm is thrown / lying somewhere (one-armed until he walks over it)
+        public int carry = -1, rush;     // a stage item they carry (its uid), and ticks of turbo boots left (StageItems.cs)
         public int heldItem = -1;        // a world item this fighter carries (uid; an enemy holding the Lego arm), -1 = none
         public int brickCD;              // frames before the Lego man's bricks can hurt this fighter again
         public int tetherLedge = -1;     // grappling hook: the ledge it's hooked to (-1 = none)
@@ -225,11 +227,18 @@ namespace BrawlCircuit.Sim
         public double barrierHP;         // ...damage it can still take
         public bool endless;             // story: a KO never costs them a stock (PlayerConfig.endless)
         public bool compacted;           // story: summarised (Compaction.cs): three specials forgotten, raw code when out
+        public double size = 1;          // x their usual size (PlayerConfig.size)
+        public double hp, hpMax, poise;  // hpMax > 0: a boss (PlayerConfig.hp)
+        public string[] squad;           // SQUADS: who this player brings, in order (null: only the one)
+        public int squadAt;              // ...how many of them are down
         public string baseChar;          // the character he is (charId can differ: a dev character swap)
         public int outAt = -1;           // the frame they lost their last stock (-1: still in): the results' placings
         public bool djumpBack;           // their last air jump went backward (the view flips them backward)
         public bool launching;           // results stats: a launch is carrying them (from launchX / launchY)
         public double launchX, launchY, statPercent; // ...where it started; their percent as of last tick (healing)
+        public int ultAge, teamBoost; // ticks since their ultimate began (0: none lately), and left of a TEAM ULTIMATE's extra power (TeamSuper.cs)
+        public int surgeHold;    // frames left in which what they hit doesn't fill the Surge Meter (just spent)
+        public double statDealt; // the damage they'd dealt as of last tick (the Surge Meter)
         public int lastLandedInstance = int.MinValue; // ...the attack that last counted as landed (each attack counts once)
         public int tokenSel;             // Mr. Monopoly: the game token picked (index into def.tokens.kinds)
         public bool tokenHeld;           // ...holding it, ready to throw with the next neutral special
@@ -277,6 +286,12 @@ namespace BrawlCircuit.Sim
         public double smokeX, smokeY;    // ...and where he'll come out
         public int wallUsed;             // frames clung to walls since he last stood on something
         public int kunaiBack;            // the chain being hauled back in: frames left
+        public bool inCart;              // Briggs is in his minecart (Engine/Briggs.cs)
+        // Finn (Engine/Finn.cs)
+        public double belly;             // the damage of what he's swallowed, waiting to be spat out (0: nothing)
+        public int swift;                // frames of puddle speed left...
+        public double swiftBy = 1, swiftAccel = 1; // ...how much faster, and how much sooner
+        public bool surfing;             // on his wave
         public int barShot, barLeft;     // Dash Barrage: which lunge, frames left to aim it...
         public double barAngle, barX, barY, barLen; // ...where the bar points, where the leap or the lunge began, how far this lunge goes
         public double overshield;        // Master Chief: his shield gauge (CharacterDef.overshield; empty while his Overshield is up)
@@ -549,6 +564,7 @@ namespace BrawlCircuit.Sim
             jumpsUsed = 0;
             airdodgeUsed = false;
             airdodges = 0;
+            chased = false;
             usedAir.Clear();
             fastFalling = false;
             hoverUsed = 0;

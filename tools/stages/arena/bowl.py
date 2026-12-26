@@ -45,9 +45,27 @@ def on_wall(st, node, mat, r, a0, a1, z0, z1, u0, u1, n=4, v=(0, 1), lean=0.0):
     st.plain(node, mat, V, F, U)
 
 
-def slice_parts():
+class Plain(Hard):
+    """The same parts with no bevels, about a fifth of the triangles: for slices only ever seen in passing (FAR)."""
+
+    def slab(self, poly, h, c, o, R, col, bone, cut=0.0, top=None, mirror=False):
+        P = np.asarray(poly, float)
+        k = 1.0 if top is None else top
+        m, n = P.mean(0), len(P)
+        L = [[o + R @ A(x, y, z) for x, y in q] for q, z in ((P, -h), (m + (P - m) * k, h))]
+        for i in range(n):
+            j = (i + 1) % n
+            self.face([L[0][i], L[0][j], L[1][j], L[1][i]], col, 0, bone)
+        self.face(L[1], col, 0, bone)
+        self.face(L[0][::-1], col, 0, bone)
+
+
+FAR = ()                                                                    # the slices built plain (the menus': behind the camera)
+
+
+def slice_parts(kind=Hard):
     """One slice's machine parts: H the lower tier and wall, G the upper tier, back wall and roof."""
-    H, G = Hard(['b']), Hard(['b'])
+    H, G = kind(['b']), kind(['b'])
     h = W / 2
     # the wall round the field: kick plate, board frame, brass cap
     sector(H, 5.10, 5.26, -h, h, FLOOR, -.92, NAVY * .95, .010)
@@ -150,6 +168,10 @@ def bowl(st, M, quick=False):
     for i, H in enumerate(slice_parts()):
         v, f, a, _ = H.done()
         parts.append(dict(node='S', v=v, f=f, a=a, paint=hard(.15, 3 + i), texels=1.0))
+    if FAR:
+        for i, H in enumerate(slice_parts(Plain)):
+            v, f, a, _ = H.done()
+            parts.append(dict(node='P', v=v, f=f, a=a, paint=hard(.15, 3 + i), texels=.35))
     copies = [(turn(s * W), (0, 0, 0)) for s in (-1, 1)]
 
     def tint(p, n, c):                                                      # warm light under the roof and out of the doorways
@@ -161,10 +183,13 @@ def bowl(st, M, quick=False):
     st.group('stands', parts, 2048 if quick else 4096, copies=copies, voxel=.035, tint=tint)
     slice_glow(st, 'S', M, 0)
     base = st.meshes.pop('S')
+    if FAR:
+        slice_glow(st, 'P', M, 0)
+        plain = st.meshes.pop('P')
     for k in SLICES:
         R = turn(k * W).astype(np.float32)
         out = []
-        for m, v, n, u, f in base:
+        for m, v, n, u, f in plain if k in FAR else base:
             nm = st.mats[m]['name']
             du = {'glow_ads': k * .5, 'glow_ribbon': k * .3}.get(nm, 0)
             out.append((m, v @ R.T, n @ R.T, u + np.float32([du, 0]), f))

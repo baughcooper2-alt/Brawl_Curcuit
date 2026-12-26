@@ -3,7 +3,7 @@
 // style (WorldConfig.surge on; the bars fill in Surge.cs):
 //   * 1 bar, an amplified special: both bumpers within Mech.AMP_WINDOW frames of a special starting turn it into its
 //     amplified move (the special's id + "Amp", when the fighter has one: "nspecialAmp"...), carrying on from the same frame.
-//   * 2 bars, a break: both bumpers while being hit (hitstun or tumbling) end it on the spot: the fighter's own "burst" move
+//   * Mech.BURST_BARS bars (all of them), a break: both bumpers while being hit (hitstun or tumbling) end it on the spot: the fighter's own "burst" move
 //     if they have one, else they're simply free; untouchable for Mech.BURST_INTANGIBLE frames, every rival close by pushed
 //     off (Combat.MeterBurst).
 //   * All the bars, the Circuit Breaker (Surge.cs TryBreaker), from anything a fighter's free to act out of (or the first
@@ -11,7 +11,7 @@
 // SUPERS mode (WorldConfig.supers, the GAME RULES' METER MODE) for a fighter with supers (CharacterDef.supers): from anything
 // they're free to act out of, 1 bar plays their SUPER 1, 2 bars their SUPER 2 and the full meter their Circuit Breaker (the
 // ULTIMATE): always the best one that's filled, whichever way the stick is held, and only the bars it costs.
-// The 2-bar break out of a combo still works; there are no amplified specials.
+// The break out of a combo still works; there are no amplified specials.
 // The right trigger + A (Btn.Super) plays the same supers (CLASSIC: the Circuit Breaker), and only them. The trigger is also the
 // shield and A also an attack, so it works from a shield and out of the first frames of the dodge or attack that whichever
 // was pressed first began.
@@ -31,11 +31,11 @@ namespace BrawlCircuit.Sim
             if (f.duoSecond || f.possessedBy >= 0) return;
             int bars = w.SurgeBars(f);
 
-            // 2 bars: break out of a combo
-            if (both && (f.state == FState.HITSTUN || f.state == FState.TUMBLE) && bars >= 2)
+            // BURST_BARS bars: break out of a combo
+            if (both && (f.state == FState.HITSTUN || f.state == FState.TUMBLE) && bars >= (int)Mech.BURST_BARS)
             {
                 Spent(f);
-                w.SpendBars(f, 2);
+                w.SpendBars(f, (int)Mech.BURST_BARS);
                 f.hitstun = 0;
                 f.hitlag = 0;
                 f.kbx = f.kby = 0;

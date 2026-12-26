@@ -1,12 +1,12 @@
 // =============================================================================
 // Surge.cs - the Surge Meter and the Circuit Breaker (the GAME RULES' SURGE METER: WorldConfig.surge).
 //
-//   * The meter (Fighter.surge, 0-100) fills slowly by itself while the match is played and faster with every percent of
-//     damage taken (Mech.SURGE_FILL_SECONDS / SURGE_PER_DAMAGE, x the rules' surgeRate). An M&M's pair share their
+//   * The meter (Fighter.surge, 0-100) fills by landing hits (Mech.SURGE_PER_HIT for every percent dealt, none for
+//     SURGE_SPENT_HOLD frames after spending bars), a little by being hit (SURGE_PER_DAMAGE) and slowly by itself (SURGE_FILL_SECONDS), x the rules' surgeRate. An M&M's pair share their
 //     leader's.
 //   * It fills in Mech.SURGE_BARS bars ("surgeBar" as each fills, "surgeReady" when they all have: the fighter glows,
 //     FighterView.Surge.cs) that stay until they're spent: both bumpers spend them (Meter.cs) on an amplified special
-//     (1 bar), a break out of a combo (2) or, all full, the Circuit Breaker.
+//     (1 bar), a break out of a combo (Mech.BURST_BARS) or, all full, the Circuit Breaker.
 //   * The Circuit Breaker ("breaker"): a fighter's own (CharacterDef.breaker: Breaker.cs) plays its move at once (after a call-out only if
 //     Mech.BREAKER_CALL_FRAMES holds one).
 //     Anyone without one gets the placeholder: the match holds still for Mech.BREAKER_FRAMES while the screen cuts to a nuclear
@@ -33,25 +33,45 @@ namespace BrawlCircuit.Sim
             o.surge = System.Math.Max(0, o.surge - n * SurgeBar);
             if (o.surge < 1e-6) o.surge = 0;
             o.surgeFull = 0;
+            o.surgeHold = (int)Mech.SURGE_SPENT_HOLD;
         }
 
-        // The meter, a tick (before TrackStats, which moves statPercent on to this tick's percent).
+        // The meter, a tick (before TrackStats, which moves statPercent and statDealt on to this tick's).
         void TickSurge(Fighter f)
         {
             if (!surge || phase != "playing" || breakerBy >= 0 || f.duoSecond || !f.IsActive) return; // (nor on the tick one starts)
+            if (f.surgeHold > 0) f.surgeHold--;
             if (f.surge >= 100 - 1e-6) { f.surgeFull++; return; }
             int before = SurgeBars(f);
             double taken = System.Math.Max(0, f.percent - f.statPercent);
-            f.surge += surgeRate * (100 / (Mech.SURGE_FILL_SECONDS * Mech.TickRate) + taken * Mech.SURGE_PER_DAMAGE);
+            double dealt = f.surgeHold > 0 ? 0 : System.Math.Max(0, f.stats.damageDealt - f.statDealt);
+            f.surge += surgeRate * (100 / (Mech.SURGE_FILL_SECONDS * Mech.TickRate) + dealt * Mech.SURGE_PER_HIT + taken * Mech.SURGE_PER_DAMAGE);
             if (f.surge < 100 - 1e-6)
             {
                 int now = SurgeBars(f);
-                if (now > before) events.Add(new SimEvent { type = "surgeBar", port = f.port, x = f.x, y = f.y + GameData.Character(f.charId).height * 0.5, dx = now }); // (dx: how many bars are full)
+                if (now > before) events.Add(new SimEvent { type = "surgeBar", port = f.port, x = f.x, y = f.y + GameData.Character(f).height * 0.5, dx = now }); // (dx: how many bars are full)
                 return;
             }
             f.surge = 100;
             f.surgeFull = 0;
-            events.Add(new SimEvent { type = "surgeReady", port = f.port, x = f.x, y = f.y + GameData.Character(f.charId).height * 0.5 });
+            events.Add(new SimEvent { type = "surgeReady", port = f.port, x = f.x, y = f.y + GameData.Character(f).height * 0.5 });
+        }
+
+        // A chase's share of the meter (Combat.Chase): none while the bars just spent hold it.
+        public void ChaseSurge(Fighter f)
+        {
+            var o = SurgeOwner(f);
+            if (!surge || o.surgeHold > 0 || o.surge >= 100 - 1e-6) return;
+            int before = SurgeBars(f);
+            o.surge = System.Math.Min(100, o.surge + Mech.CHASE_SURGE * surgeRate);
+            double y = f.y + GameData.Character(f).height * 0.5;
+            if (o.surge >= 100 - 1e-6)
+            {
+                o.surge = 100;
+                o.surgeFull = 0;
+                events.Add(new SimEvent { type = "surgeReady", port = o.port, x = f.x, y = y });
+            }
+            else if (SurgeBars(f) > before) events.Add(new SimEvent { type = "surgeBar", port = o.port, x = f.x, y = y, dx = SurgeBars(f) });
         }
 
         // Dev mode: everyone's meter full at once (between ticks).
@@ -63,7 +83,7 @@ namespace BrawlCircuit.Sim
                 if (f.duoSecond || !f.IsActive) continue;
                 f.surge = 100;
                 f.surgeFull = 0;
-                devEvents.Add(new SimEvent { type = "surgeReady", port = f.port, x = f.x, y = f.y + GameData.Character(f.charId).height * 0.5 });
+                devEvents.Add(new SimEvent { type = "surgeReady", port = f.port, x = f.x, y = f.y + GameData.Character(f).height * 0.5 });
             }
         }
 
@@ -76,12 +96,14 @@ namespace BrawlCircuit.Sim
         {
             if (!SurgeReady(f) || breakerBy >= 0 || phase != "playing") return false;
             if (f.possessedBy >= 0 || f.possessing >= 0 || (f.duoMate >= 0 && !f.duoLead)) return false;
-            var def = GameData.Character(f.charId);
+            var def = GameData.Character(f);
             var spec = def.breaker;
             bool own = spec != null && def.Move(spec.move) != null;
+            var with = TeamOpen(f);
             var owner = SurgeOwner(f);
             owner.surge = 0;
             owner.surgeFull = 0;
+            owner.surgeHold = (int)Mech.SURGE_SPENT_HOLD;
             foreach (var v in fighters) v.breakerPct = v.percent;
             // (a call-out hold of 0 frames: a fighter's own breaker goes straight into its move, the match never held)
             bool hold = !own || Mech.BREAKER_CALL_FRAMES >= 1;
@@ -91,6 +113,7 @@ namespace BrawlCircuit.Sim
             breakerScene = own ? (hold ? "call" : null) : null;
             breakerFrames = (int)(own ? Mech.BREAKER_CALL_FRAMES : Mech.BREAKER_FRAMES);
             if (own) f.EnterState(FState.SPECIAL, spec.move);
+            TeamUltimate(f, with);
             events.Add(new SimEvent { type = "breaker", port = f.port, id = own ? spec.name : null, x = f.x, y = f.y + def.height * 0.5 });
             return true;
         }

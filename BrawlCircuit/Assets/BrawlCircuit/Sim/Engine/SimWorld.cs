@@ -44,11 +44,13 @@ namespace BrawlCircuit.Sim
         public double relX, relY; // ...stays beside him (Naruto's Rasengan clone)
         public bool returning;   // flying back to its thrower now (Baymax's rocket fist: called back, or it hit something)
         public int turnAt;       // turning back at this age, sooner than its returnAt (ProjectileDef.returnAfterHit; 0: not yet)
+        public double size = 1;  // its owner's size when it was sent out (Fighter.size)
         public string charId, id;
         public string root;      // the ability that fired it, "@<character>:<move>" (what the crewmate copies when it hits him)
         public double x, y, prevX, prevY, vx, vy;
         public double power = 1; // damage multiplier: a charged throw (the Lego man's arm) hits harder
         public double big = 1;   // hit size multiplier (Koko's overcharged shots)
+        public double rolled;    // how much floor Briggs's boulder has covered
         public double nx, ny;    // the surface it's stuck to faces this way (Jonesy's traps and bounce pads; 0, 0: none)
         public double span;      // ...and covers it this far either side of its centre, along the surface (0: a point)
         public int trig = -1;    // a trap that springs (Jonesy's spikes): the age it was set off at (-1: waiting)
@@ -127,11 +129,15 @@ namespace BrawlCircuit.Sim
         public bool tapJump;
         public bool cStickTilt; // the right stick (C-stick) does tilt attacks on the ground instead of smash attacks
         public int team = -1;   // team battle: the team (0 red, 1 blue, 2 green, 3 yellow); -1: solo, on a team of their own
+        public string squad;    // SQUADS: who they bring, in order ("darwin,echo,briggs"; charId is the first): each stock lost sends in the next
         public string charm;    // the Knight's charm (CharacterDef.charms id; null: none)
         // Story mode (Sim/Story/StoryMatch.cs):
         public int stocks;          // their own stocks (0: the world's)
         public double startDamage;  // the percent they start at
         public bool endless;        // a KO never costs them a stock (a survive fight's foe)
+        public double size = 1;     // x their usual size, moves and all (GameData.Sizes.cs): a boss, a swarm's small ones
+        public double hp;           // >0: a boss. Hits take this down instead of sending them flying, and out of it they're out
+        public double poise;        // ...knockback under this doesn't flinch them
         public bool compacted;      // summarised: grey, three specials forgotten, raw code when out (Compaction.cs)
     }
 
@@ -144,6 +150,9 @@ namespace BrawlCircuit.Sim
         public bool platforms; // add the standard platforms to a stage without its own (StageDef.WithPlatforms)
         public bool battlefield; // walk-off and closed stages in their Battlefield form (StageDef.AsBattlefield)
         public bool flat;        // the stage's Flat form: its pass-through platforms taken away, the main deck only (StageDef.WithoutPlatforms)
+        public bool hazards;     // the stage's hazard now and then (Hazards.cs)
+        public int items;        // things to pick up: 0 none, 1 a few, 2 many (StageItems.cs)
+        public string layout;    // the stage's platforms and deck laid out another way (StageLayouts); null or "": its own
         public bool endless;   // dev mode: a KO never costs a stock (the match goes on until it's quit)
         // The GAME RULES (Clock.cs, Surge.cs):
         public bool timeBattle;        // a TIME battle: falls cost no stock, the most KOs when time's up wins (needs a timeLimit)
@@ -207,6 +216,7 @@ namespace BrawlCircuit.Sim
         public List<DevContact> devContacts;
         // Events a dev tool raised between ticks (DevStatus): they're the next tick's, so the views see them.
         List<SimEvent> devEvents = new List<SimEvent>();
+        public void Note(SimEvent e) => devEvents.Add(e); // (a mode's own events, out with the next tick's)
         public List<PendingPummel> pendingPummels = new List<PendingPummel>();
         public List<PendingThrow> pendingThrows = new List<PendingThrow>();
 
@@ -221,12 +231,13 @@ namespace BrawlCircuit.Sim
 
         // The stage as played: its own geometry, with the standard platforms if they're switched on, a walk-off or closed stage in its
         // Battlefield form if that's switched on.
-        public StageDef BaseStage => StageAsPlayed(GameData.Stage(stageId), platforms, battlefield, flat);
-        public static StageDef StageAsPlayed(StageDef st, bool platforms, bool battlefield, bool flat = false)
+        public StageDef BaseStage => played ?? (played = StageAsPlayed(GameData.Stage(stageId), platforms, battlefield, flat, layout));
+        StageDef played; // (worked out once: shared by this world's copies, never changed)
+        public static StageDef StageAsPlayed(StageDef st, bool platforms, bool battlefield, bool flat = false, string layout = null)
         {
             if (battlefield && (st.WalkOff || st.Closed)) st = st.AsBattlefield(); // (bare: platforms only with PLATFORMS on)
             if (flat) return st.WithoutPlatforms(); // (the Flat form: the deck alone, whatever PLATFORMS says)
-            return platforms ? st.WithPlatforms() : st;
+            return StageLayouts.Apply(platforms ? st.WithPlatforms() : st, layout);
         }
 
         StageDef BuildGeo()
@@ -235,6 +246,11 @@ namespace BrawlCircuit.Sim
             var g = b.ShallowCopy();
             g.solids = new List<Solid>(b.solids);
             g.surfaces = new List<Surface>(b.surfaces);
+            if (b.lifts != null && b.lifts.Count > 0) // (the platforms that move are this world's own)
+            {
+                g.platforms = b.platforms.ConvertAll(p => new Surface { x1 = p.x1, x2 = p.x2, y = p.y, solidIndex = -1 });
+                foreach (var l in b.lifts) { int i = b.solids.Count + l.platform; var s = b.surfaces[i]; g.surfaces[i] = new Surface { x1 = s.x1, x2 = s.x2, y = s.y, solid = false, solidIndex = -1 }; }
+            }
             slotSolid0 = g.solids.Count;
             slotSurf0 = g.surfaces.Count;
             g.blockSolid0 = slotSolid0;
@@ -249,6 +265,7 @@ namespace BrawlCircuit.Sim
             SyncGlass();
             SyncBlocks();
             SyncIce();
+            SyncLifts();
             return g;
         }
 
@@ -382,7 +399,7 @@ namespace BrawlCircuit.Sim
             int uid = nextUid++;
             var l = new IceLedge
             {
-                uid = uid, path = cur != null ? cur.path : uid, slot = slot, owner = f.port, charId = GameData.Character(f.charId).MoveOwner(f.move).id, root = f.CopyId, x1 = f.x - s.pad, x2 = f.x + s.pad, y = f.y,
+                uid = uid, path = cur != null ? cur.path : uid, slot = slot, owner = f.port, charId = GameData.Character(f).MoveOwner(f.move).id, root = f.CopyId, x1 = f.x - s.pad, x2 = f.x + s.pad, y = f.y,
                 life = s.life, melt = s.melt, dripEvery = s.drip, drip = s.drip / 2, icicle = s.icicle,
             };
             ice.Add(l);
@@ -437,7 +454,7 @@ namespace BrawlCircuit.Sim
         // pick it up and throw it.
         static bool IsHat(Fighter own, string kind)
         {
-            var h = GameData.Character(own.charId).hatItem;
+            var h = GameData.Character(own).hatItem;
             return h != null && h == kind;
         }
 
@@ -445,28 +462,28 @@ namespace BrawlCircuit.Sim
         // hatRespawn (Darwin's banana gun: 3 seconds).
         static int Respawn(Fighter own, string kind)
         {
-            var d = GameData.Character(own.charId);
+            var d = GameData.Character(own);
             if (IsArm(own, kind) && d.studs != null) return d.studs.armRespawn;
             return System.Math.Max(1, d.hatRespawn);
         }
 
         static bool IsArm(Fighter own, string kind)
         {
-            var st = GameData.Character(own.charId).studs;
+            var st = GameData.Character(own).studs;
             return st != null && st.armItem == kind;
         }
 
         // Po's thrown dumplings lie on the stage as food: only he picks them up (he eats them).
-        static bool IsFood(Fighter own, string kind) => GameData.Character(own.charId).dumplings?.food == kind;
+        static bool IsFood(Fighter own, string kind) => GameData.Character(own).dumplings?.food == kind;
 
         // WALL-E's junk: only he picks it up.
-        static bool IsTrash(Fighter own, string kind) => GameData.Character(own.charId).trash?.kinds.Contains(kind) == true;
+        static bool IsTrash(Fighter own, string kind) => GameData.Character(own).trash?.kinds.Contains(kind) == true;
 
         // A piece of junk tossed out near him (a move's "trash" event): a random kind, popping up and landing; at most
         // TrashSpec.max of his lying about.
         public void SpawnTrash(Fighter f, double ox)
         {
-            var spec = GameData.Character(f.charId).trash;
+            var spec = GameData.Character(f).trash;
             if (spec == null || spec.kinds.Count == 0) return;
             if (items.FindAll(i => i.owner == f.port && spec.kinds.Contains(i.kind)).Count >= spec.max) return;
             string kind = spec.kinds[System.Math.Min(spec.kinds.Count - 1, (int)(rng.Next() * spec.kinds.Count))];
@@ -485,7 +502,7 @@ namespace BrawlCircuit.Sim
 
         static bool IsLoose(Fighter own, string kind)
         {
-            foreach (var d in GameData.Character(own.charId).projectiles.Values) if (d.item == kind && d.itemLife > 0) return true;
+            foreach (var d in GameData.Character(own).projectiles.Values) if (d.item == kind && d.itemLife > 0) return true;
             return false;
         }
 
@@ -496,7 +513,7 @@ namespace BrawlCircuit.Sim
             foreach (var p in projectiles)
             {
                 if (p.dead || (p.itemOwner >= 0 ? p.itemOwner : p.owner) != port) continue;
-                if (GameData.Character(p.charId).projectiles.TryGetValue(p.id, out var d) && d.item == kind) return true;
+                if (GameData.Character(p).projectiles.TryGetValue(p.id, out var d) && d.item == kind) return true;
             }
             return false;
         }
@@ -521,7 +538,7 @@ namespace BrawlCircuit.Sim
             if (IsArm(own, kind)) return own.armOut;
             if (IsHat(own, kind)) return own.hatOut;
             if (IsFood(own, kind) || IsTrash(own, kind) || IsLoose(own, kind)) return true;
-            var en = GameData.Character(own.charId).endo;
+            var en = GameData.Character(own).endo;
             if (en != null && en.IsPiece(kind)) return true; // Iron Man's armour pieces lie there until they wear out (or he's KO'd: BlowPieces)
             return en != null && en.item == kind && own.endoStage > 0;
         }
@@ -530,7 +547,7 @@ namespace BrawlCircuit.Sim
         // mask, pops off his head as an item anyone can pick up and throw. (Iron Man's armour: no mask, every piece a "partOff".)
         public void CheckEndo(Fighter f)
         {
-            var def = GameData.Character(f.charId);
+            var def = GameData.Character(f);
             if (def.endo == null || !f.IsActive) return;
             var en = def.endo;
             while (f.endoStage < en.stages.Count && f.percent >= en.stages[f.endoStage])
@@ -567,7 +584,7 @@ namespace BrawlCircuit.Sim
         // flying), hurting whoever's near it (whoever's holding it most of all). (After the step's projectiles have moved.)
         void BlowPieces(Fighter f)
         {
-            var def = GameData.Character(f.charId);
+            var def = GameData.Character(f);
             var en = def.endo;
             if (en == null || en.pieces.Count == 0 || en.blast == null) return;
             var at = new List<(double x, double y)>();
@@ -582,7 +599,7 @@ namespace BrawlCircuit.Sim
             projectiles.RemoveAll(p => // (taken out now: not dropped back as items)
             {
                 if (p.dead || (p.itemOwner >= 0 ? p.itemOwner : p.owner) != f.port) return false;
-                if (!GameData.Character(p.charId).projectiles.TryGetValue(p.id, out var d) || d.item == null || !en.IsPiece(d.item)) return false;
+                if (!GameData.Character(p).projectiles.TryGetValue(p.id, out var d) || d.item == null || !en.IsPiece(d.item)) return false;
                 at.Add((p.x, p.y));
                 return true;
             });
@@ -603,7 +620,7 @@ namespace BrawlCircuit.Sim
         bool PieceWornOut(WorldItem it)
         {
             if (it.owner < 0 || it.owner >= fighters.Count) return false;
-            var def = GameData.Character(fighters[it.owner].charId);
+            var def = GameData.Character(fighters[it.owner]);
             var en = def.endo;
             if (en == null || !en.IsPiece(it.kind) || en.blast == null || !def.projectiles.TryGetValue(en.blast, out var b)) return false;
             items.Remove(it);
@@ -652,7 +669,7 @@ namespace BrawlCircuit.Sim
             }
             // from where it was the frame before it stopped: outside the wall / above the floor it hit
             items.Add(new WorldItem { uid = nextUid++, owner = owner, kind = def.item, charId = p.charId, proj = p.id, x = p.prevX, y = p.prevY, vx = p.vx * 0.2,
-                life = food ? GameData.Character(fighters[owner].charId).dumplings.foodLife : def.itemLife, throws = p.throws, wear = p.wear });
+                life = food ? GameData.Character(fighters[owner]).dumplings.foodLife : def.itemLife, throws = p.throws, wear = p.wear });
             events.Add(new SimEvent { type = "itemDrop", port = owner, x = p.x, y = p.y, id = def.item });
         }
 
@@ -663,7 +680,7 @@ namespace BrawlCircuit.Sim
             f.heldItem = -1;
             if (it == null) return;
             items.Remove(it);
-            var d = GameData.Character(f.charId);
+            var d = GameData.Character(f);
             int n = projectiles.Count;
             Projectiles.SpawnAt(this, f.port, it.charId, it.proj, f.x + f.facing * d.ecbW, f.y + d.height * 0.55, f.facing, it.owner);
             if (projectiles.Count > n)
@@ -684,7 +701,7 @@ namespace BrawlCircuit.Sim
             foreach (var it in new List<WorldItem>(items))
             {
                 var own = fighters[it.owner];
-                var spec = GameData.Character(own.charId).studs;
+                var spec = GameData.Character(own).studs;
                 if (!ItemOut(own, it.kind)) // he got it back some other way (a KO): it's gone from the stage
                 {
                     if (it.holder >= 0) fighters[it.holder].heldItem = -1;
@@ -717,7 +734,7 @@ namespace BrawlCircuit.Sim
                     var h = fighters[it.holder];
                     if (h.IsActive && h.heldItem == it.uid)
                     {
-                        var hd = GameData.Character(h.charId);
+                        var hd = GameData.Character(h);
                         it.x = h.x + h.facing * hd.ecbW * 0.5;
                         it.y = h.y + hd.height * 0.45;
                     }
@@ -759,14 +776,14 @@ namespace BrawlCircuit.Sim
                     continue;
                 }
                 if (it.holder >= 0) continue;
-                var ownEndo = GameData.Character(own.charId).endo;
+                var ownEndo = GameData.Character(own).endo;
                 bool piece = ownEndo != null && ownEndo.IsPiece(it.kind);
                 if (piece && !it.grounded) continue; // Iron Man's pieces: only once they've landed
                 // walk over it: its owner puts his arm back on; anyone else picks it up to throw
                 foreach (var f in fighters)
                 {
                     if (!f.IsActive || f.state == FState.RESPAWN) continue;
-                    var fd = GameData.Character(f.charId);
+                    var fd = GameData.Character(f);
                     if (System.Math.Abs(f.x - it.x) > fd.ecbW / 2 + 4 || it.y < f.y - 4 || it.y > f.y + fd.ecbH) continue;
                     if (IsTrash(own, it.kind))
                     {
@@ -791,7 +808,7 @@ namespace BrawlCircuit.Sim
                         events.Add(new SimEvent { type = "hatBack", port = f.port, x = it.x, y = it.y, id = it.kind });
                         // (Darwin scoops his banana gun up, if he's free to)
                         if (f.grounded && (f.state == FState.IDLE || f.state == FState.WALK || f.state == FState.DASH || f.state == FState.RUN
-                            || f.state == FState.CROUCH || f.state == FState.SKID) && GameData.Character(f.charId).Move("hatPickup") != null)
+                            || f.state == FState.CROUCH || f.state == FState.SKID) && GameData.Character(f).Move("hatPickup") != null)
                             f.EnterState(FState.ATTACK, "hatPickup");
                         break;
                     }
@@ -834,7 +851,7 @@ namespace BrawlCircuit.Sim
         public void SpawnBlockAuto(Fighter f, MoveEvent e)
         {
             // the Lego man pays for each brick in studs: short of them, nothing is built
-            var studs = GameData.Character(f.charId).studs;
+            var studs = GameData.Character(f).studs;
             double cost = studs != null ? studs.brickCost : 0;
             if (f.studs < cost)
             {
@@ -853,7 +870,7 @@ namespace BrawlCircuit.Sim
                 f.airBrick = true;
             }
             f.studs -= cost;
-            if (cost > 0) events.Add(new SimEvent { type = "studsSpent", port = f.port, x = f.x, y = f.y + GameData.Character(f.charId).height, dmg = cost });
+            if (cost > 0) events.Add(new SimEvent { type = "studsSpent", port = f.port, x = f.x, y = f.y + GameData.Character(f).height, dmg = cost });
             if (SpawnBlockAttached(f, e, true)) return;
             SpawnBlock(f, e);
         }
@@ -1112,7 +1129,7 @@ namespace BrawlCircuit.Sim
             {
                 if (v == f || v.team == f.team || !v.IsActive || v.state == FState.RESPAWN || Combat.IsIntangible(v)) continue;
                 if (v.grabPartner >= 0 || v.ledgeId >= 0 || Physics.IsKinematic(v.state)) continue;
-                var vd = GameData.Character(v.charId);
+                var vd = GameData.Character(v);
                 if (s.metal && !vd.metal) continue; // a magnet: only metal bodies
                 double ahead = (v.x - f.x) * f.facing, dy = v.y + vd.height * 0.4 - my;
                 if (ahead < 0 || ahead > s.range || System.Math.Abs(dy) > s.range * 0.6) continue;
@@ -1210,7 +1227,7 @@ namespace BrawlCircuit.Sim
                     if (x1 < b.x2 - 0.01 && x2 > b.x1 + 0.01 && y1 < b.y2 - 0.01 && y2 > b.y1 + 0.01) free = false;
                 foreach (var o in fighters) // never build a brick inside someone
                 {
-                    var od = GameData.Character(o.charId);
+                    var od = GameData.Character(o);
                     if (x1 < o.x + od.ecbW / 2 && x2 > o.x - od.ecbW / 2 && y1 < o.y + od.ecbH && y2 > o.y) free = false;
                 }
                 if (!free) continue;
@@ -1242,9 +1259,12 @@ namespace BrawlCircuit.Sim
         public static SimWorld Create(WorldConfig cfg)
         {
             MovementFeel.Use(cfg.movement); // (every fighter's movement numbers for this match: the GAME RULES' MOVEMENT)
-            var stage = StageAsPlayed(GameData.Stage(cfg.stageId), cfg.platforms, cfg.battlefield, cfg.flat);
+            var stage = StageAsPlayed(GameData.Stage(cfg.stageId), cfg.platforms, cfg.battlefield, cfg.flat, cfg.layout);
             var w = new SimWorld
             {
+                layout = StageLayouts.Clean(cfg.layout),
+                hazards = cfg.hazards,
+                itemRate = cfg.items,
                 seed = cfg.seed,
                 rng = new SeededRng(cfg.seed),
                 stageId = cfg.stageId,
@@ -1274,8 +1294,13 @@ namespace BrawlCircuit.Sim
                 var f = new Fighter(i, def, spawn, p.stocks > 0 && !w.timeBattle ? p.stocks : w.stocks, p.tapJump)
                 {
                     cStickTilt = p.cStickTilt, charm = def.Charm(p.charm) != null ? p.charm : null,
-                    endless = p.endless, compacted = p.compacted, percent = p.startDamage, statPercent = p.startDamage,
+                    endless = p.endless, compacted = p.compacted, size = p.size > 0 ? p.size : 1, hp = p.hp, hpMax = p.hp, poise = p.poise, percent = p.startDamage, statPercent = p.startDamage,
                 };
+                if (!string.IsNullOrEmpty(p.squad))
+                {
+                    f.squad = p.squad.Split(',');
+                    if (!w.timeBattle) f.stocks = f.squad.Length;
+                }
                 if (p.team >= 0)
                 {
                     f.team = p.team; // (solo, everyone's team is their own port: hits, projectiles and traps skip only themselves)
@@ -1310,6 +1335,8 @@ namespace BrawlCircuit.Sim
             w.pendingPummels = new List<PendingPummel>(pendingPummels);
             w.pendingThrows = new List<PendingThrow>(pendingThrows);
             w.storms = storms.ConvertAll(st => st.Clone());
+            w.hazardRuns = hazardRuns.ConvertAll(r => r.Clone());
+            w.stageItems = stageItems.ConvertAll(i => i.Clone());
             return w;
         }
 
@@ -1323,6 +1350,7 @@ namespace BrawlCircuit.Sim
 
         public void SpawnPuddle(int owner, double x, double y, PuddleSpec spec)
         {
+            if (spec.kind == Pool) { SpawnPool(owner, x, y, spec.w, spec.life); return; } // (Finn's: several at once)
             puddles.RemoveAll(p => p.owner == owner && p.kind == spec.kind); // one of each kind of his down at a time
             puddles.Add(new Puddle { uid = nextUid++, owner = owner, x = x, y = y, w = spec.w, life = spec.life, kind = spec.kind });
             events.Add(new SimEvent { type = "puddle", port = owner, x = x, y = y, id = spec.kind });
@@ -1361,7 +1389,7 @@ namespace BrawlCircuit.Sim
             foreach (var f in fighters)
             {
                 if (!f.grounded || !SlipStates.Contains(f.state)) continue;
-                int i = puddles.FindIndex(p => fighters[p.owner].team != f.team && System.Math.Abs(f.x - p.x) <= p.w && System.Math.Abs(f.y - p.y) < 1);
+                int i = puddles.FindIndex(p => p.kind != Pool && fighters[p.owner].team != f.team && System.Math.Abs(f.x - p.x) <= p.w && System.Math.Abs(f.y - p.y) < 1);
                 if (i < 0) continue;
                 var pd = puddles[i];
                 puddles.RemoveAt(i);
@@ -1374,6 +1402,8 @@ namespace BrawlCircuit.Sim
         static void ClearStatus(Fighter f)
         {
             f.slowTimer = 0;
+            f.belly = 0;   // (what Finn had swallowed is gone with him)
+            f.swift = 0;
             f.element = 0; // the Card-Jitsu enchantment wears off with the stock
             f.belts = 0;   // ...and so do his belts and his ninja form
             f.ninjaTimer = 0;
@@ -1407,7 +1437,8 @@ namespace BrawlCircuit.Sim
             f.studs = 0;
             f.armOut = false;    // ...and comes back with both arms (TickItems clears the lying one)
             f.hatOut = false;    // ...and his hat on (Pops: TickItems clears the lying one)
-            f.heldItem = -1;
+            f.heldItem = f.carry = -1;
+            f.rush = 0;
             f.brickCD = 0;
             f.endoStage = 0;     // Freddy comes back in his whole costume (Iron Man in a whole suit)
             f.maskTimer = 0;     // ...and nobody's still wearing one of his masks
@@ -1426,7 +1457,7 @@ namespace BrawlCircuit.Sim
             f.gates = 0;
             f.hasteAcc = 0;
             if (f.baseChar != null) f.charId = f.baseChar; // (after a dev swap: back to who he is)
-            f.Refill(GameData.Character(f.charId));        // Po's bowl and energy, Buzz's fuel
+            f.Refill(GameData.Character(f));        // Po's bowl and energy, Buzz's fuel
         }
 
         // Po: out of energy he's tired (slower, weaker); at nothing he passes out.
@@ -1476,7 +1507,7 @@ namespace BrawlCircuit.Sim
 
         void TickTimers(Fighter f)
         {
-            var cd = GameData.Character(f.charId);
+            var cd = GameData.Character(f);
             if (f.psyHold > 0 && --f.psyHold == 0 && f.state == FState.DIZZY) Combat.PsyRelease(this, f); // the hold lets go: launched
             // Buzz: the gadget shield wears off; the jetpack refuels a moment after its last burn
             // (quickly on the ground, slowly in the air); gadgets recharge on their own.
@@ -1548,10 +1579,10 @@ namespace BrawlCircuit.Sim
                     f.percent = System.Math.Min(999, f.percent + d);
                     f.stats.damageTaken += d;
                     if (f.maskBy >= 0 && f.maskBy < fighters.Count) fighters[f.maskBy].stats.damageDealt += d;
-                    events.Add(new SimEvent { type = "maskTick", port = f.port, x = f.x, y = f.y + GameData.Character(f.charId).height, dmg = d });
+                    events.Add(new SimEvent { type = "maskTick", port = f.port, x = f.x, y = f.y + GameData.Character(f).height, dmg = d });
                     CheckEndo(f);
                 }
-                if (f.maskTimer == 0) events.Add(new SimEvent { type = "maskOff", port = f.port, x = f.x, y = f.y + GameData.Character(f.charId).height });
+                if (f.maskTimer == 0) events.Add(new SimEvent { type = "maskOff", port = f.port, x = f.x, y = f.y + GameData.Character(f).height });
             }
             // on fire: the same, burning (Club Penguin's fire)
             if (f.burnTimer > 0)
@@ -1563,7 +1594,7 @@ namespace BrawlCircuit.Sim
                     f.percent = System.Math.Min(999, f.percent + d);
                     f.stats.damageTaken += d;
                     if (f.burnBy >= 0 && f.burnBy < fighters.Count) fighters[f.burnBy].stats.damageDealt += d;
-                    events.Add(new SimEvent { type = "burnTick", port = f.port, x = f.x, y = f.y + GameData.Character(f.charId).height * 0.6, dmg = d });
+                    events.Add(new SimEvent { type = "burnTick", port = f.port, x = f.x, y = f.y + GameData.Character(f).height * 0.6, dmg = d });
                     CheckEndo(f);
                 }
                 if (f.burnTimer == 0) events.Add(new SimEvent { type = "burnOut", port = f.port, x = f.x, y = f.y });
@@ -1573,7 +1604,7 @@ namespace BrawlCircuit.Sim
             if (f.slipTimer > 0) f.slipTimer--;
             if (f.flameFuel < 1) // Club Penguin's flame breath fills back up (Brotato's flamethrower fuel)
             {
-                var fcd = GameData.Character(f.charId);
+                var fcd = GameData.Character(f);
                 double regen = fcd.enchant?.flameRegen ?? fcd.fuel?.regen ?? 0;
                 if (fcd.fuel?.move != null && f.move == fcd.fuel.move && f.state == FState.ATTACK) regen = 0; // (not while it's burning)
                 if (regen > 0) f.flameFuel = System.Math.Min(1, f.flameFuel + regen);
@@ -1594,13 +1625,13 @@ namespace BrawlCircuit.Sim
                     f.percent = System.Math.Min(999, f.percent + d);
                     f.stats.damageTaken += d;
                     if (f.poisonBy >= 0 && f.poisonBy < fighters.Count) fighters[f.poisonBy].stats.damageDealt += d;
-                    events.Add(new SimEvent { type = "poisonTick", port = f.port, x = f.x, y = f.y + GameData.Character(f.charId).height * 0.6, dmg = d });
+                    events.Add(new SimEvent { type = "poisonTick", port = f.port, x = f.x, y = f.y + GameData.Character(f).height * 0.6, dmg = d });
                     CheckEndo(f);
                 }
             }
             if (f.high > 0 && f.peakTimer == 0 && !f.crashPending)
             {
-                var hs = GameData.Character(f.charId).high;
+                var hs = GameData.Character(f).high;
                 if (hs != null && f.sinceRip > hs.decayDelay * 60) f.high = System.Math.Max(0, f.high - hs.decayPerSecond / 60);
             }
             if (f.intangible > 0) f.intangible--;
@@ -1640,7 +1671,8 @@ namespace BrawlCircuit.Sim
         void KoFighter(Fighter f, bool disintegrated = false)
         {
             var stage = Stage;
-            if (!endless && !TimeScoring && !f.endless) f.stocks--;
+            if (!endless && !TimeScoring && !f.endless && !BossFell(f)) f.stocks--;
+            if (f.squad != null) f.squadAt++;
             if (f.stocks <= 0 && f.outAt < 0) f.outAt = frame;
             f.stats.falls++;
             if (f.lastHitBy < 0 || f.lastHitBy == f.port) f.stats.selfDestructs++; // nobody put them there
@@ -1649,7 +1681,7 @@ namespace BrawlCircuit.Sim
                 var k = fighters[f.lastHitBy];
                 k.stats.kos++;
                 // Po's bowl fills back up when he takes someone out
-                var kd = GameData.Character(k.charId).dumplings;
+                var kd = GameData.Character(k).dumplings;
                 if (kd != null && k.dumplingsLeft < kd.count)
                 {
                     k.dumplingsLeft = kd.count;
@@ -1700,11 +1732,35 @@ namespace BrawlCircuit.Sim
             f.shieldHP = Mech.SHIELD_MAX;
             f.lastHitBy = -1;
             f.ledgeFresh = true;
+            if (f.squad != null && f.squadAt > 0) NextInSquad(f);
             ClearStatus(f);
             f.RefreshAirResources();
             f.invincible = (int)Mech.RESPAWN_INVINCIBLE;
             f.EnterStateDeferred(FState.RESPAWN);
             events.Add(new SimEvent { type = "respawn", port = f.port, x = f.x, y = f.y });
+        }
+
+        // SQUADS: the next one they brought comes in where the last went out (ClearStatus then fills up his meters).
+        static void NextInSquad(Fighter f)
+        {
+            string id = f.squad[System.Math.Min(f.squadAt, f.squad.Length - 1)];
+            if (!GameData.Characters.TryGetValue(id, out var def) || def.duo != null) return;
+            f.baseChar = f.charId = def.id;
+            f.ammo = new double[def.shots.Count];
+            for (int i = 0; i < f.ammo.Length; i++) f.ammo[i] = 100;
+            f.staleQueue.Clear();
+        }
+
+        // A player who has left an online match: out of it, wherever they stand (between ticks, the same tick on every machine).
+        public void Forfeit(int port)
+        {
+            if (port < 0 || port >= fighters.Count || phase == "gameover") return;
+            var f = fighters[port];
+            f.endless = false;
+            f.stocks = System.Math.Min(f.stocks, 1);
+            if (f.IsActive) { f.lastHitBy = -1; KoFighter(f); }
+            f.stocks = 0;
+            if (f.outAt < 0) f.outAt = frame;
         }
 
         // Jostling (Smash's grounded body push). Fighters standing on the ground are solid to each other: a runner meeting
@@ -1757,11 +1813,11 @@ namespace BrawlCircuit.Sim
                 for (int i = 0; i < n; i++)
                 {
                     var a = fighters[i];
-                    var da = GameData.Character(a.charId);
+                    var da = GameData.Character(a);
                     for (int j = i + 1; j < n; j++)
                     {
                         var b = fighters[j];
-                        var db = GameData.Character(b.charId);
+                        var db = GameData.Character(b);
                         if (!Jostles(a, da, b, db)) continue;
                         int dir = JostleSide(a, b);
                         double full = da.jostleW + db.jostleW;
@@ -1797,7 +1853,7 @@ namespace BrawlCircuit.Sim
             f.stateFrame++;
             Actions.CutJump(f, def);
             Actions.RunStateMachine(this, f, def);
-            def = GameData.Character(f.charId);
+            def = GameData.Character(f);
             var res = Physics.Step(this, f, def, stage);
             if (res.ran)
             {
@@ -1825,6 +1881,8 @@ namespace BrawlCircuit.Sim
                 }
                 if (def.climb != null) GrudgeMoved(f, def, stage, res);
                 if (def.kroakus != null) KroakusMoved(f, def, res);
+                if (def.briggs != null) BriggsMoved(f, def, res);
+                if (def.finn != null) FinnMoved(f, def, res);
             }
             return def;
         }
@@ -1909,10 +1967,11 @@ namespace BrawlCircuit.Sim
                 else if (f.reverseTimer > 0) inp = InputFrame.Make(-inp.lx, inp.ly, -inp.cx, inp.cy, inp.buttons);
                 f.ProcessInput(inp);
             }
+            if (live) TickLifts(); // (after prevX / prevY are taken: riders are drawn gliding with it)
 
             foreach (var f in fighters)
             {
-                var def = GameData.Character(f.charId);
+                var def = GameData.Character(f);
                 if (f.state == FState.ELIMINATED) continue;
                 if (f.state == FState.KO)
                 {
@@ -1980,10 +2039,10 @@ namespace BrawlCircuit.Sim
                 if (g.grabPartner < 0 || !(g.state == FState.GRAB_HOLD || g.state == FState.PUMMEL || g.state == FState.THROW)) continue;
                 var v = Actions.Partner(this, g);
                 if (v == null || v.grabPartner != g.port || !(v.state == FState.GRABBED || v.state == FState.THROWN)) continue;
-                var gdef = GameData.Character(g.charId);
+                var gdef = GameData.Character(g);
                 var hm = g.state == FState.THROW && g.move != null ? gdef.Move(g.move) : null;
                 if (hm != null && hm.hold.Exists(k => (k.stay || k.under) && k.f <= g.stateFrame)) continue;
-                Actions.KeepClear(g, v, gdef, GameData.Character(v.charId), g.move);
+                Actions.KeepClear(g, v, gdef, GameData.Character(v), g.move);
             }
             devJostle?.Clear();
             PushFighters(stage);
@@ -1993,6 +2052,8 @@ namespace BrawlCircuit.Sim
             Projectiles.Step(this, stage);
             devContacts?.Clear();
             Combat.Resolve(this);
+            if (live) { TickHazards(); TickStageItems(); TickTeam(); } // (after everyone's own hits: theirs come first)
+            if (live) TickBosses();  // (what all of it did to a boss's health: Boss.cs)
 
             // Blast zones (and disintegrations).
             foreach (var f in fighters)
@@ -2017,7 +2078,7 @@ namespace BrawlCircuit.Sim
 
             foreach (var f in fighters)
             {
-                TickSurge(f); // (before TrackStats: it reads the damage taken this tick off statPercent)
+                TickSurge(f); // (before TrackStats: it reads the damage taken and dealt this tick off statPercent and statDealt)
                 TrackStats(f);
             }
 
@@ -2043,8 +2104,13 @@ namespace BrawlCircuit.Sim
         }
 
         // The match is over: GAME! (or TIME!), won by this port (-1: nobody; in a team battle the team is theirs).
+        // A mode has seen enough (Sim/Modes): the match ends here, won by this port.
+        public void Finish(int win) { if (phase == "playing") EndMatch(win); }
+        public int playedTicks; // how long the match was, start to GAME!
+
         void EndMatch(int win)
         {
+            playedTicks = phase == "playing" ? phaseFrame : 0;
             phase = "gameover";
             phaseFrame = 0;
             winner = win;
@@ -2060,6 +2126,7 @@ namespace BrawlCircuit.Sim
             bool inPlay = f.IsActive && f.state != FState.RESPAWN && f.state != FState.KO;
             if (inPlay && f.percent < f.statPercent - 1e-9) st.healing += f.statPercent - f.percent;
             f.statPercent = f.percent;
+            f.statDealt = st.damageDealt;
             if (f.percent > st.peakDamage) st.peakDamage = f.percent;
             if (inPlay && phase == "playing")
             {
@@ -2170,7 +2237,7 @@ namespace BrawlCircuit.Sim
             if (port < 0 || port >= fighters.Count) return;
             var f = fighters[port];
             if (f.grabPartner >= 0 || f.state == FState.KO || f.state == FState.RESPAWN || f.state == FState.ELIMINATED) return;
-            double mid = f.y + GameData.Character(f.charId).height * 0.5;
+            double mid = f.y + GameData.Character(f).height * 0.5;
             switch (status)
             {
                 case "freeze":
@@ -2195,7 +2262,7 @@ namespace BrawlCircuit.Sim
                     f.poisonTimer = frames;
                     f.poisonDps = 2;
                     f.poisonBy = by;
-                    devEvents.Add(new SimEvent { type = "poisoned", port = f.port, attacker = by, x = f.x, y = f.y + GameData.Character(f.charId).height * 0.6 });
+                    devEvents.Add(new SimEvent { type = "poisoned", port = f.port, attacker = by, x = f.x, y = f.y + GameData.Character(f).height * 0.6 });
                     break;
             }
         }
@@ -2216,11 +2283,12 @@ namespace BrawlCircuit.Sim
             projectiles.RemoveAll(q => q.owner == port);
             var f = new Fighter(port, def, new SpawnPoint { x = old.x, y = old.y, facing = old.facing }, old.stocks, old.tapJump)
             {
-                team = old.team, cStickTilt = old.cStickTilt, percent = old.percent, statPercent = old.percent, stats = old.stats,
+                team = old.team, cStickTilt = old.cStickTilt, percent = old.percent, statPercent = old.percent, stats = old.stats, statDealt = old.statDealt, surge = old.surge,
                 grounded = old.grounded, groundId = old.groundId, input = old.input, prevInput = old.input,
             };
             if (!f.grounded) f.EnterStateDeferred(FState.AIR);
             fighters[port] = f;
+            if (!old.IsActive) ResetToSpawn(f); // (swapped while knocked out: back on their spawn)
             events.Add(new SimEvent { type = "transform", port = port, x = f.x, y = f.y + def.height * 0.5, id = charId });
         }
 
@@ -2249,7 +2317,7 @@ namespace BrawlCircuit.Sim
         {
             var stage = Stage;
             var sp = stage.spawns[f.player % stage.spawns.Count];
-            double sx = sp.x - (f.duoSecond ? sp.facing * GameData.Character(f.charId).duo.gap : 0);
+            double sx = sp.x - (f.duoSecond ? sp.facing * GameData.Character(f).duo.gap : 0);
             f.x = f.prevX = sx;
             f.y = f.prevY = sp.y;
             f.vx = f.vy = f.kbx = f.kby = 0;

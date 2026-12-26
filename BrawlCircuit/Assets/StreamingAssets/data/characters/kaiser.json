@@ -97,6 +97,11 @@
   },
   "breaker": {
     "name": "BREACH AND CLEAR",
+    "pose": {
+      "move": "tauntSide",
+      "from": 22,
+      "to": 38
+    },
     "move": "breaker",
     "scene": "kaiser_breach",
     "sceneFrames": 510,

@@ -32,7 +32,7 @@ namespace BrawlCircuit.View
         float HeightOf(int port)
         {
             var f = FxFighter(port);
-            var def = f != null ? GameData.Character(f.charId) : null;
+            var def = f != null ? GameData.Character(f) : null;
             return def != null && def.height > 0 ? (float)def.height : 16;
         }
 
@@ -265,7 +265,7 @@ namespace BrawlCircuit.View
             loopsWanted.Clear();
             foreach (var f in w.fighters)
             {
-                var def = GameData.Character(f.charId);
+                var def = GameData.Character(f);
                 if (def == null) continue;
                 float h = def.height > 0 ? (float)def.height : 16, x = (float)f.x, y = (float)f.y;
                 // held still by a psychic hold (Neural Lock, the dome): the violet cage round them, its foot at theirs
@@ -327,7 +327,7 @@ namespace BrawlCircuit.View
                 if (p.id != null && p.id.StartsWith("psyRing") && !p.dead)
                 {
                     float r = 2;
-                    var cd = GameData.Character(p.charId);
+                    var cd = GameData.Character(p);
                     if (cd != null && cd.projectiles.TryGetValue(p.id, out var pd) && pd.r > 0) r = (float)pd.r;
                     KeepLoop("orb:" + p.uid, "psy-orb", (float)p.x, (float)p.y, r * 6, Color.white);
                 }
@@ -406,7 +406,7 @@ namespace BrawlCircuit.View
                     shakeRequest = Mathf.Max(shakeRequest, 2);
                     return true;
                 }
-                case "meterBurst": // the 2-bar break
+                case "meterBurst": // the break out of a combo
                 {
                     float h = HeightOf(e.port);
                     Sheet("meter-burst", x, y + h * 0.5f, h * 2.4f, Color.white);

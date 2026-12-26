@@ -184,7 +184,10 @@ namespace BrawlCircuit
                     var v = r.center - from;
                     float along = Vector2.Dot(v, d);
                     if (along < 6) continue;
-                    float score = along + 2.5f * Mathf.Abs(v.x * d.y - v.y * d.x);
+                    // (beside it: how far apart they are, not their middles, so a wide button leads to the pair under it)
+                    var f = navFocus.Value;
+                    float side = dir.y != 0 ? Mathf.Max(0, Mathf.Max(r.xMin - f.xMax, f.xMin - r.xMax)) : Mathf.Max(0, Mathf.Max(r.yMin - f.yMax, f.yMin - r.yMax));
+                    float score = along + 2.5f * side + 0.02f * Mathf.Abs(v.x * d.y - v.y * d.x) + (dir.x != 0 ? 2.5f * Mathf.Abs(v.y) + (side > 0 ? 400 : 0) : 0); // (left and right keep to the row while there's anything along it)
                     if (score < bestScore) { bestScore = score; best = r; }
                 }
                 if (best.HasValue) { navFocus = best; game.PlayUi("ui/menu_move", 0.35f); } // the controller's focus moves on
@@ -211,6 +214,7 @@ namespace BrawlCircuit
         public void MatchMenuTick()
         {
             var (dir, confirm, _) = MenuInputAll();
+            if (PauseRowStep(dir.x)) dir.x = 0; // (a volume: GameUI.Pause.cs)
             NavTick(dir, confirm);
         }
 
@@ -257,8 +261,8 @@ namespace BrawlCircuit
                 if (e.type == "ko" && e.port >= 0 && e.port < w.fighters.Count)
                 {
                     var f = w.fighters[e.port];
-                    var duo = GameData.Character(f.charId).duo;
-                    string name = duo != null ? DuoName(f, GameData.Character(f.charId)) : GameData.Character(f.baseChar ?? f.charId).name;
+                    var duo = GameData.Character(f).duo;
+                    string name = duo != null ? DuoName(f, GameData.Character(f)) : GameData.Character(f.baseChar ?? f.charId).name;
                     koCards.Add((f.player, SkinPortraitId(f) ?? f.baseChar ?? f.charId, new Vector2((float)e.x, (float)e.y), Time.unscaledTime, name, e.id == "duoOut"));
                 }
         }
@@ -284,7 +288,7 @@ namespace BrawlCircuit
                 float a = inK * outK;
                 var dirIn = new Vector2(p.x < w / 2 ? -1 : 1, 0) * (1 - inK) * 60;
                 var r = new Rect(x + dirIn.x, y, cw, ch);
-                var pc = PortColor(port);
+                var pc = View.FighterView.SideColor(game.world, port);
                 var old = GUI.color;
                 GUI.color = new Color(1, 1, 1, a);
                 Fill(new Rect(r.x + 4, r.y + 5, r.width, r.height), new Color(0, 0, 0, 0.5f * a));

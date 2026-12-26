@@ -14,7 +14,7 @@ namespace BrawlCircuit.Sim
         public static SimWorld world; // the world stepping now (SimWorld.Step): for gear tags that look at it
         const double RUN_HOLD = 0.62;
 
-        public static MoveDef MoveOf(Fighter f) => f.move == null ? null : GameData.Character(f.charId).Move(f.move);
+        public static MoveDef MoveOf(Fighter f) => f.move == null ? null : GameData.Character(f).Move(f.move);
 
         // The animal (or other model) a move has him turned into right now (Beast Boy's), with its clip, size and so on: only
         // while he's doing the move and inside the window's frames. Anything else (landed, hit out of it, KO'd, respawned) and
@@ -146,7 +146,7 @@ namespace BrawlCircuit.Sim
         static string WithItem(Fighter f, string id)
         {
             if (f.item == null) return id;
-            var def = GameData.Character(f.charId);
+            var def = GameData.Character(f);
             if (!def.itemMoves.TryGetValue(f.item, out var map) || !map.TryGetValue(id, out var alt)) return id;
             if (--f.itemUses <= 0) f.item = null;
             return alt;
@@ -157,7 +157,7 @@ namespace BrawlCircuit.Sim
         // Master Chief's rifle jab with an empty magazine: the reload instead (CharacterDef.rifle)
         static string Reloaded(Fighter f, string id)
         {
-            var r = GameData.Character(f.charId).rifle;
+            var r = GameData.Character(f).rifle;
             return r != null && id == r.move && f.rifleRounds <= 0 && r.empty != null ? r.empty : id;
         }
 
@@ -165,7 +165,7 @@ namespace BrawlCircuit.Sim
         // none (the move can't come out). A crewmate copying it has no SOUL to pay with, so it's free for him.
         static string Souled(Fighter f, string id)
         {
-            var def = GameData.Character(f.charId);
+            var def = GameData.Character(f);
             var m = id != null ? def.Move(id) : null;
             // short of it, its stand-in, and that one's stand-in if it costs too much as well (Cuphead's Super -> EX -> a dud)
             while (m != null && m.soulCost > 0 && def.soul != null && f.soul < m.soulCost - 1e-9)
@@ -190,7 +190,7 @@ namespace BrawlCircuit.Sim
         // stand-in (cooldownElse) comes out instead.
         static string Cooled(Fighter f, string id)
         {
-            var m = id != null ? GameData.Character(f.charId).Move(id) : null;
+            var m = id != null ? GameData.Character(f).Move(id) : null;
             if (m == null || m.cooldown <= 0) return id;
             if (f.cooldown > 0 && m.cooldownElse != null) return Rel(id, m.cooldownElse);
             f.cooldown = m.cooldown;
@@ -241,13 +241,13 @@ namespace BrawlCircuit.Sim
             }
             if (tag.StartsWith("element:")) // Club Penguin's mallet with that Card-Jitsu element on it
             {
-                var en = GameData.Character(f.charId).enchant;
+                var en = GameData.Character(f).enchant;
                 return en != null && f.element > 0 && f.element <= en.cycle.Count && en.cycle[f.element - 1] == tag.Substring(8);
             }
             if (tag.StartsWith("charm:")) return f.charm != null && f.charm == tag.Substring(6); // the Knight's charm (Sharp Shadow)
             if (tag.StartsWith("endo:")) // a costume piece come off (Iron Man's armour: "endo:gauntlets" once his gauntlets have broken)
             {
-                var en = GameData.Character(f.charId).endo;
+                var en = GameData.Character(f).endo;
                 int i = en != null ? en.parts.IndexOf(tag.Substring(5)) : -1;
                 return i >= 0 && f.endoStage > i;
             }
@@ -257,7 +257,7 @@ namespace BrawlCircuit.Sim
         public static string Gear(Fighter f, string id)
         {
             if (id == null) return id;
-            var def = GameData.Character(f.charId);
+            var def = GameData.Character(f);
             if (!def.gearMoves.TryGetValue(id, out var list)) return id;
             foreach (var (tags, mv) in list)
             {
@@ -291,7 +291,7 @@ namespace BrawlCircuit.Sim
             return "jab1";
         }
 
-        static bool HasBackTilt(Fighter f) => GameData.Character(f.charId).Move(Gear(f, "btilt")) != null;
+        static bool HasBackTilt(Fighter f) => GameData.Character(f).Move(Gear(f, "btilt")) != null;
 
         // A tilt for a right-stick flick (dx, dy: -1 / 0 / 1); back turns him around first.
         static string ChooseTiltDir(Fighter f, int dx, int dy)
@@ -545,7 +545,7 @@ namespace BrawlCircuit.Sim
                     case FState.FROZEN: case FState.CHUTE: case FState.BURIED:
                         continue;
                 }
-                var vd = GameData.Character(v.charId);
+                var vd = GameData.Character(v);
                 if (Math.Abs(v.x - f.x) > b.w + vd.ecbW * 0.5 || v.y + vd.height < f.y - 6 || v.y > f.y + b.h) continue;
                 if (v.beamed <= 0) w.events.Add(new SimEvent { type = "beamed", port = v.port, attacker = f.port, x = v.x, y = v.y + vd.height * 0.5 });
                 v.beamed = 2;
@@ -581,6 +581,7 @@ namespace BrawlCircuit.Sim
         // ctx: idle | walk | dash | run | crouch | skid | turn
         static bool TryGroundActions(SimWorld w, Fighter f, CharacterDef def, string ctx)
         {
+            if (w.CarryActions(f) || w.TakeStageItem(f)) return true; // (StageItems.cs)
             if (f.heldItem >= 0 && f.Consume(BI.Attack)) { w.ThrowItem(f); return true; } // carrying the Lego arm: throw it
             bool running = ctx == "dash" || ctx == "run";
             bool attacksOnly = ctx == "dodge"; // end of a spot dodge: ground attacks and specials only
@@ -688,6 +689,7 @@ namespace BrawlCircuit.Sim
 
         static bool TryAirActions(SimWorld w, Fighter f, CharacterDef def, bool allowDodge = true, bool allowAttack = true, bool allowJump = true)
         {
+            if (allowAttack && (w.CarryActions(f) || w.TakeStageItem(f))) return true;
             if (allowAttack && f.heldItem >= 0 && f.Consume(BI.Attack)) { w.ThrowItem(f); return true; } // carrying the Lego arm: throw it
             if (allowAttack && f.Consume(BI.Special))
             {
@@ -805,7 +807,7 @@ namespace BrawlCircuit.Sim
                 if (held >= pr.max) break;
                 if (p.dead || p.heldBy >= 0 || p.heldKey == key || p.owner == f.port || p.owner < 0) continue; // (no stage hazards)
                 if (p.owner >= 0 && p.owner < w.fighters.Count && w.fighters[p.owner].team == f.team) continue; // (a teammate's)
-                var pd = GameData.Character(p.charId).projectiles[p.id];
+                var pd = GameData.Character(p).projectiles[p.id];
                 if (!pd.Reflectable) continue;
                 if (SimMath.Hypot(p.x - cx, p.y - cy) > reach + pd.r) continue;
                 p.heldBy = f.port;
@@ -883,10 +885,13 @@ namespace BrawlCircuit.Sim
                     {
                         // a jump that clears the held victim: rises to their height + v (Perry's down throw)
                         var held = Partner(w, f);
-                        double top = (held != null ? GameData.Character(held.charId).height : def.height) + e.v;
+                        double top = (held != null ? GameData.Character(held).height : def.height) + e.v;
                         f.vy = Math.Sqrt(2 * def.gravity * f.gravityMult * top);
                         break;
                     }
+                    case "puddle": // Finn's water on the floor, v to each side of x ahead, for dur frames
+                        w.FinnPuddle(f, def, e.x ?? 0, e.v, e.dur);
+                        break;
                     case "velMul":
                         if (e.x.HasValue) f.vx *= e.x.Value;
                         if (e.y.HasValue) f.vy *= e.y.Value;
@@ -991,6 +996,7 @@ namespace BrawlCircuit.Sim
                         f.cardBelt = false; // (a new card: its first enchanted hit earns a belt)
                         w.events.Add(new SimEvent { type = "cjEnchant", port = f.port, x = f.x, y = f.y + def.height, level = f.element, id = def.enchant.cycle[f.element - 1] });
                         break;
+                    case "itemAway": w.ThrowStageItem(f); break; // (StageItems.cs)
                     case "trash": // WALL-E: a bit of junk tossed out next to him
                         w.SpawnTrash(f, e.x ?? 0);
                         break;
@@ -1107,7 +1113,7 @@ namespace BrawlCircuit.Sim
                         foreach (var p in w.projectiles)
                         {
                             if (p.owner != f.port || p.dead || p.armed) continue;
-                            if (!GameData.Character(p.charId).projectiles.TryGetValue(p.id, out var pd) || !pd.kickable) continue;
+                            if (!GameData.Character(p).projectiles.TryGetValue(p.id, out var pd) || !pd.kickable) continue;
                             p.armed = true;
                             p.facing = f.facing;
                             p.vx = e.speed * f.facing;
@@ -1174,7 +1180,7 @@ namespace BrawlCircuit.Sim
                         double fromX = f.x, fromY = f.y, ox = e.x ?? 0, oy = e.y ?? 0;
                         if (e.id == "around") // (somewhere round them, x out: above, below, either side)
                         {
-                            double ang = w.rng.Next() * 2 * Math.PI, vh = GameData.Character(p.charId).height;
+                            double ang = w.rng.Next() * 2 * Math.PI, vh = GameData.Character(p).height;
                             ox = SimMath.Cos(ang) * (e.x ?? 34);
                             oy = vh * 0.5 + SimMath.Sin(ang) * (e.x ?? 34) * 0.9 - def.height * 0.5;
                         }
@@ -1193,6 +1199,7 @@ namespace BrawlCircuit.Sim
                         // form taking the middle of the sky); the move stops him there (a velMul 0)
                     {
                         var (tx, ty) = w.OverStage((e.x ?? 0) * f.facing, e.y ?? 0); // (x: the way he faces)
+                        if (e.id == "floor") ty = w.SolidFloor().top + (e.y ?? 0); // (over the ground itself, whatever platforms are above it)
                         double n = Math.Max(1, e.v);
                         f.vx = (tx - f.x) / n;
                         f.vy = (ty - f.y) / n;
@@ -1355,7 +1362,7 @@ namespace BrawlCircuit.Sim
                 f.EnterState(FState.TURN);
                 return;
             }
-            f.vx = SimMath.Approach(f.vx, SimMath.Sign(x) * WalkFraction(Math.Abs(x)) * def.walkSpeed * (f.recon ? def.recon.walk : 1) * SimWorld.Pace(f, def, m => m.walk), def.walkAccel);
+            f.vx = SimMath.Approach(f.vx, SimMath.Sign(x) * WalkFraction(Math.Abs(x)) * def.walkSpeed * StageItems.Speed(f) * (f.recon ? def.recon.walk : 1) * SimWorld.Pace(f, def, m => m.walk), def.walkAccel * SimWorld.SwiftAccel(f));
             f.noFriction = true;
         }
 
@@ -1433,7 +1440,7 @@ namespace BrawlCircuit.Sim
                 return;
             }
             if (OnPlatform(w, f) && SmashY(f, 1) < 0 && Ly(f) <= Mech.PLATFORM_DROP_Y) { DropThroughPlatform(w, f); return; }
-            f.vx = f.facing * def.initialDash * (f.recon ? def.recon.dash : 1) * SimWorld.Pace(f, def, m => m.dash);
+            f.vx = f.facing * def.initialDash * StageItems.Speed(f) * (f.recon ? def.recon.dash : 1) * SimWorld.Pace(f, def, m => m.dash);
             f.noFriction = true;
             if (f.stateFrame >= def.dashFrames)
             {
@@ -1450,7 +1457,7 @@ namespace BrawlCircuit.Sim
             if (Ly(f) <= Mech.CROUCH_Y && Math.Abs(Ly(f)) > Math.Abs(x)) { f.EnterState(FState.CROUCH); return; }
             if (Math.Abs(x) >= RUN_HOLD && SimMath.Sign(x) == -f.facing) { f.EnterState(FState.RUN_TURN); return; }
             if (Math.Abs(x) < RUN_HOLD) { f.EnterState(FState.SKID); return; }
-            f.vx = SimMath.Approach(f.vx, f.facing * def.runSpeed * (f.recon ? def.recon.run : 1) * SimWorld.Pace(f, def, m => m.run), def.runAccel);
+            f.vx = SimMath.Approach(f.vx, f.facing * def.runSpeed * StageItems.Speed(f) * (f.recon ? def.recon.run : 1) * SimWorld.Pace(f, def, m => m.run), def.runAccel * SimWorld.SwiftAccel(f));
             f.noFriction = true;
         }
 
@@ -1464,7 +1471,7 @@ namespace BrawlCircuit.Sim
                 return;
             }
             if (f.Consume(BI.Special) && DoSpecial(w, f, def)) return;
-            f.vx = SimMath.Approach(f.vx, f.facing * def.runSpeed * (f.recon ? def.recon.run : 1) * SimWorld.Pace(f, def, m => m.run), def.traction * 1.5);
+            f.vx = SimMath.Approach(f.vx, f.facing * def.runSpeed * StageItems.Speed(f) * (f.recon ? def.recon.run : 1) * SimWorld.Pace(f, def, m => m.run), def.traction * 1.5);
             f.noFriction = true;
             if (f.stateFrame >= Mech.RUN_TURN_FRAMES)
             {
@@ -1684,6 +1691,7 @@ namespace BrawlCircuit.Sim
             if (m == null) { ToIdleOrAir(f); return; }
             if (f.move.StartsWith("jab")) Reach(w, f, def, m, Mech.JAB_REACH);
             // A dash attack that's hit someone (or their shield) stops dead: it launches them instead of sliding through them.
+            w.BriggsGround(f, def); // (the sinkhole he digs for his down smash)
             bool dashStopped = f.move == "dashAttack" && f.hitVictims.Count > 0;
             if (dashStopped) f.vx = 0;
             else Travel(f, m);
@@ -1910,7 +1918,7 @@ namespace BrawlCircuit.Sim
             if (m.pullSpeed > 0 && f.pullTarget >= 0 && f.pullTarget < w.fighters.Count)
             {
                 var t = w.fighters[f.pullTarget];
-                var td = GameData.Character(t.charId);
+                var td = GameData.Character(t);
                 double tx = t.x, ty = t.y + td.height * 0.45, fy = f.y + def.height * 0.4;
                 double dx = tx - f.x, dy = ty - fy, d = SimMath.Hypot(dx, dy);
                 f.gravityMult = 0;
@@ -2039,6 +2047,8 @@ namespace BrawlCircuit.Sim
                 return;
             }
             if (w.KroakusSpecial(f, def, m)) return; // his aimed launch, chain, wall cling and Powers (Kroakus.cs)
+            if (w.BriggsSpecial(f, def, m)) return; // his boulder, minecart and burrow (Briggs.cs)
+            if (w.FinnSpecial(f, def, m)) return; // his inhaling, his wave and his whirlpool (Finn.cs)
             if (w.ScourgeSpecial(f, def, m)) return; // Scourge reeling it in, or hauling himself to it (Scourge.cs)
             if (w.GrudgeSpecial(f, def, m)) return; // Grudge's jar, lunge, climbing and Dash Barrage (Grudge.cs)
             RunMoveEvents(w, f, def, m);
@@ -2691,7 +2701,7 @@ namespace BrawlCircuit.Sim
             {
                 var o = w.fighters[owner];
                 ReleaseLedge(w, o);
-                o.x = L.x + L.side * (GameData.Character(o.charId).ledgeHangX + 2);
+                o.x = L.x + L.side * (GameData.Character(o).ledgeHangX + 2);
                 o.vx = L.side * 0.9;
                 o.vy = 1.2;
                 o.grounded = false;
@@ -2856,7 +2866,7 @@ namespace BrawlCircuit.Sim
         // Is an opponent of f's in front of him, within `range` (and not far above or below him)?
         static bool OpponentAhead(SimWorld w, Fighter f, double range)
         {
-            double h = GameData.Character(f.charId).height;
+            double h = GameData.Character(f).height;
             foreach (var o in w.fighters)
             {
                 if (o == f || !o.IsActive || o.team == f.team || o.state == FState.RESPAWN) continue;
@@ -2868,8 +2878,8 @@ namespace BrawlCircuit.Sim
 
         public static void HoldVictim(SimWorld w, Fighter f, Fighter v)
         {
-            var vdef = GameData.Character(v.charId);
-            var def = GameData.Character(f.charId);
+            var vdef = GameData.Character(v);
+            var def = GameData.Character(f);
             // held somewhere of his own (Crazy Dave's chomper has them in its mouth, Sassy in his hands), else just in front of him
             v.x = f.x + f.facing * HoldDistance(def, vdef);
             v.y = f.y + (def.holdAt != null ? def.holdAt.y + def.holdAt.vh * vdef.height : 0);
@@ -2902,6 +2912,7 @@ namespace BrawlCircuit.Sim
         {
             if (def == null || vdef == null) return;
             if (move != null && move.StartsWith("breaker")) return;
+            if (SimWorld.Crated(def, move)) return; // (into the crate on his back)
             double rx = Mech.GRAB_CLEAR_WIDTH * (BodyHalfWidth(def) + BodyHalfWidth(vdef));
             double ry = def.height * Mech.GRAB_CLEAR_HEIGHT;
             if (rx <= 0 || ry <= 0) return;
@@ -2978,6 +2989,7 @@ namespace BrawlCircuit.Sim
             if (d == "neutral") return;
             string id = d == "forward" ? "fthrow" : d == "back" ? "bthrow" : d == "up" ? "uthrow" : "dthrow";
             EnterThrowMove(f, v, def, Gear(f, id));
+            if (MoveOf(f)?.carry != null) return; // (into Briggs's crate: still grabbed, so mashing gets them out)
             v.EnterStateDeferred(FState.THROWN);
         }
 
@@ -3061,21 +3073,29 @@ namespace BrawlCircuit.Sim
             if (m.hold.Count > 0) HoldAt(f, v, m.hold, f.stateFrame);
             else HoldVictim(w, f, v);
             v.heldPose = m.victimPose;
+            if (f.stateFrame <= 1 && def.briggs != null) f.grabTimer = SimWorld.CargoTime(def.briggs.cargo, v.percent); // (in his crate)
             f.grabTimer--;
-            if (f.grabTimer <= 0) { ReleaseGrab(w, f, v); return; }
+            if (f.grabTimer <= 0)
+            {
+                if (def.briggs != null) w.CargoEscape(f, v);
+                else ReleaseGrab(w, f, v);
+                return;
+            }
             if (f.stateFrame >= c.from)
             {
                 string dir = null;
                 if (f.cAge <= Mech.BUFFER_FRAMES)
                 {
-                    dir = f.cDirY > 0 ? "up" : f.cDirX == -f.facing ? "back" : "forward";
+                    dir = f.cDirY > 0 ? "up" : f.cDirY < 0 && c.down != null ? "down" : f.cDirX == -f.facing ? "back" : "forward";
                     f.cAge = Fighter.NEVER;
                 }
                 else if (SmashY(f, 1) > 0) dir = "up";
+                else if (c.down != null && SmashY(f, 1) < 0) dir = "down";
                 else if (SmashX(f, 1) == -f.facing) dir = "back"; // (a push forward just walks on)
-                else if (f.Consume(BI.Attack) || f.Consume(BI.Grab) || f.Consume(BI.Special)) dir = Ly(f) >= Mech.STICK_TILT ? "up" : "forward";
+                else if (f.Consume(BI.Attack) || f.Consume(BI.Grab) || f.Consume(BI.Special)) dir = Ly(f) >= Mech.STICK_TILT ? "up" : c.down != null && Ly(f) <= -Mech.STICK_TILT ? "down" : "forward";
                 else if (f.stateFrame >= c.max) dir = "forward";
-                string id = dir == "up" ? c.up : dir == "back" ? c.back : dir == "forward" ? c.forward : null;
+                if (dir == "down" && !f.grounded) dir = null; // (there's nothing under him to go into)
+                string id = dir == "up" ? c.up : dir == "down" ? c.down : dir == "back" ? c.back : dir == "forward" ? c.forward : null;
                 if (id != null && def.Move(Rel(f.move, id)) != null)
                 {
                     f.vx *= 0.3;
@@ -3130,14 +3150,14 @@ namespace BrawlCircuit.Sim
                 if (frame >= keys[i].f && frame <= keys[i + 1].f) { a = keys[i]; b = keys[i + 1]; break; }
             double t = b.f > a.f ? SimMath.Clamp((double)(frame - a.f) / (b.f - a.f), 0, 1) : 1;
             if (frame < keys[0].f) t = 0;
-            double vh = GameData.Character(v.charId).height, ay = a.y + a.vh * vh, by = b.y + b.vh * vh;
+            double vh = GameData.Character(v).height, ay = a.y + a.vh * vh, by = b.y + b.vh * vh;
             double was = v.x;
             v.x = f.x + f.facing * (a.x + (b.x - a.x) * t);
             v.y = f.y + ay + (by - ay) * t;
             v.facing = -f.facing;
             v.vx = v.vy = v.kbx = v.kby = 0;
             if (at != null && at.under) v.x = SimMath.Approach(was, v.x, 1.8); // (from wherever his body had kept them)
-            else KeepClear(f, v, GameData.Character(f.charId), GameData.Character(v.charId), f.move);
+            else KeepClear(f, v, GameData.Character(f), GameData.Character(v), f.move);
         }
 
         static void GRABBED(SimWorld w, Fighter f, CharacterDef def)
@@ -3167,7 +3187,7 @@ namespace BrawlCircuit.Sim
             f.invincible = (int)Mech.RESPAWN_INVINCIBLE;
             bool anyBuf = false;
             foreach (int a in f.buf) if (a <= 1) anyBuf = true;
-            bool anyInput = f.stateFrame > 30 && (Math.Abs(Lx(f)) > 0.5 || Math.Abs(Ly(f)) > 0.5 || anyBuf);
+            bool anyInput = f.stateFrame > Mech.RESPAWN_MIN_WAIT && (Math.Abs(Lx(f)) > 0.5 || Math.Abs(Ly(f)) > 0.5 || anyBuf);
             if (anyInput || f.stateFrame >= Mech.RESPAWN_MAX_WAIT)
             {
                 f.vy = 0;

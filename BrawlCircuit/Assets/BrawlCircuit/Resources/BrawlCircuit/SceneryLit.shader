@@ -31,6 +31,7 @@ Shader "BrawlCircuit/SceneryLit"
         _SceneryMetallic ("Metallic factor", Range(0,1)) = 0
         _SceneryAoStrength ("Occlusion strength", Range(0,1)) = 0
         _SceneryEmissionColor ("Emission factor", Color) = (0,0,0,1)
+        _Quiet ("Fine detail taken off its top (a floor under a fight)", Range(0,1)) = 0
         _SceneryMaterialDetail ("Remastered material detail", Range(0,1)) = 0
         _Mist ("Mist colour", Color) = (0.94, 0.78, 0.6, 1)
         _MistY ("Mist (start y, full y)", Vector) = (-110, -330, 0, 0)
@@ -83,7 +84,7 @@ Shader "BrawlCircuit/SceneryLit"
             // the background, quieter than the fighters (z near, z far, colour kept, contrast kept; the tone its contrast
             // closes in on, a light kept; x: texture detail softened, mip levels), the crowd dimmer still (_Crowd)
             float4 _BC_LookBack, _BC_LookBackTone, _BC_LookBackSoft;
-            float _BC_Smooth, _Crowd;
+            float _BC_Smooth, _Crowd, _Quiet;
             float4 _SwayY;
             // a stage's moving spotlights (StageSpots): diffuse light by the surface's facing (toon: stepped; wrap: half-lambert), and through
             // rimOut a rim on the edges turned toward them
@@ -144,6 +145,8 @@ Shader "BrawlCircuit/SceneryLit"
                 fixed4 t4 = tex2Dbias(_MainTex, float4(i.uv, 0, back * _BC_LookBackSoft.x));
                 if (_Cutoff > 0) clip(t4.a - _Cutoff);
                 fixed3 t = t4.rgb * _Color.rgb;
+                // a floor the fight is on: its planks, scratches and painted badge closer to the colour round them
+                if (_Quiet > 0) t = lerp(t, lerp(tex2Dbias(_MainTex, float4(i.uv, 0, 3.5)).rgb, tex2Dbias(_MainTex, float4(i.uv, 0, 6)).rgb, 0.55) * _Color.rgb, _Quiet * smoothstep(0.6, 0.9, normalize(i.wn).y));
                 float face = facing > 0 ? 1 : -1;
                 float detail = saturate(_SceneryMaterialDetail);
                 float3 n = normalize(i.wn) * face;

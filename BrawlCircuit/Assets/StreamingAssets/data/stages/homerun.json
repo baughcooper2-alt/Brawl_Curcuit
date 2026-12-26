@@ -1,0 +1,209 @@
+{
+  "id": "homerun",
+  "name": "Home-Run Field",
+  "description": "A round launch pad at the end of a long floodlit field, the stands full on both sides.",
+  "thumb": "homerun",
+  "solids": [
+    {
+      "x1": -66,
+      "x2": 66,
+      "y1": -15,
+      "y2": 0,
+      "ledges": false
+    }
+  ],
+  "platforms": [],
+  "blast": {
+    "left": -900,
+    "right": 4000,
+    "top": 1200,
+    "bottom": -400
+  },
+  "camera": {
+    "left": -150,
+    "right": 150,
+    "top": 150,
+    "bottom": -60
+  },
+  "spawns": [
+    {
+      "x": -22,
+      "y": 0,
+      "facing": 1
+    },
+    {
+      "x": 4,
+      "y": 0,
+      "facing": -1
+    },
+    {
+      "x": -40,
+      "y": 0,
+      "facing": 1
+    },
+    {
+      "x": 30,
+      "y": 0,
+      "facing": -1
+    }
+  ],
+  "respawn": [
+    {
+      "x": -30,
+      "y": 40
+    },
+    {
+      "x": 10,
+      "y": 40
+    },
+    {
+      "x": -10,
+      "y": 40
+    },
+    {
+      "x": 20,
+      "y": 40
+    }
+  ],
+  "theme": {
+    "sky": 658466,
+    "fog": 1316926,
+    "deck": 6447484,
+    "trim": 12084479,
+    "platform": 6977728
+  },
+  "scenery": {
+    "_about": "tools/stages/places/homerun.py: the pad at the game's size, the grass at y -30, 100 m a stretch (6 units a metre).",
+    "model": "homerun",
+    "ownPlatforms": true,
+    "far": 5200,
+    "toon": 0,
+    "shade": 0.86,
+    "materialDetail": 1.0,
+    "compressTextures": true,
+    "mist": "#141a3c",
+    "mistY": [
+      -255.0,
+      -475.0
+    ],
+    "haze": [
+      700,
+      4200,
+      0.22
+    ],
+    "sky": {
+      "file": "arena_v2_sky",
+      "cover": true,
+      "z": 4200
+    },
+    "crowd": {
+      "sheet": "fans-{0}.png",
+      "spec": "fans.json"
+    },
+    "receiveShadows": [
+      "MainDeck",
+      "Field"
+    ],
+    "castShadows": [
+      "MainDeck"
+    ],
+    "glassAlpha": 0.22
+  },
+  "look": {
+    "key": {
+      "color": "#ffeeda",
+      "intensity": 1.02,
+      "pitch": 52,
+      "yaw": -18
+    },
+    "fill": {
+      "color": "#6f8cff",
+      "intensity": 0.2,
+      "dir": [
+        -0.7,
+        0.2,
+        -0.6
+      ]
+    },
+    "ambient": {
+      "sky": "#5c6690",
+      "equator": "#40425f",
+      "ground": "#2a2432"
+    },
+    "rim": {
+      "color": "#5ae6ff",
+      "amount": 1.0,
+      "side": -0.6
+    },
+    "shadows": {
+      "strength": 0.82,
+      "color": "#0b1840",
+      "tint": 0.5,
+      "contact": 0.75,
+      "contactSize": 1.05
+    },
+    "set": {
+      "shade": 0.85,
+      "gloss": 0.2
+    },
+    "fog": {
+      "color": "#2a2c5c",
+      "near": 700,
+      "far": 3600,
+      "amount": 0.32,
+      "heightTop": -130.0,
+      "heightBottom": -315.0,
+      "heightAmount": 0.5,
+      "glow": "#ffb070",
+      "glowY": 60.0,
+      "glowWidth": 170,
+      "glowAmount": 0.05
+    },
+    "bloom": {
+      "threshold": 0.86,
+      "knee": 0.12,
+      "intensity": 0.55,
+      "tint": "#c8f4ff"
+    },
+    "grade": {
+      "contrast": 1.06,
+      "saturation": 1.03,
+      "warmth": 0.0,
+      "vignette": 0.14,
+      "shadows": "#0c1a44",
+      "highlights": "#fff2e2",
+      "tone": 0.08,
+      "lift": [
+        0.0,
+        0.003,
+        0.012
+      ],
+      "gamma": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "gain": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "back": {
+      "near": 90,
+      "far": 320,
+      "saturation": 0.74,
+      "contrast": 0.74,
+      "dim": 0.86,
+      "tone": "#33386a",
+      "crowd": 0.8,
+      "soft": 0.7,
+      "sky": 0.9
+    },
+    "bounce": {
+      "color": "#7f86d8",
+      "amount": 0.42,
+      "height": 40
+    }
+  }
+}

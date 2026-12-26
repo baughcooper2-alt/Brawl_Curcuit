@@ -167,7 +167,56 @@
           0.92,
           0.12
         ]
-      }
+      },
+      "skins": [
+        {
+          "name": "Silverback",
+          "swatch": [
+            0.667,
+            0.706,
+            0.769
+          ],
+          "table": "models/palettes/darwin-silverback.png"
+        },
+        {
+          "name": "Toxic",
+          "swatch": [
+            0.557,
+            0.847,
+            0.227
+          ],
+          "table": "models/palettes/darwin-toxic.png"
+        },
+        {
+          "name": "Frostbite",
+          "swatch": [
+            0.863,
+            0.937,
+            1.0
+          ],
+          "table": "models/palettes/darwin-frostbite.png"
+        },
+        {
+          "name": "Magma",
+          "swatch": [
+            1.0,
+            0.353,
+            0.118
+          ],
+          "table": "models/palettes/darwin-magma.png"
+        },
+        {
+          "name": "Champion",
+          "swatch": [
+            1.0,
+            0.784,
+            0.227
+          ],
+          "table": "models/palettes/darwin-champion.png",
+          "gold": true
+        }
+      ],
+      "skinDefault": "Original"
     },
     "duddud": {
       "file": "assets/models/duddud.glb",
@@ -197,7 +246,56 @@
         "hands:walk": 1.101,
         "hands:run": 2.079,
         "hands:dash": 2.079
-      }
+      },
+      "skins": [
+        {
+          "name": "Snow Monkey",
+          "swatch": [
+            0.949,
+            0.925,
+            0.886
+          ],
+          "table": "models/palettes/duddud-snow-monkey.png"
+        },
+        {
+          "name": "Night Ops",
+          "swatch": [
+            0.29,
+            0.322,
+            0.439
+          ],
+          "table": "models/palettes/duddud-night-ops.png"
+        },
+        {
+          "name": "Jungle",
+          "swatch": [
+            0.91,
+            0.725,
+            0.227
+          ],
+          "table": "models/palettes/duddud-jungle.png"
+        },
+        {
+          "name": "Bubblegum",
+          "swatch": [
+            1.0,
+            0.498,
+            0.753
+          ],
+          "table": "models/palettes/duddud-bubblegum.png"
+        },
+        {
+          "name": "Champion",
+          "swatch": [
+            1.0,
+            0.784,
+            0.227
+          ],
+          "table": "models/palettes/duddud-champion.png",
+          "gold": true
+        }
+      ],
+      "skinDefault": "Original"
     },
     "kaiser": {
       "file": "assets/models/kaiser.glb",
@@ -257,7 +355,56 @@
       "ledgeShift": [
         1.7,
         -0.2
-      ]
+      ],
+      "skins": [
+        {
+          "name": "Desert",
+          "swatch": [
+            0.847,
+            0.722,
+            0.471
+          ],
+          "table": "models/palettes/kaiser-desert.png"
+        },
+        {
+          "name": "Navy",
+          "swatch": [
+            0.227,
+            0.4,
+            0.722
+          ],
+          "table": "models/palettes/kaiser-navy.png"
+        },
+        {
+          "name": "Wolf",
+          "swatch": [
+            0.722,
+            0.753,
+            0.8
+          ],
+          "table": "models/palettes/kaiser-wolf.png"
+        },
+        {
+          "name": "Arctic",
+          "swatch": [
+            0.933,
+            0.957,
+            0.98
+          ],
+          "table": "models/palettes/kaiser-arctic.png"
+        },
+        {
+          "name": "Champion",
+          "swatch": [
+            1.0,
+            0.784,
+            0.227
+          ],
+          "table": "models/palettes/kaiser-champion.png",
+          "gold": true
+        }
+      ],
+      "skinDefault": "Original"
     },
     "grudge": {
       "file": "assets/models/grudge.glb",
@@ -320,7 +467,91 @@
         1.0,
         0.0
       ],
-      "goodSide": 1
+      "goodSide": 1,
+      "skins": [
+        {
+          "name": "Acid",
+          "swatch": [
+            0.49,
+            0.918,
+            0.165
+          ],
+          "table": "models/palettes/grudge-acid.png",
+          "colors": {
+            "glow_claw": [
+              0.49,
+              0.918,
+              0.165
+            ]
+          }
+        },
+        {
+          "name": "Electric",
+          "swatch": [
+            0.145,
+            0.839,
+            1.0
+          ],
+          "table": "models/palettes/grudge-electric.png",
+          "colors": {
+            "glow_claw": [
+              0.145,
+              0.839,
+              1.0
+            ]
+          }
+        },
+        {
+          "name": "Hellcat",
+          "swatch": [
+            1.0,
+            0.227,
+            0.133
+          ],
+          "table": "models/palettes/grudge-hellcat.png",
+          "colors": {
+            "glow_claw": [
+              1.0,
+              0.227,
+              0.133
+            ]
+          }
+        },
+        {
+          "name": "Ghost",
+          "swatch": [
+            0.91,
+            0.894,
+            0.957
+          ],
+          "table": "models/palettes/grudge-ghost.png",
+          "colors": {
+            "glow_claw": [
+              0.91,
+              0.894,
+              0.957
+            ]
+          }
+        },
+        {
+          "name": "Champion",
+          "swatch": [
+            1.0,
+            0.784,
+            0.227
+          ],
+          "table": "models/palettes/grudge-champion.png",
+          "gold": true,
+          "colors": {
+            "glow_claw": [
+              1.0,
+              0.784,
+              0.227
+            ]
+          }
+        }
+      ],
+      "skinDefault": "Original"
     },
     "echo": {
       "file": "assets/models/echo.glb",
@@ -345,7 +576,56 @@
         "run": 1.985,
         "dash": 1.985,
         "walkSlow": 0.397
-      }
+      },
+      "skins": [
+        {
+          "name": "Vampire",
+          "swatch": [
+            0.878,
+            0.157,
+            0.275
+          ],
+          "table": "models/palettes/echo-vampire.png"
+        },
+        {
+          "name": "Albino",
+          "swatch": [
+            0.957,
+            0.933,
+            0.973
+          ],
+          "table": "models/palettes/echo-albino.png"
+        },
+        {
+          "name": "Fruit Bat",
+          "swatch": [
+            0.941,
+            0.596,
+            0.173
+          ],
+          "table": "models/palettes/echo-fruit-bat.png"
+        },
+        {
+          "name": "Reef",
+          "swatch": [
+            0.122,
+            0.816,
+            0.706
+          ],
+          "table": "models/palettes/echo-reef.png"
+        },
+        {
+          "name": "Champion",
+          "swatch": [
+            1.0,
+            0.784,
+            0.227
+          ],
+          "table": "models/palettes/echo-champion.png",
+          "gold": true
+        }
+      ],
+      "skinDefault": "Original"
     },
     "kroakus": {
       "file": "assets/models/kroakus.glb",
@@ -412,7 +692,288 @@
         1.0,
         0.0
       ],
-      "goodSide": 1
+      "goodSide": 1,
+      "skins": [
+        {
+          "name": "Poison Dart",
+          "swatch": [
+            0.165,
+            0.486,
+            1.0
+          ],
+          "table": "models/palettes/kroakus-poison-dart.png"
+        },
+        {
+          "name": "Red Ninja",
+          "swatch": [
+            0.91,
+            0.196,
+            0.173
+          ],
+          "table": "models/palettes/kroakus-red-ninja.png"
+        },
+        {
+          "name": "Royal",
+          "swatch": [
+            0.541,
+            0.29,
+            0.878
+          ],
+          "table": "models/palettes/kroakus-royal.png"
+        },
+        {
+          "name": "Tree Frog",
+          "swatch": [
+            1.0,
+            0.561,
+            0.416
+          ],
+          "table": "models/palettes/kroakus-tree-frog.png"
+        },
+        {
+          "name": "Champion",
+          "swatch": [
+            1.0,
+            0.784,
+            0.227
+          ],
+          "table": "models/palettes/kroakus-champion.png",
+          "gold": true
+        }
+      ],
+      "skinDefault": "Original"
+    },
+    "briggs": {
+      "file": "assets/models/briggs.glb",
+      "rig": "briggs",
+      "fit": 1,
+      "look": "painted",
+      "tintAmt": 0,
+      "rimAmt": 0.8,
+      "credit": "Original Brawl Circuit fighter (built from the owner's key art by tools/fighters/briggs)",
+      "strides": {
+        "walkSlow": 0.687,
+        "walk": 0.578,
+        "run": 1.1,
+        "dash": 1.1
+      },
+      "keepLunge": [
+        "bair",
+        "boulderOff",
+        "boulderPush",
+        "breaker",
+        "breakerThrow",
+        "bthrow",
+        "burrowDive",
+        "burrowLand",
+        "burrowOut",
+        "burrowRun",
+        "cargoBack",
+        "cargoDown",
+        "cargoForward",
+        "cargoUp",
+        "cartCrash",
+        "cartOut",
+        "cartRide",
+        "dair",
+        "dashAttack",
+        "dashGrab",
+        "drillLand",
+        "dsmash",
+        "dspecial",
+        "dthrow",
+        "dtilt",
+        "fair",
+        "fsmash",
+        "fthrow",
+        "ftilt",
+        "grab",
+        "jab1",
+        "jab2",
+        "jab3",
+        "nair",
+        "nspecial",
+        "pivotGrab",
+        "pummel",
+        "sspecial",
+        "super1",
+        "super2",
+        "uair",
+        "usmash",
+        "uspecial",
+        "uthrow",
+        "utilt"
+      ],
+      "ledgeShift": [
+        1.0,
+        0.0
+      ],
+      "goodSide": 1,
+      "skins": [
+        {
+          "name": "Coal Dust",
+          "swatch": [
+            0.91,
+            0.753,
+            0.251
+          ],
+          "table": "models/palettes/briggs-coal-dust.png"
+        },
+        {
+          "name": "Gold Rush",
+          "swatch": [
+            0.941,
+            0.761,
+            0.353
+          ],
+          "table": "models/palettes/briggs-gold-rush.png"
+        },
+        {
+          "name": "Star-Nose",
+          "swatch": [
+            1.0,
+            0.478,
+            0.659
+          ],
+          "table": "models/palettes/briggs-star-nose.png"
+        },
+        {
+          "name": "Snowdrift",
+          "swatch": [
+            0.894,
+            0.925,
+            0.957
+          ],
+          "table": "models/palettes/briggs-snowdrift.png"
+        },
+        {
+          "name": "Champion",
+          "swatch": [
+            1.0,
+            0.784,
+            0.227
+          ],
+          "table": "models/palettes/briggs-champion.png",
+          "gold": true
+        }
+      ],
+      "skinDefault": "Original"
+    },
+    "bag": {
+      "file": "assets/models/bag.glb",
+      "rig": "bag",
+      "fit": 1,
+      "look": "painted",
+      "tintAmt": 0,
+      "rimAmt": 0.8,
+      "credit": "Original Brawl Circuit prop (tools/stages/homerun_bag.py)"
+    },
+    "finn": {
+      "file": "assets/models/finn.glb",
+      "rig": "finn",
+      "fit": 1,
+      "look": "painted",
+      "tintAmt": 0,
+      "rimAmt": 0.8,
+      "credit": "Original Brawl Circuit fighter (built from the owner's turnaround by tools/fighters/finn)",
+      "strides": {
+        "walkSlow": 0.435,
+        "walk": 0.7,
+        "run": 1.5,
+        "dash": 1.5
+      },
+      "keepLunge": [
+        "bair",
+        "bellySlam",
+        "breaker",
+        "breakerThrow",
+        "bthrow",
+        "dair",
+        "dashAttack",
+        "dashGrab",
+        "dsmash",
+        "dspecial",
+        "dthrow",
+        "dtilt",
+        "fair",
+        "fsmash",
+        "fthrow",
+        "ftilt",
+        "grab",
+        "gulp",
+        "jab1",
+        "nair",
+        "nspecial",
+        "pivotGrab",
+        "pummel",
+        "rapidJab",
+        "rapidJabFinisher",
+        "spit",
+        "squirt",
+        "sspecial",
+        "super1",
+        "super2",
+        "uair",
+        "usmash",
+        "uspecial",
+        "uthrow",
+        "utilt",
+        "waveOut",
+        "waveRide"
+      ],
+      "ledgeShift": [
+        1.0,
+        0.0
+      ],
+      "skins": [
+        {
+          "name": "Sunset Reef",
+          "swatch": [
+            1.0,
+            0.478,
+            0.29
+          ],
+          "table": "models/palettes/finn-sunset-reef.png"
+        },
+        {
+          "name": "Bubblegum",
+          "swatch": [
+            1.0,
+            0.561,
+            0.816
+          ],
+          "table": "models/palettes/finn-bubblegum.png"
+        },
+        {
+          "name": "Kelp",
+          "swatch": [
+            0.216,
+            0.769,
+            0.431
+          ],
+          "table": "models/palettes/finn-kelp.png"
+        },
+        {
+          "name": "Midnight",
+          "swatch": [
+            0.478,
+            0.361,
+            1.0
+          ],
+          "table": "models/palettes/finn-midnight.png"
+        },
+        {
+          "name": "Champion",
+          "swatch": [
+            1.0,
+            0.784,
+            0.227
+          ],
+          "table": "models/palettes/finn-champion.png",
+          "gold": true
+        }
+      ],
+      "skinDefault": "Original"
     },
     "scourge": {
       "file": "assets/models/scourge.glb",
@@ -2604,6 +3165,566 @@
         "tauntLeft": [
           "Kroakus_EmoteLeft_Fly",
           0.4762
+        ]
+      }
+    },
+    "briggs": {
+      "anims": null,
+      "rootBone": "hips",
+      "states": {
+        "idle": "Briggs_Idle",
+        "idleFidget": "Briggs_IdleFidget",
+        "walkSlow": "Briggs_Walk",
+        "walk": "Briggs_Jog",
+        "run": "Briggs_Run",
+        "dash": "Briggs_Run",
+        "initialDash": "Briggs_InitialDash",
+        "dashTurn": "Briggs_DashTurn",
+        "skid": "Briggs_Skid",
+        "runTurn": "Briggs_RunTurn",
+        "turn": "Briggs_Turn",
+        "crawl": "Briggs_Crawl",
+        "walkBack": "Briggs_WalkBack",
+        "crouchDown": "Briggs_CrouchDown",
+        "crouch": "Briggs_Crouch",
+        "crouchUp": "Briggs_CrouchUp",
+        "jumpSquat": "Briggs_JumpSquat",
+        "air": "Briggs_Air",
+        "fall": "Briggs_Fall",
+        "fastFall": "Briggs_FastFall",
+        "djump": "Briggs_DoubleJump",
+        "land": "Briggs_Land",
+        "landFallSpecial": "Briggs_LandHard",
+        "fallSpecial": "Briggs_FallSpecial",
+        "airDodge": "Briggs_AirDodge",
+        "shieldOn": "Briggs_ShieldOn",
+        "shield": "Briggs_Shield",
+        "shieldOff": "Briggs_ShieldOff",
+        "shieldHit": "Briggs_ShieldHit",
+        "shieldBreak": "Briggs_ShieldBreak",
+        "dizzy": "Briggs_Dizzy",
+        "parry": "Briggs_Parry",
+        "spotDodge": "Briggs_SpotDodge",
+        "roll": "Briggs_Roll",
+        "rollBack": "Briggs_RollBack",
+        "hit": "Briggs_Hit",
+        "hitHeavy": "Briggs_HitHeavy",
+        "hitFront": "Briggs_Hit",
+        "hitBack": "Briggs_HitBack",
+        "hitAbove": "Briggs_HitAbove",
+        "hitBelow": "Briggs_HitBelow",
+        "hitAir": "Briggs_HitAir",
+        "hitStagger": "Briggs_HitStagger",
+        "launch": "Briggs_Launch",
+        "tumble": "Briggs_Tumble",
+        "thrown": "Briggs_Thrown",
+        "captured": "Briggs_Captured",
+        "capturedHit": "Briggs_CapturedHit",
+        "catchCut": "Briggs_CatchCut",
+        "captureCut": "Briggs_CaptureCut",
+        "stuck": "Briggs_Stuck",
+        "lieDown": "Briggs_LieDown",
+        "lie": "Briggs_Lie",
+        "lieFaceDown": "Briggs_LieFaceDown",
+        "getUp": "Briggs_GetUp",
+        "getUpDown": "Briggs_GetUpDown",
+        "getUpTrip": "Briggs_GetUpTrip",
+        "tech": "Briggs_Tech",
+        "techRoll": "Briggs_TechRoll",
+        "techRollBack": "Briggs_TechRollBack",
+        "grabHold": "Briggs_GrabHold",
+        "hang": "Briggs_LedgeHang",
+        "ledgeWait": "Briggs_LedgeHang",
+        "ledgeCatch": "Briggs_LedgeCatch",
+        "ledgeGetup": "Briggs_LedgeGetup",
+        "ledgeRoll": "Briggs_LedgeRoll",
+        "ledgeJump": "Briggs_LedgeJump",
+        "ledgeTrumped": "Briggs_LedgeTrumped",
+        "respawn": "Briggs_Respawn",
+        "carry": "Briggs_Carry",
+        "carryWalk": "Briggs_CarryWalk",
+        "carryAir": "Briggs_CarryAir",
+        "clap": "Briggs_Clap"
+      },
+      "moves": {
+        "jab1": [
+          "Briggs_Jab1_RightSwipe",
+          0.2727
+        ],
+        "jab2": [
+          "Briggs_Jab2_LeftSwipe",
+          0.25
+        ],
+        "jab3": [
+          "Briggs_Jab3_BothClaws",
+          0.25
+        ],
+        "dashAttack": [
+          "Briggs_DashAttack_Shoulder",
+          0.2083
+        ],
+        "ftilt": [
+          "Briggs_ForwardTilt_WideSweep",
+          0.2895
+        ],
+        "utilt": [
+          "Briggs_UpTilt_Scoop",
+          0.2368
+        ],
+        "dtilt": [
+          "Briggs_DownTilt_GroundScrape",
+          0.2647
+        ],
+        "fsmash": [
+          "Briggs_ForwardSmash_RailBat",
+          0.3438
+        ],
+        "usmash": [
+          "Briggs_UpSmash_DynamiteToss",
+          0.2742
+        ],
+        "dsmash": [
+          "Briggs_DownSmash_Sinkhole",
+          0.4516
+        ],
+        "nair": [
+          "Briggs_NeutralAir_BigSpin",
+          0.1667
+        ],
+        "fair": [
+          "Briggs_ForwardAir_Overhead",
+          0.32
+        ],
+        "bair": [
+          "Briggs_BackAir_CrateSwing",
+          0.2826
+        ],
+        "uair": [
+          "Briggs_UpAir_BothUp",
+          0.2143
+        ],
+        "dair": [
+          "Briggs_DownAir_Drill",
+          0.2273
+        ],
+        "grab": [
+          "Briggs_Grab_ClawTrap",
+          0.2105
+        ],
+        "dashGrab": [
+          "Briggs_DashGrab_ClawTrap",
+          0.2391
+        ],
+        "pivotGrab": [
+          "Briggs_PivotGrab_ClawTrap",
+          0.2381
+        ],
+        "pummel": [
+          "Briggs_Pummel_RockDrill",
+          0.3846
+        ],
+        "fthrow": [
+          "Briggs_ForwardThrow_RockBall",
+          0.5167
+        ],
+        "bthrow": [
+          "Briggs_BackThrow_CartKick",
+          0.5
+        ],
+        "uthrow": [
+          "Briggs_UpThrow_IntoTheCrate",
+          0.3333
+        ],
+        "cargoForward": [
+          "Briggs_CargoForward_TurnOut",
+          0.2826
+        ],
+        "cargoBack": [
+          "Briggs_CargoBack_Flop",
+          0.3676
+        ],
+        "cargoDown": [
+          "Briggs_CargoDown_Underground",
+          0.69
+        ],
+        "cargoUp": [
+          "Briggs_CargoUp_Detonator",
+          0.5455
+        ],
+        "dthrow": [
+          "Briggs_DownThrow_Plant",
+          0.38
+        ],
+        "getupAttack": [
+          "Briggs_GetUpAttack_ClawSpin",
+          0.3478
+        ],
+        "getupAttackDown": [
+          "Briggs_GetUpAttackDown_ClawSpin",
+          0.3478
+        ],
+        "getupAttackTrip": [
+          "Briggs_GetUpAttackTrip_ClawSpin",
+          0.325
+        ],
+        "ledgeAttack": [
+          "Briggs_LedgeAttack_ClawSweep",
+          0.4464
+        ],
+        "nspecial": [
+          "Briggs_Boulder_TearOut",
+          0.4
+        ],
+        "boulderPush": [
+          "Briggs_Boulder_Push",
+          0.0417
+        ],
+        "boulderOff": [
+          "Briggs_Boulder_LetGo",
+          0.1471
+        ],
+        "sspecial": [
+          "Briggs_Minecart_HopIn",
+          0.55
+        ],
+        "cartRide": [
+          "Briggs_Minecart_Ride",
+          0.05
+        ],
+        "cartOut": [
+          "Briggs_Minecart_Vault",
+          0.1
+        ],
+        "cartCrash": [
+          "Briggs_Minecart_Crash",
+          0.0217
+        ],
+        "uspecial": [
+          "Briggs_DrillUp",
+          0.1667
+        ],
+        "dspecial": [
+          "Briggs_Burrow_DiveIn",
+          0.25
+        ],
+        "burrowRun": [
+          "Briggs_Burrow_Under",
+          0.05
+        ],
+        "burrowOut": [
+          "Briggs_Burrow_Erupt",
+          0.0682
+        ],
+        "burrowDive": [
+          "Briggs_Burrow_DiveFromAir",
+          0.1667
+        ],
+        "burrowLand": [
+          "Briggs_Burrow_GoUnder",
+          0.0714
+        ],
+        "drillLand": [
+          "Briggs_DrillLand",
+          0.0333
+        ],
+        "super1": [
+          "Briggs_Power_Rockslide",
+          0.2564
+        ],
+        "super2": [
+          "Briggs_Power_RunawayCart",
+          0.4722
+        ],
+        "breaker": [
+          "Briggs_Ultimate_Lunge",
+          0.2121
+        ],
+        "breakerThrow": [
+          "Briggs_Ultimate_DownTheShaft",
+          0.1667
+        ],
+        "tauntLeft": [
+          "Briggs_Taunt_Nugget",
+          0.3
+        ],
+        "tauntSide": [
+          "Briggs_Taunt_Gem",
+          0.3
+        ],
+        "tauntUp": [
+          "Briggs_Taunt_Headlamp",
+          0.3
+        ],
+        "tauntDown": [
+          "Briggs_Taunt_LunchBreak",
+          0.3
+        ]
+      }
+    },
+    "bag": {
+      "anims": null,
+      "rootBone": null,
+      "states": {},
+      "moves": {}
+    },
+    "finn": {
+      "anims": null,
+      "rootBone": "hips",
+      "states": {
+        "idle": "Finn_Idle",
+        "idleFidget": "Finn_IdleFidget",
+        "walkSlow": "Finn_Walk",
+        "walk": "Finn_Jog",
+        "run": "Finn_Run",
+        "dash": "Finn_Run",
+        "initialDash": "Finn_InitialDash",
+        "dashTurn": "Finn_DashTurn",
+        "skid": "Finn_Skid",
+        "runTurn": "Finn_RunTurn",
+        "turn": "Finn_Turn",
+        "crawl": "Finn_Crawl",
+        "walkBack": "Finn_WalkBack",
+        "crouchDown": "Finn_CrouchDown",
+        "crouch": "Finn_Crouch",
+        "crouchUp": "Finn_CrouchUp",
+        "jumpSquat": "Finn_JumpSquat",
+        "air": "Finn_Air",
+        "fall": "Finn_Fall",
+        "fastFall": "Finn_FastFall",
+        "djump": "Finn_DoubleJump",
+        "land": "Finn_Land",
+        "landFallSpecial": "Finn_LandHard",
+        "fallSpecial": "Finn_FallSpecial",
+        "airDodge": "Finn_AirDodge",
+        "shieldOn": "Finn_ShieldOn",
+        "shield": "Finn_Shield",
+        "shieldOff": "Finn_ShieldOff",
+        "shieldHit": "Finn_ShieldHit",
+        "shieldBreak": "Finn_ShieldBreak",
+        "dizzy": "Finn_Dizzy",
+        "parry": "Finn_Parry",
+        "spotDodge": "Finn_SpotDodge",
+        "roll": "Finn_Roll",
+        "rollBack": "Finn_RollBack",
+        "hit": "Finn_Hit",
+        "hitHeavy": "Finn_HitHeavy",
+        "hitFront": "Finn_Hit",
+        "hitBack": "Finn_HitBack",
+        "hitAbove": "Finn_HitAbove",
+        "hitBelow": "Finn_HitBelow",
+        "hitAir": "Finn_HitAir",
+        "hitStagger": "Finn_HitStagger",
+        "launch": "Finn_Launch",
+        "tumble": "Finn_Tumble",
+        "thrown": "Finn_Thrown",
+        "captured": "Finn_Captured",
+        "capturedHit": "Finn_CapturedHit",
+        "catchCut": "Finn_CatchCut",
+        "captureCut": "Finn_CaptureCut",
+        "stuck": "Finn_Stuck",
+        "lieDown": "Finn_LieDown",
+        "lie": "Finn_Lie",
+        "lieFaceDown": "Finn_LieFaceDown",
+        "getUp": "Finn_GetUp",
+        "getUpDown": "Finn_GetUpDown",
+        "getUpTrip": "Finn_GetUpTrip",
+        "tech": "Finn_Tech",
+        "techRoll": "Finn_TechRoll",
+        "techRollBack": "Finn_TechRollBack",
+        "grabHold": "Finn_GrabHold",
+        "hang": "Finn_LedgeHang",
+        "ledgeWait": "Finn_LedgeHang",
+        "ledgeCatch": "Finn_LedgeCatch",
+        "ledgeGetup": "Finn_LedgeGetup",
+        "ledgeRoll": "Finn_LedgeRoll",
+        "ledgeJump": "Finn_LedgeJump",
+        "ledgeTrumped": "Finn_LedgeTrumped",
+        "respawn": "Finn_Respawn",
+        "carry": "Finn_Carry",
+        "carryWalk": "Finn_CarryWalk",
+        "carryAir": "Finn_CarryAir",
+        "clap": "Finn_Clap"
+      },
+      "moves": {
+        "jab1": [
+          "Finn_Jab",
+          0.2273
+        ],
+        "rapidJab": [
+          "Finn_RapidJab",
+          0.2308
+        ],
+        "rapidJabFinisher": [
+          "Finn_JabFinish",
+          0.3143
+        ],
+        "dashAttack": [
+          "Finn_DashAttack",
+          0.1667
+        ],
+        "ftilt": [
+          "Finn_ForwardTilt",
+          0.3056
+        ],
+        "utilt": [
+          "Finn_UpTilt",
+          0.2353
+        ],
+        "dtilt": [
+          "Finn_DownTilt",
+          0.2667
+        ],
+        "fsmash": [
+          "Finn_ForwardSmash",
+          0.3548
+        ],
+        "usmash": [
+          "Finn_UpSmash",
+          0.3333
+        ],
+        "dsmash": [
+          "Finn_DownSmash",
+          0.2414
+        ],
+        "nair": [
+          "Finn_NeutralAir",
+          0.2174
+        ],
+        "fair": [
+          "Finn_ForwardAir",
+          0.2857
+        ],
+        "bair": [
+          "Finn_BackAir",
+          0.3182
+        ],
+        "uair": [
+          "Finn_UpAir",
+          0.2273
+        ],
+        "dair": [
+          "Finn_DownAir",
+          0.3269
+        ],
+        "grab": [
+          "Finn_Grab",
+          0.2105
+        ],
+        "dashGrab": [
+          "Finn_DashGrab",
+          0.2292
+        ],
+        "pivotGrab": [
+          "Finn_PivotGrab",
+          0.2381
+        ],
+        "pummel": [
+          "Finn_Pummel",
+          0.1905
+        ],
+        "fthrow": [
+          "Finn_ForwardThrow",
+          0.3793
+        ],
+        "bthrow": [
+          "Finn_BackThrow",
+          0.5806
+        ],
+        "uthrow": [
+          "Finn_UpThrow",
+          0.3333
+        ],
+        "dthrow": [
+          "Finn_DownThrow",
+          0.5606
+        ],
+        "getupAttack": [
+          "Finn_GetUpAttack",
+          0.3125
+        ],
+        "getupAttackDown": [
+          "Finn_GetUpAttackDown",
+          0.3043
+        ],
+        "getupAttackTrip": [
+          "Finn_GetUpAttackTrip",
+          0.35
+        ],
+        "ledgeAttack": [
+          "Finn_LedgeAttack",
+          0.4464
+        ],
+        "nspecial": [
+          "Finn_Inhale",
+          0.1333
+        ],
+        "gulp": [
+          "Finn_Gulp",
+          0.1154
+        ],
+        "squirt": [
+          "Finn_Squirt",
+          0.2
+        ],
+        "spit": [
+          "Finn_Spit",
+          0.3095
+        ],
+        "sspecial": [
+          "Finn_WaveUp",
+          0.4
+        ],
+        "waveRide": [
+          "Finn_WaveRide",
+          0.05
+        ],
+        "waveOut": [
+          "Finn_WaveOut",
+          0.1111
+        ],
+        "uspecial": [
+          "Finn_WaterJet",
+          0.1875
+        ],
+        "dspecial": [
+          "Finn_BellyDrop",
+          0.1778
+        ],
+        "bellySlam": [
+          "Finn_BellySlam",
+          0.0294
+        ],
+        "super1": [
+          "Finn_BubbleBlitz",
+          0.3333
+        ],
+        "super2": [
+          "Finn_Whirlpool",
+          0.0933
+        ],
+        "breaker": [
+          "Finn_BigDeep",
+          0.2286
+        ],
+        "breakerThrow": [
+          "Finn_BigDeepThrow",
+          0.1458
+        ],
+        "tauntUp": [
+          "Finn_PopBubble",
+          0.0824
+        ],
+        "tauntDown": [
+          "Finn_Nap",
+          0.1143
+        ],
+        "tauntSide": [
+          "Finn_Glow",
+          0.2857
+        ],
+        "tauntLeft": [
+          "Finn_TailChase",
+          0.2154
         ]
       }
     },

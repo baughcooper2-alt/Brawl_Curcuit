@@ -31,7 +31,7 @@ namespace BrawlCircuit.EditorTools
         static readonly string[] DefaultStages = { "proving", "framelab", "arena", "canopy" };
         static GfxPreset[] Presets = { GfxPreset.High, GfxPreset.Ultra };
         static readonly string[] SetupKeys = { "bc.setup", "bc.mode", "bc.stageFilter", "bc.randomOff" };
-        static readonly string[] SetupIntKeys = { "bc.platforms", "bc.stageFlat", "bc.stageBf" };
+        static readonly string[] SetupIntKeys = { "bc.platforms", "bc.stageBf" };
 
         [MenuItem("Brawl Circuit/Look Check")]
         static void Menu() => Start(DefaultStages, null, false);
@@ -191,7 +191,7 @@ namespace BrawlCircuit.EditorTools
                 game.training = true; game.devMode = false; game.teamBattle = false;
                 string sid = stage.Split(':')[0];
                 game.stageId = sid;
-                game.stageFlat = stage.EndsWith(":flat");
+                game.stageLayout = stage.Contains(":") ? Sim.StageLayouts.Clean(stage.Split(':')[1]) : "";
                 game.platforms = false;
                 game.players.Clear();
                 game.players.Add(new PlayerSetup { charId = "darwin", control = "cpu", cpuLevel = 0 });

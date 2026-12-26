@@ -165,7 +165,25 @@ namespace BrawlCircuit.Tests
             if (d.supers == null || d.Move(d.supers.super1) == null || d.Move(d.supers.super2) == null) return "his supers aren't set up";
             if (d.breaker == null || d.breaker.scene != null || d.Move(d.breaker.move) == null) return "Arsenal Overdrive isn't an in-match breaker";
             if (d.Move("super2").cmdGrab == null || d.Move("super2Combo") == null) return "Robo-Pummel doesn't catch into its combo";
-            return null;
+            double each = 0;
+            foreach (var h in d.Move("super2Combo").hits) each += h.dmg;
+            if (d.Move("super2Combo").hits.Count < 8 || each < 8) return "Robo-Pummel doesn't hurt punch by punch (" + each + ")";
+            return OverdriveTakesTheMiddle();
+        }
+
+        // Arsenal Overdrive leaps to over the middle of the stage from wherever he is, and turns to whoever is nearest.
+        static string OverdriveTakesTheMiddle()
+        {
+            var w = World();
+            var a = w.fighters[0];
+            var b = w.fighters[1];
+            a.x = -55; b.x = -70;
+            a.facing = 1;
+            a.EnterState(FState.SPECIAL, "breaker", true);
+            a.stateFrame = 0; // (its first frame is the one about to be played)
+            for (int k = 0; k < 24; k++) w.Step(new[] { InputFrame.Neutral, InputFrame.Neutral });
+            if (System.Math.Abs(a.x) > 2 || a.y < 15) return $"Arsenal Overdrive didn't take the middle of the stage ({a.x:0}, {a.y:0})";
+            return a.facing == System.Math.Sign(b.x - a.x) ? null : "Arsenal Overdrive didn't turn to his rival";
         }
 
         // A CPU playing him changes stance now and then, and fights in both.

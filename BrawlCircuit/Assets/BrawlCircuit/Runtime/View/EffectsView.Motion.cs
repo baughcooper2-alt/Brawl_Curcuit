@@ -53,7 +53,7 @@ namespace BrawlCircuit.View
         void AttackKick(Fighter f, float size, float puff)
         {
             if (!f.grounded || f.charging || f.move == null || (f.state != FState.ATTACK && f.state != FState.SPECIAL)) return;
-            var def = GameData.Character(f.charId);
+            var def = GameData.Character(f);
             var m = def.Move(f.move);
             if (m == null || m.hitboxes.Count == 0) return;
             int first = int.MaxValue;

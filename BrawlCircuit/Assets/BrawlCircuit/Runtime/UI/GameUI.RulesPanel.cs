@@ -2,7 +2,7 @@
 // GameUI.RulesPanel.cs - the match's rules in the broadcast look, in two places with the same rows:
 //   * LOCAL PLAY: over the character select once everyone's ready (the stage card's RULES plate, RB or R): the rule set in
 //     use (RulePresets.Current), which the next match plays by. NEW SET copies it, DELETE SET (pressed twice) removes it.
-//   * ONLINE > PREFERRED RULES: the rules this player would like online (RulePresets.Online), apart from the local ones.
+//   * ONLINE > RULES: what a match this player is in charge of is played by (RulePresets.Online), apart from the local ones.
 // Every change is kept at once. A rule that does nothing with the others as they are (stocks in a time battle, the meter's
 // speed with it off) is dimmed and takes no focus.
 // =============================================================================
@@ -14,9 +14,6 @@ namespace BrawlCircuit
     {
         bool pickRules, pickRulesClick; // the rules are open over the character select; the stage card's RULES was clicked
         bool rulesSure;                 // DELETE SET was pressed once
-        int onlineTab;
-        static readonly int[] OnlineTabIds = { 0, 1 };
-        static readonly string[] OnlineTabs = { "FIND MATCH", "PREFERRED RULES" };
 
         // R on the keyboard, RB on a controller (its colour button does nothing once ready).
         static bool RulesPressed(PickHand h) =>
@@ -73,12 +70,13 @@ namespace BrawlCircuit
             }
             r.stocks = Step(r.stocks, Row("STOCKS", r.stocks.ToString(), "Lives each fighter starts with.", !r.timed), 1, MatchRules.MaxStocks, true);
             r.minutes = Step(r.minutes, Row("TIME LIMIT", MatchRules.TimeText(r.minutes), "A tie when time runs out goes to Sudden Death."), r.timed ? 1 : 0, MatchRules.MaxMinutes, true);
-            if (Row("SURGE METER", OnOff(r.surge), "Fills as you fight, and pays for power moves.", true, r.surge ? 1 : 0) != 0) r.surge = !r.surge;
+            if (Row("SURGE METER", OnOff(r.surge), "Fills as you land hits, and pays for power moves.", true, r.surge ? 1 : 0) != 0) r.surge = !r.surge;
             r.surgeSpeed = Step(r.surgeSpeed, Row("SURGE SPEED", MatchRules.SurgeSpeedNames[r.surgeSpeed], "How fast the Surge Meter fills.", r.surge), 0, MatchRules.SurgeSpeedNames.Length - 1, true);
             r.meterMode = Step(r.meterMode, Row("METER MODE", MatchRules.MeterModeNames[r.meterMode],
                 r.Supers ? "Right trigger + A plays the best super you have filled." : "Spend the meter on stronger specials, combo breaks and the Circuit Breaker.", r.surge), 0, MatchRules.MeterModeNames.Length - 1, true);
             r.launchTenths = Step(r.launchTenths, Row("LAUNCH RATE", r.LaunchRate.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + "x", "How far hits send fighters flying. Higher means earlier KOs."), MatchRules.MinLaunch, MatchRules.MaxLaunch, true);
-            r.movement = Step(r.movement, Row("MOVEMENT", r.MovementName, "How everyone runs, jumps and falls."), 0, Sim.MovementFeel.Presets.Count - 1, true);
+            if (Row("HAZARDS", OnOff(r.hazards), "Every so often the stage strikes. A warning always comes first.", true, r.hazards ? 1 : 0) != 0) r.hazards = !r.hazards;
+            r.items = Step(r.items, Row("ITEMS", MatchRules.ItemNames[r.items], "Things drop in to eat, wear or throw."), 0, MatchRules.ItemNames.Length - 1, true);
             if (changed) r.Clamp();
             help = says;
             return changed;
@@ -102,22 +100,22 @@ namespace BrawlCircuit
         void DrawPickRules()
         {
             HTex(new Rect(-2000, -2000, 5920, 5080), Tex(Color.white), new Color(0, 0.02f, 0.07f, 0.72f));
-            var p = new Rect(420, 134, 1080, 824);
+            var p = new Rect(420, 149, 1080, 807);
             HTex(new Rect(p.x + 8, p.y + 10, p.width, p.height), Tex(Color.white), new Color(0, 0, 0, 0.4f));
             HTex(p, Tex(Color.white), A(LNavy, 0.98f));
             Border(p, LAmber, 3);
             HText(new Rect(p.x + 40, p.y + 10, 500, 66), "RULES", 56, LAmber, TextAnchor.MiddleLeft);
 
-            const float step = 66;
-            var row = new Rect(p.x + 40, p.y + 82, p.width - 80, 56);
+            const float step = 55;
+            var row = new Rect(p.x + 40, p.y + 78, p.width - 80, 48);
             int d = SettingRow("ruSET", row, null, "RULE SET", RulePresets.Current.name);
             if (d != 0) RulePresets.Pick(RulePresets.CurrentIndex + d);
             string help = HubOn("ruSET") ? "Changes are kept in the set you pick." : null;
             row.y += step;
             if (RuleRows(RulePresets.Current, row, step, out var says)) RulePresets.Save();
-            HBody(new Rect(row.x, p.yMax - 142, row.width, 40), says ?? help, 26, LCyan);
+            HBody(new Rect(row.x, p.yMax - 126, row.width, 36), says ?? help, 26, LCyan);
 
-            float by = p.yMax - 92, bw = (row.width - 40) / 3;
+            float by = p.yMax - 86, bw = (row.width - 40) / 3;
             if (RulesButton("ruNew", new Rect(row.x, by, bw, 66), "NEW SET")) { RulePresets.AddCopy(); HubSfx("menu_select"); }
             if (!HubOn("ruDelete")) rulesSure = false;
             if (RulePresets.All.Count > 1 && RulesButton("ruDelete", new Rect(row.x + bw + 20, by, bw, 66), rulesSure ? "DELETE? PRESS AGAIN" : "DELETE SET"))
@@ -129,11 +127,11 @@ namespace BrawlCircuit
             if (RulesButton("ruDone", new Rect(row.x + (bw + 20) * 2, by, bw, 66), "DONE", true)) { HubSfx("menu_back"); ClosePickRules(); }
         }
 
-        // ONLINE > PREFERRED RULES.
+        // ONLINE > RULES.
         void DrawOnlineRules()
         {
-            var row = new Rect(PageX + 10, 270, PageW - 20, 60);
-            if (RuleRows(RulePresets.Online, row, 72, out var help)) RulePresets.SaveOnline();
+            var row = new Rect(PageX + 10, 262, PageW - 20, 54);
+            if (RuleRows(RulePresets.Online, row, 64, out var help)) RulePresets.SaveOnline();
             if (RulesButton("ruReset", new Rect(PageX + PageW - 330, 862, 310, 66), "RESET"))
             {
                 RulePresets.ResetOnline();

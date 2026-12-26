@@ -39,7 +39,7 @@ namespace BrawlCircuit.View
 
         // A prop's parts whose material is named "glow_..." drawn as light in their colour (Bill Cipher's ghostly hands, his
         // contract's blue flame): see-through, adding to what's behind.
-        public static void GlowParts(GameObject go)
+        public static void GlowParts(GameObject go, Color? light = null) // (light: instead of the material's own colour, for a beam of many thin layers: Briggs's headlamp)
         {
             foreach (var r in go.GetComponentsInChildren<Renderer>(true))
             {
@@ -49,7 +49,7 @@ namespace BrawlCircuit.View
                 {
                     if (ms[i] == null || !ms[i].name.StartsWith("glow_")) continue;
                     var c = ms[i].HasProperty("_Color") ? ms[i].GetColor("_Color") : Color.white;
-                    ms[i] = Unlit(new Color(c.r, c.g, c.b, 0.8f), true);
+                    ms[i] = Unlit(light ?? new Color(c.r, c.g, c.b, 0.8f), true);
                     any = true;
                 }
                 if (any) r.sharedMaterials = ms;

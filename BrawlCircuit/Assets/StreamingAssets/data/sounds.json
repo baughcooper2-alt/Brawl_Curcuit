@@ -1,0 +1,134 @@
+{
+  "_about": "Which sound plays when, beside the hits (Runtime/Audio/CombatAudio.Moves.cs reads this; the hits are hitfx.json's). A sound is '<file> <volume> [<pitch>]', the file under StreamingAssets/sounds without its _1, _2... (one is picked at random). floors: what each stage's floor sounds like under foot (move/step_<floor>). beds: the quiet air of each stage, looping, and how loud the arena's crowd murmur is there (1: as in the arena). fighters: each one's own sounds: 'moves' by the frame of the move they start on, 'shots' as a projectile is let go (a * at the end stands for any ending), 'events' as something of theirs happens. Made by tools/sounds/make_move_sounds.py.",
+  "floors": { "proving": "metal", "arena_v2": "wood", "canopy": "wood", "nightshift": "metal", "redrock": "stone", "moonreed": "grass", "aurora": "metal", "tidebreak": "wood", "framelab": "stone" },
+  "beds": {
+    "proving": { "sound": "stage/hall", "volume": 0.16, "crowd": 0.35 },
+    "canopy": { "sound": "stage/jungle", "volume": 0.3, "crowd": 0.3 },
+    "nightshift": { "sound": "stage/city", "volume": 0.26, "crowd": 0.35 },
+    "redrock": { "sound": "stage/canyon", "volume": 0.26, "crowd": 0.35 },
+    "moonreed": { "sound": "stage/bamboo", "volume": 0.3, "crowd": 0.2 },
+    "aurora": { "sound": "stage/reactor", "volume": 0.24, "crowd": 0.3 },
+    "tidebreak": { "sound": "stage/harbor", "volume": 0.32, "crowd": 0.35 },
+    "framelab": { "sound": "stage/hall", "volume": 0.12, "crowd": 0 }
+  },
+  "fighters": {
+    "darwin": {
+      "moves": {
+        "jab3": ["9 darwin/pulse 0.45 1.25"],
+        "dashAttack": ["8 darwin/chest 0.7"],
+        "dtilt": ["5 darwin/pulse 0.45 1.35"],
+        "fsmash": ["13 darwin/rip 0.55 1.15"],
+        "usmash": ["3 darwin/hum 0.5 0.9", "15 darwin/pulse 0.85"],
+        "dsmash": ["15 darwin/rip 0.6"],
+        "nair": ["4 darwin/pulse 0.6 1.2"],
+        "dair": ["14 darwin/pulse 0.5 0.8"],
+        "dthrow": ["12 darwin/rip 0.5 1.1"],
+        "getupAttackDown": ["18 darwin/pulse 0.45"],
+        "nspecial": ["2 darwin/gun_up 0.6"],
+        "sspecial": ["15 darwin/gun_throw 0.75"],
+        "uspecial": ["12 darwin/rip 0.8"],
+        "uspecialAir": ["12 darwin/rip 0.65 1.1"],
+        "dspecial": ["1 koko/click 0.5 0.7", "20 darwin/forge 0.55", "36 darwin/forge 0.55", "52 darwin/forge 0.58", "68 darwin/forge 0.6", "84 darwin/forge 0.63", "100 darwin/forge 0.66"],
+        "dspecialLeft": ["1 koko/click 0.5 0.7", "20 darwin/forge 0.55", "36 darwin/forge 0.55", "52 darwin/forge 0.58", "68 darwin/forge 0.6", "84 darwin/forge 0.63", "100 darwin/forge 0.66"],
+        "counterHit": ["1 darwin/step_behind 0.8"],
+        "nspecialAmp": ["1 darwin/hum 0.5 1.1", "10 darwin/pulse 0.9 0.9"],
+        "sspecialAmp": ["1 darwin/hum 0.5 1.2"],
+        "uspecialAmp": ["1 darwin/lift 0.7", "12 darwin/pulse 0.6 1.1"],
+        "dspecialAmp": ["4 darwin/pulse 0.8 0.75"],
+        "burst": ["1 darwin/pulse 0.9 0.85"],
+        "super1": ["2 darwin/disc_up 0.7"],
+        "super2": ["2 darwin/disc_up 0.7", "28 darwin/disc_up 0.7 1.12"],
+        "breaker": ["1 darwin/hum 0.8 0.8"],
+        "tauntUp": ["14 darwin/hum 0.22 1.3"],
+        "tauntDown": ["16 darwin/idea 0.6"],
+        "tauntLeft": ["10 darwin/page 0.5", "34 darwin/page 0.6", "52 darwin/page 0.6 1.1", "66 darwin/book_shut 0.5"]
+      },
+      "shots": {
+        "bananaLaser": "darwin/gun_shot 0.85",
+        "bananaGunThrown": "",
+        "rock*": "",
+        "psyRingHi": "darwin/pulse 0.8 1.1",
+        "psyRing*": "",
+        "disc*": "darwin/disc_throw 0.7",
+        "portal": "darwin/portal 0.85"
+      },
+      "events": { "gauntletOn": "darwin/gauntlet_on 0.8", "gauntletBreak": "darwin/forge 0.8 0.75", "gauntletCancel": "koko/click 0.5 0.6", "hatBack": "darwin/gun_up 0.4 1.3" }
+    },
+    "duddud": {
+      "moves": {
+        "fsmash": ["2 koko/charge 0.45"],
+        "sspecial": ["9 koko/thrust 0.6", "14 darwin/forge 0.4 0.85"],
+        "sspecialH": ["4 move/skid 0.5 1.1"],
+        "uspecial": ["10 koko/rocket 0.75", "22 koko/thrust 0.4"],
+        "uspecialH": ["10 koko/rocket 0.65 1.12", "22 koko/thrust 0.4 1.1"],
+        "uspecialAmp": ["1 koko/rocket 0.75"],
+        "dspecialAmp": ["9 koko/scatter 0.95 0.85", "12 koko/rocket 0.5"],
+        "utilt": ["4 koko/thrust 0.4 1.2"],
+        "breaker": ["1 koko/lock 0.7", "6 koko/rocket 0.6", "24 koko/charge 0.7 0.8"],
+        "super1": ["2 koko/mount 0.6", "8 koko/lock 0.5"],
+        "super2": ["2 koko/charge 0.6", "9 koko/thrust 0.75"],
+        "burst": ["1 koko/click 0.6"],
+        "tauntUp": ["20 koko/twirl 0.5", "48 koko/twirl 0.5", "76 koko/click 0.6"],
+        "tauntDown": ["22 koko/mount 0.5", "60 koko/click 0.5"],
+        "tauntSide": ["18 koko/twirl 0.55", "42 koko/twirl 0.55", "70 koko/click 0.6"],
+        "tauntLeft": ["16 koko/mount 0.5", "58 koko/click 0.5"]
+      },
+      "shots": {
+        "heavyBolt": "koko/heavy 0.85", "slug*": "koko/heavy 0.85",
+        "quickBolt": "koko/shot 0.65", "jabBolt*": "koko/shot 0.55 1.1", "fanBolt*": "koko/shot 0.6",
+        "bolt*": "koko/shot 0.65", "bullet*": "koko/shot 0.5 1.05", "trickShot*": "koko/shot 0.6", "pinball*": "koko/shot 0.6 1.15",
+        "cone*": "koko/scatter 0.75", "burstDown": "koko/scatter 0.7 1.1", "puff": "koko/thrust 0.4 1.2",
+        "twinBeam": "koko/beam 0.75 1.1", "megaBeam": "koko/beam 1 0.8", "blazeBeam": "koko/beam 0.85", "ult*": "koko/heavy 0.8 1.05",
+        "flare*": "koko/thrust 0.4", "ring0": "koko/scatter 0.75", "ring*": "", "flashbang": "koko/click 0.6", "shockwave": "koko/shock 0.85"
+      },
+      "events": { "stanceHands": "koko/twirl 0.5", "stanceArms": "koko/mount 0.7" }
+    },
+    "echo": {
+      "moves": {
+        "jab1": ["3 echo/pop 0.4 1.25"], "jab2": ["4 echo/pop 0.4 1.35"], "jab3": ["12 echo/wave 0.65 1.2"],
+        "dashAttack": ["5 echo/wave 0.6 1.1"], "dashBump": ["1 echo/pop 0.5"],
+        "ftilt": ["6 echo/pop 0.6"], "utilt": ["6 echo/pop 0.55 1.15"], "dtilt": ["8 echo/pop 0.45 0.9"],
+        "fsmash": ["2 echo/gather 0.55", "17 echo/blast 0.8 1.05"], "usmash": ["2 echo/gather 0.55 1.1", "14 echo/blast 0.75 1.15"], "dsmash": ["2 echo/gather 0.55 0.9", "14 echo/blast 0.7 0.95"],
+        "nair": ["5 echo/wave 0.5 1.25"], "nairPlain": ["5 echo/flap 0.6"], "fair": ["6 echo/flap 0.7", "8 echo/pop 0.35 1.2"], "bair": ["8 echo/wave 0.55 1.1"],
+        "uair": ["7 echo/flap 0.7", "10 echo/pop 0.35 1.3"], "dair": ["11 echo/dive 0.65"], "dairLand": ["1 echo/wave 0.5 0.85"],
+        "nspecial": ["1 echo/gather 0.6"], "sspecial": ["4 echo/ping 0.4"],
+        "uspecial": ["9 echo/wave 0.6 1.1", "11 echo/flap 0.8", "24 echo/flap 0.5"], "dspecial": ["6 echo/flap 0.7", "20 echo/dive 0.8"], "dspecialLand": ["1 echo/blast 0.75"],
+        "grab": ["6 echo/tether 0.55"], "dashGrab": ["8 echo/tether 0.55"], "pivotGrab": ["8 echo/tether 0.55"], "pummel": ["6 echo/pop 0.45 1.2"],
+        "fthrow": ["14 echo/wave 0.7"], "bthrow": ["14 echo/wave 0.7"], "uthrow": ["14 echo/wave 0.7 1.15"], "dthrow": ["15 echo/blast 0.6 1.1"],
+        "getupAttack": ["12 echo/pop 0.5"], "getupAttackDown": ["11 echo/pop 0.5"], "getupAttackTrip": ["10 echo/pop 0.45"], "ledgeAttack": ["15 echo/pop 0.5"],
+        "super1": ["2 echo/gather 0.7"], "super2": ["4 echo/flap 0.8", "12 echo/gather 0.7"], "super2Slam": ["2 echo/slam 0.9"],
+        "breaker": ["4 echo/flap 0.8", "14 echo/gather 0.7", "24 echo/gather 0.7 1.2", "43 echo/beam 0.7", "78 echo/beam 0.75 1.08", "117 echo/slam 0.95"],
+        "tauntUp": ["17 echo/ping 0.6", "33 echo/ping 0.6 1.1"], "tauntDown": ["18 echo/tune 0.6", "30 echo/tune 0.6", "42 echo/tune 0.6", "60 echo/wave 0.35 1.3"],
+        "tauntSide": ["30 echo/flap 0.7", "33 echo/shimmer 0.5"], "tauntLeft": ["30 echo/radar 0.6"]
+      },
+      "shots": { "sonicBeam": "echo/beam 0.75", "sonarDisc": "echo/disc 0.7", "barrageRing": "echo/pop 0.55", "barrageWave": "echo/blast 0.7", "soundWall": "echo/wave 0.7 0.8" },
+      "events": { "djump": "echo/flap 0.75" }
+    },
+    "kaiser": {
+      "moves": {
+        "jab3": ["6 kaiser/bite 0.55"], "dtilt": ["5 kaiser/bite 0.45"], "uair": ["5 kaiser/bite 0.55"], "dair": ["12 kaiser/growl 0.4 1.2"],
+        "sspecial": ["2 kaiser/growl 0.6"], "k9Drag": ["2 kaiser/growl 0.6 1.1", "20 kaiser/bite 0.5"], "breaker": ["1 kaiser/growl 0.8 0.9"],
+        "nspecialRecon": ["4 kaiser/click 0.6"], "sspecialRecon": ["4 kaiser/click 0.6", "11 darwin/gun_throw 0.4 1.4"], "breachDetonate": ["6 kaiser/click 0.8"],
+        "super1": ["4 kaiser/radio 0.6"], "super2": ["4 kaiser/radio 0.6"],
+        "tauntUp": ["20 kaiser/radio 0.6"], "tauntDown": ["40 kaiser/goodboy 0.6"], "tauntSide": ["16 kaiser/growl 0.5"], "tauntLeft": ["20 kaiser/click 0.5"]
+      },
+      "shots": { "rappelHook": "koko/thrust 0.7 0.85", "breachCharge": "", "k9Flashbang": "", "droneShot": "", "laserMark": "" }
+    },
+    "grudge": {
+      "moves": {
+        "ftilt": ["7 grudge/claw 0.45"], "dtilt": ["4 grudge/claw 0.35 1.15"], "fsmash": ["17 grudge/claw 0.6 0.9"], "usmash": ["12 grudge/claw 0.55"], "dsmash": ["8 grudge/claw 0.5", "15 grudge/claw 0.5 1.1"],
+        "fair": ["9 grudge/claw 0.5"], "uair": ["4 grudge/claw 0.4 1.1"], "dair": ["12 grudge/launch 0.5"],
+        "nspecial": ["6 grudge/pop 0.35"], "sspecial": ["2 grudge/brace 0.5"], "uspecial": ["2 grudge/brace 0.45 1.2", "9 grudge/launch 0.6 1.15"],
+        "super1": ["4 grudge/puff 0.5"], "super2": ["10 grudge/brace 0.4"],
+        "tauntUp": ["24 grudge/puff 0.5"], "tauntDown": ["40 grudge/pop 0.5"], "tauntLeft": ["24 grudge/claw 0.4", "52 grudge/claw 0.4 1.15"]
+      },
+      "shots": { "beeSwarm": "" }
+    },
+    "kroakus": {
+      "moves": {
+        "jab1": ["4 kroakus/cut 0.3 1.2"], "jab2": ["4 kroakus/cut 0.3 1.3"], "ftilt": ["6 kroakus/cut 0.4"], "fsmash": ["2 kroakus/draw 0.4", "14 kroakus/cut 0.6 0.9"], "usmash": ["12 kroakus/cut 0.55"], "dsmash": ["10 kroakus/cut 0.55 0.9"],
+        "grab": ["5 kroakus/tongue 0.5"], "pivotGrab": ["6 kroakus/tongue 0.5"], "tauntUp": ["24 kroakus/draw 0.45"], "tauntDown": ["24 kroakus/chain_swing 0.4"]
+      }
+    }
+  }
+}

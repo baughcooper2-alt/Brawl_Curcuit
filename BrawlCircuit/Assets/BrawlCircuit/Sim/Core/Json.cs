@@ -82,6 +82,15 @@ namespace BrawlCircuit.Sim
         {
             if (s[i] != '"') throw new FormatException("Expected string at " + i);
             i++;
+            // (nearly every one is plain: taken as it stands)
+            int end = i;
+            while (s[end] != '"' && s[end] != '\\') end++;
+            if (s[end] == '"')
+            {
+                string plain = s.Substring(i, end - i);
+                i = end + 1;
+                return plain;
+            }
             var sb = new StringBuilder();
             while (s[i] != '"')
             {
@@ -109,6 +118,10 @@ namespace BrawlCircuit.Sim
         static double ParseNumber(string s, ref int i)
         {
             int start = i;
+            // (whole numbers, most of a model's file, without double.Parse)
+            int whole = 0;
+            while (i < s.Length && i - start < 9 && s[i] >= '0' && s[i] <= '9') whole = whole * 10 + (s[i++] - '0');
+            if (i > start && (i >= s.Length || "+-0123456789.eE".IndexOf(s[i]) < 0)) return whole;
             while (i < s.Length && "+-0123456789.eE".IndexOf(s[i]) >= 0) i++;
             return double.Parse(s.Substring(start, i - start), NumberStyles.Float, CultureInfo.InvariantCulture);
         }

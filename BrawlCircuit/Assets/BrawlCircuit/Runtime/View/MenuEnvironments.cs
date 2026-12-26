@@ -19,10 +19,8 @@ namespace BrawlCircuit.View
         public Color cyan = new Color(0.08f, 0.78f, 1f), gold = new Color(1f, 0.67f, 0.09f), flood = new Color(1f, 0.95f, 0.85f);
         public Color rim = new Color(0.08f, 0.78f, 1f);
         public string particles = "rise";
-        public float roomAt; // where along the backstage row its room stands (metres; rooms are about 9 wide)
-        public string room, roomFront, roomBack; // a room of its own (models/menu/<room>.glb) the featured fighter stands in, on the part named roomFront, roomBack behind it
-        public readonly List<RoomProp> roomProps = new List<RoomProp>(); // the room's decorations (its "props"), in the room's own space
-        public sealed class RoomProp { public string model; public Vector3 pos; public float rotY, scale = 1; }
+        public string room; // a room of its own (models/menu/room_<room>.glb) the featured fighter stands in on CUSTOMIZE
+        public int order;   // its place in the file (which side of another room it stands on)
         public string sprite = "mote"; // the particle's sheet: ui/kit/bc/Particles/Sheets/<sprite>.png (the 2D asset pack)
         public Color particleColor = new Color(0.5f, 0.91f, 1f);
         public int count = 40;
@@ -63,25 +61,8 @@ namespace BrawlCircuit.View
                             e.gold = Col(kv.Value, "gold", e.gold);
                             e.flood = Col(kv.Value, "flood", e.flood);
                             e.rim = Col(kv.Value, "rim", e.rim);
-                            var rm = Json.Obj(kv.Value, "room");
-                            if (rm != null)
-                            {
-                                e.room = Json.Str(rm, "model", null);
-                                e.roomFront = Json.Str(rm, "front", null);
-                                e.roomBack = Json.Str(rm, "back", null);
-                                e.roomAt = (float)Json.Num(rm, "at", 0);
-                                foreach (var po in Json.Arr(rm, "props") ?? new List<object>())
-                                {
-                                    var at = Json.Arr(po, "pos");
-                                    e.roomProps.Add(new MenuEnv.RoomProp
-                                    {
-                                        model = Json.Str(po, "model", null),
-                                        pos = at != null && at.Count >= 3 ? new Vector3((float)(double)at[0], (float)(double)at[1], (float)(double)at[2]) : Vector3.zero,
-                                        rotY = (float)Json.Num(po, "rotY", 0),
-                                        scale = (float)Json.Num(po, "scale", 1),
-                                    });
-                                }
-                            }
+                            e.room = Json.Str(kv.Value, "room", null);
+                            e.order = envs.Count;
                             var p = Json.Obj(kv.Value, "particles") ?? shared;
                             if (p != null)
                             {
@@ -122,6 +103,9 @@ namespace BrawlCircuit.View
 
         // The arena's look with no fighter featured (the title screen).
         public static MenuEnv Default { get { Load(); return envs[fallback]; } }
+
+        // Every environment, in the file's order.
+        public static IEnumerable<MenuEnv> All { get { Load(); return envs.Values; } }
 
         // The environment fighter `id` brings (the default if they have none).
         public static MenuEnv For(string id)

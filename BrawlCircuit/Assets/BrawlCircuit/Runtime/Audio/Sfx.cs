@@ -305,7 +305,7 @@ namespace BrawlCircuit.Audio
         void CardChime(SimWorld w, SimEvent e)
         {
             if (e.port < 0 || e.port >= w.fighters.Count) return;
-            var soul = GameData.Character(w.fighters[e.port].charId).soul;
+            var soul = GameData.Character(w.fighters[e.port]).soul;
             if (soul == null || soul.cost <= 0) return;
             if ((int)(e.level / soul.cost + 1e-6) <= (int)((e.level - e.dmg) / soul.cost + 1e-6)) return; // (no new card)
             Play(File(e.level >= soul.max - 1e-6 ? "cuphead/card_full" : "cuphead/card"), 0.6f);
@@ -318,6 +318,7 @@ namespace BrawlCircuit.Audio
             next = (next + 1) % voices.Length;
             v.pitch = pitch * (0.95f + (float)rng.NextDouble() * 0.1f);
             v.PlayOneShot(clip, vol * volume);
+            CombatAudio.heard?.Invoke(clip.name, vol * volume, v.pitch, AudioSettings.dspTime);
         }
 
         // The Lego man's studs: a pickup chime as he earns them, at most one every StudGap frames however many hits
@@ -450,6 +451,27 @@ namespace BrawlCircuit.Audio
                     case "kroCrash": Play(File("kroakus/crash"), 0.9f); break;
                     case "wallCling": case "wallLeap": Play(File("kroakus/wall"), 0.6f, e.type == "wallLeap" ? 1.2f : 1); break;
                     case "hook" when e.port >= 0 && e.port < w.fighters.Count && w.fighters[e.port].charId == "kroakus": Play(File("kroakus/chain_bite"), 0.8f); break;
+                    // Briggs: rock, iron and dynamite (his moves' own sounds are in briggs.json)
+                    case "briRumble": Play(Variant("briggs/dig"), 0.18f + 0.22f * (float)e.level, 0.9f); break;
+                    case "briBoom": Play(File("combat/hit_boom_1"), 0.9f); Play(File("briggs/rocks"), 0.5f); break;
+                    case "briPack": Play(File("briggs/rocks"), 0.6f, 1.2f); break;
+                    case "briPit": Play(File("briggs/rocks"), 0.7f, 0.85f); break;
+                    case "briStomp": Play(File("briggs/slam"), 0.6f); break;
+                    case "cartWreck": Play(File("briggs/crash"), 0.9f); break;
+                    case "cartTurn": Play(File("briggs/brake"), 0.55f); break;
+                    case "cartJump": Play(File("briggs/clang"), 0.45f, 1.25f); break;
+                    case "boulderOff": Play(File("briggs/slam"), 0.45f + 0.4f * (float)e.level, 1.15f - 0.25f * (float)e.level); break;
+                    case "cargoOut": Play(File("briggs/heave"), 0.7f); Play(File("briggs/clack"), 0.5f); break;
+                    case "burst" when e.id == "mineCart": Play(File("briggs/crash"), 0.85f); break;
+                    case "burst" when e.id == "boulder" || e.id != null && e.id.StartsWith("slide"): Play(File("briggs/shatter"), e.id == "boulder" || e.id == "slideBig" ? 0.85f : 0.4f); break;
+                    // Finn: water (his moves' own sounds are in finn.json)
+                    case "finWet": Play(Variant("finn/wet"), 0.4f); break;
+                    case "finGulp": Play(File("finn/gulp"), 0.8f, 1.1f - 0.25f * (float)e.level); break;
+                    case "finHop": Play(File("finn/jump"), 0.6f); Play(Variant("finn/wet"), 0.5f); break;
+                    case "finBreak": Play(File("finn/pop"), 0.8f); break;
+                    case "puddle" when e.id == SimWorld.Pool: Play(Variant("finn/wet"), 0.35f, 0.85f); break;
+                    case "burst" when e.id != null && e.id.StartsWith("bubble"): Play(File("finn/burst"), 0.7f); break;
+                    case "burst" when e.id == "wave" || e.id == "waveBreak" || e.id == "gulpShot": Play(File("finn/blast"), 0.55f, 1.1f); break;
                     // Scourge: iron and chain, powder, ink, seawater, and the Kraken
                     case "scourgeScuff": Play(Variant("scourge/scuff"), 0.35f); break;
                     case "scourgeSlap": Play(Variant("scourge/slap"), 0.45f); break;
@@ -514,6 +536,7 @@ namespace BrawlCircuit.Audio
                     case "surgeLost": Play(File("rules/surge_lost"), 0.55f); break;
                     // the Surge Meter's bars (Meter.cs): one more filled, an amplified special, a 2-bar break
                     case "surgeBar": Play(File("rules/surge_ready"), 0.35f, 0.8f + 0.1f * (float)e.dx); break;
+                    case "chase": Play(File("rules/surge_ready"), 0.3f, 1.35f); break; // (an off-stage hit: their jump is back)
                     case "amplify": Play(File("rules/breaker_call"), 0.55f, 1.3f); break;
                     case "meterBurst": Play(File("rules/breaker"), 0.6f, 1.4f); break;
                     // the placeholder's blast, or a fighter's own Circuit Breaker's call-out sting (its own sounds are its move's)
@@ -524,8 +547,15 @@ namespace BrawlCircuit.Audio
                     case "suddenDeath": Announce("sudden_death"); break;
                     case "duoBurst": Play(File("combat/hit_boom_1"), 0.95f); Play(File("po_belly"), 0.7f, 0.8f); break; // (Yellow bursting: a boom and a wet thump)
                     case "shieldBreak": if (File("combat/shield_break_1") == null) Play(shieldBreak, 0.8f); break; // (CombatAudio's shatter, when it's there)
-                    case "grab": Play(grab, 0.6f); break;
+                    case "grab": if (File("move/grab_catch_1") == null) Play(grab, 0.6f); break; // (CombatAudio's catch, when it's there)
                     // breakable glass (Titans Tower: Inside's windows): a slam cracks it, the last one smashes it
+                    // Home-Run's bag, Arcade's champion
+                    case "bagAway": Play(File("combat/shield_break_1"), 0.9f); Play(File("combat/hit_boom_2"), 0.8f); Play(File("combat/launch_blowaway_l_1"), 0.8f); Play(File("crowd/big_hit_crowd_roar"), 0.7f); break;
+                    case "bagWall": Play(File("combat/shield_hit_1"), 0.6f, 1.15f); break;
+                    case "bagBounce": Play(Variant("combat/land_thud"), Mathf.Clamp(0.35f + 0.012f * (float)e.kb, 0.35f, 0.9f), 0.9f); break;
+                    case "bagTime": Play(File("ui/stamp"), 0.8f); break;
+                    case "bossRage": Play(File("combat/hit_boom_1"), 0.8f, 0.8f); Play(File("combat/charge_1"), 0.7f, 0.7f); Play(File("crowd/clear_launch_gasp"), 0.7f); break;
+                    case "bossDown": Play(File("combat/hit_boom_1"), 1f, 0.7f); Play(File("crowd/knockout_crowd_roar"), 0.8f); break;
                     case "glassCrack": Play(File("combat/hit_crack_" + (1 + (int)e.level % 3)), 0.9f); break;
                     case "glassShatter": Play(File("jack/jar_shatter"), 1f); Play(File("combat/shield_break_1"), 0.75f); break;
                     case "sugarCarWarning": Play(File("stage/car_horn"), 0.55f, 1.3f); break; // (a Sugar Rush kart coming: a higher, toy horn)
@@ -534,7 +564,7 @@ namespace BrawlCircuit.Audio
                     case "spCarHit": Play(File("stage/car_pass"), 0.9f); Play(File("combat/hit_boom_1"), 0.7f); break;
                     case "roofBreak": Play(File("stage/roof_break"), 1f); break; // (smashed through a closed box's roof)
                     case "perryImpactKO": Play(File("combat/hit_boom_1"), 1f); Play(File("stage/vent_in"), 0.8f); break; // (Perry's Lair: a KO slam into its wall / roof)
-                    case "land": if (e.heavy) Play(land, 0.5f); break;
+                    case "land": if (e.heavy && File("move/land_1") == null) Play(land, 0.5f); break; // (CombatAudio.Moves.cs)
                     case "quake": Play(hitHeavy, 0.8f, 0.7f); break;
                     case "sfx": if (e.id != null) Play(Variant(e.id), 0.9f); break;
                     // a Mr. Meeseeks popping out of Rick's box: one of their lines, if any are recorded (sounds/rick/meeseeks_<n>.wav;

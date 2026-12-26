@@ -2,6 +2,7 @@
   "id": "arena_v2",
   "name": "Brawl Circuit Arena",
   "description": "The league floor at dusk: the stage held high over the ring, a full bowl of fans all round, the big screen over it all.",
+  "layout": "triangle",
   "thumb": "arena_v2",
   "solids": [
     {
@@ -81,6 +82,7 @@
       "y": 80
     }
   ],
+  "hazard": {"kind": "cross", "art": "drone", "name": "Camera drone", "w": 18, "h": 13, "y": 2, "speed": 3.4, "dmg": 8, "bkb": 42, "kbg": 70, "angle": 52, "every": 1200, "first": 600, "warn": 80},
   "theme": {
     "sky": 658466,
     "fog": 1316926,

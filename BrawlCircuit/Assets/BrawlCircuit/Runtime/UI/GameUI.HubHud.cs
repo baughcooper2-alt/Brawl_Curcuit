@@ -23,6 +23,13 @@ namespace BrawlCircuit
         SimWorld hudRolledFor; // RANDOM: the match it last picked for, and its pick
         string hudRolled = "bcsn";
 
+        // Online: the same match goes on in another copy of its world (Sim/Net/Rollback.cs).
+        public void Carry(SimWorld was, SimWorld to)
+        {
+            if (hudRolledFor == was) hudRolledFor = to;
+            if (titleFor == was) titleFor = to;
+        }
+
         int HudNetworkIndex
         {
             get
@@ -58,7 +65,7 @@ namespace BrawlCircuit
         // --- the looks ---------------------------------------------------------------------------------------------------
         // Everything on the 1920 x 1080 canvas; the art (ui/kit/broadcast/v5, twice this size) is drawn by
         // tools/ui/broadcast_art.py, whose measurements these must match.
-        const float WideW = 912, WideH = 136, WideOpenW = 672, SlimW = 452, SlimH = 172, SlimOpenH = 132;
+        const float WideW = 912, WideH = 136, WideOpenW = 672, SlimW = 452, SlimH = 130, SlimOpenH = 100;
         const float WideLean = 0.42f, SlimLean = 0.2f, SegLean = 0.42f, ArtPad = 8;
 
         class NetLook { public Color line, slash, seg, frame, soft; public bool boxed; }
@@ -85,6 +92,8 @@ namespace BrawlCircuit
                 "echo" => (CMagenta, CMagenta),
                 "darwin" => (CCyan, CCyan),
                 "kroakus" => (CJade, CJade),
+                "briggs" => (CHoney, CRed),
+                "finn" => (CCyan, CCyan),
                 _ => (port, port),
             };
             return (s, net == "cage" ? CRed : d);
@@ -96,13 +105,19 @@ namespace BrawlCircuit
         // held up that frame.
         public void WarmHud()
         {
+            foreach (var _ in WarmHudPieces()) { }
+            foreach (var f in game.world.fighters) FighterPortrait(f);
+        }
+
+        // Its pictures, one a piece (GameLoop.Loading.cs spreads them over the loading).
+        public System.Collections.Generic.IEnumerable<bool> WarmHudPieces()
+        {
             string dir = System.IO.Path.Combine(Application.streamingAssetsPath, "ui", "kit", "broadcast", "v5");
             if (System.IO.Directory.Exists(dir))
-                foreach (var f in System.IO.Directory.GetFiles(dir, "*.png")) V5(System.IO.Path.GetFileNameWithoutExtension(f));
+                foreach (var f in System.IO.Directory.GetFiles(dir, "*.png")) { V5(System.IO.Path.GetFileNameWithoutExtension(f)); yield return true; }
             Kit("fx/bar-filled.png");
             Kit("broadcast/tag-icon.png");
-            foreach (var n in new[] { "ready-sheet", "ready-word", "fight-sheet", "fight-word", "go", "game", "time", "sudden-death", "ko", "circuit-breaker" }) Kit("callouts/" + n + ".png");
-            foreach (var f in game.world.fighters) FighterPortrait(f);
+            foreach (var n in new[] { "ready-sheet", "ready-word", "fight-sheet", "fight-word", "go", "game", "time", "sudden-death", "ko", "circuit-breaker" }) { Kit("callouts/" + n + ".png"); yield return true; }
         }
 
         // Every letter a match can write, read out of the fonts as the game opens: the first use of each looked its kerning up, 15..20 ms
@@ -121,6 +136,22 @@ namespace BrawlCircuit
         static void Slant(Rect r, float lean, Color c) => Skewed(r, lean, () => HTex(r, Tex(Color.white), c));
 
         // --- the whole broadcast layer ---------------------------------------------------------------------------------
+        const float HudPanelFoot = 26; // (the panels' gap from the bottom of the screen)
+        static float HudPanelH(int shown, SimWorld world) => shown <= 2 ? WideH : world.surge ? SlimH : SlimOpenH;
+
+        // How much of the screen, up from the bottom (0..1), is under the fighters' panels: the camera keeps everyone above it
+        // (CameraRig.hudCover). None in the VFX arena, whose panels are along the top.
+        public float HudCover(SimWorld world)
+        {
+            if (world == null || game.arena != null) return 0;
+            if (game.HomeRunNow != null) return 0.14f;
+            int shown = 0;
+            foreach (var f in world.fighters) if (!f.duoSecond) shown++;
+            if (shown == 0) return 0;
+            float sw = UnityEngine.Screen.width, sh = Mathf.Max(1, UnityEngine.Screen.height), k = Mathf.Min(sw / HW, sh / HH); // (HubCanvas)
+            return ((sh - HH * k) / 2 + (HudPanelH(shown, world) + HudPanelFoot) * k) / sh;
+        }
+
         void DrawBroadcastHud(SimWorld world)
         {
             var keep = GUI.matrix;
@@ -144,8 +175,8 @@ namespace BrawlCircuit
             BoardClock(net, look, teams ? "DUOS" : who.Count > 2 ? "FREE FOR ALL" : who.Count == 2 ? "SOLO" : "", world);
 
             bool wide = who.Count <= 2;
-            float w = wide ? world.surge ? WideW : WideOpenW : SlimW, h = wide ? WideH : world.surge ? SlimH : SlimOpenH;
-            float gap = wide ? world.surge ? 32 : 60 : 18, y = HH - h - 26;
+            float w = wide ? world.surge ? WideW : WideOpenW : SlimW, h = HudPanelH(who.Count, world);
+            float gap = wide ? world.surge ? 32 : 60 : 18, y = HH - h - HudPanelFoot;
             float x = (HW - who.Count * w - (who.Count - 1) * gap) / 2;
             for (int s = 0; s < who.Count; s++, x += w + gap)
             {
@@ -154,6 +185,7 @@ namespace BrawlCircuit
                     TagReady(look, new Rect(x + w - 204, y - 42, 192, 36));
             }
             GUI.matrix = keep;
+            DrawOnlineHud(world);
         }
 
         // The network's tag, top left. (PLAIN has none.)
@@ -178,7 +210,7 @@ namespace BrawlCircuit
             float x = HW / 2 - 130;
             V5Art(x, 14, 260, 78, net + "-clock");
             HText(new Rect(x, 18, 260, 46), (secs / 60).ToString("00") + ":" + (secs % 60).ToString("00"), 46, last ? HCoral : Color.white);
-            string under = world.suddenDeath ? "SUDDEN DEATH" : game.training ? "TRAINING" : world.endless ? "ENDLESS" : mode;
+            string under = world.suddenDeath ? "SUDDEN DEATH" : game.run is FirstLesson ? "LESSON" : game.run is ArcadeRun ar ? StopName(ar.Now.kind) : game.run is StoryRun ? "STORY" : game.Online ? game.net != null && game.net.ranked ? "RANKED" : "ONLINE" : game.training ? "TRAINING" : world.endless ? "ENDLESS" : mode;
             HText(new Rect(x, 62, 260, 24), under, 21, world.suddenDeath ? HCoral : look.soft, TextAnchor.MiddleCenter, false);
         }
 
@@ -202,12 +234,13 @@ namespace BrawlCircuit
             var old = GUI.color;
             GUI.color = new Color(1, 1, 1, gone ? 0.5f : 1);
             PlayerTab(new Rect(x + 62, y - 26, 0, 27), i, world, WideLean);
+            SquadLine(new Rect(x, y - 60, WideOpenW, 52), f);
             V5Art(x, y, world.surge ? WideW : WideOpenW, WideH, net + (world.surge ? "-wide" : "-wide-open"));
             var face = new Rect(x + 13, y + 2, 172 * 132f / 136, 132);
             Slant(new Rect(face.x + 132 * WideLean / 2, face.y, face.width - 132 * WideLean, 132), WideLean, A(stripe, 0.2f)); // (their colour behind them)
             Bust(face, f, id, "wide");
             Slant(new Rect(x + WideH * WideLean / 2, y + 2, 13, WideH - 4), WideLean, stripe);
-            FitText(new Rect(x + 188, y + 12, 188, 54), FighterName(GameData.Character(id).id).ToUpperInvariant(), 48, Color.white, TextAnchor.MiddleLeft);
+            FitText(new Rect(x + 188, y + 12, 188, 54), SeatName(f), 48, Color.white, TextAnchor.MiddleLeft);
             Slant(new Rect(x + 384, y + 20, 4, 40), WideLean, look.slash);
             Percent(new Rect(x + 392, y + 8, 122, 60), i, f, world, 60, TextAnchor.MiddleCenter);
             if (!world.endless) Slant(new Rect(x + 518, y + 20, 4, 40), WideLean, look.slash);
@@ -220,8 +253,8 @@ namespace BrawlCircuit
                 if (names != null)
                 {
                     int buy = SuperBuy(owner, world);
-                    SurgeSegments(look, new Rect(x + 634, y + 28, 246, 38), owner, world.SurgeReady(f), SuperLabels, Vector2.zero, buy);
-                    SuperLine(look, new Rect(x + 612, y + 78, 246, 36), i, names, buy);
+                    SurgeSegments(look, new Rect(x + 628, y + 18, 262, 46), owner, world.SurgeReady(f), SuperLabels, Vector2.zero, buy);
+                    SuperLine(look, new Rect(x + 600, y + 76, 262, 46), i, names, buy);
                 }
                 else
                 {
@@ -235,7 +268,7 @@ namespace BrawlCircuit
             if (!gone && !HasKitState(id)) HudGauges(new Vector2(x + 150, y - 40), f, world);
         }
 
-        // Three or four: portrait | NAME, dots / 117%, gauges, the Surge along the bottom.
+        // Three or four: portrait | NAME, dots / 117%, gauges / the Surge.
         void SlimPanel(string net, NetLook look, float x, float y, float h, int i, SimWorld world)
         {
             var f = world.fighters[i];
@@ -245,20 +278,22 @@ namespace BrawlCircuit
             var old = GUI.color;
             GUI.color = new Color(1, 1, 1, gone ? 0.5f : 1);
             PlayerTab(new Rect(x + 44, y - 26, 0, 27), i, world, SlimLean);
+            SquadLine(new Rect(x, y - 60, SlimW - 10, 52), f);
             V5Art(x, y, SlimW, h, net + (world.surge ? "-slim" : "-slim-open"));
-            float bh = 126, at = x + (h - bh) * SlimLean; // (the portrait's own foot sits on the panel's slanted side)
-            Slant(new Rect(at + 9 + bh * SlimLean / 2, y + 2, 126 - bh * SlimLean, bh), SlimLean, A(stripe, 0.2f));
-            Bust(new Rect(at + 9, y + 2, 126, bh), f, id, "slim");
+            float bh = h - 4; // (the portrait as tall as the panel, the rest beside it)
+            Slant(new Rect(x + 9 + bh * SlimLean / 2, y + 2, bh - bh * SlimLean, bh), SlimLean, A(stripe, 0.2f));
+            Bust(new Rect(x + 9, y + 2, bh, bh), f, id, "slim");
+            float tx = x + bh + 24; // where the words start
             Slant(new Rect(x + h * SlimLean / 2, y + 2, 9, h - 4), SlimLean, stripe);
-            FitText(new Rect(x + 164, y + 4, 176, 36), FighterName(GameData.Character(id).id).ToUpperInvariant(), 34, Color.white, TextAnchor.MiddleLeft);
-            Stocks(new Rect(x + 354, y + 16, 72, 20), f, world, dots);
-            Percent(new Rect(x + 152, y + 48, 122, 72), i, f, world, 66, TextAnchor.MiddleLeft);
-            if (!gone) KitState(new Rect(x + 284, y + 62, 142, 44), look, f, world, true);
+            FitText(new Rect(tx + 6, y + 2, x + 346 - tx, 34), SeatName(f), 34, Color.white, TextAnchor.MiddleLeft);
+            Stocks(new Rect(x + 356, y + 9, 72, 20), f, world, dots);
+            Percent(new Rect(tx - 4, y + 36, 126, 58), i, f, world, 58, TextAnchor.MiddleLeft);
+            if (!gone) KitState(new Rect(tx + 128, y + 46, x + 430 - tx - 128, 40), look, f, world, true);
             if (world.surge && !gone)
             {
                 var owner = world.SurgeOwner(f);
                 bool supers = SuperNames(owner, world) != null;
-                SurgeSegments(look, new Rect(x + 28, y + 129, 386, 24), owner, world.SurgeReady(f), supers ? SuperLabels : null, Vector2.zero, supers ? SuperBuy(owner, world) : 0);
+                SurgeSegments(look, new Rect(tx - 14, y + 94, x + 420 - tx + 14, 30), owner, world.SurgeReady(f), supers ? SuperLabels : null, Vector2.zero, supers ? SuperBuy(owner, world) : 0);
             }
             GUI.color = old;
             if (!gone && !HasKitState(id)) HudGauges(new Vector2(x + 60, y - 40), f, world);
@@ -266,7 +301,7 @@ namespace BrawlCircuit
 
         static List<string> SuperNames(Fighter owner, SimWorld world)
         {
-            var n = world.supers ? GameData.Character(owner.charId)?.supers?.names : null;
+            var n = world.supers ? GameData.Character(owner)?.supers?.names : null;
             return n != null && n.Length >= (int)Mech.SURGE_BARS ? new List<string>(n) : null;
         }
 
@@ -279,7 +314,7 @@ namespace BrawlCircuit
         void SuperLine(NetLook look, Rect r, int i, List<string> names, int buy)
         {
             string name = names[Mathf.Max(0, buy - 1)];
-            if (buy == 0) { FitText(r, name, 25, A(look.soft, 0.6f), TextAnchor.MiddleCenter, false); return; }
+            if (buy == 0) { FitText(r, name, 32, A(look.soft, 0.6f), TextAnchor.MiddleCenter, false); return; }
             var setup = i < game.players.Count ? game.players[i] : null;
             var art = new List<Texture2D>();
             string key = null;
@@ -289,7 +324,7 @@ namespace BrawlCircuit
                 if (fam != null) { art.Add(Glyph("rt", fam)); art.Add(Glyph("a", fam)); art.RemoveAll(t => t == null); }
                 else if (setup.control.StartsWith("kb")) key = KeyName((setup.control.StartsWith("kbB") ? Controllers.LayoutB : Controllers.LayoutA).amp[0]);
             }
-            float gw = art.Count > 0 ? art.Count * 38 : key != null ? 40 : 0, size = 27;
+            float gw = art.Count > 0 ? art.Count * 38 : key != null ? 40 : 0, size = 36;
             while (size > 16 && TextWidth(name, (int)size) > r.width - gw - 6) size--;
             float x = r.x + Mathf.Max(0, (r.width - gw - TextWidth(name, (int)size) - 8) / 2);
             foreach (var t in art) { HTex(new Rect(x - 4, r.center.y - 21, 42, 42), t, Color.white, ScaleMode.ScaleToFit); x += 38; }
@@ -308,7 +343,7 @@ namespace BrawlCircuit
             if (Controllers.IsJoyConPair(control)) return "nintendo";
             if (!control.StartsWith("pad:") || !int.TryParse(control.Substring(4), out int id)) return null;
             foreach (var d in Controllers.Pads())
-                if (d.deviceId == id) return Controllers.IsPlayStation(d) ? "ps" : Controllers.IsNintendo(d) ? "nintendo" : "xbox";
+                if (d.deviceId == id) return FamilyOf(d);
             return null;
         }
 
@@ -317,17 +352,19 @@ namespace BrawlCircuit
         {
             var setup = i < game.players.Count ? game.players[i] : null;
             string tag = setup != null && setup.control == "cpu" ? "CPU" : setup != null && !string.IsNullOrEmpty(setup.tag) ? setup.tag : "P" + (i + 1);
-            r.width = Mathf.Clamp(TextWidth(tag, 22) + 26, 54, 200);
+            float badge = world.teams ? 26 : 0; // (the team's shape beside it: the teams are told apart without their colours)
+            r.width = Mathf.Clamp(TextWidth(tag, 22) + 26 + badge, 54, 226);
             Slant(r, lean, world.teams ? TeamColor(world.fighters[i].team) : PortColor(i));
-            FitText(r, tag, 22, Color.white, TextAnchor.MiddleCenter);
+            FitText(new Rect(r.x + badge, r.y, r.width - badge, r.height), tag, 22, Color.white, TextAnchor.MiddleCenter);
+            if (badge > 0) TeamShape(new Rect(r.x + 11, r.center.y - 9, 18, 18), world.fighters[i].team, Color.white);
         }
 
         // The fighter's face, cut to the panel's slant (a fighter without its own cut: their portrait as it is).
         void Bust(Rect r, Fighter f, string id, string kind)
         {
             var cut = V5("bust-" + KitId(id) + "-" + kind);
-            if (cut != null) { HTex(r, cut, Color.white); return; }
-            var tex = HubPortrait(id) ?? (SkinPortraitId(f) is string spid ? Portrait(spid) : Portrait(id));
+            if (cut != null) { HTex(r, InLook(f, id, cut), Color.white); return; }
+            var tex = InLook(f, id, HubPortrait(id)) ?? (SkinPortraitId(f) is string spid ? Portrait(spid) : Portrait(id));
             HTex(new Rect(r.x + 14, r.y, r.width - 28, r.height), tex, Color.white, ScaleMode.ScaleToFit);
         }
 
@@ -336,13 +373,20 @@ namespace BrawlCircuit
         {
             if (f.state == FState.ELIMINATED) { FitText(r, "OUT", size * 0.8f, HMuted, a); return; }
             var cur = f.duoMate >= 0 ? world.Controlled(i) : f;
+            if (cur.hpMax > 0) // (a boss: what's left of their health, not a percent)
+            {
+                if (cur.hp < hudLastPct[i] - 0.5f) hudShakeUntil[i] = Time.unscaledTime + 0.3f;
+                hudLastPct[i] = (float)cur.hp;
+                FitText(r, Mathf.CeilToInt((float)cur.hp) + " HP", size * 0.72f, cur.hp < cur.hpMax * 0.5 ? HCoral : LAmber, a);
+                return;
+            }
             float p = (float)cur.percent;
             if (p > hudLastPct[i] + 0.5f) hudShakeUntil[i] = Time.unscaledTime + 0.3f;
             hudLastPct[i] = p;
             float shake = Mathf.Max(0, hudShakeUntil[i] - Time.unscaledTime) / 0.3f;
             var jolt = LCalm ? Vector2.zero : new Vector2(Random.Range(-1f, 1f), Random.Range(-1f, 1f)) * 6 * shake;
             // the boards' yellow, warming to orange and red as they get easier to launch
-            var col = Color.Lerp(HudPercent, DamageColor(p, 1), Mathf.InverseLerp(118, 160, p));
+            var col = Color.Lerp(HudPercent, new Color(1f, 0.36f, 0.27f), Mathf.InverseLerp(100, 160, p));
             if (shake > 0.5f) col = Color.Lerp(col, Color.white, 0.5f);
             FitText(new Rect(r.x + jolt.x, r.y + jolt.y, r.width, r.height), Mathf.FloorToInt(p) + "%", size, col, a);
         }
@@ -354,7 +398,7 @@ namespace BrawlCircuit
             if (world.endless) return;
             var dot = V5("icon-dot");
             float d = Mathf.Min(r.height, 22);
-            int total = Mathf.Max(world.stocks, f.stocks);
+            int total = Mathf.Max(game.run?.Line is List<RunSeat> seats && f.port < seats.Count ? seats[f.port].stocks : world.stocks, f.stocks);
             if (total > 3)
             {
                 HTex(new Rect(r.x, r.center.y - d / 2, d, d), dot, c);
@@ -370,7 +414,7 @@ namespace BrawlCircuit
         }
 
         // The Surge Meter's bars: slanted lamps filling left to right. Each names what it buys: PWR 1 (an amplified special),
-        // PWR 2 (the combo break), ULT (every bar: the Circuit Breaker), or the fighter's own supers. All full: gold, glowing.
+        // PWR 2 (a second one), ULT (every bar: the Circuit Breaker, or a break out of a combo), or the fighter's own supers. All full: gold, glowing.
         // `under`: the names below the lamps, moved by this much; zero: inside them. `buy`: the one a press would play now, ringed white.
         void SurgeSegments(NetLook look, Rect r, Fighter owner, bool ready, List<string> names, Vector2 under, int buy = 0)
         {
@@ -403,14 +447,14 @@ namespace BrawlCircuit
                 string label = names != null ? names[b] : b == n - 1 ? "ULT" : "PWR " + (b + 1);
                 if (under != Vector2.zero)
                     FitText(new Rect(c.x + under.x - 2, c.y + under.y, c.width + 4, 26), label, 21, lit ? Color.white : look.soft, TextAnchor.MiddleCenter, false);
-                else FitText(c, label, 19, lit && !look.boxed ? new Color(0.09f, 0.05f, 0.04f) : fill > 0.35f ? Color.white : lit ? Color.white : look.soft, TextAnchor.MiddleCenter, !lit || look.boxed);
+                else FitText(c, label, 25, lit && !look.boxed ? new Color(0.09f, 0.05f, 0.04f) : fill > 0.35f ? Color.white : lit ? Color.white : look.soft, TextAnchor.MiddleCenter, !lit || look.boxed);
             }
             BarFilledSting(r, owner);
         }
 
         // --- the fighter's own gauges --------------------------------------------------------------------------------------
         // Read live from the fighter: lit in its colour while it's in play, grey while it isn't. `small`: no words.
-        static bool HasKitState(string id) => id is "grudge" or "kaiser" or "duddud" or "echo" or "darwin" or "kroakus";
+        static bool HasKitState(string id) => id is "grudge" or "kaiser" or "duddud" or "echo" or "darwin" or "kroakus" or "briggs" or "finn";
         readonly float[] kitWide = new float[8]; // how wide each fighter's row came out last time: too wide for its place, it's drawn smaller
 
         void KitState(Rect r, NetLook look, Fighter f, SimWorld world, bool small = false)
@@ -425,7 +469,7 @@ namespace BrawlCircuit
 
         float KitStateRow(Rect r, NetLook look, Fighter f, SimWorld world, bool small)
         {
-            var def = GameData.Character(f.charId);
+            var def = GameData.Character(f);
             float x = r.x;
             bool first = true;
             float gap = small ? 7 : 14;
@@ -528,6 +572,24 @@ namespace BrawlCircuit
                     Icon("kunai", 1, true, chain == 0 ? CJade : chain == 1 ? CRed : CHoney, small ? null : chain == 0 ? "READY" : chain == 1 ? "ATTACHED" : "RETRACTING");
                     break;
                 }
+                case "briggs":
+                {
+                    // who's in his crate and for how much longer; his boulder, how big it's got
+                    float left = (float)world.CargoLeft(f, def), grown = 0;
+                    foreach (var p in world.projectiles) if (p.owner == f.port && p.id == "boulder" && !p.dead) grown = Mathf.Max(grown, (float)p.big);
+                    Chip("crate", 1, left > 0, left > 0.35f ? CHoney : CRed, left > 0 ? Mathf.CeilToInt(left * 100) + "%" : "EMPTY");
+                    Icon("rock", 1, grown > 0, CHoney, grown > 0 ? "×" + grown.ToString("0.0") : null);
+                    break;
+                }
+                case "finn":
+                {
+                    // his puddles still lying about; what's in his belly, ready to spit
+                    int pools = 0;
+                    foreach (var p in world.puddles) if (p.kind == SimWorld.Pool && p.owner == f.port) pools++;
+                    Icon("drop", 1, pools > 0, f.swift > 0 ? CLime : CCyan, pools > 0 ? "×" + pools : null);
+                    Icon("bubble", 1, f.belly != 0, CHoney, f.belly != 0 && !small ? "FULL" : null);
+                    break;
+                }
                 case "darwin":
                 {
                     int punches = Mathf.Max(0, f.gauntletR) + Mathf.Max(0, f.gauntletL);
@@ -576,7 +638,7 @@ namespace BrawlCircuit
         // strip just above their frame.
         void HudGauges(Vector2 at, Fighter f, SimWorld world)
         {
-            var def = GameData.Character(f.charId);
+            var def = GameData.Character(f);
             DrawMeter(new Rect(at.x + 160, at.y, 260, 8), f, def);
             if (f.duoMate >= 0) DrawDuo(new Rect(at.x + 160, at.y - 40, 300, 28), f, world.fighters[f.duoMate], def);
             if (def.studs != null) DrawStuds(new Vector2(at.x + 20, at.y - 10), f, def);

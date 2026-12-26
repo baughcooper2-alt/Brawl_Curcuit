@@ -6,6 +6,8 @@
 //      trackingInset: as good as gone) no longer widens the frame.
 //   2. Box: an axis-aligned box round them (feet to head, any move's own body), padded, at least minBox; the focus its
 //      centre lifted by verticalOffset, with a small vertical deadzone so hops don't bob it.
+//      The HUD's panels cover the bottom of the screen (hudCover): the view sinks until everyone's feet are above them,
+//      and pulls out only when that would cut off the highest head.
 //   3. Zoom: the distance that fits the box in the view (both ways, by the field of view and the screen's aspect),
 //      clamped to minDistance..maxDistance (a stage can hold it further back: StageDef.minCamDist).
 //   4. Stage bounds: the visible view (at its distance) never goes past the stage's camera rectangle grown by
@@ -56,6 +58,7 @@ namespace BrawlCircuit.View
         }
 
         // --- debug: the last frame's working (CameraRigGizmos) ----------------------------------------------------------------
+        public int follow = -1; // >= 0: this player alone is framed (Home-Run's bag on its way)
         public Rect DebugTracking { get; private set; }
         public Rect DebugStageBounds { get; private set; }
         public Rect DebugBox { get; private set; }
@@ -67,7 +70,7 @@ namespace BrawlCircuit.View
         Vector2 shakeDir = Vector2.right; float lean; // the last hard hit's direction: the shake leans along it
         Vector2 jolt, joltVel;     // a kick along the hit that springs back
         Vector2 punchAt; float punchAmt, punchDur = 0.25f, punchT = 99;
-        Vector2 focusAt; float focusFor = -99, focusK; const float FocusSnap = 0.3f;
+        Vector2 focusAt; float focusDist = 95, focusFor = -99, focusK; const float FocusSnap = 0.3f;
         Vector3 holdPose; float holdWeight;
 
         // Trauma 0..1 (it adds up, capped at 1): the shake is its square, so small knocks are faint and big ones violent.
@@ -122,8 +125,9 @@ namespace BrawlCircuit.View
         }
 
         // Zoom in on a point for a moment (the finishing blow).
-        public void Focus(Vector2 at, float seconds)
+        public void Focus(Vector2 at, float seconds, float distance = 95)
         {
+            focusDist = distance;
             focusAt = at;
             focusFor = seconds;
         }
@@ -201,7 +205,7 @@ namespace BrawlCircuit.View
         public void Snap()
         {
             pos = new Vector3(0, 24, 170);
-            panVel = Vector2.zero; zoomVel = 0; holdY = float.NaN; koHold = 0;
+            panVel = Vector2.zero; zoomVel = 0; holdY = float.NaN; koHold = 0; follow = -1;
             tilt = tiltVel = Vector2.zero;
             jolt = joltVel = Vector2.zero; trauma = 0; punchT = 99;
             registered.Clear();
@@ -216,6 +220,9 @@ namespace BrawlCircuit.View
         }
 
         readonly Dictionary<int, bool> seen = new Dictionary<int, bool>(); // port -> in play last frame
+
+        // The share of the screen's height, from the bottom, under the HUD's panels (GameUI.HudCover): nobody is framed there.
+        public float hudCover;
 
         // alpha: how far the render is between the last two sim ticks (fighters are drawn there too), so the framing
         // glides with them on a screen faster than 60 Hz. dtFrames: 60ths of a second since the last frame.
@@ -245,12 +252,13 @@ namespace BrawlCircuit.View
 
             // 2. the box round them (and their lead), and the box nobody slow is allowed out of
             float minX = float.MaxValue, maxX = float.MinValue, minY = float.MaxValue, maxY = float.MinValue;
-            float keepL = float.MaxValue, keepR = float.MinValue, keepB = float.MaxValue, keepT = float.MinValue;
+            float keepL = float.MaxValue, keepR = float.MinValue, keepB = float.MaxValue, keepT = float.MinValue, keepShown = float.MaxValue;
+            float feet = float.MaxValue, heads = float.MinValue; // (for the HUD: no lead through the floor)
             int n = 0;
             foreach (var f in w.fighters)
             {
-                if (!registered.Contains(f.port)) continue;
-                var def = GameData.Character(f.charId);
+                if (!registered.Contains(f.port) || follow >= 0 && f.port != follow) continue;
+                var def = GameData.Character(f);
                 float fx = Mathf.Lerp((float)f.prevX, (float)f.x, alpha), fy = Mathf.Lerp((float)f.prevY, (float)f.y, alpha);
                 float h = (float)def.height;
                 if (!tracking.Contains(new Vector2(fx, fy + h * 0.5f))) continue; // (flying out: let them go)
@@ -261,6 +269,8 @@ namespace BrawlCircuit.View
                 maxX = Mathf.Max(maxX, fx, fx + lead.x);
                 minY = Mathf.Min(minY, fy, fy + lead.y);
                 maxY = Mathf.Max(maxY, fy + h, fy + h + lead.y);
+                feet = Mathf.Min(feet, fy, fy >= 0 ? Mathf.Max(0, fy + lead.y) : fy + lead.y);
+                heads = Mathf.Max(heads, fy + h);
                 // a move with a body of its own (Beast Boy's elephant at twice its size): all of it in the shot
                 var bm = f.state == FState.SPECIAL || f.state == FState.ATTACK || f.state == FState.AIR_ATTACK ? Actions.MoveOf(f) : null;
                 if (bm != null && bm.body != null && f.stateFrame >= bm.bodyFrom && f.stateFrame <= bm.bodyTo)
@@ -277,6 +287,7 @@ namespace BrawlCircuit.View
                     keepL = Mathf.Min(keepL, fx - 12);
                     keepR = Mathf.Max(keepR, fx + 12);
                     keepB = Mathf.Min(keepB, fy - 6);
+                    keepShown = Mathf.Min(keepShown, fy + h * 0.4f);
                     keepT = Mathf.Max(keepT, fy + h + 8);
                 }
             }
@@ -286,7 +297,7 @@ namespace BrawlCircuit.View
                 // nobody to frame (everyone KO'd at once, the moment before the match): the middle of the stage
                 var cr = st.camera;
                 float mx = cr != null ? (float)(cr.left + cr.right) / 2 : 0;
-                minX = mx - 60; maxX = mx + 60; minY = 0; maxY = 40;
+                minX = mx - 60; maxX = mx + 60; minY = feet = 0; maxY = heads = 40;
             }
             minX -= set.paddingX; maxX += set.paddingX;
             minY -= set.paddingBottom; maxY += set.paddingTop;
@@ -314,6 +325,15 @@ namespace BrawlCircuit.View
                 targetD = Mathf.Max(targetD, pos.z);
             }
 
+            // clear of the HUD's panels: out as far as feet to head needs above them, then down until the feet clear them
+            float cover = Mathf.Clamp(hudCover, 0, 0.4f);
+            if (cover > 0)
+            {
+                float low = feet - set.hudClearance;
+                targetD = Mathf.Min(Mathf.Max(targetD, (heads + set.hudHeadroom - low) / (2 * tanH * (1 - cover))), Mathf.Max(minD, set.maxDistance));
+                ty = Mathf.Min(ty, low + targetD * tanH * (1 - 2 * cover));
+            }
+
             // the finishing blow's close-up: swings in fast on the one hit, and back out as fast after
             focusFor -= dt;
             focusK = Mathf.MoveTowards(focusK, focusFor > 0 ? 1 : 0, dtFrames * (focusFor > 0 ? 0.25f : 0.14f));
@@ -325,7 +345,7 @@ namespace BrawlCircuit.View
                 float quick = focusFor > -FocusSnap ? 1 : e;
                 tx = Mathf.Lerp(tx, focusAt.x, e);
                 ty = Mathf.Lerp(ty, focusAt.y, e);
-                targetD = Mathf.Lerp(targetD, 95, e);
+                targetD = Mathf.Lerp(targetD, focusDist, e);
                 panTime = Mathf.Lerp(panTime, 0.03f, quick);
                 outTime = Mathf.Lerp(outTime, 0.06f, quick);
                 inTime = Mathf.Lerp(inTime, 0.06f, quick);
@@ -348,7 +368,7 @@ namespace BrawlCircuit.View
             if (!focusing) { float x = pos.x, y = pos.y; ClampToBounds(ref x, ref y, pos.z, sb, tanH, aspect); pos.x = x; pos.y = y; }
             // and nobody slow leaves the frame, whatever the smoothing and the bounds left (out as far as it takes, then
             // across). Last, so it wins: tight stage bounds used to push a grounded fighter off screen.
-            if (!focusing && keepL <= keepR) KeepInFrame(keepL, keepR, keepB, keepT, tanH, aspect);
+            if (!focusing && keepL <= keepR) KeepInFrame(keepL, keepR, keepB, keepT, keepShown, tanH, aspect, cover);
 
             // a stage's opening / an entrance takes the shot
             if (holdWeight > 0)
@@ -429,16 +449,19 @@ namespace BrawlCircuit.View
         }
 
         // Whatever the smoothing left, the box is on screen: out as far as it takes, then across. (The zoom's speed is
-        // kept, so it carries on easing from there.)
-        void KeepInFrame(float l, float r, float bot, float top, float tanH, float aspect)
+        // kept, so it carries on easing from there.) `shown`: the lowest point kept above the HUD's panels, which cover
+        // `cover` of the screen: part way up a fighter, so feet that dip behind them for a moment are eased back into
+        // sight by the framing, never snapped.
+        void KeepInFrame(float l, float r, float bot, float top, float shown, float tanH, float aspect, float cover)
         {
             if (l > r || bot > top) return;
             const float use = 0.94f; // (a little in from the very edge)
-            float needZ = Mathf.Max((top - bot) / (2 * tanH * use), (r - l) / (2 * tanH * aspect * use));
+            float above = Mathf.Min(use, 1 - 2 * cover); // (how far under the middle is above the panels)
+            float needZ = Mathf.Max((top - bot) / (2 * tanH * use), (r - l) / (2 * tanH * aspect * use), (top - shown) / (tanH * (use + above)));
             if (needZ > pos.z) pos.z = Mathf.Min(needZ, set.maxDistance);
-            float halfH = pos.z * tanH * use, halfW = halfH * aspect;
+            float halfH = pos.z * tanH * use, halfW = halfH * aspect, high = Mathf.Min(bot + halfH, shown + pos.z * tanH * above);
             if (r - l <= halfW * 2) pos.x = Mathf.Clamp(pos.x, r - halfW, l + halfW);
-            if (top - bot <= halfH * 2) pos.y = Mathf.Clamp(pos.y, top - halfH, bot + halfH);
+            if (top - halfH <= high) pos.y = Mathf.Clamp(pos.y, top - halfH, high);
         }
     }
 }

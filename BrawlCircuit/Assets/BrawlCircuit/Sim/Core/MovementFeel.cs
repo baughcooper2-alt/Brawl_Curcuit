@@ -1,5 +1,5 @@
 // =============================================================================
-// MovementFeel.cs - the GAME RULES' MOVEMENT presets (docs/GAMEPLAY_FEEL_PLAN.md): every fighter's ground speed, air
+// MovementFeel.cs - the movement presets (docs/GAMEPLAY_FEEL_PLAN.md; every match plays MatchRules.Movement, SNAP): every fighter's ground speed, air
 // control, gravity and falling sped up together by one preset, so the cast's feel can be tried against Smash Ultimate's
 // without editing 38 character files.
 //   * The presets are data: mechanics.json MOVEMENT_PRESETS, a list of { name, ground, accel, traction, air, airAccel,
@@ -130,7 +130,7 @@ namespace BrawlCircuit.Sim
             double jump = Math.Sqrt(p.gravity * pace2);
             foreach (var kv in mechBase)
                 MechField(kv.Key)?.SetValue(null, p.mech.TryGetValue(kv.Key, out var v) ? v : kv.Value);
-            foreach (var d in GameData.Characters.Values)
+            foreach (var d in GameData.AllDefs)
             {
                 if (!bases.TryGetValue(d, out var b))
                 {

@@ -61,7 +61,23 @@ namespace BrawlCircuit.Tests
             Run(w, 1);
             double gain = f.surge - before, want = 10 * Mech.SURGE_PER_DAMAGE + passive / sec;
             if (Math.Abs(gain - want) > 1e-6) return $"10% taken filled {gain:0.000}, expected {want:0.000}";
-            // the rate scales both
+            // hits landed fill it more than hits taken, but not just after spending bars (a super's own)
+            before = f.surge;
+            f.stats.damageDealt += 10;
+            Run(w, 1);
+            gain = f.surge - before;
+            want = 10 * Mech.SURGE_PER_HIT + passive / sec;
+            if (Math.Abs(gain - want) > 1e-6) return $"10% dealt filled {gain:0.000}, expected {want:0.000}";
+            if (Mech.SURGE_PER_HIT <= Mech.SURGE_PER_DAMAGE) return "being hit fills the meter as fast as hitting";
+            var s = World(c => c.surge = true);
+            var a = s.fighters[0];
+            a.surge = 50;
+            s.SpendBars(a, 1);
+            before = a.surge;
+            a.stats.damageDealt += 10;
+            Run(s, 1);
+            if (a.surge - before > 1) return "a super's own hits filled the meter";
+            // the rate scales it all
             var fast = World(c => { c.surge = true; c.surgeRate = 2; });
             Run(fast, sec);
             if (Math.Abs(fast.fighters[0].surge - 2 * passive) > 1e-6) return "SURGE SPEED x2 didn't fill twice as fast";
@@ -129,7 +145,7 @@ namespace BrawlCircuit.Tests
             return null;
         }
 
-        // Koko's break (2 bars): out of hitstun into his flashbang backflip; a rival close by is left dazed.
+        // Koko's break (every bar): out of hitstun into his flashbang backflip; a rival close by is left dazed.
         public static string KokoFlashbangBreak()
         {
             var w = World(c => { c.surge = true; c.players[0].charId = "duddud"; });
@@ -137,7 +153,7 @@ namespace BrawlCircuit.Tests
             var b = w.fighters[1];
             Run(w, 30);
             b.x = a.x + 5;
-            a.surge = SimWorld.SurgeBar * 2.1;
+            a.surge = 100;
             a.EnterState(FState.HITSTUN);
             a.hitstun = 40;
             Drive(w, 1, k => I(0, 0, Btn.Amp | Btn.Grab));
@@ -187,7 +203,7 @@ namespace BrawlCircuit.Tests
             return null;
         }
 
-        // Both bumpers spend the bars: 2 break out of being hit (free at once, untouchable, the attacker pushed off); 1
+        // Both bumpers spend the bars: all three break out of being hit (free at once, untouchable, the attacker pushed off); 1
         // amplifies a special just started that has an amplified move; with too few bars nothing happens (the press grabs).
         public static string SurgeBarsSpent()
         {
@@ -196,19 +212,19 @@ namespace BrawlCircuit.Tests
             var b = w.fighters[1];
             Run(w, 30);
             b.x = a.x + 10;
-            a.surge = SimWorld.SurgeBar * 2 + 1;
+            a.surge = 100;
             a.EnterState(FState.HITSTUN);
             a.hitstun = 40;
-            if (!Run(w, 1, "meterBurst", 0, I(0, 0, Btn.Amp | Btn.Grab))) return "no break out of hitstun with 2 bars";
+            if (!Run(w, 1, "meterBurst", 0, I(0, 0, Btn.Amp | Btn.Grab))) return "no break out of hitstun with every bar";
             if (a.state == FState.HITSTUN || a.intangible <= 0) return "not free and untouchable after the break: " + a.state;
-            if (w.SurgeBars(a) != 0) return "the break didn't spend 2 bars: " + a.surge;
+            if (w.SurgeBars(a) != 0) return "the break didn't spend every bar: " + a.surge;
             var w2 = World(c => c.surge = true);
             var c2 = w2.fighters[0];
             Run(w2, 30);
-            c2.surge = SimWorld.SurgeBar * 0.5;
+            c2.surge = SimWorld.SurgeBar * 2.5;
             c2.EnterState(FState.HITSTUN);
             c2.hitstun = 40;
-            if (Run(w2, 1, "meterBurst", 0, I(0, 0, Btn.Amp | Btn.Grab))) return "a break with half a bar";
+            if (Run(w2, 1, "meterBurst", 0, I(0, 0, Btn.Amp | Btn.Grab))) return "a break with only two bars";
             return null;
         }
 
@@ -363,6 +379,89 @@ namespace BrawlCircuit.Tests
             Run(w, (int)Mech.KO_WAIT + 2);
             if (w.phase != "gameover" || w.winner != 0) return $"a Sudden Death KO didn't end it: {w.phase}, winner {w.winner}";
             return null;
+        }
+
+        // Back in soon after a knockout, and not untouchable for long: under 3 seconds from the KO to being hit again.
+        public static string QuickReturn()
+        {
+            var w = World(null);
+            KoBy(w, 1, 0);
+            var f = w.fighters[1];
+            var inp = new InputFrame[2];
+            int pad = -1, off = -1, open = -1;
+            for (int t = 1; t < 400 && open < 0; t++)
+            {
+                inp[1] = f.state == FState.RESPAWN ? I(1) : I(); // (held from the start: it lets go of the pad as soon as it can)
+                w.Step(inp);
+                if (pad < 0 && f.state == FState.RESPAWN) pad = t;
+                if (pad >= 0 && off < 0 && f.state != FState.RESPAWN) off = t;
+                if (off >= 0 && !Combat.IsIntangible(f)) open = t;
+            }
+            if (open < 0) return $"never back in play (pad {pad}, off it {off})";
+            if (off - pad < 8) return $"off the pad after {off - pad} ticks: before it's been seen";
+            if (open - off < 45) return $"only {open - off} ticks untouchable after leaving the pad";
+            return open <= 180 ? null : $"{open} ticks from the KO to being hit again";
+        }
+
+        // An air hit on a rival, both off the stage, gives a jump and an air dodge back and some meter: once until the ground,
+        // and never over the stage.
+        public static string ChasePays()
+        {
+            var bad = new List<string>();
+            string Try(bool outThere, bool again)
+            {
+                var w = World(c => c.surge = true);
+                var a = w.fighters[0];
+                var v = w.fighters[1];
+                double edge = w.Stage.solids[0].x2;
+                bool seen = false;
+                a.chased = again;
+                a.grounded = v.grounded = false;
+                a.groundId = v.groundId = -1;
+                a.x = a.prevX = outThere ? edge + 20 : 0;
+                v.x = v.prevX = a.x + 8;
+                a.y = a.prevY = v.y = v.prevY = 40;
+                a.facing = 1;
+                a.EnterState(FState.AIR);
+                v.EnterState(FState.AIR);
+                a.jumpsUsed = 2;
+                a.airdodges = 2;
+                a.airdodgeUsed = true;
+                double meter = a.surge;
+                bool hit = false;
+                a.EnterState(FState.AIR_ATTACK, "nair");
+                var inp = new InputFrame[2];
+                for (int t = 0; t < 40 && !hit; t++)
+                {
+                    a.vy = v.vy = 0;
+                    w.Step(inp);
+                    foreach (var e in w.events) { hit |= e.type == "hit" && e.port == 1; seen |= e.type == "chase" && e.port == 0; }
+                }
+                if (!hit) return "the air attack never landed";
+                bool want = outThere && !again;
+                if (seen != want) return want ? "no chase" : "a chase it shouldn't have had";
+                if (want != (a.jumpsUsed == 1 && !a.airdodgeUsed && a.airdodges == 1)) return $"jumps used {a.jumpsUsed}, air dodges {a.airdodges}";
+                if (want && a.surge < meter + Mech.CHASE_SURGE) return $"the meter went {meter:0.0} to {a.surge:0.0}";
+                a.RefreshAirResources();
+                return a.chased ? "still spent after touching the ground" : null;
+            }
+            foreach (var (o, g) in new[] { (true, false), (true, true), (false, false) })
+                if (Try(o, g) is string s) bad.Add((o ? "off the stage" : "over the stage") + (g ? ", again: " : ": ") + s);
+            return bad.Count == 0 ? null : string.Join("; ", bad);
+        }
+
+        // A boss with no health left goes out, even when a small hit lands in the last blow's freeze.
+        public static string BossGoesOut()
+        {
+            var w = World(c => { c.players[1].hp = 50; c.players[1].stocks = 1; });
+            var b = w.fighters[1];
+            b.lastHitBy = 0;
+            b.percent = SimWorld.BossPercent + 60;
+            Run(w, 5);
+            if (b.hp > 0) return "60 damage left a 50 health boss " + b.hp;
+            Combat.StartLaunch(w, b, 0, new PendingLaunch { kb = 10, angle = 45 }, 4);
+            Run(w, 600);
+            return w.phase == "gameover" && w.winner == 0 ? null : $"still {w.phase}: the boss is {b.state} at {b.x:0},{b.y:0}";
         }
 
         // A stock battle with a time limit: most stocks left wins; level, Sudden Death.
@@ -586,6 +685,9 @@ namespace BrawlCircuit.Tests
             yield return ("rules: the clock holds in the countdown and a Circuit Breaker", ClockHolds);
             yield return ("rules: a tie at time up is Sudden Death (300%, one stock, a countdown)", SuddenDeath);
             yield return ("rules: stock battle with a time limit, most stocks wins", StockTimeLimit);
+            yield return ("rules: back in play soon after a knockout", QuickReturn);
+            yield return ("rules: a hit off the stage gives a jump back, once", ChasePays);
+            yield return ("rules: a boss with no health left always goes out", BossGoesOut);
             yield return ("rules: MOVEMENT presets scale every fighter, jump heights by their factors, CLASSIC restores", MovementPresets);
             yield return ("rules: MOVEMENT FAST: a tap back turns round, held it dashes (CLASSIC: tap dashes)", TapBackTurns);
             yield return ("rules: MOVEMENT short-hop window: let go early a short hop, held past it a full hop", ShortHopWindow);

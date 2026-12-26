@@ -2,6 +2,7 @@
   "id": "nightshift",
   "name": "Neon Nightshift",
   "description": "A rooftop at midnight, neon on every wall: neighbours on their balconies, on the tanks, on the fire escapes, and the last train going by.",
+  "layout": "small",
   "thumb": "nightshift",
   "solids": [
     {
@@ -81,6 +82,7 @@
       "y": 80
     }
   ],
+  "hazard": {"kind": "drop", "art": "sign", "name": "Falling sign", "w": 18, "h": 12, "speed": 3.6, "burst": 20, "dmg": 11, "bkb": 45, "kbg": 78, "angle": 66, "every": 1200, "first": 660, "warn": 85, "count": 1},
   "theme": {
     "sky": 1190764,
     "fog": 4676028,
@@ -269,11 +271,11 @@
     "back": {
       "near": 90,
       "far": 320,
-      "saturation": 0.74,
-      "contrast": 0.76,
-      "dim": 0.82,
-      "tone": "#45297a",
-      "crowd": 0.78,
+      "saturation": 0.4,
+      "contrast": 0.7,
+      "dim": 0.7,
+      "tone": "#1f3a66",
+      "crowd": 0.66,
       "soft": 0.7,
       "sky": 0.9
     },

@@ -3,7 +3,7 @@
 // Menu_Motion_Spec.json). It restyles the existing hub (GameUI.Hub.cs: the same screens, focus rules, input and
 // routes) into a character-first lobby:
 //
-//   TITLE     the stadium, Darwin stage left and Koko stage right in 3D, the logo scaling up with a glint, PRESS A TO
+//   TITLE     the stadium, the home fighter on the middle podium and two more beside them in 3D, the logo scaling up with a glint, PRESS A TO
 //             ENTER pulsing. A 4 s opening (lights rise, fighters step in, logo, prompt) that the first press skips;
 //             the next press goes to HOME, the logo flying up to the corner.
 //   HOME      the top nav, PLAY / LOCAL MATCH / ONLINE MATCH and the active fighter in 3D: GameUI.Home.cs.
@@ -167,8 +167,8 @@ namespace BrawlCircuit
 
         // ---------------------------------------------------------------- the top nav
 
-        static readonly string[] NavTabs = { "HOME", "FIGHTERS", "CUSTOMIZE", "TRAINING", "STATS", "SETTINGS" };
-        static readonly Rect TitleLogoRect = new Rect(560, 50, 800, 440), NavLogoRect = new Rect(36, 14, 250, 150);
+        static readonly string[] NavTabs = { "HOME", "FIGHTERS", "CUSTOMIZE", "GAME MODES", "STATS", "SETTINGS" };
+        static readonly Rect TitleLogoRect = new Rect(620, 24, 680, 374), NavLogoRect = new Rect(36, 14, 250, 150);
         float logoFlightT = -10;
 
         int NavCurrent()
@@ -176,7 +176,7 @@ namespace BrawlCircuit
             switch (screen)
             {
                 case Screen.HubCustom: return 2;
-                case Screen.HubTraining: return 3;
+                case Screen.HubTraining: case Screen.HubArcade: case Screen.HubHomeRun: return 3;
                 case Screen.HubStats: return 4;
                 case Screen.HubSettings: case Screen.HubControls: return 5;
                 default: return 0;
@@ -217,7 +217,7 @@ namespace BrawlCircuit
                 });
                 if (i < NavTabs.Length - 1 && i != cur && i + 1 != cur)
                     HText(new Rect(r.xMax - 4, r.y, 12, r.height), "/", 32, A(LCyan, 0.55f), TextAnchor.MiddleCenter, false);
-                if (press && !active) { HubSfx("menu_select"); NavGo(i); }
+                if (press && !active) { HubSfx("tab", 0.75f); NavGo(i); }
             }
             var chip = new Rect(1420, 40, 460, 76);
             LPlate(chip, A(LNavy, 0.88f), A(LCyan, 0.9f), 0.25f, 2);
@@ -255,11 +255,14 @@ namespace BrawlCircuit
             float P(float a, float b) => intro <= 0 ? 1 : Mathf.Clamp01((t - a * intro / 4f) / ((b - a) * intro / 4f));
 
             var roster = HubRoster();
-            string left = roster.Count > 0 ? roster[0] : null, right = roster.Count > 1 ? roster[1] : null;
+            string mid = HomeFighter(); // (on the middle podium, where HOME's camera finds them)
+            var sides = roster.FindAll(r => r != mid);
+            string left = sides.Count > 0 ? sides[0] : null, right = sides.Count > 1 ? sides[1] : null;
             float fa = EaseOutCubic(P(0.8f, 1.8f));
             if (left != null) LPreviewAt(3, left, 1, new Rect(40, 240, 660, 800), 0, fa, -1);
             if (right != null) LPreviewAt(4, right, -1, new Rect(1240, 300, 620, 740), 1, fa, 1);
-            if (t > intro) { LFidget(3, left); LFidget(4, right); }
+            if (mid != null) LPreviewAt(2, mid, -1, new Rect(660, 300, 600, 560), 0, fa, 0, CustomAlt(mid));
+            if (t > intro) { LFidget(3, left); LFidget(4, right); LFidget(2, mid); }
 
             // the logo: 0.85 -> 1, fading up; then its arc glint, every 6 s
             float la = EaseOutCubic(P(1.0f, 2.2f));
@@ -279,7 +282,7 @@ namespace BrawlCircuit
                     LGlintBar(new Rect(lr.x + 120, lr.y + 60, lr.width - 240, lr.height - 120), Mathf.Repeat(g, 6f) / 0.8f, 0.1f, 0.28f);
             }
 
-            // PRESS A TO ENTER: fading in, then a gentle pulse every LIdlePulse
+            // PRESS (the button that confirms) TO ENTER: fading in, then a gentle pulse every LIdlePulse
             float pa = P(3.0f, 3.6f), pulse = LCalm ? 1 : 0.9f + 0.1f * Mathf.Cos(t * Mathf.PI * 2 / LIdlePulse);
             GUI.color = new Color(c0.r, c0.g, c0.b, c0.a * pa);
             var pr = new Rect(640, 900, 640, 86);
@@ -294,8 +297,7 @@ namespace BrawlCircuit
             if (pads)
             {
                 var gr = new Rect(x, pr.center.y - 30, 60, 60);
-                var gl = Glyph("a");
-                if (gl != null) HTex(gr, gl, Color.white, ScaleMode.ScaleToFit); else KitDraw(gr, "prompt-a");
+                DrawKey(gr, RoleKey("a"));
                 x += 80;
             }
             else

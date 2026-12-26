@@ -163,12 +163,19 @@ namespace BrawlCircuit.View
         // here, except across a real hard edge (more than 60 degrees).
         static void WeldSeamNormals(Mesh mesh)
         {
-            var pos = mesh.vertices;
-            var nrm = mesh.normals;
-            if (nrm == null || nrm.Length != pos.Length || pos.Length == 0) return;
-            float extent = Mathf.Max(mesh.bounds.size.x, Mathf.Max(mesh.bounds.size.y, mesh.bounds.size.z));
+            var welded = WeldedNormals(mesh.vertices, mesh.normals);
+            if (welded != null) mesh.normals = welded;
+        }
+
+        // The normals to use instead (null: as they are). No Unity object touched: Prepare works these out on its own thread.
+        static Vector3[] WeldedNormals(Vector3[] pos, Vector3[] nrm)
+        {
+            if (nrm == null || nrm.Length != pos.Length || pos.Length == 0) return null;
+            Vector3 lo = pos[0], hi = pos[0];
+            foreach (var p in pos) { lo = Vector3.Min(lo, p); hi = Vector3.Max(hi, p); }
+            float extent = Mathf.Max(hi.x - lo.x, Mathf.Max(hi.y - lo.y, hi.z - lo.z));
             float cell = Mathf.Max(extent * 1e-5f, 1e-7f);
-            var groups = new Dictionary<Vector3Int, List<int>>();
+            var groups = new Dictionary<Vector3Int, List<int>>(pos.Length);
             for (int i = 0; i < pos.Length; i++)
             {
                 var key = new Vector3Int(Mathf.RoundToInt(pos[i].x / cell), Mathf.RoundToInt(pos[i].y / cell), Mathf.RoundToInt(pos[i].z / cell));
@@ -188,7 +195,7 @@ namespace BrawlCircuit.View
                     if (sum.sqrMagnitude > 1e-12f) { outN[i] = sum.normalized; changed = true; }
                 }
             }
-            if (changed) mesh.normals = outN;
+            return changed ? outN : null;
         }
 
         // One-pixel occlusion / roughness / metal maps (glTF channel order: R occlusion, G roughness, B metal), one per value
@@ -210,15 +217,280 @@ namespace BrawlCircuit.View
         // TEXTURE QUALITY (Gfx): models loaded from now on get their textures compressed (the ones already loaded keep theirs).
         public static bool compressTextures;
 
-        public static GlbAsset Load(string path, Func<Texture2D, Color, Material> makeMaterial)
+        // A model read ahead on threads of its own (Prepare), for the next Load of it. Everything that isn't Unity's is done
+        // there: the file parsed, its pictures unpacked, its meshes' corners and its clips' keys worked out. Step then hands
+        // the pictures and the meshes over one at a time, so a menu or the loading card keeps moving, and what's left for
+        // Load is short.
+        public sealed class Prepared
+        {
+            internal string path;
+            internal Ctx ctx;
+            internal bool compress;                 // (its pictures wanted in the graphics card's own format)
+            internal byte[][] blocks;               // the packed ones, unpacked
+            internal SheetLoader.Job[] pixels;      // PNGs, unpacked
+            internal PictureStore.Picture[] stored; // the ones PictureStore had ready
+            internal Texture2D[] tex;
+            internal HashSet<int> pixelArt;
+            internal List<Part> parts = new List<Part>();
+            internal List<GlbClip> clips;
+            internal int nextTex, nextPart;
+            internal bool squeezed;                 // (a picture was compressed here: PictureStore keeps the results)
+            internal volatile bool read;
+            internal Exception error;
+            public bool Read => read; // (off its threads)
+
+            // One picture or one mesh made; false once there are none left.
+            public bool Step()
+            {
+                if (!read || error != null) return false;
+                while (nextTex < tex.Length)
+                {
+                    int i = nextTex++;
+                    if (tex[i] != null) continue;
+                    tex[i] = Picture(this, i);
+                    if (tex[i] == null) continue;
+                    if (nextTex >= tex.Length) PicturesDone();
+                    return true;
+                }
+                if (nextPart == 0) PicturesDone();
+                if (nextPart >= parts.Count) return false;
+                parts[nextPart++].Make();
+                return true;
+            }
+
+            void PicturesDone()
+            {
+                if (squeezed) PictureStore.Keep(path, ctx.data, tex);
+                squeezed = false;
+            }
+        }
+
+        // One piece of a model's mesh: its arrays (worked out on Prepare's thread), then the mesh made of them.
+        internal sealed class Part
+        {
+            public int node, material;
+            public bool skinned, bumpy, welded;
+            public Vector3[] verts, normals;
+            public Vector4[] tangents;
+            public Vector2[] uv;
+            public int[] tris;
+            public BoneWeight[] weights;
+            public List<(string name, Vector3[] at, Vector3[] turn)> shapes;
+            public Mesh mesh;
+
+            public void Make()
+            {
+                if (mesh != null) return;
+                mesh = new Mesh();
+                if (verts.Length > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+                mesh.vertices = verts;
+                if (normals != null) mesh.normals = normals;
+                if (tangents != null) mesh.tangents = tangents;
+                if (uv != null) mesh.uv = uv;
+                mesh.triangles = tris;
+                if (weights != null) mesh.boneWeights = weights;
+                if (normals == null) mesh.RecalculateNormals();
+                mesh.RecalculateBounds();
+                if (shapes != null) foreach (var (name, at, turn) in shapes) mesh.AddBlendShapeFrame(name, 100, at, turn, null);
+                if (bumpy && tangents == null && uv != null) mesh.RecalculateTangents(); // (its normal map needs them)
+                mesh.Optimize(); // (its triangles in an order the graphics card draws with the least repeated work: the picture is the same)
+                verts = normals = null;
+                tangents = null; uv = null; tris = null; weights = null; shapes = null;
+            }
+        }
+
+        static readonly Dictionary<string, Prepared> ahead = new Dictionary<string, Prepared>();
+
+        // Starts reading a model that will be wanted soon (once: the same one is handed back until it's loaded).
+        // `compress`: its pictures in the graphics card's own format, whatever TEXTURE QUALITY says.
+        public static Prepared Prepare(string path, bool compress = false)
+        {
+            if (ahead.TryGetValue(path, out var p)) return p;
+            ahead[path] = p = new Prepared { path = path, compress = compress || compressTextures };
+            PictureStore.Begin();
+            var job = p;
+            new System.Threading.Thread(() =>
+            {
+                try { ReadInto(path, job); }
+                catch (Exception e) { job.error = e; }
+                job.read = true;
+            }) { IsBackground = true, Name = "Model reading", Priority = System.Threading.ThreadPriority.BelowNormal }.Start();
+            return p;
+        }
+
+        // Whether a model read ahead is still on its way (it goes as Load asks for it).
+        public static bool Waiting(string path) => ahead.ContainsKey(path);
+
+        static void ReadInto(string path, Prepared p)
         {
             byte[] data = File.ReadAllBytes(path);
             if (data.Length < 20 || BitConverter.ToUInt32(data, 0) != 0x46546C67) throw new Exception("Not a GLB: " + path);
             int jsonLen = BitConverter.ToInt32(data, 12);
-            string jsonText = Encoding.UTF8.GetString(data, 20, jsonLen);
-            int binOffset = 20 + jsonLen + 8;
-            var gltf = (Dictionary<string, object>)Json.Parse(jsonText);
-            var ctx = new Ctx { gltf = gltf, data = data, binOffset = binOffset };
+            var gltf = (Dictionary<string, object>)Json.Parse(Encoding.UTF8.GetString(data, 20, jsonLen));
+            p.ctx = new Ctx { gltf = gltf, data = data, binOffset = 20 + jsonLen + 8 };
+            var images = Json.Arr(gltf, "images") ?? new List<object>();
+            var textures = Json.Arr(gltf, "textures") ?? new List<object>();
+            // pixel art (a texture whose sampler asks for nearest: Terraria Guy and what he holds): drawn point-sampled and
+            // without mipmaps (small mips average its pixels with the see-through ones round them: a thin sword went black)
+            p.pixelArt = new HashSet<int>();
+            var samplerList = Json.Arr(gltf, "samplers");
+            foreach (var t in textures)
+            {
+                int si = Json.Int(t, "sampler", -1);
+                if (samplerList != null && si >= 0 && si < samplerList.Count && Json.Int(samplerList[si], "magFilter", 0) == 9728)
+                    p.pixelArt.Add(Json.Int(t, "source", -1));
+            }
+            p.tex = new Texture2D[images.Count];
+            p.blocks = new byte[images.Count][];
+            p.pixels = new SheetLoader.Job[images.Count];
+            p.stored = p.compress ? PictureStore.Find(path, data, images.Count) : null;
+            // the pictures, three at a time, beside the meshes and the clips
+            var work = new List<Action>();
+            for (int i = 0; i < images.Count; i++)
+            {
+                int n = i;
+                if (p.stored != null && p.stored[n] != null) { work.Add(() => p.stored[n].Read()); continue; }
+                bool packed = Json.Str(images[n], "mimeType") == PackedType;
+                if (packed) work.Add(() => p.blocks[n] = Unpack(p.ctx.BufferViewBytes(Json.Int(images[n], "bufferView", -1))));
+                else if (!p.compress && !p.pixelArt.Contains(n) && p.ctx.ImageSpan(Json.Int(images[n], "bufferView", -1), out int at, out int len) && SheetLoader.Reads(data, at, len))
+                    work.Add(() =>
+                    {
+                        var job = new SheetLoader.Job { name = path, mips = true };
+                        SheetLoader.Unpack(job, data, at, len);
+                        p.pixels[n] = job;
+                    });
+            }
+            work.Add(() => ReadParts(p, path));
+            work.Add(() => p.clips = ReadClips(p.ctx));
+            System.Threading.Tasks.Parallel.ForEach(work, new System.Threading.Tasks.ParallelOptions { MaxDegreeOfParallelism = 3 }, a => a());
+        }
+
+        static void ReadParts(Prepared p, string path)
+        {
+            var gltf = p.ctx.gltf;
+            bool scenery = path.Replace('\\', '/').Contains("/stages/"); // (Load has the last word: the material's shader)
+            var nodes = Json.Arr(gltf, "nodes") ?? new List<object>();
+            var meshes = Json.Arr(gltf, "meshes") ?? new List<object>();
+            var materials = Json.Arr(gltf, "materials");
+            for (int i = 0; i < nodes.Count; i++)
+            {
+                if (!Json.Has(nodes[i], "mesh")) continue;
+                var meshJ = meshes[Json.Int(nodes[i], "mesh")];
+                bool skinned = Json.Int(nodes[i], "skin", -1) >= 0;
+                foreach (var prim in Json.Arr(meshJ, "primitives"))
+                {
+                    var part = p.ctx.ReadPart(prim, skinned, Json.Has(meshJ, "extras") ? Json.Arr(Json.Obj(meshJ, "extras"), "targetNames") : null);
+                    part.node = i;
+                    part.material = Json.Int(prim, "material", 0);
+                    var normal = materials != null && part.material < materials.Count ? Json.Obj(materials[part.material], "normalTexture") : null;
+                    part.bumpy = normal != null && (!scenery || Json.Int(normal, "texCoord", 0) == 0) && part.normals != null;
+                    // Do not apply the fighter UV-seam smoothing to environment meshes: it can soften beveled edges.
+                    if (part.bumpy && !scenery) { part.normals = WeldedNormals(part.verts, part.normals) ?? part.normals; part.welded = true; }
+                    p.parts.Add(part);
+                }
+            }
+        }
+
+        // Picture `i` of a model onto the graphics card (null: it isn't there).
+        static Texture2D Picture(Prepared p, int i)
+        {
+            if (p.stored != null && p.stored[i] != null)
+            {
+                var ready = p.stored[i].Texture();
+                p.stored[i] = null;
+                if (ready != null) return ready;
+            }
+            if (p.blocks[i] != null)
+            {
+                var packed = Bc1Texture(p.blocks[i]);
+                p.blocks[i] = null;
+                return packed;
+            }
+            if (p.pixels[i] != null)
+            {
+                var job = p.pixels[i];
+                p.pixels[i] = null;
+                // (a little one stays readable: a mouth's colours are worked on, FighterView.Face.cs)
+                return SheetLoader.Texture(job, job.width <= 256, TextureWrapMode.Repeat, 4);
+            }
+            var bytes = p.ctx.BufferViewBytes(Json.Int(Json.Arr(p.ctx.gltf, "images")[i], "bufferView", -1));
+            if (bytes == null) return null;
+            bool pixels = p.pixelArt.Contains(i);
+            var tex = new Texture2D(2, 2, TextureFormat.RGBA32, !pixels);
+            tex.LoadImage(bytes);
+            tex.wrapMode = pixels ? TextureWrapMode.Clamp : TextureWrapMode.Repeat;
+            tex.filterMode = pixels ? FilterMode.Point : FilterMode.Bilinear;
+            if (pixels) return tex;
+            // TEXTURE QUALITY below the top: compressed to DXT (a quarter of the memory, faster to sample); pixel art never is
+            // (the blocks would smear)
+            if (p.compress && tex.width >= 64 && tex.height >= 64)
+            {
+                tex = PictureStore.Squeeze(tex);
+                p.squeezed = true;
+            }
+            tex.anisoLevel = 4; // (decks and floors seen at a slant stay crisp)
+            return tex;
+        }
+
+        // A picture already in the graphics card's format: "BC1Z", its width, height and mip levels, then the levels'
+        // blocks deflated (tools/stages/menu/pack.py). Unpacked: the same 16 bytes, then the blocks.
+        const string PackedType = "image/x-bc1z";
+        const int PackedHeader = 16;
+        static byte[] Unpack(byte[] z)
+        {
+            int w = BitConverter.ToInt32(z, 4), h = BitConverter.ToInt32(z, 8), mips = BitConverter.ToInt32(z, 12), size = PackedHeader;
+            for (int i = 0; i < mips; i++) size += (Mathf.Max(1, w >> i) + 3) / 4 * ((Mathf.Max(1, h >> i) + 3) / 4) * 8;
+            var o = new byte[size];
+            Buffer.BlockCopy(z, 0, o, 0, PackedHeader);
+            using (var from = new System.IO.Compression.DeflateStream(new MemoryStream(z, PackedHeader, z.Length - PackedHeader), System.IO.Compression.CompressionMode.Decompress))
+                for (int at = PackedHeader; at < size;)
+                {
+                    int n = from.Read(o, at, size - at);
+                    if (n <= 0) throw new Exception("A packed picture ends early");
+                    at += n;
+                }
+            return o;
+        }
+
+        // Every picture of a model, squeezed and still readable (PictureStore.Make: the game being built). null: it has none to squeeze.
+        internal static Texture2D[] SqueezedPictures(string path)
+        {
+            var p = new Prepared { path = path, compress = true };
+            byte[] data = File.ReadAllBytes(path);
+            int jsonLen = BitConverter.ToInt32(data, 12);
+            var gltf = (Dictionary<string, object>)Json.Parse(Encoding.UTF8.GetString(data, 20, jsonLen));
+            p.ctx = new Ctx { gltf = gltf, data = data, binOffset = 20 + jsonLen + 8 };
+            var images = Json.Arr(gltf, "images");
+            if (images == null || images.Count == 0) return null;
+            p.pixelArt = new HashSet<int>();
+            p.blocks = new byte[images.Count][];
+            p.pixels = new SheetLoader.Job[images.Count];
+            var made = new Texture2D[images.Count];
+            for (int i = 0; i < made.Length; i++) if (Json.Str(images[i], "mimeType") != PackedType) made[i] = Picture(p, i);
+            return p.squeezed ? made : null;
+        }
+
+        static Texture2D Bc1Texture(byte[] b)
+        {
+            var tex = new Texture2D(BitConverter.ToInt32(b, 4), BitConverter.ToInt32(b, 8), TextureFormat.DXT1, BitConverter.ToInt32(b, 12), false)
+                { wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Bilinear, anisoLevel = 4 };
+            var pin = System.Runtime.InteropServices.GCHandle.Alloc(b, System.Runtime.InteropServices.GCHandleType.Pinned);
+            try { tex.LoadRawTextureData(pin.AddrOfPinnedObject() + PackedHeader, b.Length - PackedHeader); }
+            finally { pin.Free(); }
+            tex.Apply(false, true);
+            return tex;
+        }
+
+        public static GlbAsset Load(string path, Func<Texture2D, Color, Material> makeMaterial)
+        {
+            // (read ahead: what's left of it finished here; not: all of it, here)
+            var pre = Prepare(path);
+            ahead.Remove(path);
+            while (!pre.read) System.Threading.Thread.Sleep(1);
+            if (pre.error != null) throw pre.error;
+            while (pre.Step()) { }
+            var ctx = pre.ctx;
+            var gltf = ctx.gltf;
 
             if (templateRoot == null)
             {
@@ -236,35 +508,7 @@ namespace BrawlCircuit.View
             // Textures & materials.
             var images = Json.Arr(gltf, "images") ?? new List<object>();
             var textures = Json.Arr(gltf, "textures") ?? new List<object>();
-            // pixel art (a texture whose sampler asks for nearest: Terraria Guy and what he holds): drawn point-sampled and
-            // without mipmaps (small mips average its pixels with the see-through ones round them: a thin sword went black)
-            var pixelArt = new HashSet<int>();
-            var samplerList = Json.Arr(gltf, "samplers");
-            foreach (var t in textures)
-            {
-                int si = Json.Int(t, "sampler", -1);
-                if (samplerList != null && si >= 0 && si < samplerList.Count && Json.Int(samplerList[si], "magFilter", 0) == 9728)
-                    pixelArt.Add(Json.Int(t, "source", -1));
-            }
-            var texList = new Texture2D[images.Count];
-            for (int i = 0; i < images.Count; i++)
-            {
-                var bytes = ctx.BufferViewBytes(Json.Int(images[i], "bufferView", -1));
-                if (bytes == null) continue;
-                bool pixels = pixelArt.Contains(i);
-                var tex = new Texture2D(2, 2, TextureFormat.RGBA32, !pixels);
-                tex.LoadImage(bytes);
-                tex.wrapMode = pixels ? TextureWrapMode.Clamp : TextureWrapMode.Repeat;
-                tex.filterMode = pixels ? FilterMode.Point : FilterMode.Bilinear;
-                if (!pixels)
-                {
-                    tex.anisoLevel = 4; // (decks and floors seen at a slant stay crisp)
-                    // TEXTURE QUALITY below the top: compressed to DXT (a quarter of the memory, faster to sample); pixel art
-                    // never is (the blocks would smear)
-                    if (compressTextures && tex.width >= 64 && tex.height >= 64 && tex.width % 4 == 0 && tex.height % 4 == 0) tex.Compress(true); // (DXT blocks are 4x4)
-                }
-                texList[i] = tex;
-            }
+            var texList = pre.tex;
             var mats = new List<Material>();
             var bumped = new HashSet<int>(); // fighter materials with a normal map: their meshes need tangents
             var sceneryBumped = new HashSet<int>(); // stage normals keep their authored hard edges
@@ -365,8 +609,7 @@ namespace BrawlCircuit.View
             var nodeGo = new GameObject[nodes.Count];
             for (int i = 0; i < nodes.Count; i++)
             {
-                string name = Json.Str(nodes[i], "name") ?? ("node" + i);
-                nodeGo[i] = new GameObject(name);
+                nodeGo[i] = new GameObject(NodeName(nodes, i));
             }
             var isChild = new bool[nodes.Count];
             for (int i = 0; i < nodes.Count; i++)
@@ -387,30 +630,22 @@ namespace BrawlCircuit.View
             }
 
             // Meshes (after the hierarchy exists so skins can reference bones).
-            var meshes = Json.Arr(gltf, "meshes") ?? new List<object>();
             var skins = Json.Arr(gltf, "skins") ?? new List<object>();
-            for (int i = 0; i < nodes.Count; i++)
+            int lastNode = -1, pi = 0;
+            foreach (var part in pre.parts)
             {
-                if (!Json.Has(nodes[i], "mesh")) continue;
-                var meshJ = meshes[Json.Int(nodes[i], "mesh")];
-                int skinIdx = Json.Int(nodes[i], "skin", -1);
-                int pi = 0;
-                foreach (var prim in Json.Arr(meshJ, "primitives"))
                 {
-                    var mesh = ctx.BuildMesh(prim, skinIdx >= 0, Json.Has(meshJ, "extras") ? Json.Arr(Json.Obj(meshJ, "extras"), "targetNames") : null);
-                    var matIdx = Json.Int(prim, "material", 0);
-                    var mat = mats[Mathf.Clamp(matIdx, 0, mats.Count - 1)];
-                    int materialIndex = Mathf.Clamp(matIdx, 0, mats.Count - 1);
-                    if (bumped.Contains(materialIndex))
+                    int i = part.node, skinIdx = Json.Int(nodes[i], "skin", -1);
+                    if (i != lastNode) pi = 0;
+                    lastNode = i;
+                    var mesh = part.mesh;
+                    int materialIndex = Mathf.Clamp(part.material, 0, mats.Count - 1);
+                    var mat = mats[materialIndex];
+                    if (bumped.Contains(materialIndex) && !part.welded)
                     {
                         WeldSeamNormals(mesh);
-                        if (mesh.tangents == null || mesh.tangents.Length == 0) mesh.RecalculateTangents();
-                    }
-                    // Do not apply the fighter UV-seam smoothing to environment meshes: it can soften beveled edges.
-                    else if (sceneryBumped.Contains(materialIndex) && mesh.uv.Length == mesh.vertexCount &&
-                             mesh.normals.Length == mesh.vertexCount && mesh.tangents.Length != mesh.vertexCount)
                         mesh.RecalculateTangents();
-                    mesh.Optimize(); // (its triangles in an order the graphics card draws with the least repeated work: the picture is the same)
+                    }
                     var pgo = new GameObject(nodeGo[i].name + "_p" + pi++);
                     if (skinIdx >= 0)
                     {
@@ -447,8 +682,17 @@ namespace BrawlCircuit.View
                 }
             }
 
-            // Animations.
-            foreach (var anim in Json.Arr(gltf, "animations") ?? new List<object>())
+            asset.clips.AddRange(pre.clips);
+            return asset;
+        }
+
+        static string NodeName(List<object> nodes, int i) => Json.Str(nodes[i], "name") ?? ("node" + i);
+
+        static List<GlbClip> ReadClips(Ctx ctx)
+        {
+            var clips = new List<GlbClip>();
+            var nodes = Json.Arr(ctx.gltf, "nodes") ?? new List<object>();
+            foreach (var anim in Json.Arr(ctx.gltf, "animations") ?? new List<object>())
             {
                 var clip = new GlbClip { name = Json.Str(anim, "name") ?? "clip" };
                 var samplers = Json.Arr(anim, "samplers");
@@ -483,7 +727,7 @@ namespace BrawlCircuit.View
                     }
                     clip.channels.Add(new GlbChannel
                     {
-                        node = nodeGo[Json.Int(target, "node")].name,
+                        node = NodeName(nodes, Json.Int(target, "node")),
                         path = path2,
                         times = times,
                         values = vals,
@@ -491,9 +735,9 @@ namespace BrawlCircuit.View
                     });
                     if (times.Length > 0) clip.duration = Mathf.Max(clip.duration, times[times.Length - 1]);
                 }
-                asset.clips.Add(clip);
+                clips.Add(clip);
             }
-            return asset;
+            return clips;
         }
 
         static Matrix4x4 MirrorX(Matrix4x4 m)
@@ -524,7 +768,7 @@ namespace BrawlCircuit.View
         }
 
         // --- Accessor reading ----------------------------------------------------------------
-        class Ctx
+        internal class Ctx
         {
             public Dictionary<string, object> gltf;
             public byte[] data;
@@ -539,6 +783,17 @@ namespace BrawlCircuit.View
                 var o = new byte[len];
                 Buffer.BlockCopy(data, off, o, 0, len);
                 return o;
+            }
+
+            // Where a buffer view's bytes are in the file.
+            public bool ImageSpan(int view, out int at, out int length)
+            {
+                at = length = 0;
+                if (view < 0) return false;
+                var bv = Json.Arr(gltf, "bufferViews")[view];
+                at = binOffset + Json.Int(bv, "byteOffset");
+                length = Json.Int(bv, "byteLength");
+                return true;
             }
 
             static int Components(string type)
@@ -603,22 +858,20 @@ namespace BrawlCircuit.View
                 return o;
             }
 
-            public Mesh BuildMesh(object prim, bool skinned, List<object> shapes = null)
+            public Part ReadPart(object prim, bool skinned, List<object> shapes)
             {
                 var attrs = Json.Obj(prim, "attributes");
                 var pos = ReadFloats(Json.Int(attrs, "POSITION", -1));
                 int n = pos.Length / 3;
                 var verts = new Vector3[n];
                 for (int i = 0; i < n; i++) verts[i] = new Vector3(-pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]);
-                var mesh = new Mesh();
-                if (n > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
-                mesh.vertices = verts;
+                var part = new Part { verts = verts, skinned = skinned };
                 var nrm = Json.Has(attrs, "NORMAL") ? ReadFloats(Json.Int(attrs, "NORMAL")) : null;
                 if (nrm != null)
                 {
                     var ns = new Vector3[n];
                     for (int i = 0; i < n; i++) ns[i] = new Vector3(-nrm[i * 3], nrm[i * 3 + 1], nrm[i * 3 + 2]);
-                    mesh.normals = ns;
+                    part.normals = ns;
                 }
                 // The exporter's own (MikkTSpace) tangents: the space the normal map was baked in. Guessed tangents differ
                 // on the two sides of every texture seam, and the normal map then lit each seam as a thin line. Mirrored
@@ -628,14 +881,14 @@ namespace BrawlCircuit.View
                 {
                     var ts = new Vector4[n];
                     for (int i = 0; i < n; i++) ts[i] = new Vector4(-tan[i * 4], tan[i * 4 + 1], tan[i * 4 + 2], -tan[i * 4 + 3]);
-                    mesh.tangents = ts;
+                    part.tangents = ts;
                 }
                 var uv =Json.Has(attrs, "TEXCOORD_0") ? ReadFloats(Json.Int(attrs, "TEXCOORD_0")) : null;
                 if (uv != null)
                 {
                     var us = new Vector2[n];
                     for (int i = 0; i < n; i++) us[i] = new Vector2(uv[i * 2], 1 - uv[i * 2 + 1]);
-                    mesh.uv = us;
+                    part.uv = us;
                 }
                 int[] idx = Json.Has(prim, "indices") ? ReadInts(Json.Int(prim, "indices")) : null;
                 if (idx == null)
@@ -649,7 +902,7 @@ namespace BrawlCircuit.View
                     idx[i + 1] = idx[i + 2];
                     idx[i + 2] = t;
                 }
-                mesh.triangles = idx;
+                part.tris = idx;
                 if (skinned && Json.Has(attrs, "JOINTS_0") && Json.Has(attrs, "WEIGHTS_0"))
                 {
                     var j = ReadFloats(Json.Int(attrs, "JOINTS_0"));
@@ -667,33 +920,32 @@ namespace BrawlCircuit.View
                             boneIndex3 = (int)j[i * 4 + 3], weight3 = w[i * 4 + 3] / sum,
                         };
                     }
-                    mesh.boneWeights = bw;
+                    part.weights = bw;
                 }
-                if (nrm == null) mesh.RecalculateNormals();
-                mesh.RecalculateBounds();
-                AddShapes(mesh, prim, shapes, n);
-                return mesh;
+                part.shapes = ReadShapes(prim, shapes, n);
+                return part;
             }
 
             // Shapes (glTF morph targets): a face's brows and lips (tools/fighters/kit/face.py). Only the corners each one moves
             // are stored; mirrored in x like the rest.
-            void AddShapes(Mesh mesh, object prim, List<object> names, int n)
+            List<(string, Vector3[], Vector3[])> ReadShapes(object prim, List<object> names, int n)
             {
                 var targets = Json.Arr(prim, "targets");
-                if (targets == null) return;
-                var dp = new Vector3[n];
-                var dn = new Vector3[n];
+                if (targets == null) return null;
+                var list = new List<(string, Vector3[], Vector3[])>();
                 for (int i = 0; i < targets.Count; i++)
                 {
+                    var dp = new Vector3[n];
+                    var dn = new Vector3[n];
                     Deltas(Json.Int(targets[i], "POSITION", -1), dp);
                     Deltas(Json.Int(targets[i], "NORMAL", -1), dn);
-                    mesh.AddBlendShapeFrame(names != null && i < names.Count ? names[i] as string : "shape" + i, 100, dp, dn, null);
+                    list.Add((names != null && i < names.Count ? names[i] as string : "shape" + i, dp, dn));
                 }
+                return list;
             }
 
             void Deltas(int accessor, Vector3[] into)
             {
-                Array.Clear(into, 0, into.Length);
                 if (accessor < 0) return;
                 var acc = Json.Arr(gltf, "accessors")[accessor];
                 if (Json.Has(acc, "bufferView"))

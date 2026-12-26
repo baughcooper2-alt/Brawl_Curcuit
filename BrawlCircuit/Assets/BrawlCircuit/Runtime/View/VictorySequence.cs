@@ -44,6 +44,13 @@ namespace BrawlCircuit.View
         readonly List<Actor> actors = new List<Actor>();
         readonly List<PropState> props = new List<PropState>();
 
+        // Everything this sequence draws besides effects: its actors and its props.
+        public void AddRoots(List<GameObject> into)
+        {
+            foreach (var a in actors) if (a?.view?.root != null) into.Add(a.view.root);
+            foreach (var p in props) if (p.go != null) into.Add(p.go);
+        }
+
         // The highest point of the props on show, in the given space.
         public float PropsTop(Transform space)
         {
@@ -141,6 +148,8 @@ namespace BrawlCircuit.View
 
         public bool Skipped => skipped;
 
+        public float Real; // the cutscene's own clock, going on while a blow holds the picture still (BreakerScene.Held)
+
         // Straight to the final pose: the clock jumps to the end; the one-shots on the way are passed over.
         public void Skip() { skipped = true; banners.Clear(); }
 
@@ -212,6 +221,14 @@ namespace BrawlCircuit.View
                 rt.localRotation = Quaternion.Euler(0, Yaw(i, s), 0) * Quaternion.Euler(0, 0, -VictoryData.Eval(def.path, "tilt", s, 0, i))
                                    * Quaternion.Euler(VictoryData.Eval(def.path, "bank", s, 0, i), 0, 0);
                 rt.localPosition = new Vector3(rt.localPosition.x, rt.localPosition.y, p.z);
+                // just hit: shaking where they are, hard and then less
+                if (!reducedMotion)
+                    foreach (var e in def.events)
+                        if (e.hit > 0 && e.actor == i && Real >= e.t && Real < e.t + 0.22f)
+                        {
+                            float left = 1 - (Real - e.t) / 0.22f;
+                            rt.localPosition += new Vector3(Mathf.Sin(Real * 190) * 0.075f, Mathf.Sin(Real * 143) * 0.035f, 0) * H * left * (0.5f + 0.5f * e.hit);
+                        }
                 // squash and stretch (Cuphead's bounces): across and up, about the feet
                 rt.localScale = new Vector3(VictoryData.Eval(def.path, "sx", s, 1, i), VictoryData.Eval(def.path, "sy", s, 1, i), VictoryData.Eval(def.path, "sx", s, 1, i));
             }
@@ -247,6 +264,13 @@ namespace BrawlCircuit.View
             var a = e.actor < actors.Count ? actors[e.actor] : null;
             if (e.fx != null && a != null && (!reducedMotion || e.fx != "flash"))
                 fx.VictoryFx(e.fx, At(a, e.actor, e.bone, e.at, s), e.color, H / 45f * e.size, reducedMotion || lowFx ? e.count / 2 : e.count, e.dur);
+            if (e.hit > 0 && a != null)
+            {
+                // (on the body, however it's turned: `at` is where they stand)
+                string on = e.bone ?? (a.view.Bone("chest") != null ? "chest" : a.view.Bone("spine") != null ? "spine" : null);
+                fx.SceneBlow(At(a, e.actor, on, on != null ? new Vector3(0, 0, e.at.z) : e.at, s), e.dir, (float)a.def.height, e.hit);
+                a.view.Ouch(e.hit);
+            }
             if (e.sfx != null && audio != null)
             {
                 var clip = loadClip?.Invoke(e.sfx);

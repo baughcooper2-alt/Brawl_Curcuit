@@ -16,12 +16,33 @@ namespace BrawlCircuit.View
 {
     public partial class FighterView
     {
+        // Darwin's rebuilt moves (docs/darwin-moveset.md): the old psychic effects (palm orb, barrier dome, charge sphere and
+        // brain glow) are left off them.
+        public static bool DarwinNewMove(string move) =>
+            move == "fsmash" || move == "usmash" || move == "nspecial" || move == "sspecial" || move == "dspecial";
+
         public static readonly int[] PortColors = { 0xff4b4b, 0x3fa0ff, 0xffd23f, 0x4bd66b };
         public static readonly int[] TeamColors = { 0xff4b4b, 0x3fa0ff, 0x4bd66b, 0xffd23f }; // red, blue, green, yellow
+        // The colour someone fights under: their team's in a team battle, else their player's (a duo's partner: its player's).
+        public static Color SideColor(SimWorld w, int port)
+        {
+            var f = w != null && port >= 0 && port < w.fighters.Count ? w.fighters[port] : null;
+            if (f != null && w.teams) return Mats.Hex(TeamColors[((f.team % 4) + 4) % 4]);
+            return Mats.Hex(PortColors[Mathf.Max(0, f != null ? f.player : port) % 4]);
+        }
+
         public static readonly string[] TeamNames = { "RED", "BLUE", "GREEN", "YELLOW" };
 
         // Team battle: the P1 / P2 tag over the fighter takes their team's colour instead of their port's.
-        public void SetTeam(int team) => tag.color = Mats.Hex(TeamColors[((team % 4) + 4) % 4]);
+        // Its arrow becomes the team's shape too, so colour isn't the only sign.
+        static readonly string[] TeamMarks = { "●", "■", "▲", "◆" };
+        public void SetTeam(int team)
+        {
+            team = ((team % 4) + 4) % 4;
+            tag.color = Mats.Hex(TeamColors[team]);
+            if (!soulShield) shieldColor = tag.color;
+            tag.text = tag.text.Replace("▼", TeamMarks[team]);
+        }
 
         // Procedural key poses (from src/render/poses.js): windup aFs,aBs,lFs,lBs,lean | strike aFs,aBs,lFs,lBs,lean | spin
         static readonly Dictionary<string, float[]> Poses = new Dictionary<string, float[]>
@@ -84,7 +105,8 @@ namespace BrawlCircuit.View
         readonly GameObject shield, plat;
         readonly TextMesh tag;
         readonly Material shieldMat;
-        readonly Color shieldColor;
+        Color shieldColor;
+        readonly bool soulShield;
         readonly bool bubbleQuad; // the shield drawn by ShieldBubble.shader on a quad (else a plain see-through ball)
         readonly GameObject[] stars = new GameObject[3];
         readonly TrailRenderer[] starTrails = new TrailRenderer[3];
@@ -93,6 +115,7 @@ namespace BrawlCircuit.View
         public string DefId => def.id; // the character this body is (Ben 10's aliens: GameLoop.SyncForms rebuilds it on a change)
         public readonly HitReactor react; // how this body takes hits (CombatFeel feeds it the hits; works for any model)
         int reactSerial;                  // the last hit it re-blended the hit clip for
+        public Vector2 slide; // (online: they were drawn this far from where they turned out to be; it fades in a few frames)
         public bool puppet; // drawn for something that isn't a fighter (Naruto's shadow clones): no tag, shield
         // The results screen: this clip plays (looping, at showClipTime seconds) whatever state the fighter is in.
         public string showClip;
@@ -154,6 +177,10 @@ namespace BrawlCircuit.View
         float walkPhase, turnBlend = 1;
         int lastFacing;
         float faceBlend;    // 0..1: turned to face the camera (a move's viewFace)
+        // Their ultimate's call-out, the match held still (GameLoop): how far through it, 0..1 (-1: none). They turn to the camera and
+        // strike a pose of their own (BreakerSpec.pose), quick into it, then barely moving.
+        public float Calling = -1;
+        float callBlend;
         float moveYaw;      // degrees the body is turned further side-on in a move (eased)
         int djumpsSeen;     // jumps used, as last seen (a rise in the air: a double jump)
         bool wasAirborne;   // in AIR, off the ground, as last seen
@@ -161,7 +188,7 @@ namespace BrawlCircuit.View
         float djumpFlipDeg;    // how far over the body is turned, degrees (0 to 360)
         bool djumpFlipSettle;  // the flip was cut short: easing to upright
         const float DjumpFlipFrames = 22f;
-        const float MoveYaw = 14f;
+        const float MoveYaw = 14f, CallTurn = 0.62f;
         readonly bool runTurnInClip, turnInClip, fullLanding, crouchPlay, djumpFlip; // see ModelProfile
         readonly Dictionary<string, Vector3> crouchTuck;
         readonly List<string> crouchKeep;
@@ -340,7 +367,7 @@ namespace BrawlCircuit.View
                 }
                 var model = asset.Instantiate(holder);
                 body = model;
-                Mats.GlowParts(model); // its "glow_" parts drawn as light (Kaiser's goggle lenses and the beam they throw in recon)
+                Mats.GlowParts(model, def?.briggs != null ? new Color(1f, 0.93f, 0.72f, 0.055f) : (Color?)null); // its "glow_" parts drawn as light (Kaiser's goggle lenses and the beam they throw in recon)
                 foreach (var t in model.GetComponentsInChildren<Transform>(true))
                 {
                     string key = Clean(t.name);
@@ -477,7 +504,8 @@ namespace BrawlCircuit.View
             var portColor = Mats.Hex(PortColors[f.player % 4]); // (a duo's partner: its player's colour)
             // Shield bubble (Smash-style): see-through, the player's colour, bright rim.
             shieldColor = portColor;
-            if (profile?.shieldStyle == "soul") shieldColor = new Color(0.9f, 0.95f, 1f); // the Knight: a shell of white SOUL
+            soulShield = profile?.shieldStyle == "soul";
+            if (soulShield) shieldColor = new Color(0.9f, 0.95f, 1f); // the Knight: a shell of white SOUL
             var bubble = Shader.Find("BrawlCircuit/ShieldBubble");
             bubbleQuad = bubble != null;
             shieldMat = bubbleQuad ? new Material(bubble) : Mats.Unlit(new Color(portColor.r, portColor.g, portColor.b, 0.35f));
@@ -507,22 +535,38 @@ namespace BrawlCircuit.View
             var tagGo = new GameObject("Tag P" + (f.player + 1));
             tagGo.transform.SetParent(parent, false);
             tag = tagGo.AddComponent<TextMesh>();
-            tag.text = "P" + (f.player + 1) + "\n▼";
+            tag.text = f.charId == HomeRun.Bag ? "" : "P" + (f.player + 1) + "\n▼";
             tag.color = portColor;
             tag.anchor = TextAnchor.LowerCenter;
             tag.alignment = TextAlignment.Center;
             tag.fontSize = 48;
             tag.characterSize = 0.875f;
-            tag.fontStyle = FontStyle.Bold;
-            // A runtime TextMesh has no font until one is assigned (LegacyRuntime
-            // in 2022.2+/Unity 6, Arial before that).
-            var font = BuiltinFont();
+            // A runtime TextMesh has no font until one is assigned.
+            var font = WorldFont();
             if (font != null)
             {
                 tag.font = font;
                 tagGo.GetComponent<MeshRenderer>().sharedMaterial = font.material;
                 TagOutline(tagGo, tag, font);
             }
+        }
+
+        // Where the tag goes: over their head, and above another's when the two would lie on each other (a later player's
+        // over an earlier one's; eased, so it doesn't jump as they pass).
+        public static bool NoTags; // (an ultimate's close-up: nobody's in the way of its name)
+        static readonly Vector3[] tagAt = new Vector3[16]; // (x, y, the frame it was put there)
+        const float TagWide = 7, TagTall = 9.5f;
+        float tagLift;
+        Vector3 TagSpot(float x, float y, float dtFrames)
+        {
+            float to = y;
+            int me = port % tagAt.Length;
+            for (int again = 0; again < 3; again++)
+                for (int i = 0; i < me; i++)
+                    if (Time.frameCount - tagAt[i].z <= 1 && Mathf.Abs(tagAt[i].x - x) < TagWide && Mathf.Abs(tagAt[i].y - to) < TagTall) to = tagAt[i].y + TagTall;
+            tagLift = Mathf.Lerp(tagLift, to - y, 1 - Mathf.Pow(0.8f, dtFrames));
+            tagAt[me] = new Vector3(x, y + tagLift, tag.gameObject.activeSelf ? Time.frameCount : -9);
+            return new Vector3(x, y + tagLift, 0);
         }
 
         // A thick outline round the tag's lettering: black at half opacity (TextOutline.shader: copies of the text in a ring
@@ -537,7 +581,7 @@ namespace BrawlCircuit.View
                 var sh = Shader.Find("BrawlCircuit/TextOutline");
                 if (sh == null) return;
                 outlineMat = new Material(sh) { mainTexture = font.material.mainTexture };
-                outlineMat.SetColor("_Color", new Color(0, 0, 0, 0.5f));
+                outlineMat.SetColor("_Color", new Color(0, 0.02f, 0.06f, 0.8f));
                 // (a dynamic font's atlas can be rebuilt bigger: the outline follows it)
                 Font.textureRebuilt += rebuilt => { if (rebuilt == font && outlineMat != null) outlineMat.mainTexture = font.material.mainTexture; };
             }
@@ -559,6 +603,10 @@ namespace BrawlCircuit.View
                 go.GetComponent<MeshRenderer>().sharedMaterial = outlineMat;
             }
         }
+
+        // The game's own lettering, for words in the world itself (the menus': GameUI.Hub.cs); the built-in one if it's missing.
+        static Font worldFont;
+        internal static Font WorldFont() => worldFont != null ? worldFont : worldFont = Resources.Load<Font>("BrawlCircuit/Fonts/BarlowCondensed-ExtraBoldItalic") ?? BuiltinFont();
 
         static Font builtinFont;
         internal static Font BuiltinFont()
@@ -631,6 +679,7 @@ namespace BrawlCircuit.View
             var sig = Mats.Hex(color ?? def.modelColor);
             bool skinned = profile != null && profile.skins.Count > 0;
             var skin = skinned ? profile.SkinAt(altIndex) : null;
+            var table = SkinTable.Get(skin?.table);
             if (skin != null) foreach (var sc in skin.colors.Values) { sig = sc; break; } // its rim light and tint in the new colour too
             if (skin?.swatch != null) sig = skin.swatch.Value; // (a skin model: its own colour's rim light and tint)
             if (profile != null) { tint = sig; shade = profile.shade; rimAmt = profile.rimAmt; tintAmt = profile.tintAmt; }
@@ -644,7 +693,7 @@ namespace BrawlCircuit.View
                 foreach (var m in inst)
                 {
                     m.SetColor("_Rim", sig * rimAmt);
-                    m.SetColor("_Tint", sig);
+                    m.SetColor("_Tint", def?.briggs != null && m.name.StartsWith("BrawlCircuit/Unlit") ? Color.white : sig); // (his headlamp's light keeps its own colour)
                     m.SetFloat("_TintAmt", tintAmt);
                     m.SetFloat("_Hue", !skinned && altIndex > 0 ? 0.33f * altIndex : 0);
                     if (skin != null)
@@ -657,7 +706,13 @@ namespace BrawlCircuit.View
                     m.SetFloat("_Outline", m.HasProperty("_Cutoff") && m.GetFloat("_Cutoff") > 0 ? 0 : 0.0035f);
                     BrawlCircuit.Render.Looks.Apply(m, profile?.look ?? "cartoon"); // how the light sits on it (Runtime/Render/Looks.cs)
                     if (profile?.look == "painted") { m.SetFloat("_KeepColour", 1); m.SetFloat("_Sat", 1.14f); } // the lights keep its paint's colours (Toon.shader), a little richer
-                    if (m.name.Contains("_Mouth")) StyleMouth(m, altIndex); // (FighterView.Face.cs)
+                    if (table != null && m.HasProperty("_SkinOn"))
+                    {
+                        m.SetTexture("_Skin", table.texture);
+                        m.SetFloat("_SkinOn", 1);
+                        if (skin.gold) { m.SetFloat("_Spec", 0.9f); m.SetFloat("_Gloss", 60); m.SetFloat("_Metal", 1); m.SetFloat("_Sat", 1.1f); }
+                    }
+                    if (m.name.Contains("_Mouth")) StyleMouth(m, altIndex, skin != null && !skin.gold ? table : null); // (FighterView.Face.cs)
                     mats.Add(m);
                 }
                 r.materials = inst;
@@ -1636,7 +1691,7 @@ namespace BrawlCircuit.View
             }
             bool inMove = f.state == FState.SPECIAL || f.state == FState.ATTACK || f.state == FState.AIR_ATTACK;
             bool off = f.hatOut || (inMove && f.move != null && def.hatHideIn.Contains(f.move));
-            if (!off && (hiddenBone == hatBone || def.kroakus != null)) return; // (his clips carry it themselves: Kroakus. Or a move has it hidden: Cuphead's straw, out of his cup in his hand for his jab)
+            if (!off && (hiddenBone == hatBone || def.kroakus != null || def.briggs != null)) return; // (his clips carry it themselves: Kroakus, Briggs. Or a move has it hidden: Cuphead's straw, out of his cup in his hand for his jab)
             hatBone.localScale = off ? Vector3.one * 0.001f : hatScale;
         }
 
@@ -1712,7 +1767,7 @@ namespace BrawlCircuit.View
                 gravBeam.endWidth = 5f + Mathf.Sin(time * 23) * 1f;
                 Vector3 from = root.transform.localPosition + Vector3.up * (float)def.height * 0.55f;
                 if (bones.TryGetValue(Clean("handslot.r"), out var hand)) from = root.transform.parent.InverseTransformPoint(hand.position);
-                var ph = GameData.Character(partner.charId).height;
+                var ph = GameData.Character(partner).height;
                 var a = new Vector3(from.x, from.y, -1);
                 var b = new Vector3((float)partner.x, (float)(partner.y + ph * 0.5), -1);
                 // the beam writhes: a wave running down it toward them, pinned at both ends
@@ -1727,7 +1782,7 @@ namespace BrawlCircuit.View
             else if (gravBeam != null && gravBeam.enabled) gravBeam.enabled = false;
 
             var theirs = f.state == FState.THROWN && partner != null && partner.state == FState.THROW && partner.move != null
-                ? GameData.Character(partner.charId).Move(partner.move) : null;
+                ? GameData.Character(partner).Move(partner.move) : null;
             bool bubble = theirs != null && theirs.victimBubble;
             if (bubble && gravBubble == null)
             {
@@ -2048,7 +2103,7 @@ namespace BrawlCircuit.View
 
         // This model has a clip for that state (its own or a shared one).
         bool HasState(string key) => rig.states.TryGetValue(key, out var c) && ClipOf(c) != null;
-        static bool OutOfJumps(Fighter f) => f.jumpsUsed > 1 && f.jumpsUsed >= 1 + GameData.Character(f.charId).doubleJumps;
+        static bool OutOfJumps(Fighter f) => f.jumpsUsed > 1 && f.jumpsUsed >= 1 + GameData.Character(f).doubleJumps;
         float DjumpLen(string key = "djump") => Mathf.Max(22, (rig.states.TryGetValue(key, out var c) ? ClipOf(c)?.duration ?? 0 : 0) * 60);
 
         // Through the jump's arc by vertical speed (Brawl_Air_Arc): 0 rising at a full jump's take-off speed, 0.5 the apex,
@@ -2154,6 +2209,12 @@ namespace BrawlCircuit.View
             float fr = f.stateFrame + subFrame;
             if (f.state == FState.JUMP_SQUAT) squatJump = true;
             else if (f.state != FState.AIR || f.stateFrame > TakeoffFrames || f.vy <= 0 || f.jumpsUsed > 1) squatJump = false;
+            if (Calling >= 0 && def.breaker?.pose != null && def.Move(def.breaker.pose) is MoveDef cp)
+            {
+                float hit = Mathf.Clamp01(Calling / 0.42f);
+                hit = 0.93f * (1 - (1 - hit) * (1 - hit)) + 0.07f * Calling;
+                return MoveSel(def.breaker.pose, cp, f.facing, Mathf.Lerp((float)def.breaker.poseFrom, (float)def.breaker.poseTo, hit));
+            }
             if (showClip != null)
             {
                 if (!showOnce) return new Sel { key = "show:" + showClip, clip = showClip, loop = true, value = showClipTime };
@@ -2289,6 +2350,7 @@ namespace BrawlCircuit.View
                 case FState.AIR when OutOfJumps(f) && f.stateFrame < DjumpLen("djumpLast") && HasState("djumpLast"): return State("djumpLast", false, fr / DjumpLen("djumpLast"));
                 case FState.AIR when OutOfJumps(f) && HasState("fallTired"): return State("fallTired", true, time);
                 case FState.AIR when f.jumpsUsed > 1 && f.stateFrame < DjumpLen() && rig.states.ContainsKey("djump"): return State("djump", false, fr / DjumpLen()); // own double jump (a flipper flap), at its own length
+                case FState.AIR when f.fastFalling && f.vy < 0 && HasState("fastFall"): return State("fastFall", true, time); // diving for the floor (Briggs)
                 case FState.AIR when f.vy < 0 && rig.states.ContainsKey("fall"): return State("fall", true, time); // own falling clip
                 // the jump's arc by vertical speed (unless the fighter has its own air clip): rising, apex, falling, never
                 // restarting; out of an aerial or an air jump it picks up wherever they are in it
@@ -2389,7 +2451,7 @@ namespace BrawlCircuit.View
             // carrying someone overhead (the gorilla): once they're up (the move's own clip lifts them), his carry
             // walk while he moves, else the carry stance
             if (f.state == FState.THROW && m != null && m.carry != null && f.stateFrame >= m.carry.from && rig.states.ContainsKey("carry"))
-                return f.grounded && Mathf.Abs((float)f.vx) > 0.3f && rig.states.ContainsKey("carryWalk") ? Cycle("carryWalk", 1.6f) : State("carry", true, time);
+                return !f.grounded && HasState("carryAir") ? State("carryAir", true, time) : f.grounded && Mathf.Abs((float)f.vx) > 0.3f && rig.states.ContainsKey("carryWalk") ? Cycle("carryWalk", 1.6f) : State("carry", true, time);
             if (m == null)
             {
                 // up from the ledge: a model's own climb ("ledgeGetup": Master Chief's, Snake's) over the climb's length, else
@@ -2521,6 +2583,7 @@ namespace BrawlCircuit.View
             if (f.mateLock) { if (mateFrozenAt < 0) mateFrozenAt = time; time = mateFrozenAt; dtFrames = 0; alpha = 0; }
             else mateFrozenAt = -1;
             PickForm(f); // (Kaiser: his recon stance and movement clips, FighterView.Recon.cs)
+            if (!puppet && port >= 0 && port < onStage.Length) onStage[port] = this;
             bool hidden = f.state == FState.KO || f.state == FState.ELIMINATED || (def.kraken != null && f.blackout > 0); // (Scourge under the sea: the Kraken's him)
             anchorGone = def.anchor != null && AnchorElsewhere(f);
             // moves can hide the fighter for a while (Rick inside a portal); the name tag stays
@@ -2528,11 +2591,13 @@ namespace BrawlCircuit.View
             bool inPortal = hm != null && hm.hidden != null && f.stateFrame >= hm.hidden[0] && f.stateFrame <= hm.hidden[1];
             // held inside WALL-E's compactor: not drawn while he crushes them
             if (f.state == FState.THROWN && partner != null && partner.state == FState.THROW && partner.move != null
-                && GameData.Character(partner.charId).Move(partner.move) is MoveDef pm && pm.victimHide
+                && GameData.Character(partner).Move(partner.move) is MoveDef pm && pm.victimHide
                 && partner.stateFrame >= pm.victimHideFrom && partner.stateFrame <= pm.victimHideTo) inPortal = true; // (swallowed by Crazy Dave's chomper: part of the throw)
+            if (TakenUnder(f, partner)) inPortal = true; // (down Briggs's hole with him)
+            if (InHisMouth(f, partner)) inPortal = true; // (Finn has them: FighterView.Finn.cs)
             if (SimWorld.Vanished(f)) inPortal = true; // (Kroakus's smoke dodge: gone till he comes out of it)
             root.SetActive(!hidden && !inPortal && !forceHidden);
-            tag.gameObject.SetActive(!hidden && !tagHidden);
+            tag.gameObject.SetActive(!hidden && !tagHidden && !NoTags);
             if (hidden)
             {
                 shield.SetActive(false);
@@ -2551,8 +2616,9 @@ namespace BrawlCircuit.View
                 UpdatePsychic(f, true, dtFrames);
                 return;
             }
-            float x = Mathf.Lerp((float)f.prevX, (float)f.x, alpha);
-            float y = Mathf.Lerp((float)f.prevY, (float)f.y, alpha);
+            float x = Mathf.Lerp((float)f.prevX, (float)f.x, alpha) + slide.x;
+            float y = Mathf.Lerp((float)f.prevY, (float)f.y, alpha) + slide.y;
+            if (slide != Vector2.zero) slide = slide.sqrMagnitude < 0.01f ? Vector2.zero : slide * Mathf.Pow(0.78f, dtFrames);
             // the hit reaction: shaking in the hitstop, a knockdown's bounce
             react.Update(f, dtFrames, time);
             var shake = react.Offset(f, time);
@@ -2574,7 +2640,7 @@ namespace BrawlCircuit.View
             if (rideMove != null && rideMove.victimPose != null && rideMove.victimPose.StartsWith("lie") && !rideMove.standBeside
                 && partner != null && partner.y <= f.y + 10
                 && ModelLibrary.Profiles.TryGetValue(partner.charId, out var pp))
-                rideTo = Mathf.Max(0, pp.lieTop * (float)GameData.Character(partner.charId).height - 0.12f * (float)def.height);
+                rideTo = Mathf.Max(0, pp.lieTop * (float)GameData.Character(partner).height - 0.12f * (float)def.height);
             ride = Mathf.Lerp(ride, rideTo, 1 - Mathf.Pow(0.7f, dtFrames));
             y += ride;
             // buried to the waist: drawn sunk into the floor, a mound of dirt round him
@@ -2643,7 +2709,10 @@ namespace BrawlCircuit.View
             // silhouette along the attack line), in over about 4 frames and back over about 8
             float wantYaw = inMove && !facing && f.IsActive ? -MoveYaw * lastFacing : 0;
             moveYaw = Mathf.Lerp(moveYaw, wantYaw, 1 - Mathf.Pow(wantYaw != 0 ? 0.55f : 0.75f, dtFrames));
-            root.transform.localRotation = Quaternion.Euler(0, Mathf.Lerp(yawDeg + moveYaw, 90, Mathf.SmoothStep(0, 1, faceBlend)), 0);
+            // (an ultimate's call-out: three quarters round to the camera)
+            callBlend = Mathf.MoveTowards(callBlend, Calling >= 0 ? 1 : 0, (Calling >= 0 ? 0.2f : 0.14f) * dtFrames);
+            float turned = Mathf.Max(Mathf.SmoothStep(0, 1, faceBlend), CallTurn * Mathf.SmoothStep(0, 1, callBlend));
+            root.transform.localRotation = Quaternion.Euler(0, Mathf.Lerp(yawDeg + moveYaw, 90, turned), 0);
             if (!float.IsNaN(entranceYaw)) root.transform.localRotation = Quaternion.Euler(0, entranceYaw, 0) * Quaternion.Euler(0, 0, -entrancePitch);
             else if (isModel) root.transform.localRotation = Quaternion.AngleAxis(MotionLean(f, dtFrames), Vector3.forward) * root.transform.localRotation;
             if (isModel) ApplyPivot(turnBlend < 1, dtFrames);
@@ -2662,6 +2731,7 @@ namespace BrawlCircuit.View
             if (isModel) SpreadRestore();
             if (aimUpper != null) { aimUpper.localRotation = aimUpperWas; aimUpper = null; }
             if (isModel) ViewBonesRestore();
+            CrateRestore();
             if (isModel) Animate(f, time, dtFrames);
             if (isSprite) AnimateSprite(f, time);
             if (isModel) Footsteps(f);
@@ -2763,7 +2833,7 @@ namespace BrawlCircuit.View
             // rolled round with whoever holds them (Cuphead's down and back throws): their head toward him, feet out
             if (f.state == FState.THROWN && f.heldPose == "orbit" && partner != null)
             {
-                var pdef = GameData.Character(partner.charId);
+                var pdef = GameData.Character(partner);
                 float dx = (float)(f.x - partner.x), dy = (float)(f.y + def.height * 0.5 - (partner.y + pdef.height * 0.45));
                 float ang = Mathf.Atan2(dx, -dy) * Mathf.Rad2Deg; // 0: straight below him (upright), 180: straight above (upside down)
                 pivot.localRotation = Quaternion.Inverse(yaw) * Quaternion.Euler(0, 0, ang) * yaw;
@@ -2776,19 +2846,23 @@ namespace BrawlCircuit.View
             }
             if (isModel && !rig.states.ContainsKey("lie") && (f.state == FState.KNOCKDOWN || f.state == FState.DOWN_WAIT))
                 pivot.localRotation = Quaternion.Euler(0, 0, 90);
+            InTheCrate(f, partner, time); // head down on Briggs's back (FighterView.Briggs.cs)
+            OutOfHisMouth(f, partner, alpha); // (spat out by Finn: FighterView.Finn.cs)
 
             // Flashes.
             Color emission = Color.black;
             bool blink = Mathf.FloorToInt(time * 20) % 2 == 0;
+            struckFor = f.hitlag > 0 && f.pendingLaunch != null ? struckFor + dtFrames : 0;
             var mv = f.move != null ? def.Move(f.move) : null;
-            if (f.mateLock) emission = new Color(0.35f, 0.2f, 0.6f) * (0.7f + 0.3f * Mathf.Sin(Time.unscaledTime * 5)); // Checkmate: a violet hold
+            if (Calling >= 0) emission = Color.black; // (their moment: in their own colours)
+            else if (f.mateLock) emission = new Color(0.35f, 0.2f, 0.6f) * (0.7f + 0.3f * Mathf.Sin(Time.unscaledTime * 5)); // Checkmate: a violet hold
             else if (f.invincible > 0 && blink) emission = new Color(0.5f, 0.5f, 0.5f);
             else if (f.intangible > 0 || f.iframe) emission = new Color(0.22f, 0.28f, 0.34f); // a cool tint: still reads as safe, but the pose shows through
             // charging: one short gold flash as the charge starts, then the rim light carries it (UpdateChargeRim), not a
             // whole-body blink that hides the pose
             else if (f.charging && f.chargeFrames < 5) emission = new Color(0.35f, 0.27f, 0.05f) * (1 - f.chargeFrames / 5f);
             else if (f.state == FState.SPECIAL && mv != null && mv.armorFrom.HasValue && f.stateFrame >= mv.armorFrom && f.stateFrame <= mv.armorTo) emission = new Color(0.6f, 0.25f, 0.05f);
-            else if (f.hitlag > 0 && f.pendingLaunch != null) emission = new Color(0.35f, 0.35f, 0.35f);
+            else if (f.hitlag > 0 && f.pendingLaunch != null) emission = Color.white * Mathf.Lerp(0.3f, 0, (struckFor - 2) / 3f); // (two frames, then gone: the freeze shows their face, not a white shape)
             else if (f.kneel) emission = EffectsView.GrudgePink * (0.18f + 0.18f * Mathf.Sin(time * 16));
             else if (f.shrug > 0 && f.armorHits > 0) emission = EffectsView.GrudgePink * (0.28f + 0.14f * Mathf.Sin(time * (f.shrug < 60 ? 24 : 7))); // Grudge shrugging it off (quicker as it wears off)
             else if (f.honeySlow > 0) emission = new Color(0.34f, 0.17f, 0.01f); // covered in her honey
@@ -2811,7 +2885,7 @@ namespace BrawlCircuit.View
             float frost = 0;
             if (f.state == FState.THROWN && partner != null && partner.state == FState.THROW && partner.move != null)
             {
-                var frostMv = GameData.Character(partner.charId).Move(partner.move);
+                var frostMv = GameData.Character(partner).Move(partner.move);
                 if (frostMv != null && frostMv.frostTo > frostMv.frostFrom)
                     frost = Mathf.Clamp01((partner.stateFrame - frostMv.frostFrom) / (float)(frostMv.frostTo - frostMv.frostFrom));
             }
@@ -2830,6 +2904,12 @@ namespace BrawlCircuit.View
                 }
                 frosted = frost > 0;
             }
+            if (skinPick?.table == SkinTable.Static) // (a copy: it flickers, now and then almost out)
+            {
+                float n = Mathf.PerlinNoise(time * 11, port * 3.7f), cut = Mathf.PerlinNoise(time * 2.3f, port * 9.1f + 40);
+                emission += new Color(0.36f, 0.16f, 0.62f) * (0.10f + 0.30f * n * n) + (cut > 0.74f ? new Color(0.30f, 0.55f, 0.75f) * (0.6f * Mathf.Repeat(time * 17, 1)) : Color.black);
+            }
+            UpdateFinnGlow(f, time, dtFrames); // Finn's gills and spots (FighterView.Finn.cs)
             emission += SurgeGlow(f, time); // a full Surge Meter: the colours (FighterView.Surge.cs)
             foreach (var m in mats)
             {
@@ -2838,7 +2918,7 @@ namespace BrawlCircuit.View
                 if (furAmt > 0) m.SetVector("_FurVel", furVel);
             }
 
-            tag.transform.localPosition = new Vector3(x, y + (float)def.height + 3, 0);
+            tag.transform.localPosition = TagSpot(x, y + (float)def.height + 3, dtFrames);
             // Shield bubble: the size of the sim's shield (shrinking as it wears down), in the player's colour (UpdateShield).
             // (the art pack's hexagon bubble replaces it when it's there: EffectsView.Moves.cs, UpdateMoveLoops)
             bool shielding = f.state == FState.SHIELD || f.state == FState.SHIELD_STUN;
@@ -3106,7 +3186,7 @@ namespace BrawlCircuit.View
         {
             selSmooth = 0;
             TrackBoneVelocity(dtFrames);
-            var sel = PreviewSel() ?? Pick(f, time); // (the Meshy test's clip viewer: FighterView.MeshyTest.cs)
+            var sel = Pick(f, time);
             SyncCycle(ref sel);
             var clip = sel.clip != null ? ClipOf(sel.clip) : null;
             // hit again while flinching: the flinch starts over from the pose it's in (a quick blend, never a snap back)
@@ -3389,6 +3469,7 @@ namespace BrawlCircuit.View
 
         // The body flashing a colour `times` times over `frames` frames (GameLoop, from the sim's events): white twice as a
         // parry or a counter catches a blow, yellow twice as they're grabbed.
+        float struckFor; // frames since the blow they're frozen by landed
         float blinkLeft, blinkFrames = 1, blinkTimes = 1;
         Color blinkColor;
         public void Blink(Color c, int times, float frames)

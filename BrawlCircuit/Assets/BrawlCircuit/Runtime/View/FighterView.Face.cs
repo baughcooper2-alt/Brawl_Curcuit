@@ -12,8 +12,9 @@ namespace BrawlCircuit.View
     {
         // the model's shapes, by face.py's names; then what the joints do
         const int BrowDown = 0, BrowUp = 1, BrowSad = 2, Smile = 3, Frown = 4, LipUp = 5, LipDown = 6, Shut = 7, Cheek = 8, Narrow = 9, Iris = 10, BrowCock = 11,
-                  Jaw = 12, LidL = 13, LidR = 14, FaceParts = 15; // Jaw 0..1 of as far as it goes; lids 0 as sculpted .. 1 shut, a little below 0 wide
-        static readonly string[] FaceShapes = { "browDown", "browUp", "browSad", "smile", "frown", "lipUp", "lipDown", "shut", "cheek", "narrow", "iris", "browCock" };
+                  Stuffed = 12, KickL = 13, KickR = 14, KickF = 15, // (Finn's own: somebody in his mouth, and where they kick)
+                  Jaw = 16, LidL = 17, LidR = 18, FaceParts = 19; // Jaw 0..1 of as far as it goes; lids 0 as sculpted .. 1 shut, a little below 0 wide
+        static readonly string[] FaceShapes = { "browDown", "browUp", "browSad", "smile", "frown", "lipUp", "lipDown", "shut", "cheek", "narrow", "iris", "browCock", "stuffed", "kickL", "kickR", "kickF" };
 
         // How each one wears it. jaw: degrees at a full shout; lidU / lidD: degrees that shut each lid; look: how far the eyes turn;
         // sour: how far the mouth's corners must drop to turn down (a sculpted grin's start high up);
@@ -31,6 +32,8 @@ namespace BrawlCircuit.View
                 case "kaiser": return new FaceKind { jaw = 30, lidU = 75, lidD = 20, look = 14, cocky = 0, fierce = 0.8f, sour = 1 };
                 case "grudge": return new FaceKind { jaw = 28, lidU = 62, lidD = 30, look = 12, cocky = 0.2f, fierce = 1, sour = 1 };
                 case "kroakus": return new FaceKind { jaw = 18, lidU = 68, lidD = 28, look = 12, cocky = 0.6f, fierce = 0.4f, sour = 1.8f, pinch = 0.3f, worry = 1.5f };
+                case "briggs": return new FaceKind { jaw = 13, lidU = 62, lidD = 30, look = 12, cocky = 0.7f, fierce = 0.1f, sour = 2.2f, pinch = 0.4f, worry = 1.4f };
+                case "finn": return new FaceKind { jaw = 30, lidU = 140, lidD = 48, look = 10, cocky = 0.4f, fierce = 0, sour = 2, pinch = 0.3f, worry = 1.4f };
                 default: return new FaceKind { jaw = 22, lidU = 62, lidD = 28, look = 12, cocky = 0.3f, fierce = 0.3f, sour = 1 };
             }
         }
@@ -104,6 +107,8 @@ namespace BrawlCircuit.View
 
             System.Array.Clear(faceTo, 0, FaceParts);
             float speed = Express(f, time);
+            if (ouch > 0) { System.Array.Clear(faceTo, 0, FaceParts); Wince(Mathf.Min(1, ouch)); F(Jaw, 0.9f * Mathf.Min(1, ouch)); ouch -= 0.018f * Mathf.Max(0.3f, dtFrames); speed = 0.75f; }
+            if (def.finn != null) speed = Mouthful(f, time, speed);
             if (face.pinch > 0) faceTo[Narrow] = Mathf.Min(faceTo[Narrow], face.pinch);
             if (face.worry > 0) { faceTo[BrowSad] *= face.worry; if (faceTo[BrowSad] > 0.5f) faceTo[BrowUp] *= 0.7f; }
             Blink(f, dtFrames);
@@ -136,6 +141,10 @@ namespace BrawlCircuit.View
                 for (int i = 0; i < faceMeshes.Length; i++) if (faceIndex[i][k] >= 0 && faceMeshes[i] != null) faceMeshes[i].SetBlendShapeWeight(faceIndex[i][k], v);
             }
         }
+
+        // Struck in a cutscene: this hard (0..1), and it shows on their face until it has worn off.
+        float ouch;
+        public void Ouch(float k) { ouch = Mathf.Max(ouch, 0.6f + 0.6f * k); winceSide = 1 - winceSide; }
 
         void F(int part, float v) => faceTo[part] = Mathf.Max(faceTo[part], v);
         void Lids(float v) { faceTo[LidL] = v; faceTo[LidR] = v; }
@@ -178,6 +187,11 @@ namespace BrawlCircuit.View
         {
             float power = Mathf.Clamp01(faceHitPower);
             bool shake = !PostFxCalm;
+            if (Calling >= 0) // their ultimate's call-out: teeth clenched, then the shout with its name
+            {
+                if (Calling < 0.2f) Grit(1); else { Shout(1); F(BrowDown, 1); }
+                return 0.35f;
+            }
             if (showClip != null)
             {
                 string c = showClip.ToLowerInvariant();
@@ -235,6 +249,8 @@ namespace BrawlCircuit.View
         float MoveFace(Fighter f, MoveDef m, float time, bool shake)
         {
             if (def.kroakus != null && KroakusFace(f, m, time) is float own && own > 0) return own; // (FighterView.Kroakus.cs)
+            if (def.briggs != null && BriggsFace(f, m, time) is float bri && bri > 0) return bri; // (FighterView.Briggs.cs)
+            if (def.finn != null && FinnFace(f, m, time) is float fin && fin > 0) return fin; // (FighterView.Finn.cs)
             if (f.move.StartsWith("taunt")) { TauntFace(f, m, time); return 0.22f; }
             int next = int.MaxValue, last = -1;
             float dmg = 0;
@@ -356,13 +372,14 @@ namespace BrawlCircuit.View
         // light; only the eyelids, on the same little picture, take the fur's turn of hue.
         static readonly System.Collections.Generic.Dictionary<(Texture, int), Texture2D> mouthPictures = new System.Collections.Generic.Dictionary<(Texture, int), Texture2D>();
 
-        static void StyleMouth(Material m, int altIndex)
+        static void StyleMouth(Material m, int altIndex, SkinTable table = null)
         {
             m.SetFloat("_RimKeep", 0.12f);
             m.SetFloat("_TintAmt", 0);
             float hue = m.GetFloat("_Hue");
-            if (hue == 0) return;
+            if (hue == 0 && table == null) return;
             m.SetFloat("_Hue", 0);
+            if (table != null) m.SetFloat("_SkinOn", 0);
             if (!(m.GetTexture("_MainTex") is Texture2D was) || !was.isReadable) return;
             if (!mouthPictures.TryGetValue((was, altIndex), out var t) || t == null)
             {
@@ -372,6 +389,7 @@ namespace BrawlCircuit.View
                 for (int i = 0; i < px.Length; i++)
                 {
                     if (i % was.width / cell != 4) continue;
+                    if (table != null) { px[i] = table.Paint(px[i]); continue; }
                     Color.RGBToHSV(px[i], out float h, out float s, out float v);
                     px[i] = Color.HSVToRGB(Mathf.Repeat(h + hue, 1), s, v);
                 }

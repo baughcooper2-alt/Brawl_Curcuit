@@ -25,7 +25,7 @@ namespace BrawlCircuit.View
         {
             var f = FxFighter(port);
             if (f == null) return;
-            float h = (float)GameData.Character(f.charId).height;
+            float h = (float)GameData.Character(f).height;
             int face = f.facing >= 0 ? 1 : -1;
             float cx = (float)f.x + face * h * 0.38f, cy = (float)f.y + h * 0.55f, r = h * 0.7f;
             float tilt = face * 18; // leaning up toward the way they face
@@ -67,7 +67,7 @@ namespace BrawlCircuit.View
         {
             var f = FxFighter(port);
             if (f == null) return;
-            float h = (float)GameData.Character(f.charId).height;
+            float h = (float)GameData.Character(f).height;
             float cx = (float)f.x, cy = (float)f.y + h * 0.5f, r = h * 0.6f;
             // the art pack's clamp snapping shut (four brackets closing on a white-gold flash) at the hand reaching out;
             // without it, the swirl and streaks below

@@ -18,7 +18,7 @@
 //     L / R (Q / E) flip the page, X / Y (V) view all, - / Select (R) shuffle,
 //     B / Esc goes back.
 //
-// The pause menu has the same settings (DrawPauseSound), and its SONGS button
+// The pause menu has the same settings (GameUI.Pause.cs), and its SONGS button
 // opens the playlist mid-match (DrawPauseSongs).
 // =============================================================================
 using BrawlCircuit.GameInput;
@@ -315,69 +315,8 @@ namespace BrawlCircuit
             SysSlider(bar, v, music && !game.musicOn);
         }
 
-        // The same settings in the pause menu (mouse), so they can be changed mid-match.
-        // The sound levels on the pause screen: music on / off and the volumes, every button reachable with
-        // the controller (it moves the focus to them like the pause buttons above).
-        GUIStyle pausePct, pauseLabel;
-
-        void DrawPauseSound(Rect area)
-        {
-            pausePct ??= new GUIStyle(h2) { fontSize = 18, alignment = TextAnchor.MiddleCenter, normal = { textColor = Color.white } };
-            var lab = pauseLabel ??= new GUIStyle(h2) { alignment = TextAnchor.MiddleLeft };
-            float y = area.y + 8, rx = area.xMax;
-            GUI.Label(new Rect(area.x, y, 150, 36), "MUSIC", lab);
-            if (NavButton(new Rect(area.x + 110, y, 70, 36), game.musicOn ? "ON" : "OFF", game.musicOn ? buttonOn : button)) SetMusic(!game.musicOn);
-            if (NavButton(new Rect(area.x + 188, y, 104, 36), "SONGS ▸", button)) { pauseSongs = true; navFocus = null; }
-            PauseVolume(new Rect(rx - 150, y, 150, 36), 0);
-            y += 46;
-            // effects and hit sounds side by side
-            GUI.Label(new Rect(area.x, y, 100, 36), "EFFECTS", lab);
-            PauseVolume(new Rect(area.x + 100, y, 150, 36), 1);
-            GUI.Label(new Rect(rx - 150 - 72, y, 72, 36), "HITS", lab);
-            PauseVolume(new Rect(rx - 150, y, 150, 36), 2);
-            y += 46;
-            // the fighters' voice lines and the crowd
-            GUI.Label(new Rect(area.x, y, 100, 36), "VOICES", lab);
-            PauseVolume(new Rect(area.x + 100, y, 150, 36), 3);
-            GUI.Label(new Rect(rx - 150 - 86, y, 86, 36), "CROWD", lab);
-            PauseVolume(new Rect(rx - 150, y, 150, 36), 4);
-        }
-
-        void PauseVolume(Rect r, int which)
-        {
-            if (NavButton(new Rect(r.x, r.y, 44, r.height), "−", button)) Nudge(which, -0.1f);
-            GUI.Label(new Rect(r.x + 44, r.y, r.width - 88, r.height), Mathf.RoundToInt(Volume(which) * 100) + "%", pausePct);
-            if (NavButton(new Rect(r.xMax - 44, r.y, 44, r.height), "+", button)) Nudge(which, 0.1f);
-        }
-    
-        // The playlist on the pause screen (its SONGS button): a song's name plays it now, ON / OFF puts it in or
-        // out of the cycle. B (or BACK) goes back to the pause buttons.
+        // The playlist on the pause screen is up (its SONGS button: GameUI.Pause.cs).
         public bool pauseSongs;
-        GUIStyle pauseSong;
-
-        void DrawPauseSongs(Rect r)
-        {
-            Title(new Vector2(r.x + 28, r.y + 14), "SONGS");
-            if (NavButton(new Rect(r.xMax - 28 - 150, r.y + 22, 150, 40), "SHUFFLE", game.shuffle ? buttonOn : button)) SetShuffle(!game.shuffle);
-            var music = game.music;
-            int n = SongCount;
-            pauseSong ??= new GUIStyle(button) { alignment = TextAnchor.MiddleLeft, padding = new RectOffset(14, 8, 0, 0), clipping = TextClipping.Clip };
-            // one column, or two for a long playlist
-            int cols = n > 6 ? 2 : 1, perCol = Mathf.CeilToInt(n / (float)cols);
-            float top = r.y + 84, rh = Mathf.Min(44, (r.height - 84 - 72) / Mathf.Max(1, perCol));
-            float cw = (r.width - 56 - (cols - 1) * 12) / cols;
-            for (int i = 0; i < n; i++)
-            {
-                var t = music.Tracks[i];
-                bool playing = music.Current == i && game.musicOn, inCycle = music.InCycle(i);
-                float x = r.x + 28 + (i / perCol) * (cw + 12), y = top + (i % perCol) * rh;
-                if (NavButton(new Rect(x, y, cw - 78, rh - 6), (playing ? "♪  " : "►  ") + (t.title ?? t.file), playing ? buttonOn : pauseSong)) PlaySong(i);
-                if (NavButton(new Rect(x + cw - 72, y, 72, rh - 6), inCycle ? "ON" : "OFF", inCycle ? buttonOn : button)) ToggleSong(i);
-            }
-            var back = new Rect(r.x + 28, r.yMax - 62, r.width - 56, 46);
-            NavDefault(new Rect(r.x + 28, top, cw - 78, rh - 6));
-            if (NavButton(back, "◄  BACK", button)) ClosePauseSongs();
-        }
 
         // Back from the pause screen's song list to its buttons (true if it was open).
         public bool ClosePauseSongs()

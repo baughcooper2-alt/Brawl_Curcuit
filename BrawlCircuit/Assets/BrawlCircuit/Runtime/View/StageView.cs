@@ -423,10 +423,10 @@ namespace BrawlCircuit.View
         }
         public float TakeShake() => (living?.TakeShake() ?? 0) + (scenery?.TakeShake() ?? 0);
 
-        public void Update(float time, Camera cam, SimWorld world)
+        public void Update(float time, Camera cam, SimWorld world, float alpha = 1)
         {
             living?.Update(time, cam, world);
-            scenery?.Update(time, cam);
+            scenery?.Update(time, cam, world, alpha);
             glass?.Sync(world, cam);
             atmosphere?.Update(time, cam, world);
             Update(time);

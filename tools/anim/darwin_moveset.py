@@ -41,11 +41,11 @@ STAND = {"leg.l": FL(0.045, 0.043, 0.135), "leg.r": FR(-0.075, 0.043, -0.140)}
 WIDE = {"leg.l": FL(0.03, 0.043, 0.185), "leg.r": FR(-0.05, 0.043, -0.185)}
 STEP = {"leg.l": FL(0.12, 0.043, 0.135), "leg.r": FR(-0.13, 0.043, -0.150)}     # weight on the lead (left) foot
 STEP_R = {"leg.l": FL(-0.12, 0.043, 0.145), "leg.r": FR(0.10, 0.043, -0.135)}
-# (his key art: leaning in, the near fist hung low in front of his knee, the far one cocked before his chest; he rocks to and fro)
-GR, GL = R(0.215, 0.235, -0.285, pole=(-0.7, 0.1, -1)), L(0.250, 0.395, 0.275, pole=(-0.1, -1, 0.75))
+# (his key art: leaning in, the near fist hung low in front of his knee, the far one cocked before his belly; he rocks to and fro)
+GR, GL = R(0.215, 0.235, -0.285, pole=(-0.7, 0.1, -1)), L(0.262, 0.300, 0.300, pole=(-0.2, -1, 0.8))   # (under his chin: it stood beside his face and hid it)
 STANCE = J(body(-0.022, 13, -10, chest=(4, -4, 0), look=(4, 0)), STAND, LOOSE, brain(1.0), {"fist.r": 1.0, "fist.l": 1.0, "point.r": 0.0}, arm_r=GR, arm_l=GL)
-BREATH = J(STANCE, body(-0.036, 16, -8, chest=(8, -4, 0), look=(4, 0)), arm_r=R(0.225, 0.205, -0.295, pole=(-0.7, 0.1, -1)), arm_l=L(0.240, 0.365, 0.290, pole=(-0.1, -1, 0.75)))
-ROCK = J(STANCE, body(-0.012, 9, -12, chest=(2, -4, 0), look=(4, 0)), arm_r=R(0.200, 0.255, -0.290, pole=(-0.7, 0.1, -1)), arm_l=L(0.255, 0.420, 0.270, pole=(-0.1, -1, 0.75)))
+BREATH = J(STANCE, body(-0.036, 16, -8, chest=(8, -4, 0), look=(4, 0)), arm_r=R(0.225, 0.205, -0.295, pole=(-0.7, 0.1, -1)), arm_l=L(0.252, 0.268, 0.312, pole=(-0.2, -1, 0.8)))
+ROCK = J(STANCE, body(-0.012, 9, -12, chest=(2, -4, 0), look=(4, 0)), arm_r=R(0.200, 0.255, -0.290, pole=(-0.7, 0.1, -1)), arm_l=L(0.266, 0.326, 0.296, pole=(-0.2, -1, 0.8)))
 AIR = J(body(0.0, 4, chest=(4, 0, 0), look=(4, 0)), LOOSE, brain(1.0), {"point.r": 0.0}, arm_r=R(0.10, 0.40, -0.40), arm_l=L(0.13, 0.42, 0.40), leg_r=FR(0.05, 0.095, -0.125, 18), leg_l=FL(-0.01, 0.080, 0.125, 24))
 AIR2 = J(AIR, arm_r=R(0.095, 0.38, -0.41), arm_l=L(0.125, 0.40, 0.41), leg_r=FR(0.04, 0.085, -0.125, 22), leg_l=FL(0.0, 0.09, 0.125, 20))
 FALL = J(AIR, body(0.0, 2, chest=(2, 0, 0), look=(10, 0)), arm_r=R(0.02, 0.60, -0.50, pole=(-0.6, -0.6, -0.4)), arm_l=L(0.03, 0.61, 0.50, pole=(-0.6, -0.6, 0.4)), leg_r=FR(0.06, 0.075, -0.14, 12), leg_l=FL(0.0, 0.065, 0.14, 16))

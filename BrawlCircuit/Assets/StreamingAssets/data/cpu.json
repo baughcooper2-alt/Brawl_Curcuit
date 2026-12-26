@@ -1,0 +1,73 @@
+{
+  "_about": "Where each fighter's specials and supers reach a standing rival, for the CPU (Sim/Ai/CpuBrain.cs). Made by tools/ai: run it again after changing a special or a super. use: hit, setup (helps him, hits nobody by itself) or trap.",
+  "darwin": {
+    "nspecial": { "min": 12, "max": 100, "at": 31, "per": 0.27, "dmg": 9, "kb": 71 },
+    "sspecial": { "min": 8, "max": 84, "at": 16, "per": 0.33, "dmg": 10, "kb": 92 },
+    "uspecial": { "min": 8, "max": 28, "at": 12, "per": 2.05, "dmg": 13, "kb": 101, "air": 1 },
+    "dspecial": { "use": "setup" },
+    "super1": { "use": "trap", "min": 14, "max": 40, "at": 30, "dmg": 8 },
+    "super2": { "use": "trap", "min": 14, "max": 34, "at": 34, "dmg": 30 },
+    "breaker": { "min": 8, "max": 120, "at": 20, "dmg": 40 }
+  },
+  "duddud": {
+    "nspecial": { "min": 8, "max": 100, "at": 18, "per": 0.34, "dmg": 11, "kb": 108 },
+    "sspecial": { "min": 8, "max": 16, "at": 13, "per": 0, "dmg": 15, "kb": 138 },
+    "uspecial": { "min": 8, "max": 8, "at": 10, "per": 0, "dmg": 19, "kb": 58, "air": 1 },
+    "dspecial": { "use": "setup" },
+    "super1": { "min": 8, "max": 72, "at": 19, "per": 0.23, "dmg": 15, "kb": 30, "air": 1 },
+    "super2": { "min": 8, "max": 24, "at": 103, "per": 0, "dmg": 28, "kb": 268 },
+    "breaker": { "min": 20, "max": 236, "at": 51, "per": 0.49, "dmg": 38, "kb": 322, "air": 1 }
+  },
+  "kaiser": {
+    "nspecial": { "min": 8, "max": 24, "at": 11, "per": 0.06, "dmg": 5, "kb": 0 },
+    "sspecial": { "min": 8, "max": 48, "at": 47, "per": 0.2, "dmg": 14, "kb": 112 },
+    "uspecial": { "min": 8, "max": 12, "at": 11, "per": 0, "dmg": 8, "kb": 76, "air": 1 },
+    "dspecial": { "use": "setup" },
+    "super1": { "use": "setup" },
+    "super2": { "use": "setup" },
+    "breaker": { "min": 4, "max": 30, "at": 12, "dmg": 40 }
+  },
+  "grudge": {
+    "nspecial": { "use": "setup" },
+    "sspecial": { "min": 8, "max": 100, "at": 23, "per": 0.36, "dmg": 14, "kb": 120 },
+    "uspecial": { "min": 8, "max": 16, "at": 8, "per": 0, "dmg": 8, "kb": 83, "air": 1 },
+    "super1": { "use": "setup" },
+    "super2": { "min": 8, "max": 160, "at": 25, "per": 0.68, "dmg": 6, "kb": 6, "air": 1 },
+    "breaker": { "min": 8, "max": 300, "at": 30, "dmg": 40 }
+  },
+  "echo": {
+    "nspecial": { "min": 8, "max": 84, "at": 14, "per": 0.2, "dmg": 9, "kb": 83 },
+    "sspecial": { "min": 8, "max": 76, "at": 12, "per": 0.37, "dmg": 9, "kb": 33 },
+    "uspecial": { "min": 8, "max": 12, "at": 10, "per": 0.5, "dmg": 9, "kb": 104, "air": 1 },
+    "dspecial": { "min": 8, "max": 16, "at": 21, "per": 1.5, "dmg": 13, "kb": 105 },
+    "super1": { "min": 8, "max": 112, "at": 13, "per": 0.65, "dmg": 31, "kb": 181 },
+    "super2": { "min": 8, "max": 88, "at": 23, "per": 0.33, "dmg": 25, "kb": 110, "air": 1 },
+    "breaker": { "min": 8, "max": 52, "at": 43, "per": 1.68, "dmg": 19, "kb": 17, "air": 1 }
+  },
+  "kroakus": {
+    "nspecial": { "min": 8, "max": 48, "at": 9, "per": 0.15, "dmg": 20, "kb": 106 },
+    "sspecial": { "min": 8, "max": 108, "at": 13, "per": 0.26, "dmg": 16, "kb": 76 },
+    "uspecial": { "min": 8, "max": 16, "at": 8, "per": 0, "dmg": 16, "kb": 119, "air": 1 },
+    "super1": { "min": 8, "max": 144, "at": 15, "per": 0.1, "dmg": 34, "kb": 136 },
+    "super2": { "min": 8, "max": 32, "at": 17, "per": 2.5, "dmg": 31, "kb": 183, "air": 1 },
+    "breaker": { "min": 8, "max": 200, "at": 11, "per": 0.13, "dmg": 9, "kb": 0 }
+  },
+  "briggs": {
+    "nspecial": { "min": 8, "max": 160, "at": 15, "per": 0.64, "dmg": 14, "kb": 111 },
+    "sspecial": { "min": 8, "max": 160, "at": 23, "per": 0.39, "dmg": 14, "kb": 122 },
+    "uspecial": { "min": 8, "max": 12, "at": 10, "per": 0, "dmg": 2, "kb": 0, "air": 1 },
+    "dspecial": { "min": 8, "max": 12, "at": 28, "per": 0, "dmg": 16, "kb": 145 },
+    "super1": { "min": 8, "max": 252, "at": 21, "per": 0.25, "dmg": 44, "kb": 186, "air": 1 },
+    "super2": { "min": 8, "max": 196, "at": 33, "per": 0.24, "dmg": 30, "kb": 262 },
+    "breaker": { "min": 4, "max": 40, "at": 12, "dmg": 40 }
+  },
+  "finn": {
+    "nspecial": { "min": 8, "max": 60, "at": 20, "per": 0.4, "dmg": 5, "kb": 43 },
+    "sspecial": { "min": 8, "max": 160, "at": 13, "per": 0.41, "dmg": 12, "kb": 106 },
+    "uspecial": { "min": 8, "max": 12, "at": 11, "per": 0.25, "dmg": 10, "kb": 103, "air": 1 },
+    "dspecial": { "min": 8, "max": 12, "at": 16, "per": 0, "dmg": 25, "kb": 124 },
+    "super1": { "min": 8, "max": 196, "at": 27, "per": 0.43, "dmg": 36, "kb": 149, "air": 1 },
+    "super2": { "min": 8, "max": 60, "at": 19, "per": 1.21, "dmg": 21, "kb": 119, "air": 1 },
+    "breaker": { "min": 4, "max": 44, "at": 16, "dmg": 40 }
+  }
+}

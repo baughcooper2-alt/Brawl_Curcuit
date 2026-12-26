@@ -40,7 +40,7 @@ namespace BrawlCircuit.Sim
             var a = fighters[breakerBy];
             if (breakerScene != null && breakerScene != "call" && breakerVictim >= 0)
             {
-                var spec = GameData.Character(a.charId).breaker;
+                var spec = GameData.Character(a).breaker;
                 if (spec != null)
                     foreach (var h in spec.sceneHits)
                         if (h.f == breakerFrame) SceneHit(a, fighters[breakerVictim], h.dmg);
@@ -60,6 +60,7 @@ namespace BrawlCircuit.Sim
         void SceneHit(Fighter a, Fighter v, double dmg)
         {
             if (PlayerCount == 2) dmg *= Mech.ONE_V_ONE_DAMAGE_MULT;
+            if (a.teamBoost > 0) dmg *= TeamPower;
             dmg = SimMath.JsRound(dmg * 10) / 10;
             v.percent = Math.Min(999, v.percent + dmg);
             v.stats.damageTaken += dmg;
@@ -78,7 +79,7 @@ namespace BrawlCircuit.Sim
         // "cutscene": f's breaker cutscene on v, who they're holding. The match holds still for it.
         public void StartScene(Fighter f, Fighter v)
         {
-            var spec = GameData.Character(f.charId).breaker;
+            var spec = GameData.Character(f).breaker;
             if (spec == null || spec.scene == null || v == null || breakerBy >= 0) return;
             breakerBy = f.port;
             breakerVictim = v.port;
@@ -281,7 +282,7 @@ namespace BrawlCircuit.Sim
         {
             if (mateBy < 0) return;
             var f = fighters[mateBy];
-            var def = GameData.Character(f.charId);
+            var def = GameData.Character(f);
             var m = def.breaker?.mate;
             if (m == null || !f.IsActive || f.state == FState.KO || f.state == FState.RESPAWN) { EndMate(); return; }
             f.intangible = Math.Max(f.intangible, 2);
@@ -289,7 +290,7 @@ namespace BrawlCircuit.Sim
             if (caught.Count == 0) { EndMate(); return; }
             if (mateAge++ % 10 == 0)
                 foreach (var v in caught)
-                    events.Add(new SimEvent { type = "mateGrid", port = v.port, attacker = f.port, x = v.x, y = v.y + GameData.Character(v.charId).height * 0.5, angle = v.mateAngle });
+                    events.Add(new SimEvent { type = "mateGrid", port = v.port, attacker = f.port, x = v.x, y = v.y + GameData.Character(v).height * 0.5, angle = v.mateAngle });
             if (--mateTimer > 0) return;
             if (mateStep < m.hits)
             {
@@ -303,7 +304,7 @@ namespace BrawlCircuit.Sim
                 f.facing = side;
                 if (m.strikes.Count > 0) f.EnterStateDeferred(FState.SPECIAL, m.strikes[mateStep % m.strikes.Count], true);
                 SceneHit(f, v, m.dmg);
-                events.Add(new SimEvent { type = "mateStrike", port = v.port, attacker = f.port, x = v.x, y = v.y + GameData.Character(v.charId).height * 0.5 });
+                events.Add(new SimEvent { type = "mateStrike", port = v.port, attacker = f.port, x = v.x, y = v.y + GameData.Character(v).height * 0.5 });
                 mateStep++;
                 mateTimer = m.every;
                 return;
@@ -364,7 +365,7 @@ namespace BrawlCircuit.Sim
         {
             if (outageBy < 0) return;
             var f = fighters[outageBy];
-            var def = GameData.Character(f.charId);
+            var def = GameData.Character(f);
             var o = def.breaker?.outage;
             if (o == null || --outageLeft <= 0 || !f.IsActive || f.state == FState.KO || f.state == FState.RESPAWN)
             {
@@ -380,7 +381,7 @@ namespace BrawlCircuit.Sim
             foreach (var v in fighters)
             {
                 if (v.blackout <= 0 || v.grabPartner >= 0) continue;
-                var theirs = Combat.GetHurtboxes(v, GameData.Character(v.charId));
+                var theirs = Combat.GetHurtboxes(v, GameData.Character(v));
                 bool touch = false;
                 foreach (var a in mine)
                 {

@@ -240,7 +240,7 @@ The goal is MultiVersus-style easy movement with Smash Ultimate-style hits.
 
 **FLOW movement preset**
 - FLOW is the fourth entry in `mechanics.json` MOVEMENT_PRESETS. It was the default until 2026-12-24, when SNAP (Smash Ultimate-style jumps,
-  `MatchRules.DefaultMovement = 4`) replaced it: see `docs/quality-review-2026-12-24.md`.
+  `MatchRules.Movement = 4`) replaced it: see `docs/quality-review-2026-12-24.md`.
 - Movement compared with each fighter's file:
   - ground speed ×1.35;
   - acceleration ×3, so a fighter reaches full speed almost at once;
@@ -258,9 +258,8 @@ The goal is MultiVersus-style easy movement with Smash Ultimate-style hits.
   - BUFFER_FRAMES 10 (was 9).
 - Hits use ULTIMATE's settings: the same hitlag and HITBOXES_IN_HITLAG.
   - Hitbox shapes, priority and sweeps are unchanged.
-- Saved rule sets: a set saved on the old default, ULTIMATE, before FLOW existed moves to FLOW once.
-  - Every save now carries a `flow` marker, so a set that is later saved on ULTIMATE on purpose stays on ULTIMATE.
-- The other presets can still be picked from GAME RULES > MOVEMENT.
+- Since 2026-12-25 every match plays SNAP and the MOVEMENT rule is gone. The other presets stay in `mechanics.json` only for replays
+  recorded on them and for the checks.
 
 **Animation**
 - The turn, skid and run-turn clips follow the shorter states automatically, because the body turns over

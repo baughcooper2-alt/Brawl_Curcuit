@@ -1,7 +1,8 @@
 // =============================================================================
 // GameUI.Training.cs - TRAINING's pause menu and HUD (the practice lab: Sim/Engine/TrainingLab.cs).
 //
-// Pausing in training opens this instead of the usual pause menu: resume / restart / fighter select, the game speed,
+// Pausing in training opens this instead of the usual pause menu: resume / restart / switch fighter (every player's
+// fighter changed where they stand: DrawTrainingFighters) / leave for the fighter select, the game speed,
 // the hitboxes (the 2 key's combat view), the combo counter on / off, and where RESET puts everyone (spawns, the
 // ledge, offstage). Then one row per training dummy (every CPU): what it DOES (stand / walk / jump / shield / attack,
 // or FIGHT at a LEVEL), its DAMAGE (LOCK keeps it there after every combo), its DI and what it does AFTER a HIT.
@@ -15,7 +16,7 @@ namespace BrawlCircuit
 {
     public partial class GameUI
     {
-        GUIStyle trainCard, trainCombo, trainComboDmg;
+        GUIStyle trainCombo, trainComboDmg;
 
         static string SpotName(string s) => s switch
         {
@@ -48,128 +49,168 @@ namespace BrawlCircuit
             return list[((i + dir) % list.Length + list.Length) % list.Length];
         }
 
-        void DrawTrainingMenu(float w, float h)
+        void DrawTrainingMenu()
         {
             OverlayOpened();
             var world = game.world;
             if (world == null) return;
             var lab = game.lab;
-            devName ??= new GUIStyle(h2) { fontSize = 20, alignment = TextAnchor.MiddleLeft, wordWrap = false, clipping = TextClipping.Clip, normal = { textColor = Color.white } };
-            devVal ??= new GUIStyle(h2) { fontSize = 18, alignment = TextAnchor.MiddleCenter, wordWrap = false, normal = { textColor = Sun } };
-            devLabel ??= new GUIStyle(small) { fontSize = 12, alignment = TextAnchor.MiddleLeft, wordWrap = false, normal = { textColor = Muted } };
-            devTag ??= new GUIStyle(chip) { fontSize = 12, alignment = TextAnchor.MiddleCenter, normal = { textColor = Ink } };
+            if (trainFighters) { DrawTrainingFighters(world); return; }
 
             var dummies = new System.Collections.Generic.List<Fighter>();
             foreach (var f in world.fighters) if (!f.duoSecond && lab.IsDummy(f.player)) dummies.Add(f);
+            const float rowH = 148;
+            float tall = 292 + Mathf.Max(1, dummies.Count) * (rowH + 12) + 20;
+            var p = new Rect(110, 520 - tall / 2, 1700, tall);
+            var m0 = PausePanel(p, "TRAINING");
+            if (PauseButton("moves", new Rect(p.xMax - 40 - 456, p.y + 22, 220, 54), "MOVES")) OpenPausePage(PausePage.Moves);
+            if (PauseButton("controls", new Rect(p.xMax - 40 - 220, p.y + 22, 220, 54), "CONTROLS")) OpenPausePage(PausePage.Controls);
 
-            Fill(new Rect(0, 0, w, h), new Color(0.01f, 0.02f, 0.05f, 0.6f), false);
-            float pw = Mathf.Min(w - 40, 1100), rowH = 100;
-            float ph = 222 + Mathf.Max(1, dummies.Count) * (rowH + 8) + 10;
-            var r = new Rect((w - pw) / 2, Mathf.Max(16, (h - ph) / 2 - 16), pw, ph);
-            GUI.Box(r, GUIContent.none, box);
-            Title(new Vector2(r.x + 24, r.y + 10), "TRAINING");
-
-            // the match: resume, restart, back to the select, speed, the hitboxes, the combo counter
-            float bx = r.x + 20, bw = (pw - 40 - 5 * 10) / 6, by = r.y + 76;
-            var resume = new Rect(bx, by, bw, 44);
+            // the match: resume, someone else to play, restart, speed, the hitboxes, the combo counter, back to the select
+            const float gap = 14;
+            float bx = p.x + 40, bw = (p.width - 80 - 6 * gap) / 7, by = p.y + 98;
+            Rect Top(int i) => new Rect(bx + (bw + gap) * i, by, bw, 60);
+            var resume = Top(0);
             NavDefault(resume);
-            if (NavButton(resume, "RESUME", buttonOn)) game.paused = false;
-            if (NavButton(new Rect(bx + (bw + 10), by, bw, 44), "RESTART", button)) game.StartMatch();
-            if (NavButton(new Rect(bx + (bw + 10) * 2, by, bw, 44), "FIGHTER SELECT", button)) game.QuitToMenu();
+            if (PauseButton("resume", resume, "RESUME", true)) game.paused = false;
+            if (PauseButton("switch", Top(1), "SWITCH FIGHTER"))
+            {
+                trainFighters = true;
+                navFocus = null;
+                foreach (var id in GameData.CharacterOrder) View.ModelLibrary.Ahead(id); // (read in the background, so a swap doesn't wait for the disk)
+            }
+            bool left = false;
+            if (PauseButton("again", Top(2), "RESTART")) { game.StartMatch(); left = true; }
+            else if (PauseButton("leave", Top(6), "LEAVE")) { game.QuitToMenu(); left = true; }
+            if (left) { GUI.matrix = m0; return; }
             int si = System.Array.IndexOf(DevSpeeds, game.devSpeed);
-            if (NavButton(new Rect(bx + (bw + 10) * 3, by, bw, 44), "SPEED  ×" + game.devSpeed, game.devSpeed < 1 ? buttonOn : button))
-                game.devSpeed = DevSpeeds[(si + 1 + DevSpeeds.Length) % DevSpeeds.Length];
-            if (NavButton(new Rect(bx + (bw + 10) * 4, by, bw, 44), "HITBOXES " + (game.showDebug ? "ON" : "OFF"), game.showDebug ? buttonOn : button))
-                game.showDebug = !game.showDebug;
-            if (NavButton(new Rect(bx + (bw + 10) * 5, by, bw, 44), "COMBOS " + (lab.showCombo ? "ON" : "OFF"), lab.showCombo ? buttonOn : button))
-                lab.showCombo = !lab.showCombo;
+            if (PauseButton("speed", Top(3), "SPEED ×" + game.devSpeed)) game.devSpeed = DevSpeeds[(si + 1 + DevSpeeds.Length) % DevSpeeds.Length];
+            if (PauseButton("boxes", Top(4), "HITBOXES", false, game.showDebug ? 1 : 0)) game.showDebug = !game.showDebug;
+            if (PauseButton("combos", Top(5), "COMBOS", false, lab.showCombo ? 1 : 0)) lab.showCombo = !lab.showCombo;
 
-            // where RESET puts everyone (and the 0 key)
-            float ry = by + 54;
-            GUI.Label(new Rect(bx, ry, 80, 40), "RESET TO", devLabel);
-            if (NavButton(new Rect(bx + 80, ry, 40, 40), "◄", button)) lab.spot = Cycle(TrainingLab.Spots, lab.spot, -1);
-            GUI.Label(new Rect(bx + 122, ry, 150, 40), SpotName(lab.spot), devVal);
-            if (NavButton(new Rect(bx + 274, ry, 40, 40), "►", button)) lab.spot = Cycle(TrainingLab.Spots, lab.spot, 1);
-            if (NavButton(new Rect(bx + 326, ry, 140, 40), "RESET NOW", button)) { game.TrainingReset(); game.paused = false; }
-            // the Frame Lab: frame step, onion-skin ghosts, the motion log (FighterView.FrameLab.cs)
-            if (NavButton(new Rect(bx + 486, ry, 150, 40), "FRAME STEP " + (game.stepMode ? "ON" : "OFF"), game.stepMode ? buttonOn : button))
-                game.SetFrameStep(!game.stepMode);
-            if (NavButton(new Rect(bx + 646, ry, 130, 40), "GHOSTS " + (game.ghosts ? "ON" : "OFF"), game.ghosts ? buttonOn : button))
-                game.ghosts = !game.ghosts;
-            if (NavButton(new Rect(bx + 786, ry, 170, 40), "MOTION LOG " + (game.motionLog ? "ON" : "OFF"), game.motionLog ? buttonOn : button))
-                game.motionLog = !game.motionLog;
-            GUI.Label(new Rect(bx, ry + 44, pw - 40, 22),
-                "KEYS:  0 reset  ·  2 hitboxes  ·  3 slow motion  ·  4 frame step, 5 next frame  ·  7 ghosts  ·  8 motion log  ·  F7 record the motion runs", devLabel);
+            // where RESET puts everyone (and the 0 key), and the Frame Lab: frame step, onion-skin ghosts, the motion log
+            // (FighterView.FrameLab.cs)
+            float ry = by + 74, rw = bw * 2 + gap;
+            int spot = PauseStepper("spot", new Rect(bx, ry, rw, 54), "RESET TO", SpotName(lab.spot), 116);
+            if (spot != 0) lab.spot = Cycle(TrainingLab.Spots, lab.spot, spot);
+            Rect Low(int i) => new Rect(bx + (bw + gap) * i, ry, bw, 54);
+            if (PauseButton("reset", Low(2), "RESET NOW")) { game.TrainingReset(); game.paused = false; }
+            if (PauseButton("step", Low(3), "FRAME STEP", false, game.stepMode ? 1 : 0)) game.SetFrameStep(!game.stepMode);
+            if (PauseButton("ghosts", Low(4), "GHOSTS", false, game.ghosts ? 1 : 0)) game.ghosts = !game.ghosts;
+            if (PauseButton("log", Low(5), "MOTION LOG", false, game.motionLog ? 1 : 0)) game.motionLog = !game.motionLog;
+            HBody(new Rect(bx, ry + 60, p.width - 80, 34), "0 reset   ·   2 hitboxes   ·   3 slow motion   ·   4 frame step, 5 next frame   ·   7 ghosts   ·   8 motion log   ·   F7 record", 24, HSilver, TextAnchor.MiddleLeft);
 
-            float y0 = r.y + 212;
+            float y0 = p.y + 276;
             if (dummies.Count == 0)
-                GUI.Label(new Rect(r.x + 24, y0, pw - 48, rowH), "No training dummy: set a player to CPU on the fighter select to get one.", devName);
+                HText(new Rect(bx, y0, p.width - 80, rowH), "NO DUMMY: SET A PLAYER TO CPU ON THE FIGHTER SELECT", 36, HSilver);
             for (int i = 0; i < dummies.Count; i++)
-                TrainingDummyRow(new Rect(r.x + 20, y0 + i * (rowH + 8), pw - 40, rowH), dummies[i]);
-            Hints(r.yMax + 12, w / 2, ("A", "Select"), ("D-PAD", "Move"), ("START", "Resume"), ("B", "Resume"));
+                TrainingDummyRow(new Rect(bx, y0 + i * (rowH + 12), p.width - 80, rowH), dummies[i]);
+            PauseKeys(("A", "SELECT"), ("B", "RESUME"));
+            GUI.matrix = m0;
         }
+
+        // SWITCH FIGHTER: a row for each player and dummy with everyone on the roster; picking one swaps them where they
+        // stand (GameLoop.TrainingFighter), and the page stays up for the next.
+        bool trainFighters;
+
+        // Back from the fighters to the training menu (true if they were open).
+        public bool CloseTrainingFighters()
+        {
+            if (!trainFighters) return false;
+            trainFighters = false;
+            navFocus = null;
+            return true;
+        }
+
+        void DrawTrainingFighters(SimWorld world)
+        {
+            var ids = GameData.CharacterOrder;
+            var who = new System.Collections.Generic.List<Fighter>();
+            foreach (var f in world.fighters) if (!f.duoSecond) who.Add(f);
+            const float gap = 18, tag = 110;
+            float cell = Mathf.Min((1700 - 80 - tag - gap * ids.Count) / Mathf.Max(1, ids.Count), Mathf.Min(196, 740f / who.Count - 58));
+            float rowH = cell + 58, wide = Mathf.Max(760, 80 + tag + (cell + gap) * ids.Count - gap), tall = 100 + who.Count * rowH + 84;
+            var p = new Rect(960 - wide / 2, 520 - tall / 2, wide, tall);
+            var m0 = PausePanel(p, "SWITCH FIGHTER");
+            for (int i = 0; i < who.Count; i++)
+            {
+                var f = who[i];
+                var pc = PortColor(f.player);
+                string now = f.baseChar ?? f.charId;
+                float y = p.y + 98 + i * rowH;
+                Slant(new Rect(p.x + 40, y, tag - 24, cell), 0.12f, pc);
+                HText(new Rect(p.x + 40, y, tag - 24, cell), game.lab.IsDummy(f.player) ? "CPU" : "P" + (f.player + 1), 40, TileInk, TextAnchor.MiddleCenter, false);
+                for (int c = 0; c < ids.Count; c++)
+                {
+                    var b = new Rect(p.x + 40 + tag + c * (cell + gap), y, cell, cell);
+                    bool on = ids[c] == now;
+                    if (on) NavDefaultFor(i, b);
+                    if (PauseHit("tf" + i + "," + c, b, out float lit)) game.TrainingFighter(f.player, ids[c]);
+                    if (Event.current.type != EventType.Repaint) continue;
+                    ScaledAbout(b.center, (LCalm ? 1 : 1 + 0.04f * lit) * SelSqueeze("pztf" + i + "," + c), () =>
+                    {
+                        HTex(Grow(b, Mathf.Lerp(on ? 5 : 3, 7, lit)), Tex(Color.white), Color.Lerp(on ? pc : A(LCyan, 0.55f), LAmber, lit));
+                        HTex(b, Tex(Color.white), on ? Color.Lerp(Hex("#081A33"), pc, 0.45f) : Color.Lerp(Hex("#0C2242"), Hex("#134382"), lit));
+                        HTex(b, HubPortrait(ids[c]), Color.white, ScaleMode.ScaleAndCrop);
+                        if (on) CustCheck(new Rect(b.xMax - 44, b.y + 8, 40, 30)); // (a tick too: the pick doesn't hang on its colour)
+                    });
+                    FitText(new Rect(b.x - 6, b.yMax + 8, b.width + 12, 38), GameData.Character(ids[c]).name.ToUpper(), 32, Color.Lerp(on ? Color.white : HSilver, LAmber, lit), TextAnchor.MiddleCenter);
+                }
+            }
+            if (PauseButton("back", new Rect(p.x + 40, p.yMax - 78, 260, 58), "BACK")) CloseTrainingFighters();
+            if (PauseButton("resume", new Rect(p.xMax - 300, p.yMax - 78, 260, 58), "RESUME", true)) { CloseTrainingFighters(); game.paused = false; }
+            PauseKeys(("A", "SWITCH"), ("B", "BACK"), ("START", "RESUME"));
+            GUI.matrix = m0;
+        }
+
+        // The page opens on your own fighter.
+        void NavDefaultFor(int row, Rect b) { if (row == 0) NavDefault(b); }
 
         void TrainingDummyRow(Rect r, Fighter f)
         {
             int port = f.player;
             var d = game.lab.Dummy(port);
             var pc = PortColor(port);
-            Fill(r, new Color(pc.r * 0.12f + 0.03f, pc.g * 0.12f + 0.04f, pc.b * 0.12f + 0.08f, 0.95f));
-            Frame(r, new Color(pc.r, pc.g, pc.b, 0.6f), 1);
-            var pr = new Rect(r.x + 8, r.y + 8, r.height - 16, r.height - 16);
-            Fill(pr, new Color(pc.r * 0.3f, pc.g * 0.3f, pc.b * 0.3f));
-            var tex = Portrait(f.baseChar ?? f.charId);
-            if (tex != null) GUI.DrawTexture(pr, tex, ScaleMode.ScaleAndCrop);
-            Frame(pr, pc, 2);
-            Fill(new Rect(pr.x, pr.y, 42, 20), pc);
-            GUI.Label(new Rect(pr.x, pr.y, 42, 20), "CPU", devTag);
-            float x = pr.xMax + 12, y1 = r.y + 8, y2 = r.y + 54, bh = 38;
+            string k = "du" + port, id = f.baseChar ?? f.charId;
+            HTex(r, Tex(Color.white), A(Hex("#0C2242"), 0.96f));
+            HTex(new Rect(r.x, r.y, 8, r.height), Tex(Color.white), pc);
+            var pr = new Rect(r.x + 20, r.y + 10, r.height - 20, r.height - 20);
+            HTex(pr, Tex(Color.white), Color.Lerp(Hex("#081A33"), pc, 0.35f));
+            HTex(pr, HubPortrait(id), Color.white, ScaleMode.ScaleAndCrop);
+            float x = pr.xMax + 20, y1 = r.y + 14, y2 = r.y + 78;
+            const float bh = 56, gap = 12;
             void Changed() => game.TrainingApply(port);
 
-            // row 1: who, what it does, its damage
-            GUI.Label(new Rect(x, y1, 180, bh), GameData.Character(f.baseChar ?? f.charId).name.ToUpper(), devName);
-            float ax = x + 186;
-            GUI.Label(new Rect(ax, y1, 46, bh), "DOES", devLabel);
-            if (NavButton(new Rect(ax + 46, y1, 40, bh), "◄", button)) { d.behavior = Cycle(CpuController.Behaviors, d.behavior, -1); Changed(); }
-            GUI.Label(new Rect(ax + 88, y1, 140, bh), BehaviorName(d.behavior), devVal);
-            if (NavButton(new Rect(ax + 230, y1, 40, bh), "►", button)) { d.behavior = Cycle(CpuController.Behaviors, d.behavior, 1); Changed(); }
-            float dx = ax + 290;
-            GUI.Label(new Rect(dx, y1, 62, bh), "DAMAGE", devLabel);
-            dx += 64;
-            void Dmg(float bw2, string text, double to)
+            // who, what it does, its damage
+            HText(new Rect(x, y1, 50, bh), "CPU", 30, pc, TextAnchor.MiddleLeft);
+            FitText(new Rect(x + 62, y1, 226, bh), GameData.Character(id).name.ToUpper(), 40, Color.white, TextAnchor.MiddleLeft);
+            float ax = x + 300;
+            int s = PauseStepper(k + "does", new Rect(ax, y1, 400, bh), "DOES", BehaviorName(d.behavior), 66);
+            if (s != 0) { d.behavior = Cycle(CpuController.Behaviors, d.behavior, s); Changed(); }
+            void Damage(double to)
             {
-                if (NavButton(new Rect(dx, y1, bw2, bh), text, button))
-                {
-                    to = System.Math.Max(0, System.Math.Min(999, to));
-                    game.DevSetPercent(f.port, to);
-                    if (d.lockPct >= 0) d.lockPct = to; // (a locked dummy keeps the new percent)
-                }
-                dx += bw2 + 4;
+                to = System.Math.Max(0, System.Math.Min(999, to));
+                game.DevSetPercent(f.port, to);
+                if (d.lockPct >= 0) d.lockPct = to; // (a locked dummy keeps the new percent)
             }
-            Dmg(50, "−10", f.percent - 10);
-            GUI.Label(new Rect(dx, y1, 74, bh), f.percent.ToString("0") + "%", devVal);
-            dx += 78;
-            Dmg(50, "+10", f.percent + 10);
-            Dmg(46, "0%", 0);
-            if (NavButton(new Rect(dx, y1, 96, bh), d.lockPct >= 0 ? "LOCKED" : "LOCK", d.lockPct >= 0 ? buttonOn : button))
-                d.lockPct = d.lockPct >= 0 ? -1 : f.percent;
+            ax += 400 + gap;
+            s = PauseStepper(k + "dmg", new Rect(ax, y1, 380, bh), "DAMAGE", f.percent.ToString("0") + "%", 92);
+            if (s != 0) Damage(f.percent + 10 * s);
+            ax += 380 + gap;
+            if (PauseButton(k + "zero", new Rect(ax, y1, 110, bh), "0%")) Damage(0);
+            ax += 110 + gap;
+            if (PauseButton(k + "lock", new Rect(ax, y1, r.xMax - ax - 20, bh), "LOCK", false, d.lockPct >= 0 ? 1 : 0)) d.lockPct = d.lockPct >= 0 ? -1 : f.percent;
 
-            // row 2: its DI, what it does once it can act after a hit, a fighting CPU's level
-            GUI.Label(new Rect(x, y2, 30, bh), "DI", devLabel);
-            if (NavButton(new Rect(x + 30, y2, 40, bh), "◄", button)) { d.di = Cycle(CpuController.DIs, d.di, -1); Changed(); }
-            GUI.Label(new Rect(x + 72, y2, 156, bh), DiName(d.di), devVal);
-            if (NavButton(new Rect(x + 230, y2, 40, bh), "►", button)) { d.di = Cycle(CpuController.DIs, d.di, 1); Changed(); }
-            float hx = x + 290;
-            GUI.Label(new Rect(hx, y2, 76, bh), "AFTER HIT", devLabel);
-            if (NavButton(new Rect(hx + 76, y2, 40, bh), "◄", button)) { d.afterHit = Cycle(CpuController.AfterHits, d.afterHit, -1); Changed(); }
-            GUI.Label(new Rect(hx + 118, y2, 110, bh), AfterHitName(d.afterHit), devVal);
-            if (NavButton(new Rect(hx + 230, y2, 40, bh), "►", button)) { d.afterHit = Cycle(CpuController.AfterHits, d.afterHit, 1); Changed(); }
+            // its DI, what it does once it can act after a hit, a fighting CPU's level
+            s = PauseStepper(k + "di", new Rect(x, y2, 300 - gap + 100, bh), "DI", DiName(d.di), 32);
+            if (s != 0) { d.di = Cycle(CpuController.DIs, d.di, s); Changed(); }
+            ax = x + 400;
+            s = PauseStepper(k + "hit", new Rect(ax, y2, 480, bh), "AFTER HIT", AfterHitName(d.afterHit), 112);
+            if (s != 0) { d.afterHit = Cycle(CpuController.AfterHits, d.afterHit, s); Changed(); }
             if (d.behavior != "fight") return;
-            float lx = hx + 290;
-            GUI.Label(new Rect(lx, y2, 50, bh), "LEVEL", devLabel);
-            if (NavButton(new Rect(lx + 50, y2, 40, bh), "◄", button)) { d.level = Mathf.Max(1, d.level - 1); Changed(); }
-            GUI.Label(new Rect(lx + 92, y2, 44, bh), d.level.ToString(), devVal);
-            if (NavButton(new Rect(lx + 138, y2, 40, bh), "►", button)) { d.level = Mathf.Min(9, d.level + 1); Changed(); }
+            ax += 480 + gap;
+            s = PauseStepper(k + "level", new Rect(ax, y2, r.xMax - ax - 20, bh), "LEVEL", d.level.ToString(), 70);
+            if (s != 0) { d.level = Mathf.Clamp(d.level + s, 1, 9); Changed(); }
         }
 
         // The Frame Lab's motion log (8 key / the menu): each fighter's last clip changes, newest first, bottom left.
@@ -191,22 +232,31 @@ namespace BrawlCircuit
         // In play: the tag, the last hit / combo card, and the combo being landed now (or the one just finished, fading).
         void DrawTrainingHud(SimWorld world, float w, float h)
         {
-            var tag = new Rect(w - 316, 12, 300, 26);
-            Fill(tag, new Color(Accent.r, Accent.g, Accent.b, 0.85f));
-            GUI.Label(tag, "TRAINING  ·  PAUSE FOR THE MENU" + (game.devSpeed < 1 ? "  ·  ×" + game.devSpeed : ""), hudTagStyle ?? chip);
+            var m0 = GUI.matrix;
+            HubCanvas();
+            var tag = new Rect(1500, 24, 384, 44);
+            Slant(tag, CardLean, A(Hex("#081A33"), 0.9f));
+            Slant(new Rect(tag.x, tag.y, 12, tag.height), CardLean, LAmber);
+            HText(new Rect(tag.x + 34, tag.y, 330, tag.height), "TRAINING" + (game.devSpeed < 1 ? "  ×" + game.devSpeed : ""), 32, Color.white, TextAnchor.MiddleLeft);
             var lab = game.lab;
+            if (lab.showCombo)
+            {
+                static string Hits(Combo c) => c == null ? "—" : c.hits + (c.hits == 1 ? " HIT  " : " HITS  ") + c.dmg.ToString("0.#") + "%";
+                string hit = lab.lastHitDmg < 0 ? "—" : lab.lastHitDmg.ToString("0.#") + "%" + (lab.lastHitKb > 0 ? "  LAUNCH " + lab.lastHitKb.ToString("0") : "");
+                float y = tag.yMax + 8;
+                foreach (var (what, value) in new[] { ("LAST HIT", hit), ("LAST COMBO", Hits(lab.last)), ("BEST", Hits(lab.best)) })
+                {
+                    var r = new Rect(1500, y, 384, 38);
+                    Slant(r, CardLean, A(Hex("#081A33"), 0.78f));
+                    HBody(new Rect(r.x + 24, r.y, 140, r.height), what, 24, LCyan, TextAnchor.MiddleLeft);
+                    FitText(new Rect(r.x + 156, r.y, 206, r.height), value, 28, Color.white, TextAnchor.MiddleRight);
+                    y += 42;
+                }
+            }
+            GUI.matrix = m0;
             if (!lab.showCombo) return;
-
-            trainCard ??= new GUIStyle(small) { fontSize = 14, alignment = TextAnchor.UpperLeft, wordWrap = false, richText = true, normal = { textColor = Color.white } };
             trainCombo ??= new GUIStyle(h2) { fontSize = 46, alignment = TextAnchor.MiddleLeft, wordWrap = false, clipping = TextClipping.Overflow };
             trainComboDmg ??= new GUIStyle(h2) { fontSize = 30, alignment = TextAnchor.MiddleLeft, wordWrap = false, clipping = TextClipping.Overflow };
-
-            static string Hits(Combo c) => c == null ? "—" : c.hits + (c.hits == 1 ? " HIT" : " HITS") + "  ·  " + c.dmg.ToString("0.#") + "%";
-            var card = new Rect(w - 316, 44, 300, 70);
-            Fill(card, new Color(0.02f, 0.03f, 0.08f, 0.78f));
-            string hit = lab.lastHitDmg < 0 ? "—" : lab.lastHitDmg.ToString("0.#") + "%" + (lab.lastHitKb > 0 ? "  ·  launch " + lab.lastHitKb.ToString("0") : "");
-            GUI.Label(new Rect(card.x + 10, card.y + 6, card.width - 20, card.height - 8),
-                "<color=#BDC9EB>LAST HIT</color>     " + hit + "\n<color=#BDC9EB>LAST COMBO</color>  " + Hits(lab.last) + "\n<color=#BDC9EB>BEST</color>            " + Hits(lab.best), trainCard);
 
             // the combo on now, big; one just finished stays a second and a half, fading
             var c = lab.Live();

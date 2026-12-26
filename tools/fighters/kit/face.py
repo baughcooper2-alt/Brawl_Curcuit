@@ -289,13 +289,15 @@ class Inside:
         self.grid(P, 'tongue', V, w, away=(back + tip) / 2 - A(0, 0, high * 3))
 
 
-def lids(I, E, R, side, tilt, start, reach=150, low=True, low_start=62, low_tilt=.12, r=1.030):
+def lids(I, E, R, side, tilt, start, reach=150, low=True, low_start=62, low_tilt=.12, r=1.030, yaw=0):
     """Two shells round the eyeball that turn about the line through its corners. `start`: degrees above straight ahead where the
     upper one's edge waits; it is shut a little under the middle. Returned: each lid's own axes (columns), in the ball's space."""
     out = {}
     sg = 1 if side == 'l' else -1
     for name, k, a0, ln, tl in [('lidu', 1, start, reach, tilt)] + ([('lidd', -1, low_start, 95, low_tilt)] if low else []):
         L = np.stack([norm(A(np.cos(tl), 0, np.sin(tl) * sg)), A(0, 1, 0), norm(A(-np.sin(tl) * sg, 0, np.cos(tl)))], 1)
+        c, d = np.cos(np.radians(yaw)), np.sin(np.radians(yaw)) * sg                         # (yaw: eyes set on the sides of a head look outward)
+        L = A(*[[c, -d, 0], [d, c, 0], [0, 0, 1]]).reshape(3, 3) @ L
         rr_ = r + (.018 if k > 0 else 0)                                                    # (the upper closes over the lower)
         th, ph = np.radians(np.linspace(-84, 84, 17)), np.radians(a0 + np.linspace(0, ln, 12))
         for q, cell, v in (((lambda f, rr: rr * np.stack([np.sin(th), -np.cos(th) * np.cos(f), k * np.cos(th) * np.sin(f)], 1)), 'lid', None),):
@@ -368,10 +370,13 @@ def build(src, dst, V):
         t = (c - p[:, 1]) + V.SLOPE * np.maximum(0, cz - p[:, 2])
         j = smooth(0, V.HANG * a, t)
         low = np.where(sd < 0, 1.0, 0.0)
-        return j * low * smooth(V.CHIN - .02 * a, V.CHIN + .10 * a, p[:, 2])
+        return j * low * smooth(V.CHIN - .02 * a, V.CHIN + getattr(V, 'CHIN_SOFT', .10) * a, p[:, 2])
     B_j = jaw(q, side, z, u) * soft
     hd = B.w[:, ix['head']] + (0 if jaw_new else B.w[:, ix['jaw']])
     B.w[soft, ix['head']] = (hd * (1 - B_j))[soft]
+    for n in getattr(V, 'GIVES', ()):                                                        # (what else the skin under his mouth hangs on)
+        hd = hd + B.w[:, ix[n]]
+        B.w[soft, ix[n]] *= (1 - B_j)[soft]
     B.w[soft, ix['jaw']] = (hd * B_j)[soft]
     # lower teeth he had go as the lip in front of them does, or they would come out through his cheeks
     ride = np.zeros(len(q), bool)
@@ -423,7 +428,8 @@ def build(src, dst, V):
             grin[len(q) + i:len(q) + j] = True
     fade = np.concatenate([np.ones(len(q)), np.clip(np.abs(Is), 0, 1)])
     D = {}
-    act = np.nonzero((softA | grin) & (Q[:, 1] < V.FRONT))[0]
+    cling = ownI & bool(getattr(V, 'CLING', False))                                         # (see `inner`)
+    act = np.nonzero((softA | grin | cling) & (Q[:, 1] < V.FRONT + .16 * cling))[0]
     P = Q[act]
     ax, sg = np.abs(P[:, 0]), np.where(P[:, 0] < 0, -1.0, 1.0)
     uu, zz, oo = ln.near(P)
@@ -444,8 +450,11 @@ def build(src, dst, V):
     up, lo = np.maximum(0, np.sign(sd)), np.maximum(0, -np.sign(sd))
     dz = P[:, 2] - zz
     cor = np.where((sg > 0)[:, None], ln.p[-1], ln.p[0])
-    gc = np.exp(-(((P - cor) / (V.CORNER * a)) ** 2).sum(1))
-    front = smooth(ln.p[[0, -1], 1].max() + .35 * a, ln.p[[0, -1], 1].max() - .05 * a, P[:, 1])
+    # (V.CLING: the gums behind the lips go exactly as the lips in front of them do, or a wide mouth's show at its corners)
+    inner = (act >= len(q)) & bool(getattr(V, 'CLING', False))
+    Pf = np.where(inner[:, None], np.stack([P[:, 0], np.minimum(P[:, 1], cor[:, 1]), P[:, 2]], 1), P)
+    gc = np.exp(-(((Pf - cor) / (V.CORNER * a)) ** 2).sum(1))
+    front = smooth(ln.p[[0, -1], 1].max() + .35 * a, ln.p[[0, -1], 1].max() - .05 * a, Pf[:, 1])
     m = V.LIP * a
     D['smile'] = gc[:, None] * v3(sg * .30 * m, .20 * m, .85 * m)
     mid = np.sin(np.pi * np.clip(uu, 0, 1))                                                 # 1 in the middle of the mouth, 0 at its corners
@@ -465,7 +474,7 @@ def build(src, dst, V):
     for n, d in D.items():
         g = grin[act]
         if n in ('smile', 'frown', 'narrow'):
-            d = np.where(g[:, None], d * A(1, 1, .8), d * fade[act][:, None])
+            d = np.where(g[:, None], d * A(1, 1, .8), d * np.where(inner, 1, fade[act])[:, None])
         else:
             d = np.where(g[:, None], 0, d * fade[act][:, None])
         d = d * (1 - nose[:, None]) + nose[:, None] * v3(0, 0, {'lipUp': .30, 'shut': -.10, 'browDown': -.10, 'browUp': .12, 'browSad': .10}.get(n, 0) * m)
@@ -494,6 +503,13 @@ def build(src, dst, V):
         tn = norm(b - (b @ g)[:, None] * g)
         x[e] = ((np.cos(an)[:, None] * g + np.sin(an)[:, None] * tn) * rr - b * rr) * ER
     full['iris'] = x
+    # shapes only this fighter has (V.more: name -> how far every point goes), off his eyes and lids
+    more = []
+    if hasattr(V, 'more'):
+        eye = np.concatenate([B.w, Iw])[:, [i for n, i in ix.items() if n.startswith(('ball.', 'lid'))]].sum(1) > .5
+        for n, d in V.more(Q, EL, ER).items():
+            full[n] = np.where(eye[:, None], 0, d)
+            more.append(n)
     # --- normals, then out --------------------------------------------------------------------------------------------------
     PA = to(Q)
     FA = np.concatenate([B.F, IF + len(q)])
@@ -503,7 +519,7 @@ def build(src, dst, V):
     base = normals(PA, FA, ids)
     NA = np.concatenate([B.n, base[len(q):]])
     T = []
-    for n in SHAPES:
+    for n in SHAPES + more:
         d = full[n] * k
         moved = np.linalg.norm(d, axis=1) > 2e-5
         near = np.zeros(ids.max() + 1, bool)
@@ -622,8 +638,9 @@ def _trs(x):
     return M
 
 
-def sack(I, rimU, rimL, C, hu, hl, lip, inward):
-    """The mouth's inside behind a parted line: the lips' own thickness, then palate and floor back to the throat C."""
+def sack(I, rimU, rimL, C, hu, hl, lip, inward, face=None):
+    """The mouth's inside behind a parted line: the lips' own thickness, then palate and floor back to the throat C.
+    face: how far down (up) the palate (floor) looks for which side of it shows; needed for a flat one."""
     n = len(rimU)
     for sgn, R, h in ((1, rimU, hu), (-1, rimL, hl)):
         e = np.sin(np.pi * np.linspace(0, 1, n))[:, None] ** .5                             # nothing at the corners
@@ -640,8 +657,8 @@ def sack(I, rimU, rimL, C, hu, hl, lip, inward):
         deep = np.concatenate([[1, 1, 1], 1 - smooth(.35, 1, np.linspace(.12, 1, 9))])[:, None]
         w = {'head': 1.0} if sgn > 0 else {'jawfit': deep, 'head': 1 - deep}
         aim = (rimU.mean(0) + rimL.mean(0)) / 2 * .35 + C * .65
-        I.grid(P[:3], 'lip', np.array([[0], [.35], [.9]]), {a: (b if np.isscalar(b) else b[:3]) for a, b in w.items()}, fade[:3], toward=aim - up * h * 4)
-        I.grid(P[2:], 'flesh', v[2:], {a: (b if np.isscalar(b) else b[2:]) for a, b in w.items()}, fade[2:], toward=aim)
+        I.grid(P[:3], 'lip', np.array([[0], [.35], [.9]]), {a: (b if np.isscalar(b) else b[:3]) for a, b in w.items()}, fade[:3], toward=aim - up * (face or h * 4))
+        I.grid(P[2:], 'flesh', v[2:], {a: (b if np.isscalar(b) else b[2:]) for a, b in w.items()}, fade[2:], toward=aim - up * (face or 0))
 
 
 def edge(B, q, ln):

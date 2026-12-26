@@ -52,7 +52,7 @@ namespace BrawlCircuit.View
         // --- Look ---------------------------------------------------------------------------------------------------
         Transform lookHead, lookNeck;
         bool lookFound;
-        float lookDeg;
+        float lookDeg, showDeg; const float ShowFace = 17; // (degrees the head turns out to the camera while they stand or stroll: their face shows)
 
         static bool CalmState(FState s) => s == FState.IDLE || s == FState.WALK || s == FState.DASH || s == FState.RUN
             || s == FState.CROUCH || s == FState.SHIELD || s == FState.LANDING || s == FState.AIR || s == FState.JUMP_SQUAT
@@ -85,6 +85,15 @@ namespace BrawlCircuit.View
                 if (best < float.MaxValue) target = Mathf.Clamp(Mathf.Atan2(to.y, Mathf.Abs(to.x)) * Mathf.Rad2Deg * 0.8f, -18f, 25f);
             }
             lookDeg = Mathf.Lerp(lookDeg, target, 1 - Mathf.Pow(0.86f, dtFrames));
+            bool resting = isModel && f.hitlag == 0 && turnBlend >= 1 && (f.state == FState.IDLE || f.state == FState.WALK || f.state == FState.CROUCH || f.state == FState.SHIELD);
+            showDeg = Mathf.Lerp(showDeg, resting ? ShowFace * (1 - faceBlend) * (1 - callBlend) : 0, 1 - Mathf.Pow(resting ? 0.9f : 0.75f, dtFrames));
+            if (showDeg > 0.05f)
+            {
+                var up = root.transform.parent != null ? root.transform.parent.up : Vector3.up;
+                if (lookNeck != null) { SaveBase(lookNeck); lookNeck.rotation = Quaternion.AngleAxis(showDeg * 0.4f * f.facing, up) * lookNeck.rotation; }
+                SaveBase(lookHead);
+                lookHead.rotation = Quaternion.AngleAxis(showDeg * (lookNeck != null ? 0.6f : 1) * f.facing, up) * lookHead.rotation;
+            }
             if (Mathf.Abs(lookDeg) < 0.05f) return;
             var axis = ScreenPlaneAxis();
             float a = lookDeg * f.facing; // (turning about the screen's axis lifts the face of one facing right; mirrored facing left)
@@ -298,7 +307,7 @@ namespace BrawlCircuit.View
 
         void UpdateAirLegs(Fighter f, float dtFrames)
         {
-            if (!plantFound || plantL == null || plantR == null) return;
+            if (!plantFound || plantL == null || plantR == null || def.finn != null) return; // (four legs: his clips tuck all of them)
             float target = AirTuckTarget(f);
             // in fast (a few frames) and out over about five, out faster on landing so the feet meet the floor
             float rate = target > airTuck ? 1 / 4f : f.grounded ? 1 / 2.5f : 1 / 6f;

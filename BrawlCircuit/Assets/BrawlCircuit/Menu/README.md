@@ -1,5 +1,7 @@
 # Brawl Circuit — Unity menu props
 
+Note (2026-12-24): the menus no longer use these props. The arena, podiums and rooms are built in code now: `tools/stages/menu/README.md`.
+
 Four modeled environment props based on the supplied Brawl Circuit references. Use the **FBX** files from `Assets/BrawlCircuit/Menu/Models/` in Unity. The same-name **GLB** files under `Model Previews/` are material-rich inspection copies (no Unity glTF importer required if you use FBX). All four are static game assets; no character rigs or clips were modified or included.
 
 ## Import

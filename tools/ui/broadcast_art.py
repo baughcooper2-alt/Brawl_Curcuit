@@ -18,7 +18,7 @@ S, AA = 2, 2                        # pixels per canvas unit, and the extra size
 Q = S * AA
 LEAN = 0.42                         # how far a panel's sides lean, per unit of height
 # one on one, and three or four players; "open": with the Surge Meter switched off, so without its part
-SIZE = {'wide': (912, 136), 'slim': (452, 172), 'wide-open': (672, 136), 'slim-open': (452, 132)}
+SIZE = {'wide': (912, 136), 'slim': (452, 130), 'wide-open': (672, 136), 'slim-open': (452, 100)}
 BUST = {'wide': (172, 136), 'slim': (128, 128)}
 os.makedirs(OUT, exist_ok=True)
 os.makedirs(HOME, exist_ok=True)
@@ -167,7 +167,7 @@ def panel(net, kind):
             stroke(im, [(198, 70), (602, 70), (578, 129), (173, 129)], n['dim'], 1.2, pad=PAD)
         if not openish: seg(630, 20, 588, 120, 2.6 if net == 'bcsn' else 1.6, 235)
     else:
-        seg(146, 40, w - 22, 40, 1.4, 190)
+        seg(h + 18, 36, w - 14, 36, 1.4, 190)
     save(im, f'{net}-{kind0}')
 
 
@@ -214,7 +214,7 @@ def bug(net):
 # ---------------------------------------------------------------- the fighters' busts, cut to the panel's slant
 
 # where the face is on ui/kit/portraits/<id>.png (fractions): the centre it's framed on, and how much of it shows
-FACE = {'darwin': (.50, .43, .74), 'koko': (.455, .51, .70), 'echo': (.56, .57, .88), 'kaiser': (.56, .47, .80), 'grudge': (.52, .47, .82), 'kroakus': (.50, .45, .84)}
+FACE = {'darwin': (.50, .43, .74), 'koko': (.455, .51, .70), 'echo': (.56, .57, .88), 'kaiser': (.56, .47, .80), 'grudge': (.52, .47, .82), 'kroakus': (.50, .45, .84), 'briggs': (.50, .50, .88), 'finn': (.50, .50, .96)}
 
 
 def busts():
@@ -269,6 +269,19 @@ def shield(P, O, L, A):
 def waves(P, O, L, A):
     O(48, 32, 7)
     for r in (17, 28, 39): A(48, 32, r, -42, 42, 5); A(48, 32, r, 138, 222, 5)
+
+
+def drop(P, O, L, A):
+    """Finn: a drop of water (he is in a puddle, and quicker for it)."""
+    a = [np.radians(t) for t in range(-28, 209, 12)]
+    P((32, 3), *[(32 + 21 * np.cos(t), 40 + 21 * np.sin(t)) for t in a])
+    A(32, 40, 12, 95, 170, 4.5, 0)
+
+
+def bubble(P, O, L, A):
+    """Finn: what he has swallowed, in a bubble."""
+    O(32, 32, 28); O(32, 32, 21, 0)
+    O(24, 23, 6); O(33, 17.5, 3)
 
 
 def target(P, O, L, A):
@@ -339,6 +352,21 @@ def kunai(P, O, L, A):
     L([(11, 52), (5, 59)], 4.5)
 
 
+def crate(P, O, L, A):
+    """Briggs's ore crate, open at the top, somebody's boots sticking out of it."""
+    P((6, 26), (58, 26), (54, 61), (10, 61))
+    for y in (37, 49): L([(8, y), (56, y)], 2.6, 0)
+    L([(20, 27), (22, 60)], 2.6, 0); L([(44, 27), (42, 60)], 2.6, 0)
+    L([(24, 25), (21, 10)], 6.5); L([(40, 25), (44, 13)], 6.5)
+    P((12, 3), (25, 3), (25, 11), (12, 11)); P((40, 5), (54, 9), (52, 17), (39, 13))
+
+
+def rock(P, O, L, A):
+    """The boulder he rolls."""
+    P((20, 4), (43, 3), (58, 17), (62, 38), (50, 57), (27, 62), (8, 52), (2, 30), (8, 13))
+    L([(22, 14), (31, 25), (27, 36), (37, 45)], 3.4, 0); L([(31, 25), (45, 21)], 3, 0); L([(27, 36), (15, 41)], 3, 0)
+
+
 def dot(P, O, L, A): O(32, 32, 29)
 
 
@@ -403,7 +431,7 @@ def tile_art(name, size, cast, rise=34):
 HEX = (192, 166)
 HPAD = 30                            # room round it: a ring's glow, and a head standing over its top edge
 # how wide the fighter is drawn, its centre, and how far its foot sits under the hexagon's
-HEX_CAST = {'darwin': (212, 96, 6), 'koko': (206, 98, 2), 'echo': (190, 92, 12), 'kaiser': (160, 98, 8), 'grudge': (206, 94, 8), 'kroakus': (190, 94, 8)}
+HEX_CAST = {'darwin': (212, 96, 6), 'koko': (206, 98, 2), 'echo': (190, 92, 12), 'kaiser': (160, 98, 8), 'grudge': (206, 94, 8), 'kroakus': (190, 94, 8), 'briggs': (206, 96, 8), 'finn': (206, 96, 8)}
 
 
 def hexagon(inset=0):
@@ -466,7 +494,7 @@ if __name__ == '__main__':
             header(net)
             if net != 'plain': bug(net)
         busts()
-        for f, w in ((claws, 64), (honey, 64), (shield, 64), (waves, 96), (target, 64), (drone, 96), (blasters, 128), (arms, 128), (fist, 64), (brain, 64), (dot, 64), (crescent, 64), (kunai, 64)): icon(f.__name__, f, w)
+        for f, w in ((claws, 64), (honey, 64), (shield, 64), (waves, 96), (target, 64), (drone, 96), (blasters, 128), (arms, 128), (fist, 64), (brain, 64), (dot, 64), (crescent, 64), (kunai, 64), (crate, 64), (rock, 64), (drop, 64), (bubble, 64)): icon(f.__name__, f, w)
     if ONLY in ('', 'home'):
         for t in TILES: tile(t)
         tile_art('play', TILES['play'], (('kaiser', 468, 268, 40), ('grudge', 612, 344, 34)), 48)

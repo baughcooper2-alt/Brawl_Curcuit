@@ -3054,6 +3054,11 @@
   },
   "breaker": {
     "name": "SONIC CATACLYSM",
+    "pose": {
+      "move": "tauntSide",
+      "from": 20,
+      "to": 43
+    },
     "move": "breaker"
   },
   "supers": {

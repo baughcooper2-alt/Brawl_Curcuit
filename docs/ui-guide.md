@@ -45,17 +45,24 @@ A new fighter needs a stripe and dot colour (`FighterMarks`), a row in `KitState
 
 - `GameUI.Hub.cs`: screens, focus, input, screen changes, footer. `GameUI.Lobby.cs`: the title.
   `GameUI.Custom.cs`: CUSTOMIZE.
-  `GameUI.Home.cs`: HOME and the strip of pages along the top. `GameUI.HubPages.cs`: PLAY, ONLINE, TRAINING.
+  `GameUI.Home.cs`: HOME and the strip of pages along the top. `GameUI.HubPages.cs`: PLAY, ONLINE, GAME MODES. `GameUI.PausePages.cs`: the pause menu's MOVES and CONTROLS.
+  `GameUI.Prompts.cs`: button prompts. Always ask it (`RoleKey`, `KeyLine`) for the button that does a thing, never write "A" or "B".
   `GameUI.Settings.cs`: SETTINGS, and the tab strip and rows other pages share. `GameUI.StatsPage.cs`: STATS. `GameUI.Controls.cs`: button mapping.
-  `GameUI.HubSelect.cs`: what the character select does; `GameUI.PickLook.cs`: how it looks. `View/MenuWorld.cs`: the 3D arena behind them and its camera per screen.
+  `GameUI.HubSelect.cs`: what the character select does; `GameUI.PickLook.cs`: how it looks. `View/MenuWorld.cs`: the 3D arena behind them and its camera per screen
+  (its models are built in code: `tools/stages/menu/README.md`; its light is `data/menu_arena.json`).
 - Everything is drawn in code with Unity's IMGUI on a 1920 x 1080 canvas (`HubCanvas`). Stay with it; do not add a second UI system.
 - `HubItem(id, rect)` makes a box focusable by stick, keys and mouse at once and returns true when pressed. `LFocusAmt(id)` is its
   eased focus, `HubSquish(id)` its press. `Slant` and `Skewed` draw slanted shapes, `FitText` shrinks type to its box.
 - Character select: a hexagon lights in the colour of the player on it, rings nest when players share one, and the tag on its
   foot says who. A new fighter needs a line in `HEX_CAST` (`tools/ui/broadcast_art.py`); without one their plain portrait is used.
 - Rules (`GameUI.RulesPanel.cs`): on the character select, once everyone is ready, the stage card's RULES (RB / R) opens them;
-  ONLINE > PREFERRED RULES has the same rows for `RulePresets.Online`, kept apart from the local sets. A new rule goes in `RuleRows`
-  once and shows in both. Online play itself is still to come: finding a match should read `RulePresets.Online`.
+  ONLINE > RULES has the same rows for `RulePresets.Online`, kept apart from the local sets: a room's owner plays by them. A new rule goes in
+  `RuleRows` once and shows in both.
+- ONLINE (`GameUI.Online.cs`): FIND MATCH, ROOMS, LEADERBOARD, RULES; in a room the page is the room, without the strip of pages. How online
+  play works and what it needs: `docs/ONLINE.md`.
+- STORY (`GameUI.Story.cs`): the circuit's map, the talk over the arena, the fight. Every line of it is in `data/story.json`,
+  and all of them are a draft: the tile says SOON until `StoryReady` (`GameUI.HubPages.cs`) is true. ARCADE and
+  HOME-RUN: `GameUI.Arcade.cs`. ITEMS and replays have rows on the rules panel and STATS.
 - VS screen (`GameUI.HubVs.cs`): `ui/kit/vs/panel.png` is grey and tinted per player. Fighter pictures (`characters/<id>-vs.png`,
   `-full.png`) must all face right; the code turns the ones on the right side.
 - CUSTOMIZE shows a tab only when there is something in it: COLORS appears by itself once a fighter's model lists skins.
@@ -77,16 +84,21 @@ baked in.
 - In Unity: **Brawl Circuit > UI Shots (Menu + Broadcast)** plays the game and saves pictures of the title, HOME with each
   button focused, and the bars on every network with two to four players, teams and training, to `Captures/UIShots`.
   From a command line: `-executeMethod BrawlCircuit.EditorTools.UIShots.Run`, plus `-homeOnly` for the menu alone or `-resultsOnly` for
-  the victory, placings and stats (two players, four, teams, and nobody winning), `-customOnly` for CUSTOMIZE, `-pagesOnly` for SETTINGS and STATS, `-modesOnly` for PLAY, ONLINE, TRAINING and button mapping, or `-rulesOnly` for the rules.
+  the victory, placings and stats (two players, four, teams, and nobody winning), `-customOnly` for CUSTOMIZE, `-pagesOnly` for SETTINGS and STATS, `-modesOnly` for PLAY, ONLINE, GAME MODES and button mapping, `-pauseOnly` for the pause menu, or `-rulesOnly` for the rules. Also `-arcadeOnly`, `-homerunOnly`, `-storyOnly`, `-itemsOnly`, `-replaysOnly`, `-teamsOnly`, `-lessonOnly`, `-onlineOnly` (every online screen and real matches
+  against pretend players).
 - **UI Check** does the same for the character select, the VS screen and a match; `-selectOnly` stops before the match, `-vsOnly` shows only the VS and loading screens.
 - Look at them at full size beside the reference: text inside its plate, nothing over the fighters, focus obvious at a glance.
 - Run the rule tests (`SimTests`) if any game code changed.
 - Pictures cannot show how it feels: play it with a controller as well.
+- The song's name shows for a few seconds at the right edge: along the bottom on menus, along the top in a match. Keep both clear.
 
 ### The Surge bar on the nameplates
 
 - Three parts, SUPER 1 / SUPER 2 / ULT, filling left to right. The one a press would play right now has a white ring.
 - Wide (two-player) plates also show the buttons that player would press and the move's name: grey while nothing is
-  filled, white for a super, gold for the ultimate. Three- and four-player plates have room for the bars and ring only.
+  filled, white for a super, gold for the ultimate. Three- and four-player plates have room for the bars and ring only: name and
+  stocks, then percent and gauges, then the bars, all beside a portrait as tall as the plate (130 high, 100 without the bars).
+- The meter fills by landing hits (not for 6 seconds after spending it), a little by taking them, and slowly by itself. A
+  combo break takes all of it.
 - The buttons come from the player's own controller (`PadFamily`): keep that when adding a new pad type.
 - Check it with `UI Shots -surgeOnly`: all four networks, and a real right trigger + A at 1, 2 and 3 bars.

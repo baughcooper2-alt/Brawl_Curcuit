@@ -57,7 +57,23 @@ Character_Animation_Directions.md). It restyles the existing IMGUI hub. It does 
 - Nothing has been checked in Unity Play Mode. Layout at 720p, 1440p and ultrawide, and controller and mouse paths,
   all need a play-test.
 
-## 3D menu arena (added 2026-12-19, with the owner's Meshy props)
+## The menus' arena, remade in the game's own art (2026-12-24)
+
+The arena, its podiums, the passage and the fighters' rooms are now sculpted and painted in code like the maps
+(`tools/stages/menu`, see its README). The imported Meshy models described in the sections below are no longer used.
+
+- **Same light as a match.** The arena is drawn by the stage code (`SceneryStage`, `StageLighting`, `PostFx`) from
+  `data/menu_arena.json`: crowd, lamps, spotlights, the scrolling ribbon, haze, bloom and colour grade.
+- **Nothing leaks into a match.** `MenuWorld.Destroy` puts the light, the shadows and the match camera back.
+  `GameLoop.Teardown` calls it before a stage is built.
+- **Six rooms on CUSTOMIZE**, one for each fighter: Darwin's lab, Koko's workshop, Kaiser's yard, Grudge's den, Echo's belfry
+  and Kroakus's dojo.
+- **One room at a time.** The room being shown stands at the passage's end. The next one stands beside it while the camera
+  glides across, then takes its place. Rooms load in the background while the menus are up.
+- Camera framings, podium positions and the way through the passage are as before, except that the passage is now modelled and
+  runs from 12.6 m to 26 m out.
+
+## 3D menu arena (added 2026-12-19, with the owner's Meshy props; replaced 2026-12-24)
 
 The menus now stand in one persistent 3D arena (`Runtime/View/MenuWorld.cs`) instead of the stadium picture:
 - The owner's props come from Brawl-Circuit-Unity-Menu-Props.zip. The runtime loads the GLB copies from
@@ -231,7 +247,7 @@ They remain available as a design reference.
   more, add entries to that file; no code change is needed.
 - Each item has an `unlock` field, kept for later unlock rules. Nothing reads it yet, so every item is available now.
 
-## Fighter rooms: the Genetics Lab (2026-12-20)
+## Fighter rooms: the Genetics Lab (2026-12-20; replaced 2026-12-24)
 
 **What it is**
 - An environment can have a room of its own. Set it with the `room` field in `menu_environments.json`:

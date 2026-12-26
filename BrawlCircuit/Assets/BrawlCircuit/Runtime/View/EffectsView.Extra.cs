@@ -84,7 +84,7 @@ namespace BrawlCircuit.View
         static bool VoidBody(Fighter f)
         {
             if (f == null) return false;
-            var def = GameData.Character(f.charId);
+            var def = GameData.Character(f);
             return def != null && ModelLibrary.Profiles.TryGetValue(def.modelProfile ?? "", out var p) && p.voidForm;
         }
 
@@ -318,7 +318,7 @@ namespace BrawlCircuit.View
             BurstSparks(x, y, c1, Mathf.Max(1, Mathf.RoundToInt((8 + (int)(8 * k)) * el)), (3.8f + 2f * k) * u, dir, 0.25f, 6, 1f * u);
             var v = FxFighter(port);
             if (v == null) return;
-            float body = (float)GameData.Character(v.charId).height;
+            float body = (float)GameData.Character(v).height;
             int arcs = Mathf.Max(1, Mathf.RoundToInt((multi ? 1 : Mathf.Clamp(Mathf.RoundToInt(hold / 2), 2, 7)) * el));
             for (int i = 0; i < arcs; i++) Later(i * 2, () => BodyArc(port, body, c1, c2, u));
         }
@@ -386,7 +386,7 @@ namespace BrawlCircuit.View
         {
             float k = Mathf.Clamp01((float)e.dmg / 16f);
             var f = FxFighter(e.port);
-            var def = f != null ? GameData.Character(f.charId) : null;
+            var def = f != null ? GameData.Character(f) : null;
             if (swirlShader == null) swirlShader = Shader.Find("BrawlCircuit/ShieldSwirl");
             float shieldR = def != null ? (float)def.shieldR : 12;
             // as big as a third of the bubble it's on (shrunk as the shield wears down); on a parry or a counter, as if it were whole
@@ -438,7 +438,7 @@ namespace BrawlCircuit.View
         void ShieldShatter(float x, float y, int port)
         {
             var f = FxFighter(port);
-            var def = f != null ? GameData.Character(f.charId) : null;
+            var def = f != null ? GameData.Character(f) : null;
             float cy = y + (def != null ? (float)def.shieldY : 8), r = def != null ? (float)def.shieldR : 20;
             float h = def != null ? (float)def.height : 30;
             if (burstShader == null) burstShader = Shader.Find("BrawlCircuit/ShieldBurst");
@@ -483,7 +483,7 @@ namespace BrawlCircuit.View
         void FloorSlam(float x, float y, SimEvent e)
         {
             var f = FxFighter(e.port);
-            float h = f != null ? (float)GameData.Character(f.charId).height : 30;
+            float h = f != null ? (float)GameData.Character(f).height : 30;
             float k = Mathf.Clamp01(((float)e.kb - 0.6f) / 3f);
             float unit = Mathf.Clamp(h, 22, 60) * (0.55f + 0.3f * k); // (the burst's size: the yellow stands about 1.6 of these tall)
             if (slamShader == null) slamShader = Shader.Find("BrawlCircuit/FloorSlam");
@@ -566,7 +566,7 @@ namespace BrawlCircuit.View
             var at = CombatFeel.ContactPoint(w, e);
             float dir = e.kb > 0 ? (float)e.angle : 45; // (the hit's angle is already the way it sends them)
             var victim = FxFighter(port);
-            float body = victim != null ? (float)GameData.Character(victim.charId).height : 50;
+            float body = victim != null ? (float)GameData.Character(victim).height : 50;
             FinishBackdrop(at, frames);
             Flash(at.x, at.y, new Color(1f, 0.3f, 0.4f), body * 0.9f, 16, 0.8f);
             Flash(at.x, at.y, Color.white, body * 0.5f, 10, 1f);
@@ -948,7 +948,7 @@ namespace BrawlCircuit.View
         {
             var f0 = FxFighter(port);
             if (f0 == null) return;
-            float h = (float)GameData.Character(f0.charId).height;
+            float h = (float)GameData.Character(f0).height;
             for (int side = -1; side <= 1; side += 2)
                 for (int k = 0; k < 6; k++)
                 {

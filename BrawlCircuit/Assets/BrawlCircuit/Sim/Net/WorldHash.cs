@@ -19,7 +19,7 @@ namespace BrawlCircuit.Sim
         static readonly Dictionary<Type, bool> stateType = new Dictionary<Type, bool>();
         // (the tick's events and spawns, the dev readout's contacts; `geo`: the stage's geometry, a cache rebuilt from the
         // world's own blocks and broken glass whenever it's needed, so a copy has none until then)
-        static readonly HashSet<string> Skip = new HashSet<string> { "events", "newProjectiles", "devContacts", "geo" };
+        static readonly HashSet<string> Skip = new HashSet<string> { "events", "newProjectiles", "devContacts", "geo", "played" };
 
         public static ulong Of(SimWorld w)
         {

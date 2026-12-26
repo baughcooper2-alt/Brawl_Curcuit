@@ -3140,6 +3140,11 @@
   },
   "breaker": {
     "name": "PORTAL",
+    "pose": {
+      "move": "tauntDown",
+      "from": 12,
+      "to": 30
+    },
     "move": "breaker",
     "scene": "darwin_lair",
     "sceneFrames": 175,

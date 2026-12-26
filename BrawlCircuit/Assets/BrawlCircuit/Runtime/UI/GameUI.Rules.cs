@@ -5,7 +5,7 @@
 //     not back on the title art.
 //   * RULE SET: the named rule sets (RulePresets.cs): ◀ ▶ pick the one in use, NEW copies it, DELETE removes it, the NAME
 //     box renames it (typed with the keyboard).
-//   * Its rules, a row each: BATTLE (STOCK / TIME), STOCKS, TIME LIMIT, SURGE METER, SURGE SPEED, LAUNCH RATE, MOVEMENT. A
+//   * Its rules, a row each: BATTLE (STOCK / TIME), STOCKS, TIME LIMIT, SURGE METER, SURGE SPEED, LAUNCH RATE, MOVEMENT, HAZARDS. A
 //     controller's left / right (or the row's ◀ ▶) change the focused row, A steps it on; what the row does shows under
 //     them. Every change is saved at once and is what the next match plays by.
 //   * The footer: STOCK (the circles) or, in a time battle, TIME (◀ 3:00 ▶), ZL / ZR either way; then the RULES plate:
@@ -98,7 +98,7 @@ namespace BrawlCircuit
             rulesName ??= new GUIStyle(GUI.skin.textField) { fontSize = 18, alignment = TextAnchor.MiddleLeft };
             settingsHead ??= new GUIStyle(title) { fontSize = 40, fontStyle = FontStyle.Italic, alignment = TextAnchor.MiddleLeft };
 
-            var r = new Rect(w / 2 - 330, h / 2 - 346, 660, 672);
+            var r = new Rect(w / 2 - 330, h / 2 - 335, 660, 666);
             var nameR = new Rect(r.x + 98, r.y + 150, 250, 34);
             // a click anywhere off the NAME box: done typing (before any button takes the click)
             if (rulesTyping && e.type == EventType.MouseDown && !nameR.Contains(e.mousePosition)) GUI.FocusControl(null);
@@ -108,7 +108,7 @@ namespace BrawlCircuit
             OutlinedText(new Rect(r.x + 28, r.y + 14, 400, 60), "GAME RULES", settingsHead, Color.white, 2);
             Fill(new Rect(r.x + 28, r.y + 76, 26, 4), Accent, false);
             Fill(new Rect(r.x + 58, r.y + 77, r.width - 90, 2), new Color(Neon.r, Neon.g, Neon.b, 0.8f), false);
-            if (NavButton(new Rect(r.xMax - 212, r.y + 22, 184, 40), "◄  BACK (Esc · B)", button)) { screen = rulesBack; navFocus = null; return; }
+            if (NavButton(new Rect(r.xMax - 212, r.y + 22, 184, 40), BackLabel(), button)) { screen = rulesBack; navFocus = null; return; }
 
             float x = r.x + 28, rw = r.width - 56, y = r.y + 94;
             string hover = null;
@@ -136,41 +136,43 @@ namespace BrawlCircuit
             y += 12;
 
             // the rules
-            var battle = new Rect(x, y, rw, 44);
+            var battle = new Rect(x, y, rw, 38);
             NavDefault(battle);
             hover = RuleRow(battle, "BATTLE", rules.timed ? "TIME" : "STOCK", true, (d, wrap) =>
             {
                 rules.timed = !rules.timed;
                 rules.minutes = rules.timed ? Mathf.Max(rules.minutes, 3) : 0; // (a time battle needs a clock; a stock one starts with none)
             }, "STOCK: lose every stock and you're out; the last one standing wins.\nTIME: falls cost nothing; the most KOs when time runs out wins.") ?? hover;
-            y += 50;
-            hover = RuleRow(new Rect(x, y, rw, 44), "STOCKS", rules.timed ? "—" : rules.stocks.ToString(), !rules.timed,
+            y += 42;
+            hover = RuleRow(new Rect(x, y, rw, 38), "STOCKS", rules.timed ? "—" : rules.stocks.ToString(), !rules.timed,
                             (d, wrap) => rules.stocks = Step(rules.stocks, d, 1, MatchRules.MaxStocks, wrap),
                             "How many stocks everyone starts a stock battle with.") ?? hover;
-            y += 50;
-            hover = RuleRow(new Rect(x, y, rw, 44), "TIME LIMIT", MatchRules.TimeText(rules.minutes), true,
+            y += 42;
+            hover = RuleRow(new Rect(x, y, rw, 38), "TIME LIMIT", MatchRules.TimeText(rules.minutes), true,
                             (d, wrap) => rules.minutes = Step(rules.minutes, d, rules.timed ? 1 : 0, MatchRules.MaxMinutes, wrap),
                             "TIME battle: how long it lasts. STOCK battle: NONE, or when time runs out the most stocks left wins.\nA tie when time runs out goes to Sudden Death: one stock each, at 300%.") ?? hover;
-            y += 50;
-            hover = RuleRow(new Rect(x, y, rw, 44), "SURGE METER", rules.surge ? "ON" : "OFF", true, (d, wrap) => rules.surge = !rules.surge,
-                            "A meter under each fighter's portrait: it fills slowly, and faster as they take damage. Full, they glow:\nneutral special within 20 seconds unleashes their CIRCUIT BREAKER, a blast that hits every rival.") ?? hover;
-            y += 50;
-            hover = RuleRow(new Rect(x, y, rw, 44), "SURGE SPEED", MatchRules.SurgeSpeedNames[rules.surgeSpeed], rules.surge,
+            y += 42;
+            hover = RuleRow(new Rect(x, y, rw, 38), "SURGE METER", rules.surge ? "ON" : "OFF", true, (d, wrap) => rules.surge = !rules.surge,
+                            "A meter under each fighter's portrait: it fills as they land hits, and a little as they are hit.\nIts three bars pay for power moves (METER MODE).") ?? hover;
+            y += 42;
+            hover = RuleRow(new Rect(x, y, rw, 38), "SURGE SPEED", MatchRules.SurgeSpeedNames[rules.surgeSpeed], rules.surge,
                             (d, wrap) => rules.surgeSpeed = Step(rules.surgeSpeed, d, 0, MatchRules.SurgeSpeedNames.Length - 1, wrap),
                             "How fast the Surge Meter fills: SLOW (half), NORMAL, FAST (twice as fast).") ?? hover;
-            y += 50;
-            hover = RuleRow(new Rect(x, y, rw, 44), "METER MODE", MatchRules.MeterModeNames[rules.meterMode], rules.surge,
+            y += 42;
+            hover = RuleRow(new Rect(x, y, rw, 38), "METER MODE", MatchRules.MeterModeNames[rules.meterMode], rules.surge,
                             (d, wrap) => rules.meterMode = Step(rules.meterMode, d, 0, MatchRules.MeterModeNames.Length - 1, wrap),
-                            "What the Surge Meter's bars buy.\nCLASSIC (both bumpers): 1 bar amplifies a special, 2 break a combo, full is the CIRCUIT BREAKER.\nSUPERS (right trigger + A): 1 bar is SUPER 1, 2 bars SUPER 2, full the ULTIMATE.") ?? hover;
-            y += 50;
-            hover = RuleRow(new Rect(x, y, rw, 44), "LAUNCH RATE", rules.LaunchRate.ToString("0.0") + "x", true,
+                            "What the Surge Meter's bars buy.\nCLASSIC (both bumpers): 1 bar amplifies a special, full is the CIRCUIT BREAKER or a combo break.\nSUPERS (right trigger + A): 1 bar is SUPER 1, 2 bars SUPER 2, full the ULTIMATE.") ?? hover;
+            y += 42;
+            hover = RuleRow(new Rect(x, y, rw, 38), "LAUNCH RATE", rules.LaunchRate.ToString("0.0") + "x", true,
                             (d, wrap) => rules.launchTenths = Step(rules.launchTenths, d, MatchRules.MinLaunch, MatchRules.MaxLaunch, wrap),
                             "How far every hit sends fighters flying (1.0x: as normal). Higher: earlier KOs.") ?? hover;
-            y += 50;
-            hover = RuleRow(new Rect(x, y, rw, 44), "MOVEMENT", rules.MovementName, true,
-                            (d, wrap) => rules.movement = Step(rules.movement, d, 0, Sim.MovementFeel.Presets.Count - 1, wrap),
-                            "How everyone moves and hits. SNAP: jumps leap off the floor, hang, then drop; a short hop is a quick tap of jump." + "\n" + "FLOW: more steering in the air. FAST: quicker still. CLASSIC: the old, floatier feel. HALFWAY: in between.") ?? hover;
-            y += 54;
+            y += 42;
+            hover = RuleRow(new Rect(x, y, rw, 38), "HAZARDS", rules.hazards ? "ON" : "OFF", true, (d, wrap) => rules.hazards = !rules.hazards,
+                            "Every so often the stage strikes: a drone, a falling crate, a wave. A warning always comes first.") ?? hover;
+            y += 42;
+            hover = RuleRow(new Rect(x, y, rw, 38), "ITEMS", MatchRules.ItemNames[rules.items], true, (d, wrap) => rules.items = Step(rules.items, d, 0, MatchRules.ItemNames.Length - 1, wrap),
+                            "Things drop in to eat, wear or throw. Attack picks one up and throws it, Grab puts it down.") ?? hover;
+            y += 46;
             GUI.Label(new Rect(x, y, rw, r.yMax - y - 8), hover ?? "Point at a rule to see what it does. Changes are kept, and the next match plays by them.", rulesHelp);
             Hints(r.yMax + 14, w / 2, ("A", "Change"), ("◄ ►", "Change"), ("D-PAD", "Move"), ("B", "Back"));
         }
@@ -191,8 +193,8 @@ namespace BrawlCircuit
             const float valueW = 220;
             var left = new Rect(row.xMax - valueW - 8, row.y, 36, row.height);
             var right = new Rect(row.xMax - 44, row.y, 36, row.height);
-            if (GUI.Button(left, "", flat)) { change(-1, false); UiClick(); }
-            if (GUI.Button(right, "", flat)) { change(1, false); UiClick(); }
+            if (GUI.Button(left, "", flat)) { change(-1, false); HubSfx("slide", 0.7f); }
+            if (GUI.Button(right, "", flat)) { change(1, false); HubSfx("slide", 0.7f); }
             if (NavButton(row, "", button)) change(1, true);
             bool hot = row.Contains(e.mousePosition) || (navShown && navFocus.HasValue && SameRect(navFocus.Value, row));
             var dim = new Color(0.5f, 0.55f, 0.66f);

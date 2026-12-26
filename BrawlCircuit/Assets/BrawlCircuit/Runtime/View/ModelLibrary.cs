@@ -110,9 +110,13 @@ namespace BrawlCircuit.View
         // Stark this profile's): their part skins both put on his model
         public string skinProfile2;
 
+        // A copy made of static (Story): any fighter, in no palette of theirs; never on the select screen.
+        public const int CopySkin = 98;
+        static readonly SkinProfile Copy = new SkinProfile { name = "Static", table = SkinTable.Static, swatch = new Color(0.62f, 0.30f, 1f) };
+
         // Which skin altIndex picks (null: its own look).
         // (altIndex's hundreds: the pick from skinProfile2's skins, Iron Man's Tony)
-        public SkinProfile SkinAt(int altIndex) => altIndex % 100 > 0 && skins.Count > 0 ? skins[(altIndex % 100 - 1) % skins.Count] : null;
+        public SkinProfile SkinAt(int altIndex) => altIndex == CopySkin ? Copy : altIndex % 100 > 0 && skins.Count > 0 ? skins[(altIndex % 100 - 1) % skins.Count] : null;
         public string SkinName(int altIndex) => SkinAt(altIndex)?.name ?? skinDefault;
     }
 
@@ -139,6 +143,9 @@ namespace BrawlCircuit.View
         // A palette skin (the looks pack's alt colours): the same model with another base-colour map, texture (under
         // StreamingAssets, "textures/darwin/cobalt.jpg") put on the materials whose names start with material
         public string texture, material;
+        // ...or with a table that repaints its own colours (SkinTable: "models/palettes/darwin-frostbite.png"); gold: shining like metal
+        public string table;
+        public bool gold;
     }
 
     // A model's "stow": its always-held item (attach) put on its back for the moves that say so (MoveDef.stow). On `bone` (the
@@ -323,7 +330,7 @@ namespace BrawlCircuit.View
                 foreach (var sk in Json.Arr(kv.Value, "skins") ?? new List<object>())
                 {
                     var skin = new SkinProfile { name = Json.Str(sk, "name"), file = Json.Str(sk, "file"), call = Json.Str(sk, "call"), parts = Json.Str(sk, "parts"), fit = (float)Json.Num(sk, "fit", 0),
-                                              texture = Json.Str(sk, "texture"), material = Json.Str(sk, "material") };
+                                              texture = Json.Str(sk, "texture"), material = Json.Str(sk, "material"), table = Json.Str(sk, "table"), gold = Json.Bool(sk, "gold") };
                     var sw = Json.Arr(sk, "swatch");
                     if (sw != null) skin.swatch = new Color((float)(double)sw[0], (float)(double)sw[1], (float)(double)sw[2], 1);
                     foreach (var c in Json.Obj(sk, "colors") ?? new Dictionary<string, object>())
@@ -391,6 +398,43 @@ namespace BrawlCircuit.View
         // Paths in models.json are web paths ("assets/models/x.glb").
         static string Resolve(string webPath) => Path.Combine(root, "models", webPath.Replace("assets/models/", ""));
         public static string FilePath(string webPath) => webPath == null ? null : Resolve(webPath); // (ClipLibrary reads clip names off the files)
+
+        // Character `id`'s model read ahead, off the main thread, if it isn't in memory yet (GlbLoader.Prepare).
+        public static void Ahead(string id)
+        {
+            if (!Sim.GameData.Characters.TryGetValue(id, out var def) || !Profiles.TryGetValue(def.modelProfile ?? "", out var p) || p.file == null) return;
+            if (!cache.ContainsKey(p.file) && File.Exists(Resolve(p.file))) GlbLoader.Prepare(Resolve(p.file));
+        }
+
+        // The models character `id` is made of, for reading ahead (GameLoop.Loading.cs): itself, its clips' model, what it wears.
+        public static void Files(string id, List<(string, bool, System.Action)> into)
+        {
+            if (!Sim.GameData.Characters.TryGetValue(id ?? "", out var def) || !Profiles.TryGetValue(def.modelProfile ?? "", out var p)) return;
+            File_(p.file, into);
+            if (p.rig != null && Rigs.TryGetValue(p.rig, out var rig)) File_(rig.anims, into);
+            foreach (var (file, _) in p.attach) File_(file, into);
+            foreach (var m in p.morphs.Values) File_(m, into);
+        }
+
+        // ...and the props its moves put in its hands (FighterView.AddMoveProps).
+        public static void Props(string id, List<(string, bool, System.Action)> into)
+        {
+            if (!Sim.GameData.Characters.TryGetValue(id ?? "", out var def)) return;
+            void Prop(string name) { if (!string.IsNullOrEmpty(name)) File_("assets/models/props/" + name + ".glb", into); }
+            foreach (var mv in def.moves.Values)
+            {
+                Prop(mv.prop);
+                Prop(mv.prop2);
+                Prop(mv.swapIfItem);
+                if (mv.propChoice != null) foreach (var pc in mv.propChoice) Prop(pc);
+            }
+            if (def.gauntlets != null) { Prop("gauntlet_r"); Prop("gauntlet_l"); }
+        }
+
+        public static void File_(string webPath, List<(string, bool, System.Action)> into)
+        {
+            if (webPath != null && !cache.ContainsKey(webPath)) into.Add((Resolve(webPath), false, () => Get(webPath)));
+        }
 
         public static GlbAsset Get(string webPath)
         {

@@ -134,7 +134,7 @@ namespace BrawlCircuit
             if (w == null || resultsT0 < 0) return false;
             float t = ResultsTime;
             var humans = new List<int>();
-            for (int i = 0; i < game.players.Count && i < page.Length; i++) if (game.players[i].control != "cpu") humans.Add(i);
+            for (int i = 0; i < game.players.Count && i < page.Length; i++) if (game.players[i].control != "cpu" && game.players[i].control != "net") humans.Add(i); // (online: each machine looks at its own)
             if (!PanelsUp)
             {
                 // the victory: A skips the cinematic to the final pose, then (holding there) goes on to the rankings

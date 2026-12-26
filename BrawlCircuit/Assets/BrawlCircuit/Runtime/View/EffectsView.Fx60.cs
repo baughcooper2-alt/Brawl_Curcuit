@@ -183,7 +183,7 @@ KitBurst("core", (float)f.x, (float)f.y + h * 0.55f, h * 0.9f, f.facing, false);
             foreach (var f in w.fighters)
             {
                 if (!f.IsActive) { cueLast.Remove(f.port); continue; }
-                var def = GameData.Character(f.charId);
+                var def = GameData.Character(f);
                 if (def == null) continue;
                 float h = def.height > 0 ? (float)def.height : 16, x = (float)f.x, y = (float)f.y;
                 bool flip = f.facing < 0;
@@ -274,7 +274,8 @@ KitBurst("core", (float)f.x, (float)f.y + h * 0.55f, h * 0.9f, f.facing, false);
         void GauntletGlow(Fighter f, string hand, float h)
         {
             var hp = bonePos?.Invoke(f.port, hand);
-            if (hp.HasValue) KeepLoop("gl:" + f.port + hand, "fx60:darwin/charged-punch-glow-loop", hp.Value.x, hp.Value.y, h * 0.55f, Color.white, false, -3.72f);
+            // (a soft light behind the hand, breathing: the gauntlet and his face stay in plain sight)
+            if (hp.HasValue) KeepFancy("gl:" + f.port + hand, VGlow, Vector4.zero, new Color(0.25f, 0.8f, 1f, 0.34f + 0.08f * Mathf.Sin((fxWorld?.frame ?? 0) * 0.14f)), new Vector3(hp.Value.x, hp.Value.y, 6), 0, Vector2.one * h * 0.62f);
         }
 
         // Where a cue goes, in the view's units.

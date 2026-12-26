@@ -1,8 +1,8 @@
 // =============================================================================
 // CpuController.cs - CPU opponent (port of src/ai/cpu.js). An INPUT DEVICE:
 // reads the world, never writes it, and produces an InputFrame. Uses its own
-// seeded RNG in the same call order as the JS version, so CPU matches are
-// deterministic and match the web prototype frame for frame.
+// seeded RNG, so CPU matches are deterministic. This half gets it back to the
+// stage, off the ledge and out of trouble; CpuBrain.cs is how it fights.
 // Level 0 = training dummy (stands still, but recovers when knocked off the stage), 1..9 = skill.
 // =============================================================================
 using System;
@@ -10,13 +10,13 @@ using System.Collections.Generic;
 
 namespace BrawlCircuit.Sim
 {
-    public class CpuController
+    public partial class CpuController
     {
         struct F
         {
-            public double lx, ly;
+            public double lx, ly, cx, cy; // (cx, cy: the right stick, an aerial that way without letting go of the drift)
             public int b;
-            public F(double lx = 0, double ly = 0, int b = 0) { this.lx = lx; this.ly = ly; this.b = b; }
+            public F(double lx = 0, double ly = 0, int b = 0, double cx = 0, double cy = 0) { this.lx = lx; this.ly = ly; this.b = b; this.cx = cx; this.cy = cy; }
         }
 
         public readonly int port;
@@ -39,7 +39,6 @@ namespace BrawlCircuit.Sim
         int behaviorClock;
         readonly SeededRng rng;
         List<F> queue = new List<F>();
-        int cooldown;
         int ledgeWait = -1;
         bool techDecided;
         FState? lastState;
@@ -121,6 +120,7 @@ namespace BrawlCircuit.Sim
                 queue = new List<F>();
                 return InputFrame.Make();
             }
+            Watch(w);
             if (me.state != lastState)
             {
                 if (me.state == FState.LEDGE_HANG || me.state == FState.LEDGE_CATCH)
@@ -131,31 +131,31 @@ namespace BrawlCircuit.Sim
                 {
                     queue = new List<F>();
                     techDecided = false;
-                    burstWanted = level >= 4 && rng.Chance(0.07 * (level - 3)); // (break out of this combo with 2 bars?)
+                    burstWanted = level >= 4 && me.percent >= 50 && rng.Chance(0.03 * (level - 3)); // (spend the whole meter to break out of this combo?)
                 }
                 if (me.state == FState.SPECIAL) ampWanted = level >= 3 && rng.Chance(0.1 * (level - 2)); // (amplify this special?)
                 lastState = me.state;
             }
             if (MeterTime(w, me)) return InputFrame.Make(0, 0, 0, 0, w.frame % 2 == 0 ? Btn.Amp | Btn.Grab : 0); // (both bumpers)
             if (BreakerTime(w, me)) return InputFrame.Make(0, 0, 0, 0, w.frame % 2 == 0 ? Btn.Amp | Btn.Grab : 0); // (both bumpers, a fresh press every other frame)
-            if (me.state == FState.SPECIAL && GameData.Character(me.charId).barrage?.hold == me.move) return AimBar(w, me); // Grudge's Dash Barrage
+            if (me.state == FState.SPECIAL && GameData.Character(me).barrage?.hold == me.move) return AimBar(w, me); // Grudge's Dash Barrage
             if (me.seaHold > 0) return InputFrame.Make(0, 0, 0, 0, rng.Chance(0.05 + level * 0.025) ? Btn.Jump : 0); // in the Kraken's sea: out of it
             if (w.krakenBy == me.port) return Slap(w, me);
             if (w.outageBy == me.port && Seek(w, me, out var seek)) return seek; // Freddy's Power Outage: off to find them
             var o = me.possessing >= 0 ? PossessDrive(w, me) : Decide(w, me);
-            return InputFrame.Make(o.lx, o.ly, 0, 0, o.b);
+            return InputFrame.Make(o.lx, o.ly, o.cx, o.cy, o.b);
         }
 
-        // The Surge Meter's bars (Meter.cs): 2 to break out of a combo it's caught in (decided as it's hit), 1 to amplify a
+        // The Surge Meter's bars (Meter.cs): all of them to break out of a combo it's caught in (decided as it's hit), 1 to amplify a
         // special it has just started (decided as it starts one), never the last of a full meter (that's for the Circuit Breaker).
         bool burstWanted, ampWanted;
         bool MeterTime(SimWorld w, Fighter me)
         {
-            if (!w.surge || w.SurgeReady(me)) return false;
+            if (!w.surge) return false;
             int bars = w.SurgeBars(me);
-            if (burstWanted && (me.state == FState.HITSTUN || me.state == FState.TUMBLE) && me.hitstun > 12 && bars >= 2) return true;
-            return ampWanted && me.state == FState.SPECIAL && me.stateFrame <= 6 && bars >= 1 && me.move != null
-                   && Meter.AmpOf(GameData.Character(me.charId), me.move) is string amp && GameData.Character(me.charId).Move(amp) != null;
+            if (burstWanted && (me.state == FState.HITSTUN || me.state == FState.TUMBLE) && me.hitstun > 12 && bars >= (int)Mech.BURST_BARS) return true;
+            return ampWanted && !w.SurgeReady(me) && me.state == FState.SPECIAL && me.stateFrame <= 6 && bars >= 1 && me.move != null
+                   && Meter.AmpOf(GameData.Character(me), me.move) is string amp && GameData.Character(me).Move(amp) != null;
         }
 
         // The Surge Meter full: unleash the Circuit Breaker (Surge.cs) once it's been full a moment (sooner the stronger the
@@ -167,7 +167,7 @@ namespace BrawlCircuit.Sim
             if (!w.SurgeReady(me) || !me.grounded || me.possessing >= 0) return false;
             int heldFor = w.SurgeOwner(me).surgeFull;
             if (heldFor < Math.Max(0, 10 - level) * 45) return false;
-            double reach = GameData.Character(me.charId).breaker?.reach ?? 0;
+            double reach = GameData.Character(me).breaker?.reach ?? 0;
             if (heldFor > 900) reach *= 1.6; // (full a long while: less fussy)
             foreach (var f in w.fighters)
             {
@@ -216,7 +216,7 @@ namespace BrawlCircuit.Sim
         // them (the weaker the CPU, the longer it dithers and the looser its aim).
         InputFrame AimBar(SimWorld w, Fighter me)
         {
-            var b = GameData.Character(me.charId).barrage;
+            var b = GameData.Character(me).barrage;
             var t = Actions.Nearest(w, me);
             if (t == null) return InputFrame.Neutral;
             double dx = t.x - me.x, dy = t.y - me.y;
@@ -233,7 +233,7 @@ namespace BrawlCircuit.Sim
         static F PossessDrive(SimWorld w, Fighter me)
         {
             var v = w.fighters[me.possessing];
-            var spec = GameData.Character(me.charId).possess;
+            var spec = GameData.Character(me).possess;
             bool floor = v.possessX1 > -1e9 && v.possessX2 < 1e9;
             int dir = floor ? (v.x >= (v.possessX1 + v.possessX2) / 2 ? 1 : -1) : me.facing;
             double edge = dir > 0 ? v.possessX2 : v.possessX1;
@@ -319,7 +319,7 @@ namespace BrawlCircuit.Sim
 
         F DummyDecide(SimWorld w, Fighter me)
         {
-            var def = GameData.Character(me.charId);
+            var def = GameData.Character(me);
             switch (me.state)
             {
                 case FState.HITSTUN:
@@ -437,27 +437,8 @@ namespace BrawlCircuit.Sim
         {
             var r = rng;
             int lvl = level;
-            var def = GameData.Character(me.charId);
+            var def = GameData.Character(me);
             var opp = PickOpponent(w, me);
-
-            // Punishing: the better CPUs catch an opponent stuck in the end of a missed attack, a landing, a broken
-            // shield or a rebound (dropping a plain walk or dash they'd queued up for it)
-            if (lvl >= 4 && opp != null && CanAct(me) && queue.TrueForAll(q => q.b == 0) && Punishable(opp) && r.Chance(0.08 * (lvl - 3)))
-            {
-                double pdx = opp.x - me.x, padx = Math.Abs(pdx);
-                double pdir = JsSign(pdx) != 0 ? JsSign(pdx) : me.facing;
-                if (Math.Abs(opp.y - me.y) < 12 && padx < 45)
-                {
-                    cooldown = Math.Max(1, 14 - lvl);
-                    queue = new List<F>();
-                    if (padx < 14 && pdir == me.facing)
-                        return opp.percent > 90 - lvl * 3 ? new F(pdir, 0, Btn.Attack | Btn.Special) : new F(0, 0, Btn.Grab);
-                    // too far, or facing away: dash in and dash attack
-                    queue = Repeat(new F(pdir, 0), Math.Min(8, (int)(padx / 6)));
-                    queue.Add(new F(pdir, 0, Btn.Attack));
-                    return new F(pdir, 0);
-                }
-            }
 
             if (queue.Count > 0 && me.state != FState.HITSTUN && me.state != FState.GRABBED) return Shift();
             queue = new List<F>();
@@ -468,7 +449,7 @@ namespace BrawlCircuit.Sim
                 case FState.ELIMINATED:
                     return new F();
                 case FState.RESPAWN:
-                    return me.stateFrame > 40 + r.Int(0, 60) ? new F(0, 0, Btn.Jump) : new F();
+                    return me.stateFrame > Mech.RESPAWN_MIN_WAIT + r.Int(2, 60) ? new F(0, 0, Btn.Jump) : new F();
                 case FState.GRABBED:
                     if (r.Chance(0.1 + lvl * 0.08)) return new F(r.Chance(0.5) ? 1 : -1, 0, Btn.Attack);
                     return new F();
@@ -512,36 +493,9 @@ namespace BrawlCircuit.Sim
                 }
             }
 
-            if (IsOffstage(w, me) && !me.grounded) return Recover(w, me, def);
+            if (IsOffstage(w, me) && !me.grounded && !StayOut(w, me, opp, def)) return Recover(w, me, def);
             if (opp == null) return new F();
-
-            if (cooldown > 0)
-            {
-                cooldown--;
-                return IdleDrift(w, me, opp);
-            }
-
-            double dx = opp.x - me.x, dy = opp.y - me.y, adx = Math.Abs(dx);
-            bool oppAttacking = (opp.state == FState.ATTACK || opp.state == FState.AIR_ATTACK || opp.state == FState.SPECIAL) && opp.stateFrame < 10;
-            if (me.grounded && oppAttacking && adx < 30 && Math.Abs(dy) < 25 && r.Chance(0.04 * lvl))
-            {
-                int hold = r.Int(8, 20);
-                if (r.Chance(0.3))
-                {
-                    queue = new List<F> { new F(0, 0, Btn.Shield), new F(0, -1, Btn.Shield) };
-                    queue.AddRange(Repeat(new F(), 20));
-                }
-                else
-                {
-                    queue = Repeat(new F(0, 0, Btn.Shield), hold);
-                    if (r.Chance(0.5)) queue.AddRange(new[] { new F(0, 0, Btn.Shield | Btn.Grab), new F() });
-                    else queue.AddRange(new[] { new F(0, 0, Btn.Jump), new F(0, 0, Btn.Jump), new F(), new F(), new F(0, 0, Btn.Attack) });
-                }
-                return Shift();
-            }
-
-            cooldown = Math.Max(1, r.Int(14 - lvl, 30 - lvl * 2));
-            return NeutralGame(w, me, opp, def);
+            return Fight(w, me, opp, def); // (CpuBrain.cs)
         }
 
         // Grounded and free to start something (what NeutralGame acts from).
@@ -561,7 +515,7 @@ namespace BrawlCircuit.Sim
             if (opp.state == FState.LANDING) return opp.stateFrame < 4;
             if ((opp.state == FState.ATTACK || opp.state == FState.SPECIAL) && opp.move != null && !opp.charging)
             {
-                var m = GameData.Character(opp.charId).Move(opp.move);
+                var m = GameData.Character(opp).Move(opp.move);
                 if (m == null || m.hitboxes.Count == 0 || m.total <= 0) return false;
                 int lastHit = 0;
                 foreach (var hb in m.hitboxes) lastHit = Math.Max(lastHit, hb.end);
@@ -683,150 +637,6 @@ namespace BrawlCircuit.Sim
                 if (!me.usedAir.Contains("sspecial") && below > 10 && dist > 45 && rng.Chance(0.3)) return new F(toward, 0, Btn.Special);
             }
             return new F(toward, 0);
-        }
-
-        static F IdleDrift(SimWorld w, Fighter me, Fighter opp)
-        {
-            if (me.state == FState.RUN || me.state == FState.DASH || me.state == FState.WALK)
-            {
-                Bounds(w, out double l, out double r, out double t);
-                if (me.x < l + 12 || me.x > r - 12) return new F(-JsSign(me.x), 0);
-                return new F(me.facing, 0);
-            }
-            if (!me.grounded && me.state == FState.AIR) return new F(JsSign(opp.x - me.x) * 0.6, 0);
-            return new F();
-        }
-
-        F NeutralGame(SimWorld w, Fighter me, Fighter opp, CharacterDef def)
-        {
-            var r = rng;
-            int lvl = level;
-            double dx = opp.x - me.x, dy = opp.y - me.y, adx = Math.Abs(dx);
-            double dir = JsSign(dx) != 0 ? JsSign(dx) : me.facing;
-            Bounds(w, out double bl, out double br, out double bt);
-            bool oppOff = IsOffstage(w, opp);
-
-            if (!me.grounded)
-            {
-                if (adx < 20 && Math.Abs(dy) < 18 && me.state == FState.AIR)
-                {
-                    if (dy > 8) return new F(0, 1, Btn.Attack);
-                    if (dy < -8) return new F(0, -1, Btn.Attack);
-                    return new F(dir == me.facing ? dir : -me.facing, 0, Btn.Attack);
-                }
-                return new F(dir * 0.8, 0);
-            }
-
-            var s = me.state;
-            if (!(s == FState.IDLE || s == FState.WALK || s == FState.DASH || s == FState.RUN || s == FState.CROUCH || s == FState.SKID ||
-                  s == FState.TURN || s == FState.LANDING)) return new F();
-
-            // Baymax low on battery, with room to spare: he holds his recharge (it stops once he's full)
-            var nsp = def.Move("nspecial");
-            bool recharge = nsp != null && nsp.rechargeFrom >= 0;
-            if (recharge && def.battery != null && me.battery < def.battery.max * 0.3 && (adx > 90 || oppOff))
-            {
-                queue = Repeat(new F(0, 0, Btn.Special), 60);
-                return new F(0, 0, Btn.Special);
-            }
-
-            if (oppOff)
-            {
-                double edgeX = dx > 0 ? br - 12 : bl + 12;
-                if (Math.Abs(edgeX - me.x) > 6) return new F(JsSign(edgeX - me.x), 0);
-                if (adx < 32 && opp.y > bt - 20 && r.Chance(0.05 * lvl))
-                {
-                    queue = new List<F> { new F(0, 0, Btn.Jump | Btn.Attack), new F(dir, 0), new F(dir, 0), new F(dir, 0) };
-                    return new F(dir, 0, Btn.Jump | Btn.Attack);
-                }
-                return new F();
-            }
-
-            if ((me.x < bl + 10 && dir < 0) || (me.x > br - 10 && dir > 0))
-            {
-                if (adx > 20) return new F(-dir, 0);
-            }
-
-            if (adx < 14 && dy > 12 && dy < 40)
-            {
-                if (r.Chance(0.5)) return new F(0, 1, Btn.Attack | Btn.Special);
-                // a full jump (jump held on the way up) into an up air
-                queue = Repeat(new F(0, 0, Btn.Jump), 9);
-                queue.Add(new F(0, 1, Btn.Jump | Btn.Attack));
-                return Shift();
-            }
-
-            if ((opp.state == FState.KNOCKDOWN || opp.state == FState.DOWN_WAIT) && adx < 20)
-            {
-                if (adx > 10) return new F(dir, 0);
-                return new F(0, -0.6, Btn.Attack);
-            }
-
-            if (adx < 13 && Math.Abs(dy) < 10)
-            {
-                if (dir != me.facing) return new F(dir * 0.5, 0);
-                int c = r.Int(0, 9);
-                bool killPercent = opp.percent > 90 - lvl * 3;
-                if (killPercent && c < 4) return new F(dir, 0, Btn.Attack | Btn.Special);
-                if (c < 2) return new F(0, 0, Btn.Grab);
-                if (c < 4)
-                {
-                    queue = new List<F> { new F(), new F(0, 0, Btn.Attack), new F(), new F(0, 0, Btn.Attack), new F(), new F(), new F(0, 0, Btn.Attack) };
-                    return new F(0, 0, Btn.Attack);
-                }
-                if (c < 5) return new F(0, -0.6, Btn.Attack);
-                if (c < 6) return new F(0, 0.6, Btn.Attack);
-                if (c < 7) return new F(dir * 0.6, 0, Btn.Attack);
-                if (c < 8) return new F(0, -1, Btn.Attack | Btn.Special);
-                queue = Repeat(new F(0, 0, Btn.Shield), r.Int(6, 16));
-                return Shift();
-            }
-
-            if (adx < 45)
-            {
-                int c = r.Int(0, 9);
-                if (def.recon != null && def.recon.pose == "hands" && adx > 40 && r.Chance(me.recon ? 0.07 : 0.22)) return new F(0, -1, Btn.Special); // (Koko, with room to: his other stance)
-                if (c < 3)
-                {
-                    queue = new List<F> { new F(dir, 0), new F(dir, 0), new F(dir, 0), new F(dir, 0), new F(dir, 0), new F(dir, 0, Btn.Attack) };
-                    queue.AddRange(Repeat(new F(dir, 0), 14));
-                    queue.Add(new F(0, -1));
-                    return new F(dir, 0, Btn.Jump);
-                }
-                if (c < 5)
-                {
-                    var q = Repeat(new F(dir, 0), r.Int(3, 8));
-                    q.Add(r.Chance(0.5) ? new F(dir, 0, Btn.Attack) : new F(dir, 0, Btn.Grab));
-                    queue = q;
-                    return new F(dir, 0);
-                }
-                if (c < 6)
-                {
-                    queue = Repeat(new F(-dir, 0), 4);
-                    queue.AddRange(Repeat(new F(dir, 0), 4));
-                    queue.Add(new F());
-                    return new F(dir, 0);
-                }
-                if (c < 7 && nsp != null && !recharge) return new F(dir == me.facing ? 0 : dir * 0.3, 0, Btn.Special);
-                if (c < 8)
-                {
-                    queue = Repeat(new F(dir, 0, Btn.Jump), 12); // held: a full jump in
-                    queue.AddRange(Repeat(new F(dir, 0), 8));
-                    queue.Add(new F(dir, 0, Btn.Attack));
-                    queue.AddRange(Repeat(new F(dir, 0), 10));
-                    return new F(dir, 0, Btn.Jump);
-                }
-                return new F(dir * 0.5, 0);
-            }
-
-            if (def.recon != null && def.recon.pose == "hands" && r.Chance(me.recon ? 0.08 : 0.3)) return new F(0, -1, Btn.Special);
-            if (nsp != null && def.projectiles.Count > 0 && r.Chance(0.25))
-            {
-                if (dir != me.facing) return new F(dir * 0.5, 0);
-                return recharge ? new F(dir, 0, Btn.Special) : new F(0, 0, Btn.Special); // (Baymax: his rocket fist, his side special)
-            }
-            queue = Repeat(new F(dir, 0), r.Int(8, 20));
-            return new F(dir, 0);
         }
     }
 }

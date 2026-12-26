@@ -64,6 +64,7 @@ namespace BrawlCircuit
             pickBack = back;
             if (pick == null || !SameRoster(pick, roster)) pick = new PickFlow(roster);
             while (pick.Count > 2) pick.Remove(pick.Count - 1);
+            pickPartner = 0;
             pick.Reset();
             pick.Drop(1);
             for (int s = 0; s < pickSkin.Length; s++) { pickSkin[s] = -1; tagMenus[s].open = false; }
@@ -137,6 +138,7 @@ namespace BrawlCircuit
             if (clicked && pick.AllReady && !pickTraining) { OpenPickRules(); return false; }
             if (TagClaimPad()) return false;
             if (PickSeatsPressed()) return false;
+            if (PickTeamsPressed()) return false;
             PickLevelPressed();
             for (int h = 0; h < pick.Count; h++)
             {
@@ -297,8 +299,8 @@ namespace BrawlCircuit
             }
             else if (pick.AllReady && dir.y != 0 && dir.x == 0)
             {
-                // UP / DOWN: the stage's form, BATTLEFIELD (its three platforms) or FLAT (the main deck alone)
-                game.stageFlat = !game.stageFlat;
+                // UP / DOWN: the stage's layout (Sim StageLayouts)
+                game.stageLayout = StageLayouts.Next(LayoutStage, game.stageLayout, dir.y > 0 ? 1 : -1);
                 game.SaveSetup();
                 HubSfx("pick_move", 0.5f);
                 dir = Vector2Int.zero;
@@ -314,6 +316,7 @@ namespace BrawlCircuit
                     // the VS screen first (not for training, nor without its art): the match starts when it's done
                     if (pickTraining || Kit("backgrounds/loading.png") == null) return true;
                     vsAt = Time.unscaledTime;
+                    game.ReadAhead(); // (the match's models, while this plays)
                     HubSfx("menu_select");
                     game.Announce("enter_circuit"); // "Enter the Circuit!" over the VS screen
                     return false;
@@ -357,12 +360,13 @@ namespace BrawlCircuit
             for (int s = 0; s < pick.Count; s++)
             {
                 bool cpu = pick.seats[s].cpu;
-                game.players.Add(new PlayerSetup { charId = pick.seats[s].pick, control = cpu ? "cpu" : Control(hands[s]), team = s,
+                game.players.Add(new PlayerSetup { charId = pick.seats[s].pick, control = cpu ? "cpu" : Control(hands[s]), team = PickTeam(s),
                                                    cpuLevel = pickTraining ? 0 : PickLevels[s], tag = cpu ? "" : PickTag(s), preset = cpu ? "" : PickTag(s), skin = PickAlt(s) });
             }
             game.stageId = st[pickStage % st.Count];
             game.stageBf = false;
-            game.teamBattle = false;
+            game.teamBattle = PickTeams;
+            game.run = null;
             game.training = pickTraining;
             game.devMode = false;
             game.showDebug = false;
@@ -405,7 +409,9 @@ namespace BrawlCircuit
             if (prof == null || pick.seats[seat].ready) return;
             int kinds = prof.skins.Count + 1;
             int cur = pickSkin[seat] < 0 ? CustomAlt(PickShown(seat)) : pickSkin[seat];
-            pickSkin[seat] = (cur % kinds + dir + kinds) % kinds;
+            cur %= kinds;
+            for (int k = 0; k < kinds; k++) { cur = (cur + dir + kinds) % kinds; if (LookOpen(PickShown(seat), cur)) break; } // (past the ones not earned yet)
+            pickSkin[seat] = cur;
             HubSfx("pick_move", 0.55f);
         }
 
@@ -493,8 +499,8 @@ namespace BrawlCircuit
             bool overForm = hubMouse && form.Contains(ev2.mousePosition);
             Slant(Grow(form, 2), CardLean, overForm ? LAmber : A(LCyan, 0.6f));
             Slant(form, CardLean, Hex("#0E2C54"));
-            HTex(new Rect(form.x + 18, form.center.y - 14, 28, 28), Bc("Icons/sort.png"), LCyan, ScaleMode.ScaleToFit);
-            FitText(new Rect(form.x + 56, form.y, form.width - 76, form.height), game.stageFlat ? "FLAT" : "BATTLEFIELD", 32, Color.white, TextAnchor.MiddleLeft);
+            LayoutMark(new Rect(form.x + 16, form.y + 8, 56, form.height - 16), StageLayouts.Played(id, game.stageLayout), LCyan);
+            FitText(new Rect(form.x + 82, form.y, form.width - 98, form.height), StageLayouts.Name(StageLayouts.Played(id, game.stageLayout)), 32, Color.white, TextAnchor.MiddleLeft);
             var fight = new Rect(foot.x + foot.width * 0.6f, foot.y, foot.width * 0.4f, foot.height);
             bool overFight = hubMouse && fight.Contains(ev2.mousePosition);
             float beat = LCalm ? 1 : 1 + 0.025f * Mathf.Sin(Time.unscaledTime * 5);
@@ -507,7 +513,27 @@ namespace BrawlCircuit
             if (ev2.type != EventType.MouseDown || ev2.button != 0) return;
             if (!pickTraining && rulesR.Contains(ev2.mousePosition)) { pickRulesClick = true; ev2.Use(); }
             else if (fight.Contains(ev2.mousePosition)) { pickFightClick = true; ev2.Use(); }
-            else if (form.Contains(ev2.mousePosition)) { game.stageFlat = !game.stageFlat; game.SaveSetup(); HubSfx("pick_move", 0.5f); ev2.Use(); }
+            else if (form.Contains(ev2.mousePosition)) { game.stageLayout = StageLayouts.Next(LayoutStage, game.stageLayout, 1); game.SaveSetup(); HubSfx("pick_move", 0.5f); ev2.Use(); }
+        }
+
+        // The stage whose layout is being picked (none under the cursor: whichever; the layouts run in the same order for all).
+        string LayoutStage { get { var st = QuickStages(pickTraining); return st.Count > 0 ? st[Mathf.Clamp(pickStage, 0, st.Count - 1)] : game.stageId; } }
+
+        // A layout drawn small: its deck and platforms where they are, the ones that move with a tick each way they go.
+        readonly Dictionary<string, StageDef> layoutMarks = new Dictionary<string, StageDef>();
+        void LayoutMark(Rect r, string layout, Color c)
+        {
+            if (!layoutMarks.TryGetValue(layout, out var st)) layoutMarks[layout] = st = StageLayouts.Apply(GameData.Stage("arena_v2"), layout);
+            float k = r.width / 210f, x0 = r.center.x, y0 = r.yMax - 4;
+            void Bar(Surface s, float t, Color col, float dx, float dy) => HTex(new Rect(x0 + ((float)s.x1 + dx) * k, y0 - ((float)s.y + dy) * k * 0.95f, (float)(s.x2 - s.x1) * k, t), Tex(Color.white), col);
+            foreach (var s in st.surfaces) if (s.solid) Bar(s, 4, c, 0, 0);
+            for (int i = 0; i < st.platforms.Count; i++)
+            {
+                var l = st.lifts?.Find(q => q.platform == i);
+                float at = l == null ? 0 : LCalm ? 0 : (float)l.At((int)(Time.unscaledTime * 180));
+                if (l != null) Bar(st.platforms[i], 3, A(c, 0.35f), (float)l.dx, (float)l.dy);
+                Bar(st.platforms[i], 3, Color.white, l == null ? 0 : (float)l.dx * at, l == null ? 0 : (float)l.dy * at);
+            }
         }
 
         void Border(Rect r, Color c, float t)

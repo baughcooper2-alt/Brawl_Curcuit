@@ -63,7 +63,7 @@ pay for themselves, for example by simplifying the crowd.
 
 - **SNAP movement, the new default.** Full jumps cover about 55% of their height in the first 4 frames, then hang and
   drop. Double jumps are about as high as a full jump for most of the roster (Echo's is lower on purpose, he glides).
-  Air steering is weaker than FLOW, which stays in RULES > MOVEMENT. 30 computer matches on each: SNAP 126 s a
+  Air steering is weaker than FLOW, which was a choice in RULES > MOVEMENT until 2026-12-25 (now everyone plays SNAP). 30 computer matches on each: SNAP 126 s a
   match, 133 knockouts, 2 falls without a hit; FLOW 142 s, 138 knockouts, 0 falls.
 - **Knockout splash** in two parts, one behind the stage and one in front, with light rings that pass both sides.
 - **The barrier.** A hexagon wall lights up as someone flies toward the edge, and shatters when they cross it.

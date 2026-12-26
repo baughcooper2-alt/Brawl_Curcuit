@@ -10,7 +10,7 @@
 //     as soon as a controller or a key is used.
 //   * Sounds (synthesised by tools/ui/hub_assets.py, StreamingAssets/sounds/ui): a glassy blip to move and a rising
 //     chime to select on the main menu and its pages; wooden pops on the character select.
-//   * F1 opens QUICK PLAY (the testing panel); F1 there comes back here.
+//   * F1 opens QUICK PLAY (the testing panel, not named on screen); F1 there comes back here.
 // The pages are GameUI.HubPages.cs; the match's broadcast HUD is GameUI.HubHud.cs; the stats are kept here.
 // =============================================================================
 using System;
@@ -167,6 +167,7 @@ namespace BrawlCircuit
         struct HubSpot { public string id; public Rect r; public bool side; }
         readonly List<HubSpot> hubSpots = new List<HubSpot>(); // the boxes the last repaint drew (input moves between them)
         readonly Dictionary<Screen, string> hubMem = new Dictionary<Screen, string>();
+        bool hubModal; // a card is up over the page: only its own buttons (their ids start "modal")
         string hubFocus, hubPress, hubHover, hubSideId, hubPressedId;
         int hubSide, hubTickFrame = -10;
         float hubPressedAt = -9;
@@ -180,6 +181,7 @@ namespace BrawlCircuit
         {
             var e = Event.current;
             if (e.type != EventType.Repaint) return false;
+            if (hubModal && !id.StartsWith("modal")) return false;
             hubSpots.Add(new HubSpot { id = id, r = r, side = side });
             if (hubMouse && r.Contains(e.mousePosition))
             {
@@ -208,7 +210,7 @@ namespace BrawlCircuit
             foreach (var d in Controllers.Pads())
             {
                 var m = Controllers.PollMenu(d);
-                if (m.confirm || m.back || m.start || m.stick.sqrMagnitude > 0.4f) hubLastInput = 1;
+                if (m.confirm || m.back || m.start || m.stick.sqrMagnitude > 0.4f) { hubLastInput = 1; hintPad = d; }
             }
         }
         static bool IsNavId(string id) => id != null && id.StartsWith("nav");
@@ -258,11 +260,18 @@ namespace BrawlCircuit
         {
             switch (screen)
             {
+                case Screen.HubMain when hubModal: LessonAnswered(); HubSfx("menu_back", 0.6f); return;
                 case Screen.HubMain: return; // (the main menu is the top)
                 case Screen.HubSettings when hubFocus == null || !hubFocus.StartsWith("tab"):
                     hubFocus = "tab" + hubTab; // (B in the settings panel: back to its tab first)
                     HubSfx("menu_back", 0.6f);
                     return;
+                case Screen.HubStats when RepCard: CloseReplayCard(); HubSfx("menu_back", 0.6f); return;
+                case Screen.HubArcade when ArcBack(): return;
+                case Screen.HubOnline when OnlineBackStep(): HubSfx("menu_back", 0.6f); return;
+                case Screen.HubStory when StoryBack(): return;
+                case Screen.HubStory: HubGo(Screen.HubPlay, -1); break;
+                case Screen.HubArcade: case Screen.HubHomeRun: HubGo(Screen.HubTraining, -1); break;
                 case Screen.HubControls: ControlsBack(); HubSfx("menu_back", 0.6f); return;
                 case Screen.HubPick when pickRules: ClosePickRules(); HubSfx("menu_back", 0.6f); return;
                 case Screen.HubPick: HubGo(pickBack, -1); break;
@@ -289,6 +298,7 @@ namespace BrawlCircuit
             HubPedestals();
             if (screen == Screen.HubPick && !pickRules) return TickPick(); // (its rules, open, work as a page does)
             if (screen == Screen.HubControls && mapName.typing) { TickRename(); return false; } // (letters are for the name)
+            if (screen == Screen.HubOnline && netTyped != Typed.Nothing) { TickOnlineTyping(); return false; }
 
             var (dir, confirm, back) = MenuInputAll();
             if (dir != Vector2Int.zero || confirm || back) hubMouse = false;
@@ -341,7 +351,7 @@ namespace BrawlCircuit
         }
 
         // Leaving the hub screens (a match, QUICK PLAY): the 3D pedestals go.
-        void HubLeave()
+        internal void HubLeave()
         {
             pedestals?.Destroy();
             pedestals = null;
@@ -426,7 +436,7 @@ namespace BrawlCircuit
         // The fighter beside a page's column: STATS' most played one, else home's.
         void DrawPageFighter()
         {
-            string who = screen == Screen.HubStats && statsTop != null ? statsTop : HomeFighter();
+            string who = screen == Screen.HubStats && statsTop != null ? statsTop : OnlineRoom ? OnlineTeam()[0] : screen == Screen.HubArcade || screen == Screen.HubHomeRun ? ModeFighter() : HomeFighter();
             if (who == null) return;
             LPreview(3, who, 1, new Rect(40, 240, 660, 800), 0);
             LFidget(3, who);
@@ -454,6 +464,7 @@ namespace BrawlCircuit
                 else GUI.DrawTexture(new Rect(0, 0, UnityEngine.Screen.width, UnityEngine.Screen.height), Tex(HNavy));
             }
             HubCanvas();
+            hubModal = LessonOffer || ArcPanel || StoryLost || RepCard || OnlineModal;
             // the screen change: the page slides the last HubSlideX px in (eased out) while the stadium over it fades away
             float u = Mathf.Clamp01((Time.unscaledTime - hubGoT) / HubSlide);
             float ease = 1 - (1 - u) * (1 - u) * (1 - u);
@@ -468,10 +479,13 @@ namespace BrawlCircuit
                 case Screen.HubSettings: DrawHubSettings(); break;
                 case Screen.HubStats: DrawHubStats(); break;
                 case Screen.HubTraining: DrawHubTraining(); break;
+                case Screen.HubArcade: DrawHubArcade(); break;
+                case Screen.HubHomeRun: DrawHubHomeRun(); break;
+                case Screen.HubStory: DrawHubStory(); break;
                 case Screen.HubControls: DrawHubControls(); break;
                 case Screen.HubPick: DrawPick(); break;
             }
-            if (menuWorld != null && !(hubTitle && screen == Screen.HubMain) && WorldShot() == View.MenuWorld.Shot.Page && screen != Screen.HubControls) DrawPageFighter();
+            if (menuWorld != null && !(hubTitle && screen == Screen.HubMain) && WorldShot() == View.MenuWorld.Shot.Page && screen != Screen.HubControls && !ArcFull) DrawPageFighter();
             GUI.matrix = canvas;
             if (u < 1 && e.type == EventType.Repaint && menuWorld == null)
             {
@@ -486,6 +500,8 @@ namespace BrawlCircuit
                 GUI.matrix = canvas;
             }
             if (!(hubTitle && screen == Screen.HubMain) && !(screen == Screen.HubPick && vsAt >= 0)) HubChrome(); // (nothing over the VS screen)
+            if (RepCard) DrawReplayCard(); // (GameUI.Replays.cs)
+            if (LessonOffer) DrawLessonOffer(); // (GameUI.Lesson.cs)
             BcDrawBursts(); // (the asset pack's press bursts and ring pulses, over everything)
             bool typing = screen == Screen.HubControls && (mapName.typing || remapDevice != null); // (the box it came from is back after)
             if (e.type == EventType.Repaint && !typing && hubSpots.Count > 0 && !hubSpots.Exists(s => s.id == hubFocus))
@@ -501,28 +517,28 @@ namespace BrawlCircuit
         {
             { Screen.HubMain, "MAIN MENU" }, { Screen.HubPlay, "MAIN MENU / PLAY" }, { Screen.HubOnline, "MAIN MENU / ONLINE" },
             { Screen.HubCustom, "MAIN MENU / CUSTOMIZE" }, { Screen.HubSettings, "MAIN MENU / SETTINGS" }, { Screen.HubStats, "MAIN MENU / STATS" },
-            { Screen.HubTraining, "MAIN MENU / TRAINING" }, { Screen.HubControls, "MAIN MENU / SETTINGS / BUTTON MAPPING" }, { Screen.HubPick, "CHARACTER SELECT" },
+            { Screen.HubTraining, "MAIN MENU / GAME MODES" }, { Screen.HubArcade, "MAIN MENU / GAME MODES / ARCADE" }, { Screen.HubHomeRun, "MAIN MENU / GAME MODES / HOME-RUN" }, { Screen.HubStory, "MAIN MENU / PLAY / STORY" }, { Screen.HubControls, "MAIN MENU / SETTINGS / BUTTON MAPPING" }, { Screen.HubPick, "CHARACTER SELECT" },
         };
 
         // The header plate (where you are), the logo, the player chip, and the footer's button prompts.
         void HubChrome()
         {
             // the lobby's header: the logo, the top nav and the player chip; SELECT FIGHTER on the character select
-            if (screen == Screen.HubPick) LPickHeader(); else LNav(); // (GameUI.Lobby.cs)
+            if (screen == Screen.HubPick) LPickHeader(); else if (!ArcFull && !OnlineRoom) LNav(); // (GameUI.Lobby.cs)
 
             var foot = new Rect(0, HH - 100, 1024, 100);
             KitDraw(foot, "footer-left");
             bool pads = UsePadGlyphs;
             float x = 56, y = foot.y + 24;
             bool onPick = screen == Screen.HubPick && !pickRules;
-            x = HubPrompt(x, y, "prompt-a", pads ? null : "ENTER", onPick ? "CONFIRM" : "SELECT");
-            if (screen != Screen.HubMain) x = HubPrompt(x + 30, y, "prompt-b", pads ? null : "ESC", onPick ? "CANCEL" : "BACK");
+            x = HubPrompt(x, y, "a", pads ? null : "ENTER", talk != null ? "NEXT" : onPick ? "CONFIRM" : "SELECT");
+            if (screen != Screen.HubMain) x = HubPrompt(x + 30, y, "b", pads ? null : "ESC", talk != null ? "SKIP" : onPick ? "CANCEL" : "BACK");
             if (screen == Screen.HubCustom)
             {
                 HTex(new Rect(x + 24, y + 2, 3, 52), Tex(Color.white), HMuted);
-                HText(new Rect(x + 44, y, 340, 56), pads ? "LB / RB  ROTATE" : "Q / E  ROTATE", 38, Color.white, TextAnchor.MiddleLeft);
+                HText(new Rect(x + 44, y, 340, 56), pads ? RoleKey("lb").text + " / " + RoleKey("rb").text + "  ROTATE" : "Q / E  ROTATE", 38, Color.white, TextAnchor.MiddleLeft);
             }
-            if (onPick || pickRules || screen == Screen.HubSettings || (screen == Screen.HubOnline && onlineTab == 1))
+            if (onPick || pickRules || screen == Screen.HubSettings || (screen == Screen.HubOnline && onlineTab == OnlineRulesTab && !OnlineRoom) || (ReplayTab && repFiles != null && repFiles.Count > RepRows))
             {
                 HTex(new Rect(x + 24, y + 2, 3, 52), Tex(Color.white), HMuted);
                 HTex(new Rect(x + 44, y + 6, 44, 44), KitIcon("arrow-left", true), Color.white, ScaleMode.ScaleToFit);
@@ -530,20 +546,17 @@ namespace BrawlCircuit
                 HText(new Rect(x + 140, y, 260, 56), onPick ? "NAVIGATE" : "CHANGE", 38, Color.white, TextAnchor.MiddleLeft);
             }
             // (no BCSN logo in the menus: the network's mark is on the fight HUD only)
-            HBody(new Rect(HW - 460, HH - 70, 400, 50), "F1  QUICK PLAY (TESTING)", 26, HMuted, TextAnchor.MiddleRight);
         }
 
-        // A button prompt: the kit's A / B disc (a controller) or a key cap (the keyboard), then what it does.
-        float HubPrompt(float x, float y, string disc, string key, string what)
+        // A button prompt: the controller's own button for `role` (RoleKey) or a key cap (the keyboard), then what it does.
+        float HubPrompt(float x, float y, string role, string key, string what)
         {
             Rect r;
             if (key == null)
             {
-                // the controller's own glyph (Xbox / PlayStation / Nintendo, by the pad used last), else the kit's disc
+                // (Xbox / PlayStation / Nintendo, by the pad used last)
                 r = new Rect(x, y, 56, 56);
-                var g = Glyph(disc.Replace("prompt-", ""));
-                if (g != null) HTex(r, g, Color.white, ScaleMode.ScaleToFit);
-                else KitDraw(r, disc);
+                DrawKey(r, RoleKey(role));
             }
             else
             {
@@ -572,7 +585,7 @@ namespace BrawlCircuit
         // ---------------------------------------------------------------- stats (kept between runs)
 
         [Serializable] class HubMatch { public string mode, fighter; public bool win; public int kos; }
-        [Serializable] class HubStatsData { public List<HubMatch> matches = new List<HubMatch>(); }
+        [Serializable] class HubStatsData { public List<HubMatch> matches = new List<HubMatch>(); public List<HubMastery> mastery = new List<HubMastery>(); }
         HubStatsData hubStats;
         const string StatsKey = "bc.hub.stats";
 
@@ -586,11 +599,15 @@ namespace BrawlCircuit
         // As a match ends (the results come up): player 1's result goes into the stats.
         public void RecordMatch(SimWorld w)
         {
+            if (game.HomeRunNow != null) return; // (nobody was fought)
             if (w == null || w.fighters.Count == 0 || game.players.Count == 0 || quickFrom) return; // (not QUICK PLAY's test matches)
-            var me = w.fighters[0];
-            bool win = w.winner == 0 || (w.winnerTeam >= 0 && game.teamBattle && game.players[0].team == w.winnerTeam);
+            int seat = game.Online ? Mathf.Min(game.OnlineSeat, w.fighters.Count - 1) : 0; // (online, player 1 may be someone else)
+            var me = w.fighters[seat];
+            bool win = w.winner == seat || (w.winnerTeam >= 0 && game.teamBattle && game.players[seat].team == w.winnerTeam);
             var s = Stats();
-            s.matches.Add(new HubMatch { mode = game.training ? "TRAINING" : "BRAWL", fighter = me.baseChar ?? me.charId, win = win, kos = me.stats.kos });
+            var m = new HubMatch { mode = game.Online ? "ONLINE" : game.training ? "TRAINING" : "BRAWL", fighter = me.baseChar ?? me.charId, win = win, kos = me.stats.kos };
+            AddMastery(m); // (before it joins the list: an old save's mastery is counted from the list)
+            s.matches.Add(m);
             if (s.matches.Count > 2000) s.matches.RemoveRange(0, s.matches.Count - 2000);
             PlayerPrefs.SetString(StatsKey, JsonUtility.ToJson(s));
             PlayerPrefs.Save();

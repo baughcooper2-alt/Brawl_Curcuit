@@ -51,6 +51,8 @@ namespace BrawlCircuit.View
             public Color color;
             public float r;
             public bool seen;
+            public bool rolling;      // a boulder: turned as far as it's gone
+            public float roll, lastX;
             public ShotLook look;     // an elemental shot's (ProjectilesView.Elements.cs)
             public Transform[] parts; // ...its flames, lumps or stars
             public float shed;        // frames toward its next particles
@@ -118,12 +120,12 @@ namespace BrawlCircuit.View
             foreach (var e in live.Values) e.seen = false;
             foreach (var p in w.projectiles)
             {
-                var def = GameData.Character(p.charId);
+                var def = GameData.Character(p);
                 if (!def.projectiles.TryGetValue(p.id, out var pd)) continue;
                 if (!live.TryGetValue(p.uid, out var e))
                 {
                     // a clone looks like whoever made it (the crewmate's copy of Naruto's: crewmates)
-                    var maker = p.owner >= 0 && p.owner < w.fighters.Count ? GameData.Character(w.fighters[p.owner].charId) : def;
+                    var maker = p.owner >= 0 && p.owner < w.fighters.Count ? GameData.Character(w.fighters[p.owner]) : def;
                     e = Create(p, pd, maker);
                     live[p.uid] = e;
                 }
@@ -155,6 +157,43 @@ namespace BrawlCircuit.View
                         var n = new Vector2((float)p.nx, (float)p.ny);
                         e.model.localRotation = !still ? Quaternion.Euler(p.age * 4f, 0, -p.age * 16f * p.facing)
                             : Quaternion.Euler(0, 0, p.id == "breachStuck" ? 90 : n.sqrMagnitude < 1e-6f ? 0 : Mathf.Atan2(n.y, n.x) * Mathf.Rad2Deg - 90) * Quaternion.Euler(-35, 0, 0);
+                        break;
+                    }
+                    case "briggs_boulder": // rolling along the floor, as big as it's grown
+                    {
+                        float r = (float)(pd.r * p.big);
+                        if (!e.rolling) { e.rolling = true; e.lastX = x; }
+                        e.roll -= (x - e.lastX) / Mathf.Max(1, r) * Mathf.Rad2Deg;
+                        e.lastX = x;
+                        e.r = r;
+                        e.go.transform.localPosition = new Vector3(x, y + r, -1);
+                        e.model.localScale = e.baseScale * (float)p.big;
+                        e.model.localRotation = Quaternion.Euler(0, 0, e.roll) * Quaternion.Euler(20 + p.uid * 47, p.uid * 71, 0);
+                        break;
+                    }
+                    case "briggs_cart": case "briggs_bigcart": // nose first, rattling
+                        e.go.transform.localPosition = new Vector3(x, y + Mathf.Abs(Mathf.Sin(p.age * 0.9f)) * 0.35f, -1);
+                        e.model.localRotation = Quaternion.Euler(0, p.facing > 0 ? 18 : 162, 0) * Quaternion.Euler(0, 0, Mathf.Sin(p.age * 1.1f) * 1.8f + Mathf.Clamp(vel.y * 6, -30, 30));
+                        break;
+                    case "finn_wave": // going on without him: the wave he rides (EffectsView.Finn.cs)
+                        e.go.transform.localPosition = Vector3.zero;
+                        e.core.SetFloat("_T", time);
+                        EffectsView.PoseWave(e.model, x, y, p.facing, 9.5f * Mathf.Clamp01((p.age + 6) / 8f) * Mathf.Clamp01(p.life / 10f), p.age);
+                        break;
+                    case "finn_bubble": // wobbling along, him or not in it
+                    {
+                        float wob = 0.07f * Mathf.Sin((p.age + alpha) * 0.42f + p.uid);
+                        e.go.transform.localPosition = new Vector3(x, y + (pd.sits ? e.r : 0), -1.5f);
+                        e.model.localScale = new Vector3(1 + wob, 1 - wob, 1) * e.r * 2 * Mathf.Clamp01((p.age + 3) / 9f);
+                        break;
+                    }
+                    case "finn_drop": case "finn_gulp": // a gob of water, stretched along the way it's going
+                    {
+                        float k = 1 + Mathf.Min(0.6f, vel.magnitude * 0.16f);
+                        e.go.transform.localPosition = new Vector3(x, y, -1.5f);
+                        e.go.transform.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(vel.y, vel.x) * Mathf.Rad2Deg);
+                        e.model.localScale = new Vector3(k, 1 / Mathf.Sqrt(k), 1 / Mathf.Sqrt(k)) * e.r * 2;
+                        e.core.SetFloat("_T", time);
                         break;
                     }
                     case "kroakusCrescent": // spinning flat, tipped a little towards the camera, quicker on its way home
@@ -200,6 +239,7 @@ namespace BrawlCircuit.View
                     case "cpwaterballoon": // ...and his water balloon
                     case "tacgrenade": // Jonesy's tactical grenade
                     case "pvzpea": case "pvzmelon": // Crazy Dave's peas and melon
+                    case "briggs_tnt": // Briggs's dynamite, over his head
                     case "rycandyb": case "rycandyg": case "rycandyo": // M&M's candies
                     case "cmpoof": // Cartman's Cheesy Poofs
                     case "lzcoke": case "lznorton": case "lzfigure": // Big Lez's Coke bottle, Norton and the action figure, thrown
@@ -494,6 +534,11 @@ namespace BrawlCircuit.View
                 else if (e.visual == "mmtrain") effects.Smoke(pos.x, pos.y, 10);
                 else if (e.visual == "hkshade") { effects.VoidSmoke(pos.x, pos.y, e.r, 6); effects.Ink(pos.x, pos.y, 8, 2f); }
                 else if (e.visual == "wrbrick") { effects.BrickChunks(pos.x, pos.y, 14, e.r * 0.25f, 0.9f); effects.Smoke(pos.x, pos.y, e.r * 0.6f); } // it breaks apart
+                else if (e.visual == "briggs_boulder") effects.RockBreak(pos.x, pos.y, e.r);
+                else if (e.visual == "finn_drop") effects.SeaPop(pos.x, pos.y, 2.2f);
+                else if (e.visual.StartsWith("finn_")) effects.SeaPop(pos.x, pos.y, e.r);
+                else if (e.visual == "briggs_cart") effects.Wreck(pos.x, pos.y + 5, 1);
+                else if (e.visual == "briggs_tnt" || e.visual == "briggs_bigcart") { } // (up they go: the blast is its own)
                 else if (e.visual == "wrcola" || e.visual == "wrgeyser") { } // the geyser takes over / it's spent
                 else if (e.visual != "none" && e.visual != AnchorVisual && e.visual != "slowsign" && e.visual != "eve" && e.visual != "mo") effects.Burst(pos.x, pos.y, e.color, Mathf.Max(4, e.r * 1.4f));
                 Destroy(e);
@@ -521,6 +566,7 @@ namespace BrawlCircuit.View
             { "fourwheeler", (1f, 1.66f) },
             { "kaiser_flashbang", (0.1f, 2.4f) }, { "kaiser_charge", (0.09f, 1.7f) }, { "kaiser_hook", (0.11f, 2.2f) }, // Kaiser's flashbang, breach charge and grapple hook
             { "kroakusCrescent", (1f, 3.5f) }, // Kroakus's bladed crescent, the size it is on his back
+            { "briggs_boulder", (1f, 1f) }, { "briggs_cart", (1f, 4.5f) }, { "briggs_bigcart", (1f, 1.95f) }, { "briggs_tnt", (0.24f, 3.4f) }, // Briggs's (his cart as big as when he's in it)
             { "explosive_slug", (0.2f, 3f) }, // Koko's Mag-Dump last round (0.2 long, nose along +X)
             { "trash_can", (0.2f, 1.4f) }, { "trash_boot", (0.2f, 1.4f) }, { "trash_fork", (0.2f, 1.4f) }, { "trash_bulb", (0.16f, 1.4f) },
             { "trash_rubik", (0.1f, 1f) }, { "trash_paper", (0.2f, 1.4f) }, { "trash_bottle", (0.2f, 1.4f) },
@@ -576,8 +622,19 @@ namespace BrawlCircuit.View
         // character's data that's also a prop model counts.
         public static void Preload(IEnumerable<string> charIds)
         {
+            foreach (var name in Wanted(charIds)) ModelLibrary.Get("assets/models/props/" + name + ".glb");
+        }
+
+        // The same, for reading ahead (GameLoop.Loading.cs).
+        public static void Files(IEnumerable<string> charIds, List<(string, bool, System.Action)> into)
+        {
+            foreach (var name in Wanted(charIds)) ModelLibrary.File_("assets/models/props/" + name + ".glb", into);
+        }
+
+        static HashSet<string> Wanted(IEnumerable<string> charIds)
+        {
             string dir = Path.Combine(Application.streamingAssetsPath, "models", "props");
-            if (!Directory.Exists(dir)) return;
+            if (!Directory.Exists(dir)) return new HashSet<string>();
             var props = new HashSet<string>();
             foreach (var f in Directory.GetFiles(dir, "*.glb")) props.Add(Path.GetFileNameWithoutExtension(f));
             var want = new HashSet<string>();
@@ -594,7 +651,7 @@ namespace BrawlCircuit.View
                     }
                 if (PropExtras.TryGetValue(id, out var extra)) foreach (var e in extra) if (props.Contains(e)) want.Add(e);
             }
-            foreach (var name in want) ModelLibrary.Get("assets/models/props/" + name + ".glb");
+            return want;
         }
 
         // Freddy's Marionette box (the box model is 1 tall): drawn this many units tall, the Marionette at the same scale.
@@ -625,6 +682,21 @@ namespace BrawlCircuit.View
             e.go = new GameObject("Shot " + p.id);
             e.go.transform.SetParent(root, false);
             if (e.visual == "none" || e.visual == "wrgeyser" || e.visual == AnchorVisual) return e; // (the anchor: UpdateAnchors)
+            if (e.visual.StartsWith("finn_")) // Finn's water and bubbles
+            {
+                bool wave = e.visual == "finn_wave", bubble = e.visual == "finn_bubble";
+                e.core = wave ? EffectsView.SeaMat(4, 4, 1.6f, 0, 0.90f, 0.55f) : bubble ? EffectsView.BubbleMat(EffectsView.SeaPale) : EffectsView.SeaMat(4, 2, 2.4f, 1, 0.82f, 0.45f);
+                if (wave)
+                {
+                    var w = new GameObject("wave");
+                    w.transform.SetParent(e.go.transform, false);
+                    w.AddComponent<MeshFilter>().sharedMesh = EffectsView.WaveMesh();
+                    w.AddComponent<MeshRenderer>().sharedMaterial = e.core;
+                    e.model = w.transform;
+                }
+                else e.model = Mats.Primitive(PrimitiveType.Sphere, e.go.transform, e.core).transform;
+                return e;
+            }
             if (e.visual == "hkshade") // the Knight's Shade Soul: a black spirit with one white eye, wisps of void streaming off it
             {
                 var body = Mats.Primitive(PrimitiveType.Sphere, e.go.transform, Mats.Unlit(new Color(0.035f, 0.035f, 0.05f), false));
@@ -817,7 +889,7 @@ namespace BrawlCircuit.View
                 peeLine.Clear();
                 // still peeing: the stream starts where the drops leave him
                 var f = w.fighters[port];
-                var mv = f.move != null ? GameData.Character(f.charId).Move(f.move) : null;
+                var mv = f.move != null ? GameData.Character(f).Move(f.move) : null;
                 if (mv != null)
                 {
                     int first = int.MaxValue, last = -1;
@@ -911,7 +983,7 @@ namespace BrawlCircuit.View
                 if (!blocks.TryGetValue(b.uid, out var bgo) || b.owner < 0 || b.owner >= w.fighters.Count) continue;
                 if (b.kind != null && b.kind.StartsWith("tg")) { UpdatePixelBlock(b, bgo); continue; }
                 var own = w.fighters[b.owner];
-                var spec = GameData.Character(own.charId).studs;
+                var spec = GameData.Character(own).studs;
                 bool hot = spec != null && own.gearTier >= spec.brickTier;
                 var emission = hot ? new Color(0.7f, 0.25f, 0.05f) * (0.6f + 0.4f * Mathf.Sin(Time.time * 8 + b.uid)) : Color.black;
                 foreach (var r in bgo.GetComponentsInChildren<Renderer>()) r.sharedMaterial.SetColor("_Emission", emission);

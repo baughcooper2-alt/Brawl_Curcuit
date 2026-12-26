@@ -48,6 +48,21 @@ namespace BrawlCircuit.View
             return a;
         }
 
+        // The same models for reading ahead (GameLoop.Loading.cs): what PreloadModels then finds in memory.
+        public static void Files(List<string> fighters, List<(string, bool, System.Action)> into)
+        {
+            void Prop(string name, bool glow)
+            {
+                if (!props3d.ContainsKey(name + (glow ? "#glow" : "#solid")))
+                    into.Add((Path.Combine(Application.streamingAssetsPath, "models", "props", "fx3d", name + ".glb"), false, () => Prop3D(name, glow)));
+            }
+            Prop("shockwave_ring", true);
+            Prop("smoke_puff_cluster", true);
+            foreach (var n in RockNames) Prop(n, false);
+            if (fighters.Contains("darwin")) foreach (var n in new[] { "psy_barrier_dome", "psy_barrier_sphere", "psy_energy_orb", "brain_glow_shell", "psy_hand_grip" }) Prop(n, true);
+            if (fighters.Contains("duddud")) { Prop("energy_bullet", true); Prop("muzzle_flash_cone", true); }
+        }
+
         // The models these fighters' effects show, read as the match is set up (each took 10..30 ms on the frame it first appeared).
         public static void PreloadModels(List<string> fighters)
         {
@@ -132,7 +147,7 @@ namespace BrawlCircuit.View
             foreach (var f in w.fighters)
             {
                 if (!f.IsActive || !DarwinPsyFx || f.charId != "darwin") continue;
-                var def = GameData.Character(f.charId);
+                var def = GameData.Character(f);
                 if (def == null) continue;
                 float h = def.height > 0 ? (float)def.height : 16, x = (float)f.x, y = (float)f.y;
                 MoveDef m = null;

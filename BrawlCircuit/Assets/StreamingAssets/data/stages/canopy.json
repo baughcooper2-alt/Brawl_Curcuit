@@ -2,6 +2,7 @@
   "id": "canopy",
   "name": "Canopy Outpost",
   "description": "A research camp high in the jungle: tree houses, rope bridges and a waterfall, with the whole crew out on the decks to watch.",
+  "layout": "wide",
   "thumb": "canopy",
   "solids": [
     {
@@ -81,6 +82,7 @@
       "y": 80
     }
   ],
+  "hazard": {"kind": "drop", "art": "crate", "name": "Supply drop", "w": 14, "h": 14, "speed": 3.2, "burst": 17, "dmg": 9, "bkb": 42, "kbg": 72, "angle": 62, "every": 1260, "first": 600, "warn": 75, "count": 3, "gap": 28},
   "theme": {
     "sky": 8306412,
     "fog": 13625052,
@@ -218,7 +220,7 @@
       "ground": "#3a4030"
     },
     "rim": {
-      "color": "#d8ff9a",
+      "color": "#fff2b8",
       "amount": 1.0,
       "side": -0.6
     },
@@ -279,11 +281,11 @@
     "back": {
       "near": 90,
       "far": 320,
-      "saturation": 0.84,
+      "saturation": 0.66,
       "contrast": 0.7,
-      "dim": 0.82,
-      "tone": "#5c9450",
-      "crowd": 0.84,
+      "dim": 0.78,
+      "tone": "#557f72",
+      "crowd": 0.76,
       "soft": 0.8,
       "sky": 0.9
     },

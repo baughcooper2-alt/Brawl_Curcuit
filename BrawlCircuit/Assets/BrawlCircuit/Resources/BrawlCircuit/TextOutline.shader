@@ -13,6 +13,7 @@ Shader "BrawlCircuit/TextOutline"
         Tags { "Queue"="Transparent-10" "RenderType"="Transparent" "IgnoreProjector"="True" }
         Blend SrcAlpha OneMinusSrcAlpha
         ZWrite Off
+        ZTest Always // (as the letters: a platform in front of the fighter would cut the band away and leave them bare)
         Cull Off
         Stencil { Ref 37 Comp NotEqual Pass Replace }
         Pass

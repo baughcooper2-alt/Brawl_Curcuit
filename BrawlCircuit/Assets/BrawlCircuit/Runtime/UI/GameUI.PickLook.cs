@@ -50,7 +50,8 @@ namespace BrawlCircuit
         static Rect OnCard(Rect card, float x, float y, float w, float h)
             => new Rect(card.x + x + (card.height / 2 - (y + h / 2)) * CardLean, card.y + y, w, h);
 
-        static string ConfirmKey(PickHand h) => h?.pad != null ? "A" : "ENTER";
+        // The button that confirms, as it's marked on that player's own controller.
+        string ConfirmKey(PickHand h) => h?.pad != null ? RoleKey("a", h.pad).text : "ENTER";
 
         void DrawPick()
         {
@@ -128,9 +129,13 @@ namespace BrawlCircuit
             }
             if (solo || !PickMany && pick.seats[1].cpu)
             {
-                string join = hands[0]?.pad != null ? Controllers.Pads().Count > 1 ? "PLAYER 2: PRESS A (OR ENTER) TO JOIN" : "PLAYER 2: PRESS ENTER TO JOIN"
-                    : UsePadGlyphs ? "PLAYER 2: PRESS A TO JOIN" : "";
-                if (join.Length > 0) HBody(new Rect(1500, 912, 400, 34), join, 24, LCyan);
+                // (the button that joins, as the controller nobody has yet letters it)
+                UnityEngine.InputSystem.InputDevice free = null;
+                foreach (var d in Controllers.Pads()) if (free == null && d != hands[0]?.pad) free = d;
+                var jr = new Rect(1500, 912, 400, 34);
+                if (free != null && (hands[0]?.pad != null || UsePadGlyphs))
+                    KeyLine(jr, 24, free, LCyan, ("", "PLAYER 2: PRESS"), ("a", hands[0]?.pad != null ? "(OR ENTER) TO JOIN" : "TO JOIN"));
+                else if (hands[0]?.pad != null) HBody(jr, "PLAYER 2: PRESS ENTER TO JOIN", 24, LCyan);
             }
             if (pick == null) return;
             for (int s = 0; s < pick.Count; s++) DrawTagMenu(s, solo && s == 0 ? new Rect(60, 850, 600, 118) : SeatPanel(s));
@@ -149,6 +154,7 @@ namespace BrawlCircuit
             Slant(new Rect(bar.x, bar.y, 16, bar.height), CardLean, LAmber);
             HText(new Rect(bar.x + 44, bar.y, bar.width - 60, bar.height), "SELECT FIGHTER", 60, Color.white, TextAnchor.MiddleLeft);
             if (pick == null) return;
+            if (PickMany) { DrawTeamsChip(new Rect(1370, 40, 500, 70)); return; }
             var chip = new Rect(1560, 40, 310, 70);
             Slant(Grow(chip, 2), CardLean, A(LCyan, 0.85f));
             Slant(chip, CardLean, Hex("#081A33"));
@@ -264,7 +270,7 @@ namespace BrawlCircuit
             string id = PickShown(s);
             if (id != cardId[s]) { cardId[s] = id; cardAt[s] = Time.unscaledTime; }
             bool small = r.width < 400, wide = r.width > 500, cpu = seat.cpu, turn = !seat.ready && (!cpu || pick.Active(0) == s);
-            var pc = SeatColor(s);
+            var pc = PickTeams ? TeamColor(PickTeam(s)) : SeatColor(s);
             Slant(new Rect(r.x + 8, r.y + 10, r.width, r.height), CardLean, new Color(0, 0.02f, 0.08f, 0.35f));
             Slant(Grow(r, turn || seat.ready ? 4 : 2), CardLean, seat.ready ? HReady : turn ? pc : A(pc, 0.55f));
             Slant(r, CardLean, Hex("#081A33"));
@@ -279,10 +285,11 @@ namespace BrawlCircuit
                 HText(new Rect(block.x - 8, block.y + 64, bw, 34), "CPU", 28, Color.white);
             }
             else HText(block, cpu ? "CPU" : "P" + (s + 1), small ? 32 : cpu ? 46 : 62, Color.white);
+            if (PickTeams) TeamBadge(new Vector2(r.xMax - 34, r.y + 30), 36, PickTeam(s));
 
             float left = sw + bw + 28, nh = r.height * 0.6f;
             float w = LCalm ? 1 : EaseOutCubic(Mathf.Clamp01((Time.unscaledTime - cardAt[s]) / 0.22f));
-            var name = OnCard(r, left, 2, r.width - left - 24, nh);
+            var name = OnCard(r, left, 2, r.width - left - (PickTeams ? 66 : 24), nh);
             name.x += 30 * (1 - w);
             FitText(name, id != null ? FighterName(id).ToUpperInvariant() : "-", small ? 44 : wide ? 76 : 58, A(Color.white, w), TextAnchor.MiddleLeft);
 
@@ -301,11 +308,11 @@ namespace BrawlCircuit
             {
                 int alt = PickAlt(s);
                 string pal = (alt == 0 ? prof.skinDefault : prof.skins[alt - 1].name) ?? "";
-                var head = Kit("icons/stock-" + KitId(id) + "-" + pal.ToLowerInvariant() + ".png");
+                var head = Kit("icons/stock-" + KitId(id) + "-" + LookFile(pal) + ".png");
                 float x = bar.xMax + 14, room = r.xMax - x - 24;
                 if (head != null) { HTex(new Rect(x, bar.center.y - 21, 42, 42), head, Color.white, ScaleMode.ScaleToFit); x += 48; room -= 48; }
                 if (room > 40) FitText(new Rect(x, bar.y, room, bar.height), pal.ToUpperInvariant(), 26, Color.white, TextAnchor.MiddleLeft);
-                if (turn) HBody(new Rect(r.x, r.yMax + 3, r.width, 28), (cpu ? hands[0] : hands[s])?.pad != null ? "LB / RB  COLOUR" : "Q / E  COLOUR", 22, HSilver);
+                if (turn) HBody(new Rect(r.x, r.yMax + 3, r.width, 28), (cpu ? hands[0] : hands[s])?.pad is UnityEngine.InputSystem.InputDevice cd ? RoleKey("l", cd).text + " / " + RoleKey("r", cd).text + "  COLOUR" : "Q / E  COLOUR", 22, HSilver);
             }
 
             // READY: a white flash across the card

@@ -18,6 +18,30 @@ using UnityEngine;
 
 namespace BrawlCircuit.View
 {
+    // On a camera: some things are not drawn in its picture, only in the other cameras'.
+    public class LeaveOut : MonoBehaviour
+    {
+        public List<GameObject> roots;
+        readonly List<Renderer> found = new List<Renderer>(), hidden = new List<Renderer>();
+
+        void OnPreCull()
+        {
+            hidden.Clear();
+            foreach (var go in roots)
+            {
+                if (go == null) continue;
+                go.GetComponentsInChildren(found);
+                foreach (var r in found) if (!r.forceRenderingOff) { r.forceRenderingOff = true; hidden.Add(r); }
+            }
+        }
+
+        void OnPostRender()
+        {
+            foreach (var r in hidden) if (r != null) r.forceRenderingOff = false;
+            hidden.Clear();
+        }
+    }
+
     public class ResultsStage
     {
         public class Shot
@@ -71,6 +95,9 @@ namespace BrawlCircuit.View
         float t0 = -1, maxH, span;
         const float LoserSpacing = 400, WinnerSpacing = 70, Fov = 24;
 
+        readonly bool Pair;
+        const float GoldSide = 1.2f; // (how far each of the two stands from its middle, in the set's units)
+
         readonly int[] alts; // each fighter's colour in the match
 
         // The leader's sequence (the winner's: the call, the beat it lands on, the colours), if they have one.
@@ -106,12 +133,14 @@ namespace BrawlCircuit.View
             float tallest = 1;
             foreach (int p in order) tallest = Mathf.Max(tallest, (float)GameData.Character(w.fighters[p].baseChar ?? w.fighters[p].charId).height);
             LoadSet(tallest);
+            Pair = HasSet && w.teams && order.Count == 2; // (a team of two: both of them on the gold step)
             for (int i = 0; i < order.Count; i++)
             {
                 int port = order[i];
                 float x = (i % 2 == 1 ? -1 : 1) * ((i + 1) / 2) * WinnerSpacing; // the winner in the middle, teammates either side
                 float y = 0;
-                if (HasSet && i < 3) { x = podiums[i].x; y = podiums[i].y; }
+                if (Pair) { x = (i == 0 ? 1 : -1) * GoldSide * setScale; y = podiums[0].y; }
+                else if (HasSet && i < 3) { x = podiums[i].x; y = podiums[i].y; }
                 var s = Make(port, w, x, -1, y);
                 s.winner = true;
                 winners.Add(s);
@@ -145,7 +174,7 @@ namespace BrawlCircuit.View
                 var places = BrawlCircuit.GameUI.Placings(w);
                 var rest = w.fighters.FindAll(f => !f.duoSecond && !winPorts.Contains(f.port));
                 rest.Sort((a, b) => places[a.port] != places[b.port] ? places[a.port].CompareTo(places[b.port]) : a.port.CompareTo(b.port));
-                for (int k = order.Count, j = 0; k < 3 && j < rest.Count; k++, j++)
+                for (int k = Pair ? 1 : order.Count, j = 0; k < 3 && j < rest.Count; k++, j++)
                     guests.Add(Make(rest[j].port, w, podiums[k].x, podiums[k].x < 0 ? 1 : -1, podiums[k].y));
                 if (leader != null && leader.seq == null) MakeTrophy(leader); // (in a victory of their own it's in their hands)
             }
@@ -172,7 +201,23 @@ namespace BrawlCircuit.View
                 if (w.fighters[s.port].duoSecond || cardTex.ContainsKey(s.port)) continue;
                 float h = (float)s.def.height;
                 cardTex[s.port] = MakeCamera("Results card P" + (s.port + 1), main, new Vector3((float)s.fake.x, (float)s.fake.y + h * 0.55f, 0), h * 1.3f, CardPx, CardPx);
+                HideTheRest(s);
             }
+        }
+
+        // A card shows one player: teammates and guests stand close by on the podium, so its camera leaves them out.
+        void HideTheRest(Shot mine)
+        {
+            var roots = new List<GameObject>();
+            foreach (var s in winners)
+            {
+                if (s == mine || (mine.seq != null && s.seq == mine.seq)) continue; // (a partner in the same victory stays)
+                if (s.seq != null) s.seq.AddRoots(roots); else roots.Add(s.view.root);
+            }
+            foreach (var s in guests) roots.Add(s.view.root);
+            if (roots.Count == 0) return;
+            foreach (var (cam, tex) in cams)
+                if (tex == cardTex[mine.port]) cam.gameObject.AddComponent<LeaveOut>().roots = roots;
         }
 
         int AltOf(int port, SimWorld w) =>

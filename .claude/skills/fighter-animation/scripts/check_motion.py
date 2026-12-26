@@ -27,6 +27,8 @@ def load(who):
 
     def clip(total, keys, loop=False, **kw):
         c = plain(total, keys, loop=loop, **kw)
+        if callable(keys):                                    # a gait given as a function of its phase: sampled
+            keys = [(total * i / 8, keys(i / 8), 'lin') for i in range(9)]
         made[id(c)] = (float(total), [(float(k[0]), k[1], k[2] if len(k) > 2 else 'io') for k in keys], bool(loop))
         return c
     motion.clip = clip

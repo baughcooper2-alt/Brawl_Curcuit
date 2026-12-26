@@ -97,20 +97,24 @@ namespace BrawlCircuit.View
         {
             Pending--;
             Texture2D tex = null;
-            if (job.error == null)
-            {
-                tex = new Texture2D(job.width, job.height, TextureFormat.RGBA32, job.mips) { name = job.name, wrapMode = TextureWrapMode.Clamp };
-                int at = 0;
-                for (int m = 0; m < tex.mipmapCount; m++)
-                {
-                    tex.SetPixelData(job.pixels, m, at);
-                    at += Math.Max(1, job.width >> m) * Math.Max(1, job.height >> m) * 4;
-                }
-                tex.Apply(false, true); // (no copy of it kept in main memory)
-            }
+            if (job.error == null) tex = Texture(job, false, TextureWrapMode.Clamp, 1);
             else Debug.LogWarning("Effect sheet " + job.file + ": " + job.error.Message);
             GiveBack(job);
             job.done?.Invoke(tex);
+        }
+
+        // An unpacked picture onto the graphics card (`readable`: a copy of it kept in main memory).
+        internal static Texture2D Texture(Job job, bool readable, TextureWrapMode wrap, int aniso)
+        {
+            var tex = new Texture2D(job.width, job.height, TextureFormat.RGBA32, job.mips) { name = job.name, wrapMode = wrap, anisoLevel = aniso };
+            int at = 0;
+            for (int m = 0; m < tex.mipmapCount; m++)
+            {
+                tex.SetPixelData(job.pixels, m, at);
+                at += Math.Max(1, job.width >> m) * Math.Max(1, job.height >> m) * 4;
+            }
+            tex.Apply(false, !readable);
+            return tex;
         }
 
         static void GiveBack(Job job)
@@ -164,16 +168,28 @@ namespace BrawlCircuit.View
                     got += n;
                 }
             }
-            if (!Header(file, length, out int w, out int h)) throw new InvalidDataException("not an 8-bit RGBA PNG");
+            Unpack(job, file, 0, length, file);
+            return file;
+        }
+
+        // Whether Unpack can read the picture at `start` (an 8-bit RGB or RGBA PNG, not interlaced).
+        internal static bool Reads(byte[] file, int start, int length) => Header(file, start, length, out _, out _, out _);
+
+        // The picture in `file` at `start`, into job.pixels as RGBA. `scratch`: where its packed data is put together (the file's
+        // own buffer, or null: one of its own, and `file` stays as it is).
+        internal static void Unpack(Job job, byte[] file, int start, int length, byte[] scratch = null)
+        {
+            if (!Header(file, start, length, out int w, out int h, out int bpp)) throw new InvalidDataException("not an 8-bit RGB or RGBA PNG");
             // the image data's chunks, moved together
-            int put = 0;
-            for (int at = 8; at + 12 <= length;)
+            int put = 0, end = start + length;
+            scratch ??= new byte[length];
+            for (int at = start + 8; at + 12 <= end;)
             {
                 int len = Int(file, at);
-                if (len < 0 || at + 12 + len > length) throw new InvalidDataException("cut short");
+                if (len < 0 || at + 12 + len > end) throw new InvalidDataException("cut short");
                 if (file[at + 4] == 'I' && file[at + 5] == 'D' && file[at + 6] == 'A' && file[at + 7] == 'T')
                 {
-                    Buffer.BlockCopy(file, at + 8, file, put, len);
+                    Buffer.BlockCopy(file, at + 8, scratch, put, len);
                     put += len;
                 }
                 at += 12 + len;
@@ -187,8 +203,9 @@ namespace BrawlCircuit.View
             var px = job.pixels;
             if (px == null || px.Length < need) job.pixels = px = new byte[need];
             int row = w * 4;
-            using (var z = new DeflateStream(new MemoryStream(file, 2, put - 2), CompressionMode.Decompress))
+            using (var z = new DeflateStream(new MemoryStream(scratch, 2, put - 2), CompressionMode.Decompress))
             {
+                if (bpp == 3) { RgbRows(z, px, w, h); goto rows; }
                 var line = new byte[row + 1];
                 for (int y = 0; y < h; y++)
                 {
@@ -225,11 +242,62 @@ namespace BrawlCircuit.View
                         default: throw new InvalidDataException("bad row");
                     }
                 }
+                rows: ;
             }
             if (job.mips) Mips(px, w, h);
             job.width = w;
             job.height = h;
-            return file;
+        }
+
+        // The rows of a picture without alpha: read as they are, then spread out to four bytes a pixel.
+        static void RgbRows(Stream z, byte[] px, int w, int h)
+        {
+            int row = w * 3;
+            byte[] line = new byte[row], above = new byte[row];
+            for (int y = 0; y < h; y++)
+            {
+                int kind = z.ReadByte();
+                for (int got = 0; got < row;)
+                {
+                    int n = z.Read(line, got, row - got);
+                    if (n <= 0) throw new EndOfStreamException();
+                    got += n;
+                }
+                switch (kind)
+                {
+                    case 0: break;
+                    case 1:
+                        for (int i = 3; i < row; i++) line[i] += line[i - 3];
+                        break;
+                    case 2:
+                        for (int i = 0; i < row; i++) line[i] += above[i];
+                        break;
+                    case 3:
+                        for (int i = 0; i < row; i++) line[i] += (byte)(((i >= 3 ? line[i - 3] : 0) + above[i]) >> 1);
+                        break;
+                    case 4:
+                        for (int i = 0; i < 3; i++) line[i] += above[i];
+                        for (int i = 3; i < row; i++)
+                        {
+                            int a = line[i - 3], b = above[i], c = above[i - 3];
+                            int pa = b - c, pb = a - c, pc = pa + pb;
+                            if (pa < 0) pa = -pa;
+                            if (pb < 0) pb = -pb;
+                            if (pc < 0) pc = -pc;
+                            line[i] += (byte)(pa <= pb && pa <= pc ? a : pb <= pc ? b : c);
+                        }
+                        break;
+                    default: throw new InvalidDataException("bad row");
+                }
+                for (int i = 0, o = (h - 1 - y) * w * 4; i < row; i += 3, o += 4)
+                {
+                    px[o] = line[i];
+                    px[o + 1] = line[i + 1];
+                    px[o + 2] = line[i + 2];
+                    px[o + 3] = 255;
+                }
+                (line, above) = (above, line);
+            }
         }
 
         // Each level the average of the one above it, four pixels to one.
@@ -253,13 +321,15 @@ namespace BrawlCircuit.View
 
         static int Int(byte[] b, int at) => b[at] << 24 | b[at + 1] << 16 | b[at + 2] << 8 | b[at + 3];
 
-        static bool Header(byte[] b, int length, out int w, out int h)
+        // `bpp`: bytes a pixel (3 or 4).
+        static bool Header(byte[] b, int s, int length, out int w, out int h, out int bpp)
         {
-            w = h = 0;
-            if (length < 33 || b[0] != 0x89 || b[1] != 'P' || b[2] != 'N' || b[3] != 'G') return false;
-            w = Int(b, 16);
-            h = Int(b, 20);
-            return b[24] == 8 && b[25] == 6 && b[28] == 0 && w > 0 && h > 0 && w <= 8192 && h <= 8192;
+            w = h = bpp = 0;
+            if (length < 33 || b[s] != 0x89 || b[s + 1] != 'P' || b[s + 2] != 'N' || b[s + 3] != 'G') return false;
+            w = Int(b, s + 16);
+            h = Int(b, s + 20);
+            bpp = b[s + 25] == 6 ? 4 : 3;
+            return b[s + 24] == 8 && (b[s + 25] == 6 || b[s + 25] == 2) && b[s + 28] == 0 && w > 0 && h > 0 && w <= 8192 && h <= 8192;
         }
     }
 }

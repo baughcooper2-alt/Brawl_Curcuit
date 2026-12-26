@@ -82,7 +82,7 @@ namespace BrawlCircuit
                 game.StepFrame(); yield return null; // (the placement shown)
                 game.motionScript = run;
                 var subject = world.fighters[run.Subject];
-                float h = (float)GameData.Character(subject.charId).height;
+                float h = (float)GameData.Character(subject).height;
                 float startY = (float)subject.y;
                 float camY = startY;
                 int n = 0;

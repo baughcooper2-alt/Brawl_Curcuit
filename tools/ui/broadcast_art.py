@@ -214,7 +214,7 @@ def bug(net):
 # ---------------------------------------------------------------- the fighters' busts, cut to the panel's slant
 
 # where the face is on ui/kit/portraits/<id>.png (fractions): the centre it's framed on, and how much of it shows
-FACE = {'darwin': (.50, .43, .74), 'koko': (.455, .51, .70), 'echo': (.56, .57, .88), 'kaiser': (.56, .47, .80), 'grudge': (.52, .47, .82), 'kroakus': (.50, .45, .84), 'briggs': (.50, .50, .88), 'finn': (.50, .50, .96)}
+FACE = {'darwin': (.50, .43, .74), 'koko': (.455, .51, .70), 'echo': (.56, .57, .88), 'kaiser': (.56, .47, .80), 'grudge': (.52, .47, .82), 'kroakus': (.50, .45, .84), 'briggs': (.50, .50, .88), 'finn': (.50, .50, .96), 'scourge': (.50, .50, .86)}
 
 
 def busts():
@@ -431,7 +431,7 @@ def tile_art(name, size, cast, rise=34):
 HEX = (192, 166)
 HPAD = 30                            # room round it: a ring's glow, and a head standing over its top edge
 # how wide the fighter is drawn, its centre, and how far its foot sits under the hexagon's
-HEX_CAST = {'darwin': (212, 96, 6), 'koko': (206, 98, 2), 'echo': (190, 92, 12), 'kaiser': (160, 98, 8), 'grudge': (206, 94, 8), 'kroakus': (190, 94, 8), 'briggs': (206, 96, 8), 'finn': (206, 96, 8)}
+HEX_CAST = {'darwin': (212, 96, 6), 'koko': (206, 98, 2), 'echo': (190, 92, 12), 'kaiser': (160, 98, 8), 'grudge': (206, 94, 8), 'kroakus': (190, 94, 8), 'briggs': (206, 96, 8), 'finn': (206, 96, 8), 'scourge': (196, 96, 8)}
 
 
 def hexagon(inset=0):

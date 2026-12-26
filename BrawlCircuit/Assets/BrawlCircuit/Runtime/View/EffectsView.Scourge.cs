@@ -272,7 +272,7 @@ namespace BrawlCircuit.View
         bool ScourgeHit(SimEvent e, AttackInfo info, Vector2 at)
         {
             var by = FxFighter(e.attacker);
-            if (by == null || GameData.Character(by.charId)?.anchor == null) return false;
+            if (by == null || GameData.Character(by)?.anchor == null) return false;
             float power = Mathf.Clamp01((float)info.power), size = (13 + 24 * power) * (info.multi ? 0.7f : 1), rot = e.dx < 0 ? 180 - (float)e.angle : (float)e.angle;
             var way = new Vector2(Mathf.Cos(rot * Mathf.Deg2Rad), Mathf.Sin(rot * Mathf.Deg2Rad));
             string spark = power < 0.3f ? "hit-spark-light" : power < 0.65f ? "hit-spark-medium" : "hit-spark-heavy";
@@ -296,7 +296,7 @@ namespace BrawlCircuit.View
             foreach (var f in w.fighters)
                 if (f.inkSlow > 0 && f.IsActive && w.frame % 4 == 0)
                 {
-                    float h = (float)GameData.Character(f.charId).height;
+                    float h = (float)GameData.Character(f).height;
                     Droplets((float)f.x + Random.Range(-0.24f, 0.24f) * h, (float)f.y + Random.Range(0.2f, 0.8f) * h, InkDark, 1, Vector2.down, 0.3f, 0.35f, 1.2f, 18, 0.12f);
                 }
         }

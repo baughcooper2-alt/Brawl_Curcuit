@@ -152,7 +152,7 @@ Shader "BrawlCircuit/Trail"
                     float on = saturate((ends - a) / wa + 0.5);
                     float inner = saturate((e - (0.42 + 0.4 * a)) / w + 0.5);     // the solid white, narrowing with age
                     float rimK = 1 - saturate((e - 0.13) / w + 0.5);
-                    float3 c = lerp(lerp(float3(0.8, 0.87, 0.97), white, inner), rim, rimK);
+                    float3 c = lerp(lerp(float3(0.8, 0.87, 0.97), white, inner) * base.rgb, rim, rimK); // (base: white, or the swing's own colour)
                     float alpha = lerp(0.5, 0.94, inner);
                     alpha = lerp(alpha, 0.6, rimK) * saturate(e / w);
                     return float4(c, alpha * on * base.a);

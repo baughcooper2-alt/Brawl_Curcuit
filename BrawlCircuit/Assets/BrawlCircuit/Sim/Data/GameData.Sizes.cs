@@ -16,7 +16,7 @@ namespace BrawlCircuit.Sim
         static readonly HashSet<string> Lengths = new HashSet<string>
         {
             "height", "shieldY", "shieldR", "x", "y", "x1", "y1", "x2", "y2", "w", "h", "r", "releaseX", "releaseY", "range", "reach",
-            "spawnY", "lift", "near", "far", "crawlHeight",
+            "spawnY", "lift", "near", "far", "crawlHeight", "chain", "haulFrom", "reach2", "taut",
         };
         static readonly HashSet<string> Jumps = new HashSet<string> { "fullHop", "shortHop", "doubleJump" };
 

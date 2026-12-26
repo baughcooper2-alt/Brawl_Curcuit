@@ -184,7 +184,7 @@ SCOURGE = dict(
                 away=dict(weight=98, walk=1.30, dash=1.22, run=1.32, air=1.15, crawl=1)),
     regen=dict(after=600, perSecond=1),
     kraken=dict(frames=780, slap='krakenSlap', back='krakenOut', below=13, dps=7, escape=160, mash=5, mashPerPercent=0.12),
-    breaker=dict(name='KRAKEN', move='breaker', reach=400),
+    breaker=dict(name='KRAKEN', pose=dict(move='tauntUp', to=72, **{'from': 44}), move='breaker', reach=400),
     supers=dict(super1='super1', super2='super2', names=['ALL HANDS HEAVE', 'KEELHAUL', 'KRAKEN']),
     gearMoves={k[:-4]: [['away', k]] for k in M if k.endswith('Away') and k[:-4] in M},
     projectiles=P, moves=M)

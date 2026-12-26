@@ -39,7 +39,7 @@ namespace BrawlCircuit.View
         {
             foreach (var f in w.fighters)
             {
-                var def = GameData.Character(f.charId);
+                var def = GameData.Character(f);
                 if (def?.anchor == null) continue;
                 anchors.TryGetValue(f.port, out var rig);
                 var p = w.AnchorOf(f);
@@ -67,7 +67,7 @@ namespace BrawlCircuit.View
                 }
                 else
                 {
-                    at = new Vector3(Mathf.Lerp((float)v.prevX, (float)v.x, alpha), Mathf.Lerp((float)v.prevY, (float)v.y, alpha) + (float)GameData.Character(v.charId).height * 0.5f, -3.5f);
+                    at = new Vector3(Mathf.Lerp((float)v.prevX, (float)v.x, alpha), Mathf.Lerp((float)v.prevY, (float)v.y, alpha) + (float)GameData.Character(v).height * 0.5f, -3.5f);
                     if (rig.shown && dtFrames > 0) vel = (Vector2)(at - rig.at) / dtFrames;
                     mode = SimWorld.Heave;
                 }

@@ -36,7 +36,7 @@ namespace BrawlCircuit.Sim
         public Projectile AnchorOf(Fighter f)
         {
             foreach (var p in projectiles)
-                if (!p.dead && p.owner == f.port && p.charId == f.charId && GameData.Character(p.charId).projectiles[p.id].anchor) return p;
+                if (!p.dead && p.owner == f.port && p.charId == f.charId && GameData.Character(p).projectiles[p.id].anchor) return p;
             return null;
         }
 
@@ -59,7 +59,7 @@ namespace BrawlCircuit.Sim
         // It has just left his hand (Projectiles.Spawn).
         public void AnchorAway(Fighter f, CharacterDef def, Projectile p, ProjectileDef d)
         {
-            foreach (var o in projectiles) if (o != p && !o.dead && o.owner == f.port && GameData.Character(o.charId).projectiles[o.id].anchor) o.dead = true; // (he has the one)
+            foreach (var o in projectiles) if (o != p && !o.dead && o.owner == f.port && GameData.Character(o).projectiles[o.id].anchor) o.dead = true; // (he has the one)
             double k = Math.Max(0, Math.Min(1, (p.power - 1) / Math.Max(0.01, d.powerPerSec * 50 / 60)));
             p.anchorLeft = d.reach2 > 0 ? d.reach + (d.reach2 - d.reach) * k : d.reach;
             p.anchorMode = Out;
@@ -71,7 +71,7 @@ namespace BrawlCircuit.Sim
             p.dead = p.caught = true;
             f.anchorOut = false;
             events.Add(new SimEvent { type = "anchorHome", port = f.port, x = x, y = y, level = p.anchorMode });
-            var def = GameData.Character(f.charId);
+            var def = GameData.Character(f);
             if (f.state == FState.SPECIAL && f.move == "nspecialAway") Actions.ToIdleOrAir(f);
         }
 
@@ -87,7 +87,7 @@ namespace BrawlCircuit.Sim
         public void AnchorStep(Projectile p, ProjectileDef d, StageDef stage)
         {
             var f = fighters[p.owner];
-            var def = GameData.Character(f.charId);
+            var def = GameData.Character(f);
             if (!f.IsActive || def.anchor == null || p.charId != f.charId) { p.dead = true; f.anchorOut = false; return; }
             var s = def.anchor;
             p.age++;
@@ -115,7 +115,7 @@ namespace BrawlCircuit.Sim
                 {
                     var t = p.target >= 0 ? fighters[p.target] : null;
                     if (t == null || !t.IsActive || p.hitPorts.Contains(p.target)) { p.anchorMode = Heave; break; }
-                    double ty = t.y + GameData.Character(t.charId).height * 0.5, ex = t.x - p.x, ey = ty - p.y, e = Math.Max(0.01, SimMath.Hypot(ex, ey)), v = Math.Min(s.yank, e);
+                    double ty = t.y + GameData.Character(t).height * 0.5, ex = t.x - p.x, ey = ty - p.y, e = Math.Max(0.01, SimMath.Hypot(ex, ey)), v = Math.Min(s.yank, e);
                     p.vx = ex / e * v;
                     p.vy = ey / e * v;
                     p.x += p.vx;

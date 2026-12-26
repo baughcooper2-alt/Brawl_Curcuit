@@ -139,6 +139,11 @@
   },
   "breaker": {
     "name": "KRAKEN",
+    "pose": {
+      "move": "tauntUp",
+      "to": 72,
+      "from": 44
+    },
     "move": "breaker",
     "reach": 400
   },

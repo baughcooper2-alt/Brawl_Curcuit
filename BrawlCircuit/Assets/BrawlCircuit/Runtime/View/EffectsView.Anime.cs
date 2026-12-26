@@ -60,6 +60,8 @@ namespace BrawlCircuit.View
             ["briggs"] = Look(Motif.Chunk, "#c8761c", "#ffc94a", "#fff6dc", "#2a1a12", "#6b4a30", "#8c8078", "#ffe9b8", "#ff5a48"),
             // Finn: splashes, white foam off deep blue
             ["finn"] = Look(Motif.Wind, "#1c7dff", "#8fe4ff", "#ffffff", "#06143f", "#123f9e", "#19c8ff", "#e8fbff", "#7dffe9"),
+            // Scourge: deep yellow, iron-heavy chunks out of a burnt amber blast
+            ["scourge"] = Look(Motif.Chunk, "#f06b05", "#ffb70a", "#fff3b8", "#2a1204", "#7a3a06", "#ffbd0d", "#fff0a0", "#ffed8c"),
             // the rest of the roster
             ["brik"] = Look(Motif.Chunk, "#d9591c", "#ffb347", "#fff4dc", "#3a1a0c", "#7a3a18", "#b5501f", "#ffc98a", "#ffe08a"),
             ["marrow"] = Look(Motif.Slash, "#3f7fe0", "#a9d0ff", "#ffffff", "#0e1a38", "#2a4a8c", "#5b9bff", "#ffffff", "#e8f3ff"),
@@ -628,12 +630,12 @@ namespace BrawlCircuit.View
 
         // An arc (half: half its angle, 180 a whole ring) growing from `from` to `to`, thick a share of its radius; tapered at its
         // tail, wiped away from it as it goes. flat: lying on the floor.
-        void WhiteArc(float x, float y, float deg, int half, float thick, float from, float to, float life, float slide, float wait, float spin, bool flat = false, float rise = 0, float squash = 1)
+        void WhiteArc(float x, float y, float deg, int half, float thick, float from, float to, float life, float slide, float wait, float spin, bool flat = false, float rise = 0, float squash = 1, AnimeLook own = null)
         {
             var mesh = WhiteArcMesh(half, spin >= 0);
             var d = new Vector2(Mathf.Cos(deg * Mathf.Deg2Rad), Mathf.Sin(deg * Mathf.Deg2Rad));
             float th = Mathf.Clamp(thick, 0.06f, 0.26f);
-            void Go() => Cel(mesh, SwingShade, SwingWhite, SwingWhite, 0.22f, 0.6f, 3, life, (tr, m, f, t) =>
+            void Go() => Cel(mesh, own?.rim ?? SwingShade, own?.body ?? SwingWhite, own?.body ?? SwingWhite, 0.22f, 0.6f, 3, life, (tr, m, f, t) =>
             {
                 float e = 1 - (1 - t) * (1 - t), r = Mathf.Lerp(from, to, e);
                 tr.localPosition = new Vector3(x + d.x * slide * e, y + d.y * slide * e + rise * e, flat || Mathf.Max(from, to) < 7 ? -2.7f : BehindZ);
@@ -666,14 +668,15 @@ namespace BrawlCircuit.View
             if (far < 0 || CombatFeel.SwingSpan(f.port) > Mathf.Max(h * 1.1f, r * 2.5f)) return;
             int s = f.facing < 0 ? -1 : 1;
             bool jab = f.move.StartsWith("jab");
+            var own = HitFx.Resolve(f.charId, f.move)?.trailOwn == true && AnimeLooks.TryGetValue(f.charId, out var look) ? look : null; // (Scourge's swings are his own yellow: hitfx.json trailOwn)
             if (far < r * 0.6f)
             {
-                WhiteArc((float)f.x + x * s, (float)f.y + y, 0, 80, 0.2f, r * 1.05f, r * 1.2f, 11, 0, 0, s * -230);
+                WhiteArc((float)f.x + x * s, (float)f.y + y, 0, 80, 0.2f, r * 1.05f, r * 1.2f, 11, 0, 0, s * -230, own: own);
                 return;
             }
             float deg = Mathf.Atan2(y - h * 0.5f, x * s) * Mathf.Rad2Deg, size = r * (jab ? 1.35f : 1.8f);
             var o = new Vector2(Mathf.Cos(deg * Mathf.Deg2Rad), Mathf.Sin(deg * Mathf.Deg2Rad));
-            WhiteArc((float)f.x + x * s - o.x * size * 0.55f, (float)f.y + y - o.y * size * 0.55f, deg, 62, 0.2f, size * 0.8f, size, jab ? 7 : 10, r * 0.5f, 0, s * -36);
+            WhiteArc((float)f.x + x * s - o.x * size * 0.55f, (float)f.y + y - o.y * size * 0.55f, deg, 62, 0.2f, size * 0.8f, size, jab ? 7 : 10, r * 0.5f, 0, s * -36, own: own);
         }
 
         static readonly Dictionary<(int, bool), Mesh> whiteArcs = new Dictionary<(int, bool), Mesh>();

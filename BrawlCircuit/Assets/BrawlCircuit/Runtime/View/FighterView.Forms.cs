@@ -1,7 +1,8 @@
 // =============================================================================
 // FighterView.Forms.cs - a fighter with two sets of clips: the states and moves its rig lists under a form's name ("recon:walk", "away:bair")
 // stand in for the plain ones, strides and all, while it's in that form. Everything it doesn't list is shared by both.
-//   recon:  Kaiser with his goggles down (Fighter.recon)
+//   recon:  Kaiser with his goggles down (Fighter.recon; the form's name is CharacterDef.recon.pose)
+//   hands:  Koko with both blasters in his own hands (the same flag)
 //   away:   Scourge with his anchor out on its chain (Fighter.anchorOut)
 // Presentation only.
 // =============================================================================
@@ -12,14 +13,13 @@ namespace BrawlCircuit.View
 {
     public partial class FighterView
     {
-        const string ReconPrefix = "recon:", AwayPrefix = "away:";
         RigInfo plainRig, formRig;
         Dictionary<string, float> plainStrides, formStrides;
 
         // Which of the two sets of clips it's on, before this frame's pose is picked.
         void PickForm(Fighter f)
         {
-            string prefix = def.recon != null ? ReconPrefix : def.anchor != null ? AwayPrefix : null;
+            string prefix = def.recon != null ? def.recon.pose + ":" : def.anchor != null ? "away:" : null;
             if (prefix == null || rig == null) return;
             if (rig != plainRig && rig != formRig) // (the first time, or the Move Lab gave this view a rig of its own)
             {

@@ -130,7 +130,7 @@ namespace BrawlCircuit.Sim
             if (under) v.y -= 0.75;
             else
             {
-                double to = SeaY() - GameData.Character(v.charId).height * 0.55;
+                double to = SeaY() - GameData.Character(v).height * 0.55;
                 v.y += (to - v.y) * 0.12;
                 bool press = Array.IndexOf(v.buf, 0) >= 0 || v.smashXAge == 0 || v.smashYAge == 0;
                 if (press) { v.seaMash++; events.Add(new SimEvent { type = "seaStruggle", port = v.port, x = v.x, y = SeaY() }); }

@@ -362,6 +362,55 @@
     "BACKPACK CARRY",
     "PLANT"
    ]
+  },
+  {
+   "id": "finn",
+   "specials": [
+    {
+     "input": "n",
+     "name": "GULP",
+     "note": "Swallows a shot, spits it back as water"
+    },
+    {
+     "input": "s",
+     "name": "WAVE RIDE",
+     "note": "Jump off and the wave keeps going"
+    },
+    {
+     "input": "u",
+     "name": "WATER JET",
+     "note": "Steer it a little"
+    },
+    {
+     "input": "d",
+     "name": "BELLY FLOP",
+     "note": "Leaves a puddle he runs faster on"
+    }
+   ],
+   "supers": [
+    "Three big bubbles at three heights",
+    "A whirlpool that pulls rivals in",
+    "Takes a rival for a swim"
+   ],
+   "names": [
+    "HEADBUTT, CHOMP",
+    "WATER SLIDE",
+    "TAIL WHIP",
+    "HEAD BOP",
+    "WATER SQUIRT",
+    "BELLY BLAST",
+    "TWIN GEYSER",
+    "BELLY SPIN",
+    "GILL BURST",
+    "CHOMP",
+    "BACK TAIL WHIP",
+    "WATER SHOT",
+    "SOMERSAULT TAIL SLAM",
+    "BUBBLE SPIT",
+    "TAIL SMACK",
+    "FOUNTAIN",
+    "BELLY FLOP"
+   ]
   }
  ]
 }

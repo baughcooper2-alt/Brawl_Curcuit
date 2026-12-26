@@ -1529,6 +1529,46 @@ namespace BrawlCircuit.Sim
             return k;
         }
     }
+    // Finn's kit (Engine/Finn.cs says what each is for).
+    public class FinnSpec
+    {
+        public PoolSpec puddle;
+        public InhaleSpec inhale;
+        public WaveSpec wave;
+        public WhirlSpec whirl;
+        public static FinnSpec From(object o)
+        {
+            if (o == null) return null;
+            object p = Json.Obj(o, "puddle"), i = Json.Obj(o, "inhale"), w = Json.Obj(o, "wave"), v = Json.Obj(o, "whirl");
+            return new FinnSpec
+            {
+                puddle = new PoolSpec { max = Json.Int(p, "max", 5), grace = Json.Int(p, "grace"), speed = Json.Num(p, "speed", 1), accel = Json.Num(p, "accel", 1) },
+                inhale = new InhaleSpec
+                {
+                    move = Json.Str(i, "move"), gulp = Json.Str(i, "gulp"), squirt = Json.Str(i, "squirt"), spit = Json.Str(i, "spit"), shot = Json.Str(i, "shot"),
+                    from = Json.Int(i, "from"), to = Json.Int(i, "to"), min = Json.Int(i, "min"), at = Json.Int(i, "at"),
+                    x = Json.Num(i, "x"), y = Json.Num(i, "y"), r = Json.Num(i, "r"), @base = Json.Num(i, "base"), mult = Json.Num(i, "mult", 1), cap = Json.Num(i, "cap"),
+                },
+                wave = new WaveSpec
+                {
+                    ready = Json.Int(w, "ready"), frames = Json.Int(w, "frames"), min = Json.Int(w, "min"), air = Json.Int(w, "air"), move = Json.Str(w, "move"), outMove = Json.Str(w, "out"),
+                    shot = Json.Str(w, "shot"), speed = Json.Num(w, "speed"), accel = Json.Num(w, "accel"), jump = Json.Num(w, "jump"), puddle = Json.Num(w, "puddle"),
+                },
+                whirl = new WhirlSpec
+                {
+                    move = Json.Str(v, "move"), from = Json.Int(v, "from"), to = Json.Int(v, "to"), at = Json.Int(v, "at"), life = Json.Int(v, "life"),
+                    reach = Json.Num(v, "reach"), high = Json.Num(v, "high"), pull = Json.Num(v, "pull"), lift = Json.Num(v, "lift"), puddle = Json.Num(v, "puddle"),
+                },
+            };
+        }
+    }
+    // In one of his own puddles (`max` at once) and for `grace` frames after, he's `speed` x as fast, getting there `accel` x as fast.
+    public class PoolSpec { public int max, grace; public double speed, accel; }
+    // Neutral special: from..to, an opponent's shot within r of (x, y) goes down; spat out on frame `at` it does `mult` x its damage, base..cap.
+    public class InhaleSpec { public int from, to, min, at; public double x, y, r, @base, mult, cap; public string move, gulp, squirt, spit, shot; }
+    public class WaveSpec { public int ready, frames, min, air; public double speed, accel, jump, puddle; public string move, outMove, shot; }
+    public class WhirlSpec { public int from, to, at, life; public double reach, high, pull, lift, puddle; public string move; }
+
     // Briggs's kit (Engine/Briggs.cs says what each is for).
     public class BriggsSpec
     {
@@ -1661,6 +1701,7 @@ namespace BrawlCircuit.Sim
         public LungeSpec lunge;
         public KroakusSpec kroakus;                          // Master Kroakus's kit (Engine/Kroakus.cs; null for everyone else)
         public BriggsSpec briggs;                            // Briggs's kit (Engine/Briggs.cs; null for everyone else)
+        public FinnSpec finn;                                // Finn's kit (Engine/Finn.cs; null for everyone else)
         public BarrageSpec barrage;
         public double crawlSpeed;                            // >0: crouched, the stick crawls him along this fast (Darwin)
         public int hatRespawn = 300;                         // frames a hat item that broke or left the stage takes to drop back on
@@ -1959,6 +2000,7 @@ namespace BrawlCircuit.Sim
             c.climb = ClimbSpec.From(Json.Obj(o, "climb"));
             c.kroakus = KroakusSpec.From(Json.Obj(o, "kroakus"));
             c.briggs = BriggsSpec.From(Json.Obj(o, "briggs"));
+            c.finn = FinnSpec.From(Json.Obj(o, "finn"));
             c.lunge = LungeSpec.From(Json.Obj(o, "lunge"));
             c.barrage = BarrageSpec.From(Json.Obj(o, "barrage"));
             c.hatRespawn = Json.Int(o, "hatRespawn", 300);

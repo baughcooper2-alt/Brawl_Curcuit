@@ -250,7 +250,7 @@ namespace BrawlCircuit.Tests
             }
         }
 
-        static readonly string[] Cast = { "darwin", "kaiser", "echo", "duddud", "kroakus", "grudge", "briggs" };
+        static readonly string[] Cast = { "darwin", "kaiser", "echo", "duddud", "kroakus", "grudge", "briggs", "finn" };
 
         static NetSetup TestSetup(int players, string[] squads = null)
         {

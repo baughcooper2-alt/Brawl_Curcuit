@@ -867,6 +867,113 @@
       "tintAmt": 0,
       "rimAmt": 0.8,
       "credit": "Original Brawl Circuit prop (tools/stages/homerun_bag.py)"
+    },
+    "finn": {
+      "file": "assets/models/finn.glb",
+      "rig": "finn",
+      "fit": 1,
+      "look": "painted",
+      "tintAmt": 0,
+      "rimAmt": 0.8,
+      "credit": "Original Brawl Circuit fighter (built from the owner's turnaround by tools/fighters/finn)",
+      "strides": {
+        "walkSlow": 0.435,
+        "walk": 0.7,
+        "run": 1.5,
+        "dash": 1.5
+      },
+      "keepLunge": [
+        "bair",
+        "bellySlam",
+        "breaker",
+        "breakerThrow",
+        "bthrow",
+        "dair",
+        "dashAttack",
+        "dashGrab",
+        "dsmash",
+        "dspecial",
+        "dthrow",
+        "dtilt",
+        "fair",
+        "fsmash",
+        "fthrow",
+        "ftilt",
+        "grab",
+        "gulp",
+        "jab1",
+        "nair",
+        "nspecial",
+        "pivotGrab",
+        "pummel",
+        "rapidJab",
+        "rapidJabFinisher",
+        "spit",
+        "squirt",
+        "sspecial",
+        "super1",
+        "super2",
+        "uair",
+        "usmash",
+        "uspecial",
+        "uthrow",
+        "utilt",
+        "waveOut",
+        "waveRide"
+      ],
+      "ledgeShift": [
+        1.0,
+        0.0
+      ],
+      "skins": [
+        {
+          "name": "Sunset Reef",
+          "swatch": [
+            1.0,
+            0.478,
+            0.29
+          ],
+          "table": "models/palettes/finn-sunset-reef.png"
+        },
+        {
+          "name": "Bubblegum",
+          "swatch": [
+            1.0,
+            0.561,
+            0.816
+          ],
+          "table": "models/palettes/finn-bubblegum.png"
+        },
+        {
+          "name": "Kelp",
+          "swatch": [
+            0.216,
+            0.769,
+            0.431
+          ],
+          "table": "models/palettes/finn-kelp.png"
+        },
+        {
+          "name": "Midnight",
+          "swatch": [
+            0.478,
+            0.361,
+            1.0
+          ],
+          "table": "models/palettes/finn-midnight.png"
+        },
+        {
+          "name": "Champion",
+          "swatch": [
+            1.0,
+            0.784,
+            0.227
+          ],
+          "table": "models/palettes/finn-champion.png",
+          "gold": true
+        }
+      ],
+      "skinDefault": "Original"
     }
   },
   "rigs": {
@@ -3274,6 +3381,267 @@
       "rootBone": null,
       "states": {},
       "moves": {}
+    },
+    "finn": {
+      "anims": null,
+      "rootBone": "hips",
+      "states": {
+        "idle": "Finn_Idle",
+        "idleFidget": "Finn_IdleFidget",
+        "walkSlow": "Finn_Walk",
+        "walk": "Finn_Jog",
+        "run": "Finn_Run",
+        "dash": "Finn_Run",
+        "initialDash": "Finn_InitialDash",
+        "dashTurn": "Finn_DashTurn",
+        "skid": "Finn_Skid",
+        "runTurn": "Finn_RunTurn",
+        "turn": "Finn_Turn",
+        "crawl": "Finn_Crawl",
+        "walkBack": "Finn_WalkBack",
+        "crouchDown": "Finn_CrouchDown",
+        "crouch": "Finn_Crouch",
+        "crouchUp": "Finn_CrouchUp",
+        "jumpSquat": "Finn_JumpSquat",
+        "air": "Finn_Air",
+        "fall": "Finn_Fall",
+        "fastFall": "Finn_FastFall",
+        "djump": "Finn_DoubleJump",
+        "land": "Finn_Land",
+        "landFallSpecial": "Finn_LandHard",
+        "fallSpecial": "Finn_FallSpecial",
+        "airDodge": "Finn_AirDodge",
+        "shieldOn": "Finn_ShieldOn",
+        "shield": "Finn_Shield",
+        "shieldOff": "Finn_ShieldOff",
+        "shieldHit": "Finn_ShieldHit",
+        "shieldBreak": "Finn_ShieldBreak",
+        "dizzy": "Finn_Dizzy",
+        "parry": "Finn_Parry",
+        "spotDodge": "Finn_SpotDodge",
+        "roll": "Finn_Roll",
+        "rollBack": "Finn_RollBack",
+        "hit": "Finn_Hit",
+        "hitHeavy": "Finn_HitHeavy",
+        "hitFront": "Finn_Hit",
+        "hitBack": "Finn_HitBack",
+        "hitAbove": "Finn_HitAbove",
+        "hitBelow": "Finn_HitBelow",
+        "hitAir": "Finn_HitAir",
+        "hitStagger": "Finn_HitStagger",
+        "launch": "Finn_Launch",
+        "tumble": "Finn_Tumble",
+        "thrown": "Finn_Thrown",
+        "captured": "Finn_Captured",
+        "capturedHit": "Finn_CapturedHit",
+        "catchCut": "Finn_CatchCut",
+        "captureCut": "Finn_CaptureCut",
+        "stuck": "Finn_Stuck",
+        "lieDown": "Finn_LieDown",
+        "lie": "Finn_Lie",
+        "lieFaceDown": "Finn_LieFaceDown",
+        "getUp": "Finn_GetUp",
+        "getUpDown": "Finn_GetUpDown",
+        "getUpTrip": "Finn_GetUpTrip",
+        "tech": "Finn_Tech",
+        "techRoll": "Finn_TechRoll",
+        "techRollBack": "Finn_TechRollBack",
+        "grabHold": "Finn_GrabHold",
+        "hang": "Finn_LedgeHang",
+        "ledgeWait": "Finn_LedgeHang",
+        "ledgeCatch": "Finn_LedgeCatch",
+        "ledgeGetup": "Finn_LedgeGetup",
+        "ledgeRoll": "Finn_LedgeRoll",
+        "ledgeJump": "Finn_LedgeJump",
+        "ledgeTrumped": "Finn_LedgeTrumped",
+        "respawn": "Finn_Respawn",
+        "carry": "Finn_Carry",
+        "carryWalk": "Finn_CarryWalk",
+        "carryAir": "Finn_CarryAir",
+        "clap": "Finn_Clap"
+      },
+      "moves": {
+        "jab1": [
+          "Finn_Jab",
+          0.2273
+        ],
+        "rapidJab": [
+          "Finn_RapidJab",
+          0.2308
+        ],
+        "rapidJabFinisher": [
+          "Finn_JabFinish",
+          0.3143
+        ],
+        "dashAttack": [
+          "Finn_DashAttack",
+          0.1667
+        ],
+        "ftilt": [
+          "Finn_ForwardTilt",
+          0.3056
+        ],
+        "utilt": [
+          "Finn_UpTilt",
+          0.2353
+        ],
+        "dtilt": [
+          "Finn_DownTilt",
+          0.2667
+        ],
+        "fsmash": [
+          "Finn_ForwardSmash",
+          0.3548
+        ],
+        "usmash": [
+          "Finn_UpSmash",
+          0.3333
+        ],
+        "dsmash": [
+          "Finn_DownSmash",
+          0.2414
+        ],
+        "nair": [
+          "Finn_NeutralAir",
+          0.2174
+        ],
+        "fair": [
+          "Finn_ForwardAir",
+          0.2857
+        ],
+        "bair": [
+          "Finn_BackAir",
+          0.3182
+        ],
+        "uair": [
+          "Finn_UpAir",
+          0.2273
+        ],
+        "dair": [
+          "Finn_DownAir",
+          0.3269
+        ],
+        "grab": [
+          "Finn_Grab",
+          0.2105
+        ],
+        "dashGrab": [
+          "Finn_DashGrab",
+          0.2292
+        ],
+        "pivotGrab": [
+          "Finn_PivotGrab",
+          0.2381
+        ],
+        "pummel": [
+          "Finn_Pummel",
+          0.1905
+        ],
+        "fthrow": [
+          "Finn_ForwardThrow",
+          0.3793
+        ],
+        "bthrow": [
+          "Finn_BackThrow",
+          0.5806
+        ],
+        "uthrow": [
+          "Finn_UpThrow",
+          0.3333
+        ],
+        "dthrow": [
+          "Finn_DownThrow",
+          0.5606
+        ],
+        "getupAttack": [
+          "Finn_GetUpAttack",
+          0.3125
+        ],
+        "getupAttackDown": [
+          "Finn_GetUpAttackDown",
+          0.3043
+        ],
+        "getupAttackTrip": [
+          "Finn_GetUpAttackTrip",
+          0.35
+        ],
+        "ledgeAttack": [
+          "Finn_LedgeAttack",
+          0.4464
+        ],
+        "nspecial": [
+          "Finn_Inhale",
+          0.1333
+        ],
+        "gulp": [
+          "Finn_Gulp",
+          0.1154
+        ],
+        "squirt": [
+          "Finn_Squirt",
+          0.2
+        ],
+        "spit": [
+          "Finn_Spit",
+          0.3095
+        ],
+        "sspecial": [
+          "Finn_WaveUp",
+          0.4
+        ],
+        "waveRide": [
+          "Finn_WaveRide",
+          0.05
+        ],
+        "waveOut": [
+          "Finn_WaveOut",
+          0.1111
+        ],
+        "uspecial": [
+          "Finn_WaterJet",
+          0.1875
+        ],
+        "dspecial": [
+          "Finn_BellyDrop",
+          0.1778
+        ],
+        "bellySlam": [
+          "Finn_BellySlam",
+          0.0294
+        ],
+        "super1": [
+          "Finn_BubbleBlitz",
+          0.3333
+        ],
+        "super2": [
+          "Finn_Whirlpool",
+          0.0933
+        ],
+        "breaker": [
+          "Finn_BigDeep",
+          0.2286
+        ],
+        "breakerThrow": [
+          "Finn_BigDeepThrow",
+          0.1458
+        ],
+        "tauntUp": [
+          "Finn_PopBubble",
+          0.0824
+        ],
+        "tauntDown": [
+          "Finn_Nap",
+          0.1143
+        ],
+        "tauntSide": [
+          "Finn_Glow",
+          0.2857
+        ],
+        "tauntLeft": [
+          "Finn_TailChase",
+          0.2154
+        ]
+      }
     }
   }
 }

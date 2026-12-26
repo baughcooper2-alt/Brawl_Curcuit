@@ -74,6 +74,14 @@ FIGHTERS = {
             ('Star-Nose',  '#ff7aa8', dict(fur=(264, 1.7, 1.35), leather=(200, .8, 1.0), cloth=(172, .9, 1.15), brass=(330, .7, 1.05))),
             ('Snowdrift',  '#e4ecf4', dict(fur=(212, .35, 3.0), leather=(212, .75, .95), cloth=(204, .8, 1.3), brass=(204, .3, 1.1))),
         ]),
+    'finn': dict(kit='finn', parts=dict(
+        skin=(226, 20, .45, 1, .10, 1), spots=(193, 13, .40, 1, .15, 1), belly=(25, 40, 0, .22, .55, 1)),
+        palettes=[
+            ('Sunset Reef', '#ff7a4a', dict(skin=(12, .85, 1.05), spots=(46, 1.0, 1.15), belly=(34, 1.6, 1.0))),
+            ('Bubblegum',   '#ff8fd0', dict(skin=(322, .62, 1.15), spots=(188, .8, 1.15), belly=(330, .8, 1.0))),
+            ('Kelp',        '#37c46e', dict(skin=(152, .9, .72), spots=(74, .9, 1.15), belly=(60, 1.4, .97))),
+            ('Midnight',    '#7a5cff', dict(skin=(258, .8, .42), spots=(286, .75, 1.25), belly=(250, .7, .80))),
+        ]),
 }
 CHAMPION = ('Champion', '#ffc83a')  # the last look: a gold statue of the fighter, earned by mastery
 
@@ -151,7 +159,7 @@ def slug(name): return name.lower().replace(' ', '-')
 
 
 def sheet(path):
-    w = 330; S = Image.new('RGB', (6 * w, 7 * w), (74, 86, 108))
+    w = 330; S = Image.new('RGB', (6 * w, len(FIGHTERS) * w), (74, 86, 108))
     for y, (who, f) in enumerate(FIGHTERS.items()):
         art = Image.open(os.path.join(KIT, 'characters', f['kit'] + '-full.png')).convert('RGBA')
         art = art.crop(art.getbbox()); art.thumbnail((w - 10, w - 10))

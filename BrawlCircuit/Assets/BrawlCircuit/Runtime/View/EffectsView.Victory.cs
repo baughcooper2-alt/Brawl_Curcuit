@@ -15,7 +15,7 @@ namespace BrawlCircuit.View
             "dust", "dustCloud", "dustDrift", "sparkle", "sparkles", "confetti", "candy", "burst", "goldBurst", "smoke", "puff",
             "flash", "ring", "portal", "chi", "streaks", "ice", "iceTrail", "vapor", "snow", "petals", "bills", "gold", "soul", "spark",
             "glow", "jet", "scan", "sweep", "spot", "stars", "graffiti", "boardSparks", "orbit", "outline", "mist", "bricks", "crack",
-            "clicks", "eyeGlow", "explosion",
+            "clicks", "eyeGlow", "explosion", "bubbles", "spray", "splash", "geyser",
         };
 
         static readonly Color VicGold = new Color(1f, 0.82f, 0.3f), VicPale = new Color(0.85f, 0.95f, 1f);
@@ -172,6 +172,18 @@ namespace BrawlCircuit.View
                     break;
                 case "mist": // low sea mist drifting along the floor
                     for (int i = 0; i < (n > 0 ? n : 1); i++) LowMist(p + new Vector3(Random.Range(-30f, 10f), Random.Range(0f, 4f), Random.Range(-2f, 8f)) * s, s);
+                    break;
+                case "bubbles": // under the sea (EffectsView.Finn.cs, as are the next three)
+                    SeaBubbles(x, y, n > 0 ? n : 3, 9 * s, 3.4f * s, p.z);
+                    break;
+                case "spray":
+                    SeaSpray(x, y, 16 * s, Vector2.up);
+                    break;
+                case "splash":
+                    SeaSplash(x, y, 2.6f * s);
+                    break;
+                case "geyser":
+                    SeaGeyser(x, y, 120 * s, 26 * s, dur * 60);
                     break;
                 case "bricks": // chips off something cracking
                     BrickChunks(x, y, n > 0 ? n : 5, 1.1f * s, 1.2f * s);

@@ -9,6 +9,7 @@
     "grudge": "grudge_spawn",
     "kroakus": "kroakus_spawn",
     "briggs": "briggs_spawn",
+    "finn": "finn_spawn",
     "echo": "echo_spawn"
   },
   "victory": {
@@ -18,6 +19,7 @@
     "grudge": "grudge_victory",
     "kroakus": "kroakus_victory",
     "briggs": "briggs_victory",
+    "finn": "finn_victory",
     "echo": "echo_victory"
   },
   "counter": {

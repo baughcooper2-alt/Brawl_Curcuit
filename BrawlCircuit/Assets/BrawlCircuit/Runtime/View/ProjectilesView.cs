@@ -174,6 +174,27 @@ namespace BrawlCircuit.View
                         e.go.transform.localPosition = new Vector3(x, y + Mathf.Abs(Mathf.Sin(p.age * 0.9f)) * 0.35f, -1);
                         e.model.localRotation = Quaternion.Euler(0, p.facing > 0 ? 18 : 162, 0) * Quaternion.Euler(0, 0, Mathf.Sin(p.age * 1.1f) * 1.8f + Mathf.Clamp(vel.y * 6, -30, 30));
                         break;
+                    case "finn_wave": // going on without him: the wave he rides (EffectsView.Finn.cs)
+                        e.go.transform.localPosition = Vector3.zero;
+                        e.core.SetFloat("_T", time);
+                        EffectsView.PoseWave(e.model, x, y, p.facing, 9.5f * Mathf.Clamp01((p.age + 6) / 8f) * Mathf.Clamp01(p.life / 10f), p.age);
+                        break;
+                    case "finn_bubble": // wobbling along, him or not in it
+                    {
+                        float wob = 0.07f * Mathf.Sin((p.age + alpha) * 0.42f + p.uid);
+                        e.go.transform.localPosition = new Vector3(x, y + (pd.sits ? e.r : 0), -1.5f);
+                        e.model.localScale = new Vector3(1 + wob, 1 - wob, 1) * e.r * 2 * Mathf.Clamp01((p.age + 3) / 9f);
+                        break;
+                    }
+                    case "finn_drop": case "finn_gulp": // a gob of water, stretched along the way it's going
+                    {
+                        float k = 1 + Mathf.Min(0.6f, vel.magnitude * 0.16f);
+                        e.go.transform.localPosition = new Vector3(x, y, -1.5f);
+                        e.go.transform.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(vel.y, vel.x) * Mathf.Rad2Deg);
+                        e.model.localScale = new Vector3(k, 1 / Mathf.Sqrt(k), 1 / Mathf.Sqrt(k)) * e.r * 2;
+                        e.core.SetFloat("_T", time);
+                        break;
+                    }
                     case "kroakusCrescent": // spinning flat, tipped a little towards the camera, quicker on its way home
                         e.go.transform.localPosition = new Vector3(x, y, -1.5f);
                         e.model.localRotation = Quaternion.Euler(-32, 14 * p.facing, 0) * Quaternion.Euler(0, 0, -(p.age + alpha) * (p.turnAt > 0 ? 40f : 32f) * p.facing);
@@ -513,6 +534,8 @@ namespace BrawlCircuit.View
                 else if (e.visual == "hkshade") { effects.VoidSmoke(pos.x, pos.y, e.r, 6); effects.Ink(pos.x, pos.y, 8, 2f); }
                 else if (e.visual == "wrbrick") { effects.BrickChunks(pos.x, pos.y, 14, e.r * 0.25f, 0.9f); effects.Smoke(pos.x, pos.y, e.r * 0.6f); } // it breaks apart
                 else if (e.visual == "briggs_boulder") effects.RockBreak(pos.x, pos.y, e.r);
+                else if (e.visual == "finn_drop") effects.SeaPop(pos.x, pos.y, 2.2f);
+                else if (e.visual.StartsWith("finn_")) effects.SeaPop(pos.x, pos.y, e.r);
                 else if (e.visual == "briggs_cart") effects.Wreck(pos.x, pos.y + 5, 1);
                 else if (e.visual == "briggs_tnt" || e.visual == "briggs_bigcart") { } // (up they go: the blast is its own)
                 else if (e.visual == "wrcola" || e.visual == "wrgeyser") { } // the geyser takes over / it's spent
@@ -657,6 +680,21 @@ namespace BrawlCircuit.View
             e.go = new GameObject("Shot " + p.id);
             e.go.transform.SetParent(root, false);
             if (e.visual == "none" || e.visual == "wrgeyser") return e;
+            if (e.visual.StartsWith("finn_")) // Finn's water and bubbles
+            {
+                bool wave = e.visual == "finn_wave", bubble = e.visual == "finn_bubble";
+                e.core = wave ? EffectsView.SeaMat(4, 4, 1.6f, 0, 0.90f, 0.55f) : bubble ? EffectsView.BubbleMat(EffectsView.SeaPale) : EffectsView.SeaMat(4, 2, 2.4f, 1, 0.82f, 0.45f);
+                if (wave)
+                {
+                    var w = new GameObject("wave");
+                    w.transform.SetParent(e.go.transform, false);
+                    w.AddComponent<MeshFilter>().sharedMesh = EffectsView.WaveMesh();
+                    w.AddComponent<MeshRenderer>().sharedMaterial = e.core;
+                    e.model = w.transform;
+                }
+                else e.model = Mats.Primitive(PrimitiveType.Sphere, e.go.transform, e.core).transform;
+                return e;
+            }
             if (e.visual == "hkshade") // the Knight's Shade Soul: a black spirit with one white eye, wisps of void streaming off it
             {
                 var body = Mats.Primitive(PrimitiveType.Sphere, e.go.transform, Mats.Unlit(new Color(0.035f, 0.035f, 0.05f), false));

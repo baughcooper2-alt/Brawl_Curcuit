@@ -955,6 +955,7 @@ namespace BrawlCircuit.Tests
             foreach (var c in GrudgeKitChecks.All()) yield return c;
             foreach (var c in KroakusKitChecks.All()) yield return c;
             foreach (var c in BriggsKitChecks.All()) yield return c;
+            foreach (var c in FinnKitChecks.All()) yield return c;
             foreach (var c in LayoutChecks.All()) yield return c;
             foreach (var c in EchoKitChecks.All()) yield return c;
             foreach (var c in MenuNavChecks.All()) yield return c;

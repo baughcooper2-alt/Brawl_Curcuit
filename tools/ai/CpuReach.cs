@@ -7,11 +7,11 @@ static class Probe {
     {"darwin breaker","\"min\": 8, \"max\": 120, \"at\": 20, \"dmg\": 40"},{"duddud dspecial","\"use\": \"setup\""},
     {"kaiser dspecial","\"use\": \"setup\""},{"kaiser super1","\"use\": \"setup\""},{"kaiser super2","\"use\": \"setup\""},{"kaiser breaker","\"min\": 4, \"max\": 30, \"at\": 12, \"dmg\": 40"},
     {"grudge nspecial","\"use\": \"setup\""},{"grudge super1","\"use\": \"setup\""},{"grudge breaker","\"min\": 8, \"max\": 300, \"at\": 30, \"dmg\": 40"},
-    {"briggs breaker","\"min\": 4, \"max\": 40, \"at\": 12, \"dmg\": 40"}};
+    {"finn breaker","\"min\": 4, \"max\": 44, \"at\": 16, \"dmg\": 40"},{"briggs breaker","\"min\": 4, \"max\": 40, \"at\": 12, \"dmg\": 40"}};
   static InputFrame I(double x=0,double y=0,int b=0)=>InputFrame.Make(x,y,0,0,b);
   static int Main(string[] a){
     GameData.LoadFromDirectory(a[0]);
-    string[] cs={"darwin","duddud","kaiser","grudge","echo","kroakus","briggs"};
+    string[] cs={"darwin","duddud","kaiser","grudge","echo","kroakus","briggs","finn"};
     var ds=new int[62]; for(int i=0;i<62;i++) ds[i]=8+i*4; var sw=System.Diagnostics.Stopwatch.StartNew(); int ticks=0;
     var res=new Dictionary<string,string>[cs.Length];
     System.Threading.Tasks.Parallel.For(0,cs.Length,new System.Threading.Tasks.ParallelOptions{MaxDegreeOfParallelism=1},ci=>{ // (the sim has a static world)

@@ -1348,6 +1348,7 @@ namespace BrawlCircuit.Sim
 
         public void SpawnPuddle(int owner, double x, double y, PuddleSpec spec)
         {
+            if (spec.kind == Pool) { SpawnPool(owner, x, y, spec.w, spec.life); return; } // (Finn's: several at once)
             puddles.RemoveAll(p => p.owner == owner && p.kind == spec.kind); // one of each kind of his down at a time
             puddles.Add(new Puddle { uid = nextUid++, owner = owner, x = x, y = y, w = spec.w, life = spec.life, kind = spec.kind });
             events.Add(new SimEvent { type = "puddle", port = owner, x = x, y = y, id = spec.kind });
@@ -1386,7 +1387,7 @@ namespace BrawlCircuit.Sim
             foreach (var f in fighters)
             {
                 if (!f.grounded || !SlipStates.Contains(f.state)) continue;
-                int i = puddles.FindIndex(p => fighters[p.owner].team != f.team && System.Math.Abs(f.x - p.x) <= p.w && System.Math.Abs(f.y - p.y) < 1);
+                int i = puddles.FindIndex(p => p.kind != Pool && fighters[p.owner].team != f.team && System.Math.Abs(f.x - p.x) <= p.w && System.Math.Abs(f.y - p.y) < 1);
                 if (i < 0) continue;
                 var pd = puddles[i];
                 puddles.RemoveAt(i);
@@ -1399,6 +1400,8 @@ namespace BrawlCircuit.Sim
         static void ClearStatus(Fighter f)
         {
             f.slowTimer = 0;
+            f.belly = 0;   // (what Finn had swallowed is gone with him)
+            f.swift = 0;
             f.element = 0; // the Card-Jitsu enchantment wears off with the stock
             f.belts = 0;   // ...and so do his belts and his ninja form
             f.ninjaTimer = 0;
@@ -1875,6 +1878,7 @@ namespace BrawlCircuit.Sim
                 if (def.climb != null) GrudgeMoved(f, def, stage, res);
                 if (def.kroakus != null) KroakusMoved(f, def, res);
                 if (def.briggs != null) BriggsMoved(f, def, res);
+                if (def.finn != null) FinnMoved(f, def, res);
             }
             return def;
         }

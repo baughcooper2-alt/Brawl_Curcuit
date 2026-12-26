@@ -2,6 +2,7 @@
 the fighter's podium at 0, 0. The camera stands 6 m in front of it, half a metre to the right, 1.2 m up; the list of fighters covers
 the left edge of the picture and the skin card its right third, so what tells the story stands behind the podium and to its left."""
 from arena import *  # noqa: F401,F403
+from sdf import cone, ell
 
 m = MET
 W2, YB_, YF_, HT = 5.3, 3.0, -3.3, 4.3                                      # half the width, back wall, front frame, height
@@ -841,7 +842,175 @@ def briggs(st, M, k):
     finish(st, k, [rock, gold])
 
 
-ALL = dict(darwin=darwin, koko=koko, kaiser=kaiser, grudge=grudge, echo=echo, kroakus=kroakus, briggs=briggs)
+# --- Finn: a sea cave with a window onto the deep -------------------------------------------------------------------------------------------
+def finn(st, M, k):
+    ROCK, SAND = K(78, 134, 164), K(226, 198, 150)
+    PINK, ORANGE, YEL, WHITE = K(255, 112, 150), K(255, 142, 74), K(255, 206, 84), K(240, 246, 248)
+    rng = np.random.default_rng(23)
+    shell(st, tiled(st, 'wall', 'plaster', K(48, 88, 116), .34, 3), None, tiled(st, 'roof', 'plaster', K(34, 62, 90), .4, 7), K(78, 112, 134), K(60, 88, 112), k)
+    pools = ((-2.35, .35, 1.15, .62), (2.05, .75, .95, .50), (-.2, -2.5, 1.5, .55), (3.9, -.6, .8, .5), (-4.4, -1.0, .9, .6))
+
+    # rippled sand, puddles standing in it, shells
+    def ground(p):
+        x, y = p[:, 0] / m, p[:, 1] / m
+        P_ = np.stack([x, y, 0 * x], 1)
+        a, b, g = fbm(P_ * .8, 5, 4), fbm(P_ * 4, 6, 4), fbm(P_ * 26, 7, 3)
+        rip = .5 + .5 * np.sin((y * 9 + np.sin(x * 1.3) * 1.1 + a * 7))
+        wet = np.max([smooth(1.05, .86, np.hypot((x - u) / w, (y - v) / h) + (b - .5) * .5) for u, v, w, h in pools], axis=0)
+        near = np.max([smooth(1.35, .95, np.hypot((x - u) / w, (y - v) / h) + (b - .5) * .5) for u, v, w, h in pools], axis=0)
+        c = mix(np.broadcast_to(SAND, P_.shape), K(196, 160, 122), smooth(.35, .7, a)) * (.80 + .16 * rip + .16 * g)[:, None]
+        c = mix(c, c * .66, near)
+        c = mix(c, K(56, 176, 206), wet * .85)
+        return c, (.010 * rip + .004 * g) * (1 - near) - .012 * wet, .90 - .55 * near - .25 * wet
+    sheet(st, 'sand', 'Floor', ground, -(W2 + .3) * m, (W2 + .3) * m, -7.6 * m, 3.0 * m, 0, n=2048, h=1.0, gx=8, gy=8)
+
+    # the back wall: sea-worn rock, a great round window in it like a whale shark's yawn
+    CX, CZ, RX, RZ = .15, 1.82, 1.72, 1.42
+    F = Field(A(-5.3, 1.95, -.08) * m, A(5.3, 3.25, 4.35) * m, .0100 if kit.QUICK else .0056, far=.03)
+    lo, hi = A(-5.35, 2.60, -.2) * m, A(5.35, 3.4, 4.45) * m
+    out = lambda p: (np.hypot((p[:, 0] / m - CX) / RX, (p[:, 2] / m - CZ) / RZ) - 1) * RZ * m
+    F.add(Shape(lambda p: np.maximum(2.68 * m - p[:, 1], -out(p)).astype(np.float32), lo - A(0, .7 * m, 0), hi), .006)
+    for i in range(70):                                                     # round boulders, the sea has been at them
+        x, z = rng.uniform(-5.1, 5.1), rng.uniform(0, 4.2)
+        s = A(rng.uniform(.34, .80), rng.uniform(.18, .42), rng.uniform(.28, .62))
+        if np.hypot((x - CX) / (RX + s[0]), (z - CZ) / (RZ + s[2])) < 1.02:
+            continue
+        F.add(ell(A(x, 2.74, z) * m, s * m), .012)
+    n = 26
+    for i in range(n):                                                      # lips round the window
+        t = i * 2 * np.pi / n
+        F.add(ell(A(CX + (RX + .13) * np.cos(t), 2.52, CZ + (RZ + .13) * np.sin(t)) * m, A(.26, .22, .24) * m), .014)
+
+    def face(p, nrm):
+        q = p / m
+        lip = smooth(.40, .10, np.abs(np.hypot((q[:, 0] - CX) / RX, (q[:, 2] - CZ) / RZ) - 1.10) * 1.6)
+        c = mix(np.broadcast_to(ROCK, p.shape), K(48, 90, 128), smooth(.40, .66, fbm(q * .9, 21, 4)))
+        c = mix(c, K(112, 158, 168), smooth(.55, .78, fbm(q * A(.6, .6, 3.0), 23, 3)) * .5)
+        c = mix(c, K(70, 112, 214), lip * .8)
+        cell = np.stack([q[:, 0] * 3.1 + .5 * np.floor(q[:, 2] * 3.1), q[:, 2] * 3.1], 1)       # glowing spots, like his own
+        d = np.linalg.norm(cell - np.floor(cell) - .5, axis=1)
+        keep = np.sin(np.floor(cell[:, 0]) * 12.9 + np.floor(cell[:, 1]) * 78.2) > -.1
+        return mix(c, K(96, 240, 255), smooth(.20, .13, d) * keep * smooth(2.62, 2.55, q[:, 1]) * .9)
+    rock = sculpted('Face', F, 20000, face, e=.014, seed=6, grain=.7, crease=.7, wet=.45)
+
+    # the sea outside: light falling through it, a shoal, reefs going off into blue
+    def sea(u, v):
+        P_ = np.stack([u * 3, v * 3, 0 * u], 1)
+        c = mix(np.broadcast_to(K(12, 70, 150), (len(u), 3)), K(120, 236, 255), smooth(.15, 1.0, v + .12 * (fbm(P_, 3, 3) - .5)))
+        a = (u - .62) / np.maximum(1.25 - v, .05)
+        rays = smooth(.52, .80, fbm(np.stack([a * 7, 0 * a, 0 * a], 1), 9, 3)) * smooth(.1, .9, v)
+        c = c + rays[:, None] * A(.34, .40, .36)
+        for i, (h, col) in enumerate(((.30, K(26, 112, 186)), (.20, K(16, 78, 148)), (.11, K(10, 48, 104)))):
+            e = h * (.55 + .9 * fbm(np.stack([u * (4 + 2 * i), 0 * u + i, 0 * u], 1), 12 + i, 4))
+            c = mix(c, col, smooth(e + .012, e - .012, v))
+        g = np.random.default_rng(4)
+        for i in range(26):                                                 # fish
+            x, y, s = .30 + g.normal() * .13, .60 + g.normal() * .10, g.uniform(.010, .022)
+            dx, dy = (u - x) / s, (v - y) / s * 1.15
+            body = np.hypot(dx / 1.5, dy / .55) < 1
+            tail = (dx < -1.2) & (dx > -2.2) & (np.abs(dy) < (-dx - 1.0) * .6)
+            c = mix(c, K(20, 84, 160), (body | tail) * .85)
+        return c
+    quad(st, 'Window', picture(st, 'glow_sea', sea, 1024, 1024), (CX, 2.99, CZ), 2 * RX + .5, 2 * RZ + .5)
+    # coral: branches in pink, orange and yellow
+    C = Field(A(-5.2, -.2, -.05) * m, A(5.2, 2.6, 2.6) * m, .0095 if kit.QUICK else .0052, far=.02)
+    tone = []
+
+    def coral(x, y, h, col, seed, fat=1.0):
+        g = np.random.default_rng(seed)
+
+        def grow(o, d, L, r, left):
+            e = o + d * L
+            C.add(cone(o * m, e * m, r * m, r * .78 * m), .012)
+            if not left:
+                C.add(ell(e * m, A(1, 1, 1) * r * 1.02 * m), .008)
+                return
+            for s in (-1, 1):
+                w = norm(d + A(s * g.uniform(.45, .80), g.uniform(-.45, .25), g.uniform(.05, .35)))
+                grow(e, w, L * g.uniform(.70, .90), r * .80, left - 1)
+        tone.append((x, y, h, col))
+        grow(A(x, y, 0), norm(A(g.uniform(-.1, .1), 0, 1)), h * .30, (.012 + .055 * h) * fat, 4)
+    coral(-3.55, 1.65, 1.75, PINK, 1); coral(-4.55, 1.30, 1.25, ORANGE, 2); coral(-2.45, 2.05, .95, YEL, 3); coral(3.05, 1.85, 1.35, ORANGE, 4); coral(4.35, 1.55, 1.75, PINK, 5); coral(2.30, 2.15, .75, K(178, 128, 255), 6)
+    cent = np.array([(a, b) for a, b, _, _ in tone])
+
+    def dye(p, nrm):
+        i = np.argmin(((p[:, None, :2] / m - cent) ** 2 * (1, .3)).sum(2), axis=1)
+        z = p[:, 2] / m / np.array([h for _, _, h, _ in tone])[i]
+        return mix(np.array([c for _, _, _, c in tone])[i], WHITE, smooth(.75, 1.15, z) * .45)
+    reef = sculpted('Coral', C, 13000, dye, e=.008, seed=9, grain=.8, crease=.5, wet=.30)
+
+    # his toys: a beach ball, a rubber ring, and a clam with the pearl he guards; the window's small round teeth
+    cols = [K(240, 74, 84), WHITE, K(255, 200, 66), WHITE, K(60, 150, 240), WHITE]
+    c, r = A(-1.95, 1.35, .40), .40
+    turn = np.array([[1, 0, 0], [0, .80, -.60], [0, .60, .80]])
+    for j, col in enumerate(cols):
+        D = np.array([turn @ A(np.sin(f) * np.cos(t), np.sin(f) * np.sin(t), np.cos(f)) for t in j * np.pi / 3 + np.linspace(0, np.pi / 3, 7) for f in np.linspace(0, np.pi, 19)])
+        Fq = [t for a in range(6) for b in range(18) for i in (a * 19 + b,) for t in ((i, i + 1, i + 20), (i, i + 20, i + 19))]
+        st.add('Ball', st.material(f'toy_{j}', tuple(col)), (c + D * r) * m, D, np.zeros((len(D), 2)), Fq)
+    T = Field(A(-3.7, .3, -.05) * m, A(4.5, 2.75, 3.6) * m, .0095 if kit.QUICK else .0050, far=.02)
+    tilt = np.array([[1, 0, 0], [0, .42, .91], [0, -.91, .42]])
+    hub, big, thin = A(-2.95, .95, .50), .40, .135
+
+    def tube_(p):
+        q = (p / m - hub) @ tilt
+        return ((np.hypot(np.hypot(q[:, 0], q[:, 1]) - big, q[:, 2]) - thin) * m).astype(np.float32)
+    T.add(Shape(tube_, (hub - .56) * m, (hub + .56) * m), 0)
+    for i in range(30):
+        t = np.pi * (i % 15 + .5) / 15 * .84 + .08 * np.pi + (np.pi if i > 14 else 0)
+        o, w = A(CX + (RX + .02) * np.cos(t), 2.44, CZ + (RZ + .02) * np.sin(t)), norm(A(-np.cos(t) * .55, -.10, -np.sin(t)))
+        T.add(cone(o * m, (o + w * .26) * m, .112 * m, .044 * m), 0)
+    for lift in (0, 1):                                                      # the clam's two halves
+        a = np.radians(-62 if lift else 4)
+        ax = np.array([[1, 0, 0], [0, np.cos(a), -np.sin(a)], [0, np.sin(a), np.cos(a)]])
+        hinge = A(3.50, 1.40, .20)
+
+        def half(p, ax=ax, up=lift):
+            q = (p / m - hinge) @ ax                                         # its own axes: y back to the hinge, z out of the shell
+            t = np.arctan2(q[:, 0], -q[:, 1])
+            R_ = np.hypot(q[:, 0] / .62, (q[:, 1] + .40) / .46)
+            dish = q[:, 2] * (-1 if up else 1) + .22 * (1 - np.clip(R_, 0, 1.3) ** 2) + .022 * np.cos(t * 16) * np.clip(R_, 0, 1)
+            return (np.maximum(np.abs(dish) - .075, (R_ - 1) * .46) * .7 * m).astype(np.float32)
+        T.add(Shape(half, (hinge - 1.0) * m, (hinge + 1.0) * m), .006)
+    pearl = A(3.50, .98, .22)
+    T.add(ell(pearl * m, A(.15, .15, .15) * m), 0)
+
+    def paint(p, nrm):
+        q = p / m
+        w = (q - hub) @ tilt
+        c = np.broadcast_to(WHITE, p.shape)
+        c = mix(c, K(255, 88, 78), ((np.abs(q[:, 0] - hub[0]) < .7) & (np.floor(np.arctan2(w[:, 1], w[:, 0]) / (np.pi / 4)) % 2 == 0) & (q[:, 1] < 1.9)).astype(float))
+        clam = (np.hypot(q[:, 0] - 3.5, q[:, 1] - 1.1) < 1.0) & (np.linalg.norm(q - pearl, axis=1) > .17)
+        return mix(c, mix(np.broadcast_to(K(186, 140, 226), p.shape), K(255, 214, 230), smooth(-.2, .5, nrm[:, 2] * .5 - nrm[:, 1] * .6)), clam.astype(float))
+    toys = sculpted('Toys', T, 11000, paint, e=.007, seed=13, grain=.25, crease=.5, wet=.55)
+    # kelp up the corners, bubbles, jellyfish for lamps
+    tones = [K(26, 92, 74), K(40, 128, 88), K(92, 168, 92), K(150, 196, 96)]
+    lm = st.material('sway_leaf', maps=[leaf_sheet('broad', tones)], cut=True)
+    P, W, N_ = [], [], []
+    for x, y, h in ((-4.95, 2.0, 3.9), (-4.60, 2.25, 3.3), (-2.05, 2.35, 1.5), (4.95, 1.9, 3.9), (4.60, 2.3, 3.2), (2.65, 2.4, 1.6), (-3.9, 2.35, 2.5)):
+        for z in np.arange(.05, h, .13):
+            q = A(x + .13 * np.sin(z * 2.1 + x), y, z)
+            for s in (-1, 1):
+                P.append(q * m); W.append(norm(A(s * .55, -.25, .85))); N_.append(norm(A(rng.uniform(-.3, .3), -1, .25)))
+    leaves(st, 'Kelp', lm, np.array(P), np.array(W), np.array(N_), rng.uniform(.40, .62, len(P)) * m, rng.uniform(.10, .15, len(P)) * m, rng.random(len(P)), 4)
+    jelly = picture(st, 'glow_jelly', lambda u, v: mix(np.broadcast_to(K(120, 244, 255), (len(u), 3)), K(255, 150, 226), smooth(.45, 0, v)) * (.72 + .28 * np.abs(np.sin(u * 25)))[:, None], 128, 64)
+    for x, y, z, r in ((-2.75, 1.35, 3.10, .30), (-3.85, 1.75, 3.45, .21), (2.35, 1.45, 3.15, .28), (3.55, 1.7, 3.40, .22), (-1.55, 2.0, 3.70, .15)):
+        t = np.linspace(0, np.pi / 2, 6)
+        for a, b in zip(t, t[1:]):
+            drum(st, 'Lamps', jelly, (x, y, z + r * .8 * np.sin(a)), r * np.cos(a), r * .8 * (np.sin(b) - np.sin(a)), 20, r * max(np.cos(b), .02))
+        for i in range(7):
+            q = A(x + r * .7 * np.cos(i * .9), y + r * .7 * np.sin(i * .9), z)
+            for j in range(4):
+                e = q + A(.05 * np.sin(j * 1.7 + i), 0, -r * .42)
+                k.tube(q, e, .016 - .003 * j, K(255, 176, 230), CLOTH, 5)
+                q = e
+    bub = st.material('glass_bubble', (.75, 1, 1), alpha=.28)
+    for i in range(26):
+        s = rng.choice((-1, 1))
+        disk(st, 'Bubbles', bub, (s * rng.uniform(1.3, 4.6), rng.uniform(.6, 2.2), rng.uniform(.6, 3.8)), rng.uniform(.03, .085), 14)
+    finish(st, k, [rock, reef, toys])
+
+
+ALL = dict(darwin=darwin, koko=koko, kaiser=kaiser, grudge=grudge, echo=echo, kroakus=kroakus, briggs=briggs, finn=finn)
 
 
 def build(who, st, M, pic, quick):

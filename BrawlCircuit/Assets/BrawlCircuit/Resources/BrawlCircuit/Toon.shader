@@ -62,6 +62,8 @@ Shader "BrawlCircuit/Toon"
         _BumpAmt ("Normal map strength (0 = off)", Float) = 0
         _OrmMap ("Occlusion / roughness / metal (glTF)", 2D) = "white" {}
         _OrmAmt ("ORM map in use (0 = off)", Float) = 0
+        _LampTint ("Glowing paint: colour over its own (white = its own)", Color) = (1,1,1,1)
+        _LampAmt ("Glowing paint: brighter by", Float) = 0
         _KeepColour ("Lights keep the paint's colours (fighters)", Float) = 0
         _Cull ("Cull (2 back, 0 off: the inside faces too, darkened)", Float) = 2
     }
@@ -169,7 +171,8 @@ Shader "BrawlCircuit/Toon"
             float _RimKeep, _TintAmt, _Hue, _Dim, _Posterize, _FurUV, _Cutoff, _TrueColour;
             float _ShadeSoft, _Band2, _Spec, _Gloss, _Metal, _BC_Reflect;
             sampler2D _BumpMap, _OrmMap;
-            float _Sat, _BumpAmt, _OrmAmt, _KeepColour;
+            float _Sat, _BumpAmt, _OrmAmt, _KeepColour, _LampAmt;
+            fixed4 _LampTint;
             // the stage's own rim light (StageLighting: its colour, a its strength; from behind on one side and above) and how
             // far out the camera is (CameraRig: 0 close .. 1 far: more contrast and rim, so small fighters still read)
             // cloud shadows drifting over everything (StageAtmosphere: _BC_Cloud x strength, y tile size, zw drift)
@@ -378,7 +381,7 @@ Shader "BrawlCircuit/Toon"
                 lit += spotRim * 0.7 * _RimKeep; // (a spotlight on a fighter: its edges catch it)
                 if (_KeepColour > 0) lit = before + (lit - before) * rimCol;
                 lit += _Emission.rgb;
-                if (lamp > 0) lit = lerp(lit, c * (1.45 + 0.2 * sin(_Time.y * 3.1)) + 0.06, lamp); // (breathing slowly)
+                if (lamp > 0) lit = lerp(lit, lerp(c, dot(c, float3(0.3, 0.55, 0.15)) * 1.25 * _LampTint.rgb, saturate(3 * (1 - min(_LampTint.r, min(_LampTint.g, _LampTint.b))))) * (1.45 + 0.2 * sin(_Time.y * 3.1) + _LampAmt) + 0.06, lamp); // (breathing slowly)
                 // far out: a little more contrast round the middle tones
                 if (_BC_Fill > 0) lit = lerp(lit, saturate((lit - 0.42) * 1.16 + 0.42), _BC_Fill * 0.6);
                 if (_Dissolve > 0) lit += _DissolveGlow.rgb * (1 - saturate(edge / 0.05)) * 1.5; // the glowing edge

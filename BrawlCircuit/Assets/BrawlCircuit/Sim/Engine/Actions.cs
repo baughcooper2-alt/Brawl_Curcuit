@@ -888,6 +888,9 @@ namespace BrawlCircuit.Sim
                         f.vy = Math.Sqrt(2 * def.gravity * f.gravityMult * top);
                         break;
                     }
+                    case "puddle": // Finn's water on the floor, v to each side of x ahead, for dur frames
+                        w.FinnPuddle(f, def, e.x ?? 0, e.v, e.dur);
+                        break;
                     case "velMul":
                         if (e.x.HasValue) f.vx *= e.x.Value;
                         if (e.y.HasValue) f.vy *= e.y.Value;
@@ -1353,7 +1356,7 @@ namespace BrawlCircuit.Sim
                 f.EnterState(FState.TURN);
                 return;
             }
-            f.vx = SimMath.Approach(f.vx, SimMath.Sign(x) * WalkFraction(Math.Abs(x)) * def.walkSpeed * StageItems.Speed(f) * (f.recon ? def.recon.walk : 1), def.walkAccel);
+            f.vx = SimMath.Approach(f.vx, SimMath.Sign(x) * WalkFraction(Math.Abs(x)) * def.walkSpeed * StageItems.Speed(f) * (f.recon ? def.recon.walk : 1), def.walkAccel * SimWorld.SwiftAccel(f));
             f.noFriction = true;
         }
 
@@ -1448,7 +1451,7 @@ namespace BrawlCircuit.Sim
             if (Ly(f) <= Mech.CROUCH_Y && Math.Abs(Ly(f)) > Math.Abs(x)) { f.EnterState(FState.CROUCH); return; }
             if (Math.Abs(x) >= RUN_HOLD && SimMath.Sign(x) == -f.facing) { f.EnterState(FState.RUN_TURN); return; }
             if (Math.Abs(x) < RUN_HOLD) { f.EnterState(FState.SKID); return; }
-            f.vx = SimMath.Approach(f.vx, f.facing * def.runSpeed * StageItems.Speed(f) * (f.recon ? def.recon.run : 1), def.runAccel);
+            f.vx = SimMath.Approach(f.vx, f.facing * def.runSpeed * StageItems.Speed(f) * (f.recon ? def.recon.run : 1), def.runAccel * SimWorld.SwiftAccel(f));
             f.noFriction = true;
         }
 
@@ -2039,6 +2042,7 @@ namespace BrawlCircuit.Sim
             }
             if (w.KroakusSpecial(f, def, m)) return; // his aimed launch, chain, wall cling and Powers (Kroakus.cs)
             if (w.BriggsSpecial(f, def, m)) return; // his boulder, minecart and burrow (Briggs.cs)
+            if (w.FinnSpecial(f, def, m)) return; // his inhaling, his wave and his whirlpool (Finn.cs)
             if (w.GrudgeSpecial(f, def, m)) return; // Grudge's jar, lunge, climbing and Dash Barrage (Grudge.cs)
             RunMoveEvents(w, f, def, m);
             if (MoveOf(f) != m) return; // an event moved him on to his next move (Ralph letting go of his kart): it runs now

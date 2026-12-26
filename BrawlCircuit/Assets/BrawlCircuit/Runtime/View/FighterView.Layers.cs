@@ -307,7 +307,7 @@ namespace BrawlCircuit.View
 
         void UpdateAirLegs(Fighter f, float dtFrames)
         {
-            if (!plantFound || plantL == null || plantR == null) return;
+            if (!plantFound || plantL == null || plantR == null || def.finn != null) return; // (four legs: his clips tuck all of them)
             float target = AirTuckTarget(f);
             // in fast (a few frames) and out over about five, out faster on landing so the feet meet the floor
             float rate = target > airTuck ? 1 / 4f : f.grounded ? 1 / 2.5f : 1 / 6f;

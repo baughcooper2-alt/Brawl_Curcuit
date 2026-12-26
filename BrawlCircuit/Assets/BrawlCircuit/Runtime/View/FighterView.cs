@@ -2593,6 +2593,7 @@ namespace BrawlCircuit.View
                 && GameData.Character(partner).Move(partner.move) is MoveDef pm && pm.victimHide
                 && partner.stateFrame >= pm.victimHideFrom && partner.stateFrame <= pm.victimHideTo) inPortal = true; // (swallowed by Crazy Dave's chomper: part of the throw)
             if (TakenUnder(f, partner)) inPortal = true; // (down Briggs's hole with him)
+            if (InHisMouth(f, partner)) inPortal = true; // (Finn has them: FighterView.Finn.cs)
             if (SimWorld.Vanished(f)) inPortal = true; // (Kroakus's smoke dodge: gone till he comes out of it)
             root.SetActive(!hidden && !inPortal && !forceHidden);
             tag.gameObject.SetActive(!hidden && !tagHidden && !NoTags);
@@ -2906,6 +2907,7 @@ namespace BrawlCircuit.View
                 float n = Mathf.PerlinNoise(time * 11, port * 3.7f), cut = Mathf.PerlinNoise(time * 2.3f, port * 9.1f + 40);
                 emission += new Color(0.36f, 0.16f, 0.62f) * (0.10f + 0.30f * n * n) + (cut > 0.74f ? new Color(0.30f, 0.55f, 0.75f) * (0.6f * Mathf.Repeat(time * 17, 1)) : Color.black);
             }
+            UpdateFinnGlow(f, time, dtFrames); // Finn's gills and spots (FighterView.Finn.cs)
             emission += SurgeGlow(f, time); // a full Surge Meter: the colours (FighterView.Surge.cs)
             foreach (var m in mats)
             {

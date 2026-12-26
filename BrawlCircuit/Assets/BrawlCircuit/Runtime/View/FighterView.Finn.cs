@@ -1,0 +1,127 @@
+// =============================================================================
+// FighterView.Finn.cs - Finn, the whale shark on four legs (Sim/Engine/Finn.cs, EffectsView.Finn.cs):
+//   * his face in his own moves: cheeks full of water, eyes shut for a slam, asleep, up on the wave having the time of his life
+//   * his gills and spots: brighter while he's about to let water go, through every colour in his neutral emote
+//   * whoever he has in his mouth isn't drawn while he holds them (a throw's own `victimHide` takes over from there)
+// Presentation only.
+// =============================================================================
+using BrawlCircuit.Sim;
+using UnityEngine;
+
+namespace BrawlCircuit.View
+{
+    public partial class FighterView
+    {
+        // In Finn's mouth: from when it shuts till he throws them.
+        static bool InHisMouth(Fighter f, Fighter partner)
+        {
+            if (partner == null || f.state != FState.GRABBED || GameData.Character(partner)?.finn == null) return false;
+            return partner.state == FState.PUMMEL || partner.state == FState.GRAB_HOLD && partner.stateFrame >= 3;
+        }
+
+        // How his moves look on his face; returned: how fast it gets there, 0 for a move that's happy with everyone's.
+        float FinnFace(Fighter f, MoveDef m, float time)
+        {
+            float t = f.stateFrame;
+            void Joy(float k) { F(Smile, k); F(BrowUp, 0.75f * k); F(Cheek, 0.45f * k); Lids(-0.06f); }
+            void Full() { F(Shut, 0.9f); F(Cheek, 1); F(BrowUp, 0.5f); F(Narrow, 0.35f); Lids(0.02f); } // a mouthful of water
+            void Tight() { Lids(1); F(BrowDown, 0.5f); F(Cheek, 0.7f); F(Shut, 0.4f); }                 // here it comes
+            void Spout(float k) { F(Jaw, k); F(BrowDown, 0.45f); F(Narrow, 0.7f); F(Cheek, 0.3f); Lids(0.25f); }
+            int first = 9999, last = -1;
+            foreach (var hb in m.hitboxes) { first = Mathf.Min(first, hb.start); last = Mathf.Max(last, hb.end); }
+            switch (f.move)
+            {
+                case "usmash": case "dsmash": // filled up at the gills, then all of it at once
+                    if (f.charging || t < first - 2) { Full(); return 0.35f; }
+                    if (t <= last + 3) { Tight(); return 0.7f; }
+                    return 0;
+                case "fsmash": case "bthrow": case "fthrow":
+                    if (f.charging || t < (first < 9999 ? first - 2 : 14)) { Full(); return 0.35f; }
+                    if (t <= (first < 9999 ? last + 8 : 26)) { Spout(1); return 0.8f; }
+                    F(Jaw, 0.25f); F(BrowUp, 0.4f); Lids(0.3f); // (phew)
+                    return 0.15f;
+                case "utilt": case "dair": case "dashAttack": case "dthrow":
+                    if (t >= first - 3 && t <= last + 5) { Tight(); return 0.7f; }
+                    return 0;
+                case "nair": case "fair": case "bair":
+                    Joy(0.9f); F(Jaw, 0.35f);
+                    return 0.35f;
+                case "nspecial": // everything in front of him, please
+                    if (f.belly != 0) { Full(); return 0.5f; }
+                    F(Jaw, 1); F(BrowUp, 0.55f); Lids(0.35f);
+                    return 0.4f;
+                case "gulp":
+                    Full();
+                    return 0.6f;
+                case "spit": case "squirt":
+                    Spout(0.8f);
+                    return 0.7f;
+                case "sspecial": case "waveRide":
+                    Joy(1); F(Jaw, 0.55f + 0.18f * Mathf.Sin(time * 14)); F(BrowCock, 0.4f);
+                    return 0.35f;
+                case "uspecial":
+                    Lids(0.35f); F(BrowDown, 0.3f); F(Shut, 0.4f); F(Cheek, 0.7f);
+                    return 0.4f;
+                case "dspecial":
+                    if (t < first) { F(BrowDown, 0.9f); F(LipUp, 0.7f); F(Shut, 0.3f); return 0.4f; }
+                    Tight();
+                    return 0.7f;
+                case "super2": // eyes round and round
+                    if (t < 108) { Joy(0.8f); F(Jaw, 0.6f); gaze = new Vector2(Mathf.Cos(time * 13), Mathf.Sin(time * 13)); return 0.4f; }
+                    return 0;
+                case "tauntUp": // a bubble! there it goes... pop
+                    if (t < 22) { Full(); return 0.4f; }
+                    if (t < 116) { Joy(0.9f); F(Jaw, 0.2f + 0.1f * Mathf.Sin(time * 9)); gaze = new Vector2(0.5f, 0.6f); return 0.25f; }
+                    if (t < 130) { Lids(1); F(BrowUp, 0.8f); F(Jaw, 0.3f); return 0.9f; }
+                    Joy(1); F(Jaw, 0.6f + 0.15f * Mathf.Sin(time * 17));
+                    return 0.3f;
+                case "tauntDown": // asleep; then one eye, then the other
+                {
+                    int end = Mathf.RoundToInt(m.total);
+                    if (t < 26) { F(Jaw, 0.9f * Mathf.Sin(t / 26 * Mathf.PI)); Lids(0.4f + 0.5f * t / 26); F(BrowUp, 0.5f); return 0.3f; } // a yawn
+                    if (t < end - 34) { Lids(1); F(Smile, 0.3f); F(Jaw, 0.10f + 0.08f * Mathf.Sin(time * 2.4f)); return 0.2f; }
+                    if (t < end - 18) { faceTo[LidL] = 1; faceTo[LidR] = 0.4f; F(BrowCock, 0.6f); return 0.3f; }
+                    Joy(0.6f);
+                    return 0.3f;
+                }
+                case "tauntSide":
+                    F(Smile, 0.9f); F(Cheek, 0.4f); F(BrowUp, 0.3f); Lids(0.3f);
+                    return 0.14f;
+                case "tauntLeft": // after that tail
+                    Joy(1); F(Jaw, 0.45f + 0.2f * Mathf.Sin(time * 16));
+                    if (t > m.total * 0.72f) { gaze = new Vector2(Mathf.Cos(time * 9), Mathf.Sin(time * 9)); F(Jaw, 0.5f); Lids(0.3f); }
+                    return 0.35f;
+            }
+            return 0;
+        }
+
+        static readonly int LampTint = Shader.PropertyToID("_LampTint"), LampAmt = Shader.PropertyToID("_LampAmt");
+        float gillGlow;
+        bool gillLit;
+
+        // His spots and gills are lamps in his paint (Toon.shader): how bright, and in his neutral emote what colour.
+        void UpdateFinnGlow(Fighter f, float time, float dtFrames)
+        {
+            if (def.finn == null) return;
+            float want = 0;
+            Color c = Color.white;
+            bool doing = f.state == FState.SPECIAL || f.state == FState.ATTACK || f.state == FState.THROW;
+            var m = doing && f.move != null ? def.Move(f.move) : null;
+            if (m != null && f.move == "tauntSide")
+            {
+                float k = Mathf.Clamp01(f.stateFrame / 14f) * Mathf.Clamp01((m.total - f.stateFrame) / 16f);
+                c = Color.Lerp(Color.white, Color.HSVToRGB(Mathf.Repeat(f.stateFrame / 62f, 1), 0.85f, 1), k);
+                want = 0.55f * k;
+            }
+            else if (m != null && f.move.StartsWith("super")) want = 0.9f;
+            else if (m != null && (f.charging || f.move == "nspecial" || f.move == "uspecial")) want = 0.6f;
+            if (f.belly != 0) want = Mathf.Max(want, 0.35f + 0.2f * Mathf.Sin(time * 8));
+            if (f.state == FState.HITSTUN || f.state == FState.DOWN_WAIT) want = -0.35f; // (knocked out of him)
+            gillGlow = Mathf.MoveTowards(gillGlow, want, dtFrames * 0.08f);
+            bool on = Mathf.Abs(gillGlow) > 0.004f || c != Color.white;
+            if (!on && !gillLit) return;
+            gillLit = on;
+            foreach (var mat in mats) { mat.SetColor(LampTint, c); mat.SetFloat(LampAmt, gillGlow); }
+        }
+    }
+}

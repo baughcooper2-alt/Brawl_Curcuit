@@ -60,5 +60,14 @@
     "super1": { "min": 8, "max": 252, "at": 21, "per": 0.25, "dmg": 44, "kb": 186, "air": 1 },
     "super2": { "min": 8, "max": 196, "at": 33, "per": 0.24, "dmg": 30, "kb": 262 },
     "breaker": { "min": 4, "max": 40, "at": 12, "dmg": 40 }
+  },
+  "finn": {
+    "nspecial": { "min": 8, "max": 60, "at": 20, "per": 0.4, "dmg": 5, "kb": 43 },
+    "sspecial": { "min": 8, "max": 160, "at": 13, "per": 0.41, "dmg": 12, "kb": 106 },
+    "uspecial": { "min": 8, "max": 12, "at": 11, "per": 0.25, "dmg": 10, "kb": 103, "air": 1 },
+    "dspecial": { "min": 8, "max": 12, "at": 16, "per": 0, "dmg": 25, "kb": 124 },
+    "super1": { "min": 8, "max": 196, "at": 27, "per": 0.43, "dmg": 36, "kb": 149, "air": 1 },
+    "super2": { "min": 8, "max": 60, "at": 19, "per": 1.21, "dmg": 21, "kb": 119, "air": 1 },
+    "breaker": { "min": 4, "max": 44, "at": 16, "dmg": 40 }
   }
 }

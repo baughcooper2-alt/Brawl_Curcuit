@@ -74,6 +74,14 @@
       "flood": "#FFE2BC",
       "rim": "#FFB45A",
       "room": "briggs"
+    },
+    "finn_lagoon": {
+      "name": "Finn's Lagoon",
+      "cyan": "#3CF0FF",
+      "gold": "#FF8FC8",
+      "flood": "#CFF2FF",
+      "rim": "#4FA8FF",
+      "room": "finn"
     }
   },
   "fighters": {
@@ -124,6 +132,13 @@
       "entrance": "tauntUp",
       "fidget": "tauntSide",
       "ready": "tauntUp",
+      "emote": "tauntDown"
+    },
+    "finn": {
+      "environment": "finn_lagoon",
+      "entrance": "tauntUp",
+      "fidget": "tauntSide",
+      "ready": "tauntLeft",
       "emote": "tauntDown"
     }
   }

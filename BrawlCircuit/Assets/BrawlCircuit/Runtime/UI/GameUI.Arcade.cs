@@ -374,6 +374,7 @@ namespace BrawlCircuit
             "echo" => "Echo is on the roof before his name is read out, belt over one shoulder, listening. Every cheer in the city comes back to him one at a time. He keeps the quietest one: somebody far away, saying he did it.",
             "kroakus" => "Master Kroakus bows to the crowd, bows to the belt and sets it down on a stone by the pond. Ten students ask what winning feels like. He pours the tea first. By the time they have finished it, they have stopped asking.",
             "briggs" => "Briggs melts nothing down and sells nothing off. He bolts the belt over the mine gate, where the whole crew can see it on the way in. Then he buys everyone lunch, and somehow a second lunch, and is back digging by two.",
+            "finn" => "Finn wears the belt as a pool ring. The Circuit floods one arena for the party and nobody minds, because the whole city comes to swim. By sunset he is asleep on his back in the middle of it, one paw on the gold, blowing bubbles.",
             _ => "The lights stay on all night. The Circuit has a new champion.",
         };
 

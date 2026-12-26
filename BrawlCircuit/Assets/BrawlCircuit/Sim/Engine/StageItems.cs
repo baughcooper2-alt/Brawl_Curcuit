@@ -48,7 +48,7 @@ namespace BrawlCircuit.Sim
         public const int LifeTicks = 60 * 14, ChairThrows = 3, RushTicks = 60 * 8;
         public const double Heal = 30, RushSpeed = 1.35, Fall = 0.75, From = 120, Blast = 30, Reach = 9;
 
-        public static double Speed(Fighter f) => f.rush > 0 ? RushSpeed : 1;
+        public static double Speed(Fighter f) => (f.rush > 0 ? RushSpeed : 1) * SimWorld.Swift(f); // (and Finn in his own puddles)
 
         // The throw itself: "itemThrow" standing, "itemThrowAir" off the ground (CharacterDef.Move answers with these for everyone).
         public static readonly MoveDef Throwing = MoveDef.From("itemThrow", Json.Parse(

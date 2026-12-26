@@ -289,13 +289,15 @@ class Inside:
         self.grid(P, 'tongue', V, w, away=(back + tip) / 2 - A(0, 0, high * 3))
 
 
-def lids(I, E, R, side, tilt, start, reach=150, low=True, low_start=62, low_tilt=.12, r=1.030):
+def lids(I, E, R, side, tilt, start, reach=150, low=True, low_start=62, low_tilt=.12, r=1.030, yaw=0):
     """Two shells round the eyeball that turn about the line through its corners. `start`: degrees above straight ahead where the
     upper one's edge waits; it is shut a little under the middle. Returned: each lid's own axes (columns), in the ball's space."""
     out = {}
     sg = 1 if side == 'l' else -1
     for name, k, a0, ln, tl in [('lidu', 1, start, reach, tilt)] + ([('lidd', -1, low_start, 95, low_tilt)] if low else []):
         L = np.stack([norm(A(np.cos(tl), 0, np.sin(tl) * sg)), A(0, 1, 0), norm(A(-np.sin(tl) * sg, 0, np.cos(tl)))], 1)
+        c, d = np.cos(np.radians(yaw)), np.sin(np.radians(yaw)) * sg                         # (yaw: eyes set on the sides of a head look outward)
+        L = A(*[[c, -d, 0], [d, c, 0], [0, 0, 1]]).reshape(3, 3) @ L
         rr_ = r + (.018 if k > 0 else 0)                                                    # (the upper closes over the lower)
         th, ph = np.radians(np.linspace(-84, 84, 17)), np.radians(a0 + np.linspace(0, ln, 12))
         for q, cell, v in (((lambda f, rr: rr * np.stack([np.sin(th), -np.cos(th) * np.cos(f), k * np.cos(th) * np.sin(f)], 1)), 'lid', None),):
@@ -368,10 +370,13 @@ def build(src, dst, V):
         t = (c - p[:, 1]) + V.SLOPE * np.maximum(0, cz - p[:, 2])
         j = smooth(0, V.HANG * a, t)
         low = np.where(sd < 0, 1.0, 0.0)
-        return j * low * smooth(V.CHIN - .02 * a, V.CHIN + .10 * a, p[:, 2])
+        return j * low * smooth(V.CHIN - .02 * a, V.CHIN + getattr(V, 'CHIN_SOFT', .10) * a, p[:, 2])
     B_j = jaw(q, side, z, u) * soft
     hd = B.w[:, ix['head']] + (0 if jaw_new else B.w[:, ix['jaw']])
     B.w[soft, ix['head']] = (hd * (1 - B_j))[soft]
+    for n in getattr(V, 'GIVES', ()):                                                        # (what else the skin under his mouth hangs on)
+        hd = hd + B.w[:, ix[n]]
+        B.w[soft, ix[n]] *= (1 - B_j)[soft]
     B.w[soft, ix['jaw']] = (hd * B_j)[soft]
     # lower teeth he had go as the lip in front of them does, or they would come out through his cheeks
     ride = np.zeros(len(q), bool)
@@ -622,8 +627,9 @@ def _trs(x):
     return M
 
 
-def sack(I, rimU, rimL, C, hu, hl, lip, inward):
-    """The mouth's inside behind a parted line: the lips' own thickness, then palate and floor back to the throat C."""
+def sack(I, rimU, rimL, C, hu, hl, lip, inward, face=None):
+    """The mouth's inside behind a parted line: the lips' own thickness, then palate and floor back to the throat C.
+    face: how far down (up) the palate (floor) looks for which side of it shows; needed for a flat one."""
     n = len(rimU)
     for sgn, R, h in ((1, rimU, hu), (-1, rimL, hl)):
         e = np.sin(np.pi * np.linspace(0, 1, n))[:, None] ** .5                             # nothing at the corners
@@ -640,8 +646,8 @@ def sack(I, rimU, rimL, C, hu, hl, lip, inward):
         deep = np.concatenate([[1, 1, 1], 1 - smooth(.35, 1, np.linspace(.12, 1, 9))])[:, None]
         w = {'head': 1.0} if sgn > 0 else {'jawfit': deep, 'head': 1 - deep}
         aim = (rimU.mean(0) + rimL.mean(0)) / 2 * .35 + C * .65
-        I.grid(P[:3], 'lip', np.array([[0], [.35], [.9]]), {a: (b if np.isscalar(b) else b[:3]) for a, b in w.items()}, fade[:3], toward=aim - up * h * 4)
-        I.grid(P[2:], 'flesh', v[2:], {a: (b if np.isscalar(b) else b[2:]) for a, b in w.items()}, fade[2:], toward=aim)
+        I.grid(P[:3], 'lip', np.array([[0], [.35], [.9]]), {a: (b if np.isscalar(b) else b[:3]) for a, b in w.items()}, fade[:3], toward=aim - up * (face or h * 4))
+        I.grid(P[2:], 'flesh', v[2:], {a: (b if np.isscalar(b) else b[2:]) for a, b in w.items()}, fade[2:], toward=aim - up * (face or 0))
 
 
 def edge(B, q, ln):

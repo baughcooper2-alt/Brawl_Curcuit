@@ -14,6 +14,7 @@
 //            its keys (Mr. Monopoly's board and the giant boot hopping over it, Perry's rooftop and Danville behind it); a
 //            model's own animation: clip (its name in the .glb), clipAt (the scene time it starts), clipSpeed (Iron Man's
 //            Hulkbuster suiting up and throwing its uppercut)
+//            or water: "funnel" (a whirl, 1 high), "spout" (a jet along x, 1 long), "geyser" (the same, falling back over itself) or "top" (the surface, seen from below)
 //   bg       the colour behind everything; static [from, to]: TV static over the screen (GameUI); hud [from, to]: the one caught's
 //            damage card shown over it (the crewmate's: their % climbing out in space); silent [from, to]: the music off; then
 //   bodyCam  a caption ("K9 UNIT 07"): the shot is footage off somebody's chest (GameUI.Breaker draws its recording overlay, the
@@ -33,7 +34,7 @@ namespace BrawlCircuit.View
 {
     public class SetPieceDef
     {
-        public string model, shape, image;
+        public string model, shape, image, water; // (water: "funnel", "spout", "geyser" or "top", drawn by SeaWater.shader: EffectsView.Finn.cs)
         public Color color = Color.white;
         public Vector3 size = Vector3.one;
         public Vector4 uv = new Vector4(0, 0, 1, 1);
@@ -114,7 +115,7 @@ namespace BrawlCircuit.View
                 {
                     var sp = new SetPieceDef
                     {
-                        model = Json.Str(p, "model"), image = Json.Str(p, "image"), lit = Json.Bool(p, "lit"),
+                        model = Json.Str(p, "model"), image = Json.Str(p, "image"), water = Json.Str(p, "water"), lit = Json.Bool(p, "lit"),
                         clip = Json.Str(p, "clip"), clipAt = (float)Json.Num(p, "clipAt"), clipSpeed = (float)Json.Num(p, "clipSpeed", 1),
                         shape = Json.Has(p, "box") ? "box" : Json.Has(p, "cyl") ? "cyl" : Json.Has(p, "sphere") ? "sphere" : null,
                     };
@@ -212,8 +213,9 @@ namespace BrawlCircuit.View
         // A set piece, under a holder of its own (the holder is what its keys move).
         Transform Build(SetPieceDef sp)
         {
-            var holder = new GameObject("Set " + (sp.model ?? sp.image ?? sp.shape)).transform;
+            var holder = new GameObject("Set " + (sp.model ?? sp.image ?? sp.water ?? sp.shape)).transform;
             holder.SetParent(root.transform, false);
+            if (sp.water != null) { seas.Add(EffectsView.SeaPiece(holder, sp.water)); made.Add(seas[seas.Count - 1]); return holder; }
             if (sp.model != null)
             {
                 // a prop (assets/models/props), or "models/<name>": a whole model (Iron Man's suits flying in, his own model)
@@ -262,8 +264,11 @@ namespace BrawlCircuit.View
             return holder;
         }
 
+        readonly List<Material> seas = new List<Material>(); // the set's moving water
+
         void PlaceSet(float s)
         {
+            foreach (var m in seas) m.SetFloat("_T", s);
             foreach (var (sp, t) in set)
             {
                 bool on = s >= sp.on0 && (sp.on1 < 0 || s < sp.on1);

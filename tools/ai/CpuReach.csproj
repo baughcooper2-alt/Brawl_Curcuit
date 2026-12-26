@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- Measures where every special and super reaches, for the CPU: run from tools/ai with
-       dotnet run -c Release -- ../../BrawlCircuit/Assets/StreamingAssets/data -->
+       dotnet run -c Release ../../BrawlCircuit/Assets/StreamingAssets/data -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net8.0</TargetFramework>

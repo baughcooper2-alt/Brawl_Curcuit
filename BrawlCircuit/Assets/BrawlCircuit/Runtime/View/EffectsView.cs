@@ -1612,6 +1612,7 @@ namespace BrawlCircuit.View
             if (e.type.StartsWith("item") && ItemEvent(w, e)) return; // what drops in to pick up (EffectsView.Items.cs)
             if (e.type.StartsWith("hazard") && HazardEvent(w, e)) return; // the stage's own dangers (EffectsView.Hazards.cs)
             if (BriggsEvent(w, e)) return; // his dirt, rock and carts (EffectsView.Briggs.cs)
+            if (FinnEvent(w, e)) return; // his water (EffectsView.Finn.cs)
             if (EchoFx(e)) return; // Echo's (EffectsView.Echo.cs)
             if (KitFx(e)) return; // Darwin's and Koko's colours (EffectsView.DarwinKoko.cs)
             if (OnMoveEvent(w, e)) return; // Darwin's and Koko's, the Surge Meter's (EffectsView.Moves.cs)
@@ -2961,6 +2962,7 @@ namespace BrawlCircuit.View
             var seen = new HashSet<int>();
             foreach (var p in w.puddles)
             {
+                if (p.kind == SimWorld.Pool) continue; // (Finn's: FinnLoops)
                 seen.Add(p.uid);
                 if (!puddles.TryGetValue(p.uid, out var pd))
                 {
@@ -3003,6 +3005,7 @@ namespace BrawlCircuit.View
             UpdateEdgeWalls(w); // the arena's edge lighting up round whoever flies at it (EffectsView.Barrier.cs)
             KroakusLoops(w); // his aim, his launch, where he'll step out of the smoke (EffectsView.Kroakus.cs)
             BriggsLoops(w); // the ridge over him, the ball of rock, sparks and fuses (EffectsView.Briggs.cs)
+            FinnLoops(w); // his puddles, the wave under him, spray (EffectsView.Finn.cs)
             UpdatePuddles(w);
             UpdateAfflictions(w);
             UpdateBodyFire(w);
@@ -3485,7 +3488,7 @@ namespace BrawlCircuit.View
         {
             ClearKaiser();
             ClearGrudge();
-            ClearKroakus(); ClearBriggs(); ClearHazards(); ClearItems();
+            ClearKroakus(); ClearBriggs(); ClearFinn(); ClearHazards(); ClearItems();
             edgeWalls.Clear();
             foreach (var fx in live)
             {

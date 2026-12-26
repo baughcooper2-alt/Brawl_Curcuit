@@ -297,6 +297,7 @@ namespace BrawlCircuit.View
                 case D: main = DkPurple; light = DkLilac; deep = new Color(0.2f, 0.03f, 0.42f); return true;
                 case "echo": main = EchoViolet; light = EchoPale; deep = new Color(0.16f, 0.02f, 0.36f); return true;
                 case "briggs": main = new Color(1f, 0.62f, 0.2f); light = new Color(1f, 0.93f, 0.76f); deep = new Color(0.3f, 0.13f, 0.04f); return true;
+                case "finn": main = Sea; light = SeaPale; deep = new Color(0.02f, 0.10f, 0.42f); return true;
                 case "kroakus": main = new Color(0.16f, 0.78f, 0.42f); light = JadePale; deep = new Color(0.02f, 0.2f, 0.12f); return true;
                 case K: main = DkOrange; light = DkYellow; deep = new Color(0.42f, 0.07f, 0.01f); return true;
             }

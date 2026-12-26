@@ -464,6 +464,14 @@ namespace BrawlCircuit.Audio
                     case "cargoOut": Play(File("briggs/heave"), 0.7f); Play(File("briggs/clack"), 0.5f); break;
                     case "burst" when e.id == "mineCart": Play(File("briggs/crash"), 0.85f); break;
                     case "burst" when e.id == "boulder" || e.id != null && e.id.StartsWith("slide"): Play(File("briggs/shatter"), e.id == "boulder" || e.id == "slideBig" ? 0.85f : 0.4f); break;
+                    // Finn: water (his moves' own sounds are in finn.json)
+                    case "finWet": Play(Variant("finn/wet"), 0.4f); break;
+                    case "finGulp": Play(File("finn/gulp"), 0.8f, 1.1f - 0.25f * (float)e.level); break;
+                    case "finHop": Play(File("finn/jump"), 0.6f); Play(Variant("finn/wet"), 0.5f); break;
+                    case "finBreak": Play(File("finn/pop"), 0.8f); break;
+                    case "puddle" when e.id == SimWorld.Pool: Play(Variant("finn/wet"), 0.35f, 0.85f); break;
+                    case "burst" when e.id != null && e.id.StartsWith("bubble"): Play(File("finn/burst"), 0.7f); break;
+                    case "burst" when e.id == "wave" || e.id == "waveBreak" || e.id == "gulpShot": Play(File("finn/blast"), 0.55f, 1.1f); break;
                     // Kaiser: his bark, his goggles, the Marks, his gear and his drone
                     case "kaiserBark": case "kaiserBarkUp": Play(Variant("kaiser/bark"), 0.9f); break;
                     case "reconOn": Play(File("kaiser/nvg_on"), 0.6f); break;

@@ -93,6 +93,7 @@ namespace BrawlCircuit
                 "darwin" => (CCyan, CCyan),
                 "kroakus" => (CJade, CJade),
                 "briggs" => (CHoney, CRed),
+                "finn" => (CCyan, CCyan),
                 _ => (port, port),
             };
             return (s, net == "cage" ? CRed : d);
@@ -453,7 +454,7 @@ namespace BrawlCircuit
 
         // --- the fighter's own gauges --------------------------------------------------------------------------------------
         // Read live from the fighter: lit in its colour while it's in play, grey while it isn't. `small`: no words.
-        static bool HasKitState(string id) => id is "grudge" or "kaiser" or "duddud" or "echo" or "darwin" or "kroakus" or "briggs";
+        static bool HasKitState(string id) => id is "grudge" or "kaiser" or "duddud" or "echo" or "darwin" or "kroakus" or "briggs" or "finn";
         readonly float[] kitWide = new float[8]; // how wide each fighter's row came out last time: too wide for its place, it's drawn smaller
 
         void KitState(Rect r, NetLook look, Fighter f, SimWorld world, bool small = false)
@@ -578,6 +579,15 @@ namespace BrawlCircuit
                     foreach (var p in world.projectiles) if (p.owner == f.port && p.id == "boulder" && !p.dead) grown = Mathf.Max(grown, (float)p.big);
                     Chip("crate", 1, left > 0, left > 0.35f ? CHoney : CRed, left > 0 ? Mathf.CeilToInt(left * 100) + "%" : "EMPTY");
                     Icon("rock", 1, grown > 0, CHoney, grown > 0 ? "×" + grown.ToString("0.0") : null);
+                    break;
+                }
+                case "finn":
+                {
+                    // his puddles still lying about; what's in his belly, ready to spit
+                    int pools = 0;
+                    foreach (var p in world.puddles) if (p.kind == SimWorld.Pool && p.owner == f.port) pools++;
+                    Icon("drop", 1, pools > 0, f.swift > 0 ? CLime : CCyan, pools > 0 ? "×" + pools : null);
+                    Icon("bubble", 1, f.belly != 0, CHoney, f.belly != 0 && !small ? "FULL" : null);
                     break;
                 }
                 case "darwin":

@@ -58,6 +58,8 @@ namespace BrawlCircuit.View
             ["kroakus"] = Look(Motif.Slash, "#1fae62", "#9dffc4", "#ffffff", "#07231a", "#14583a", "#c8702c", "#ffe6c4", "#ff8a3c"),
             // Briggs: rock and dust, a flash of gold ore through it
             ["briggs"] = Look(Motif.Chunk, "#c8761c", "#ffc94a", "#fff6dc", "#2a1a12", "#6b4a30", "#8c8078", "#ffe9b8", "#ff5a48"),
+            // Finn: splashes, white foam off deep blue
+            ["finn"] = Look(Motif.Wind, "#1c7dff", "#8fe4ff", "#ffffff", "#06143f", "#123f9e", "#19c8ff", "#e8fbff", "#7dffe9"),
             // the rest of the roster
             ["brik"] = Look(Motif.Chunk, "#d9591c", "#ffb347", "#fff4dc", "#3a1a0c", "#7a3a18", "#b5501f", "#ffc98a", "#ffe08a"),
             ["marrow"] = Look(Motif.Slash, "#3f7fe0", "#a9d0ff", "#ffffff", "#0e1a38", "#2a4a8c", "#5b9bff", "#ffffff", "#e8f3ff"),

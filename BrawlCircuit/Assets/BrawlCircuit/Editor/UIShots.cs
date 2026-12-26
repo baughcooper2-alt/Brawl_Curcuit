@@ -216,6 +216,31 @@ namespace BrawlCircuit.EditorTools
                     finally { UnityEngine.InputSystem.InputSystem.RemoveDevice(pad); }
                     yield break;
                 }
+                int with = Array.IndexOf(Environment.GetCommandLineArgs(), "-with"); // -with finn,briggs: the first one through every screen, against the second
+                if (with > 0)
+                {
+                    var two = Environment.GetCommandLineArgs()[with + 1].Split(',');
+                    Set("hubTitle", false);
+                    Set("homeId", two[0]);
+                    yield return Wait(3);
+                    yield return Shot("with_home");
+                    foreach (var page in new[] { "HubPlay", "HubTraining", "HubStats" })
+                    {
+                        ui.GetType().GetMethod("HubGo", Any).Invoke(ui, new[] { ScreenOf(page), 1 });
+                        yield return Wait(1.5f);
+                        yield return Shot("with_" + page);
+                    }
+                    Set("customId", two[0]);
+                    ui.GetType().GetMethod("HubGo", Any).Invoke(ui, new[] { ScreenOf("HubCustom"), 1 });
+                    yield return Wait(2.5f);
+                    Set("customId", two[0]);
+                    yield return Wait(4);
+                    yield return Shot("with_custom");
+                    yield return Match("two", two);
+                    yield return Results("with", 0, two);
+                    yield return Results("cup", 0, two);
+                    yield break;
+                }
                 if (Array.IndexOf(Environment.GetCommandLineArgs(), "-menuSpeed") >= 0) { yield return MenuSpeed(); yield break; }
                 if (pages) yield return Pages();
                 if (custom) yield return Customize();
@@ -555,7 +580,7 @@ namespace BrawlCircuit.EditorTools
                     }
                 }
                 Debug.Log("[UIShots] controller " + hid.layout + " " + hid.GetType().Name + " key " + BrawlCircuit.GameInput.Controllers.DeviceKey(hid));
-                var who = new[] { "darwin", "duddud", "kaiser", "grudge", "echo", "kroakus", "briggs" };
+                var who = new[] { "darwin", "duddud", "kaiser", "grudge", "echo", "kroakus", "briggs", "finn" };
                 int good = 0, bad = 0;
                 for (int n = 0; n <= who.Length; n++)
                 {
@@ -1114,7 +1139,7 @@ namespace BrawlCircuit.EditorTools
                 game.LeaveRun();
                 yield return Wait(2.2f);
                 yield return Shot("arc_ending");
-                foreach (var who in new[] { "darwin", "duddud", "grudge", "kaiser", "kroakus", "briggs" })
+                foreach (var who in new[] { "darwin", "duddud", "grudge", "kaiser", "kroakus", "briggs", "finn" })
                 {
                     typeof(BrawlCircuit.Sim.ArcadeRun).GetField("you").SetValue(arc, who);
                     yield return Wait(0.2f);
@@ -1488,14 +1513,14 @@ namespace BrawlCircuit.EditorTools
                 Set("custTab", 0);
                 yield return On(null, "col0", 0.4f);
                 yield return Shot("cust_koko");
-                foreach (var id in new[] { "kaiser", "echo", "kroakus", "briggs" })
+                foreach (var id in new[] { "kaiser", "echo", "kroakus", "briggs", "finn" })
                 {
                     yield return On(id, "col0", 1.6f);
                     yield return Shot("cust_room_" + id);
                 }
                 yield return On("darwin", "col0", 0.3f);
                 yield return Shot("cust_glide");
-                foreach (var id in new[] { "darwin", "duddud", "kaiser", "grudge", "echo", "kroakus", "briggs" })
+                foreach (var id in new[] { "darwin", "duddud", "kaiser", "grudge", "echo", "kroakus", "briggs", "finn" })
                     for (int a = 1; a < 6; a += Array.IndexOf(Environment.GetCommandLineArgs(), "-looks") > 0 ? 1 : 4)
                     {
                         yield return On(id, "col" + a, a == 1 ? 1.4f : 0.5f);

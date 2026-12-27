@@ -2730,6 +2730,7 @@ namespace BrawlCircuit.View
             if (isModel) react.Restore(); // last frame's reaction off before the clip poses the bones
             if (isModel) SpreadRestore();
             if (aimUpper != null) { aimUpper.localRotation = aimUpperWas; aimUpper = null; }
+            WardRestore();
             if (isModel) ViewBonesRestore();
             CrateRestore();
             if (isModel) Animate(f, time, dtFrames);
@@ -2753,6 +2754,7 @@ namespace BrawlCircuit.View
             if (isModel) UpdateHoldBreath(f, time, dtFrames); // breathing while holding a grab
             if (isModel) UpdateArmSpread();
             if (isModel) UpdateFistAim(f, x, y);
+            if (isModel) UpdateWard(time);
             if (isModel) UpdateTreads(f, dtFrames);
             if (isModel) react.Apply(f, time); // the hit reaction on top of everything that posed the bones
             if (isModel) UpdateFace(f, time, dtFrames); // what their face shows (FighterView.Face.cs)

@@ -4,7 +4,7 @@
 // Pausing in training opens this instead of the usual pause menu: resume / restart / switch fighter (every player's
 // fighter changed where they stand: DrawTrainingFighters) / leave for the fighter select, the game speed,
 // the hitboxes (the 2 key's combat view), the combo counter on / off, and where RESET puts everyone (spawns, the
-// ledge, offstage). Then one row per training dummy (every CPU): what it DOES (stand / walk / jump / shield / attack,
+// ledge, offstage). SUPER METER puts every player's own meter (not the dummies') at a tier. Then one row per training dummy (every CPU): what it DOES (stand / walk / jump / shield / attack,
 // or FIGHT at a LEVEL), its DAMAGE (LOCK keeps it there after every combo), its DI and what it does AFTER a HIT.
 // In play: the TRAINING tag at the top right, under it the last hit / last combo / best combo card, and the combo
 // being landed now, big on the left.
@@ -60,7 +60,7 @@ namespace BrawlCircuit
             var dummies = new System.Collections.Generic.List<Fighter>();
             foreach (var f in world.fighters) if (!f.duoSecond && lab.IsDummy(f.player)) dummies.Add(f);
             const float rowH = 148;
-            float tall = 292 + Mathf.Max(1, dummies.Count) * (rowH + 12) + 20;
+            float tall = 356 + Mathf.Max(1, dummies.Count) * (rowH + 12) + 20;
             var p = new Rect(110, 520 - tall / 2, 1700, tall);
             var m0 = PausePanel(p, "TRAINING");
             if (PauseButton("moves", new Rect(p.xMax - 40 - 456, p.y + 22, 220, 54), "MOVES")) OpenPausePage(PausePage.Moves);
@@ -98,9 +98,26 @@ namespace BrawlCircuit
             if (PauseButton("step", Low(3), "FRAME STEP", false, game.stepMode ? 1 : 0)) game.SetFrameStep(!game.stepMode);
             if (PauseButton("ghosts", Low(4), "GHOSTS", false, game.ghosts ? 1 : 0)) game.ghosts = !game.ghosts;
             if (PauseButton("log", Low(5), "MOTION LOG", false, game.motionLog ? 1 : 0)) game.motionLog = !game.motionLog;
-            HBody(new Rect(bx, ry + 60, p.width - 80, 34), "0 reset   ·   2 hitboxes   ·   3 slow motion   ·   4 frame step, 5 next frame   ·   7 ghosts   ·   8 motion log   ·   F7 record", 24, HSilver, TextAnchor.MiddleLeft);
 
-            float y0 = p.y + 276;
+            // your meter (every player's, not the dummies'): empty, one super's worth, two, or the ultimate's
+            float my = ry + 64;
+            var you = world.fighters.FindAll(f => !f.duoSecond && !lab.IsDummy(f.player));
+            var plate = new Rect(bx, my, rw, 54);
+            Slant(plate, CardLean, A(Hex("#081A33"), 0.96f));
+            HBody(new Rect(plate.x + 20, plate.y, plate.width - 40, plate.height), world.surge ? "SUPER METER" : "SUPER METER: OFF IN THE RULES", 24, LCyan, TextAnchor.MiddleLeft);
+            GUI.enabled = world.surge && you.Count > 0;
+            string[] tiers = { "EMPTY", "TIER 1", "TIER 2", "FULL" };
+            for (int i = 0; i < tiers.Length; i++)
+            {
+                int bars = i;
+                bool at = you.Count > 0 && you.TrueForAll(f => world.SurgeBars(f) == bars);
+                if (PauseButton("meter" + i, new Rect(bx + (bw + gap) * (2 + i), my, bw, 54), tiers[i], false, GUI.enabled ? at ? 1 : 0 : -1))
+                    foreach (var f in you) world.DevSetBars(f, bars);
+            }
+            GUI.enabled = true;
+            HBody(new Rect(bx, my + 60, p.width - 80, 34), "0 reset   ·   2 hitboxes   ·   3 slow motion   ·   4 frame step, 5 next frame   ·   7 ghosts   ·   8 motion log   ·   F7 record", 24, HSilver, TextAnchor.MiddleLeft);
+
+            float y0 = p.y + 340;
             if (dummies.Count == 0)
                 HText(new Rect(bx, y0, p.width - 80, rowH), "NO DUMMY: SET A PLAYER TO CPU ON THE FIGHTER SELECT", 36, HSilver);
             for (int i = 0; i < dummies.Count; i++)

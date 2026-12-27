@@ -10,7 +10,7 @@ import subprocess
 import sys
 import tempfile
 
-PARTS = 3
+PARTS = min(6, max(1, (os.cpu_count() or 4) - 2))
 HERE = os.path.dirname(os.path.abspath(__file__))
 BLENDER = os.environ.get('BLENDER', '/Applications/Blender.app/Contents/MacOS/Blender')
 sys.path[:0] = [os.getcwd(), HERE]
@@ -23,8 +23,8 @@ def read(path):
 
 
 def add(G, B, G2, B2):
-    """Appends the clips of the second file to the first. (Same model, so the same nodes.)"""
-    assert [x.get('name') for x in G['nodes']] == [x.get('name') for x in G2['nodes']], 'the parts are not the same model'
+    """Appends the clips of the second file to the first, bone for bone by name. (The first may have more: a face, put on since.)"""
+    to = {x.get('name'): i for i, x in enumerate(G['nodes'])}
     new = {}
 
     def accessor(i):
@@ -43,15 +43,18 @@ def add(G, B, G2, B2):
     for c in G2['animations']:
         for s in c['samplers']:
             s['input'], s['output'] = accessor(s['input']), accessor(s['output'])
+        for h in c['channels']:
+            h['target']['node'] = to[G2['nodes'][h['target']['node']]['name']]
         G['animations'].append(c)
 
 
 def pack(G, B):
     """The buffer again with only what's still used in it."""
     used = [s[k] for c in G['animations'] for s in c['samplers'] for k in ('input', 'output')]
-    used += [i for m in G['meshes'] for p in m['primitives'] for i in [*p['attributes'].values(), p.get('indices')]] + [s.get('inverseBindMatrices') for s in G.get('skins', [])]
+    used += [i for m in G['meshes'] for p in m['primitives'] for i in [*p['attributes'].values(), p.get('indices'), *(i for t in p.get('targets', []) for i in t.values())]] + [s.get('inverseBindMatrices') for s in G.get('skins', [])]
     acc = sorted({i for i in used if i is not None})
-    views = sorted({G['accessors'][i]['bufferView'] for i in acc} | {i['bufferView'] for i in G.get('images', [])})
+    holds = lambda a: [x for x in (a, *(a['sparse'][k] for k in ('indices', 'values') if 'sparse' in a)) if 'bufferView' in x]    # (a face's shapes are sparse: their data hangs off them)
+    views = sorted({x['bufferView'] for i in acc for x in holds(G['accessors'][i])} | {i['bufferView'] for i in G.get('images', [])})
     out, at = bytearray(), {}
     for n, i in enumerate(views):
         v = G['bufferViews'][i]
@@ -63,7 +66,7 @@ def pack(G, B):
     G['bufferViews'] = [G['bufferViews'][i] for i in views]
     to = {i: n for n, i in enumerate(acc)}
     G['accessors'] = [G['accessors'][i] for i in acc]
-    for x in [*G['accessors'], *G.get('images', [])]:
+    for x in [*(x for a in G['accessors'] for x in holds(a)), *G.get('images', [])]:
         x['bufferView'] = at[x['bufferView']]
     for c in G['animations']:
         for s in c['samplers']:
@@ -71,6 +74,9 @@ def pack(G, B):
     for m in G['meshes']:
         for p in m['primitives']:
             p['attributes'] = {k: to[i] for k, i in p['attributes'].items()}
+            p['targets'] = [{k: to[i] for k, i in t.items()} for t in p.get('targets', [])]
+            if not p['targets']:
+                del p['targets']
             if 'indices' in p:
                 p['indices'] = to[p['indices']]
     for s in G.get('skins', []):
@@ -103,7 +109,10 @@ def main():
     for f in rest:
         add(G, B, *f)
     order = list(clips)
-    G['animations'] = sorted((c for c in G['animations'] if c['name'] in clips), key=lambda c: order.index(c['name']))
+    gone = [c['name'] for c in G['animations'] if c['name'] not in clips]
+    if gone:
+        print('[kept]', ', '.join(gone), '(in the file, not in this folder\'s clips)')
+    G['animations'].sort(key=lambda c: order.index(c['name']) if c['name'] in clips else len(order))
     B = pack(G, B)
     B.extend(b'\0' * (-len(B) % 4))
     G['buffers'][0]['byteLength'] = len(B)

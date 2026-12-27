@@ -382,6 +382,11 @@ namespace BrawlCircuit.EditorTools
                     yield return Wait(wait);
                 }
                 string At() => ui.GetType().GetField("navFocus", Any).GetValue(ui)?.ToString();
+                Rect MeterRect(int tier) // (as DrawTrainingMenu lays it out, with one dummy)
+                {
+                    const float tall = 356 + 160 + 20, gap = 14, bw = (1700 - 80 - 6 * gap) / 7;
+                    return new Rect(150 + (bw + gap) * (2 + tier), 520 - tall / 2 + 98 + 74 + 64, bw, 54);
+                }
                 void Check(bool ok, string what) { if (ok) Debug.Log("[UIShots] ok: " + what); else Debug.LogWarning("[UIShots] WRONG: " + what); }
                 bool Page() => (bool)ui.GetType().GetField("trainFighters", Any).GetValue(ui);
                 game.players.Clear();
@@ -403,6 +408,23 @@ namespace BrawlCircuit.EditorTools
                 yield return Press(UnityEngine.InputSystem.LowLevel.GamepadButton.Start, 0.5f);
                 Check(game.paused, "START opens the training menu");
                 yield return Shot("train_menu");
+                // SUPER METER: every tier picked with the controller, EMPTY last; then back up to RESUME
+                object home = ui.GetType().GetField("navFocus", Any).GetValue(ui);
+                world.surge = world.supers = true;
+                foreach (int bars in new[] { 1, 2, 3, 0 })
+                {
+                    Set("navFocus", MeterRect(bars));
+                    yield return Wait(0.2f);
+                    yield return Press(UnityEngine.InputSystem.LowLevel.GamepadButton.East, 0.3f);
+                    Check(world.SurgeBars(world.fighters[0]) == bars && world.SurgeBars(world.fighters[1]) == 0 && game.paused, "SUPER METER " + bars + ": " + world.SurgeBars(world.fighters[0]) + " bars, the dummy " + world.SurgeBars(world.fighters[1]));
+                    yield return Shot("train_meter" + bars);
+                }
+                world.surge = false;
+                yield return Wait(0.2f);
+                yield return Shot("train_meter_off");
+                world.surge = true;
+                Set("navFocus", home);
+                yield return Wait(0.2f);
                 string at = At();
                 for (int i = 0; i < 2 && At() == at; i++) yield return Press(UnityEngine.InputSystem.LowLevel.GamepadButton.DpadRight); // (the first may only show the frame)
                 yield return Press(UnityEngine.InputSystem.LowLevel.GamepadButton.East, 0.5f);

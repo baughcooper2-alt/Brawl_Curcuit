@@ -24,5 +24,7 @@ For the game (moves, damage and notes: `docs/kaiser-moveset.md`):
 
 - `moves.py` writes `data/characters/kaiser.json`; `acts.py` holds the move clips and which clip plays for which move.
 - `publish.py` installs the GLB and his `models.json` entry; `props.py` (Blender) makes the baton, flashbang, charge, drones, room and door.
-- `breach.py` writes the Final Smash cutscene into `data/breakers.json`.
+- `breach.py` writes the Final Smash cutscene into `data/breakers.json`; its house, front door, pistol and boot are in `props.py`.
+- A few clips only: `python3 ../kit/bake.py kaiser.blend <the installed kaiser.glb> Kaiser_Scene_Trot,...` puts them into that file by bone
+  name and leaves everything else in it (his face, the podium clips) as it was. He is on all fours in every `Scene_` clip (`docs/kaiser-motion.md`).
 - `sounds.py` makes his sounds (placeholders); `art.py` renders his portraits and icons.

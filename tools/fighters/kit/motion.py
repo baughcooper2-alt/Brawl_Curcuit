@@ -141,6 +141,7 @@ def skin():
         nd = next(x for x in G['nodes'] if 'mesh' in x and not x['name'].endswith(('Glow', 'Extra')))
         at = G['meshes'][nd['mesh']]['primitives'][0]['attributes']
         names = [G['nodes'][j]['name'] for j in G['skins'][nd['skin']]['joints']]
+        names = [n if n in REST else 'head' for n in names]    # (a face put on since: its eyes and lids ride on the head)
         P, J, W = (acc(at[x]).astype(float) for x in ('POSITION', 'JOINTS_0', 'WEIGHTS_0'))
         P = np.stack([P[:, 0], -P[:, 2], P[:, 1]], 1)[::9]
         J, W = J[::9].astype(int), W[::9]

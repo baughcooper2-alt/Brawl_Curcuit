@@ -107,6 +107,7 @@ if __name__ == '__main__':
         save(f'kaiser/bite_{i + 1}', mix((0, 0.9 * crack(0.05, 1500, 7000)), (0.004, thump(0.12, 190, 80)), (0.02, 0.35 * growl(0.22, 110 + 14 * i)), (0.03, 0.4 * crack(0.16, 500, 3500, 5))))
     for i in range(2):                                                                      # (what his bites land with: hitfx.json, layer mat_bite)
         save(f'combat/mat_bite_{i + 1}', mix((0, 0.9 * crack(0.05, 1500, 7000)), (0.004, 0.7 * thump(0.10, 210 + 20 * i, 90)), (0.02, 0.5 * gruff(1.0 + 0.1 * i, 0.14))))
+    save('kaiser/doorshove', room(mix((0, 1.2 * thump(0.24, 105, 48)), (0.004, 0.45 * crack(0.07, 200, 1800)), (0.05, 0.35 * crack(0.05, 1200, 5200)), (0.11, 0.28 * crack(0.05, 1400, 5600)), (0.16, 0.2 * crack(0.04, 1500, 6000))), 0.4, 0.22), 0.85)   # (a shoulder: it holds, and rattles in its frame)
     save('kaiser/doorkick', room(mix((0, 1.4 * thump(0.35, 120, 42)), (0, 0.9 * crack(0.10, 300, 5000)), (0.03, 0.7 * crack(0.22, 900, 6500, 7)), (0.17, 0.8 * thump(0.2, 170, 70)), (0.17, 0.5 * crack(0.12, 400, 4000))), 0.5, 0.3), 0.95)
     save('kaiser/pin', mix((0, tone(0.18, 3900, 7)), (0, 0.6 * tone(0.18, 6100, 8)), (0.05, 0.5 * crack(0.03, 2500, 9000)), (0.12, 0.7 * tone(0.22, 2900, 8))), 0.5)
     save('kaiser/flashbang', mix((0, 2.2 * crack(0.5, 60, 9000, 8)), (0, 1.8 * thump(0.45, 110, 34)), (0.02, 0.30 * tone(2.2, 4150, 3.5) * env(2.2, [(0, 0), (0.05, 1), (1, 1)]))), 0.95)

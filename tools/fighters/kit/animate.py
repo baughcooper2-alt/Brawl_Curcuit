@@ -25,6 +25,8 @@ args = sys.argv[sys.argv.index('--') + 1:]
 only = args[2].split(',') if len(args) > 2 else list(CLIPS)
 FPS = 60
 bpy.ops.wm.open_mainfile(filepath=os.path.abspath(args[0]))
+for a in list(bpy.data.actions):                         # (clips an earlier bake left in the file: they'd all be written out again)
+    bpy.data.actions.remove(a)
 sc = bpy.context.scene
 sc.render.fps = FPS
 arm = bpy.data.objects[NAME + 'Rig']

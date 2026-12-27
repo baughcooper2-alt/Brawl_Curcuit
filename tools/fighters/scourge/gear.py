@@ -93,6 +93,10 @@ LIFE = {'curl_r': (2.00, 0.34, 0.20, 0.085, 0.56, 0.75, 20, 0.00), 'small_r': (2
         'curl_l': (2.05, 0.36, 0.18, 0.085, 0.73, 0.70, -15, 0.29)}
 
 
+SLAB = 0.016                                                     # how thick the coat is to his sash, inwards
+OVER = tuple(n + i for n in ('coat_f.l', 'coat_fs.l', 'coat_s.l') for i in ('', '1', '2'))      # the panels his short sash tail lies over (fs: the cloth between the two)
+
+
 def _chains():
     C, ch = {}, rig.CHAINS
     face = ('chest_', 'belly', 'hips_', 'upperarm.l', 'upperarm.r', 'cuff.l', 'cuff.r')
@@ -108,10 +112,11 @@ def _chains():
         C[n] = loose.Chain(j, b, r, stiff=(0.060, 0.022), drag=0.050, weight=0.55, wind=1.0, fat=0.016, hits=legs, limit=46, out=_outer(COAT[n]), links=[(names[i + 1], 1.0)] if i + 1 < len(names) else [])
     for n in SASH:
         j, b, r = ch[n]
-        C[n] = loose.Chain(j, b, r, stiff=(0.07, 0.035), drag=0.07, weight=0.7, wind=1.3, fat=0.010, hits=legs, limit=62)
+        C[n] = loose.Chain(j, b, r, hz=(2.0, 1.6), damp=0.45, throw=0.45, late=0.06, weight=0.6, wind=0.8, fat=0.010, hits=legs, limit=48)
+    C['sash_b'].hits, C['sash_b'].out = legs + OVER, _outer(COAT['coat_f.l'])      # (the short tail lies on his coat; the long one hangs in its opening)
     for n in FEATHER:
         j, b, r = ch[n]
-        C[n] = loose.Chain(j, b, r, stiff=(0.32, 0.16), drag=0.08, weight=0.12, wind=0.5, fat=0.0)
+        C[n] = loose.Chain(j, b, r, hz=(5.0, 4.0), damp=0.75, throw=0.03, weight=0.05, wind=0.03, fat=0.0, limit=2)      # (stiff quills: they hardly sway)
     for s, m in SIDES:                                           # the bell cuffs swing on his forearms
         a = np.array([ELBOW + ARM * 0.030, ELBOW + ARM * 0.182]) * m
         C['cuff' + s] = loose.Chain(a, ['cuff' + s], 'lowerarm' + s, stiff=(0.011, 0.011), drag=0.09, weight=1.0, wind=0.10, fat=0.0, sag=1.0, limit=17)
@@ -127,10 +132,11 @@ FLARE = {'coat_f': (0.35, 0.10), 'coat_s': (1.15, 0.75), 'coat_b': (0.38, 0.06),
 
 
 def bend(k):
-    """The coat's flare: fl / fr lift its left / right side out from him by so many degrees (the art's flung-back tail)."""
+    """The coat's flare lifts it out from him by so many degrees, both sides alike: at rest it hangs."""
     out = {}
     for n, (root, more) in FLARE.items():
-        for s, a in (('.l', k['fl']), ('.r', k['fr'])):
+        for s, _ in SIDES:
+            a = k['flare']
             if abs(a) > 0.01:
                 z = np.radians(COAT[n + s])
                 ax = A(-np.cos(z), -np.sin(z), 0)
@@ -147,8 +153,22 @@ def body(D, H):
         out['upperarm' + s] = (H['upperarm' + s], H['lowerarm' + s], 0.066, 0.060)
         out['cuff' + s] = (H['lowerarm' + s], H['hand' + s], 0.060, 0.130)
         out['thigh' + s] = (H['upperleg' + s], H['lowerleg' + s], 0.074, 0.074 if s == '.l' else 0.062)
-        out['knee' + s] = (at('lowerleg' + s, rig.SEG['lowerleg' + s][0] + A(0, -0.012, 0.030)), at('lowerleg' + s, rig.SEG['lowerleg' + s][0] + A(0, -0.012, -0.030)), 0.098, 0.098)
+        out['knee' + s] = (at('lowerleg' + s, rig.SEG['lowerleg' + s][0] + A(0, -0.012, 0.030)), at('lowerleg' + s, rig.SEG['lowerleg' + s][0] + A(0, -0.012, -0.030)), *((0.082, 0.082) if s == '.l' else (0.098, 0.098)))      # (the left, bare of armour, is slimmer: his coat drapes over it)
         out['shin' + s] = (H['lowerleg' + s], H['foot' + s], 0.076 if s == '.l' else 0.060, 0.060)
+    return out
+
+
+def over(D, H):
+    """body(), and his coat's left front as it hangs this frame: thick on the inside, so the sash always comes to rest on top of it."""
+    out = body(D, H)
+    line = {}
+    for n in ('coat_f.l', 'coat_s.l'):
+        j = rig.CHAINS[n][0]
+        line[n] = np.array([H[f'{n}_{i + 1}'] - D[f'{n}_{i + 1}'] @ _outer(COAT[n]) * SLAB for i in range(3)] + [H[n + '_3'] + D[n + '_3'] @ (j[3] - j[2] - _outer(COAT[n]) * SLAB)])
+    line['coat_fs.l'] = (line['coat_f.l'] + line['coat_s.l']) / 2
+    for n, p in line.items():
+        for i in range(3):
+            out[n if i == 0 else f'{n}{i}'] = (p[i], p[i + 1], SLAB + 0.006, SLAB + 0.006)
     return out
 
 
@@ -165,10 +185,10 @@ def pose():
 def key():
     """Lt / Rt: a hand's curl, root to tip, in degrees (Ls / Rs its sway forward, Lth / Rth its short lobe); Rg 1: holding the anchor;
     bootless 1: his left boot is off (his leg ends at the knee, and a tentacle can come out of it; the boot in his hand is a prop);
-    Tpath, Tg, Tface, Tlive, Tturn: his cloak tentacles (see paths()); fl / fr: how far the coat's left / right side is flung out (degrees); wind: the air going past him, m/s^2 on his cloth.
+    Tpath, Tg, Tface, Tlive, Tturn: his cloak tentacles (see paths()); flare: how far the coat is flung out, both sides (degrees); wind: the air going past him, m/s^2 on his cloth.
     heft: how much the anchor's weight has its own way (1: it swings from his grip; 0: his arm drives it, a couple of frames behind; -1: on the very frame, for a blow); plant: 1 with its
     point stood on the floor at Rtip (out, forward -), his hand riding on it."""
-    return {'Tpath': STOW.copy(), 'Tg': np.zeros(4), 'Tface': TFACE.copy(), 'Tlive': 1.0, 'Tturn': 0.0, 'bootless': 0.0, 'heft': 1.0, 'plant': 0.0, 'Rtip': A(0.40, 0), 'hat': A(0, 0, 0), 'blink': 0.0, 'gaze': A(0, 0), 'fl': 0.0, 'fr': 0.0, 'wind': A(0, 0, 0), 'Lg': 0.0, 'Rg': 1.0, 'Lt': A(6, 10, 16, 22, 28), 'Rt': A(6, 10, 16, 22, 28), 'Ls': np.zeros(5), 'Rs': np.zeros(5), 'Lth': A(8, 14), 'Rth': A(8, 14)}
+    return {'Tpath': STOW.copy(), 'Tg': np.zeros(4), 'Tface': TFACE.copy(), 'Tlive': 1.0, 'Tturn': 0.0, 'bootless': 0.0, 'heft': 1.0, 'plant': 0.0, 'Rtip': A(0.40, 0), 'hat': A(0, 0, 0), 'blink': 0.0, 'gaze': A(0, 0), 'flare': 0.0, 'wind': A(0, 0, 0), 'Lg': 0.0, 'Rg': 1.0, 'Lt': A(6, 10, 16, 22, 28), 'Rt': A(6, 10, 16, 22, 28), 'Ls': np.zeros(5), 'Rs': np.zeros(5), 'Lth': A(8, 14), 'Rth': A(8, 14)}
 
 
 def place(k, p):
@@ -351,7 +371,7 @@ def _swing(a, b):
     return about(ax, np.degrees(np.arctan2(np.linalg.norm(ax), a @ b))) if np.linalg.norm(ax) > 1e-7 else np.eye(3)
 
 
-GUST = np.array([[0.2 if n in TENDRILS else 1.0] for n in HUNG])  # (cloth flaps in a gust; the heavy flesh of his face mostly feels the steady push)
+GUST = {n: 0.2 if n in TENDRILS else 1.0 for n in HUNG}          # (cloth flaps in a gust; the heavy flesh of his face mostly feels the steady push)
 
 
 def hang(ks, ps, loop, air):
@@ -363,10 +383,15 @@ def hang(ks, ps, loop, air):
     for p in ps:
         p.pop('loose', None)
 
-    def wind(f):                                             # (never steady: it gusts, on whole cycles so a loop closes)
+    def run(names, shapes):
+        gust = np.array([[GUST[n]] for n in names])
+        turns = loose.simulate({n: HUNG[n] for n in names}, [solve(p)[:2] for p in ps], shapes, REST, loop, 90, lambda f: wind(f, gust), bend=lambda f: bend(ks[f]), floor=None if air else 0.0)
+        for p, t in zip(ps, turns):
+            p['loose'] = {**p.get('loose', {}), **t}
+
+    def wind(f, gust):                                       # (never steady: it gusts, on whole cycles so a loop closes)
         t = 2 * np.pi * f / n
         c = max(1, round(n / 55))
-        return ks[f]['wind'] * (1 + GUST * (0.22 * np.sin(c * t) + 0.12 * np.sin(2 * c * t + 1.3)))
-    turns = loose.simulate(HUNG, [solve(p)[:2] for p in ps], body, REST, loop, 90, wind, bend=lambda f: bend(ks[f]), floor=None if air else 0.0)
-    for p, t in zip(ps, turns):
-        p['loose'] = t
+        return ks[f]['wind'] * (1 + gust * (0.22 * np.sin(c * t) + 0.12 * np.sin(2 * c * t + 1.3)))
+    run([n for n in HUNG if n not in SASH], body)
+    run([n for n in HUNG if n in SASH], over)                # (after his coat: it lies on it)

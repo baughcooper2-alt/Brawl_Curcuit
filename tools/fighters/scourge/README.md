@@ -14,7 +14,7 @@ The octopus pirate, sculpted, painted, rigged and animated from code with the sh
 - `anchor.py`: the anchor. Its origin is his grip, its shank runs up z; `gear.HOLD` is how it sits in `handslot.r`. The same shape, smaller, hangs at his belt.
 - `rig.py`: bones and skin weights. A rule named like a bone follows that bone alone.
 - `gear.py`: his tentacle hands, and the chains that swing: tendrils, coat, sash, feathers, bell cuffs, pendant. `../kit/loose.py` simulates them
-  over each finished clip, so clips key only the body. `LIFE` gives each face tendril its own weight, timing and the wave that always runs down it. `fl` / `fr` fling the coat's sides out; `wind` blows on all of it, and `GUST` keeps the gusts for the cloth.
+  over each finished clip, so clips key only the body. `LIFE` gives each face tendril its own weight, timing and the wave that always runs down it. `flare` flings the coat out, both sides alike (0: it hangs); the sash is run after the coat and lies on it; the feathers are stiff quills that hardly sway; `wind` blows on all of it, and `GUST` keeps the gusts for the cloth.
   The anchor has its own weight: `heft` 1 lets it swing from his grip, 0 makes his arm drive it exactly, and `plant` 1 stands its point on the floor at `Rtip` so he moves about it.
   His right boot is rigid armour with no toe bone: `STEEL` is the tip it rolls up onto.
 - `clips.py`: `STANCE` is the key art's pose, fitted through its camera, and the clips that loop on the ground (Idle, Walk, Jog, Sprint). `Scourge_RigCheck` is a stress test and `Scourge_TendrilCheck` / `Scourge_TendrilIdle` show his face tendrils, moving and standing still; none is a move.

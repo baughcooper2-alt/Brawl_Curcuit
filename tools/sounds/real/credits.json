@@ -97,6 +97,18 @@
    "licence": "CC0 1.0 (public domain)",
    "url": "https://freesound.org/people/Archos/sounds/433819/"
   },
+  "fs439540": {
+   "name": "Hilt clang!.wav",
+   "by": "ethanchase7744",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/ethanchase7744/sounds/439540/"
+  },
+  "fs440147": {
+   "name": "SciFi Gun - Mega Charge Cannon",
+   "by": "dpren",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/dpren/sounds/440147/"
+  },
   "fs443959": {
    "name": "chest-stones-shake.wav",
    "by": "anational",
@@ -235,6 +247,12 @@
    "licence": "CC0 1.0 (public domain)",
    "url": "https://freesound.org/people/colorsCrimsonTears/sounds/607405/"
   },
+  "fs609395": {
+   "name": "Vortex SFX",
+   "by": "Soonaekoo1-5",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/Soonaekoo1-5/sounds/609395/"
+  },
   "fs611289": {
    "name": "water swish",
    "by": "miacx",
@@ -294,6 +312,12 @@
    "by": "SieuAmThanh",
    "licence": "CC0 1.0 (public domain)",
    "url": "https://freesound.org/people/SieuAmThanh/sounds/676380/"
+  },
+  "fs687150": {
+   "name": "Servos Pitched Two Variations Sci Fi Robotics.wav",
+   "by": "Derrick_Espino",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/Derrick_Espino/sounds/687150/"
   },
   "fs691985": {
    "name": "Bag of rubble impact",
@@ -373,6 +397,12 @@
    "licence": "CC0 1.0 (public domain)",
    "url": "https://freesound.org/people/SecureSubset/sounds/788532/"
   },
+  "fs807671": {
+   "name": "12 - Bonus - Sparks Flying",
+   "by": "Snoops_Audio1",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/Snoops_Audio1/sounds/807671/"
+  },
   "fs815762": {
    "name": "Metal hits (high)",
    "by": "xkeril",
@@ -402,6 +432,12 @@
    "by": "Oldome",
    "licence": "CC0 1.0 (public domain)",
    "url": "https://freesound.org/people/Oldome/sounds/855286/"
+  },
+  "fs871766": {
+   "name": "ELECArc_Sparking Electricity Bed",
+   "by": "harrisonlace",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/harrisonlace/sounds/871766/"
   },
   "impact_footstep_concrete_000": {
    "name": "footstep_concrete_000",
@@ -541,6 +577,18 @@
    "licence": "CC0 1.0 (public domain)",
    "url": "https://kenney.nl/assets/impact-sounds"
   },
+  "rpg_beltHandle1": {
+   "name": "beltHandle1",
+   "by": "Kenney",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://kenney.nl/assets/rpg-audio"
+  },
+  "rpg_beltHandle2": {
+   "name": "beltHandle2",
+   "by": "Kenney",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://kenney.nl/assets/rpg-audio"
+  },
   "rpg_bookClose": {
    "name": "bookClose",
    "by": "Kenney",
@@ -589,6 +637,12 @@
    "licence": "CC0 1.0 (public domain)",
    "url": "https://kenney.nl/assets/rpg-audio"
   },
+  "rpg_clothBelt": {
+   "name": "clothBelt",
+   "by": "Kenney",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://kenney.nl/assets/rpg-audio"
+  },
   "rpg_doorClose_4": {
    "name": "doorClose_4",
    "by": "Kenney",
@@ -627,6 +681,12 @@
   },
   "rpg_footstep09": {
    "name": "footstep09",
+   "by": "Kenney",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://kenney.nl/assets/rpg-audio"
+  },
+  "rpg_handleSmallLeather": {
+   "name": "handleSmallLeather",
    "by": "Kenney",
    "licence": "CC0 1.0 (public domain)",
    "url": "https://kenney.nl/assets/rpg-audio"

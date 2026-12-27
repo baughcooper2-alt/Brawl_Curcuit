@@ -2989,6 +2989,54 @@
    ],
    "events": [
     {
+     "t": 0.05,
+     "actor": 0,
+     "sfx": "darwin/hum_1",
+     "vol": 0.6
+    },
+    {
+     "t": 0.7,
+     "actor": 0,
+     "sfx": "darwin/hum_2",
+     "vol": 0.6
+    },
+    {
+     "t": 1.37,
+     "actor": 0,
+     "sfx": "darwin/lever",
+     "vol": 0.95
+    },
+    {
+     "t": 1.5,
+     "actor": 0,
+     "sfx": "darwin/lair_charge",
+     "vol": 0.9
+    },
+    {
+     "t": 1.533,
+     "actor": 0,
+     "sfx": "darwin/lair_beam",
+     "vol": 1
+    },
+    {
+     "t": 1.867,
+     "actor": 0,
+     "sfx": "darwin/zap_big",
+     "vol": 1
+    },
+    {
+     "t": 2.433,
+     "actor": 0,
+     "sfx": "combat/hit_boom_1",
+     "vol": 1
+    },
+    {
+     "t": 2.433,
+     "actor": 0,
+     "sfx": "darwin/zap_big",
+     "vol": 0.6
+    },
+    {
      "t": 1.533,
      "actor": 0,
      "fx": "ring",

@@ -48,6 +48,7 @@ namespace BrawlCircuit.Audio
             public readonly Dictionary<string, List<Cue>> moves = new Dictionary<string, List<Cue>>();
             public readonly List<(string id, bool open, Cue cue)> shots = new List<(string, bool, Cue)>();
             public readonly Dictionary<string, Cue> events = new Dictionary<string, Cue>();
+            public readonly List<(string id, bool open, Cue cue)> loops = new List<(string, bool, Cue)>(); // (for as long as it lasts)
 
             // A shot's own sound (false: it has none here, and keeps the ordinary release).
             public bool Shot(string id, out Cue cue)
@@ -88,6 +89,8 @@ namespace BrawlCircuit.Audio
                         own.shots.Add((m.Key.TrimEnd('*'), m.Key.EndsWith("*"), Cue.Read(m.Value as string, false)));
                     foreach (var m in Json.Obj(kv.Value, "events") ?? new Dictionary<string, object>())
                         own.events[m.Key] = Cue.Read(m.Value as string, false);
+                    foreach (var m in Json.Obj(kv.Value, "loops") ?? new Dictionary<string, object>())
+                        own.loops.Add((m.Key.TrimEnd('*'), m.Key.EndsWith("*"), Cue.Read(m.Value as string, false)));
                 }
             }
             catch (System.Exception e) { Debug.LogWarning("[BrawlCircuit] sounds.json: " + e.Message); }
@@ -159,6 +162,7 @@ namespace BrawlCircuit.Audio
                     case "grab": Moved(f, "grab_catch", 1.25f, tickInFrame, 1, 2); if (e.attacker >= 0) caught[e.attacker] = true; break;
                     case "grabRelease": Moved(f, "release", 0.9f, tickInFrame, 1, 1); break;
                     case "respawn": Play("move/respawn", 0.5f, 1, 2, tickInFrame, false); break;
+                    case "slip": case "trip": Play("move/slip", MoveVolume * 0.8f, 1, 1, tickInFrame); break;
                     case "respawnLeave": Moved(f, "respawn_go", 0.8f, tickInFrame); break;
                 }
             }
@@ -171,7 +175,86 @@ namespace BrawlCircuit.Audio
                 if (f.fastFalling && !fast) Moved(f, "fastfall", 0.8f, tickInFrame);
                 if (f.state != was) Changed(w, f, was, tickInFrame);
                 Cues(sheet, f, tickInFrame);
+                loadWas.TryGetValue(f.port, out int load);
+                loadWas[f.port] = f.cannonLoad;
+                if (f.cannonLoad > load && bank.ContainsKey("koko/load")) // Koko's cannon filling: a step higher with every shot that lands
+                    Play("koko/load", 0.45f * tuning().swings, 0.85f + 0.05f * f.cannonLoad, 0, tickInFrame, false);
             }
+            Loops(sheet, w);
+        }
+
+        // --- Sounds that last: bees in the air, a cart on its rails, a wave rolling in ----------------------------------------
+        class Lasting { public AudioSource src; public float level, target, pitch = 1; }
+        readonly Dictionary<string, Lasting> lasting = new Dictionary<string, Lasting>();
+        readonly Dictionary<int, int> loadWas = new Dictionary<int, int>();
+        float sinceTick; // (the game stopped, paused or over: they fade out)
+
+        // This tick's: what is out there now, and how loud it should be. LastingTick does the fading.
+        void Loops(SoundSheet sheet, SimWorld w)
+        {
+            sinceTick = 0;
+            foreach (var l in lasting.Values) l.target = 0;
+            if (w.phase != "playing") return;
+            foreach (var p in w.projectiles)
+            {
+                if (p.life <= 0) continue;
+                var own = sheet.Of(p.charId);
+                if (own == null || own.loops.Count == 0) continue;
+                foreach (var l in own.loops)
+                    if (l.open ? p.id.StartsWith(l.id, System.StringComparison.Ordinal) : p.id == l.id) { Last(l.cue); break; }
+            }
+            foreach (var f in w.fighters)
+            {
+                if (!f.IsActive) continue;
+                var own = sheet.Of(f.charId);
+                if (own == null) continue;
+                foreach (var l in own.loops)
+                    if (l.id == "drone" ? f.droneLeft > 0 : f.state == FState.SPECIAL && f.move != null && l.id.Length == f.move.Length + 5 && l.id.StartsWith("move:", System.StringComparison.Ordinal) && l.id.EndsWith(f.move, System.StringComparison.Ordinal))
+                        Last(l.cue);
+            }
+        }
+
+        void Last(Cue c)
+        {
+            if (string.IsNullOrEmpty(c.sound)) return;
+            if (!lasting.TryGetValue(c.sound, out var l))
+            {
+                var clip = sfx.Clip(c.sound);
+                l = lasting[c.sound] = new Lasting();
+                if (clip != null)
+                {
+                    l.src = voices[0].src.gameObject.AddComponent<AudioSource>();
+                    l.src.playOnAwake = false;
+                    l.src.spatialBlend = 0;
+                    l.src.loop = true;
+                    l.src.clip = clip;
+                }
+            }
+            if (c.volume <= l.target) return; // (two of them: the louder one)
+            l.target = c.volume;
+            l.pitch = c.pitch;
+        }
+
+        // Every picture (GameLoop.Update).
+        public void LastingTick(float dt)
+        {
+            dt = Mathf.Min(dt, 0.05f);
+            sinceTick += dt;
+            foreach (var l in lasting.Values)
+            {
+                if (l.src == null) continue;
+                float to = sinceTick > 0.2f ? 0 : l.target;
+                l.level = Mathf.MoveTowards(l.level, to, dt * (to > l.level ? 8 : 5));
+                if (l.level <= 0) { if (l.src.isPlaying) l.src.Stop(); continue; }
+                l.src.volume = Mathf.Clamp01(l.level * tuning().swings * tuning().master * volume);
+                l.src.pitch = l.pitch;
+                if (!l.src.isPlaying) { l.src.Play(); heard?.Invoke(l.src.clip.name, l.src.volume, l.pitch, AudioSettings.dspTime); }
+            }
+        }
+
+        void StopLasting()
+        {
+            foreach (var l in lasting.Values) { l.target = l.level = 0; if (l.src != null) l.src.Stop(); }
         }
 
         // What drops in to pick up (Sim/Engine/StageItems.cs). False: some other event whose name begins so.
@@ -286,6 +369,8 @@ namespace BrawlCircuit.Audio
             caught.Clear();
             movedFrom.Clear();
             cueAt.Clear();
+            loadWas.Clear();
+            StopLasting();
         }
     }
 }

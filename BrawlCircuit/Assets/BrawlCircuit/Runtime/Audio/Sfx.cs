@@ -438,7 +438,7 @@ namespace BrawlCircuit.Audio
                     case "honeyOut": Play(File("grudge/pop"), 0.5f); break;
                     case "honeyEat": Play(File("grudge/lick"), 0.7f); break;
                     case "honeyBurst": Play(File("grudge/splat"), 0.9f); break;
-                    case "hiveSmash": Play(File("grudge/hive"), 0.8f); Play(File("grudge/bees"), 0.6f); break;
+                    case "hiveSmash": Play(File("grudge/hive"), 0.8f); Play(File("grudge/bees_out"), 0.8f); break;
                     case "clawGrip": case "clawOff": Play(Variant("grudge/claw"), 0.6f); break;
                     case "clawStep": Play(Variant("grudge/claw"), 0.25f, 1.2f); break;
                     case "stingerFlick": Play(File("grudge/flick"), 0.6f); break;
@@ -576,7 +576,7 @@ namespace BrawlCircuit.Audio
                     case "soaked": Play(File("stage/splash"), 0.6f); break;
                     case "wetSplash": Play(File("stage/splash"), 0.75f); break;
                     case "rareBurst": if (e.id == "kraken") Play(File("jack/kraken"), 0.95f); break;
-                    case "slip": if (e.id != null) Play(File("jack/slip"), 0.8f); break;
+                    // (a slip: CombatAudio.Moves.cs)
                     case "trip": Play(Variant("combat/hit_kick"), 0.8f); break;
                     case "cursed": Play(File("jack/curse"), 0.7f); break;
                     // Master Chief: his Overshield coming up (the four-beep recharge chime), a light hit rippling off it, it failing

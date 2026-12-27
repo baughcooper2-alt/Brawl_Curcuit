@@ -1473,6 +1473,7 @@ namespace BrawlCircuit
             }
             Controllers.BeginFrame();
             Controllers.UpdateRumble();
+            combatAudio?.LastingTick(Time.unscaledDeltaTime);
             sfx.Tick(Time.unscaledDeltaTime); // (the crowd's ambience fading with the match)
             HandleHotkeys();
             Gfx.UpdateShadowDistance(cameraRig?.cam); // the sun's shadows reach just past the fighters, wherever the camera is

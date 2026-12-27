@@ -1,6 +1,13 @@
-# Darwin's bare-hand moves: proposal
+# Darwin's bare-hand moves
 
-Status: proposed to the owner on 2026-12-27, not approved, nothing built.
+Status: approved ("Build all 18") and built on 2026-12-27. Awaiting the owner's play-test.
+
+Where things are: numbers in `data/characters/darwin.json`; poses in `tools/anim/darwin_gadgets.py`; gadget models and their own clips in
+`tools/fighters/darwin/gadgets.py`; fire, sparks and the psychic hand in `EffectsView.Gadgets.cs`; the opening dome in `FighterView.Dome.cs`;
+checks in `DarwinKitChecks.GadgetMoves`. The clips are named `Darwin_Gad_*`: the old ones stay for the moves that still use them (his throws with
+the gun in hand, breaker and amplified moves).
+
+In 504 fights between level 9 computers he won 57%, against 58% for the old moves.
 
 The owner's feedback: Darwin feels incomplete, and his moves feel lame beside everyone else's. The newer fighters have
 something of their own on nearly every move. Darwin's normals and throws are plain swings with no gadget, effect or

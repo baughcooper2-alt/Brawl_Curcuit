@@ -150,9 +150,9 @@ namespace BrawlCircuit.View
             if (f.surge >= 100 - 1e-6) KeepLoop("aura:" + f.port, "final-ready-aura", x, y, h * 1.7f, new Color(1, 1, 1, 0.75f), false, -3.3f);
             if (darwin && inMove && f.move == "nair" && m.hitboxes.Count > 0)
             {
-                int from = int.MaxValue, to = 0;
-                foreach (var hb in m.hitboxes) { from = Mathf.Min(from, hb.start); to = Mathf.Max(to, hb.end); }
-                if (f.stateFrame >= from - 2 && f.stateFrame <= to + 4)
+                int from = int.MaxValue;
+                foreach (var hb in m.hitboxes) { from = Mathf.Min(from, hb.start); }
+                if (f.stateFrame >= from - 2 && f.stateFrame < 23)
                     KeepLoop("barrier:" + f.port, "psy-barrier", x, y - h * 0.15f, h * 2.1f, new Color(1, 1, 1, 0.45f), false, -3.45f); // (see-through: the pose inside reads)
             }
             if (!lowFx && w.frame != lastTrailFrame && (f.state == FState.TUMBLE || f.state == FState.HITSTUN) && (w.frame + f.port) % 3 == 0)

@@ -858,7 +858,7 @@ namespace BrawlCircuit.Tests
             foreach (var c in GameData.Characters)
             {
                 var m = c.Value.Move("dtilt");
-                if (m == null || !m.hitboxes.Exists(h => h.trip)) continue;
+                if (m == null || !(m.hitboxes.Exists(h => h.trip) || m.events.Exists(e => e.t == "proj" && c.Value.projectiles.TryGetValue(e.id, out var shot) && shot.hitbox.trip))) continue; // (Darwin's peel does it for him)
                 trippers++;
                 bool popped = false;
                 foreach (double gap in new[] { 7.0, 9, 11 })

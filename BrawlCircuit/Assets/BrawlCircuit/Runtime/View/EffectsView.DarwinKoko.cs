@@ -19,13 +19,7 @@ namespace BrawlCircuit.View
         static readonly KitCue[] KitCues =
         {
             // Darwin
-            Q(D, "jab1", -1, "arc", "hand.l", 0.34f), Q(D, "jab2", -1, "arc", "hand.r", 0.34f), Q(D, "jab3", -1, "ring", "front", 0.52f),
-            Q(D, "dashAttack", -1, "ring", "front", 0.40f), Q(D, "dashAttack", 20, "dust", "frontFeet", 0.5f),
-            Q(D, "ftilt", -1, "floor", "frontFeet", 0.36f), Q(D, "utilt", -1, "wheel", "body", 0.62f), Q(D, "dtilt", -1, "brain", "brain_dome", 0.45f),
-            Q(D, "fsmash", -1, "quake", "frontFeet", 0.85f), Q(D, "usmash", -1, "brainBurst", "brain_dome", 0.85f),
-            Q(D, "dsmash", -1, "quakeL", "feet", 0.62f), Q(D, "dsmash", -1, "quakeR", "feet", 0.62f),
-            Q(D, "nair", -1, "brain", "brain_dome", 0.75f), Q(D, "fair", -1, "trailDown", "front", 0.55f), Q(D, "bair", -1, "arcBack", "hand.r", 0.45f),
-            Q(D, "uair", -1, "up", "hand.r", 0.42f), Q(D, "dair", -1, "down", "under", 0.60f),
+            Q(D, "jab1", -1, "arc", "hand.l", 0.34f), Q(D, "jab2", -1, "arc", "hand.r", 0.34f), // (his gadget moves: EffectsView.Gadgets.cs)
             // in his gauntlets (EffectsView.Genius.cs has his supers)
             Q(D, "jab1G1", -1, "arc", "hand.r", 0.40f), Q(D, "jab2G1", -1, "up", "hand.r", 0.45f), Q(D, "dashAttackG1", -1, "ring", "hand.r", 0.45f), Q(D, "dashAttackG1", 21, "dust", "frontFeet", 0.5f),
             Q(D, "ftiltG1", -1, "arc", "hand.r", 0.52f), Q(D, "utiltG1", 10, "up", "hand.r", 0.48f), Q(D, "dtiltG1", -1, "floor", "frontFeet", 0.36f),
@@ -38,7 +32,7 @@ namespace BrawlCircuit.View
             Q(D, "dsmashG2", -1, "quakeL", "feet", 0.78f), Q(D, "dsmashG2", -1, "quakeR", "feet", 0.78f), Q(D, "nairG2", 7, "wheel", "body", 0.62f), Q(D, "nairG2", 20, "ring", "body", 0.75f), Q(D, "fairG2", 13, "trailDown", "front", 0.66f),
             Q(D, "bairG2", -1, "arcBack", "hand.l", 0.48f), Q(D, "bairG2", -1, "arcBack", "hand.r", 0.48f), Q(D, "uairG2", 6, "up", "hand.r", 0.40f), Q(D, "uairG2", 11, "up", "hand.l", 0.50f), Q(D, "dairG2", -1, "down", "under", 0.80f),
             Q(D, "uspecial", -1, "floor", "frontFeet", 0.45f), Q(D, "uspecialAir", -1, "floor", "under", 0.45f), Q(D, "uspecial", 19, "up", "above", 0.40f), Q(D, "uspecialAir", 19, "up", "above", 0.40f),
-            Q(D, "dthrow", 19, "floor", "frontFeet", 0.45f),
+            Q(D, "gsDThrow", 19, "floor", "frontFeet", 0.45f),
             Q(D, "getupAttack", -1, "sweep", "feet", 0.70f), Q(D, "getupAttackDown", -1, "sweep", "feet", 0.70f), Q(D, "getupAttackTrip", -1, "sweep", "feet", 0.62f), Q(D, "ledgeAttack", -1, "arc", "front", 0.50f),
             // Koko: his blasters are on his backpack's arms or in his hands (joints muzzle.l / muzzle.r), his jets on his pack; ...H: the Hand Stance
             Q(K, "jab1", -1, "spark", "hand.l", 0.30f), Q(K, "jab2", -1, "arc", "hand.r", 0.40f), Q(K, "jab3", -1, "muzzle", "muzzle.l", 0.62f), Q(K, "jab3", -1, "muzzle", "muzzle.r", 0.62f),
@@ -372,7 +366,12 @@ namespace BrawlCircuit.View
                 kitLast.TryGetValue(f.port, out var last);
                 bool fresh = last.move != f.move || last.frame != f.stateFrame;
                 kitLast[f.port] = (f.move, f.stateFrame);
-                if (!fresh) continue; // (held still by a hit: nothing drawn twice)
+                if (!fresh)
+                {
+                    if (darwin && f.charging && f.move == "fsmash") GadgetTick(w, f, x, y, h); // (his hammer's rocket burns while he holds it)
+                    continue; // (held still by a hit: nothing drawn twice)
+                }
+                if (darwin && (f.state == FState.ATTACK || f.state == FState.AIR_ATTACK || f.state == FState.THROW || f.state == FState.GRAB)) GadgetTick(w, f, x, y, h);
                 if (f.move != null && (f.state == FState.SPECIAL || f.state == FState.ATTACK || f.state == FState.AIR_ATTACK || f.state == FState.THROW || f.state == FState.GRAB))
                 {
                     var m = GameData.Character(f).Move(f.move);

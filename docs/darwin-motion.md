@@ -27,3 +27,28 @@ The owner: "create for all characters a clapping animation for 2nd and 3rd place
 
 The fists hang lower and nearer the body than before, and the head turns up to 17 degrees toward the camera while he stands, so his face shows. The change
 was carried into every other clip with `tools/anim/restance.py`. Awaiting the owner's verdict.
+
+## Bare-hand gadget moves (2026-12-27)
+
+- **Said by the owner:** the moves "feel lame compared to everyone else"; then "Build all 18" to the plan in `darwin-moveset-plan-2026-12-27.md`.
+- **Inferred:** he is a genius in a gorilla's body, and a bad safety officer. He is sure each invention will work, and braces for it anyway.
+
+| Move | Wind-up | The hit | After it |
+|---|---|---|---|
+| Jab | Straight left, straight right | Hands to the temples, head butted forward, the brain swells | The brain wobbles back to size |
+| Dash attack | Looks up as the rocket lights | Flat out, arms trailing, rolling side to side | Face down on the floor, pushes himself up |
+| Forward tilt | Wrench behind the shoulder | Overhead, arm straight | Second press: a whole turn with the wrench out |
+| Up tilt | Head down, hands on the headband | Coil over him, body shaking with it | Arms thrown up on the last zap |
+| Down tilt | Hand far behind | Low sweep, palm open | Watches the peel go |
+| Forward smash | Two hands, hammer behind him | Lifted off his feet by it, then the floor | The hammer bounces once |
+| Up smash | Squeezes his head down | Arms wide, chest open, dome thrown back | Dizzy, head rolling |
+| Down smash | Both fists high, a hop | Both fists in the floor | Looks one way, then the other |
+| Neutral air | Hugs himself small | Bursts open in a star | |
+| Forward air | Boulder held up behind his head | Bent double over it | |
+| Back air | Knee in | Whole body in line with the boot | Pushed forward by it |
+| Up air | Hands to the head | Hangs under the propeller, legs swinging | |
+| Down air | Sits down on the weight | Rides it, holding the ring | Bounces on it, hops off |
+| Grab | One hand to the temple | The other palm out: the reach is thought | Closes his fist |
+| Throws | | Fingers in his ears; a wave goodbye; a hand over his eyes; a cackle at the lever | A fist in the air |
+
+Not seen in motion yet, only in still pictures from the game.

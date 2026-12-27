@@ -146,6 +146,7 @@ namespace BrawlCircuit.View
             propsWanted.Clear();
             foreach (var f in w.fighters)
             {
+                if (f.IsActive && f.charId == "darwin") PsyGrab(w, f, (float)GameData.Character(f).height, (float)f.x, (float)f.y);
                 if (!f.IsActive || !DarwinPsyFx || f.charId != "darwin") continue;
                 var def = GameData.Character(f);
                 if (def == null) continue;
@@ -157,9 +158,9 @@ namespace BrawlCircuit.View
                 bool barrier = false;
                 if (inMove && f.move == "nair" && m.hitboxes.Count > 0)
                 {
-                    int from = int.MaxValue, to = 0;
-                    foreach (var hb in m.hitboxes) { from = Mathf.Min(from, hb.start); to = Mathf.Max(to, hb.end); }
-                    barrier = f.stateFrame >= from - 2 && f.stateFrame <= to + 4;
+                    int from = int.MaxValue;
+                    foreach (var hb in m.hitboxes) { from = Mathf.Min(from, hb.start); }
+                    barrier = f.stateFrame >= from - 2 && f.stateFrame < 23; // (then it bursts: EffectsView.Gadgets.cs)
                 }
                 if (barrier)
                 {

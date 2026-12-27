@@ -7,6 +7,7 @@
 // on each axis (a strap or stray piece doesn't stretch it), padded by `pad`. Its rim sits `seat` of their height up from
 // their bottom, inside the band. Drawn see-through with a bright edge (the shield's Bubble shader). Presentation only.
 // =============================================================================
+using BrawlCircuit.Sim;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -17,6 +18,24 @@ namespace BrawlCircuit.View
     {
         Material domeMat;
         Mesh domeMesh;
+        Transform domeLid;       // the glass, which swings back on its hinge behind his head when something has to come out of it
+        Vector3 domeHinge, domeAxis;
+
+        // Open for his tesla coil and his Brain Geyser: thrown back, held, dropped shut again with a bounce.
+        void SwingDome(Fighter f, bool inMove)
+        {
+            if (domeLid == null) return;
+            float n = f.stateFrame + subFrame, open = 0;
+            if (inMove && (f.move == "utilt" || f.move == "usmash"))
+            {
+                float from = f.move == "utilt" ? 3 : 13, shut = f.move == "utilt" ? 27 : 32;
+                if (n < shut) open = Mathf.Clamp01((n - from) / 3) * (1 + 0.12f * Mathf.Sin(Mathf.Clamp01((n - from - 3) / 6) * Mathf.PI));
+                else { float t = Mathf.Clamp01((n - shut) / 9); open = 1 - t * t + 0.10f * Mathf.Sin(Mathf.Clamp01((n - shut - 9) / 6) * Mathf.PI); }
+            }
+            var q = Quaternion.AngleAxis(-108 * open, domeAxis);
+            domeLid.localRotation = q;
+            domeLid.localPosition = domeHinge - q * domeHinge;
+        }
 
         void BuildDome(GameObject model, DomeSpec spec)
         {
@@ -52,6 +71,9 @@ namespace BrawlCircuit.View
                 var go = new GameObject("glass_dome");
                 go.transform.SetParent(smr.bones[bi], false); // (bone space: the bind pose's matrix took it there)
                 go.AddComponent<MeshFilter>().sharedMesh = dome;
+                domeLid = go.transform;
+                domeHinge = mesh.bindposes[bi].MultiplyPoint3x4(centre + new Vector3(0, 0, -radii.z));
+                domeAxis = mesh.bindposes[bi].MultiplyVector(Vector3.right).normalized;
                 var mr = go.AddComponent<MeshRenderer>();
                 var sh = Shader.Find("BrawlCircuit/Bubble");
                 if (domeMat == null)

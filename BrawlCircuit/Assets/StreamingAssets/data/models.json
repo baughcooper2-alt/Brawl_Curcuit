@@ -1288,92 +1288,92 @@
       },
       "moves": {
         "jab1": [
-          "Darwin_Jab_1",
+          "Darwin_Gad_Jab_1",
           0.25
         ],
         "jab2": [
-          "Darwin_Jab_2",
+          "Darwin_Gad_Jab_2",
           0.2727
         ],
         "jab3": [
-          "Darwin_Jab_3",
-          0.25
+          "Darwin_Gad_Jab_3",
+          0.2368
         ],
         "dashAttack": [
-          "Darwin_Dash_Attack",
-          0.2
+          "Darwin_Gad_Dash_Attack",
+          0.1739
         ],
         "ftilt": [
-          "Darwin_Tilt_F",
-          0.2667
+          "Darwin_Gad_Tilt_F",
+          0.2647
         ],
         "utilt": [
-          "Darwin_Tilt_U",
-          0.25
+          "Darwin_Gad_Tilt_U",
+          0.2941
         ],
         "dtilt": [
-          "Darwin_Tilt_D",
-          0.2308
+          "Darwin_Gad_Tilt_D",
+          0.25
         ],
         "fsmash": [
-          "Darwin_Smash_F",
-          0.2121
+          "Darwin_Gad_Smash_F",
+          0.2424
         ],
         "usmash": [
-          "Darwin_Smash_U",
+          "Darwin_Gad_Smash_U",
           0.2759
         ],
         "dsmash": [
-          "Darwin_Smash_D",
+          "Darwin_Gad_Smash_D",
           0.2679
         ],
         "nair": [
-          "Darwin_Air_N",
-          0.1389
+          "Darwin_Gad_Air_N",
+          0.1111
         ],
         "fair": [
-          "Darwin_Air_F",
+          "Darwin_Gad_Air_F",
           0.25
         ],
         "bair": [
-          "Darwin_Air_B",
-          0.2368
+          "Darwin_Gad_Air_B",
+          0.225
         ],
         "uair": [
-          "Darwin_Air_U",
-          0.1944
+          "Darwin_Gad_Air_U",
+          0.1667
         ],
         "dair": [
-          "Darwin_Air_D",
-          0.3125
+          "Darwin_Gad_Air_D",
+          0.2333
         ],
         "grab": [
-          "Darwin_Grab",
-          0.1944
+          "Darwin_Gad_Grab",
+          0.1951
         ],
         "dashGrab": [
-          "Darwin_Grab_Dash",
-          0.2143
+          "Darwin_Gad_Grab_Dash",
+          0.2128
         ],
         "pummel": [
           "Darwin_Pummel",
           0.25
         ],
         "fthrow": [
-          "Darwin_Throw_F",
-          0.2059
+          "Darwin_Gad_Throw_F",
+          0.55
         ],
         "bthrow": [
-          "Darwin_Throw_B",
-          0.275
+          "Darwin_Gad_Throw_B",
+          0.56
         ],
         "uthrow": [
-          "Darwin_Throw_U",
-          0.325
+          "Darwin_Gad_Throw_U",
+          0.4333
         ],
         "dthrow": [
-          "Darwin_Throw_D",
-          0.3333
+          "Darwin_Gad_Throw_D",
+          0.36
         ],
         "getupAttack": [
           "Darwin_Getup_Attack",
@@ -1428,8 +1428,8 @@
           0.2727
         ],
         "pivotGrab": [
-          "Darwin_Grab_Pivot",
-          0.1944
+          "Darwin_Gad_Grab_Pivot",
+          0.1951
         ],
         "breaker": [
           "Darwin_Portal_Cast",
@@ -1512,8 +1512,8 @@
           0.3333
         ],
         "nairPlain": [
-          "Darwin_Air_N",
-          0.1389
+          "Darwin_Gad_Air_N",
+          0.1111
         ],
         "tauntLeft": [
           "Darwin_Emote_Book",
@@ -1642,6 +1642,14 @@
         "dairG2": [
           "Darwin_G2_Air_D",
           0.32
+        ],
+        "ftilt2": [
+          "Darwin_Gad_Tilt_F2",
+          0.2105
+        ],
+        "weightLand": [
+          "Darwin_Gad_Weight_Land",
+          0.0312
         ]
       }
     },

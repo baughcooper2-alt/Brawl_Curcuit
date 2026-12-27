@@ -55,6 +55,55 @@ namespace BrawlCircuit.Tests
             f.vx = 0;
         }
 
+        // His bare-hand gadget moves: each one lands on somebody at its own distance; the wrench swings twice; every throw lets go of
+        // whoever it has; the weight he rides down cracks the floor.
+        public static string GadgetMoves()
+        {
+            foreach (var (move, gap, y) in new[] { ("jab3", 13.0, 0.0), ("dashAttack", 14, 0), ("ftilt", 18, 0), ("ftilt2", 16, 0), ("utilt", 1, 20), ("dtilt", 10, 0), ("fsmash", 18, 0), ("usmash", 1, 24), ("dsmash", 13, 0), ("dsmash", -13, 0) })
+            {
+                var w = World();
+                Run(w, 30);
+                var d = w.fighters[0]; var v = w.fighters[1];
+                Place(d, 0); Place(v, gap); d.facing = 1;
+                if (y > 0) { v.y = v.prevY = d.y + y; v.vy = 0; v.grounded = false; v.state = FState.AIR; }
+                d.EnterState(FState.ATTACK, move);
+                Run(w, 60);
+                if (v.percent <= 0) return move + " never touched someone " + gap + " away, " + y + " up";
+            }
+            foreach (var move in new[] { "fthrow", "bthrow", "uthrow", "dthrow" })
+            {
+                var w = World();
+                Run(w, 30);
+                var d = w.fighters[0]; var v = w.fighters[1];
+                Place(d, 0); Place(v, 14); d.facing = 1; v.facing = -1;
+                Drive(w, 1, k => I(0, 0, Btn.Grab));
+                for (int k = 0; k < 40 && d.state != FState.GRAB_HOLD; k++) Run(w, 1);
+                if (d.state != FState.GRAB_HOLD) return "his reaching grab missed someone 14 away";
+                Run(w, 6);
+                double lx = move == "fthrow" ? 1 : move == "bthrow" ? -1 : 0, ly = move == "uthrow" ? 1 : move == "dthrow" ? -1 : 0;
+                Drive(w, 3, k => I(lx, ly));
+                if (d.state != FState.THROW || d.move != move) return move + " didn't start (" + d.state + " " + d.move + ")";
+                double top = 0;
+                for (int k = 0; k < 90; k++) { Run(w, 1); top = Math.Max(top, v.y - d.y); }
+                if (v.state == FState.GRABBED || v.percent <= 0) return move + " never let go of them";
+                if (move == "bthrow" && v.x > d.x) return "the portal throw sent them forward";
+                if (move == "uthrow" && top < 40) return "the rocket only took them " + top.ToString("0") + " up";
+            }
+            {
+                var w = World();
+                Run(w, 30);
+                var d = w.fighters[0]; var v = w.fighters[1];
+                Place(d, 0); Place(v, 11);
+                d.y = d.prevY = d.y + 30; d.vy = 0; d.grounded = false; d.state = FState.AIR;
+                d.EnterState(FState.AIR_ATTACK, "dair");
+                bool landed = false;
+                for (int k = 0; k < 80; k++) { Run(w, 1); landed |= d.move == "weightLand"; }
+                if (!landed) return "the weight never cracked the floor";
+                if (v.percent <= 0) return "the cracked floor missed someone 11 away";
+            }
+            return null;
+        }
+
         // Neutral special: the banana gun's laser flies straight ahead. In the air his up special still vaults him up off a rock.
         public static string LaserAndLevitation()
         {
@@ -479,6 +528,7 @@ namespace BrawlCircuit.Tests
 
         public static IEnumerable<(string, Func<string>)> All()
         {
+            yield return ("darwin: every bare-hand gadget move lands, every throw lets go, the weight cracks the floor", GadgetMoves);
             yield return ("darwin: the laser flies ahead; in the air up special vaults him up", LaserAndLevitation);
             yield return ("darwin: the rock volley pops a rock about two heights up, breaking where it lands", RockVolley);
             yield return ("darwin: the thrown banana gun is picked back up, or broken and back 3 s later", BananaGun);

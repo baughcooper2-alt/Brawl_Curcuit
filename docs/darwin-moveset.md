@@ -1,5 +1,8 @@
 # Darwin: the new moveset
 
+> **2026-12-27: new bare-hand moves.** Every normal, smash, aerial, grab and throw he does with nothing on his hands is now an invention:
+> see `darwin-moveset-plan-2026-12-27.md`. The tables below describe the older ones.
+
 > **2026-12-22: every clip remade.** The owner asked for all of Darwin's animations to be scrapped and made again from
 > `darwin-koko-moveset-2026-12-22.md`. The clips are now `Darwin_*`, posed from scratch in `tools/anim/darwin_moveset.py`;
 > none of the older clips described below are in the model any more. Rules that changed with it: Exposed Cortex 1.3x with

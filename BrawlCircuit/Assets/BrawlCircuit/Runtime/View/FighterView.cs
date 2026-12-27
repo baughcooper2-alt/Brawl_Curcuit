@@ -1552,6 +1552,7 @@ namespace BrawlCircuit.View
                 }
                 else if (spinRest.TryGetValue(kv.Value.transform, out var unspun)) kv.Value.transform.localRotation = unspun;
             }
+            SwingDome(f, inMove);
             // the cage: round their middle, turning slowly over and over while they fly (upright on the ground)
             if (f.cageTimer > 0 && props.TryGetValue(PropKey(Cage, null), out var cage))
             {

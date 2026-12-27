@@ -205,6 +205,9 @@ makes `<run>.gif` beside each folder (30 fps: half speed, every frame shown; `--
 
 ## A whole new set of clips at once (Darwin and Koko, 2026-12-22)
 
+`darwin_gadgets.py` holds Darwin's bare-hand moves since 2026-12-27 (clips `Darwin_Gad_*`), on `darwin_moveset.py`'s poses. Its gadgets come from
+`tools/fighters/darwin/gadgets.py`. Where they hit is set by hand in `darwin.json`: take only `models.json` from `apply_moveset.py` for them.
+
 `darwin_moveset.py` and `koko_moveset.py` hold every clip of theirs (moves and states), written with `posekit.py`'s short
 helpers. To change one and put it in the game, from `tools/anim` (`M` = `..\..\BrawlCircuit\Assets\StreamingAssets`):
 

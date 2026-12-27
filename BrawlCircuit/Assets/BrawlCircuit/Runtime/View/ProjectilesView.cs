@@ -565,7 +565,7 @@ namespace BrawlCircuit.View
             { "kaiser_flashbang", (0.1f, 2.4f) }, { "kaiser_charge", (0.09f, 1.7f) }, { "kaiser_hook", (0.11f, 2.2f) }, // Kaiser's flashbang, breach charge and grapple hook
             { "kroakusCrescent", (1f, 3.5f) }, // Kroakus's bladed crescent, the size it is on his back
             { "briggs_boulder", (1f, 1f) }, { "briggs_cart", (1f, 4.5f) }, { "briggs_bigcart", (1f, 1.95f) }, { "briggs_tnt", (0.24f, 3.4f) }, // Briggs's (his cart as big as when he's in it)
-            { "explosive_slug", (0.2f, 3f) }, // Koko's Mag-Dump last round (0.2 long, nose along +X)
+            { "dar_peel", (0.42f, 3f) }, { "explosive_slug", (0.2f, 3f) }, // Koko's Mag-Dump last round (0.2 long, nose along +X)
             { "trash_can", (0.2f, 1.4f) }, { "trash_boot", (0.2f, 1.4f) }, { "trash_fork", (0.2f, 1.4f) }, { "trash_bulb", (0.16f, 1.4f) },
             { "trash_rubik", (0.1f, 1f) }, { "trash_paper", (0.2f, 1.4f) }, { "trash_bottle", (0.2f, 1.4f) },
             { "bowlingball", (0.24f, 2f) }, { "airball", (1f, 2f) }, { "leeweights", (0.4f, 2.4f) }, { "rockpillar", (1f, 1f) }, { "mo", (0.715f, 2f) }, { "eve", (2.4f, 5.6f) }, { "grenade", (0.2f, 1.5f) }, { "mine", (0.32f, 1.5f) },

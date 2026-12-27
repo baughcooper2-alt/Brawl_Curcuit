@@ -383,8 +383,8 @@ namespace BrawlCircuit.View
                 if (profile.stow != null && attached.Count > 0) SetUpStow(profile.stow, model.transform);
                 // Props: shown only while a move uses them (golf club, penguin) or an item is held (joint).
                 foreach (var mv in def.moves.Values) AddMoveProps(mv, model.transform);
-                // Darwin's gauntlets (CharacterDef.gauntlets), worn while they last: fitted to his hands (props/gauntlet_l|r)
-                if (def.gauntlets != null) { AddProp("gauntlet_r", "hand.r", model.transform); AddProp("gauntlet_l", "hand.l", model.transform); }
+                // Darwin's gauntlets (CharacterDef.gauntlets), worn while they last: skinned round his own hands (tools/fighters/darwin/gauntlets.py)
+                if (def.gauntlets != null) { AddWorn("gauntlet_worn_r", model.transform); AddWorn("gauntlet_worn_l", model.transform); }
                 // the crewmate can end up doing anyone's moves (his copy): everyone's props are ready on him
                 if (def.copiesHits)
                     foreach (var other in GameData.Characters.Values)
@@ -796,6 +796,32 @@ namespace BrawlCircuit.View
         void AddPropIfShipped(string name, string bone, Transform modelRoot)
         {
             if (System.IO.File.Exists(System.IO.Path.Combine(Application.streamingAssetsPath, "models", "props", name + ".glb"))) AddProp(name, bone, modelRoot);
+        }
+
+        // A prop worn as clothes are: its mesh is skinned to this fighter's own bones, by name, so it bends with them.
+        void AddWorn(string name, Transform modelRoot)
+        {
+            string key = PropKey(name, null);
+            if (props.ContainsKey(key)) return;
+            var asset = ModelLibrary.Get("assets/models/props/" + name + ".glb");
+            if (asset == null) return;
+            var from = asset.Instantiate(modelRoot);
+            var go = new GameObject(name);
+            go.transform.SetParent(modelRoot, false);
+            foreach (var smr in from.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                var own = smr.bones;
+                for (int i = 0; i < own.Length; i++)
+                    if (own[i] != null && bones.TryGetValue(Clean(own[i].name), out var b)) own[i] = b;
+                smr.bones = own;
+                if (smr.rootBone != null && bones.TryGetValue(Clean(smr.rootBone.name), out var rb)) smr.rootBone = rb;
+                smr.transform.SetParent(go.transform, false);
+            }
+            from.transform.SetParent(null, false); // (its own bones go: nothing may find them by name)
+            from.SetActive(false);
+            Object.Destroy(from);
+            go.SetActive(false);
+            props[key] = go;
         }
 
         void AddProp(string name, string bone, Transform modelRoot)
@@ -1437,8 +1463,8 @@ namespace BrawlCircuit.View
                 (gear ??= new HashSet<string>()).Add(PropKey(def.tokens.held + def.tokens.kinds[f.tokenSel % def.tokens.kinds.Count], def.tokens.bone));
             if (def.gauntlets != null)
             {
-                if (f.gauntletR > 0) (gear ??= new HashSet<string>()).Add(PropKey("gauntlet_r", "hand.r"));
-                if (f.gauntletL > 0) (gear ??= new HashSet<string>()).Add(PropKey("gauntlet_l", "hand.l"));
+                if (f.gauntletR > 0) (gear ??= new HashSet<string>()).Add(PropKey("gauntlet_worn_r", null));
+                if (f.gauntletL > 0) (gear ??= new HashSet<string>()).Add(PropKey("gauntlet_worn_l", null));
             }
             foreach (var kv in props)
             {

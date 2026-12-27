@@ -428,7 +428,7 @@ namespace BrawlCircuit.View
                 Prop(mv.swapIfItem);
                 if (mv.propChoice != null) foreach (var pc in mv.propChoice) Prop(pc);
             }
-            if (def.gauntlets != null) { Prop("gauntlet_r"); Prop("gauntlet_l"); }
+            if (def.gauntlets != null) { Prop("gauntlet_worn_r"); Prop("gauntlet_worn_l"); }
         }
 
         public static void File_(string webPath, List<(string, bool, System.Action)> into)

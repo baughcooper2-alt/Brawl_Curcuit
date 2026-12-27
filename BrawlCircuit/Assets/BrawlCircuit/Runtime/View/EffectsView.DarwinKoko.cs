@@ -26,6 +26,17 @@ namespace BrawlCircuit.View
             Q(D, "dsmash", -1, "quakeL", "feet", 0.62f), Q(D, "dsmash", -1, "quakeR", "feet", 0.62f),
             Q(D, "nair", -1, "brain", "brain_dome", 0.75f), Q(D, "fair", -1, "trailDown", "front", 0.55f), Q(D, "bair", -1, "arcBack", "hand.r", 0.45f),
             Q(D, "uair", -1, "up", "hand.r", 0.42f), Q(D, "dair", -1, "down", "under", 0.60f),
+            // in his gauntlets (EffectsView.Genius.cs has his supers)
+            Q(D, "jab1G1", -1, "arc", "hand.r", 0.40f), Q(D, "jab2G1", -1, "up", "hand.r", 0.45f), Q(D, "dashAttackG1", -1, "ring", "hand.r", 0.45f), Q(D, "dashAttackG1", 21, "dust", "frontFeet", 0.5f),
+            Q(D, "ftiltG1", -1, "arc", "hand.r", 0.52f), Q(D, "utiltG1", 10, "up", "hand.r", 0.48f), Q(D, "dtiltG1", -1, "floor", "frontFeet", 0.36f),
+            Q(D, "fsmashG1", -1, "ring", "hand.r", 0.62f), Q(D, "fsmashG1", -1, "blast", "front", 0.50f), Q(D, "usmashG1", 4, "dust", "feet", 0.4f), Q(D, "usmashG1", 17, "up", "hand.r", 0.70f), Q(D, "usmashG1", 17, "ring", "hand.r", 0.45f),
+            Q(D, "dsmashG1", -1, "arc", "hand.r", 0.50f), Q(D, "dsmashG1", 17, "arcBack", "hand.r", 0.50f), Q(D, "nairG1", -1, "arc", "hand.r", 0.42f), Q(D, "fairG1", 13, "trailDown", "front", 0.58f), Q(D, "bairG1", -1, "arcBack", "hand.r", 0.52f),
+            Q(D, "uairG1", -1, "up", "hand.r", 0.48f), Q(D, "dairG1", -1, "down", "under", 0.60f),
+            Q(D, "jab1G2", -1, "arc", "hand.l", 0.36f), Q(D, "jab2G2", -1, "arc", "hand.r", 0.36f), Q(D, "jab3G2", -1, "up", "hand.l", 0.40f), Q(D, "jab3G2", -1, "up", "hand.r", 0.40f), Q(D, "dashAttackG2", -1, "ring", "front", 0.48f), Q(D, "dashAttackG2", 14, "dust", "feet", 0.4f),
+            Q(D, "ftiltG2", 7, "arc", "hand.l", 0.38f), Q(D, "ftiltG2", 13, "arc", "hand.r", 0.52f), Q(D, "utiltG2", -1, "ring", "above", 0.42f), Q(D, "dtiltG2", 6, "floor", "frontFeet", 0.34f), Q(D, "dtiltG2", 12, "quake", "frontFeet", 0.45f),
+            Q(D, "fsmashG2", -1, "blast", "front", 0.62f), Q(D, "fsmashG2", 18, "quake", "frontFeet", 0.80f), Q(D, "usmashG2", 12, "up", "hand.r", 0.48f), Q(D, "usmashG2", 18, "up", "hand.l", 0.66f), Q(D, "usmashG2", 18, "ring", "hand.l", 0.45f),
+            Q(D, "dsmashG2", -1, "quakeL", "feet", 0.78f), Q(D, "dsmashG2", -1, "quakeR", "feet", 0.78f), Q(D, "nairG2", 7, "wheel", "body", 0.62f), Q(D, "nairG2", 20, "ring", "body", 0.75f), Q(D, "fairG2", 13, "trailDown", "front", 0.66f),
+            Q(D, "bairG2", -1, "arcBack", "hand.l", 0.48f), Q(D, "bairG2", -1, "arcBack", "hand.r", 0.48f), Q(D, "uairG2", 6, "up", "hand.r", 0.40f), Q(D, "uairG2", 11, "up", "hand.l", 0.50f), Q(D, "dairG2", -1, "down", "under", 0.80f),
             Q(D, "uspecial", -1, "floor", "frontFeet", 0.45f), Q(D, "uspecialAir", -1, "floor", "under", 0.45f), Q(D, "uspecial", 19, "up", "above", 0.40f), Q(D, "uspecialAir", 19, "up", "above", 0.40f),
             Q(D, "dthrow", 19, "floor", "frontFeet", 0.45f),
             Q(D, "getupAttack", -1, "sweep", "feet", 0.70f), Q(D, "getupAttackDown", -1, "sweep", "feet", 0.70f), Q(D, "getupAttackTrip", -1, "sweep", "feet", 0.62f), Q(D, "ledgeAttack", -1, "arc", "front", 0.50f),
@@ -33,11 +44,12 @@ namespace BrawlCircuit.View
             Q(K, "jab1", -1, "spark", "hand.l", 0.30f), Q(K, "jab2", -1, "arc", "hand.r", 0.40f), Q(K, "jab3", -1, "muzzle", "muzzle.l", 0.62f), Q(K, "jab3", -1, "muzzle", "muzzle.r", 0.62f),
             Q(K, "rapidJab", 2, "vent", "muzzle.l", 0.34f), Q(K, "rapidJab", 5, "spark", "far", 0.20f), Q(K, "rapidJab", 8, "vent", "muzzle.r", 0.34f), Q(K, "rapidJab", 11, "spark", "far", 0.20f),
             Q(K, "rapidJab", 29, "muzzle", "front", 0.95f), Q(K, "rapidJab", 29, "ring", "far", 0.55f),
-            Q(K, "dashAttack", 4, "slide", "feet", 0.7f), Q(K, "dashAttack", 9, "slide", "feet", 0.7f), Q(K, "dashAttack", -1, "arc", "front", 0.50f), Q(K, "ftilt", -1, "metal", "front", 0.55f), Q(K, "ftilt", -1, "spark", "far", 0.30f),
-            Q(K, "utilt", -1, "ventUp", "muzzle.r", 0.60f), Q(K, "utilt", -1, "arcUp", "head", 0.50f), Q(K, "dtilt", -1, "ribbon", "frontFeet", 0.60f),
+            Q(K, "dashAttack", 4, "slide", "feet", 0.7f), Q(K, "dashAttack", 9, "slide", "feet", 0.7f), Q(K, "dashAttack", -1, "arc", "front", 0.50f), Q(K, "ftilt", -1, "metal", "muzzle.r", 0.60f), Q(K, "ftilt", -1, "streak", "front", 0.55f),
+            Q(K, "utilt", -1, "metal", "muzzle.r", 0.45f), Q(K, "utilt", 10, "arcUp", "above", 0.62f), Q(K, "dtilt", -1, "metal", "muzzle.l", 0.42f), Q(K, "dtilt", -1, "ribbon", "frontFeet", 0.62f),
             Q(K, "fsmash", 8, "core", "chest", 0.55f), Q(K, "fsmash", 15, "vents", "pack", 0.38f), Q(K, "fsmash", 22, "blast", "front", 0.45f), Q(K, "fsmash", 22, "muzzle", "front", 1.20f), Q(K, "fsmash", 24, "ventsBack", "pack", 0.40f),
             Q(K, "usmash", 10, "core", "chest", 0.45f), Q(K, "usmash", -1, "pillars", "feet", 2.0f), Q(K, "usmash", -1, "blast", "above", 0.5f),
             Q(K, "dsmash", 8, "vents", "pack", 0.40f), Q(K, "dsmash", -1, "sweep", "feet", 1.0f), 
+            Q(K, "dtiltH", -1, "ribbon", "frontFeet", 0.42f), Q(K, "nairH", -1, "ring", "body", 0.62f), Q(K, "fairH", -1, "arc", "front", 0.45f),
             Q(K, "nair", -1, "ring", "body", 0.80f), Q(K, "nair", -1, "spokes", "body", 0.60f), Q(K, "fair", -1, "arc", "front", 0.55f), Q(K, "fair", -1, "ventsBack", "pack", 0.60f),
             Q(K, "bair", -1, "muzzleBack", "muzzle.l", 0.80f), Q(K, "bair", -1, "muzzleBack", "muzzle.r", 0.80f), Q(K, "uair", -1, "fan", "above", 0.70f), Q(K, "dair", 12, "muzzleDown", "muzzle.l", 0.80f), Q(K, "dair", 12, "muzzleDown", "muzzle.r", 0.80f),
             Q(K, "nspecial", 19, "muzzle", "muzzle.l", 0.70f), Q(K, "nspecial", 19, "muzzle", "muzzle.r", 0.70f), Q(K, "nspecial", 19, "ring", "far", 0.32f), Q(K, "nspecial", 20, "ventsBack", "pack", 0.38f),
@@ -46,10 +58,10 @@ namespace BrawlCircuit.View
             Q(K, "uspecialH", 11, "floor", "feet", 0.55f), Q(K, "uspecialH", 11, "muzzleDown", "muzzle.l", 0.55f), Q(K, "uspecialH", 11, "muzzleDown", "muzzle.r", 0.55f), Q(K, "uspecialH", 15, "muzzleDown", "muzzle.l", 0.40f), Q(K, "uspecialH", 17, "muzzleDown", "muzzle.r", 0.40f), Q(K, "uspecialH", 19, "muzzleDown", "muzzle.l", 0.40f), Q(K, "uspecialH", 21, "muzzleDown", "muzzle.r", 0.40f), Q(K, "uspecialH", 23, "muzzleDown", "muzzle.l", 0.40f),
             Q(K, "jab1H", -1, "metal", "muzzle.l", 0.30f), Q(K, "jab2H", -1, "metal", "muzzle.r", 0.36f), Q(K, "jab3H", 8, "vent", "muzzle.l", 0.40f), Q(K, "jab3H", 11, "vent", "muzzle.r", 0.40f), Q(K, "jab3H", 14, "muzzle", "muzzle.l", 0.42f), Q(K, "jab3H", 14, "muzzle", "muzzle.r", 0.42f),
             Q(K, "dashAttackH", 4, "slide", "feet", 0.7f), Q(K, "dashAttackH", 9, "slide", "feet", 0.7f), Q(K, "dashAttackH", -1, "ring", "body", 0.40f), Q(K, "dashAttackH", 12, "muzzle", "muzzle.r", 0.45f),
-            Q(K, "ftiltH", -1, "metal", "front", 0.45f), Q(K, "ftiltH", -1, "spark", "muzzle.l", 0.30f), Q(K, "utiltH", 6, "ventUp", "muzzle.l", 0.42f), Q(K, "utiltH", 9, "ventUp", "muzzle.r", 0.42f), Q(K, "utiltH", 11, "spark", "above", 0.34f),
-            Q(K, "fsmashH", 8, "core", "chest", 0.55f), Q(K, "fsmashH", 22, "blast", "front", 0.45f), Q(K, "fsmashH", 22, "muzzle", "muzzle.l", 0.95f), Q(K, "fsmashH", 22, "muzzle", "muzzle.r", 0.95f), Q(K, "fsmashH", 24, "ventsBack", "pack", 0.38f),
-            Q(K, "usmashH", 10, "core", "chest", 0.45f), Q(K, "usmashH", -1, "pillars", "feet", 2.0f), Q(K, "usmashH", -1, "blast", "above", 0.5f), Q(K, "dsmashH", -1, "sweep", "feet", 1.0f), Q(K, "dsmashH", -1, "spark", "muzzle.l", 0.45f), Q(K, "dsmashH", -1, "spark", "muzzle.r", 0.45f),
-            Q(K, "bairH", -1, "muzzleBack", "muzzle.l", 0.65f), Q(K, "bairH", -1, "muzzleBack", "muzzle.r", 0.65f), Q(K, "uairH", -1, "fan", "above", 0.65f), Q(K, "dairH", 12, "muzzleDown", "muzzle.l", 0.70f), Q(K, "dairH", 12, "muzzleDown", "muzzle.r", 0.70f),
+            Q(K, "ftiltH", -1, "metal", "front", 0.45f), Q(K, "ftiltH", -1, "spark", "muzzle.l", 0.30f), Q(K, "utiltH", 5, "ventUp", "muzzle.l", 0.42f), Q(K, "utiltH", 8, "ventUp", "muzzle.r", 0.42f), Q(K, "utiltH", 10, "spark", "above", 0.34f),
+            Q(K, "fsmashH", 4, "core", "chest", 0.55f), Q(K, "fsmashH", 15, "blast", "front", 0.45f), Q(K, "fsmashH", 15, "muzzle", "muzzle.l", 0.95f), Q(K, "fsmashH", 15, "muzzle", "muzzle.r", 0.95f), Q(K, "fsmashH", 17, "ventsBack", "pack", 0.38f),
+            Q(K, "usmashH", 6, "core", "chest", 0.45f), Q(K, "usmashH", -1, "pillars", "feet", 2.0f), Q(K, "usmashH", -1, "blast", "above", 0.5f), Q(K, "dsmashH", -1, "sweep", "feet", 1.0f), Q(K, "dsmashH", -1, "spark", "muzzle.l", 0.45f), Q(K, "dsmashH", -1, "spark", "muzzle.r", 0.45f),
+            Q(K, "bairH", -1, "muzzleBack", "muzzle.l", 0.65f), Q(K, "bairH", -1, "muzzleBack", "muzzle.r", 0.65f), Q(K, "uairH", -1, "fan", "above", 0.65f), Q(K, "dairH", 9, "muzzleDown", "muzzle.l", 0.70f), Q(K, "dairH", 9, "muzzleDown", "muzzle.r", 0.70f),
             Q(K, "grabH", -1, "metal", "far", 0.34f), Q(K, "dashGrabH", 6, "slide", "feet", 0.5f), Q(K, "dashGrabH", -1, "metal", "far", 0.34f), Q(K, "pivotGrabH", -1, "metal", "far", 0.34f),
             Q(K, "fthrowH", 23, "vent", "muzzle.l", 0.5f), Q(K, "fthrowH", 26, "vent", "muzzle.r", 0.5f), Q(K, "bthrowH", -1, "muzzleBack", "body", 0.65f), Q(K, "uthrowH", 33, "fan", "above", 0.55f), Q(K, "dthrowH", 20, "floor", "frontFeet", 0.7f), Q(K, "dthrowH", 23, "muzzleDown", "front", 0.55f),
             Q(K, "super1H", 10, "core", "chest", 0.60f), Q(K, "super1H", 20, "blast", "front", 0.55f), Q(K, "super1H", 36, "blast", "front", 0.55f),
@@ -294,6 +306,7 @@ namespace BrawlCircuit.View
         {
             var f = FxFighter(e.port);
             float x = (float)(e.x + e.dx), y = (float)(e.y + e.dy);
+            if (GeniusFx(e, f, x, y)) return true; // his supers, and Koko's Swap Blast
             if (e.type == "darwinForge") // the hammering fist on the gauntlet
             {
                 Flash(x, y, DkYellow, 3.4f, 6, 0.9f);
@@ -349,6 +362,7 @@ namespace BrawlCircuit.View
         // Each tick: the move cues, what a held charge gathers, the collar's static, the trails of a roll and a sprint.
         void KitTrails(SimWorld w)
         {
+            GeniusTick(w);
             foreach (var f in w.fighters)
             {
                 bool darwin = f.charId == D;
@@ -388,7 +402,7 @@ namespace BrawlCircuit.View
                             foreach (var n in new[] { "hand.l", "hand.r" })
                                 if (bonePos?.Invoke(f.port, n) is Vector3 hp) KitArcs(hp.x, hp.y + h * 0.08f, h * 0.14f, 2);
                         }
-                        else if (darwin && f.move == "fsmash" && bonePos?.Invoke(f.port, "hand.r") is Vector3 fist)
+                        else if (darwin && f.move.StartsWith("fsmash") && bonePos?.Invoke(f.port, "hand.r") is Vector3 fist)
                         {
                             EchoRing(fist.x, fist.y, h * 0.28f, h * 0.07f, k > 0.6f ? DkYellow : DkPurple, 12, false, 0, 10);
                             KitArcs(fist.x, fist.y, h * 0.14f, 2);
@@ -422,7 +436,7 @@ namespace BrawlCircuit.View
                             Flash(mp.x, mp.y, k > 0.6f ? DkYellow : DkOrange, h * (0.12f + 0.16f * k), 9, 0.8f);
                         }
                 }
-                if ((f.move == "fsmash" || f.move == "fsmashH") && f.state == FState.ATTACK && f.stateFrame >= 7 && f.stateFrame < 22 || f.move == "nspecial" && f.state == FState.SPECIAL && f.stateFrame >= 7 && f.stateFrame < 19)
+                if ((f.move == "fsmash" || f.move == "fsmashH") && f.state == FState.ATTACK && f.stateFrame >= 5 && f.stateFrame < (f.move == "fsmashH" ? 15 : 22) || f.move == "nspecial" && f.state == FState.SPECIAL && f.stateFrame >= 7 && f.stateFrame < 19)
                     foreach (var n in new[] { "muzzle.l", "muzzle.r" })
                         if (bonePos?.Invoke(f.port, n) is Vector3 mp)
                             KeepFancy("kch:" + f.port + n, VBall, Vector4.zero, DkOrange, new Vector3(mp.x, mp.y, -2.9f), 0, Vector2.one * h * (0.12f + 0.012f * (f.stateFrame - 6) + 0.03f * Mathf.Sin(w.frame * 1.3f)));

@@ -118,6 +118,10 @@ namespace BrawlCircuit.Sim
         public bool tripped, downFaceDown; // how he went down: tripped (a trip hit), on his front (the get-up attack picked: Luxo Jr.'s)
         public bool downTrip;            // ...tripped, kept until he's up (the view's trip get-up; tripped itself is spent on the get-up attack)
         public int overcharge;           // Koko: overcharged shots left (OverchargeSpec)
+        public int cannonLoad;           // ...and how far it is loaded towards the next one (OverchargeSpec.load)
+        public int swapReadyAt;          // the frame his Swap Blast is ready again (ReconSpec.swapWait)
+        public int gauntletInst = -1;    // Darwin: the attack that last wore a gauntlet down (one blow of it an attack, however often it hits)
+        public double gauntletNow = 1;   // ...and what that attack is multiplied by
         public int landedAt = -9999;     // the frame (SimWorld.frame) this fighter last landed a hit on someone
         public int gauntletR, gauntletL; // Darwin's gauntlets: punches left on each (0: none on that hand; GauntletSpec)
         public int forgeR, forgeL;       // ...how far a build called off or knocked out of him had got (move frames), kept for the next try

@@ -1408,6 +1408,7 @@ namespace BrawlCircuit.Sim
             f.hypnoTimer = 0;
             f.reverseTimer = 0;
             f.curseTimer = 0;
+            f.cannonLoad = f.overcharge = 0; // (Koko's cannon empties)
             f.recon = false;     // Kaiser comes back with his goggles up, his drone gone
             f.markTimer = 0;
             f.markBy = -1;

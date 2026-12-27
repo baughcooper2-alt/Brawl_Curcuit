@@ -5,8 +5,8 @@
     "sspecial": { "min": 8, "max": 84, "at": 16, "per": 0.33, "dmg": 10, "kb": 92 },
     "uspecial": { "min": 8, "max": 28, "at": 12, "per": 2.05, "dmg": 13, "kb": 101, "air": 1 },
     "dspecial": { "use": "setup" },
-    "super1": { "use": "trap", "min": 14, "max": 40, "at": 30, "dmg": 8 },
-    "super2": { "use": "trap", "min": 14, "max": 34, "at": 34, "dmg": 30 },
+    "super1": { "min": 8, "max": 110, "at": 60, "dmg": 21, "kb": 130 },
+    "super2": { "min": 4, "max": 66, "at": 26, "dmg": 21, "kb": 160 },
     "breaker": { "min": 8, "max": 120, "at": 20, "dmg": 40 }
   },
   "duddud": {

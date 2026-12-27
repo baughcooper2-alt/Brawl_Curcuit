@@ -47,10 +47,12 @@ namespace BrawlCircuit.Sim
                 foreach (var t in w.fighters)
                     if (t.boundTimer > 0 && t.boundBy == f.port && t.IsActive) { w.projectiles[w.projectiles.Count - 1].target = t.port; break; }
             // Koko overcharged: this shot's bigger and harder (one of OverchargeSpec.shots)
-            if (def.overcharge != null && f.overcharge > 0 && p.hitbox != null && p.item == null && def.id == f.charId)
+            double ocMult = def.overcharge?.mult ?? 1;
+            if (def.overcharge != null && f.overcharge > 0 && p.hitbox != null && p.item == null && def.id == f.charId
+                && (def.overcharge.load <= 0 || def.overcharge.only.TryGetValue(id, out ocMult)))
             {
                 var np = w.projectiles[w.projectiles.Count - 1];
-                np.power *= def.overcharge.mult;
+                np.power *= ocMult;
                 np.big = def.overcharge.size;
                 f.overcharge--;
                 w.events.Add(new SimEvent { type = "overchargeShot", port = f.port, x = x, y = y, level = f.overcharge });

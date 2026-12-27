@@ -8,6 +8,9 @@
 > **2026-12-23: new model, new move sheet.** His hands are empty now: two blasters ride on his backpack's arms and a wrench
 > hangs on his belt. Every clip was made again from `koko-moveset-2026-12-23.md`, on the model in `tools/fighters/koko`.
 
+> **2026-12-27: stances split further.** Longer metal-arm tilts, quicker hand moves, Swap Blast, and the cannon loaded by hand
+> shots: `darwin-koko-moveset-2026-12-27.md`.
+
 Status as of 2026-12-19. Uncommitted, awaiting the owner's play-test.
 
 ## Model

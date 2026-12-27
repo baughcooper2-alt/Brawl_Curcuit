@@ -104,7 +104,6 @@ namespace BrawlCircuit.View
                     {
                         if (e.id == "bananaLaser") Sheet("fx60:darwin/banana-gun-flash", x, y, h * 0.8f, Color.white, true, 0, back);
                         else if (e.id == "portal") Sheet("fx60:darwin/portal-swirl-start", x, y, h * 2.6f, Color.white);
-                        else if (e.id.StartsWith("discTwin")) Sheet("fx60:darwin/twin-disc-trails", x, y, h * 1.2f, Color.white, true, 0, back);
                         else if (e.id == "bananaGunThrown") Sheet("fx60:darwin/thrown-gun-blur", x, y, h * 0.9f, Color.white, true, 0, back);
                     }
                     break;
@@ -116,10 +115,10 @@ namespace BrawlCircuit.View
                     var at = CombatFeel.ContactPoint(w, e);
                     float h = HeightOf(e.port);
                     if (mv == "proj:twinBeam" || mv == "proj:blazeBeam" || mv == "proj:heavyBolt" || mv == "proj:megaBeam") { if (mv != "proj:megaBeam") break; Blast(at.x, at.y, h * (mv == "proj:megaBeam" ? 1.2f : 0.7f), DkOrange, 18); Spray(at.x, at.y, 90, 180, 10, h * 0.1f, DkYellow, 20, h * 0.06f); }
-                    else if (mv == "proj:bananaLaser" || mv == "proj:discLaser") Sheet("fx60:darwin/banana-laser-impact", at.x, at.y, h * 1.1f, Color.white);
+                    else if (mv == "proj:bananaLaser") Sheet("fx60:darwin/banana-laser-impact", at.x, at.y, h * 1.1f, Color.white);
                     else if (mv.StartsWith("proj:rock")) Sheet("fx60:darwin/rock-impact", at.x, at.y, h * 1.4f, Color.white, false);
-                    else if (mv == "proj:discShock" || mv == "proj:discTrap") Sheet("fx60:darwin/disc-shock", at.x, at.y, h * 1.4f, Color.white);
-                    else if (mv.StartsWith("proj:discTwin")) Sheet("fx60:darwin/twin-disc-release", at.x, at.y, h * 1.2f, Color.white);
+                    else if (mv.StartsWith("proj:stormBolt")) Sheet("fx60:darwin/disc-shock", at.x, at.y, h * 1.4f, Color.white);
+                    else if (mv == "proj:mindQuake") Sheet("fx60:darwin/twin-disc-release", at.x, at.y, h * 1.6f, Color.white);
                     break;
                 }
                 case "trip":
@@ -264,9 +263,6 @@ KitBurst("core", (float)f.x, (float)f.y + h * 0.55f, h * 0.9f, f.facing, false);
                 if (p.dead || p.id == null || p.charId != D) continue;
                 float px = (float)p.x, py = (float)p.y;
                 if (p.id.StartsWith("rock")) KeepShot("rt:" + p.uid, "fx60:darwin/rock-trail", px, py, 9, new Vector2((float)p.vx, (float)p.vy), -3.45f);
-                else if (p.id == "discTrap" && System.Math.Abs(p.vx) + System.Math.Abs(p.vy) < 0.05)
-                    KeepLoop("trap:" + p.uid, "fx60:darwin/disc-trap-pulse-loop", px, py, 10, Color.white, false, -3.45f);
-                else if (p.id.StartsWith("disc")) KeepShot("dt:" + p.uid, "fx60:darwin/disc-spin-trail", px, py, 10, new Vector2((float)p.vx, (float)p.vy), -3.45f);
                 else if (p.id == "portal") KeepLoop("portal:" + p.uid, "fx60:darwin/portal-swirl-loop", px, py, 30, Color.white, false, -3.3f);
             }
         }

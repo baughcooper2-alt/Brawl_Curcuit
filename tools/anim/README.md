@@ -260,3 +260,6 @@ claw with the other thrown wide, and shakes it; claps grudgingly, unevenly, look
 
 After a rebake of only the idle clip, this carries the change into the start and end of every other clip, so moves still begin and end
 in the stance. It moves a limb only where it stood as in the old stance; strikes are left alone. Used for Darwin's calmer idle hands.
+
+`darwin_gauntlets.py` and `koko_split.py` wrote the numbers of the 2026-12-27 moves (`docs/darwin-koko-moveset-2026-12-27.md`). They were each run once,
+on the data as it was before; later tuning is in the JSON. Darwin's stances with gauntlets on are the states `g1:idle` and `g2:idle`.

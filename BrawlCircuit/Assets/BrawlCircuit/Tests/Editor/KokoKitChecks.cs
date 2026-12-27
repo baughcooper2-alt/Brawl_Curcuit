@@ -35,6 +35,8 @@ namespace BrawlCircuit.Tests
 
         static void Run(SimWorld w, int n) => Drive(w, n, k => InputFrame.Neutral);
 
+        static void Place(Fighter f, double x) { f.x = f.prevX = x; f.vx = f.vy = 0; }
+
         static void Swap(SimWorld w) { Drive(w, 1, k => I(0, -1, Btn.Special)); Run(w, 45); }
 
         // Down special swaps his stance, both ways, on the ground and in the air; his moves follow it; a KO puts the blasters back on the backpack.
@@ -66,6 +68,100 @@ namespace BrawlCircuit.Tests
             for (int k = 0; k < 400 && !(a.state == FState.IDLE && a.recon == false); k++) Run(w, 1);
             if (a.stocks >= stocks) return "the KO test never knocked him out";
             return a.recon ? "he came back from a KO still in the Hand Stance" : null;
+        }
+
+        // Down special just after landing a hit: the rest of the attack is dropped for the Swap Blast, which changes his stance and hits.
+        // Not without a hit, and not twice running.
+        public static string SwapBlast()
+        {
+            foreach (bool hands in new[] { false, true })
+            {
+                var w = World();
+                var a = w.fighters[0];
+                var r = w.fighters[1];
+                Run(w, 30);
+                if (hands) Swap(w);
+                string tilt = hands ? "ftiltH" : "ftilt", blast = hands ? "swapBlastH" : "swapBlast";
+                Place(r, a.x + a.facing * 8);
+                double p0 = r.percent;
+                Drive(w, 1, k => I(0.6 * a.facing, 0, Btn.Attack));
+                if (a.move != tilt) return "the tilt was " + a.move;
+                for (int i = 0; i < 40 && r.percent <= p0; i++) Run(w, 1);
+                if (r.percent <= p0) return tilt + " missed";
+                for (int i = 0; i < 20 && a.hitlag > 0; i++) Run(w, 1);
+                double p1 = r.percent;
+                Drive(w, 1, k => I(0, -1, Btn.Special));
+                Run(w, 1);
+                if (a.move != blast) return $"down special after {tilt} landed was {a.state} {a.move}, not {blast}";
+                Run(w, 30);
+                if (a.recon == hands) return blast + " didn't change his stance";
+                if (r.percent <= p1) return blast + " didn't hit";
+                Run(w, 40);
+                Drive(w, 1, k => I(0, -1, Btn.Special));
+                if (a.move != null && a.move.StartsWith("swapBlast")) return "a Swap Blast with no hit behind it";
+            }
+            return null;
+        }
+
+        // Each shot of his hands that lands loads the cannon; full, the arms' next shot is bigger and harder, once.
+        public static string CannonLoad()
+        {
+            var w = World();
+            var a = w.fighters[0];
+            var def = GameData.Character("duddud");
+            Run(w, 30);
+            for (int i = 0; i < def.overcharge.load - 1; i++) w.LoadCannon(a, def, "quickBolt");
+            if (a.overcharge > 0 || a.cannonLoad != def.overcharge.load - 1) return "loaded too soon: " + a.cannonLoad;
+            w.LoadCannon(a, def, "heavyBolt");
+            if (a.overcharge > 0) return "the big gun loaded itself";
+            w.LoadCannon(a, def, "quickBolt");
+            if (a.overcharge != def.overcharge.shots) return "full, but not overcharged";
+            double Shot()
+            {
+                Drive(w, 1, k => I(0, 0, Btn.Special));
+                for (int i = 0; i < 40; i++)
+                {
+                    Run(w, 1);
+                    foreach (var p in w.projectiles) if (p.id == "heavyBolt" && !p.dead) { double k = p.power; Run(w, 90); return k; }
+                }
+                return -1;
+            }
+            double big = Shot(), plain = Shot();
+            if (big < 1.5) return "the full cannon's shot is only x" + big;
+            if (plain > 1.01) return "the shot after it is still overcharged: x" + plain;
+            var v = World(); // and the real thing: quick fire landing loads it
+            var b = v.fighters[0];
+            Run(v, 30);
+            Swap(v);
+            Place(v.fighters[1], b.x + b.facing * 30);
+            Drive(v, 1, k => I(0, 0, Btn.Special));
+            Run(v, 60);
+            return b.cannonLoad > 0 || b.overcharge > 0 ? null : "his quick fire landed and loaded nothing";
+        }
+
+        // The two stances told apart in numbers: every tilt, smash and back air.
+        public static string StancesApart()
+        {
+            var def = GameData.Character("duddud");
+            (int start, double reach, double power) Of(string m)
+            {
+                int start = 999; double reach = 0, power = 0;
+                foreach (var h in def.Move(m).hitboxes)
+                {
+                    start = Math.Min(start, h.start);
+                    reach = Math.Max(reach, Math.Max(Math.Abs(h.x), m.StartsWith("u") ? h.y : 0) + h.r);
+                    power = Math.Max(power, h.dmg * h.kbg);
+                }
+                return (start, reach, power);
+            }
+            foreach (var m in new[] { "ftilt", "utilt", "dtilt", "fsmash", "usmash", "dsmash", "nair", "fair", "bair", "uair", "dair" })
+            {
+                var arms = Of(m); var hands = Of(m + "H");
+                if (hands.start >= arms.start) return $"{m}: hands f{hands.start}, arms f{arms.start}";
+                if (hands.power >= arms.power) return $"{m}: the hands hit as hard as the arms";
+                if (m.EndsWith("tilt") && arms.reach < hands.reach + 1.5) return $"{m}: the arms reach {arms.reach:0.0}, his fists {hands.reach:0.0}";
+            }
+            return null;
         }
 
         // Neutral special: one slow heavy shot from the backpack's arms, or a quick stream of light ones from his hands.
@@ -207,6 +303,9 @@ namespace BrawlCircuit.Tests
         public static IEnumerable<(string, Func<string>)> All()
         {
             yield return ("Koko: the stance swap", StanceSwap);
+            yield return ("Koko: Swap Blast out of a landed hit, both ways", SwapBlast);
+            yield return ("Koko: his hands' shots load the cannon, the arms' next shot spends it", CannonLoad);
+            yield return ("Koko: the arms reach further and hit harder, the hands come out quicker", StancesApart);
             yield return ("Koko: heavy shot or quick fire", HeavyOrQuick);
             yield return ("Koko: Hand Stance moves", HandMoves);
             yield return ("Koko: rapid jab out of jab 2", RapidJabOutOfJab2);

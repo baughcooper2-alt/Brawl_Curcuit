@@ -41,10 +41,10 @@ states the packs don't cover. The old rig's files are backed up, untracked, in `
   SUPERS (on by default, with the Surge Meter): right trigger + A (`Btn.Super`; both bumpers and the keyboard's Surge key
   do the same) plays the best super the meter has filled and spends only its bars (3: the ultimate, 2: SUPER 2, 1:
   SUPER 1). The stick's direction doesn't matter. The combo break stays on both bumpers and takes the whole meter. The HUD chips then show the fighter's `supers.names`
-  (Darwin: DISC TRAP, TWIN DISCS, PORTAL). It goes over the wire in online matches.
-- **Supers:** SUPER 1 throws a disc trap (armed for 4 s; stepping on it stuns 3 s). SUPER 2 throws two (stepping on one
-  holds them 3 s, lifts them a height, then launches them up). Models: `props/darwin_disc1|2.glb`, held versions fitted to
-  his hand from `Darwin_PropFit.json`.
+  (Darwin: BRAINSTORM, MIND SLAM, PORTAL). It goes over the wire in online matches.
+- **Supers (remade 2026-12-27, `Sim/Engine/Genius.cs`):** SUPER 1, BRAINSTORM: a storm cloud leaves his head, follows the nearest
+  rival and strikes three times, stopping just before each strike. SUPER 2, MIND SLAM: a ring closes on every rival near him, and whoever
+  is still inside is carried over and slammed. The old disc traps are gone.
 - **Ultimate: PORTAL** (replaces Checkmate as his Circuit Breaker; Checkmate is kept on file as `breakerMate`): a portal
   five of his heights ahead catches whoever is there (frames 22-40) and cuts to the lair cutscene (`breakers.json`
   `darwin_lair`, 2.9 s, the owner's lair model `props/darwin_lair.glb` with its keyed lever, ray and explosion, the four
@@ -54,8 +54,9 @@ states the packs don't cover. The old rig's files are backed up, untracked, in `
   it up and throw it (the item rules). The held gun is fitted to his right hand from the fit data.
 - **Rock volley:** ground up special; the rock pops about two of his heights up and breaks into shards where it lands.
   In the air up special is still the old levitation recovery (`uspecialAir`).
-- **Gauntlets:** down special builds the right gauntlet in 5 s (shield calls it off), the next one the left; both on, it
-  does nothing. Punches (`punch` moves: jabs, forward tilt, forward smash, dash attack, forward air, the rock punch) hit
+- **Gauntlets (since 2026-12-27: a one-second build, and a moveset of their own with one on and with two;
+  see `darwin-koko-moveset-2026-12-27.md`, which replaces the times and numbers here):** down special builds the right gauntlet
+  (shield calls it off), the next one the left; both on, it does nothing. Punches (`punch` moves: jabs, forward tilt, forward smash, dash attack, forward air, the rock punch) hit
   1.5x and wear the gauntlet; the fifth breaks it. The old counter / reflect down special is gone. While it builds, the
   workpiece (props/gauntlet_{r|l}_build.glb, its build clip played over the 5 s) sits between his hands; the finished
   gauntlet appears on his hand when it's on.

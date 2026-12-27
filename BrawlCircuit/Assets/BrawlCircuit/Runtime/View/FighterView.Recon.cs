@@ -17,28 +17,46 @@ namespace BrawlCircuit.View
 {
     public partial class FighterView
     {
-        RigInfo plainRig, reconRig;
-        Dictionary<string, float> plainStrides, reconStrides;
+        RigInfo plainRig;
+        Dictionary<string, float> plainStrides;
+        readonly Dictionary<string, (RigInfo rig, Dictionary<string, float> strides)> stanceRigs = new(); // each stance's own set of clips, once worn
 
-        // Which of the two sets of clips he's on, before this frame's pose is picked.
+        // Which stance's clips he moves by: the goggles', Koko's hands, Darwin with one gauntlet on or both ("g1", "g2"). Null: his plain ones.
+        string StanceOf(Fighter f)
+        {
+            if (puppet) return null; // (a cutscene's puppet wears them, but moves as its script says)
+            if (def.recon != null) return f.recon ? def.recon.pose : null;
+            int on = (f.gauntletR > 0 ? 1 : 0) + (f.gauntletL > 0 ? 1 : 0);
+            return on == 0 ? null : on == 1 ? "g1" : "g2";
+        }
+
+        // Which of his sets of clips he's on, before this frame's pose is picked.
         void ReconRig(Fighter f)
         {
-            if (def.recon == null || rig == null) return;
-            if (rig != plainRig && rig != reconRig) // (the first time, or the Move Lab gave this view a rig of its own)
+            if (def.recon == null && def.gauntlets == null || rig == null) return;
+            bool known = rig == plainRig;
+            foreach (var kv in stanceRigs) known |= kv.Value.rig == rig;
+            if (!known) // (the first time, or the Move Lab gave this view a rig of its own)
             {
                 plainRig = rig;
                 plainStrides ??= strides;
-                string prefix = def.recon.pose + ":";
-                reconRig = new RigInfo { anims = rig.anims, rootBone = rig.rootBone, procedural = rig.procedural, moves = new Dictionary<string, (string, float)>(rig.moves), hold = rig.hold, limbs = rig.limbs };
-                reconStrides = new Dictionary<string, float>(plainStrides);
-                foreach (var kv in rig.states) reconRig.states[kv.Key] = kv.Value;
-                foreach (var kv in rig.states) if (kv.Key.StartsWith(prefix)) reconRig.states[kv.Key.Substring(prefix.Length)] = kv.Value;
-                foreach (var kv in rig.moves) if (kv.Key.StartsWith(prefix)) reconRig.moves[kv.Key.Substring(prefix.Length)] = kv.Value;
-                foreach (var kv in plainStrides) if (kv.Key.StartsWith(prefix)) reconStrides[kv.Key.Substring(prefix.Length)] = kv.Value;
+                stanceRigs.Clear();
             }
-            bool recon = f.recon && !puppet; // (a cutscene's puppet wears them, but moves as its script says)
-            rig = recon ? reconRig : plainRig;
-            strides = recon ? reconStrides : plainStrides;
+            string stance = StanceOf(f);
+            if (stance == null) { rig = plainRig; strides = plainStrides; return; }
+            if (!stanceRigs.TryGetValue(stance, out var s))
+            {
+                string prefix = stance + ":";
+                s.rig = new RigInfo { anims = plainRig.anims, rootBone = plainRig.rootBone, procedural = plainRig.procedural, moves = new Dictionary<string, (string, float)>(plainRig.moves), hold = plainRig.hold, limbs = plainRig.limbs };
+                s.strides = new Dictionary<string, float>(plainStrides);
+                foreach (var kv in plainRig.states) s.rig.states[kv.Key] = kv.Value;
+                foreach (var kv in plainRig.states) if (kv.Key.StartsWith(prefix)) s.rig.states[kv.Key.Substring(prefix.Length)] = kv.Value;
+                foreach (var kv in plainRig.moves) if (kv.Key.StartsWith(prefix)) s.rig.moves[kv.Key.Substring(prefix.Length)] = kv.Value;
+                foreach (var kv in plainStrides) if (kv.Key.StartsWith(prefix)) s.strides[kv.Key.Substring(prefix.Length)] = kv.Value;
+                stanceRigs[stance] = s;
+            }
+            rig = s.rig;
+            strides = s.strides;
         }
 
         const float FlipFrames = 7, GlowFrames = 9;
@@ -50,7 +68,7 @@ namespace BrawlCircuit.View
         // After the pose is set: the goggles over his eyes, whatever clip is playing.
         void WearGoggles(Fighter f, float dtFrames)
         {
-            if (def.recon == null || def.recon.pose != "recon" || reconRig == null) return;
+            if (def.recon == null || def.recon.pose != "recon") return;
             gogglesDown = Mathf.MoveTowards(gogglesDown, f.recon ? 1 : 0, puppet ? 1 : dtFrames / FlipFrames);
             bool prowling = f.recon && !puppet && (f.state == FState.IDLE || f.state == FState.WALK || f.state == FState.DASH || f.state == FState.RUN || f.state == FState.CROUCH || f.state == FState.TURN);
             gogglesGlow = Mathf.MoveTowards(gogglesGlow, prowling ? 1 : 0, dtFrames / GlowFrames);
@@ -71,7 +89,7 @@ namespace BrawlCircuit.View
         void LearnGoggles()
         {
             wornKnown = true;
-            var clip = reconRig.states.TryGetValue("walkSlow", out var name) ? ClipOf(name) : null;
+            var clip = rig.states.TryGetValue(def.recon.pose + ":walkSlow", out var name) ? ClipOf(name) : null;
             if (clip == null || !bones.TryGetValue("goggles", out var g) || g == null) return;
             bones.TryGetValue("goggle_beam", out glowBone);
             var saved = new List<(Transform t, Vector3 p, Quaternion r, Vector3 s)>();

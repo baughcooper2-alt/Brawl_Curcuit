@@ -738,6 +738,22 @@ namespace BrawlCircuit.View
                 glow.transform.localScale = new Vector3(3.2f, 0.6f, 3.2f) * e.r;
                 return e;
             }
+            if (e.visual == "stormcloud") // Darwin's Brainstorm: a thundercloud with the folds of a brain, lit from inside
+            {
+                e.model = new GameObject("cloud").transform;
+                e.model.SetParent(e.go.transform, false);
+                var dark = Mats.Toon(new Color(0.23f, 0.13f, 0.36f));
+                var pale = Mats.Toon(new Color(0.46f, 0.29f, 0.62f));
+                var lobes = new[] { (0f, 0.55f, 2.0f), (-1.25f, 0.35f, 1.6f), (1.25f, 0.35f, 1.6f), (-2.15f, -0.1f, 1.15f), (2.15f, -0.1f, 1.15f), (-0.7f, -0.25f, 1.6f), (0.75f, -0.25f, 1.6f), (-0.55f, 1.1f, 1.2f), (0.6f, 1.05f, 1.15f) };
+                for (int i = 0; i < lobes.Length; i++)
+                {
+                    var (lx, ly, d) = lobes[i];
+                    var ball = Mats.Primitive(PrimitiveType.Sphere, e.model, i >= 7 || i == 0 ? pale : dark);
+                    ball.transform.localPosition = new Vector3(lx, ly, i % 2 == 0 ? -0.3f : 0.2f) * e.r;
+                    ball.transform.localScale = new Vector3(d, d * 0.82f, d * 0.9f) * e.r;
+                }
+                return e;
+            }
             if (e.visual == "darwinportal") // Darwin's ultimate: a swirling portal stood on its edge
             {
                 // his portal (props/darwin_portal, from his cinematic pack: 1.965 tall, stood on its base), else the singularity

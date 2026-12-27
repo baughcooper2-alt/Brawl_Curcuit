@@ -51,7 +51,7 @@ for mv in spec.MOVES:
         box["x"], box["y"] = x, y
 if who == "darwin":
     char["moves"]["pivotGrab"]["anim"] = "pivotGrab"
-    char["cortex"].update(mult=1.3, stun=1); char["gauntlets"]["mult"] = 1.35
+    char["cortex"].update(mult=1.3, stun=1)
 for key, mv in clips.items():
     name = key.split(":")[-1]  # ("hands:jab1": the same move done in another stance, FighterView.Recon.cs; its rules are the plain one's)
     owner = next((m for m in char["moves"].values() if (m.get("animThen") or {}).get("anim") == name), None)
@@ -66,7 +66,7 @@ for key, mv in clips.items():
     if key == "lair": continue
     rig["moves"][key] = [mv["clip"], round(st / span, 4) if st >= 0 else 0.3]
 for name, src in spec.SAME.items():
-    if name in rig["moves"]:
+    if name in rig["moves"] and src in clips:
         m = char["moves"].get(name); st = first(m) if m else None
         rig["moves"][name] = [clips[src]["clip"], rig["moves"][src][1]]
         for stance in {k.split(":")[0] for k in clips if ":" in k}:  # (in the other stance: that stance's clip of it, or the "...H" move he does there instead)

@@ -195,6 +195,7 @@ namespace BrawlCircuit.EditorTools
                 if (Array.IndexOf(Environment.GetCommandLineArgs(), "-ultOnly") >= 0) { var run = Ultimates(); while (Flat(run, out var wait)) yield return wait; yield break; }
                 if (Array.IndexOf(Environment.GetCommandLineArgs(), "-layoutsOnly") >= 0) { var run = Layouts(); while (Flat(run, out var wait)) yield return wait; yield break; }
                 if (Array.IndexOf(Environment.GetCommandLineArgs(), "-hazardsOnly") >= 0) { var run = Hazards(); while (Flat(run, out var wait)) yield return wait; yield break; }
+                if (Array.IndexOf(Environment.GetCommandLineArgs(), "-kitOnly") >= 0) { var run = KitHud(); while (Flat(run, out var wait)) yield return wait; yield break; }
                 if (Array.IndexOf(Environment.GetCommandLineArgs(), "-surgeOnly") >= 0)
                 {
                     var pad = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Gamepad>();
@@ -631,6 +632,38 @@ namespace BrawlCircuit.EditorTools
                     yield return Wait(0.5f);
                 }
                 Debug.Log("[UIShots] supers by button: " + good + " played, " + bad + " didn't");
+            }
+
+            // Koko's cannon and Darwin's gauntlets on their nameplates, two and four fighters.
+            IEnumerator KitHud()
+            {
+                foreach (var who in new[] { new[] { "duddud", "darwin" }, new[] { "duddud", "darwin", "echo", "finn" } })
+                {
+                    game.players.Clear();
+                    for (int i = 0; i < who.Length; i++) game.players.Add(new PlayerSetup { charId = who[i], control = i == 0 ? "kbA" : "cpu", team = i, cpuLevel = 1 });
+                    game.teamBattle = game.training = false;
+                    game.StartMatch();
+                    float t0 = Time.realtimeSinceStartup;
+                    while ((game.world == null || game.world.phase != "playing" || game.world.fighters.Count != who.Length || game.world.phaseFrame < 60) && Time.realtimeSinceStartup - t0 < 45)
+                    {
+                        if (game.InEntrance) game.GetType().GetMethod("SkipEntrances", Any).Invoke(game, null);
+                        yield return null;
+                    }
+                    var k = game.world.fighters[0];
+                    var d = game.world.fighters[1];
+                    for (int s = 0; s < 3; s++)
+                    {
+                        k.recon = s == 1;
+                        k.cannonLoad = new[] { 0, 4, 0 }[s];
+                        k.overcharge = s == 2 ? 1 : 0;
+                        d.gauntletR = s > 0 ? 4 : 0;
+                        d.gauntletL = s > 1 ? 5 : 0;
+                        yield return Wait(0.6f);
+                        yield return Shot("kit_" + who.Length + "_" + s);
+                    }
+                    game.QuitToMenu();
+                    yield return Wait(1);
+                }
             }
 
             IEnumerator Surge(UnityEngine.InputSystem.Gamepad pad)

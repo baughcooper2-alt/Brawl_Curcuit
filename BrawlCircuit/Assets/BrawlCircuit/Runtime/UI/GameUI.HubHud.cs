@@ -556,6 +556,9 @@ namespace BrawlCircuit
                 case "duddud":
                     // where his blasters are: on the backpack's arms, or in his hands
                     if (f.recon) Icon("blasters", 2, true, CYellow, small ? null : "HANDS"); else Icon("arms", 2, true, CYellow, small ? null : "ARMS");
+                    // his cannon: how loaded, then full until the big shot is fired
+                    if (def.overcharge != null && def.overcharge.load > 0)
+                        Chip("cannon", 1, f.overcharge > 0 || f.cannonLoad > 0, f.overcharge > 0 ? CRed : CHoney, f.overcharge > 0 ? "FULL" : f.cannonLoad + "/" + def.overcharge.load);
                     break;
                 case "echo":
                 {

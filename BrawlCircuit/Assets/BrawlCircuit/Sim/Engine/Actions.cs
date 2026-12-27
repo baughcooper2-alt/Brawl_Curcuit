@@ -228,6 +228,8 @@ namespace BrawlCircuit.Sim
                 case "ninja": return f.ninjaTimer > 0; // Club Penguin with his black belt
                 case "air": return !f.grounded;
                 case "recon": return f.recon; // Kaiser with his goggles down
+                case "gauntlet:1": return f.gauntletR > 0 != f.gauntletL > 0; // Darwin with one gauntlet on
+                case "gauntlet:2": return f.gauntletR > 0 && f.gauntletL > 0; // ...with both
             }
             if (tag.StartsWith("grip:")) return f.grabPartner >= 0 && f.grabMove == tag.Substring(5); // held by that move's grab (Darwin's Gravity Slam)
             if (tag.StartsWith("chest:")) return f.tgChest == tag.Substring(6); // Terraria Guy's chest weapon
@@ -325,6 +327,7 @@ namespace BrawlCircuit.Sim
             id = Gear(f, id);
             id = SimWorld.GauntletMove(f, def, id); // Darwin: the right gauntlet's build, then the left's, then nothing
             id = SimWorld.OverchargeMove(w, f, def, id); // Koko: mid-combo, the shockwave tap instead of the reload
+            id = w.SwapMove(f, def, id); // ...now the Swap Blast
             if (id == null) return false;
             var m = def.Move(id);
             if (m == null) return false;
@@ -1047,6 +1050,15 @@ namespace BrawlCircuit.Sim
                     case "overcharge": // Koko's reload: his next shots overcharged
                         w.Overcharge(f, def);
                         break;
+                    case "brainstorm": // Darwin's super 1 (Genius.cs)
+                        w.Brainstorm(f, def, e.x ?? 0, e.y ?? 0);
+                        break;
+                    case "mindMark": // ...and his super 2
+                        w.MindMark(f, def);
+                        break;
+                    case "mindSlam":
+                        w.MindSlam(f, def);
+                        break;
                     case "gauntlet": // Darwin's gauntlet goes on (the move's own hand: MoveDef.gauntlet)
                         w.PutOnGauntlet(f, def, Actions.MoveOf(f)?.gauntlet);
                         break;
@@ -1683,10 +1695,11 @@ namespace BrawlCircuit.Sim
         {
             var m = MoveOf(f);
             if (m == null) { ToIdleOrAir(f); return; }
+            if (w.SwapCancel(f, def, Ly(f) <= -Mech.STICK_TILT)) return; // Koko's Swap Blast
             if (f.move.StartsWith("jab")) Reach(w, f, def, m, Mech.JAB_REACH);
             // A dash attack that's hit someone (or their shield) stops dead: it launches them instead of sliding through them.
             w.BriggsGround(f, def); // (the sinkhole he digs for his down smash)
-            bool dashStopped = f.move == "dashAttack" && f.hitVictims.Count > 0;
+            bool dashStopped = MoveDef.Plain(f.move) == "dashAttack" && f.hitVictims.Count > 0;
             if (dashStopped) f.vx = 0;
             else Travel(f, m);
             PaySoul(w, f, def, m);
@@ -1768,6 +1781,7 @@ namespace BrawlCircuit.Sim
         {
             var m = MoveOf(f);
             if (m == null) { ToIdleOrAir(f); return; }
+            if (w.SwapCancel(f, def, Ly(f) <= -Mech.STICK_TILT)) return; // Koko's Swap Blast
             if (w.KroakusAir(f, def)) return; // the chain he throws straight down
             RunMoveEvents(w, f, def, m);
             IcePath(w, f, m); // an aerial can lay ice too (Frozone's flying kick)
@@ -1809,6 +1823,7 @@ namespace BrawlCircuit.Sim
         {
             var m = MoveOf(f);
             if (m == null) { ToIdleOrAir(f); return; }
+            if (w.SwapCancel(f, def, Ly(f) <= -Mech.STICK_TILT)) return;
             // the Knight's neutral special, still held on this frame: the Dream Nail instead
             if (m.holdIntoFrame >= 0 && f.stateFrame == m.holdIntoFrame && f.Held(Btn.Special) && def.Move(Rel(f.move, m.holdIntoMove)) != null)
             {

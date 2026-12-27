@@ -11,6 +11,7 @@
 # animate, which should be tiny (the same skeleton).
 # --audit: then runs tools/anim/audit.py on out.glb against tools/anim/audit_baseline_<rig>.json and exits with its code
 # (1: a clip or handoff over the limits). Its handoffs come from models.json's states, so add the new clips there first.
+import re
 import json, os, struct, sys
 import numpy as np
 
@@ -47,6 +48,8 @@ missing = [c for c in want if c not in banims]
 assert not missing, 'not in the bake: %s' % missing
 
 bnodes = bk['nodes']
+# the face's bones are the game's to move (FighterView.Face): a bake writes them at scale 1, and the eyes are built at 0.03
+FACE = re.compile(r'(eye|ball|lid[ud])\.[lr]$|jaw$')
 animated = sorted({ch['target']['node'] for name in want for ch in banims[name]['channels']})
 lost = [bnodes[i].get('name') for i in animated if bnodes[i].get('name') not in lname]
 assert not lost, 'bones the new clips animate that the live model lacks: %s' % lost
@@ -77,7 +80,7 @@ for name in want:
     na = {k: v for k, v in a.items() if k not in ('channels', 'samplers')}
     na['samplers'] = [dict(s, input=copy_acc(s['input']), output=copy_acc(s['output'])) for s in a['samplers']]
     na['channels'] = [{'sampler': c['sampler'], 'target': dict(c['target'], node=lname[bnodes[c['target']['node']].get('name')])}
-                      for c in a['channels']]
+                      for c in a['channels'] if not FACE.match(bnodes[c['target']['node']].get('name') or '')]
     anims.append(na)
 lv['animations'] = anims
 print('added', len(want), 'replaced', replaced, 'clips now', len(anims))

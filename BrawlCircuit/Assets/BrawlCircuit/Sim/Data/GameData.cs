@@ -606,7 +606,11 @@ namespace BrawlCircuit.Sim
 
         public bool HasCharge => chargeFrame >= 0;
         // A smash attack (forward / up / down smash with a charge): held Mech.SMASH_EXTRA_HOLD frames past its full charge.
-        public bool IsSmash => HasCharge && (id == "fsmash" || id == "usmash" || id == "dsmash");
+        public bool IsSmash => HasCharge && (BaseId == "fsmash" || BaseId == "usmash" || BaseId == "dsmash");
+
+        // The plain move this is his other set's version of ("fsmashH": Koko's Hand Stance; "fsmashG1", "fsmashG2": Darwin in one gauntlet or two).
+        public string BaseId => Plain(id);
+        public static string Plain(string id) => id == null ? null : id.EndsWith("G1") || id.EndsWith("G2") ? id.Substring(0, id.Length - 2) : id.EndsWith("H") ? id.Substring(0, id.Length - 1) : id;
         // How long it can be held (frames).
         public int ChargeLimit => IsSmash ? chargeMax + Mech.SMASH_EXTRA_HOLD : chargeMax;
         // The charge frames its damage, projectiles and speed-ups are worked out from: held frames as they are up to
@@ -1174,12 +1178,28 @@ namespace BrawlCircuit.Sim
     // Darwin's gauntlets (down special, SimWorld.Gauntlets): each finished build puts one on a hand (the right first, then
     // the left: its build is leftMove); while one is on, his punches (MoveDef.punch) deal mult x damage, and each landed
     // punch wears the hand it's on down by one, breaking it after hits.
-    public class GauntletSpec { public int hits = 5; public double mult = 1.5; public string leftMove; }
+    public class GauntletSpec { public int hits = 5; public double mult = 1.5, breakMult = 1.5; public string leftMove; } // (breakMult: the blow that breaks it)
 
     // Koko's Ammo Swap / Overcharge (his down special, "overcharge" event): his next `shots` projectiles are bigger (x size) and
     // hit harder (x mult: damage, so knockback too). Used within `window` frames of landing a hit (mid-combo) his down special
     // is `tapMove` instead: a quick shockwave, no reload.
-    public class OverchargeSpec { public int shots = 3; public double mult = 1.5, size = 1.6; public int window = 40; public string tapMove; }
+    public class OverchargeSpec
+    {
+        public int shots = 3; public double mult = 1.5, size = 1.6; public int window = 40; public string tapMove;
+        // load > 0: it fills up by itself instead, `loads` for each of these shots that lands (SimWorld.LoadCannon), and only the shots in
+        // `only` spend it, each made that many times harder.
+        public int load;
+        public Dictionary<string, int> loads = new Dictionary<string, int>();
+        public Dictionary<string, double> only = new Dictionary<string, double>();
+        public static OverchargeSpec From(object o)
+        {
+            if (o == null) return null;
+            var c = new OverchargeSpec { shots = Json.Int(o, "shots", 3), mult = Json.Num(o, "mult", 1.5), size = Json.Num(o, "size", 1.6), window = Json.Int(o, "window", 40), tapMove = Json.Str(o, "tapMove"), load = Json.Int(o, "load") };
+            if (Json.Obj(o, "loads") is Dictionary<string, object> ls) foreach (var kv in ls) c.loads[kv.Key] = Json.Int(ls, kv.Key);
+            if (Json.Obj(o, "only") is Dictionary<string, object> os) foreach (var kv in os) c.only[kv.Key] = Json.Num(os, kv.Key);
+            return c;
+        }
+    }
 
     // Darwin's Galvanized Mind (Eureka): each gadget or psychic hit he lands (a projectile's, or a special's) adds a stack,
     // max of them; his next physical strike (a ground or air attack) spends them all, per x stacks faster and per x stacks
@@ -1436,10 +1456,12 @@ namespace BrawlCircuit.Sim
     {
         public string pose; // what his clips for it are listed under in models.json ("<pose>:idle")
         public double walk, dash, run, crawl, markDmg, markKb;
+        public string swapMove; public int swapWindow, swapWait; // Koko's Swap Blast (SimWorld.SwapCancel, Genius.cs)
         public static ReconSpec From(object o) => o == null ? null : new ReconSpec
         {
             pose = Json.Str(o, "pose", "recon"),
             walk = Json.Num(o, "walk", 1), dash = Json.Num(o, "dash", 1), run = Json.Num(o, "run", 1), crawl = Json.Num(o, "crawl", 1),
+            swapMove = Json.Str(o, "swapMove"), swapWindow = Json.Int(o, "swapWindow", 18), swapWait = Json.Int(o, "swapWait", 90),
             markDmg = Json.Num(o, "markDmg", 1), markKb = Json.Num(o, "markKb", 1),
         };
     }
@@ -1983,9 +2005,9 @@ namespace BrawlCircuit.Sim
                 if (nm != null && nm.Count == 3) c.supers.names = new[] { (string)nm[0], (string)nm[1], (string)nm[2] };
             }
             var gau = Json.Obj(o, "gauntlets");
-            if (gau != null) c.gauntlets = new GauntletSpec { hits = Json.Int(gau, "hits", 5), mult = Json.Num(gau, "mult", 1.5), leftMove = Json.Str(gau, "leftMove") };
+            if (gau != null) c.gauntlets = new GauntletSpec { hits = Json.Int(gau, "hits", 5), mult = Json.Num(gau, "mult", 1.5), leftMove = Json.Str(gau, "leftMove"), breakMult = Json.Num(gau, "breakMult", Json.Num(gau, "mult", 1.5)) };
             var ovc = Json.Obj(o, "overcharge");
-            if (ovc != null) c.overcharge = new OverchargeSpec { shots = Json.Int(ovc, "shots", 3), mult = Json.Num(ovc, "mult", 1.5), size = Json.Num(ovc, "size", 1.6), window = Json.Int(ovc, "window", 40), tapMove = Json.Str(ovc, "tapMove") };
+            c.overcharge = OverchargeSpec.From(ovc);
             var eu = Json.Obj(o, "eureka");
             if (eu != null) c.eureka = new EurekaSpec { max = Json.Int(eu, "max", 3), per = Json.Num(eu, "per", 0.1) };
             var cx = Json.Obj(o, "cortex");

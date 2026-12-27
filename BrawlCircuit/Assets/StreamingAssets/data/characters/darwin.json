@@ -233,166 +233,6 @@
         "type": "hit"
       }
     },
-    "discTrap": {
-      "speed": 0.55,
-      "vy": 1.4,
-      "gravity": 0.1,
-      "life": 280,
-      "r": 3.0,
-      "visual": "darwindisc",
-      "color": 4646655,
-      "sits": true,
-      "mine": true,
-      "armAfter": 40,
-      "reflect": false,
-      "burst": "discShock",
-      "hitbox": {
-        "id": 0,
-        "start": 0,
-        "end": 0,
-        "x": 0,
-        "y": 0,
-        "r": 3.0,
-        "dmg": 0,
-        "angle": 0,
-        "bkb": 0,
-        "kbg": 0,
-        "fkb": 0,
-        "hitlag": 1,
-        "sdi": 1,
-        "shieldDmg": 0,
-        "group": 0,
-        "rehit": 0,
-        "type": "hit"
-      }
-    },
-    "discShock": {
-      "speed": 0,
-      "life": 5,
-      "gravity": 0,
-      "r": 9.0,
-      "visual": "none",
-      "explode": 9,
-      "pierce": true,
-      "reflect": false,
-      "hitbox": {
-        "id": 0,
-        "start": 0,
-        "end": 0,
-        "x": 0,
-        "y": 0,
-        "r": 9.0,
-        "dmg": 6,
-        "angle": 90,
-        "bkb": 0,
-        "kbg": 0,
-        "fkb": 0,
-        "hitlag": 1.2,
-        "sdi": 1,
-        "shieldDmg": 0,
-        "group": 0,
-        "rehit": 0,
-        "type": "hit",
-        "stun": 180
-      }
-    },
-    "discTwinA": {
-      "speed": 0.5,
-      "vy": 1.4,
-      "gravity": 0.1,
-      "life": 280,
-      "r": 3.0,
-      "visual": "darwindisc",
-      "color": 11558143,
-      "sits": true,
-      "mine": true,
-      "armAfter": 40,
-      "reflect": false,
-      "burst": "discLaser",
-      "hitbox": {
-        "id": 0,
-        "start": 0,
-        "end": 0,
-        "x": 0,
-        "y": 0,
-        "r": 3.0,
-        "dmg": 0,
-        "angle": 0,
-        "bkb": 0,
-        "kbg": 0,
-        "fkb": 0,
-        "hitlag": 1,
-        "sdi": 1,
-        "shieldDmg": 0,
-        "group": 0,
-        "rehit": 0,
-        "type": "hit"
-      }
-    },
-    "discTwinB": {
-      "speed": 0.62,
-      "vy": 1.4,
-      "gravity": 0.1,
-      "life": 280,
-      "r": 3.0,
-      "visual": "darwindisc",
-      "color": 11558143,
-      "sits": true,
-      "mine": true,
-      "armAfter": 40,
-      "reflect": false,
-      "burst": "discLaser",
-      "hitbox": {
-        "id": 0,
-        "start": 0,
-        "end": 0,
-        "x": 0,
-        "y": 0,
-        "r": 3.0,
-        "dmg": 0,
-        "angle": 0,
-        "bkb": 0,
-        "kbg": 0,
-        "fkb": 0,
-        "hitlag": 1,
-        "sdi": 1,
-        "shieldDmg": 0,
-        "group": 0,
-        "rehit": 0,
-        "type": "hit"
-      }
-    },
-    "discLaser": {
-      "speed": 0,
-      "life": 5,
-      "gravity": 0,
-      "r": 10.0,
-      "visual": "none",
-      "explode": 12,
-      "pierce": true,
-      "reflect": false,
-      "hitbox": {
-        "id": 0,
-        "start": 0,
-        "end": 0,
-        "x": 0,
-        "y": 0,
-        "r": 10.0,
-        "dmg": 14,
-        "angle": 90,
-        "bkb": 70,
-        "kbg": 70,
-        "fkb": 0,
-        "hitlag": 1.2,
-        "sdi": 1,
-        "shieldDmg": 0,
-        "group": 0,
-        "rehit": 0,
-        "type": "hit",
-        "hold": 180,
-        "lift": 24.0
-      }
-    },
     "bananaLaser": {
       "speed": 3.2,
       "life": 26,
@@ -532,6 +372,238 @@
         "angle": 0,
         "bkb": 0,
         "kbg": 0,
+        "fkb": 0,
+        "hitlag": 1,
+        "sdi": 1,
+        "shieldDmg": 0,
+        "group": 0,
+        "rehit": 0,
+        "type": "hit"
+      }
+    },
+    "gauntletWave": {
+      "speed": 2.6,
+      "life": 15,
+      "gravity": 0,
+      "r": 5.0,
+      "visual": "none",
+      "pierce": true,
+      "reflect": false,
+      "hitbox": {
+        "id": 0,
+        "start": 0,
+        "end": 0,
+        "x": 0,
+        "y": 0,
+        "r": 5.0,
+        "dmg": 6,
+        "angle": 50,
+        "bkb": 44,
+        "kbg": 58,
+        "fkb": 0,
+        "hitlag": 1,
+        "sdi": 1,
+        "shieldDmg": 0,
+        "group": 0,
+        "rehit": 0,
+        "type": "hit"
+      }
+    },
+    "stormCloud": {
+      "speed": 0,
+      "gravity": 0,
+      "visual": "stormcloud",
+      "reflect": false,
+      "life": 130,
+      "r": 5.0,
+      "inert": true,
+      "hitbox": {
+        "id": 0,
+        "start": 0,
+        "end": 0,
+        "x": 0,
+        "y": 0,
+        "r": 5.0,
+        "dmg": 0,
+        "angle": 0,
+        "bkb": 0,
+        "kbg": 0,
+        "fkb": 0,
+        "hitlag": 1,
+        "sdi": 1,
+        "shieldDmg": 0,
+        "group": 0,
+        "rehit": 0,
+        "type": "hit"
+      }
+    },
+    "stormBolt": {
+      "speed": 0,
+      "gravity": 0,
+      "visual": "none",
+      "reflect": false,
+      "vy": -13,
+      "life": 4,
+      "r": 5.2,
+      "pierce": true,
+      "hitbox": {
+        "id": 0,
+        "start": 0,
+        "end": 0,
+        "x": 0,
+        "y": 0,
+        "r": 5.2,
+        "dmg": 5,
+        "angle": 88,
+        "bkb": 34,
+        "kbg": 14,
+        "fkb": 0,
+        "hitlag": 1.3,
+        "sdi": 1,
+        "shieldDmg": 0,
+        "group": 0,
+        "rehit": 0,
+        "type": "hit"
+      }
+    },
+    "stormBoltEnd": {
+      "speed": 0,
+      "gravity": 0,
+      "visual": "none",
+      "reflect": false,
+      "vy": -13,
+      "life": 4,
+      "r": 6.8,
+      "pierce": true,
+      "hitbox": {
+        "id": 0,
+        "start": 0,
+        "end": 0,
+        "x": 0,
+        "y": 0,
+        "r": 6.8,
+        "dmg": 11,
+        "angle": 78,
+        "bkb": 56,
+        "kbg": 92,
+        "fkb": 0,
+        "hitlag": 1.5,
+        "sdi": 1,
+        "shieldDmg": 0,
+        "group": 0,
+        "rehit": 0,
+        "type": "hit"
+      }
+    },
+    "mindMark": {
+      "speed": 0,
+      "gravity": 0,
+      "visual": "none",
+      "reflect": false,
+      "life": 14,
+      "r": 7.5,
+      "inert": true,
+      "fuse": true,
+      "burst": "mindGrip",
+      "hitbox": {
+        "id": 0,
+        "start": 0,
+        "end": 0,
+        "x": 0,
+        "y": 0,
+        "r": 7.5,
+        "dmg": 0,
+        "angle": 0,
+        "bkb": 0,
+        "kbg": 0,
+        "fkb": 0,
+        "hitlag": 1,
+        "sdi": 1,
+        "shieldDmg": 0,
+        "group": 0,
+        "rehit": 0,
+        "type": "hit"
+      }
+    },
+    "mindGrip": {
+      "speed": 0,
+      "gravity": 0,
+      "visual": "none",
+      "reflect": false,
+      "life": 3,
+      "r": 7.5,
+      "explode": 8,
+      "pierce": true,
+      "hitbox": {
+        "id": 0,
+        "start": 0,
+        "end": 0,
+        "x": 0,
+        "y": 0,
+        "r": 7.5,
+        "dmg": 4,
+        "angle": 60,
+        "bkb": 40,
+        "kbg": 30,
+        "fkb": 0,
+        "hitlag": 1,
+        "sdi": 1,
+        "shieldDmg": 0,
+        "group": 0,
+        "rehit": 0,
+        "type": "hit",
+        "hold": 64
+      }
+    },
+    "mindQuake": {
+      "speed": 0,
+      "gravity": 0,
+      "visual": "none",
+      "reflect": false,
+      "life": 5,
+      "r": 14.0,
+      "explode": 14,
+      "pierce": true,
+      "hitbox": {
+        "id": 0,
+        "start": 0,
+        "end": 0,
+        "x": 0,
+        "y": 0,
+        "r": 14.0,
+        "dmg": 17,
+        "angle": 80,
+        "bkb": 60,
+        "kbg": 90,
+        "fkb": 0,
+        "hitlag": 1.4,
+        "sdi": 1,
+        "shieldDmg": 0,
+        "group": 0,
+        "rehit": 0,
+        "type": "hit"
+      }
+    },
+    "mindThud": {
+      "speed": 0,
+      "gravity": 0,
+      "visual": "none",
+      "reflect": false,
+      "life": 5,
+      "r": 9.0,
+      "explode": 9,
+      "pierce": true,
+      "hitbox": {
+        "id": 0,
+        "start": 0,
+        "end": 0,
+        "x": 0,
+        "y": 0,
+        "r": 9.0,
+        "dmg": 8,
+        "angle": 75,
+        "bkb": 50,
+        "kbg": 60,
         "fkb": 0,
         "hitlag": 1,
         "sdi": 1,
@@ -2154,9 +2226,9 @@
       "anim": "dspecial",
       "animThen": {
         "anim": "dspecialEquip",
-        "from": 120
+        "from": 48
       },
-      "total": 157,
+      "total": 60,
       "groundOnly": true,
       "gauntlet": "right",
       "events": [
@@ -2166,11 +2238,11 @@
           "x": 0.0
         },
         {
-          "f": 120,
+          "f": 48,
           "t": "gauntlet"
         },
         {
-          "f": 20,
+          "f": 14,
           "t": "fx",
           "id": "darwinForge",
           "x": 6.4,
@@ -2178,7 +2250,7 @@
           "v": 3
         },
         {
-          "f": 36,
+          "f": 27,
           "t": "fx",
           "id": "darwinForge",
           "x": 6.4,
@@ -2186,39 +2258,7 @@
           "v": 3
         },
         {
-          "f": 52,
-          "t": "fx",
-          "id": "darwinForge",
-          "x": 6.4,
-          "y": 7.0,
-          "v": 3
-        },
-        {
-          "f": 68,
-          "t": "fx",
-          "id": "darwinForge",
-          "x": 6.4,
-          "y": 7.0,
-          "v": 3
-        },
-        {
-          "f": 84,
-          "t": "fx",
-          "id": "darwinForge",
-          "x": 6.4,
-          "y": 7.0,
-          "v": 3
-        },
-        {
-          "f": 100,
-          "t": "fx",
-          "id": "darwinForge",
-          "x": 6.4,
-          "y": 7.0,
-          "v": 3
-        },
-        {
-          "f": 116,
+          "f": 40,
           "t": "fx",
           "id": "darwinForge",
           "x": 6.4,
@@ -2230,9 +2270,9 @@
       "prop": "gauntlet_r_build",
       "propBone": "hand.r",
       "propClip": "Gauntlet_BuildRight",
-      "propFrom": 10,
-      "propUntil": 119,
-      "animAt": 120
+      "propFrom": 6,
+      "propUntil": 47,
+      "animAt": 48
     },
     "counterHit": {
       "kind": "special",
@@ -2722,59 +2762,54 @@
     "super1": {
       "kind": "special",
       "anim": "super1",
-      "total": 48,
+      "total": 54,
+      "animAt": 26,
       "airDrift": 0.3,
       "landingLag": 10,
       "events": [
         {
           "f": 1,
           "t": "fallCap",
-          "v": 0.5
+          "v": 0.3
         },
         {
-          "f": 21,
-          "t": "proj",
-          "id": "discTrap",
-          "x": 8.0,
-          "y": 14.0
+          "f": 26,
+          "t": "brainstorm",
+          "x": 0.5,
+          "y": 25.0
         }
       ],
-      "hitboxes": [],
-      "prop": "darwin_disc1_held",
-      "propBone": "hand.r",
-      "propUntil": 21
+      "hitboxes": []
     },
     "super2": {
       "kind": "special",
       "anim": "super2",
-      "total": 72,
-      "airDrift": 0.3,
+      "total": 104,
+      "animAt": 78,
+      "airDrift": 0.1,
       "landingLag": 10,
       "events": [
         {
           "f": 1,
+          "t": "vel",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "f": 1,
           "t": "fallCap",
-          "v": 0.5
+          "v": 0.12
         },
         {
-          "f": 23,
-          "t": "proj",
-          "id": "discTwinA",
-          "x": 8.0,
-          "y": 14.0
+          "f": 12,
+          "t": "mindMark"
         },
         {
-          "f": 44,
-          "t": "proj",
-          "id": "discTwinB",
-          "x": 6.0,
-          "y": 14.0
+          "f": 78,
+          "t": "mindSlam"
         }
       ],
-      "hitboxes": [],
-      "prop": "darwin_disc2_held",
-      "propBone": "hand.l",
-      "propUntil": 44
+      "hitboxes": []
     },
     "hatPickup": {
       "kind": "ground",
@@ -2849,9 +2884,9 @@
       "anim": "dspecialLeft",
       "animThen": {
         "anim": "dspecialLeftEquip",
-        "from": 120
+        "from": 48
       },
-      "total": 157,
+      "total": 60,
       "groundOnly": true,
       "gauntlet": "left",
       "events": [
@@ -2861,11 +2896,11 @@
           "x": 0.0
         },
         {
-          "f": 120,
+          "f": 48,
           "t": "gauntlet"
         },
         {
-          "f": 20,
+          "f": 14,
           "t": "fx",
           "id": "darwinForge",
           "x": 6.4,
@@ -2873,7 +2908,7 @@
           "v": 3
         },
         {
-          "f": 36,
+          "f": 27,
           "t": "fx",
           "id": "darwinForge",
           "x": 6.4,
@@ -2881,39 +2916,7 @@
           "v": 3
         },
         {
-          "f": 52,
-          "t": "fx",
-          "id": "darwinForge",
-          "x": 6.4,
-          "y": 7.0,
-          "v": 3
-        },
-        {
-          "f": 68,
-          "t": "fx",
-          "id": "darwinForge",
-          "x": 6.4,
-          "y": 7.0,
-          "v": 3
-        },
-        {
-          "f": 84,
-          "t": "fx",
-          "id": "darwinForge",
-          "x": 6.4,
-          "y": 7.0,
-          "v": 3
-        },
-        {
-          "f": 100,
-          "t": "fx",
-          "id": "darwinForge",
-          "x": 6.4,
-          "y": 7.0,
-          "v": 3
-        },
-        {
-          "f": 116,
+          "f": 40,
           "t": "fx",
           "id": "darwinForge",
           "x": 6.4,
@@ -2925,9 +2928,9 @@
       "prop": "gauntlet_l_build",
       "propBone": "hand.l",
       "propClip": "Gauntlet_BuildLeft",
-      "propFrom": 10,
-      "propUntil": 119,
-      "animAt": 120
+      "propFrom": 6,
+      "propUntil": 47,
+      "animAt": 48
     },
     "nairPlain": {
       "kind": "air",
@@ -3110,6 +3113,1294 @@
         "releaseY": 12,
         "killAt": 60
       }
+    },
+    "jab1G2": {
+      "kind": "ground",
+      "anim": "jab1G2",
+      "total": 17,
+      "punch": true,
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 4,
+          "end": 5,
+          "x": 13.33,
+          "y": 12.24,
+          "r": 5.2,
+          "dmg": 2.5,
+          "angle": 361,
+          "bkb": 16,
+          "kbg": 18,
+          "fkb": 0,
+          "hitlag": 1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ],
+      "next": "jab2G2",
+      "window": [
+        5,
+        15
+      ]
+    },
+    "jab2G2": {
+      "kind": "ground",
+      "anim": "jab2G2",
+      "total": 18,
+      "punch": true,
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 4,
+          "end": 5,
+          "x": 13.33,
+          "y": 12.24,
+          "r": 5.2,
+          "dmg": 2.5,
+          "angle": 361,
+          "bkb": 16,
+          "kbg": 18,
+          "fkb": 0,
+          "hitlag": 1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ],
+      "next": "jab3G2",
+      "window": [
+        5,
+        16
+      ]
+    },
+    "jab3G2": {
+      "kind": "ground",
+      "anim": "jab3G2",
+      "total": 35,
+      "punch": true,
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 8,
+          "end": 10,
+          "x": 6.77,
+          "y": 20.32,
+          "r": 6.2,
+          "dmg": 5,
+          "angle": 70,
+          "bkb": 48,
+          "kbg": 88,
+          "fkb": 0,
+          "hitlag": 1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 1,
+          "start": 8,
+          "end": 10,
+          "x": 5.11,
+          "y": 16.87,
+          "r": 5.0,
+          "dmg": 5,
+          "angle": 70,
+          "bkb": 48,
+          "kbg": 88,
+          "fkb": 0,
+          "hitlag": 1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ]
+    },
+    "ftiltG2": {
+      "kind": "ground",
+      "anim": "ftiltG2",
+      "total": 35,
+      "punch": true,
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 7,
+          "end": 8,
+          "x": 9.14,
+          "y": 11.49,
+          "r": 5.6,
+          "dmg": 4,
+          "angle": 361,
+          "bkb": 14,
+          "kbg": 12,
+          "fkb": 0,
+          "hitlag": 1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 1,
+          "start": 13,
+          "end": 15,
+          "x": 14.84,
+          "y": 11.49,
+          "r": 6.0,
+          "dmg": 7,
+          "angle": 38,
+          "bkb": 38,
+          "kbg": 88,
+          "fkb": 0,
+          "hitlag": 1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 1,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ],
+      "events": [
+        {
+          "f": 11,
+          "t": "vel",
+          "x": 0.9
+        }
+      ]
+    },
+    "utiltG2": {
+      "kind": "ground",
+      "anim": "utiltG2",
+      "total": 30,
+      "punch": true,
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 7,
+          "end": 10,
+          "x": 3.63,
+          "y": 23.78,
+          "r": 6.4,
+          "dmg": 9,
+          "angle": 86,
+          "bkb": 42,
+          "kbg": 82,
+          "fkb": 0,
+          "hitlag": 1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 1,
+          "start": 7,
+          "end": 8,
+          "x": 1.96,
+          "y": 18.87,
+          "r": 5.4,
+          "dmg": 8,
+          "angle": 80,
+          "bkb": 42,
+          "kbg": 80,
+          "fkb": 0,
+          "hitlag": 1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ]
+    },
+    "dtiltG2": {
+      "kind": "ground",
+      "anim": "dtiltG2",
+      "total": 33,
+      "punch": true,
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 6,
+          "end": 7,
+          "x": 8.68,
+          "y": 0.4,
+          "r": 5.4,
+          "dmg": 3,
+          "angle": 80,
+          "bkb": 14,
+          "kbg": 10,
+          "fkb": 0,
+          "hitlag": 1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 1,
+          "start": 12,
+          "end": 14,
+          "x": 8.68,
+          "y": 0.41,
+          "r": 6.6,
+          "dmg": 7,
+          "angle": 72,
+          "bkb": 45,
+          "kbg": 66,
+          "fkb": 0,
+          "hitlag": 1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 1,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ]
+    },
+    "dashAttackG2": {
+      "kind": "ground",
+      "slide": true,
+      "traction": 0.45,
+      "anim": "dashAttackG2",
+      "total": 42,
+      "punch": true,
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 9,
+          "end": 17,
+          "x": 14.09,
+          "y": 12.19,
+          "r": 6.2,
+          "dmg": 9,
+          "angle": 45,
+          "bkb": 60,
+          "kbg": 78,
+          "fkb": 0,
+          "hitlag": 1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ]
+    },
+    "fsmashG2": {
+      "kind": "ground",
+      "charge": {
+        "frame": 10,
+        "max": 60
+      },
+      "anim": "fsmashG2",
+      "total": 66,
+      "punch": true,
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 17,
+          "end": 19,
+          "x": 14.84,
+          "y": 11.62,
+          "r": 7.8,
+          "dmg": 17,
+          "angle": 361,
+          "bkb": 38,
+          "kbg": 96,
+          "fkb": 0,
+          "hitlag": 1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 1,
+          "start": 17,
+          "end": 19,
+          "x": 10.72,
+          "y": 10.84,
+          "r": 6.4,
+          "dmg": 14,
+          "angle": 361,
+          "bkb": 36,
+          "kbg": 92,
+          "fkb": 0,
+          "hitlag": 1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ],
+      "events": [
+        {
+          "f": 18,
+          "t": "proj",
+          "id": "gauntletWave",
+          "x": 15,
+          "y": 5
+        }
+      ]
+    },
+    "usmashG2": {
+      "kind": "ground",
+      "charge": {
+        "frame": 8,
+        "max": 60
+      },
+      "anim": "usmashG2",
+      "total": 56,
+      "punch": true,
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 12,
+          "end": 14,
+          "x": 3.13,
+          "y": 26.43,
+          "r": 6.6,
+          "dmg": 5,
+          "angle": 95,
+          "bkb": 30,
+          "kbg": 12,
+          "fkb": 0,
+          "hitlag": 1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 1,
+          "start": 18,
+          "end": 22,
+          "x": 3.13,
+          "y": 28.49,
+          "r": 7.6,
+          "dmg": 12,
+          "angle": 88,
+          "bkb": 38,
+          "kbg": 95,
+          "fkb": 0,
+          "hitlag": 1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 1,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ]
+    },
+    "dsmashG2": {
+      "kind": "ground",
+      "charge": {
+        "frame": 8,
+        "max": 60
+      },
+      "anim": "dsmashG2",
+      "total": 58,
+      "punch": true,
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 14,
+          "end": 16,
+          "x": 10.0,
+          "y": 3.0,
+          "r": 7.6,
+          "dmg": 14,
+          "angle": 35,
+          "bkb": 36,
+          "kbg": 92,
+          "fkb": 0,
+          "hitlag": 1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 1,
+          "start": 14,
+          "end": 16,
+          "x": -10.0,
+          "y": 3.0,
+          "r": 7.6,
+          "dmg": 14,
+          "angle": 145,
+          "bkb": 36,
+          "kbg": 92,
+          "fkb": 0,
+          "hitlag": 1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ]
+    },
+    "nairG2": {
+      "kind": "air",
+      "landingLag": 8,
+      "autoCancel": [
+        2,
+        30
+      ],
+      "anim": "nairG2",
+      "total": 38,
+      "punch": true,
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 7,
+          "end": 10,
+          "x": 0,
+          "y": 13.5,
+          "r": 9.6,
+          "dmg": 3,
+          "angle": 361,
+          "bkb": 14,
+          "kbg": 10,
+          "fkb": 0,
+          "hitlag": 1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit",
+          "dirPos": true
+        },
+        {
+          "id": 1,
+          "start": 13,
+          "end": 16,
+          "x": 0,
+          "y": 13.5,
+          "r": 9.6,
+          "dmg": 3,
+          "angle": 361,
+          "bkb": 14,
+          "kbg": 10,
+          "fkb": 0,
+          "hitlag": 1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 1,
+          "rehit": 0,
+          "type": "hit",
+          "dirPos": true
+        },
+        {
+          "id": 2,
+          "start": 20,
+          "end": 24,
+          "x": 0,
+          "y": 13.5,
+          "r": 10.4,
+          "dmg": 5,
+          "angle": 45,
+          "bkb": 46,
+          "kbg": 86,
+          "fkb": 0,
+          "hitlag": 1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 2,
+          "rehit": 0,
+          "type": "hit",
+          "dirPos": true
+        }
+      ]
+    },
+    "fairG2": {
+      "kind": "air",
+      "landingLag": 14,
+      "autoCancel": [
+        2,
+        36
+      ],
+      "anim": "fairG2",
+      "total": 44,
+      "punch": true,
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 13,
+          "end": 15,
+          "x": 11.94,
+          "y": 9.57,
+          "r": 7.4,
+          "dmg": 13,
+          "angle": 361,
+          "bkb": 38,
+          "kbg": 90,
+          "fkb": 0,
+          "hitlag": 1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 1,
+          "start": 12,
+          "end": 12,
+          "x": 4.94,
+          "y": 23.17,
+          "r": 6.0,
+          "dmg": 12,
+          "angle": 361,
+          "bkb": 36,
+          "kbg": 88,
+          "fkb": 0,
+          "hitlag": 1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ]
+    },
+    "bairG2": {
+      "kind": "air",
+      "landingLag": 12,
+      "autoCancel": [
+        2,
+        30
+      ],
+      "anim": "bairG2",
+      "total": 38,
+      "punch": true,
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 9,
+          "end": 12,
+          "x": -10.36,
+          "y": 7.64,
+          "r": 6.8,
+          "dmg": 12,
+          "angle": 145,
+          "bkb": 38,
+          "kbg": 92,
+          "fkb": 0,
+          "hitlag": 1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ]
+    },
+    "uairG2": {
+      "kind": "air",
+      "landingLag": 9,
+      "autoCancel": [
+        2,
+        28
+      ],
+      "anim": "uairG2",
+      "total": 36,
+      "punch": true,
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 6,
+          "end": 7,
+          "x": 3.13,
+          "y": 26.23,
+          "r": 6.0,
+          "dmg": 4,
+          "angle": 90,
+          "bkb": 26,
+          "kbg": 14,
+          "fkb": 0,
+          "hitlag": 1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 1,
+          "start": 11,
+          "end": 14,
+          "x": 3.13,
+          "y": 26.58,
+          "r": 6.8,
+          "dmg": 8,
+          "angle": 86,
+          "bkb": 38,
+          "kbg": 90,
+          "fkb": 0,
+          "hitlag": 1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 1,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ]
+    },
+    "dairG2": {
+      "kind": "air",
+      "landingLag": 20,
+      "autoCancel": [
+        2,
+        42
+      ],
+      "anim": "dairG2",
+      "total": 50,
+      "punch": true,
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 16,
+          "end": 24,
+          "x": 3.93,
+          "y": -0.1,
+          "r": 6.6,
+          "dmg": 13,
+          "angle": 270,
+          "bkb": 24,
+          "kbg": 84,
+          "fkb": 0,
+          "hitlag": 1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit",
+          "bury": 34
+        }
+      ],
+      "events": [
+        {
+          "f": 5,
+          "t": "vel",
+          "y": 0.7
+        },
+        {
+          "f": 16,
+          "t": "vel",
+          "y": -2.7
+        }
+      ]
+    },
+    "jab1G1": {
+      "kind": "ground",
+      "anim": "jab1G1",
+      "total": 23,
+      "punch": true,
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 6,
+          "end": 7,
+          "x": 13.33,
+          "y": 12.37,
+          "r": 5.4,
+          "dmg": 3,
+          "angle": 361,
+          "bkb": 18,
+          "kbg": 20,
+          "fkb": 0,
+          "hitlag": 1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ],
+      "next": "jab2G1",
+      "window": [
+        7,
+        20
+      ]
+    },
+    "jab2G1": {
+      "kind": "ground",
+      "anim": "jab2G1",
+      "total": 36,
+      "punch": true,
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 8,
+          "end": 10,
+          "x": 7.42,
+          "y": 22.22,
+          "r": 6.2,
+          "dmg": 7,
+          "angle": 78,
+          "bkb": 46,
+          "kbg": 84,
+          "fkb": 0,
+          "hitlag": 1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ]
+    },
+    "ftiltG1": {
+      "kind": "ground",
+      "anim": "ftiltG1",
+      "total": 36,
+      "punch": true,
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 10,
+          "end": 12,
+          "x": 14.34,
+          "y": 11.36,
+          "r": 6.4,
+          "dmg": 11,
+          "angle": 40,
+          "bkb": 36,
+          "kbg": 90,
+          "fkb": 0,
+          "hitlag": 1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 1,
+          "start": 10,
+          "end": 12,
+          "x": 10.88,
+          "y": 11.4,
+          "r": 5.2,
+          "dmg": 9,
+          "angle": 40,
+          "bkb": 36,
+          "kbg": 86,
+          "fkb": 0,
+          "hitlag": 1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ]
+    },
+    "utiltG1": {
+      "kind": "ground",
+      "anim": "utiltG1",
+      "total": 33,
+      "punch": true,
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 8,
+          "end": 9,
+          "x": 8.68,
+          "y": 20.21,
+          "r": 6.0,
+          "dmg": 9,
+          "angle": 80,
+          "bkb": 42,
+          "kbg": 84,
+          "fkb": 0,
+          "hitlag": 1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 1,
+          "start": 10,
+          "end": 12,
+          "x": 1.12,
+          "y": 26.35,
+          "r": 6.4,
+          "dmg": 9,
+          "angle": 90,
+          "bkb": 42,
+          "kbg": 84,
+          "fkb": 0,
+          "hitlag": 1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ]
+    },
+    "dtiltG1": {
+      "kind": "ground",
+      "anim": "dtiltG1",
+      "total": 28,
+      "punch": true,
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 7,
+          "end": 9,
+          "x": 13.17,
+          "y": 4.99,
+          "r": 6.0,
+          "dmg": 7,
+          "angle": 65,
+          "bkb": 40,
+          "kbg": 62,
+          "fkb": 0,
+          "hitlag": 1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 1,
+          "start": 10,
+          "end": 11,
+          "x": 4.67,
+          "y": 3.35,
+          "r": 5.4,
+          "dmg": 6,
+          "angle": 90,
+          "bkb": 40,
+          "kbg": 60,
+          "fkb": 0,
+          "hitlag": 1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ]
+    },
+    "dashAttackG1": {
+      "kind": "ground",
+      "slide": true,
+      "traction": 0.45,
+      "anim": "dashAttackG1",
+      "total": 44,
+      "punch": true,
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 10,
+          "end": 15,
+          "x": 14.34,
+          "y": 13.1,
+          "r": 6.6,
+          "dmg": 11,
+          "angle": 42,
+          "bkb": 58,
+          "kbg": 82,
+          "fkb": 0,
+          "hitlag": 1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ],
+      "events": [
+        {
+          "f": 8,
+          "t": "vel",
+          "x": 2.5
+        }
+      ]
+    },
+    "fsmashG1": {
+      "kind": "ground",
+      "charge": {
+        "frame": 12,
+        "max": 60
+      },
+      "anim": "fsmashG1",
+      "total": 68,
+      "punch": true,
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 18,
+          "end": 20,
+          "x": 15.85,
+          "y": 11.74,
+          "r": 8.4,
+          "dmg": 18,
+          "angle": 361,
+          "bkb": 40,
+          "kbg": 98,
+          "fkb": 0,
+          "hitlag": 1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 1,
+          "start": 18,
+          "end": 20,
+          "x": 11.97,
+          "y": 11.43,
+          "r": 6.4,
+          "dmg": 15,
+          "angle": 361,
+          "bkb": 36,
+          "kbg": 92,
+          "fkb": 0,
+          "hitlag": 1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ],
+      "events": [
+        {
+          "f": 15,
+          "t": "vel",
+          "x": 2.6
+        },
+        {
+          "f": 19,
+          "t": "velMul",
+          "x": 0.25
+        }
+      ]
+    },
+    "usmashG1": {
+      "kind": "ground",
+      "charge": {
+        "frame": 9,
+        "max": 60
+      },
+      "anim": "usmashG1",
+      "total": 58,
+      "punch": true,
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 15,
+          "end": 17,
+          "x": 7.67,
+          "y": 24.43,
+          "r": 7.0,
+          "dmg": 16,
+          "angle": 85,
+          "bkb": 38,
+          "kbg": 97,
+          "fkb": 0,
+          "hitlag": 1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 1,
+          "start": 17,
+          "end": 21,
+          "x": 0.87,
+          "y": 29.19,
+          "r": 7.2,
+          "dmg": 15,
+          "angle": 88,
+          "bkb": 38,
+          "kbg": 95,
+          "fkb": 0,
+          "hitlag": 1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ]
+    },
+    "dsmashG1": {
+      "kind": "ground",
+      "charge": {
+        "frame": 7,
+        "max": 60
+      },
+      "anim": "dsmashG1",
+      "total": 56,
+      "punch": true,
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 13,
+          "end": 15,
+          "x": 10.54,
+          "y": 11.13,
+          "r": 6.8,
+          "dmg": 14,
+          "angle": 35,
+          "bkb": 34,
+          "kbg": 93,
+          "fkb": 0,
+          "hitlag": 1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 1,
+          "start": 17,
+          "end": 19,
+          "x": -12.4,
+          "y": 11.13,
+          "r": 6.8,
+          "dmg": 13,
+          "angle": 145,
+          "bkb": 34,
+          "kbg": 93,
+          "fkb": 0,
+          "hitlag": 1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ]
+    },
+    "nairG1": {
+      "kind": "air",
+      "landingLag": 8,
+      "autoCancel": [
+        2,
+        28
+      ],
+      "anim": "nairG1",
+      "total": 36,
+      "punch": true,
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 6,
+          "end": 9,
+          "x": 13.58,
+          "y": 9.43,
+          "r": 5.8,
+          "dmg": 8,
+          "angle": 361,
+          "bkb": 38,
+          "kbg": 78,
+          "fkb": 0,
+          "hitlag": 1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 1,
+          "start": 10,
+          "end": 16,
+          "x": 12.58,
+          "y": 8.17,
+          "r": 5.0,
+          "dmg": 5,
+          "angle": 361,
+          "bkb": 30,
+          "kbg": 62,
+          "fkb": 0,
+          "hitlag": 1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ]
+    },
+    "fairG1": {
+      "kind": "air",
+      "landingLag": 14,
+      "autoCancel": [
+        2,
+        36
+      ],
+      "anim": "fairG1",
+      "total": 44,
+      "punch": true,
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 13,
+          "end": 15,
+          "x": 11.94,
+          "y": 9.06,
+          "r": 7.2,
+          "dmg": 13,
+          "angle": 45,
+          "bkb": 36,
+          "kbg": 90,
+          "fkb": 0,
+          "hitlag": 1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 1,
+          "start": 12,
+          "end": 12,
+          "x": 4.67,
+          "y": 22.94,
+          "r": 6.0,
+          "dmg": 12,
+          "angle": 45,
+          "bkb": 36,
+          "kbg": 88,
+          "fkb": 0,
+          "hitlag": 1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ]
+    },
+    "bairG1": {
+      "kind": "air",
+      "landingLag": 12,
+      "autoCancel": [
+        2,
+        30
+      ],
+      "anim": "bairG1",
+      "total": 38,
+      "punch": true,
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 10,
+          "end": 12,
+          "x": -12.61,
+          "y": 9.63,
+          "r": 6.6,
+          "dmg": 13,
+          "angle": 145,
+          "bkb": 38,
+          "kbg": 94,
+          "fkb": 0,
+          "hitlag": 1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ]
+    },
+    "uairG1": {
+      "kind": "air",
+      "landingLag": 9,
+      "autoCancel": [
+        2,
+        28
+      ],
+      "anim": "uairG1",
+      "total": 36,
+      "punch": true,
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 8,
+          "end": 12,
+          "x": 1.62,
+          "y": 26.6,
+          "r": 6.6,
+          "dmg": 10,
+          "angle": 84,
+          "bkb": 38,
+          "kbg": 90,
+          "fkb": 0,
+          "hitlag": 1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ]
+    },
+    "dairG1": {
+      "kind": "air",
+      "landingLag": 20,
+      "autoCancel": [
+        2,
+        40
+      ],
+      "anim": "dairG1",
+      "total": 48,
+      "punch": true,
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 15,
+          "end": 18,
+          "x": 3.81,
+          "y": -0.25,
+          "r": 6.4,
+          "dmg": 13,
+          "angle": 270,
+          "bkb": 22,
+          "kbg": 82,
+          "fkb": 0,
+          "hitlag": 1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ]
     }
   },
   "gearMoves": {
@@ -3135,6 +4426,136 @@
       [
         "grip:nspecial",
         "gsDThrow"
+      ]
+    ],
+    "jab1": [
+      [
+        "gauntlet:2",
+        "jab1G2"
+      ],
+      [
+        "gauntlet:1",
+        "jab1G1"
+      ]
+    ],
+    "ftilt": [
+      [
+        "gauntlet:2",
+        "ftiltG2"
+      ],
+      [
+        "gauntlet:1",
+        "ftiltG1"
+      ]
+    ],
+    "utilt": [
+      [
+        "gauntlet:2",
+        "utiltG2"
+      ],
+      [
+        "gauntlet:1",
+        "utiltG1"
+      ]
+    ],
+    "dtilt": [
+      [
+        "gauntlet:2",
+        "dtiltG2"
+      ],
+      [
+        "gauntlet:1",
+        "dtiltG1"
+      ]
+    ],
+    "dashAttack": [
+      [
+        "gauntlet:2",
+        "dashAttackG2"
+      ],
+      [
+        "gauntlet:1",
+        "dashAttackG1"
+      ]
+    ],
+    "fsmash": [
+      [
+        "gauntlet:2",
+        "fsmashG2"
+      ],
+      [
+        "gauntlet:1",
+        "fsmashG1"
+      ]
+    ],
+    "usmash": [
+      [
+        "gauntlet:2",
+        "usmashG2"
+      ],
+      [
+        "gauntlet:1",
+        "usmashG1"
+      ]
+    ],
+    "dsmash": [
+      [
+        "gauntlet:2",
+        "dsmashG2"
+      ],
+      [
+        "gauntlet:1",
+        "dsmashG1"
+      ]
+    ],
+    "nair": [
+      [
+        "gauntlet:2",
+        "nairG2"
+      ],
+      [
+        "gauntlet:1",
+        "nairG1"
+      ]
+    ],
+    "fair": [
+      [
+        "gauntlet:2",
+        "fairG2"
+      ],
+      [
+        "gauntlet:1",
+        "fairG1"
+      ]
+    ],
+    "bair": [
+      [
+        "gauntlet:2",
+        "bairG2"
+      ],
+      [
+        "gauntlet:1",
+        "bairG1"
+      ]
+    ],
+    "uair": [
+      [
+        "gauntlet:2",
+        "uairG2"
+      ],
+      [
+        "gauntlet:1",
+        "uairG1"
+      ]
+    ],
+    "dair": [
+      [
+        "gauntlet:2",
+        "dairG2"
+      ],
+      [
+        "gauntlet:1",
+        "dairG1"
       ]
     ]
   },
@@ -3168,15 +4589,16 @@
     "super1": "super1",
     "super2": "super2",
     "names": [
-      "DISC TRAP",
-      "TWIN DISCS",
+      "BRAINSTORM",
+      "MIND SLAM",
       "PORTAL"
     ]
   },
   "gauntlets": {
     "hits": 5,
-    "mult": 1.35,
-    "leftMove": "dspecialLeft"
+    "mult": 1.1,
+    "leftMove": "dspecialLeft",
+    "breakMult": 1.35
   },
   "eureka": {
     "max": 3,

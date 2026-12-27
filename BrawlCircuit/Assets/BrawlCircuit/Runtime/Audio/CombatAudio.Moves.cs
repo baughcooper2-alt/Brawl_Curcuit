@@ -249,7 +249,7 @@ namespace BrawlCircuit.Audio
             if (f.hitlag > 0 || f.charging) to = from; // (held: the rest waits)
             cueAt[f.port] = (f.moveInstance, f.move, Mathf.Max(from, to));
             if (own == null || id == null || to <= from) return;
-            if (own.moves.TryGetValue(id, out var cues) || id.EndsWith("H") && own.moves.TryGetValue(id.Substring(0, id.Length - 1), out cues))
+            if (own.moves.TryGetValue(id, out var cues) || MoveDef.Plain(id) != id && own.moves.TryGetValue(MoveDef.Plain(id), out cues))
                 foreach (var c in cues)
                     if (c.frame > from && c.frame <= to) PlayCue(c, tickInFrame);
             if (own.shots.Count == 0) return;

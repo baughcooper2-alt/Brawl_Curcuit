@@ -171,7 +171,7 @@ namespace BrawlCircuit.Tests
             return null;
         }
 
-        // Down special: 2 seconds' build, then the right gauntlet's on (the next one the left); a punch with one hits 1.35x as hard
+        // Down special: 1 second's build, then the right gauntlet's on (the next one the left); a punch with one hits harder
         // and wears it, the fifth breaking it; shield calls a build off, and the next try goes on from where it got to.
         public static string Gauntlets()
         {
@@ -180,19 +180,19 @@ namespace BrawlCircuit.Tests
             Run(w, 30);
             Drive(w, 1, k => I(0, -1, Btn.Special));
             if (a.move != "dspecial") return "down special isn't the right gauntlet's build (" + a.move + ")";
-            Run(w, 115);
+            Run(w, 44);
             if (a.gauntletR != 0) return "the gauntlet came too soon";
-            Run(w, 12);
-            if (a.gauntletR != 5) return "no right gauntlet after 2 seconds: " + a.gauntletR;
-            Run(w, 60);
+            Run(w, 6);
+            if (a.gauntletR != 5) return "no right gauntlet after 1 second: " + a.gauntletR;
+            Run(w, 30);
             Drive(w, 1, k => I(0, -1, Btn.Special));
             if (a.move != "dspecialLeft") return "the second build isn't the left's (" + a.move + ")";
-            Drive(w, 90, k => k == 80 ? I(0, 0, Btn.Shield) : InputFrame.Neutral);
+            Drive(w, 36, k => k == 30 ? I(0, 0, Btn.Shield) : InputFrame.Neutral);
             if (a.state == FState.SPECIAL) return "shield didn't call the build off";
             if (a.gauntletL != 0) return "a cancelled build still gave a gauntlet";
             Run(w, 20);
             Drive(w, 1, k => I(0, -1, Btn.Special));
-            Run(w, 48);
+            Run(w, 26);
             if (a.gauntletL != 5) return "the build didn't go on from where it was called off (frame " + a.stateFrame + ")";
 
             double Jab(int gauntlet)
@@ -211,55 +211,96 @@ namespace BrawlCircuit.Tests
             }
             double bare = Jab(0), armed = Jab(5);
             if (bare <= 0) return "the jab didn't land";
-            if (Math.Abs(armed / bare - 1.35) > 0.1) return $"gauntlet jab {armed} vs bare {bare}: expected 1.35x";
+            if (armed <= bare) return $"gauntlet jab {armed} no harder than bare {bare}";
             if (Jab(1) < 0) return "the last punch didn't break the gauntlet";
             return null;
         }
 
-        // SUPERS mode: 1 bar is the disc trap (whoever steps on it is stunned 3 s), 2 bars the twin discs (held and lifted),
-        // the full meter his portal; CLASSIC keeps the amplified specials.
-        public static string Supers()
+        // One gauntlet on: one set of moves; both: another. A blow wears them once, however many times it hits; the left's worn first.
+        public static string GauntletSets()
         {
-            var w = World(c => { c.surge = true; c.supers = true; });
+            var def = GameData.Character("darwin");
+            foreach (int on in new[] { 1, 2 })
+                foreach (var name in new[] { "jab1", "ftilt", "utilt", "dtilt", "fsmash", "usmash", "dsmash", "dashAttack", "nair", "fair", "bair", "uair", "dair" })
+                {
+                    var f = World().fighters[0];
+                    f.gauntletR = 5;
+                    if (on == 2) f.gauntletL = 5;
+                    string want = name + "G" + on, got = Actions.Gear(f, name);
+                    if (got != want) return $"with {on} on, {name} is {got}";
+                    if (def.Move(want) == null || def.Move(want).hitboxes.Count == 0) return "no move " + want;
+                }
+            var w = World();
             var a = w.fighters[0];
             var r = w.fighters[1];
             Run(w, 30);
-            Place(r, a.x - a.facing * 60);
-            a.surge = SimWorld.SurgeBar * 1.2;
-            Drive(w, 1, k => I(0, 0, Btn.Amp | Btn.Grab));
-            if (a.move != "super1") return "1 bar didn't play SUPER 1 (" + a.state + " " + a.move + ")";
-            if (w.SurgeBars(a) != 0) return "SUPER 1 didn't spend its bar";
-            Run(w, 110);
-            var disc = w.projectiles.Find(p => p.owner == a.port && p.id == "discTrap" && !p.dead);
-            if (disc == null) return "no disc lying armed";
-            Place(r, disc.x);
-            r.EnterState(FState.IDLE);
-            Run(w, 3);
-            if (r.state != FState.DIZZY) return "stepping on the disc didn't stun them (" + r.state + ")";
-            Run(w, 150);
-            if (r.state != FState.DIZZY) return "the stun ended before 3 seconds";
-            Run(w, 60);
-            if (r.state == FState.DIZZY) return "the stun never ended";
+            a.gauntletR = a.gauntletL = 5;
+            Place(r, a.x + a.facing * 9);
+            double p0 = r.percent;
+            Drive(w, 45, k => k == 0 ? I(0.6 * a.facing, 0, Btn.Attack) : InputFrame.Neutral);
+            if (r.percent <= p0) return "the two-gauntlet forward tilt missed";
+            if (a.gauntletL != 4 || a.gauntletR != 5) return $"one blow wore them to {a.gauntletR} and {a.gauntletL}";
+            return null;
+        }
 
-            var w2 = World(c => { c.surge = true; c.supers = true; });
-            var b = w2.fighters[0];
-            var t = w2.fighters[1];
-            Run(w2, 30);
-            Place(t, b.x - b.facing * 60);
-            b.surge = SimWorld.SurgeBar * 2.1;
-            Drive(w2, 1, k => I(0, 0, Btn.Amp | Btn.Grab));
-            if (b.move != "super2") return "2 bars didn't play SUPER 2 (" + b.move + ")";
-            Run(w2, 130);
-            var d2 = w2.projectiles.Find(p => p.owner == b.port && p.id.StartsWith("discTwin") && !p.dead);
-            if (d2 == null) return "no twin disc lying armed";
-            Place(t, d2.x);
-            t.EnterState(FState.IDLE);
-            double y0 = t.y;
-            Run(w2, 3);
-            if (t.psyHold <= 0) return "the twin disc didn't hold them (" + t.state + ")";
-            Run(w2, 50);
-            if (t.y - y0 < 15) return "the twin disc didn't lift them: " + (t.y - y0);
+        // SUPERS mode: 1 bar is Brainstorm (a cloud over the rival: three strikes), 2 bars Mind Slam (a mark that shuts where they stood,
+        // then the floor), the full meter his portal; CLASSIC keeps the amplified specials.
+        public static string Supers()
+        {
+            double Storm(bool walkOff, out int strikes)
+            {
+                strikes = 0;
+                var w = World(c => { c.surge = true; c.supers = true; });
+                var a = w.fighters[0];
+                var r = w.fighters[1];
+                Run(w, 30);
+                Place(r, a.x + a.facing * 50);
+                a.surge = SimWorld.SurgeBar * 1.2;
+                Drive(w, 1, k => I(0, 0, Btn.Amp | Btn.Grab));
+                if (a.move != "super1" || w.SurgeBars(a) != 0) return -1;
+                double p0 = r.percent;
+                for (int i = 0; i < 190; i++)
+                {
+                    bool struck = false;
+                    foreach (var p in w.projectiles) if (p.id == "stormCloud" && walkOff && SimWorld.StormFirst - p.age is > 0 and < SimWorld.StormWarn || p.id == "stormCloud" && walkOff && p.age > SimWorld.StormFirst && (p.age - SimWorld.StormFirst) % SimWorld.StormEvery > SimWorld.StormEvery - SimWorld.StormWarn) r.x += 2;
+                    Run(w, 1);
+                    foreach (var e in w.events) struck |= e.type == "stormStrike";
+                    if (struck) strikes++;
+                }
+                return r.percent - p0;
+            }
+            double stood = Storm(false, out int n);
+            if (stood < 0) return "1 bar didn't play SUPER 1, or didn't spend its bar";
+            if (n != SimWorld.StormStrikes) return "the storm struck " + n + " times";
+            if (stood < 12) return "standing under the storm did only " + stood;
+            if (Storm(true, out _) > 0.01) return "walking out from under the cloud after its warning didn't save them";
 
+            double Slam(bool leave, out bool carried)
+            {
+                carried = false;
+                var w = World(c => { c.surge = true; c.supers = true; });
+                var b = w.fighters[0];
+                var t = w.fighters[1];
+                Run(w, 30);
+                Place(t, b.x + b.facing * 50);
+                b.surge = SimWorld.SurgeBar * 2.1;
+                Drive(w, 1, k => I(0, 0, Btn.Amp | Btn.Grab));
+                if (b.move != "super2") return -1;
+                double p0 = t.percent;
+                Run(w, 16);
+                if (leave) t.x += 30 * b.facing;
+                for (int i = 0; i < 90; i++)
+                {
+                    Run(w, 1);
+                    carried |= t.psyHold > 0 && Math.Abs(t.x - b.x) < 24 && t.y > b.y + 8;
+                }
+                return t.percent - p0;
+            }
+            double hit = Slam(false, out bool held);
+            if (hit < 0) return "2 bars didn't play SUPER 2";
+            if (!held) return "Mind Slam didn't bring them over to him";
+            if (hit < 18) return "Mind Slam did only " + hit;
+            if (Slam(true, out _) > 0.01) return "stepping out of the mark didn't save them";
             return null;
         }
 
@@ -411,8 +452,9 @@ namespace BrawlCircuit.Tests
             yield return ("darwin: the laser flies ahead; in the air up special vaults him up", LaserAndLevitation);
             yield return ("darwin: the rock volley pops a rock about two heights up, breaking where it lands", RockVolley);
             yield return ("darwin: the thrown banana gun is picked back up, or broken and back 3 s later", BananaGun);
-            yield return ("darwin: gauntlets build in 2 s (kept if stopped), hit 1.35x, break on the fifth punch, shield cancels", Gauntlets);
-            yield return ("darwin: SUPERS mode disc trap stuns 3 s, twin discs hold and lift", Supers);
+            yield return ("darwin: gauntlets build in 1 s (kept if stopped), hit harder, break on the fifth blow, shield cancels", Gauntlets);
+            yield return ("darwin: his own moves with one gauntlet on, others with two, one hit worn a blow", GauntletSets);
+            yield return ("darwin: Brainstorm's cloud strikes three times and can be walked out of; Mind Slam", Supers);
             yield return ("darwin: right trigger + A plays the best super filled, from any press order, for its bars only", SuperButton);
             yield return ("darwin: the portal catches them 5 heights ahead, the lair, then a launch", Portal);
             yield return ("darwin: the neutral air forcefield has a 1 s lockout", NairLockout);

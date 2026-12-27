@@ -1282,7 +1282,9 @@
         "getUpDown": "Darwin_Get_Up_Front",
         "getUpTrip": "Darwin_Get_Up_Trip",
         "thrownUp": "Darwin_Thrown_Up",
-        "lieFaceDown": "Darwin_Lie_Front"
+        "lieFaceDown": "Darwin_Lie_Front",
+        "g1:idle": "Darwin_G1_Idle",
+        "g2:idle": "Darwin_G2_Idle"
       },
       "moves": {
         "jab1": [
@@ -1482,12 +1484,12 @@
           0.2931
         ],
         "super1": [
-          "Darwin_Super_Disc",
-          0.4375
+          "Darwin_Super_Brainstorm",
+          0.4815
         ],
         "super2": [
-          "Darwin_Super_Twin_Discs",
-          0.3194
+          "Darwin_Super_Mind_Slam",
+          0.75
         ],
         "hatPickup": [
           "Darwin_Gun_Pickup",
@@ -1524,6 +1526,122 @@
         "breakerMate": [
           "Darwin_Portal_Cast",
           0.3333
+        ],
+        "jab1G1": [
+          "Darwin_G1_Jab_1",
+          0.2609
+        ],
+        "jab2G1": [
+          "Darwin_G1_Jab_2",
+          0.2222
+        ],
+        "ftiltG1": [
+          "Darwin_G1_Tilt_F",
+          0.2778
+        ],
+        "utiltG1": [
+          "Darwin_G1_Tilt_U",
+          0.2424
+        ],
+        "dtiltG1": [
+          "Darwin_G1_Tilt_D",
+          0.25
+        ],
+        "dashAttackG1": [
+          "Darwin_G1_Dash_Attack",
+          0.2273
+        ],
+        "fsmashG1": [
+          "Darwin_G1_Smash_F",
+          0.2647
+        ],
+        "usmashG1": [
+          "Darwin_G1_Smash_U",
+          0.2586
+        ],
+        "dsmashG1": [
+          "Darwin_G1_Smash_D",
+          0.2321
+        ],
+        "nairG1": [
+          "Darwin_G1_Air_N",
+          0.1667
+        ],
+        "fairG1": [
+          "Darwin_G1_Air_F",
+          0.2727
+        ],
+        "bairG1": [
+          "Darwin_G1_Air_B",
+          0.2632
+        ],
+        "uairG1": [
+          "Darwin_G1_Air_U",
+          0.2222
+        ],
+        "dairG1": [
+          "Darwin_G1_Air_D",
+          0.3125
+        ],
+        "jab1G2": [
+          "Darwin_G2_Jab_1",
+          0.2353
+        ],
+        "jab2G2": [
+          "Darwin_G2_Jab_2",
+          0.2222
+        ],
+        "jab3G2": [
+          "Darwin_G2_Jab_3",
+          0.2286
+        ],
+        "ftiltG2": [
+          "Darwin_G2_Tilt_F",
+          0.2
+        ],
+        "utiltG2": [
+          "Darwin_G2_Tilt_U",
+          0.2333
+        ],
+        "dtiltG2": [
+          "Darwin_G2_Tilt_D",
+          0.1818
+        ],
+        "dashAttackG2": [
+          "Darwin_G2_Dash_Attack",
+          0.2143
+        ],
+        "fsmashG2": [
+          "Darwin_G2_Smash_F",
+          0.2576
+        ],
+        "usmashG2": [
+          "Darwin_G2_Smash_U",
+          0.2143
+        ],
+        "dsmashG2": [
+          "Darwin_G2_Smash_D",
+          0.2414
+        ],
+        "nairG2": [
+          "Darwin_G2_Air_N",
+          0.1842
+        ],
+        "fairG2": [
+          "Darwin_G2_Air_F",
+          0.2727
+        ],
+        "bairG2": [
+          "Darwin_G2_Air_B",
+          0.2368
+        ],
+        "uairG2": [
+          "Darwin_G2_Air_U",
+          0.1667
+        ],
+        "dairG2": [
+          "Darwin_G2_Air_D",
+          0.32
         ]
       }
     },
@@ -1684,15 +1802,15 @@
         ],
         "ftilt": [
           "Koko_Tilt_F",
-          0.3333
+          0.3125
         ],
         "utilt": [
           "Koko_Tilt_U",
-          0.1923
+          0.25
         ],
         "dtilt": [
           "Koko_Tilt_D",
-          0.3333
+          0.3
         ],
         "fsmash": [
           "Koko_Smash_F",
@@ -2037,6 +2155,18 @@
         "hands:burst": [
           "Koko_H_Air_D",
           0.3077
+        ],
+        "dtiltH": [
+          "Koko_H_Tilt_D",
+          0.25
+        ],
+        "swapBlast": [
+          "Koko_Swap_Blast",
+          0.2778
+        ],
+        "swapBlastH": [
+          "Koko_H_Swap_Blast",
+          0.2778
         ]
       }
     },

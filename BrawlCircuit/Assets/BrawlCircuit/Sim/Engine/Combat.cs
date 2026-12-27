@@ -381,13 +381,15 @@ namespace BrawlCircuit.Sim
         static double GauntletMult(SimWorld w, Fighter a, CharacterDef adef, HitSrc src)
         {
             var g = adef.gauntlets;
-            if (g == null || src.projectile || src.throwing || src.victim == null || src.victim.port == a.port || (a.gauntletR <= 0 && a.gauntletL <= 0)) return 1;
+            if (g == null || src.projectile || src.throwing || src.victim == null || src.victim.port == a.port || (a.gauntletR <= 0 && a.gauntletL <= 0 && a.gauntletInst != a.moveInstance)) return 1;
             var m = a.move == src.staleKey ? Actions.MoveOf(a) : null;
             if (m == null || !m.punch) return 1;
-            bool right = a.gauntletR > 0;
+            if (a.gauntletInst == a.moveInstance) return a.gauntletNow; // (an attack that hits twice wears it once)
+            a.gauntletInst = a.moveInstance;
+            bool right = a.gauntletL <= 0; // the left hand's first: with one on, it's always the right's (his one-gauntlet moves)
             int left = right ? --a.gauntletR : --a.gauntletL;
             if (left <= 0) w.events.Add(new SimEvent { type = "gauntletBreak", port = a.port, x = a.x, y = a.y + adef.height * 0.5, id = right ? "right" : "left" });
-            return g.mult;
+            return a.gauntletNow = left <= 0 ? g.breakMult : g.mult;
         }
 
         // Darwin's Galvanized Mind: a gadget or psychic hit he lands (a projectile's, or a special's) is a Eureka stack (at most
@@ -523,6 +525,7 @@ namespace BrawlCircuit.Sim
                 a.stats.attacksLanded++;
             }
             if (a.port != v.port) a.landedAt = w.frame;
+            if (src.projectile && a.port != v.port) w.LoadCannon(a, adef, src.staleKey.Substring(5)); // ("proj:id")
             w.CheckEndo(v);
             // the crewmate keeps the last ability that hit him (attack, projectile, throw, counter...) to replay with his side special
             if (vdef.copiesHits && src.copy != null && a.port != v.port)

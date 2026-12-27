@@ -29,6 +29,7 @@
 # supplied recordings that can't ship; the versions here (hit_punch, hit_kick, swing_strike, shield_guard,
 # launch_blowaway_s / _m / _l) are synthesised like the rest.
 # =============================================================================
+# After running this, run tools/sounds/real/make_real_sounds.py: it lays the real recordings back over the sounds it owns.
 import os, sys, uuid, wave
 import numpy as np
 

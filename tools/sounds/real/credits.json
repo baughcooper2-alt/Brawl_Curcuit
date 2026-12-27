@@ -1,0 +1,695 @@
+{
+ "_about": "The recordings the cuts come from. All are CC0: free to use and sell, no credit owed; kept so anyone can check. They came with the SFX Designer pack (its own seller-made recordings are not used).",
+ "recordings": {
+  "fs103997": {
+   "name": "Wood Hit in Hall.aif",
+   "by": "RutgerMuller",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/RutgerMuller/sounds/103997/"
+  },
+  "fs118797": {
+   "name": "6_Knife_Slash_F.wav",
+   "by": "lmbubec",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/lmbubec/sounds/118797/"
+  },
+  "fs148974": {
+   "name": "Squelch_2.wav",
+   "by": "deleted_user_2104797",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/deleted_user_2104797/sounds/148974/"
+  },
+  "fs222521": {
+   "name": "Cracking Earthquake (cracking soil, cracking stone)",
+   "by": "uagadugu",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/uagadugu/sounds/222521/"
+  },
+  "fs251759": {
+   "name": "BOOMING PUNCHY EXPLOSION - close, big SCHOEPS MK41.wav",
+   "by": "misosound",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/misosound/sounds/251759/"
+  },
+  "fs263595": {
+   "name": "swoosh.wav",
+   "by": "PorkMuncher",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/PorkMuncher/sounds/263595/"
+  },
+  "fs267887": {
+   "name": "Short-Fireball-Woosh.flac",
+   "by": "wjl",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/wjl/sounds/267887/"
+  },
+  "fs316590": {
+   "name": "Water_Paddle_med_003.wav",
+   "by": "EpicWizard",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/EpicWizard/sounds/316590/"
+  },
+  "fs332602": {
+   "name": "Smoke Bomb",
+   "by": "vckhaze",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/vckhaze/sounds/332602/"
+  },
+  "fs344409": {
+   "name": "Three Flesh Impacts.wav",
+   "by": "jawbutch",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/jawbutch/sounds/344409/"
+  },
+  "fs385938": {
+   "name": "S020_Rock_Impact_Mono.wav",
+   "by": "Pól",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/P%C3%B3l/sounds/385938/"
+  },
+  "fs393811": {
+   "name": "Swish Single 4",
+   "by": "deleted_user_6479820",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/deleted_user_6479820/sounds/393811/"
+  },
+  "fs395357": {
+   "name": "Hand 1",
+   "by": "ihitokage",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/ihitokage/sounds/395357/"
+  },
+  "fs422495": {
+   "name": "Swinging staff whoosh (low) 03.wav",
+   "by": "Nightflame",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/Nightflame/sounds/422495/"
+  },
+  "fs422499": {
+   "name": "Swinging staff whoosh (low) 07.wav",
+   "by": "Nightflame",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/Nightflame/sounds/422499/"
+  },
+  "fs433819": {
+   "name": "Slime 14.wav",
+   "by": "Archos",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/Archos/sounds/433819/"
+  },
+  "fs443959": {
+   "name": "chest-stones-shake.wav",
+   "by": "anational",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/anational/sounds/443959/"
+  },
+  "fs448917": {
+   "name": "Chain Rattling",
+   "by": "Kp69606",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/Kp69606/sounds/448917/"
+  },
+  "fs457294": {
+   "name": "Air (or steam) pressure release",
+   "by": "brunoboselli",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/brunoboselli/sounds/457294/"
+  },
+  "fs469608": {
+   "name": "Watersplash",
+   "by": "Sheyvan",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/Sheyvan/sounds/469608/"
+  },
+  "fs485277": {
+   "name": "Wooden Stick Swing 1_2",
+   "by": "Joao_Janz",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/Joao_Janz/sounds/485277/"
+  },
+  "fs494790": {
+   "name": "Jacket/Cloth Rustle 2",
+   "by": "brandondelehoy",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/brandondelehoy/sounds/494790/"
+  },
+  "fs494791": {
+   "name": "Jacket/Cloth Rustle 1",
+   "by": "brandondelehoy",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/brandondelehoy/sounds/494791/"
+  },
+  "fs494795": {
+   "name": "Jacket/Cloth Rustle 5",
+   "by": "brandondelehoy",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/brandondelehoy/sounds/494795/"
+  },
+  "fs494796": {
+   "name": "Jacket/Cloth Rustle 10",
+   "by": "brandondelehoy",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/brandondelehoy/sounds/494796/"
+  },
+  "fs517124": {
+   "name": "Footsteps Stone (11).wav",
+   "by": "Wdomino",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/Wdomino/sounds/517124/"
+  },
+  "fs517136": {
+   "name": "Footsteps Stone (7).wav",
+   "by": "Wdomino",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/Wdomino/sounds/517136/"
+  },
+  "fs519262": {
+   "name": "Fall Impacts",
+   "by": "SeanPorio",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/SeanPorio/sounds/519262/"
+  },
+  "fs521342": {
+   "name": "ZXAudiocraft - Glass - Break 003.wav",
+   "by": "zxaudiocraft",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/zxaudiocraft/sounds/521342/"
+  },
+  "fs532492": {
+   "name": "CO2 Water Jet",
+   "by": "unfa",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/unfa/sounds/532492/"
+  },
+  "fs539972": {
+   "name": "Fire Burst Flash",
+   "by": "Za-Games",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/Za-Games/sounds/539972/"
+  },
+  "fs554564": {
+   "name": "Glass Shatter 2.wav",
+   "by": "Greg_Surr",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/Greg_Surr/sounds/554564/"
+  },
+  "fs559842": {
+   "name": "Firecracker (Corsair 4)",
+   "by": "Walking.With.Microphones",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/Walking.With.Microphones/sounds/559842/"
+  },
+  "fs569745": {
+   "name": "Gravel Stone Dirt Debris Falling Small 1 12",
+   "by": "Sheyvan",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/Sheyvan/sounds/569745/"
+  },
+  "fs572459": {
+   "name": "jump_land.wav",
+   "by": "nhill2003",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/nhill2003/sounds/572459/"
+  },
+  "fs582631": {
+   "name": "Long Crackle 04.wav",
+   "by": "ironcross32",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/ironcross32/sounds/582631/"
+  },
+  "fs587227": {
+   "name": "Water waves crashing into rocks",
+   "by": "chaz.austin",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/chaz.austin/sounds/587227/"
+  },
+  "fs588590": {
+   "name": "Stirring dry snack mix OR \"gravel\"",
+   "by": "thisusernameis",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/thisusernameis/sounds/588590/"
+  },
+  "fs607405": {
+   "name": "Static 2",
+   "by": "colorsCrimsonTears",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/colorsCrimsonTears/sounds/607405/"
+  },
+  "fs611289": {
+   "name": "water swish",
+   "by": "miacx",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/miacx/sounds/611289/"
+  },
+  "fs614062": {
+   "name": "Heavy Metal Impact",
+   "by": "magnuswaker",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/magnuswaker/sounds/614062/"
+  },
+  "fs614064": {
+   "name": "Bodyfall",
+   "by": "magnuswaker",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/magnuswaker/sounds/614064/"
+  },
+  "fs619424": {
+   "name": "Quinn_Gayle_005_waves_.wav",
+   "by": "quinngayle",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/quinngayle/sounds/619424/"
+  },
+  "fs624163": {
+   "name": "ice_cracking_01.flac",
+   "by": "wwstudioswastaken",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/wwstudioswastaken/sounds/624163/"
+  },
+  "fs646661": {
+   "name": "Landing On The Ground [1]",
+   "by": "SoundDesignForYou",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/SoundDesignForYou/sounds/646661/"
+  },
+  "fs646662": {
+   "name": "Landing On The Ground [7]",
+   "by": "SoundDesignForYou",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/SoundDesignForYou/sounds/646662/"
+  },
+  "fs649977": {
+   "name": "Squelching SFX [3]",
+   "by": "SoundDesignForYou",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/SoundDesignForYou/sounds/649977/"
+  },
+  "fs659460": {
+   "name": "Kick Drum or Punch - car door slam.wav",
+   "by": "diogorusso",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/diogorusso/sounds/659460/"
+  },
+  "fs676380": {
+   "name": "Văng Nước - Lớn Tiếng - Đơn Kênh",
+   "by": "SieuAmThanh",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/SieuAmThanh/sounds/676380/"
+  },
+  "fs691985": {
+   "name": "Bag of rubble impact",
+   "by": "Sadiquecat",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/Sadiquecat/sounds/691985/"
+  },
+  "fs702672": {
+   "name": "Remington 870",
+   "by": "areniporgen",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/areniporgen/sounds/702672/"
+  },
+  "fs707648": {
+   "name": "Electric bug racket buzz",
+   "by": "Sadiquecat",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/Sadiquecat/sounds/707648/"
+  },
+  "fs711657": {
+   "name": "Stone crash",
+   "by": "discofield",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/discofield/sounds/711657/"
+  },
+  "fs714257": {
+   "name": "Puff of Smoke",
+   "by": "qubodup",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/qubodup/sounds/714257/"
+  },
+  "fs718749": {
+   "name": "Metal Shovel Impact SFX (leading woosh)2",
+   "by": "Sadiquecat",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/Sadiquecat/sounds/718749/"
+  },
+  "fs734669": {
+   "name": "Stone - Throwing pebbles",
+   "by": "Vrymaa",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/Vrymaa/sounds/734669/"
+  },
+  "fs740246": {
+   "name": "Servo 8",
+   "by": "JoontheFloof",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/JoontheFloof/sounds/740246/"
+  },
+  "fs764657": {
+   "name": "ice cracking",
+   "by": "getwecked",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/getwecked/sounds/764657/"
+  },
+  "fs770176": {
+   "name": "\"Kamen Rider\" style smack punch impact",
+   "by": "G40X",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/G40X/sounds/770176/"
+  },
+  "fs779805": {
+   "name": "Meaty Damage Impact",
+   "by": "modusmogulus",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/modusmogulus/sounds/779805/"
+  },
+  "fs784155": {
+   "name": "Metal Plate Hit 4",
+   "by": "loganzsound",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/loganzsound/sounds/784155/"
+  },
+  "fs788532": {
+   "name": "Sword Unsheathe",
+   "by": "SecureSubset",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/SecureSubset/sounds/788532/"
+  },
+  "fs815762": {
+   "name": "Metal hits (high)",
+   "by": "xkeril",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/xkeril/sounds/815762/"
+  },
+  "fs815763": {
+   "name": "Sword hit (low metal)",
+   "by": "xkeril",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/xkeril/sounds/815763/"
+  },
+  "fs844390": {
+   "name": "Cloth flaps",
+   "by": "Maraboop",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/Maraboop/sounds/844390/"
+  },
+  "fs848312": {
+   "name": "Glass Smash",
+   "by": "dwswords",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/dwswords/sounds/848312/"
+  },
+  "fs855286": {
+   "name": "Swooshes, swish, small, variations, stick, woosh, swing, weapon",
+   "by": "Oldome",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://freesound.org/people/Oldome/sounds/855286/"
+  },
+  "impact_footstep_concrete_000": {
+   "name": "footstep_concrete_000",
+   "by": "Kenney",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://kenney.nl/assets/impact-sounds"
+  },
+  "impact_footstep_concrete_001": {
+   "name": "footstep_concrete_001",
+   "by": "Kenney",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://kenney.nl/assets/impact-sounds"
+  },
+  "impact_footstep_concrete_002": {
+   "name": "footstep_concrete_002",
+   "by": "Kenney",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://kenney.nl/assets/impact-sounds"
+  },
+  "impact_footstep_grass_000": {
+   "name": "footstep_grass_000",
+   "by": "Kenney",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://kenney.nl/assets/impact-sounds"
+  },
+  "impact_footstep_grass_001": {
+   "name": "footstep_grass_001",
+   "by": "Kenney",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://kenney.nl/assets/impact-sounds"
+  },
+  "impact_footstep_grass_002": {
+   "name": "footstep_grass_002",
+   "by": "Kenney",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://kenney.nl/assets/impact-sounds"
+  },
+  "impact_footstep_grass_003": {
+   "name": "footstep_grass_003",
+   "by": "Kenney",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://kenney.nl/assets/impact-sounds"
+  },
+  "impact_footstep_grass_004": {
+   "name": "footstep_grass_004",
+   "by": "Kenney",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://kenney.nl/assets/impact-sounds"
+  },
+  "impact_impactMetal_heavy_000": {
+   "name": "impactMetal_heavy_000",
+   "by": "Kenney",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://kenney.nl/assets/impact-sounds"
+  },
+  "impact_impactMetal_medium_000": {
+   "name": "impactMetal_medium_000",
+   "by": "Kenney",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://kenney.nl/assets/impact-sounds"
+  },
+  "impact_impactMetal_medium_001": {
+   "name": "impactMetal_medium_001",
+   "by": "Kenney",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://kenney.nl/assets/impact-sounds"
+  },
+  "impact_impactMetal_medium_003": {
+   "name": "impactMetal_medium_003",
+   "by": "Kenney",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://kenney.nl/assets/impact-sounds"
+  },
+  "impact_impactMining_000": {
+   "name": "impactMining_000",
+   "by": "Kenney",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://kenney.nl/assets/impact-sounds"
+  },
+  "impact_impactMining_001": {
+   "name": "impactMining_001",
+   "by": "Kenney",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://kenney.nl/assets/impact-sounds"
+  },
+  "impact_impactPlank_medium_001": {
+   "name": "impactPlank_medium_001",
+   "by": "Kenney",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://kenney.nl/assets/impact-sounds"
+  },
+  "impact_impactPlank_medium_003": {
+   "name": "impactPlank_medium_003",
+   "by": "Kenney",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://kenney.nl/assets/impact-sounds"
+  },
+  "impact_impactPlank_medium_004": {
+   "name": "impactPlank_medium_004",
+   "by": "Kenney",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://kenney.nl/assets/impact-sounds"
+  },
+  "impact_impactPunch_heavy_000": {
+   "name": "impactPunch_heavy_000",
+   "by": "Kenney",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://kenney.nl/assets/impact-sounds"
+  },
+  "impact_impactPunch_heavy_002": {
+   "name": "impactPunch_heavy_002",
+   "by": "Kenney",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://kenney.nl/assets/impact-sounds"
+  },
+  "impact_impactSoft_heavy_000": {
+   "name": "impactSoft_heavy_000",
+   "by": "Kenney",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://kenney.nl/assets/impact-sounds"
+  },
+  "impact_impactTin_medium_000": {
+   "name": "impactTin_medium_000",
+   "by": "Kenney",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://kenney.nl/assets/impact-sounds"
+  },
+  "impact_impactTin_medium_001": {
+   "name": "impactTin_medium_001",
+   "by": "Kenney",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://kenney.nl/assets/impact-sounds"
+  },
+  "impact_impactTin_medium_003": {
+   "name": "impactTin_medium_003",
+   "by": "Kenney",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://kenney.nl/assets/impact-sounds"
+  },
+  "rpg_bookClose": {
+   "name": "bookClose",
+   "by": "Kenney",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://kenney.nl/assets/rpg-audio"
+  },
+  "rpg_bookFlip1": {
+   "name": "bookFlip1",
+   "by": "Kenney",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://kenney.nl/assets/rpg-audio"
+  },
+  "rpg_bookFlip2": {
+   "name": "bookFlip2",
+   "by": "Kenney",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://kenney.nl/assets/rpg-audio"
+  },
+  "rpg_bookFlip3": {
+   "name": "bookFlip3",
+   "by": "Kenney",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://kenney.nl/assets/rpg-audio"
+  },
+  "rpg_chop": {
+   "name": "chop",
+   "by": "Kenney",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://kenney.nl/assets/rpg-audio"
+  },
+  "rpg_cloth1": {
+   "name": "cloth1",
+   "by": "Kenney",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://kenney.nl/assets/rpg-audio"
+  },
+  "rpg_cloth2": {
+   "name": "cloth2",
+   "by": "Kenney",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://kenney.nl/assets/rpg-audio"
+  },
+  "rpg_cloth4": {
+   "name": "cloth4",
+   "by": "Kenney",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://kenney.nl/assets/rpg-audio"
+  },
+  "rpg_doorClose_4": {
+   "name": "doorClose_4",
+   "by": "Kenney",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://kenney.nl/assets/rpg-audio"
+  },
+  "rpg_dropLeather": {
+   "name": "dropLeather",
+   "by": "Kenney",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://kenney.nl/assets/rpg-audio"
+  },
+  "rpg_footstep00": {
+   "name": "footstep00",
+   "by": "Kenney",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://kenney.nl/assets/rpg-audio"
+  },
+  "rpg_footstep02": {
+   "name": "footstep02",
+   "by": "Kenney",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://kenney.nl/assets/rpg-audio"
+  },
+  "rpg_footstep05": {
+   "name": "footstep05",
+   "by": "Kenney",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://kenney.nl/assets/rpg-audio"
+  },
+  "rpg_footstep08": {
+   "name": "footstep08",
+   "by": "Kenney",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://kenney.nl/assets/rpg-audio"
+  },
+  "rpg_footstep09": {
+   "name": "footstep09",
+   "by": "Kenney",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://kenney.nl/assets/rpg-audio"
+  },
+  "rpg_knifeSlice": {
+   "name": "knifeSlice",
+   "by": "Kenney",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://kenney.nl/assets/rpg-audio"
+  },
+  "rpg_knifeSlice2": {
+   "name": "knifeSlice2",
+   "by": "Kenney",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://kenney.nl/assets/rpg-audio"
+  },
+  "rpg_metalClick": {
+   "name": "metalClick",
+   "by": "Kenney",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://kenney.nl/assets/rpg-audio"
+  },
+  "rpg_metalLatch": {
+   "name": "metalLatch",
+   "by": "Kenney",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://kenney.nl/assets/rpg-audio"
+  },
+  "rpg_metalPot3": {
+   "name": "metalPot3",
+   "by": "Kenney",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://kenney.nl/assets/rpg-audio"
+  },
+  "sci_explosionCrunch_000": {
+   "name": "explosionCrunch_000",
+   "by": "Kenney",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://kenney.nl/assets/sci-fi-sounds"
+  },
+  "sci_explosionCrunch_001": {
+   "name": "explosionCrunch_001",
+   "by": "Kenney",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://kenney.nl/assets/sci-fi-sounds"
+  },
+  "sci_explosionCrunch_003": {
+   "name": "explosionCrunch_003",
+   "by": "Kenney",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://kenney.nl/assets/sci-fi-sounds"
+  },
+  "sci_lowFrequency_explosion_000": {
+   "name": "lowFrequency_explosion_000",
+   "by": "Kenney",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://kenney.nl/assets/sci-fi-sounds"
+  },
+  "sci_lowFrequency_explosion_001": {
+   "name": "lowFrequency_explosion_001",
+   "by": "Kenney",
+   "licence": "CC0 1.0 (public domain)",
+   "url": "https://kenney.nl/assets/sci-fi-sounds"
+  }
+ }
+}

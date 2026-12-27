@@ -16,6 +16,7 @@
 #   python3 tools/sounds/make_move_sounds.py [folder or folder/name ...]    (none: everything)
 # What plays when: StreamingAssets/data/sounds.json (CombatAudio.Moves.cs reads it).
 # =============================================================================
+# After running this, run tools/sounds/real/make_real_sounds.py: it lays the real recordings back over the sounds it owns.
 import os, sys, uuid, wave
 import numpy as np
 import make_combat_sounds as C

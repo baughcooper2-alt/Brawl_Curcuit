@@ -772,7 +772,7 @@ namespace BrawlCircuit.GameInput
             if (KeyDown(kb, L.jump, tap)) b |= Btn.Jump;
             if (KeyDown(kb, L.shield, tap)) b |= Btn.Shield;
             if (KeyDown(kb, L.grab, tap)) b |= Btn.Grab;
-            if (KeyDown(kb, L.amp, tap)) b |= Btn.Amp | Btn.Grab; // (as both bumpers: a grab too, unless the meter takes it)
+            if (KeyDown(kb, L.amp, tap)) b |= Btn.Amp | Btn.Super | Btn.Grab; // (as both bumpers and the trigger + A: a grab too, unless the meter takes it)
             return InputFrame.Make(x, y, cx, cy, b);
         }
 

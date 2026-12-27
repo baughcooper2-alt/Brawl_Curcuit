@@ -73,7 +73,7 @@ namespace BrawlCircuit
             if (Row("SURGE METER", OnOff(r.surge), "Fills as you land hits, and pays for power moves.", true, r.surge ? 1 : 0) != 0) r.surge = !r.surge;
             r.surgeSpeed = Step(r.surgeSpeed, Row("SURGE SPEED", MatchRules.SurgeSpeedNames[r.surgeSpeed], "How fast the Surge Meter fills.", r.surge), 0, MatchRules.SurgeSpeedNames.Length - 1, true);
             r.meterMode = Step(r.meterMode, Row("METER MODE", MatchRules.MeterModeNames[r.meterMode],
-                r.Supers ? "Right trigger + A plays the best super you have filled." : "Spend the meter on stronger specials, combo breaks and the Circuit Breaker.", r.surge), 0, MatchRules.MeterModeNames.Length - 1, true);
+                r.Supers ? "Right trigger + A plays the best super you have filled." : "Right trigger + A plays supers. Both bumpers make a special stronger.", r.surge), 0, MatchRules.MeterModeNames.Length - 1, true);
             r.launchTenths = Step(r.launchTenths, Row("LAUNCH RATE", r.LaunchRate.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + "x", "How far hits send fighters flying. Higher means earlier KOs."), MatchRules.MinLaunch, MatchRules.MaxLaunch, true);
             if (Row("HAZARDS", OnOff(r.hazards), "Every so often the stage strikes. A warning always comes first.", true, r.hazards ? 1 : 0) != 0) r.hazards = !r.hazards;
             r.items = Step(r.items, Row("ITEMS", MatchRules.ItemNames[r.items], "Things drop in to eat, wear or throw."), 0, MatchRules.ItemNames.Length - 1, true);

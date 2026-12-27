@@ -291,7 +291,7 @@ namespace BrawlCircuit
                 keys.Add(ActionKey(b, ActionId.Special));
                 Big(s.name, s.note, 0);
             }
-            if (game.world.surge && game.world.supers && def.supers?.names != null)
+            if (game.world.surge && def.supers?.names != null)
                 for (int i = 0; i < 3 && i < sheet.supers.Count; i++)
                 {
                     keys.Clear();

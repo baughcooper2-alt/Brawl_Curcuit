@@ -161,7 +161,7 @@ namespace BrawlCircuit
             y += 42;
             hover = RuleRow(new Rect(x, y, rw, 38), "METER MODE", MatchRules.MeterModeNames[rules.meterMode], rules.surge,
                             (d, wrap) => rules.meterMode = Step(rules.meterMode, d, 0, MatchRules.MeterModeNames.Length - 1, wrap),
-                            "What the Surge Meter's bars buy.\nCLASSIC (both bumpers): 1 bar amplifies a special, full is the CIRCUIT BREAKER or a combo break.\nSUPERS (right trigger + A): 1 bar is SUPER 1, 2 bars SUPER 2, full the ULTIMATE.") ?? hover;
+                            "What the Surge Meter's bars buy.\nRight trigger + A always plays a super: 1 bar is SUPER 1, 2 bars SUPER 2, full the ULTIMATE.\nCLASSIC adds the bumpers: 1 bar amplifies a special, full is the ULTIMATE or a combo break.") ?? hover;
             y += 42;
             hover = RuleRow(new Rect(x, y, rw, 38), "LAUNCH RATE", rules.LaunchRate.ToString("0.0") + "x", true,
                             (d, wrap) => rules.launchTenths = Step(rules.launchTenths, d, MatchRules.MinLaunch, MatchRules.MaxLaunch, wrap),

@@ -12,7 +12,7 @@
 // they're free to act out of, 1 bar plays their SUPER 1, 2 bars their SUPER 2 and the full meter their Circuit Breaker (the
 // ULTIMATE): always the best one that's filled, whichever way the stick is held, and only the bars it costs.
 // The break out of a combo still works; there are no amplified specials.
-// The right trigger + A (Btn.Super) plays the same supers (CLASSIC: the Circuit Breaker), and only them. The trigger is also the
+// The right trigger + A (Btn.Super) plays the same supers, in either METER MODE, and only them. The trigger is also the
 // shield and A also an attack, so it works from a shield and out of the first frames of the dodge or attack that whichever
 // was pressed first began.
 // Both bumpers also press grab (the first of them down a frame early starts one): a press that spends the meter eats it.
@@ -50,15 +50,8 @@ namespace BrawlCircuit.Sim
                 return;
             }
 
-            var sup = w.supers ? def.supers : null;
-            if (sup != null)
-            {
-                if (Ready(f, one, sup)) Super(w, f, def, sup, bars);
-                return;
-            }
-
-            // 1 bar, held: an amplified special that breaks the grab (Darwin's Total Recall)
-            if (both && f.state == FState.GRABBED && f.grabPartner >= 0 && bars >= 1 && def.Move("dspecialAmp") is MoveDef br && br.breaksGrab)
+            // CLASSIC, 1 bar, held: an amplified special that breaks the grab (Darwin's Total Recall)
+            if (!w.supers && both && f.state == FState.GRABBED && f.grabPartner >= 0 && bars >= 1 && def.Move("dspecialAmp") is MoveDef br && br.breaksGrab)
             {
                 Spent(f);
                 w.SpendBars(f, 1);
@@ -68,8 +61,8 @@ namespace BrawlCircuit.Sim
                 return;
             }
 
-            // 1 bar: amplify the special just started
-            if (both && f.state == FState.SPECIAL && f.move != null && f.stateFrame <= Mech.AMP_WINDOW && bars >= 1)
+            // CLASSIC, 1 bar: amplify the special just started
+            if (!w.supers && both && f.state == FState.SPECIAL && f.move != null && f.stateFrame <= Mech.AMP_WINDOW && bars >= 1)
             {
                 string amp = AmpOf(def, f.move);
                 if (amp != null && def.Move(amp) != null)
@@ -84,6 +77,14 @@ namespace BrawlCircuit.Sim
                     w.events.Add(new SimEvent { type = "amplify", port = f.port, x = f.x, y = f.y + def.height * 0.5, id = amp });
                     return;
                 }
+            }
+
+            // the best super the bars buy (the trigger + A, in CLASSIC too)
+            var sup = w.supers || one ? def.supers : null;
+            if (sup != null)
+            {
+                if (Ready(f, one, sup)) Super(w, f, def, sup, bars);
+                return;
             }
 
             // all of them: the Circuit Breaker

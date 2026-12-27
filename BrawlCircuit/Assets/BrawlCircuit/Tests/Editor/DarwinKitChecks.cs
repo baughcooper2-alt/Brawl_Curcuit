@@ -304,6 +304,36 @@ namespace BrawlCircuit.Tests
             return null;
         }
 
+        // Every fighter, in either METER MODE: the trigger + A, and the keyboard's meter key, play what the bars buy.
+        public static string SuperEveryone()
+        {
+            foreach (var id in GameData.CharacterOrder)
+            {
+                var def = GameData.Character(id);
+                if (def.supers == null) return id + " has no supers";
+                foreach (bool supers in new[] { true, false })
+                    foreach (int press in new[] { Btn.Shield | Btn.Attack | Btn.Super, Btn.Amp | Btn.Super | Btn.Grab })
+                        foreach (var (bars, want) in new[] { (1.2, def.supers.super1), (2.2, def.supers.super2), (3.0, def.breaker.move) })
+                        {
+                            var cfg = new WorldConfig { stageId = "finalline", seed = 7, stocks = 3, skipCountdown = true, surge = true, supers = supers };
+                            cfg.players.Add(new PlayerConfig { charId = id });
+                            cfg.players.Add(new PlayerConfig { charId = id == "darwin" ? "kaiser" : "darwin" });
+                            var w = SimWorld.Create(cfg);
+                            var a = w.fighters[0];
+                            Run(w, 30);
+                            a.surge = SimWorld.SurgeBar * bars;
+                            bool did = false;
+                            for (int i = 0; i < 14 && !did; i++)
+                            {
+                                w.Step(new[] { i > 0 && i < 7 ? InputFrame.Make(0, 0, 0, 0, press) : InputFrame.Neutral, InputFrame.Neutral });
+                                did = a.move == want && a.state == FState.SPECIAL;
+                            }
+                            if (!did) return id + (supers ? ", SUPERS" : ", CLASSIC") + ", " + bars + " bars, buttons " + press + ": " + a.move + " (" + a.state + ") instead of " + want;
+                        }
+            }
+            return null;
+        }
+
         // The right trigger + A (Btn.Super, with the shield and attack those two also are): the best super filled, whichever way
         // the stick is and whichever button came first, and only its bars; no bars: nothing spent; never out of a hit.
         public static string SuperButton()
@@ -455,6 +485,7 @@ namespace BrawlCircuit.Tests
             yield return ("darwin: gauntlets build in 1 s (kept if stopped), hit harder, break on the fifth blow, shield cancels", Gauntlets);
             yield return ("darwin: his own moves with one gauntlet on, others with two, one hit worn a blow", GauntletSets);
             yield return ("darwin: Brainstorm's cloud strikes three times and can be walked out of; Mind Slam", Supers);
+            yield return ("every fighter: right trigger + A, or the keyboard's meter key, plays the super the bars buy, in either meter mode", SuperEveryone);
             yield return ("darwin: right trigger + A plays the best super filled, from any press order, for its bars only", SuperButton);
             yield return ("darwin: the portal catches them 5 heights ahead, the lair, then a launch", Portal);
             yield return ("darwin: the neutral air forcefield has a 1 s lockout", NairLockout);

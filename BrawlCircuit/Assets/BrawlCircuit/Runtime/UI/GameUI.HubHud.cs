@@ -301,7 +301,7 @@ namespace BrawlCircuit
 
         static List<string> SuperNames(Fighter owner, SimWorld world)
         {
-            var n = world.supers ? GameData.Character(owner)?.supers?.names : null;
+            var n = world.surge ? GameData.Character(owner)?.supers?.names : null; // (either METER MODE: the trigger + A buys them in both)
             return n != null && n.Length >= (int)Mech.SURGE_BARS ? new List<string>(n) : null;
         }
 

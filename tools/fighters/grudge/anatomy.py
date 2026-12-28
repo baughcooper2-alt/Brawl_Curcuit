@@ -60,6 +60,31 @@ JAR_K = 1.32                             # (and how much bigger the finished one
 MIRROR = A(-1, 1, 1)
 
 
+HAND_K = 0.90                            # the finished hands are the sculpted ones this much bigger, about the wrist
+
+
+def _hand(p):
+    """(places in left-hand numbers, the way each side mirrors, how much of the hand's own size each takes: 0 up the arm, 1 past the wrist)"""
+    p = np.asarray(p, float)
+    side = np.where(p[..., :1] < 0, MIRROR, 1.0)
+    d = p * side - WRIST
+    t = np.clip((d @ ARM + 0.010) / 0.032, 0, 1)
+    return d, side, (t * t * (3 - 2 * t) * (np.abs(p[..., 0]) > 0.27))[..., None]     # (her legs are past the wrist too, but nearer her middle)
+
+
+def on_hand(p):
+    d, side, k = _hand(p)
+    return np.asarray(p, float) + (HAND_K - 1) * k * d * side
+
+
+def off_hand(p):
+    q = p = np.asarray(p, float)
+    for _ in range(12):
+        _, side, k = _hand(q)
+        q = (WRIST + (p * side - WRIST) / (1 + (HAND_K - 1) * k)) * side
+    return q
+
+
 def on_jar(p):
     return JAR + (np.asarray(p, float) - JAR) * JAR_K
 
@@ -93,13 +118,15 @@ def bones():
         P('upperarm', 'shoulder', SHOULDER, ELBOW)
         P('lowerarm', 'upperarm', ELBOW, WRIST)
         P('hand', 'lowerarm', WRIST, WRIST + ARM * 0.07)
-        P('handslot', 'hand', WRIST + ARM * 0.085 + PALM * 0.044, WRIST + ARM * 0.085 + PALM * 0.044 + FWD * 0.05)
+        slot = on_hand(WRIST + ARM * 0.085 + PALM * 0.044)
+        P('handslot', 'hand', slot, slot + FWD * 0.05)
         for f in FINGERS:
-            k, j, t = finger(f)
+            k, j, t = on_hand(finger(f))
             P(f + '1', 'hand', k, j)
             P(f + '2', f + '1', j, t)
-        P('thumb1', 'hand', THUMB[0], THUMB[1])
-        P('thumb2', 'thumb1', THUMB[1], THUMB[2])
+        th = on_hand(THUMB)
+        P('thumb1', 'hand', th[0], th[1])
+        P('thumb2', 'thumb1', th[1], th[2])
         P('upperleg', 'hips', HIP, KNEE)
         P('lowerleg', 'upperleg', KNEE, ANKLE)
         P('foot', 'lowerleg', ANKLE, BALL)

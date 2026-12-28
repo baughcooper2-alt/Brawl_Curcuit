@@ -78,5 +78,13 @@
     "super1": { "min": 8, "max": 24, "at": 13, "per": 0, "dmg": 18, "kb": 159 },
     "super2": { "min": 8, "max": 24, "at": 14, "dmg": 13, "kb": 120 },
     "breaker": { "min": 8, "max": 300, "at": 30, "dmg": 40 }
+  },
+  "cairn": {
+    "nspecial": { "use": "setup" },
+    "sspecial": { "min": 12, "max": 76, "at": 26, "per": 0.4, "dmg": 18, "kb": 105 },
+    "uspecial": { "min": 8, "max": 12, "at": 15, "per": 0, "dmg": 10, "kb": 102, "air": 1 },
+    "dspecial": { "min": 8, "max": 44, "at": 27, "per": 0.25, "dmg": 18, "kb": 73 },
+    "super2": { "use": "setup" },
+    "breaker": { "min": 8, "max": 160, "at": 30, "dmg": 40 }
   }
 }

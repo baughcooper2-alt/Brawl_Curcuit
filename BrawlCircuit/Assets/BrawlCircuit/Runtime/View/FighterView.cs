@@ -2489,6 +2489,7 @@ namespace BrawlCircuit.View
                 if (f.state == FState.LEDGE_GETUP) return State("land", false, 1 - Mathf.Min(1, fr / 20f));
                 return State("idle", true, time);
             }
+            if (CairnSel(f, fr, out var his)) return his; // (his back turning in his Circuit Breaker, a knock on his shell: FighterView.Cairn.cs)
             return MoveSel(f.move, m, f.facing, fr);
         }
 
@@ -2941,6 +2942,7 @@ namespace BrawlCircuit.View
                 emission += new Color(0.36f, 0.16f, 0.62f) * (0.10f + 0.30f * n * n) + (cut > 0.74f ? new Color(0.30f, 0.55f, 0.75f) * (0.6f * Mathf.Repeat(time * 17, 1)) : Color.black);
             }
             UpdateFinnGlow(f, time, dtFrames); // Finn's gills and spots (FighterView.Finn.cs)
+            emission += CairnGlow(f, time); // Full Plating (FighterView.Cairn.cs)
             emission += SurgeGlow(f, time); // a full Surge Meter: the colours (FighterView.Surge.cs)
             foreach (var m in mats)
             {
@@ -3264,6 +3266,7 @@ namespace BrawlCircuit.View
             LightClaws(f, time, dtFrames); // (Grudge's tiers: FighterView.Grudge.cs)
             WearGoggles(f, dtFrames); // (Kaiser in recon: FighterView.Recon.cs)
             ScourgeLook(f, time, dtFrames); // (his anchor's glow, his camouflage: FighterView.Scourge.cs)
+            CairnLook(f, dtFrames); // (his crystals, as tall as his bar is full: FighterView.Cairn.cs)
 
             if (limbs.Count > 0 && (curClip == null || sel.key.StartsWith("move")))
             {

@@ -104,7 +104,8 @@ namespace BrawlCircuit.Sim
                     else if (!place && (you.state == FState.LEDGE_HANG || you.grounded && you.IsActive)) Add(1);
                     break;
                 case "super":
-                    if (you.IsActive && you.surge < Bar) you.surge = Bar;
+                    double bar = Bar * (GameData.Character(you).supers?.super1 == null ? 2 : 1); // (Cairn's cheapest takes two)
+                    if (you.IsActive && you.surge < bar) you.surge = bar;
                     if (Saw(w, "super", 0) || Saw(w, "breaker", 0)) Add(1);
                     break;
                 case "ko":

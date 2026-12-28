@@ -164,6 +164,7 @@ def head(p, n):
 
 
 def body(p, n):
+    p = off_hand(p)
     ax = np.abs(p[:, 0])
     q = p * np.where(p[:, :1] < 0, A(-1, 1, 1), 1.0)
     st, cl, wd = fur(p)
@@ -260,6 +261,7 @@ def hair(p, n):
 
 def claw(p, n):
     """Pearl over the back, pink up the inside, coral at the tip."""
+    p = off_hand(p)
     best, T, O = np.full(len(p), 9.0), np.zeros(len(p)), np.zeros(len(p))
     for bone, sg, pts, r, back in sculpt.CLAWS:
         s0 = p[:, 0] * sg > 0
@@ -435,7 +437,7 @@ def flat(c, var=0.16, rough=0.6, metal=0.0, scale=45, bump=0.0006, scratch=0.0):
 def tuft(on):
     """Loose locks of the coat: dark at the root, catching plum and light toward the point (on: the skin they grow from)."""
     def fn(p, n):
-        q = off_head(p) if on == 'head' else p
+        q = off_head(p) if on == 'head' else off_hand(p)
         st, cl, _ = fur(q)
         c = coat(q, n, st, cl)
         k = smooth(0.35, 0.85, cl * 0.5 + 0.5 * noise(q * 40, 91))

@@ -411,6 +411,55 @@
     "FOUNTAIN",
     "BELLY FLOP"
    ]
+  },
+  {
+   "id": "cairn",
+   "specials": [
+    {
+     "input": "n",
+     "name": "GEODE",
+     "note": "Hold: safe in his shell, and the crystal grows faster"
+    },
+    {
+     "input": "s",
+     "name": "SHARD SHOT",
+     "note": "Hold to rip off a bigger piece"
+    },
+    {
+     "input": "u",
+     "name": "BOOSTER",
+     "note": "More crystal, more height"
+    },
+    {
+     "input": "d",
+     "name": "BEDROCK SLAM",
+     "note": "Goes through shields and buries"
+    }
+   ],
+   "supers": [
+    "",
+    "Small hits can't move him for 6 seconds",
+    "His back is a crystal cannon you turn"
+   ],
+   "names": [
+    "HOOKS, BACKHANDS, HEADBUTT",
+    "SHELL CRASH",
+    "LONG PUNCH",
+    "SKY PUNCH",
+    "ANKLE SWEEP",
+    "CRYSTAL KNUCKLE",
+    "PISTONS",
+    "SHELL DROP",
+    "SHELL SPIN",
+    "BRACE BACKHAND",
+    "SHELL BUMP",
+    "SCISSOR SWIPE",
+    "STOMP",
+    "UPPERCUT",
+    "SPINE SLAM",
+    "COLLAR LIFT",
+    "LEAPING SLAM"
+   ]
   }
  ]
 }

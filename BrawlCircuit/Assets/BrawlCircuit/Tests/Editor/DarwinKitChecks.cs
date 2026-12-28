@@ -364,6 +364,7 @@ namespace BrawlCircuit.Tests
                     foreach (int press in new[] { Btn.Shield | Btn.Attack | Btn.Super, Btn.Amp | Btn.Super | Btn.Grab })
                         foreach (var (bars, want) in new[] { (1.2, def.supers.super1), (2.2, def.supers.super2), (3.0, def.breaker.move) })
                         {
+                            if (string.IsNullOrEmpty(want)) continue; // (Cairn: no first super, by design)
                             var cfg = new WorldConfig { stageId = "finalline", seed = 7, stocks = 3, skipCountdown = true, surge = true, supers = supers };
                             cfg.players.Add(new PlayerConfig { charId = id });
                             cfg.players.Add(new PlayerConfig { charId = id == "darwin" ? "kaiser" : "darwin" });

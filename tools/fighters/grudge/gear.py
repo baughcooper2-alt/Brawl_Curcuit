@@ -64,4 +64,4 @@ def swing(trail, ks, pit, yaw, up, cp, air):
 def on_floor(P):
     """The points that keep her out of the floor: all of her but the claws of her hands (they dig in)."""
     u = (np.abs(P[:, :1]) * A(1, 0, 0) + P * A(0, 1, 1) - WRIST) @ ARM
-    return ~((np.abs(P[:, 0]) > 0.33) & (u > 0.185))
+    return ~((np.abs(P[:, 0]) > 0.33) & (u > 0.185 * HAND_K))

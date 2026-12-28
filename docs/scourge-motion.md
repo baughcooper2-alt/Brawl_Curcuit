@@ -39,7 +39,7 @@ On movement, from his moveset document. Home: the anchor is in his hand. Away: i
 - Rhythm: a sea swell. Slow gather, heavy drop. He holds at the top and rushes the way down.
 - Weight: sinks deep on the anchor side, shallow on the other. Takes longest of anyone to stop.
 - Resting line: the key art's. Feet planted wide, spine leaning back, head pushed forward, chest turned to the enemy, anchor's point on the floor.
-- What trails, stiffest first: anchor, cuffs, coat skirt, face tendrils, sash, feathers. All of it is simulated (`kit/loose.py`, and the anchor's weight in `gear.py`).
+- What trails, stiffest first: feathers (they hardly sway), anchor, cuffs, coat skirt, face tendrils, sash. All of it is simulated (`kit/loose.py`, and the anchor's weight in `gear.py`).
 - Signature habit: the anchor arrives first or last, never with him. It tows him into a jump, drags him down from it, lands before his boots do, and overruns him when he stops.
 - Would never: bounce on his toes, scurry, flail, look at the floor, flip.
 
@@ -148,3 +148,6 @@ crawling Away, and never otherwise. "dev" marks what the document says; the rest
 - December 2026, colours: more saturation, closer to the art. Approved after the change.
 - December 2026, movement samples (Idle, Walk, Jog, InitialDash, Sprint, Skid, JumpSquat, Air, Fall, Land): approved, to be used as they are. The anchor flying over his head in the skid was ours, not asked for, and was approved with the rest.
 - December 2026, the full moveset (stage 3): built on the ten approved samples unchanged. Waiting for feedback.
+- December 2026, coat: the left side flung up and out (copied from the key art) was rejected. "It should remain down like the other side of him." Both sides now hang at rest and flare alike in a move.
+- December 2026, sash and hat feathers: the sash must not cut through the coat; the feathers "flicker and flap quite a bit in game. Reduce their motion so they hardly sway." Both approved after the change. (The flicker was the simulation: a short, stiff chain on plain `stiff` springs shakes itself apart in a fast move. Use `hz` / `damp` for those.)
+- Only the coat, sash and feathers of the installed clips were replaced for this, in all 159; everything else in them is as approved before.

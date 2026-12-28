@@ -472,6 +472,15 @@ namespace BrawlCircuit.Audio
                     case "puddle" when e.id == SimWorld.Pool: Play(Variant("finn/wet"), 0.35f, 0.85f); break;
                     case "burst" when e.id != null && e.id.StartsWith("bubble"): Play(File("finn/burst"), 0.7f); break;
                     case "burst" when e.id == "wave" || e.id == "waveBreak" || e.id == "gulpShot": Play(File("finn/blast"), 0.55f, 1.1f); break;
+                    // Cairn: his crystal (his moves' own sounds are in cairn.json)
+                    case "crystalHit": Play(Variant("cairn/crunch"), 0.35f + 0.55f * (float)e.level, 1.15f - 0.25f * (float)e.level); break;
+                    case "crystalLost": Play(File("cairn/lost"), 0.3f + 0.02f * (float)e.dmg); break;
+                    case "crystalFull": Play(File("cairn/full"), 0.45f); break;
+                    case "platingOff": Play(File("cairn/platingOff"), 0.6f); break;
+                    case "barrage": Play(File("cairn/volley"), 0.7f, 0.95f + 0.1f * (float)Math.Abs(e.dx)); break;
+                    case "bounce" when e.id == "shard": Play(File("cairn/bounce"), 0.75f); break;
+                    case "crnChips": Play(Variant("cairn/chip"), 0.5f); break;
+                    case "projectileHitWall" when e.port >= 0 && e.port < w.fighters.Count && w.fighters[e.port].charId == "cairn": Play(File("cairn/break"), 0.65f); break;
                     // Scourge: iron and chain, powder, ink, seawater, and the Kraken
                     case "scourgeScuff": Play(Variant("scourge/scuff"), 0.35f); break;
                     case "scourgeSlap": Play(Variant("scourge/slap"), 0.45f); break;

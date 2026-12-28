@@ -441,7 +441,9 @@ namespace BrawlCircuit.Sim
                 case "nspecial":
                     if (Holds(me, "nspecial")) queue = Repeat(new F(0, 0, Btn.Special), 14 + rng.Int(0, 10));
                     return new F(0, 0, Btn.Special);
-                case "sspecial": return new F(dir, 0, Btn.Special);
+                case "sspecial":
+                    if (GameData.Character(me).cairn != null) queue = Repeat(new F(dir, 0, Btn.Special), rng.Int(0, 40)); // (the longer, the bigger the shard)
+                    return new F(dir, 0, Btn.Special);
                 case "uspecial":
                     queue = Repeat(new F(dir * 0.3, 1), 10);
                     return new F(0, 1, Btn.Special);
@@ -848,6 +850,7 @@ namespace BrawlCircuit.Sim
             if (def.gauntlets != null && n == "dspecial") return me.gauntletR <= 0 || me.gauntletL <= 0;
             if (def.honey != null && n == "nspecial") return me.percent > 30 && me.honey > def.honey.max * 0.5;
             if (def.recon != null && n == "dspecial") return !me.recon || me.overcharge > 0; // (Koko's cannon loaded: back to the arms to fire it)
+            if (def.cairn != null && n == "nspecial") return me.crystal < def.cairn.bar.full * 0.7;
             return true;
         }
 
@@ -866,6 +869,12 @@ namespace BrawlCircuit.Sim
             {
                 queue = Repeat(new F(0, -1, Btn.Special), 3);
                 return new F(0, -1, Btn.Special);
+            }
+            var gun = def.cairn?.turret;
+            if (gun != null && me.move == gun.aim) // Cairn's Circuit Breaker: his back turned on them
+            {
+                double ax = foeX[4] - me.x, ay = Math.Max(0, foeY[4] + 8 - me.y - gun.up), far = Math.Max(1, SimMath.Hypot(ax, ay));
+                return new F(ax / far, ay / far);
             }
             if (me.grounded) return new F();
             Bounds(w, out double l, out double r, out double _);

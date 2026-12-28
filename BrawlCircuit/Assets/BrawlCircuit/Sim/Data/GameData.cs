@@ -40,6 +40,8 @@ namespace BrawlCircuit.Sim
         public double soul;         // >0: SOUL this hit gives its thrower (CharacterDef.soul: the Knight's Dream Nail, 33; his Cyclone Slash's spins)
         public bool spell;          // a spell's hit (the Knight's): his Shaman Stone charm makes it hit harder and reach further
         public bool dream;          // view: a Dream Nail hit (a gold shimmer instead of a spark)
+        public bool unblockable;    // a shield doesn't stop it, up in time or not (Cairn's Bedrock Slam)
+        public double crystal;      // >0: only out if the move spent at least this share of its crystal cost (Cairn: MoveDef.crystal)
         public bool yields;         // beaten by any blow that lands on him the same moment (Scourge hauling himself down his chain)
         public bool trip;           // a grounded target is tripped flat (KNOCKDOWN) instead of launched (Jack Sparrow's scabbard, his banana)
         public int curse;           // >0: the target is cursed this many frames, taking curseMult x damage meanwhile (Jack's cursed Aztec coin)
@@ -93,6 +95,8 @@ namespace BrawlCircuit.Sim
                 dream = Json.Bool(o, "dream"),
                 trip = Json.Bool(o, "trip"),
                 yields = Json.Bool(o, "yield"),
+                unblockable = Json.Bool(o, "unblockable"),
+                crystal = Json.Num(o, "crystal"),
                 curse = Json.Int(o, "curse"),
                 curseMult = Json.Num(o, "curseMult", 1.25),
                 mark = Json.Int(o, "mark"),
@@ -449,6 +453,7 @@ namespace BrawlCircuit.Sim
         public int[] hover;               // frames an aerial holds him still in the air: no drift, no fall, no fast fall (the Lego man's down air)
         public int[] bodyHidden;          // presentation: frames his body (and what he holds) isn't drawn, the move's props are (inside Jack's cannon)
         public int chargeFrame = -1, chargeMax;
+        public CrystalCost crystal;       // what it takes off Cairn's bar, and what that buys (Engine/Cairn.cs)
         public double chargeDmg = 0.4;    // damage x (1 + chargeDmg x held fraction) when fully charged
         public Dictionary<string, string> swaps; // special: held item -> move (Sassy's joint: inhale / blow smoke / throw)
         public int swimFrom = -1, swimTo; // steer both ways toward the stick (neutral = up): Sassy's swim
@@ -734,6 +739,8 @@ namespace BrawlCircuit.Sim
             var evs = Json.Arr(o, "events");
             if (evs != null) foreach (var e in evs) m.events.Add(MoveEvent.From(e));
             var ch = Json.Obj(o, "charge");
+            var cry = Json.Obj(o, "crystal");
+            if (cry != null) m.crystal = new CrystalCost { cost = Json.Num(cry, "cost"), most = Json.Num(cry, "most"), add = Json.Num(cry, "add"), least = Json.Num(cry, "least"), charge = Json.Bool(cry, "charge") };
             if (ch != null) { m.chargeFrame = Json.Int(ch, "frame"); m.chargeMax = Json.Int(ch, "max"); m.chargeDmg = Json.Num(ch, "dmg", 0.4); }
             var sw = Json.Obj(o, "swaps");
             if (sw != null) { m.swaps = new Dictionary<string, string>(); foreach (var kv in sw) m.swaps[kv.Key] = (string)kv.Value; }
@@ -1155,6 +1162,7 @@ namespace BrawlCircuit.Sim
         public double accelX, bounceK = 0.55;
         public double wave, waveRate = 0.2; // a flutter: its rise or fall rocks up and down by `wave` (Terraria Guy's paper airplane)
         public bool vanishAtPeak;
+        public double chip, chipLeast; // chip > 0 (with bounces): each bounce leaves it this share of its size and damage; smaller than chipLeast, it breaks on the first (Cairn's shard)
         // Damage over its flight (Cuphead's lobber, hardest as it falls the first time): full at age peakAge, less either side of
         // it, down to peakMin of it peakWidth frames away (and further). 0: always full.
         public int peakAge;
@@ -1645,6 +1653,47 @@ namespace BrawlCircuit.Sim
     public class WaveSpec { public int ready, frames, min, air; public double speed, accel, jump, puddle; public string move, outMove, shot; }
     public class WhirlSpec { public int from, to, at, life; public double reach, high, pull, lift, puddle; public string move; }
 
+    // Cairn's kit (Engine/Cairn.cs says what each is for).
+    public class CairnSpec
+    {
+        public CrystalBar bar;
+        public GeodeSpec geode;
+        public ShardSpec shard;
+        public PlatingSpec plating;
+        public CairnTurret turret;
+        public static CairnSpec From(object o)
+        {
+            if (o == null) return null;
+            object b = Json.Obj(o, "bar"), g = Json.Obj(o, "geode"), s = Json.Obj(o, "shard"), p = Json.Obj(o, "plating"), t = Json.Obj(o, "turret");
+            return new CairnSpec
+            {
+                bar = new CrystalBar
+                {
+                    full = Json.Num(b, "full", 100), start = Json.Num(b, "start"), perSecond = Json.Num(b, "perSecond"), geode = Json.Int(b, "geode", 1), pause = Json.Int(b, "pause"),
+                    perDamage = Json.Num(b, "perDamage"), least = Json.Num(b, "least"), most = Json.Num(b, "most"),
+                },
+                geode = new GeodeSpec { into = Json.Str(g, "in"), hold = Json.Str(g, "hold"), outMove = Json.Str(g, "out"), ready = Json.Int(g, "ready") },
+                shard = new ShardSpec { least = Json.Num(s, "least"), weak = Json.Num(s, "weak") },
+                plating = new PlatingSpec { frames = Json.Int(p, "frames"), armor = Json.Num(p, "armor") },
+                turret = new CairnTurret
+                {
+                    aim = Json.Str(t, "aim"), end = Json.Str(t, "end"), shot = Json.Str(t, "shot"), frames = Json.Int(t, "frames"), every = Json.Int(t, "every", 20), count = Json.Int(t, "count", 1),
+                    arc = Json.Num(t, "arc", 180), turn = Json.Num(t, "turn"), spread = Json.Num(t, "spread"), outBy = Json.Num(t, "out"), up = Json.Num(t, "up"),
+                },
+            };
+        }
+    }
+    // What a move takes off his bar: `cost` (`most` > 0: up to that, the longer it's charged; charge: a quarter of it uncharged). For all of it,
+    // `add` more damage; `least`: the share of its height a "boost" has with none.
+    public class CrystalCost { public double cost, most, add, least; public bool charge; }
+    // The bar: `start` on a new stock; perSecond more a second, `geode` x that in his shell. A blow takes perDamage for each percent, least..most, and stops it for `pause` frames.
+    public class CrystalBar { public double full, start, perSecond, perDamage, least, most; public int geode, pause; }
+    public class GeodeSpec { public string into, hold, outMove; public int ready; }
+    // The smallest shard, as a share of the whole one (ProjectileDef: r, its hitbox's dmg), and what that does.
+    public class ShardSpec { public double least, weak; }
+    public class PlatingSpec { public int frames; public double armor; }
+    public class CairnTurret { public string aim, end, shot; public int frames, every, count; public double arc, turn, spread, outBy, up; }
+
     // Briggs's kit (Engine/Briggs.cs says what each is for).
     public class BriggsSpec
     {
@@ -1780,6 +1829,7 @@ namespace BrawlCircuit.Sim
         public LungeSpec lunge;
         public KroakusSpec kroakus;                          // Master Kroakus's kit (Engine/Kroakus.cs; null for everyone else)
         public BriggsSpec briggs;                            // Briggs's kit (Engine/Briggs.cs; null for everyone else)
+        public CairnSpec cairn;                              // Cairn's kit (Engine/Cairn.cs; null for everyone else)
         public FinnSpec finn;                                // Finn's kit (Engine/Finn.cs; null for everyone else)
         public BarrageSpec barrage;
         // How their weight starts, stops and turns (JSON "ground"): brake, how much harder than standing friction they stop once a
@@ -1917,7 +1967,7 @@ namespace BrawlCircuit.Sim
                         hops = Json.Int(kv.Value, "hops"), hopVy = Json.Num(kv.Value, "hopVy"), latch = Json.Str(kv.Value, "latch"),
                         homeBound = Json.Num(kv.Value, "homeBound"), deal = Json.Bool(kv.Value, "deal"),
                         homing = Json.Num(kv.Value, "homing"), hitFrom = Json.Int(kv.Value, "hitFrom"), kickable = Json.Bool(kv.Value, "kickable"),
-                        accelX = Json.Num(kv.Value, "accelX"), wave = Json.Num(kv.Value, "wave"), waveRate = Json.Num(kv.Value, "waveRate", 0.2), bounceK = Json.Num(kv.Value, "bounceK", 0.55), vanishAtPeak = Json.Bool(kv.Value, "vanishAtPeak"),
+                        accelX = Json.Num(kv.Value, "accelX"), wave = Json.Num(kv.Value, "wave"), waveRate = Json.Num(kv.Value, "waveRate", 0.2), bounceK = Json.Num(kv.Value, "bounceK", 0.55), chip = Json.Num(kv.Value, "chip"), chipLeast = Json.Num(kv.Value, "chipLeast"), vanishAtPeak = Json.Bool(kv.Value, "vanishAtPeak"),
                         peakAge = Json.Int(kv.Value, "peakAge"), peakWidth = Json.Num(kv.Value, "peakWidth", 1), peakMin = Json.Num(kv.Value, "peakMin", 1),
                         rareBurst = Json.Str(kv.Value, "rareBurst"), rareChance = Json.Num(kv.Value, "rareChance"),
                         dome = Json.Num(kv.Value, "dome"), domeAt = Json.Int(kv.Value, "domeAt"), push = Json.Num(kv.Value, "push"),
@@ -2096,6 +2146,7 @@ namespace BrawlCircuit.Sim
             c.kroakus = KroakusSpec.From(Json.Obj(o, "kroakus"));
             c.briggs = BriggsSpec.From(Json.Obj(o, "briggs"));
             c.finn = FinnSpec.From(Json.Obj(o, "finn"));
+            c.cairn = CairnSpec.From(Json.Obj(o, "cairn"));
             c.lunge = LungeSpec.From(Json.Obj(o, "lunge"));
             c.barrage = BarrageSpec.From(Json.Obj(o, "barrage"));
             c.hatRespawn = Json.Int(o, "hatRespawn", 300);

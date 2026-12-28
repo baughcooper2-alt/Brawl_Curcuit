@@ -62,6 +62,22 @@ MonoBehaviour:
     stepDust: 1.5
     stepShake: 0.28
     landShake: 1.1
+  - id: "cairn"
+    stepHeight: 0.085
+    footLock: 1
+    footIk: 1
+    strideLength: 1.35
+    walkStride: 1.5
+    strideFrames: {x: 8, y: 120}
+    lean: 0.9
+    landCompression: 0.13
+    stepCompression: 0.024
+    runCrouch: 0.03
+    brakeCompression: 0.06
+    settleFrames: 14
+    stepDust: 1.5
+    stepShake: 0.28
+    landShake: 1.1
   - id: "scourge"
     stepHeight: 0.09
     footLock: 1

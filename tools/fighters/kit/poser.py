@@ -74,6 +74,7 @@ def pose():
         p['elbow' + s] = A(0.5, 1, 0) * m
         p['curl' + s] = 0.35                            # 0 open, 1 a fist
         p['ext' + s] = 0.0                              # degrees the fingers are bent back at the knuckles (a paw pushing off)
+        p['form' + s] = np.zeros((len(FINGERS) + 2, 3))  # the hand's own shape on top of its curl (see fist)
         p['ankle' + s] = ANKLE * m
         p['foot' + s] = A(0, 5, 0) * A(1, m[0], m[0])
         p['toes' + s] = 0.0
@@ -100,11 +101,14 @@ def torso(p):
     D['hips'] = eul(p['hips_r'])
     child('spine', eul(p['spine']))
     child('chest', eul(p['chest']))
-    child('neck', eul(p['neck']))
+    if hasattr(gear, 'neck'):                           # (one of its own: more joints, or one that goes in and out)
+        gear.neck(p, child)
+    else:
+        child('neck', eul(p['neck']))
     child('head', np.eye(3))
     D['head'] = eul(p['head'])                          # the head's turn is the world's, so he can keep his eyes level
     if p.get('headw', 1.0) < 1:                         # (or, headw 0, goes with his neck)
-        D['head'] = toward(D['neck'] @ eul(p['head']), D['head'], p['headw'])
+        D['head'] = toward(D[PARENT['head']] @ eul(p['head']), D['head'], p['headw'])
     return D, H, child
 
 
@@ -127,17 +131,20 @@ def two_bone(root, target, pole, a, b):
 
 
 def fist(p, child, s, m):
-    """Fingers and thumb, open to closed."""
+    """Fingers and thumb, open to closed; then each its own way by the hand's form, in degrees added to the curl's: a row a finger
+    (bent at the knuckle, bent at the middle joint, spread away from the thumb), then the thumb's two joints (turns about the hand's
+    length, the way across to the index finger, and the way the palm faces)."""
     hinge = np.cross(ARM * m, PALM * m)
-    c = p['curl' + s]
-    for f in FINGERS:
-        child(f + '1' + s, about(hinge, -14 + 90 * c - p['ext' + s]))
-        child(f + '2' + s, about(hinge, -24 + 112 * c))
+    c, form = p['curl' + s], p['form' + s]
+    for f, (knuckle, middle, spread) in zip(FINGERS, form):
+        child(f + '1' + s, about(PALM * m, spread * m[0]) @ about(hinge, -14 + 90 * c - p['ext' + s] + knuckle))
+        child(f + '2' + s, about(hinge, -24 + 112 * c + middle))
     # a fist's thumb folds down across the front of its fingers
     k = min(1, 1.15 * c)
-    t1 = part_way(THUMB[1] - THUMB[0], ARM * 0.80 + PALM * 0.62 + FWD * 0.28, k, m)
+    own = [about((ARM * v[0] + FWD * v[1] + PALM * v[2]) * m, np.linalg.norm(v) * m[0]) for v in form[-2:]]
+    t1 = own[0] @ part_way(THUMB[1] - THUMB[0], ARM * 0.80 + PALM * 0.62 + FWD * 0.28, k, m)
     child('thumb1' + s, t1)
-    child('thumb2' + s, t1.T @ part_way(THUMB[2] - THUMB[1], ARM * 0.30 + PALM * 0.42 - FWD * 0.80, k, m))
+    child('thumb2' + s, t1.T @ own[1] @ part_way(THUMB[2] - THUMB[1], ARM * 0.30 + PALM * 0.42 - FWD * 0.80, k, m))
 
 
 def solve(p):

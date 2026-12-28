@@ -20,7 +20,7 @@ namespace BrawlCircuit.View
         static readonly Color BriEarthLit = new Color(0.62f, 0.49f, 0.37f), BriEarthShade = new Color(0.36f, 0.27f, 0.22f), BriSpark = new Color(1f, 0.72f, 0.30f);
 
         class BriRock { public GameObject go; public Transform model; public float size, turn, x; }
-        class BriSeen { public FState state; public float stepped, x; public int ballLeft, ballPort = -1; public BriRock ball, ridge; }
+        class BriSeen { public FState state; public float x; public int ballLeft, ballPort = -1; public BriRock ball, ridge; }
         readonly Dictionary<int, BriSeen> briSeen = new Dictionary<int, BriSeen>();
 
         // One-shots; true if the event is fully handled here.
@@ -185,6 +185,22 @@ namespace BrawlCircuit.View
             return r;
         }
 
+        // How heavy he is (Cairn too), coming down. (The feet of his run: FighterView.Steps.cs, as each one really lands.)
+        void Weight(Fighter f, BriSeen s, float h)
+        {
+            float x = (float)f.x, y = (float)f.y;
+            s.x = x;
+            bool up = f.IsActive && f.hitlag == 0;
+            if (up && f.state == FState.LANDING && s.state != FState.LANDING)
+            {
+                bool hard = f.landLag >= 8;
+                Debris(x, y, hard ? 7 : 4, hard ? 0.8f : 0.55f, hard ? 1.1f : 0.75f);
+                Dust(x, y, hard ? 6 : 3, 6);
+                shakeRequest = Mathf.Max(shakeRequest, hard ? 2 : 1);
+            }
+            s.state = f.state;
+        }
+
         void BriggsLoops(SimWorld w)
         {
             foreach (var f in w.fighters)
@@ -194,30 +210,8 @@ namespace BrawlCircuit.View
                 if (b == null) continue;
                 if (!briSeen.TryGetValue(f.port, out var s)) briSeen[f.port] = s = new BriSeen { x = (float)f.x };
                 float x = (float)f.x, y = (float)f.y, h = (float)def.height, went = Mathf.Abs(x - s.x);
-                s.x = x;
                 bool up = f.IsActive && f.hitlag == 0;
-
-                // --- the weight of him ---
-                if (up && f.state == FState.RUN && f.grounded)
-                {
-                    s.stepped += went;
-                    if (s.stepped > h * 0.55f) // (each foot of his run)
-                    {
-                        s.stepped = 0;
-                        shakeRequest = Mathf.Max(shakeRequest, 0.8f);
-                        Dust(x, y, 2, 3);
-                        if (Random.value < 0.6f) Debris(x, y, 2, 0.45f, 0.6f);
-                    }
-                }
-                else s.stepped = h * 0.4f;
-                if (up && f.state == FState.LANDING && s.state != FState.LANDING)
-                {
-                    bool hard = f.landLag >= 8;
-                    Debris(x, y, hard ? 7 : 4, hard ? 0.8f : 0.55f, hard ? 1.1f : 0.75f);
-                    Dust(x, y, hard ? 6 : 3, 6);
-                    shakeRequest = Mathf.Max(shakeRequest, hard ? 2 : 1);
-                }
-                s.state = f.state;
+                Weight(f, s, h);
 
                 // --- under the floor: the earth humped up over him ---
                 bool under = f.IsActive && SimWorld.Underground(f, def);

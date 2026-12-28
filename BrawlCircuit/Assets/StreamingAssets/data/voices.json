@@ -11,7 +11,8 @@
     "briggs": "briggs_spawn",
     "finn": "finn_spawn",
     "echo": "echo_spawn",
-    "scourge": "scourge_spawn"
+    "scourge": "scourge_spawn",
+    "cairn": "cairn_spawn"
   },
   "victory": {
     "darwin": "darwin_victory",
@@ -22,7 +23,8 @@
     "briggs": "briggs_victory",
     "finn": "finn_victory",
     "echo": "echo_victory",
-    "scourge": "scourge_victory"
+    "scourge": "scourge_victory",
+    "cairn": "cairn_victory"
   },
   "counter": {
     "darwin": [

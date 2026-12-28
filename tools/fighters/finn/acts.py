@@ -5,8 +5,8 @@ from anatomy import *
 from motion import clip, key
 from moves import M as MOVES
 from moves import impact
-from states import (AIR, BALL, BL, BOUNCE, B, C, CLIP_OF, COIL, END, FALL, FLAT, FULL, G, HG, LANDS, LEAP, LIMP, LOW, REACH, SEAT, SITS, SMILE, SPLAT, SPREAD, SQUAT, STAND, STATES, SWIM, TAU, TILT, TUCK, UP1, UP2, UPT, BACKD, FACED, S, both,
-                    breathe, cos, kicky, legs, paws, shake, sin, swim, waddle, wag, wiggle)
+from states import (AIR, BALL, BL, BOUNCE, B, C, CLIP_OF, COIL, FALL, FLAT, FULL, G, HG, LANDS, LEAP, LIMP, LOW, REACH, SEAT, SITS, SMILE, SPLAT, SPREAD, SQUAT, STAND, STATES, SWIM, TAU, TILT, TUCK, UP2, UPT, BACKD, FACED, S, both,
+                    breathe, climb, cos, HITUP, kicky, legs, lifted, over, paws, shake, sin, swim, waddle, wag, wiggle)
 
 
 def mvs(move, name, keys, total=None, at=None, **kw):
@@ -147,8 +147,9 @@ mvs('getupAttack', 'GetUpAttack', [(0, BACKD), (6, bk(-40), 'out'), (11, bk(70),
 mvs('getupAttackDown', 'GetUpAttackDown', [(0, FACED), (8, key(SPINB, turn=(0, -30, 0), ck=1.4, jaw=0, tg=0, bl=(1.4, 1.1, 0.95)), 'out'), (14, sb(120, bl=(1.0, 1.05, 0.8)), 'in'), (20, sb(300), 'lin'), (26, sb(392), 'out'), (34, S(turn=(0, 356, 0), hip=(0, 0, 0.02), jaw=20)), (46, key(G, turn=(0, 360, 0)))])
 AHH = key(SEAT, hip=(0, 0.095, -0.050), lean=(-40, 0, 0), hd=(-22, 0, 0), jaw=30, tg=0.2)
 mvs('getupAttackTrip', 'GetUpAttackTrip', [(0, SEAT), (6, key(AHH, jaw=20), 'io'), (10.5, AHH), (14, key(SPEW, hip=(0, -0.09, -0.06), hd=(4, 0, 0), jaw=30), 'hit'), (19, key(SPEW, hip=(0, -0.05, -0.05), jaw=12, hd=(12, 0, 0))), (28, S(hip=(0, 0.02, -0.04), jaw=4)), (40, G)], live=shake(17, 30, 6, 10))
-HEADS = key(BSLIDE, off=(0, -0.93, 0.80), hip=(0, 0, -0.165), jaw=0, tg=0, hd=(6, 0, 0), ck=1.15, sit=0)
-mvs('ledgeAttack', 'LedgeAttack', [(0, HG), (9, UP1, 'out'), (17, key(UP2, jaw=4), 'in'), (20.5, key(UP2, hip=(0, 0.05, -0.15), jaw=2)), (25, HEADS, 'in'), (32, key(HEADS, off=(0, -0.96, 0.80), bl=(1.2, 1.06, 0.74)), 'out'), (42, S(off=(0, -0.86, 0.80), hip=(0, 0.02, -0.07))), (56, END)], air=True, live=lambda f, k: k.update(tl=k['tl'] + A(0, 20 * sin(TAU * f / 12) * (22 < f < 40), 0)))
+HEADS = key(BSLIDE, off=(0, -1.00, 0.80), hip=(0, 0, -0.165), jaw=0, tg=0, hd=(6, 0, 0), ck=1.15, sit=0)
+mvs('ledgeAttack', 'LedgeAttack', climb(17) + [(17, key(UP2, jaw=4), 'in'), (20.5, key(UP2, hip=(0, 0.05, -0.15), jaw=2)), (25, HEADS, 'in'), (32, key(HEADS, off=(0, -1.08, 0.80), bl=(1.2, 1.06, 0.74)), 'out'), (42, over(HITUP, 42, hip=(0, 0.02, -0.07))), (56, over(HITUP, 56))], air=True, live=lambda f, k: k.update(tl=k['tl'] + A(0, 20 * sin(TAU * f / 12) * (22 < f < 40), 0)))
+lifted('LedgeAttack', *HITUP, down=22)
 
 # =====================================================================================================================
 # Specials

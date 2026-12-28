@@ -3,7 +3,7 @@ docs/finn-motion.md. How a key pose reads: motion.py."""
 import numpy as np
 
 from anatomy import *
-from motion import base, clip, key
+from motion import base, clip, key, lowest
 
 TAU = 2 * np.pi
 sin, cos = np.sin, np.cos
@@ -385,13 +385,54 @@ def dangle(f, k):
 
 add('LedgeHang', 108, [(0, HG)], loop=True, air=True, live=dangle)
 add('LedgeCatch', 12, [(0, key(HG, hip=(0, -0.190, -0.030), lean=(-50, 0, 0), jaw=40, tl=(20, 0, 40))), (4, key(HG, hip=(0, -0.205, -0.140), lean=(-72, 0, 0), tl=(16, 0, 40), bl=(0.95, 1.06, 0.95)), 'out'), (12, HG)], air=True)
-UP1 = key(HG, hip=(0, -0.250, 0.180), lean=(-46, 0, 0), jaw=12, tl=(-30, 0, 40), la=((0.300, 0.300, 0.160), dict(w=1, f=(50, 0, 0))), ra=((0.300, 0.200, 0.180), dict(w=1, f=(30, 0, 0))), Lat=((0.320, -0.560, 0.882), dict(f=(0, 10, 0))), Rat=((0.320, -0.560, 0.882), dict(f=(0, 10, 0))))
-UP2 = key(LOW, off=(0, -0.62, 0.80), sit=0, hip=(0, 0, -0.142), jaw=6, **legs((0.420, -0.335, 0.082), (0.410, 0.290, 0.082), (0, 20, 0), (0, 20, 0), w=0))
-END = key(G, off=(0, -0.70, 0.80))
-add('LedgeGetup', 33, [(0, HG), (5, key(HG, hip=(0.03, -0.215, -0.06), lean=(-66, 0, 7), la=((0.285, 0.18, 0.15), dict(w=1, f=(40, 0, 0))))), (9, key(HG, hip=(-0.03, -0.215, -0.02), lean=(-62, 0, -7), ra=((0.285, 0.18, 0.15), dict(w=1, f=(40, 0, 0))))), (16, UP1, 'out'),
-                       (23, UP2, 'in'), (28, key(UP2, hip=(0, 0, -0.03), jaw=24)), (33, END)], air=True)
-RB = lambda t, y: key(BL, turn=(t, 0, 0), off=(0, y, 0.78))
-add('LedgeRoll', 49, [(0, HG), (9, UP1, 'out'), (16, RB(36, -0.60), 'in'), (24, RB(150, -0.64), 'lin'), (32, RB(262, -0.68), 'lin'), (39, RB(342, -0.70), 'lin'), (43, key(LANDS, turn=(360, 0, 0), off=(0, -0.70, 0.80)), 'out'), (49, key(END, turn=(360, 0, 0)))], air=True)
+UP2 = key(LOW, off=(0, -0.72, 0.80), sit=0, hip=(0, 0, -0.142), jaw=6, **legs((0.420, -0.335, 0.082), (0.410, 0.290, 0.082), (0, 20, 0), (0, 20, 0), w=0))
+
+
+def lifted(name, rise, glide, stop, down=None):
+    """The poses of the climbs are set out from where he hangs. The game carries him up onto the stage by itself (Actions.Climb: in a line
+    over `rise` frames, up at 1.3 times the pace, then `glide` metres a frame further in until frame `stop`), so that much is taken off again:
+    else he goes up twice and floats. From frame `down` his lowest point stays on the floor, however he is turned
+    (his tail lifts him 10 cm at most: he rolls on his back, he doesn't stand on it)."""
+    secs, travel, loop, fn = C['Finn_' + name]
+    n, done = int(round(secs * 60)), {}
+
+    def grounded(t):
+        f = min(n, int(round(t * n)))
+        if f not in done:
+            p = dict(fn(t))
+            p['off'] = p['off'] + A(0, carried(f, rise, glide, stop), -0.80 * min(1.0, 1.3 * f / rise))
+            if down is not None and f >= down:
+                p['off'] = p['off'] - A(0, 0, max(lowest(p, True), lowest(p) - 0.10) * min(1.0, (f - down + 1) / 4))
+            done[f] = p
+        return done[f]
+    C['Finn_' + name] = (secs, travel, loop, grounded)
+
+
+def carried(f, rise, glide, stop):
+    """How far in the game has taken him from where he hangs, metres (7.2 out to the hang and 9.4 in to standing room, of his 19 units)."""
+    return 16.6 / 19 * min(1.0, f / rise) + glide * max(0, min(f, stop) - rise)
+
+
+GETUP, ROLLUP, HITUP = (18, 0.35 / 19, 33), (12, 30 / 31 / 19, 43), (14, 0.2 / 19, 56)
+over = lambda how, f, k=G, z=0.80, **kw: key(k, off=(0, -carried(f, *how), z), **kw)      # k where the game has him by frame f
+
+
+def climb(over_by):
+    """Up from the hang, a puppy over a garden wall: he hauls himself up clear of the wall, hind paws scrabbling at it by turns, and only then
+    tips in over the edge, on the stage by frame over_by. Poses and places from where he hangs."""
+    hook = lambda y, z: ((0.250, -0.450 - y, max(0.10, 0.862 - z)), dict(f=(-4, 0, 0), t=14))            # paws that stay on the edge
+    up = lambda y, z, **k: key(HG, off=(0, y, z), L=hook(y, z), R=hook(y, z), **k)
+    return [(0, HG),
+            (over_by * 0.24, up(0.07, 0.16, hip=(0.03, -0.215, -0.06), lean=(-68, 0, 7), la=((0.285, 0.18, 0.15), dict(w=1, f=(40, 0, 0))))),
+            (over_by * 0.48, up(0.12, 0.50, hip=(-0.03, -0.215, -0.04), lean=(-60, 0, -7), jaw=12, ra=((0.285, 0.18, 0.15), dict(w=1, f=(40, 0, 0)))), 'io'),
+            (over_by * 0.76, up(-0.12, 0.90, hip=(0, -0.120, 0.0), lean=(-34, 0, 0), jaw=10, tl=(-24, 0, 40), la=((0.300, 0.230, 0.200), dict(w=1, f=(60, 0, 0))), ra=((0.300, 0.250, 0.170), dict(w=1, f=(60, 0, 0)))), 'lin')]
+
+
+add('LedgeGetup', 33, climb(22) + [(22, UP2, 'in'), (28, key(UP2, off=(0, -0.95, 0.85), hip=(0, 0, -0.03), jaw=24)), (33, over(GETUP, 33))], air=True)
+lifted('LedgeGetup', *GETUP)
+RB = lambda f, t: over(ROLLUP, f, BL, turn=(t, 0, 0))
+add('LedgeRoll', 49, climb(15) + [(17, key(RB(17, 46), off=(0, -0.84, 0.82), tl=(-10, 0, 40), ts=0.5), 'in'), (24, RB(24, 150), 'lin'), (32, RB(32, 262), 'lin'), (39, RB(39, 342), 'lin'), (43, over(ROLLUP, 43, LANDS, turn=(360, 0, 0)), 'out'), (49, over(ROLLUP, 49, turn=(360, 0, 0)))], air=True)
+lifted('LedgeRoll', *ROLLUP, down=15)
 add('LedgeJump', 10, [(0, HG), (4.5, key(HG, hip=(0, -0.215, -0.16), jaw=4, bl=(1.12, 0.95, 1.05), tl=(24, 0, 40)), 'out'), (10, LEAP, 'out')], air=True)
 add('LedgeTrumped', 30, [(0, HG), (8, key(LIMP, lean=(-30, 0, 0)), 'out'), (30, FALL)], air=True)
 

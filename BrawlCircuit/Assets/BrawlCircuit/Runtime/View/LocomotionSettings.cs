@@ -43,6 +43,8 @@ namespace BrawlCircuit.View
             [Range(0, 1)] public float stepShake;
             [Tooltip("...and how hard a landing from high up does.")]
             [Range(0, 2)] public float landShake;
+            [Tooltip("The ground rumbling the whole time they run, between the steps too (camera; thousandths of the picture's height). 0: not at all.")]
+            [Range(0, 4)] public float runRumble;
         }
 
         public Fighter everyone = new Fighter { id = "*" };

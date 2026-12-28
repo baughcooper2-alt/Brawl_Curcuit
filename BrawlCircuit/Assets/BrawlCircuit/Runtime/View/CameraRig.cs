@@ -69,6 +69,8 @@ namespace BrawlCircuit.View
         // --- 7. feedback --------------------------------------------------------------------------------------------------
         float trauma;              // 0..1; the shake is trauma²
         float shakeT;
+        public float rumble;       // a steady tremble under a very heavy runner (thousandths of the picture's height: the same however far out the camera is)
+        float rumbleNow, rumbleT;
         Vector2 shakeDir = Vector2.right; float lean; // the last hard hit's direction: the shake leans along it
         Vector2 jolt, joltVel;     // a kick along the hit that springs back
         Vector2 punchAt; float punchAmt, punchDur = 0.25f, punchT = 99;
@@ -471,6 +473,13 @@ namespace BrawlCircuit.View
                 jolt += joltVel * stp;
             }
             off += jolt;
+            rumbleNow = Mathf.MoveTowards(rumbleNow, rumble, dtFrames * (rumble > rumbleNow ? 0.25f : 0.12f));
+            if (rumbleNow > 0)
+            {
+                rumbleT = (rumbleT + dt) % 100;
+                float high = 2 * pos.z * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad) * 0.001f * rumbleNow;
+                off += new Vector2(0.35f * Mathf.Sin(rumbleT * 97), 0.7f * Mathf.Sin(rumbleT * 82) + 0.3f * Mathf.Sin(rumbleT * 134)) * high;
+            }
             punchT += dt;
             float pk = punchT < punchDur ? PunchCurve() * punchAmt : 0;
             var focus = new Vector2(pos.x, pos.y);

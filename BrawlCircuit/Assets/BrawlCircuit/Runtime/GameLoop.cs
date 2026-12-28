@@ -1667,6 +1667,8 @@ namespace BrawlCircuit
                 if (InEntrance && stageView.IntroCamera(out var introPose, out float introWeight)) cameraRig.Hold(introPose, introWeight);
                 if (FighterView.GroundShake > 0 && !reducedMotion) cameraRig.Shake(FighterView.GroundShake, Vector2.up); // (a heavy runner's steps)
                 FighterView.GroundShake = 0;
+                cameraRig.rumble = reducedMotion ? 0 : FighterView.RunRumble; // (and the ground trembling as long as they run)
+                FighterView.RunRumble = 0;
                 float landShake = stageView.TakeShake();
                 if (landShake > 0) cameraRig.Shake(landShake, Vector2.up);
             }

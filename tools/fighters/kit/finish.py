@@ -32,7 +32,7 @@ def unwrap(o):
     groups = [np.ones(n, bool)]
     if o.name == 'body':
         hd = (c[:, 2] > 0.728) & (np.abs(c[:, 0]) < 0.2)
-        groups = [hd, ~hd]
+        groups = [g for g in (hd, ~hd) if g.any()]
     split = getattr(paint, 'SPLIT', {}).get(o['painter'])            # (fingers and the like: a number for each face; those with different numbers never share an island, so none lies over another)
     if split:
         k = split(c)

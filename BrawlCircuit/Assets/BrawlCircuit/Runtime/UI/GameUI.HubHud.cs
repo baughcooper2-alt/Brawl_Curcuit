@@ -80,7 +80,7 @@ namespace BrawlCircuit
 
         // The stripe beside a fighter's portrait and their stock dots, as on the owner's boards.
         static readonly Color CPink = Hex("#FF2E9A"), CCyan = Hex("#28E0F6"), CLime = Hex("#A8F03C"), CYellow = Hex("#FFC928"), CRed = Hex("#F0263A"),
-            CMagenta = Hex("#E044FF"), CHoney = Hex("#FFA61E"), CJade = Hex("#3FE08A");
+            CMagenta = Hex("#E044FF"), CHoney = Hex("#FFA61E"), CJade = Hex("#3FE08A"), CTeal = Hex("#35E6C8");
 
         static (Color stripe, Color dots) FighterMarks(string net, string id, Color port)
         {
@@ -94,6 +94,9 @@ namespace BrawlCircuit
                 "kroakus" => (CJade, CJade),
                 "briggs" => (CHoney, CRed),
                 "finn" => (CCyan, CCyan),
+                "scourge" => (CHoney, CHoney),
+                "cairn" => (CTeal, CTeal),
+                "jackpot" => (CYellow, CLime),
                 _ => (port, port),
             };
             return (s, net == "cage" ? CRed : d);
@@ -455,7 +458,7 @@ namespace BrawlCircuit
 
         // --- the fighter's own gauges --------------------------------------------------------------------------------------
         // Read live from the fighter: lit in its colour while it's in play, grey while it isn't. `small`: no words.
-        static bool HasKitState(string id) => id is "grudge" or "kaiser" or "duddud" or "echo" or "darwin" or "kroakus" or "briggs" or "finn";
+        static bool HasKitState(string id) => id is "grudge" or "kaiser" or "duddud" or "echo" or "darwin" or "kroakus" or "briggs" or "finn" or "scourge" or "cairn";
         readonly float[] kitWide = new float[8]; // how wide each fighter's row came out last time: too wide for its place, it's drawn smaller
 
         void KitState(Rect r, NetLook look, Fighter f, SimWorld world, bool small = false)
@@ -592,6 +595,18 @@ namespace BrawlCircuit
                     foreach (var p in world.puddles) if (p.kind == SimWorld.Pool && p.owner == f.port) pools++;
                     Icon("drop", 1, pools > 0, f.swift > 0 ? CLime : CCyan, pools > 0 ? "×" + pools : null);
                     Icon("bubble", 1, f.belly != 0, CHoney, f.belly != 0 && !small ? "FULL" : null);
+                    break;
+                }
+                case "scourge":
+                    // his anchor: on his arm, or out there on its chain (he's lighter and quicker without it)
+                    Chip("anchor", 1, !f.anchorOut, f.anchorOut ? CRed : CTeal, f.anchorOut ? "OUT" : "HOME");
+                    break;
+                case "cairn":
+                {
+                    // how much crystal he's grown, and the plating it buys him
+                    float grown = def.cairn != null && def.cairn.bar.full > 0 ? Mathf.Clamp01((float)(f.crystal / def.cairn.bar.full)) : 0;
+                    Chip("crystal", 1, grown > 0.02f, grown >= 0.999f ? CHoney : CTeal, Mathf.RoundToInt(grown * 100) + "%");
+                    Icon("shield", 1, f.plating > 0, CCyan, f.plating > 0 ? Mathf.CeilToInt(f.plating / 60f) + "s" : null);
                     break;
                 }
                 case "darwin":

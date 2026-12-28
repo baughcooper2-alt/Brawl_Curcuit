@@ -109,7 +109,7 @@ namespace BrawlCircuit.View
         void ForgetHead() => Heads.Remove(port);
 
         // --- Planted feet -------------------------------------------------------------------------------------------
-        class FootLock { public Transform up, lo, end; public bool locked, seen; public Vector3 anchor, last; public float w; }
+        class FootLock { public Transform up, lo, end; public bool locked, seen; public Vector3 anchor, last; public float w, slack = 0.12f, step; }
         FootLock plantL, plantR;
         bool plantFound;
         float ankleRest = float.NaN; // the ankle's height over the floor standing (world)
@@ -157,23 +157,32 @@ namespace BrawlCircuit.View
             if (!frozen && dtFrames > 0.01f)
             {
                 float speed = fl.seen ? new Vector2(at.x - fl.last.x, at.z - fl.last.z).magnitude / dtFrames : 0;
+                // coasting to a stop out of a walk or run: a foot the clip holds still under them is one they stand on, though the
+                // body still moves (a real slide, a lunge or a dash attack goes too fast for that, and carries its feet along)
+                bool coast = !StepsOff && fl.seen && Mathf.Abs(stepVx) > 0.002f * H && Mathf.Abs(stepVx) < 0.055f * H;
+                if (coast) speed = Mathf.Min(speed, new Vector2((at.x - fl.last.x) / dtFrames - stepVx, (at.z - fl.last.z) / dtFrames).magnitude);
                 bool down = at.y - floor < ankleRest + 0.035f * H;
                 if (plant && down && (fl.locked ? speed < 0.025f * H : speed < 0.01f * H))
                 {
                     if (!fl.locked) { fl.locked = true; fl.anchor = at; }
                     // slack: past it, the anchor comes along (the foot slides rather than the leg stretching)
                     var flat = new Vector3(at.x - fl.anchor.x, 0, at.z - fl.anchor.z);
-                    float slack = 0.12f * H;
+                    fl.slack = Mathf.MoveTowards(fl.slack, coast ? 0.24f : 0.12f, 0.02f * dtFrames);
+                    float slack = fl.slack * H;
                     if (flat.magnitude > slack) fl.anchor += flat - flat.normalized * slack;
                 }
                 else fl.locked = false;
+                // a foot the clip moves along the floor in an attack takes a low step instead of being dragged there
+                float lift = !StepsOff && plant && !fl.locked && speed > 0.02f * H
+                    ? Mathf.Clamp(0.04f * H * Mathf.InverseLerp(0.02f, 0.06f, speed / H) - Mathf.Max(0, at.y - floor - ankleRest), 0, 0.04f * H) : 0;
+                fl.step = Mathf.Lerp(fl.step, lift, 1 - Mathf.Pow(0.45f, dtFrames));
                 fl.w = Mathf.MoveTowards(fl.w, fl.locked ? 1 : 0, dtFrames / (fl.locked ? 4f : 1.5f));
             }
             fl.last = at;
             fl.seen = true;
-            if (fl.w <= 0.001f) return;
+            if (fl.w <= 0.001f && fl.step < 0.001f * H) return;
             float k = Mathf.SmoothStep(0, 1, fl.w);
-            var target = new Vector3(Mathf.Lerp(at.x, fl.anchor.x, k), at.y, Mathf.Lerp(at.z, fl.anchor.z, k));
+            var target = new Vector3(Mathf.Lerp(at.x, fl.anchor.x, k), at.y + fl.step, Mathf.Lerp(at.z, fl.anchor.z, k));
             if ((target - at).sqrMagnitude < 1e-8f) return;
             var footRot = fl.end.rotation; // (the foot keeps its own angle: flat on the floor, not tipped with the shin)
             TwoBoneTo(fl.up, fl.lo, fl.end, target);

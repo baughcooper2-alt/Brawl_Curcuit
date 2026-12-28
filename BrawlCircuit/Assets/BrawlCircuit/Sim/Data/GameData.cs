@@ -1782,6 +1782,11 @@ namespace BrawlCircuit.Sim
         public BriggsSpec briggs;                            // Briggs's kit (Engine/Briggs.cs; null for everyone else)
         public FinnSpec finn;                                // Finn's kit (Engine/Finn.cs; null for everyone else)
         public BarrageSpec barrage;
+        // How their weight starts, stops and turns (JSON "ground"): brake, how much harder than standing friction they stop once a
+        // dash or run is let go; dashRise, frames a dash takes to reach full speed (1: at once; a heavy body pushes off first);
+        // runTurn, frames a run takes to turn round (0: mechanics.json's).
+        public double brake = 2;
+        public int dashRise = 1, runTurnFrames;
         public double crawlSpeed;                            // >0: crouched, the stick crawls him along this fast (Darwin)
         public int hatRespawn = 300;                         // frames a hat item that broke or left the stage takes to drop back on
         public SoulSpec soul;                                // the Knight's SOUL (null for everyone else)
@@ -2071,6 +2076,12 @@ namespace BrawlCircuit.Sim
             if (eu != null) c.eureka = new EurekaSpec { max = Json.Int(eu, "max", 3), per = Json.Num(eu, "per", 0.1) };
             var cx = Json.Obj(o, "cortex");
             if (cx != null) c.cortex = new CortexSpec { top = Json.Num(cx, "top", 0.8), mult = Json.Num(cx, "mult", 1.5), stun = Json.Int(cx, "stun", 12) };
+            if (Json.Obj(o, "ground") is Dictionary<string, object> gr)
+            {
+                c.brake = Json.Num(gr, "brake", 2);
+                c.dashRise = (int)Json.Num(gr, "dashRise", 1);
+                c.runTurnFrames = (int)Json.Num(gr, "runTurn", 0);
+            }
             c.crawlSpeed = Json.Num(o, "crawlSpeed");
             c.crawlLow = Json.Num(o, "crawlLow", 0.62);
             c.recon = ReconSpec.From(Json.Obj(o, "recon"));

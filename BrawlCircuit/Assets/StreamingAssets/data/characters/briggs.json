@@ -10,6 +10,7 @@
   "runSpeed": 1.46,
   "runAccel": 0.08,
   "traction": 0.105,
+  "ground": { "brake": 1.7, "dashRise": 4, "runTurn": 8 },
   "airSpeed": 0.96,
   "airAccelBase": 0.01,
   "airAccelAdd": 0.042,

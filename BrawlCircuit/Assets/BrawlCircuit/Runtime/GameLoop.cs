@@ -140,6 +140,8 @@ namespace BrawlCircuit
         FloorReflection floorReflection;
         EffectsView effects;
         public LaunchDebug launchDebug; // the debug readout's launch paths and measurements (GameUI shows its lines)
+        public LocomotionDebug moveDebug; // ...and how they move: speeds, feet, slide (the 9 key: View/LocomotionDebug.cs)
+        public bool showMovement;
         public CombatDebug combatDebug; // ...and the combat boxes: hitboxes, hurtboxes, bodies, jostle, contacts (View/CombatDebug.cs)
         ProjectilesView projectilesView; // shots, shadow clones and built bricks
         CameraRig cameraRig;
@@ -652,6 +654,7 @@ namespace BrawlCircuit
             clock.Lap("effects");
             launchDebug = new LaunchDebug(viewRoot);
             combatDebug = new CombatDebug(viewRoot);
+            moveDebug = new LocomotionDebug(viewRoot);
             bubbles = new OffscreenBubbles(viewRoot, world.fighters.Count);
             if (HomeRunNow != null) homeRunView = new HomeRunView(viewRoot, stageView, (float)HomeRunNow.best);
             projectilesView = new ProjectilesView(viewRoot, effects, alts) { lowFx = performance == PerformanceLow };
@@ -1417,6 +1420,7 @@ namespace BrawlCircuit
             else if (kb.digit4Key.wasPressedThisFrame) { SetFrameStep(!stepMode); Toast(stepMode ? "Frame step: press 5 to advance" : "Frame step OFF"); }
             else if (kb.digit5Key.wasPressedThisFrame) StepFrame();
             else if (kb.digit7Key.wasPressedThisFrame && FrameLab) { ghosts = !ghosts; Toast("Ghosts (last 3 poses) " + (ghosts ? "ON" : "OFF")); }
+            else if (kb.digit9Key.wasPressedThisFrame && (FrameLab || Application.isEditor)) { showMovement = !showMovement; Toast("Movement debug " + (showMovement ? "ON" : "OFF")); }
             else if (kb.digit8Key.wasPressedThisFrame && FrameLab) { motionLog = !motionLog; Toast("Motion log " + (motionLog ? "ON" : "OFF")); }
             else if (kb.f7Key.wasPressedThisFrame && training && world != null && !MotionRecorder.Running) gameObject.AddComponent<MotionRecorder>().survey = kb.shiftKey.isPressed;
             else if (kb.digit6Key.wasPressedThisFrame && world != null && world.surge && world.fighters.Count > 0)
@@ -1645,9 +1649,12 @@ namespace BrawlCircuit
             using (EffectMark.Auto()) effects.Update(viewFrames);
             launchDebug?.Draw(showDebug);
             combatDebug?.Draw(world, showDebug);
+            moveDebug?.Draw(world, fighterViews, showMovement && (FrameLab || Application.isEditor));
             // the stage's opening takes the camera while it plays; its mesa landing shakes it
             {
                 if (InEntrance && stageView.IntroCamera(out var introPose, out float introWeight)) cameraRig.Hold(introPose, introWeight);
+                if (FighterView.GroundShake > 0) cameraRig.Shake(FighterView.GroundShake, Vector2.up); // (a heavy runner's steps)
+                FighterView.GroundShake = 0;
                 float landShake = stageView.TakeShake();
                 if (landShake > 0) cameraRig.Shake(landShake, Vector2.up);
             }

@@ -17,6 +17,30 @@ namespace BrawlCircuit.View
             [Range(0, 0.3f)] public float stepHeight = 0.09f;
             [Tooltip("How far a planted foot may be from where the clip has it before it lifts (1: a third of their height). 0: feet aren't held.")]
             [Range(0, 1.5f)] public float footLock = 1;
+            [Tooltip("How much of the legs' correction is drawn (1: all of it; 0: the clips as they are).")]
+            [Range(0, 1)] public float footIk = 1;
+            [Tooltip("Stretches (over 1) or shortens the clips' strides: longer is fewer steps for the same ground.")]
+            [Range(0.5f, 2)] public float strideLength = 1;
+            [Tooltip("The fewest and most frames one full stride (two steps) may be played over, whatever the speed.")]
+            public Vector2 strideFrames = new Vector2(8, 120);
+            [Tooltip("How far the body tips into its speed, and back as it brakes (1: up to 9 degrees).")]
+            [Range(0, 2)] public float lean = 1;
+            [Tooltip("How far the knees give on a hard landing (share of their height).")]
+            [Range(0, 0.3f)] public float landCompression = 0.10f;
+            [Tooltip("How far they sink onto each step at a run (share of their height).")]
+            [Range(0, 0.1f)] public float stepCompression = 0.012f;
+            [Tooltip("How much lower than the clip they run (share of their height): bent legs keep a foot down for longer.")]
+            [Range(0, 0.15f)] public float runCrouch;
+            [Tooltip("How far they gather before a dash and dig in as they brake (share of their height).")]
+            [Range(0, 0.15f)] public float brakeCompression = 0.04f;
+            [Tooltip("Frames the body takes to come back up: a heavy body slower.")]
+            [Range(3, 30)] public float settleFrames = 9;
+            [Tooltip("Dust raised by a running step (1: as drawn). 0: none.")]
+            [Range(0, 3)] public float stepDust = 1;
+            [Tooltip("How hard a running step shakes the ground (camera shake: a light hit is about 0.5). 0: not at all.")]
+            [Range(0, 1)] public float stepShake;
+            [Tooltip("...and how hard a landing from high up does.")]
+            [Range(0, 2)] public float landShake;
         }
 
         public Fighter everyone = new Fighter { id = "*" };

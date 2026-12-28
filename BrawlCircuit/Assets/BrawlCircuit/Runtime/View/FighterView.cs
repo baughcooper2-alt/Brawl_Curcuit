@@ -130,7 +130,7 @@ namespace BrawlCircuit.View
         public float ClipLength(string name) => isSprite ? SpriteClipTime(name) : ClipOf(name)?.duration ?? 0;
         // ...the clip one of their states plays (walk, run, idle...), and how far a cycle of it carries them (game units)
         public string StateClip(string key) => rig != null && rig.states.TryGetValue(key, out var c) ? c : null;
-        public float StrideLength(string key) => (float)def.height * (strides.TryGetValue(key, out var s) ? s : key == "walk" ? 1.6f : 3.2f);
+        public float StrideLength(string key) => (float)def.height * Gait.strideLength * (strides.TryGetValue(key, out var s) ? s : key == "walk" ? 1.6f : 3.2f);
         // ...a bone by name (the hand slots for props), and the model's holder (its scale: props set down beside them)
         public Transform Bone(string name) => name != null && bones.TryGetValue(Clean(name), out var t) ? t : null;
         public Transform Holder => holder;
@@ -2208,7 +2208,7 @@ namespace BrawlCircuit.View
         // ground at any fighter size (value = cycles). A fighter's own clips can set their stride.
         Sel Cycle(string key, float strideHeights) =>
             new Sel { key = key, clip = rig.states.TryGetValue(key, out var c) ? c : null, loop = true, cycles = true,
-                value = walkPhase / ((float)def.height * (strides.TryGetValue(key, out var s) ? s : strideHeights)) };
+                value = walkPhase / ((float)def.height * Gait.strideLength * (strides.TryGetValue(key, out var s) ? s : strideHeights)) };
 
         static void Timeline(MoveDef m, out int start, out int end, out int total)
         {
@@ -2347,7 +2347,7 @@ namespace BrawlCircuit.View
                 case FState.DASH: return Cycle("dash", 3.2f);
                 case FState.RUN: return Cycle("run", 3.2f);
                 case FState.SKID: return rig.states.ContainsKey("skid") ? State("skid", false, Mathf.Min(1, fr / (float)Mech.SKID_FRAMES)) : State("land", false, 0.25f);
-                case FState.RUN_TURN: return rig.states.ContainsKey("runTurn") ? State("runTurn", false, Mathf.Min(1, fr / (float)Mech.RUN_TURN_FRAMES)) : State("land", false, 0.25f);
+                case FState.RUN_TURN: return rig.states.ContainsKey("runTurn") ? State("runTurn", false, Mathf.Min(1, fr / (float)Actions.RunTurnFrames(def))) : State("land", false, 0.25f);
                 case FState.CROUCH when crouchPlay && rig.states.ContainsKey("crouchDown"):
                 {
                     // their own crouch in two parts: going down ("crouchDown", once over its own length), then their
@@ -2744,7 +2744,7 @@ namespace BrawlCircuit.View
             if (!float.IsNaN(entranceYaw)) root.transform.localRotation = Quaternion.Euler(0, entranceYaw, 0) * Quaternion.Euler(0, 0, -entrancePitch);
             else if (isModel) root.transform.localRotation = Quaternion.AngleAxis(MotionLean(f, dtFrames), Vector3.forward) * root.transform.localRotation;
             if (isModel) ApplyPivot(turnBlend < 1, dtFrames);
-            if (f.state == FState.WALK || f.state == FState.DASH || f.state == FState.RUN || f.state == FState.THROW) walkPhase += Mathf.Abs((float)f.vx) * dtFrames;
+            if (f.state == FState.WALK || f.state == FState.DASH || f.state == FState.RUN || f.state == FState.THROW) walkPhase += StepPace(f) * dtFrames;
             if (isModel) UpdateWalkCycle(f, dtFrames);
 
             float sf = f.hitlag > 0 ? 0 : Mathf.Clamp01(alpha);
@@ -2753,6 +2753,7 @@ namespace BrawlCircuit.View
             if (f.stateFrame == heldFrame && f.state == heldState && f.move == heldMove && sf < subFrame) sf = subFrame;
             heldFrame = f.stateFrame; heldState = f.state; heldMove = f.move;
             subFrame = sf;
+            if (isModel) DipRestore(); // (the knees' give: FighterView.Steps.cs)
             if (isModel) PostLayersRestore(); // last frame's springs off first (they went on last: FighterView.Layers.cs)
             if (isModel) FaceRestore(); // ...and its expression (FighterView.Face.cs)
             if (isModel) react.Restore(); // last frame's reaction off before the clip poses the bones
@@ -3033,7 +3034,7 @@ namespace BrawlCircuit.View
             if (f.hitlag == 0 && CalmState(f.state) && f.state != FState.SHIELD && f.state != FState.CROUCH)
             {
                 float tip = f.grounded ? vx * LeanRun + ax * LeanAccel : vx * LeanAir;
-                want = -Mathf.Clamp(tip, -LeanMax, LeanMax);
+                want = -Mathf.Clamp(tip, -LeanMax, LeanMax) * Gait.lean;
             }
             // a damped spring toward it (stable at any frame rate: stepped in at most one-frame pieces)
             for (float left = dtFrames; left > 0; left -= 1)
@@ -3084,43 +3085,6 @@ namespace BrawlCircuit.View
             }
             if (fr.StartsWith("move:")) return 11;
             return 9;
-        }
-
-        // --- Footsteps -------------------------------------------------------------------------------------
-        // Walking / running, each foot coming down onto the floor (its ankle back to its standing height) is a step:
-        // CombatAudio plays the fighter's own step sounds for it, if it has any (voice/<character>_step_left / _right).
-        Transform footL, footR;
-        float lowL, lowR;  // each ankle's lowest height while walking / running: planted on the floor
-        bool upL, upR, feetFound, wasMoving;
-
-        void Footsteps(Fighter f)
-        {
-            if (!feetFound)
-            {
-                feetFound = true;
-                bones.TryGetValue("foot.l", out footL);
-                bones.TryGetValue("foot.r", out footR);
-            }
-            if (footL == null || footR == null) return;
-            bool moving = f.grounded && (f.state == FState.WALK || f.state == FState.DASH || f.state == FState.RUN);
-            float yl = footL.position.y - holder.position.y, yr = footR.position.y - holder.position.y;
-            if (!moving) { wasMoving = false; return; }
-            if (!wasMoving) { wasMoving = true; lowL = yl; lowR = yr; upL = upR = false; } // stood on both feet
-            lowL = Mathf.Min(lowL, yl);
-            lowR = Mathf.Min(lowR, yr);
-            float h = (float)def.height * holder.lossyScale.y;
-            bool run = f.state != FState.WALK;
-            if (yl > lowL + 0.05f * h) upL = true;
-            else if (upL && yl < lowL + 0.02f * h) { upL = false; Feel.CombatFeel.Instance?.combatAudio?.Step(f.port, f.charId, true, run); StepPuff(footL, h, run); }
-            if (yr > lowR + 0.05f * h) upR = true;
-            else if (upR && yr < lowR + 0.02f * h) { upR = false; Feel.CombatFeel.Instance?.combatAudio?.Step(f.port, f.charId, false, run); StepPuff(footR, h, run); }
-        }
-
-        // A running step coming down: the movement pack's two little puffs off the floor under that foot (walking raises none).
-        void StepPuff(Transform foot, float h, bool run)
-        {
-            if (!run) return;
-            EffectsView.PlayAt("step-puff", new Vector3(foot.position.x, holder.position.y, foot.position.z), h * 0.6f, new Color(1, 1, 1, 0.75f), 0, false, 1.2f);
         }
 
         // A move's feel (MoveDef.swing) by its clip key, for its ease in / out; this frame's smoothing.

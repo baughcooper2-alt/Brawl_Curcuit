@@ -1328,9 +1328,23 @@ namespace BrawlCircuit.Sim
         // =========================================================================
         // Grounded movement
         // =========================================================================
+        const int Braking = 1; // (IDLE's subState: still stopping out of a dash or run, CharacterDef.brake)
+        static void Brake(Fighter f)
+        {
+            f.EnterState(FState.IDLE);
+            f.subState = Braking;
+        }
+
+        public static int RunTurnFrames(CharacterDef def) => def.runTurnFrames > 0 ? def.runTurnFrames : (int)Mech.RUN_TURN_FRAMES;
+
         static void IDLE(SimWorld w, Fighter f, CharacterDef def)
         {
             if (TryGroundActions(w, f, def, "idle")) return;
+            if (f.subState == Braking) // let go of a dash or run: they dig in and stop, rather than gliding on
+            {
+                if (Math.Abs(f.vx) < 0.05) f.subState = 0;
+                else f.tractionMult = def.brake;
+            }
             double x = Lx(f);
             int sx = SmashX(f, 1);
             if (OnPlatform(w, f) && SmashY(f, 1) < 0 && Ly(f) <= Mech.PLATFORM_DROP_Y) { DropThroughPlatform(w, f); return; }
@@ -1453,11 +1467,12 @@ namespace BrawlCircuit.Sim
             }
             if (OnPlatform(w, f) && SmashY(f, 1) < 0 && Ly(f) <= Mech.PLATFORM_DROP_Y) { DropThroughPlatform(w, f); return; }
             f.vx = f.facing * def.initialDash * StageItems.Speed(f) * (f.recon ? def.recon.dash : 1) * SimWorld.Pace(f, def, m => m.dash);
+            if (f.stateFrame < def.dashRise) f.vx *= 0.5 + 0.5 * f.stateFrame / def.dashRise; // (a heavy body pushes off into it)
             f.noFriction = true;
             if (f.stateFrame >= def.dashFrames)
             {
                 if (Math.Abs(Lx(f)) >= RUN_HOLD && SimMath.Sign(Lx(f)) == f.facing) f.EnterState(FState.RUN);
-                else f.EnterState(FState.IDLE);
+                else Brake(f);
             }
         }
 
@@ -1485,7 +1500,7 @@ namespace BrawlCircuit.Sim
             if (f.Consume(BI.Special) && DoSpecial(w, f, def)) return;
             f.vx = SimMath.Approach(f.vx, f.facing * def.runSpeed * StageItems.Speed(f) * (f.recon ? def.recon.run : 1) * SimWorld.Pace(f, def, m => m.run), def.traction * 1.5);
             f.noFriction = true;
-            if (f.stateFrame >= Mech.RUN_TURN_FRAMES)
+            if (f.stateFrame >= RunTurnFrames(def))
             {
                 if (Math.Abs(Lx(f)) >= RUN_HOLD && SimMath.Sign(Lx(f)) == f.facing) f.EnterState(FState.RUN);
                 else f.EnterState(FState.SKID);
@@ -1495,10 +1510,10 @@ namespace BrawlCircuit.Sim
         static void SKID(SimWorld w, Fighter f, CharacterDef def)
         {
             if (TryGroundActions(w, f, def, "skid")) return;
-            f.tractionMult = 2;
+            f.tractionMult = def.brake;
             double x = Lx(f);
             if (Math.Abs(x) >= RUN_HOLD && SimMath.Sign(x) == -f.facing && f.stateFrame > 2) { f.EnterState(FState.RUN_TURN); return; }
-            if (f.stateFrame >= Mech.SKID_FRAMES) f.EnterState(FState.IDLE);
+            if (f.stateFrame >= Mech.SKID_FRAMES) Brake(f);
         }
 
         static void CROUCH(SimWorld w, Fighter f, CharacterDef def)

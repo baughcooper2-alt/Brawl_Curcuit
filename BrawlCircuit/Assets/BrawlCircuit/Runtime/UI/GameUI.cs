@@ -2461,6 +2461,13 @@ namespace BrawlCircuit
                 GUI.Label(new Rect(dx + 6, dy + 2, 1180, 20 + 16 * rows), lines.ToString(), mono);
             }
 
+            if (game.showMovement && game.moveDebug != null && game.moveDebug.Rows > 0) // (View/LocomotionDebug.cs)
+            {
+                float mh = 12 + 16 * game.moveDebug.Rows, my = h * 0.62f;
+                GUI.Box(new Rect(8, my, w - 16, mh), "", card);
+                GUI.Label(new Rect(14, my + 2, w - 28, mh), game.moveDebug.Text, mono);
+            }
+
             if (game.motionLog && game.FrameLab && !game.paused) DrawMotionLog(world, h); // (GameUI.Training.cs)
             if (arena) DrawArena(w, h);
             else if (game.devMode && !game.paused)

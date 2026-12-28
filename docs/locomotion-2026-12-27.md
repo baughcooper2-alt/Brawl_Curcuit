@@ -106,3 +106,10 @@ All the rules checks pass.
 New: `Runtime/View/FighterView.Steps.cs`, `LocomotionSettings.cs`, `LocomotionDebug.cs`, `Editor/FootSlideReport.cs`,
 `Resources/BrawlCircuit/LocomotionSettings.asset`. Changed: `Runtime/View/FighterView.cs`, `FighterView.Layers.cs`,
 `Runtime/GameLoop.cs`, `Runtime/UI/GameUI.cs`, `Sim/Data/GameData.cs`, `Sim/Engine/Actions.cs`, and the nine fighters' JSON.
+
+## Dash attacks (2026-12-28)
+
+The feet now take steps in dash attacks too (`FighterView.Steps.cs`, `Lunge`): low, quick ones, except in the attacks that really
+slide, fly or roll (the `Glides` list there). Share of the attack a planted foot slides, before and after: Kaiser 38% to 4%, Briggs
+46% to 7%, Scourge 47% to 5%, Darwin 78% to 42%, Echo 87% to 58%, Cairn 45% to 32%, Koko 34% to 29%. Grudge, Kroakus and Finn pounce
+or slide by design and are unchanged.

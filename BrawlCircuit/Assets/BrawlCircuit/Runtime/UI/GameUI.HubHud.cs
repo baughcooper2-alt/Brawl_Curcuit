@@ -117,7 +117,7 @@ namespace BrawlCircuit
                 foreach (var f in System.IO.Directory.GetFiles(dir, "*.png")) { V5(System.IO.Path.GetFileNameWithoutExtension(f)); yield return true; }
             Kit("fx/bar-filled.png");
             Kit("broadcast/tag-icon.png");
-            foreach (var n in new[] { "game", "time", "sudden-death", "ko", "circuit-breaker" }) { Kit("callouts/" + n + ".png"); yield return true; }
+            foreach (var n in new[] { "sudden-death", "circuit-breaker" }) { Kit("callouts/" + n + ".png"); yield return true; }
         }
 
         // Every letter a match can write, read out of the fonts as the game opens: the first use of each looked its kerning up, 15..20 ms
@@ -137,6 +137,7 @@ namespace BrawlCircuit
 
         // --- the whole broadcast layer ---------------------------------------------------------------------------------
         const float HudPanelFoot = 26; // (the panels' gap from the bottom of the screen)
+        const float HudTab = 34;       // (a panel's P1 tab, standing on its top edge, and a little air)
         static float HudPanelH(int shown, SimWorld world) => shown <= 2 ? WideH : world.surge ? SlimH : SlimOpenH;
 
         // How much of the screen, up from the bottom (0..1), is under the fighters' panels: the camera keeps everyone above it
@@ -149,7 +150,7 @@ namespace BrawlCircuit
             foreach (var f in world.fighters) if (!f.duoSecond) shown++;
             if (shown == 0) return 0;
             float sw = UnityEngine.Screen.width, sh = Mathf.Max(1, UnityEngine.Screen.height), k = Mathf.Min(sw / HW, sh / HH); // (HubCanvas)
-            return ((sh - HH * k) / 2 + (HudPanelH(shown, world) + HudPanelFoot) * k) / sh;
+            return ((sh - HH * k) / 2 + (HudPanelH(shown, world) + HudPanelFoot + HudTab) * k) / sh;
         }
 
         void DrawBroadcastHud(SimWorld world)

@@ -279,7 +279,7 @@
     },
     "rim": {
       "color": "#a8dcff",
-      "amount": 1.0,
+      "amount": 1.6,
       "side": -0.6
     },
     "shadows": {
@@ -339,10 +339,10 @@
     "back": {
       "near": 90,
       "far": 320,
-      "saturation": 0.62,
+      "saturation": 0.42,
       "contrast": 0.72,
       "dim": 0.78,
-      "tone": "#96686a",
+      "tone": "#7d7384",
       "crowd": 0.74,
       "soft": 0.7,
       "sky": 0.88

@@ -224,6 +224,16 @@ namespace BrawlCircuit
             PlayerPrefs.Save();
         }
 
+        // Reduce Flashes (SETTINGS): the full-screen flashes are gone, and a cut that went to white goes to dark. Saved between runs.
+        public bool reducedFlashes;
+
+        public void SetReducedFlashes(bool on)
+        {
+            reducedFlashes = PostFx.reducedFlashes = on;
+            PlayerPrefs.SetInt("bc.reducedFlashes", on ? 1 : 0);
+            PlayerPrefs.Save();
+        }
+
         public void SetPerformance(int level)
         {
             performance = Mathf.Clamp(level, PerformanceLow, PerformanceHigh);
@@ -399,6 +409,7 @@ namespace BrawlCircuit
             if (Array.IndexOf(StageFilters, stageFilter) < 0) stageFilter = -1;
             performance = Gfx.Current.particles; // (SETTINGS > GRAPHICS > PARTICLES; the old "bc.performance" key carried over)
             reducedMotion = PlayerPrefs.GetInt("bc.reducedMotion", 0) == 1;
+            reducedFlashes = PostFx.reducedFlashes = PlayerPrefs.GetInt("bc.reducedFlashes", 0) == 1;
             View.EffectsView.Fx60On = PlayerPrefs.GetInt("bc.fx60", 1) == 1;
             selectBgStill = PlayerPrefs.GetInt("bc.selectBgStill", 0) == 1;
             randomOff.Clear();

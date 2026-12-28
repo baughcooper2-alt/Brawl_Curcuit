@@ -41,3 +41,5 @@ Written 2026-12-27 for her new stance, so it covers her character and the clips 
 - 2026-12-27, idle, pose A: right arm good; left palm wrong, it "should be facing outward away from her".
 - 2026-12-27, idle, A2: close; the thumb should face outward more, the right palm angle upward 30 degrees more.
 - 2026-12-27, idle, **A3: approved**, with smaller hands and the wrist wrap gaps closed.
+
+Hands (2026-12-28): the owner asked for no more "throwing up fours". Her open hands are hooked claws with the thumb out (`CLAW_OUT`, `CLAW_LOW` in `acts.py`), in every clip.

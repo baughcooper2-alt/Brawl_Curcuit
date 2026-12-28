@@ -1010,9 +1010,12 @@ namespace BrawlCircuit.View
             ScreenFlash(p.flashColor, Mathf.Min(0.5f, p.screenFlash), 6);
         }
 
-        // The whole screen flashing for a moment (on the KO layer, over everything).
+        // The whole screen flashing for a moment (on the KO layer, over everything). Soft: it tints the fight, it never hides it.
         void ScreenFlash(Color c, float alpha, float life)
         {
+            if (BrawlCircuit.Render.PostFx.reducedFlashes) return;
+            alpha = Mathf.Min(alpha * 0.65f, 0.26f);
+            life *= 1.3f;
             PlaceKoLayer();
             KoPiece(DiscMesh(), c, true, -2, life, (fx, t) =>
             {

@@ -121,6 +121,45 @@ namespace BrawlCircuit
             GUI.matrix = keep;
         }
 
-        void IntroPlateFlash(float a) => Slant(new Rect(HW / 2 - FightW / 2, IntroY - IntroH / 2, FightW, IntroH), IntroLean, new Color(1, 1, 1, 0.85f * a));
+        // GAME!, or TIME! when the clock ended it, `since` seconds after the match did: the same plate, bigger, in the middle of the
+        // screen. GAME! is gold, the circuit running out from it to both edges; TIME! is dark with a red edge, its ten lights going
+        // out one by one. (The owner's earlier pictures are still in ui/kit/callouts: game.png, time.png.)
+        void DrawEndPlate(float since, bool time)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            var keep = GUI.matrix;
+            HubCanvas();
+            float f = since * 60, a = LCalm ? Mathf.Clamp01(f / 10) : Mathf.Clamp01(f / 3), W = time ? 600 : 640;
+            float slam = LCalm ? 1 : 1 + 0.5f * (1 - EaseOut(f / 9));
+            var line = time ? HCoral : IntroGold;
+            GUI.matrix *= Matrix4x4.Translate(new Vector3(0, 430 - IntroY, 0));
+            ScaledAbout(new Vector2(HW / 2, IntroY), EndScale, () =>
+            {
+                float open = LCalm ? 1 : EaseOut(f / 12);
+                Slant(new Rect(HW / 2 - HW * 0.5f * open, IntroY - 30, HW * open, 60), IntroLean, new Color(0.02f, 0.05f, 0.11f, 0.6f * a));
+                foreach (int side in new[] { -1, 1 }) IntroWire(side, W, 1 - open, 1, line, a, 6);
+                ScaledAbout(new Vector2(HW / 2, IntroY), slam, () =>
+                {
+                    IntroPlate(W, IntroH, time ? IntroNavy : IntroGold, time ? HCoral : IntroInk, a);
+                    var flat = GUI.matrix;
+                    if (time) GUI.matrix *= Matrix4x4.Translate(new Vector3(4, -11, 0)); // (clear of the lights under it)
+                    IntroLetters(time ? "TIME!" : "GAME!", time ? 104 : 134, 1.04f, time ? Color.white : IntroInk, a, i => 1);
+                    GUI.matrix = flat;
+                    if (time)
+                    {
+                        const int Segs = 10;
+                        float sw = (W - 90) / Segs, sx = HW / 2 - (W - 90) / 2 - (IntroH / 2 - 14) * IntroLean, left = LCalm ? 0 : Segs - (f - 8) / 3;
+                        for (int i = 0; i < Segs; i++)
+                            Slant(new Rect(sx + i * sw + 3, IntroY + IntroH / 2 - 20, sw - 6, 9), IntroLean, i < left ? new Color(HCoral.r, HCoral.g, HCoral.b, a) : new Color(1, 1, 1, 0.16f * a));
+                    }
+                    if (!LCalm && f < 8) IntroPlateFlash(1 - f / 8);
+                });
+            });
+            GUI.matrix = keep;
+        }
+
+        const float EndScale = 1.75f;
+
+        void IntroPlateFlash(float a) => Slant(new Rect(HW / 2 - FightW / 2, IntroY - IntroH / 2, FightW, IntroH), IntroLean, new Color(1, 1, 1, (game.reducedFlashes ? 0.2f : 0.7f) * a));
     }
 }

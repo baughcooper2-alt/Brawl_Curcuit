@@ -2441,7 +2441,7 @@ namespace BrawlCircuit
             }
             else if (world.phase == "playing" && world.phaseFrame < 50 && !arena) DrawFightIntro(world.phaseFrame);
             else if (world.phase == "gameover" && !game.resultsShown && game.HomeRunNow == null)
-                DrawGameBanner(w, h, world.phaseFrame / 60f, world.timeUp && !world.suddenDeath ? "TIME!" : "GAME!"); // (the fighter select's READY TO FIGHT! banner, GameUI.Ready.cs)
+                DrawEndPlate(world.phaseFrame / 60f, world.timeUp && !world.suddenDeath); // GAME! or TIME! (GameUI.MatchIntro.cs)
 
             if (game.showDebug)
             {

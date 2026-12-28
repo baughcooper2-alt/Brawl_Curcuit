@@ -7,8 +7,11 @@
 //   * Braking, turning and standing: the feet stay put while the body slows over them; a foot left too far behind takes a
 //     quick step of its own back under him.
 //   * Hands count too, where the clip puts them on the floor (Kaiser and Grudge running on all fours, Finn, Darwin's knuckles).
+//   * A dash attack is a lunge on their own feet: quick low steps under the body, the last one braced. Its clip holds one pose
+//     while the body flies along, so the steps are made here (Lunge). Moves that really slide, fly or roll keep their pose until
+//     the blow is over, and step out of it after.
 // Driven by where the body really went on screen (never by the stick), and stepped by the time since the last frame, so it
-// holds at any frame rate. Attacks, grabs and shields keep FighterView.Layers.cs's own planted feet.
+// holds at any frame rate. Other attacks, grabs and shields keep FighterView.Layers.cs's own planted feet.
 // =============================================================================
 using System.Collections.Generic;
 using BrawlCircuit.Sim;
@@ -63,6 +66,25 @@ namespace BrawlCircuit.View
             return clip == null ? 1 : ClipLength(clip) * 60 * StepPace(f) / Mathf.Max(0.01f, StrideLength(key));
         }
 
+        // Dash attacks that carry them along some other way than on their feet: a slide, a belly flop, a jetpack, a roll.
+        static readonly HashSet<string> Glides = new HashSet<string>
+        {
+            "darwin:dashAttack", "duddud:dashAttack", "duddud:dashAttackH", "echo:dashAttack", "echo:dashBump", "finn:dashAttack",
+            "kroakus:dashAttack", "scourge:dashAttackAway", "cairn:dashAttack", "grudge:dashAttack",
+        };
+
+        // On their feet in a dash attack (a glide: once its last hitbox is gone).
+        bool Lunge(Fighter f)
+        {
+            if (f.state != FState.ATTACK || !f.grounded || f.move == null || !f.move.StartsWith("dash")) return false;
+            if (!Glides.Contains(f.charId + ":" + f.move)) return true;
+            var m = def.Move(f.move);
+            if (m == null) return false;
+            int last = 0;
+            foreach (var hb in m.hitboxes) last = Mathf.Max(last, hb.end);
+            return f.stateFrame > last + 3;
+        }
+
         void FindSteps()
         {
             steps = new List<StepLimb>();
@@ -81,7 +103,8 @@ namespace BrawlCircuit.View
         bool UpdateSteps(Fighter f, float dtFrames)
         {
             if (StepsOff) return false;
-            bool mine = f.grounded && sink == 0 && f.hitlag == 0 && (StrideState(f.state) || StandState(f.state));
+            bool lunge = sink == 0 && Lunge(f);
+            bool mine = lunge || f.grounded && sink == 0 && f.hitlag == 0 && (StrideState(f.state) || StandState(f.state));
             float bodyX = root.transform.position.x;
             if (dtFrames > 0.01f)
             {
@@ -103,6 +126,8 @@ namespace BrawlCircuit.View
             // running back out of a turn: still sliding the old way while they push off the new
             bool against = StrideState(f.state) && f.vx * f.facing < -0.05;
             bool stride = StrideState(f.state) && !against;
+            bool lunging = lunge && speed > 0.03f * H;
+            float ahead = Mathf.Clamp(speed * 2.6f, 0.06f * H, 0.2f * H) * way; // (how far out in front of the clip's place it comes down)
             // the ground under them moves too (a platform that carries them): what the body went that its own speed doesn't account for
             float carried = f.grounded ? (float)(f.x - f.prevX - f.vx) : 0;
             if (Mathf.Abs(carried) > 0.06f * H || f.kbx != 0) carried = 0;
@@ -127,7 +152,7 @@ namespace BrawlCircuit.View
                     s.since += dtFrames;
                     if (!mine && s.planted && s.foot && f.grounded && PlantState(f.state) && speed < 0.055f * H) HandOver(s);
                     if (!mine) { s.planted = false; if (!f.grounded) s.since = 9; } // (coming down: a foot takes hold as it touches)
-                    else if (!s.foot && !s.planted && low > 0.05f * H) { } // (a hand up in the air)
+                    else if (!s.foot && (lunge || !s.planted && low > 0.05f * H)) s.planted = false; // (a hand up in the air)
                     else if (s.planted)
                     {
                         s.touchAt.x += carried * dtFrames;
@@ -141,7 +166,13 @@ namespace BrawlCircuit.View
                         float reach = new Vector3(s.anchor.x - s.limb.up.position.x, at.y - low - s.limb.up.position.y, s.anchor.z - s.limb.up.position.z).magnitude;
                         bool behind = (s.anchor.x - s.limb.up.position.x) * way < 0;
                         bool out_ = reach > 0.995f * s.length && (behind || pull.sqrMagnitude > 0.01f * H * H);
-                        if (stride)
+                        if (lunging)
+                        {
+                            // it has gone by: the other foot down, or this one at the end of its leg
+                            bool gone = pull.x * way < -0.16f * H || pull.x * way < -0.06f * H && speed < 0.05f * H && s.since > 5;
+                            if (low > 0.12f * H || pull.magnitude > 0.42f * H || (gone || out_) && (OthersDown(s) || pull.magnitude > 0.3f * H)) Lift(s);
+                        }
+                        else if (stride)
                         {
                             bool swung = rel > 0.12f * speed && s.since > 1.5f && behind;
                             if (swung || out_ || pull.magnitude > g.footLock * 0.34f * H || low > 0.1f * H) Lift(s);
@@ -154,7 +185,7 @@ namespace BrawlCircuit.View
                     }
                     else
                     {
-                        bool ready = stride
+                        bool ready = lunging ? s.since > 3.2f && low < 0.12f * H : stride
                             ? s.since > 2f && low < 0.1f * H && rel < 0.25f * speed && (at.x + s.off.x - s.limb.up.position.x) * way > -0.02f * H
                             : s.since > (speed > 0.04f ? 3.5f : 4.5f) && (low < 0.13f * H);
                         if (ready)
@@ -163,17 +194,19 @@ namespace BrawlCircuit.View
                             s.anchor = new Vector3(at.x + s.off.x, 0, at.z + s.off.z);
                             s.touch = lowest;
                             s.touchAt = s.anchor + (lowAt - at);
-                            if (s.foot && (stride || speed > 0.25f)) FootDown(f, s, H, speed);
+                            if (s.foot && (stride || lunging || speed > 0.25f)) FootDown(f, s, H, speed);
                         }
                     }
                     // where it's drawn: on its anchor, or easing back onto the clip as it swings
                     if (s.planted) s.off = new Vector3(s.anchor.x - at.x, 0, s.anchor.z - at.z);
+                    else if (lunging && s.foot && low < 0.12f * H) s.off = Vector3.Lerp(s.off, new Vector3(ahead, 0, 0), 1 - Mathf.Pow(0.5f, dtFrames));
                     else s.off *= Mathf.Pow(stride ? 0.62f : 0.68f, dtFrames);
                     bool idleHand = !s.foot && !s.planted && low > 0.05f * H;
                     // up while it swings through, coming down as it reaches the front of its step
                     float air = stride ? Mathf.Clamp01(Mathf.Max(rel / Mathf.Max(0.01f, 0.6f * speed), s.since < 4 ? 1 : 0)) : 0.7f;
                     float want = !mine || idleHand ? 0
                         : s.planted ? -low
+                        : lunging ? Mathf.Max(0, 0.075f * H - low)
                         : Mathf.Max(0, (stride ? Mathf.Max(0.03f * H, swingUp * air) : swingUp * air) - low);
                     s.rise = Mathf.Lerp(s.rise, want, 1 - Mathf.Pow(s.planted ? 0.12f : 0.5f, dtFrames));
                     if (s.planted) s.rise = Mathf.Max(s.rise, -low);

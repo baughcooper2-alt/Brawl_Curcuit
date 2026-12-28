@@ -239,14 +239,22 @@ namespace BrawlCircuit
                     DrawFighterHud(new Rect((w - 282) / 2, h - 112 - h * 0.11f, 282, 100), world.breakerVictim, world.fighters[world.breakerVictim]);
                 // the end: a giant white flash (the last blow's), held white for its last few frames, then the match
                 int fl = world.breakerFrames - f;
-                if (fl < 18) Fill(new Rect(0, 0, w, h), new Color(1, 1, 1, Mathf.Clamp01(1 - (fl - 4) / 14f)), false);
+                if (fl < 18) WhiteOut(w, h, 1 - (fl - 4) / 14f);
                 return;
             }
             if (f < CallFrames) DrawBreakerBuild(f, w, h); // (no banner: the screen dims, streaks racing, into the cut)
             else DrawBlast((f - CallFrames) / 60f, w, h, who);
             // the white-out: into the cut, and at the end as the blast lands
             float white = f >= CallFrames - 6 && f < CallFrames ? (f - (CallFrames - 6)) / 6f : f >= total - WhiteFrames ? (f - (total - WhiteFrames)) / (float)WhiteFrames : 0;
-            if (white > 0) Fill(new Rect(0, 0, w, h), new Color(1, 1, 1, white * white), false);
+            WhiteOut(w, h, white * white);
+        }
+
+        // The whole screen going to white over a cut: a soft, cool off-white, not full white. Reduce Flashes: to dark instead.
+        void WhiteOut(float w, float h, float a)
+        {
+            if (a <= 0) return;
+            var c = game.reducedFlashes ? new Color(0.03f, 0.05f, 0.1f) : new Color(0.80f, 0.86f, 0.94f);
+            Fill(new Rect(-40, -40, w + 80, h + 80), new Color(c.r, c.g, c.b, Mathf.Clamp01(a)), false);
         }
 
         // After a Circuit Breaker's blast or cutscene (not a call-out): the white fading off the game (GameUI.DrawMatch calls this
@@ -265,7 +273,7 @@ namespace BrawlCircuit
             if (on || breakerFlashAt < 0) return;
             float k = 1 - (Time.unscaledTime - breakerFlashAt) / 0.45f;
             if (k <= 0) { breakerFlashAt = -1; return; }
-            Fill(new Rect(0, 0, w, h), new Color(1, 1, 1, k * k), false);
+            WhiteOut(w, h, k * k);
         }
 
         float slowAt = -1; // (when the slow motion began: the letterbox eases in)
@@ -378,7 +386,7 @@ namespace BrawlCircuit
             // it lands: a flash along the band
             float hit = (f - 12) / 9f;
             if (!calm && hit >= 0 && hit < 1) Slant(band, CardLean, new Color(1, 1, 1, 0.7f * (1 - hit) * (1 - hit)));
-            if (!calm && f < 5) Fill(new Rect(0, 0, w, h), new Color(1, 1, 1, 0.55f * (1 - f / 5f)), false);
+            if (!calm && f < 5) WhiteOut(w, h, 0.35f * (1 - f / 5f));
         }
 
         // The blast, s seconds after the cut: the sky, a city skyline, the flash, the fireball rising into a mushroom cloud
@@ -476,7 +484,7 @@ namespace BrawlCircuit
             }
             // the heat over it all, the flash at the cut
             Fill(full, new Color(1f, 0.5f, 0.15f, 0.14f * bright), false);
-            Fill(full, new Color(1, 1, 1, Mathf.Exp(-s * 6)), false);
+            WhiteOut(w, h, Mathf.Exp(-s * 6));
             GUI.matrix = m;
 
             // who did it, small in the corner

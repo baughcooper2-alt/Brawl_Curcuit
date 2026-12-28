@@ -68,7 +68,7 @@ namespace BrawlCircuit
             GUI.DrawTexture(all, LensTex());
 
             float white = scene.White(s);
-            if (white > 0) Fill(all, new Color(1, 1, 1, white), false);
+            WhiteOut(w, h, white);
 
             // the stamp real footage carries: date, time and zone over the camera's name and number, both starting on one line, top right
             const float ink = 0.96f;

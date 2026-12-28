@@ -29,8 +29,9 @@ STYLES.update({                 # fingers point, palm faces, elbow sticks out, c
 B = base()
 # --- her stance: a deep, wide crouch, the left paw up in front with its palm at them, the right one low by the knee, glaring over them
 # (the owner's pose A3, 2026-12-27: docs/grudge-motion.md. Forms: index, middle, ring, pinky, then the thumb's two joints; see poser.fist)
-CLAW_OUT = ((6.2, 30.6, -6), (8.2, 34.6, 0), (10.2, 36.6, 5), (12.2, 38.6, 10), (-3.1, -3.7, 13.0), (-9.0, -10.8, 32.8))      # claws just bent, thumb opened out
-CLAW_LOW = ((-0.8, 22.6, -4), (1.2, 24.6, 0), (3.2, 26.6, 3), (-0.8, 24.6, 5), (0, 0, 0), (0, 0, 0))                          # hanging loose
+# (2026-12-28, the owner: no more holding up four fingers. Each claw is hooked, none alike, and the thumb stands out: a paw about to rake.)
+CLAW_OUT = ((22, 50, -12), (34, 58, -2), (44, 64, 7), (52, 66, 15), (-6.0, -8.0, 26.0), (-12.0, -14.0, 30.0))      # hooked, the little one closed most, thumb out
+CLAW_LOW = ((10, 40, -9), (22, 48, -1), (32, 54, 6), (38, 56, 12), (-4.0, -5.0, 16.0), (-8.0, -8.0, 20.0))          # hanging, half closed
 G = key(B, hip=(-0.012, 0.030, -0.100), lean=(4, -16, 3), sp=(12, 8, 0), ch=(13, 4, 2), nk=(-11, 4, 0), hd=(7, 2, -5),
         L=('claw', (0.268, -0.208, 0.802), dict(f=(0.019, 0.237, 0.971), p=(0.155, -0.858, 0.490), e=(0.802, -0.095, -0.590), c=0.12, form=CLAW_OUT)),
         R=('low', (0.271, -0.251, 0.550), dict(f=(-0.283, -0.822, -0.494), p=(-0.950, 0.311, 0.027), e=(0.501, 0.398, -0.769), c=0.12, form=CLAW_LOW)),

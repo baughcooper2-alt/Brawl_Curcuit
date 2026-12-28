@@ -45,10 +45,10 @@ def mv(kind, total, hits=(), events=(), **kw):
 
 
 def throw(total, frame, dmg, angle, bkb, kbg, hold, events=(), **kw):
-    """hold: (frame, ahead, up): where he has them."""
-    x, y = hold[-1][1:3]
+    """hold: (frame, ahead, up): where he has them by their middle; with a 0 after it, where their feet are."""
+    x, y, vh = (*hold[-1][1:], -0.5)[:3]
     return mv('throw', total, [], events, hold=[dict(f=h[0], x=h[1], y=h[2], vh=h[3] if len(h) > 3 else -0.5) for h in hold],
-              throw=dict(frame=frame, dmg=dmg, angle=angle, bkb=bkb, kbg=kbg, releaseX=x, releaseY=y), **kw)
+              throw=dict(frame=frame, dmg=dmg, angle=angle, bkb=bkb, kbg=kbg, releaseX=x, releaseY=y, releaseVh=vh), **kw)
 
 
 STILL = [ev(1, 'vel', x=0, y=0), ev(1, 'gravity', v=0)]
@@ -94,8 +94,8 @@ HOLD = (1, 8.6, 9.0)
 M['pummel'] = mv('pummel', 18, pummel={'frame': 6, 'dmg': 1.2}, events=[sfx(6, 'peck')])
 M['fthrow'] = throw(40, 14, 8, 40, 66, 70, [HOLD, (9, 6.4, 9.4), (14, 12.6, 9.6)], [sfx(12, 'kick')])
 M['bthrow'] = throw(68, 32, 10, 138, 64, 78, [HOLD, (10, 8.0, 12.0), (18, 9.6, 27.0), (25, 3.0, 40.0), (32, -8.4, 41.0)], [sfx(8, 'flap'), sfx(20, 'flap'), sfx(32, 'kick')])
-M['uthrow'] = throw(74, 48, 9, 90, 70, 70, [HOLD, (10, 9.2, 8.0, 0), (48, 9.2, 8.0, 0)], [bomb(14, always=True), sfx(26, 'fuse'), fx(48, 'mavBlast', 9.2, 2.0, 1.1), sfx(48, 'boom')], animAt=48)
-M['dthrow'] = throw(72, 38, 6, 78, 98, 44, [HOLD, (8, 5.0, 14.0), (18, 1.0, 26.0), (24, 1.0, 24.0), (31, 1.0, 13.0), (38, 1.0, .6)], [sfx(8, 'flap'), bomb(20, always=True), sfx(24, 'whistle'), fx(31, 'mavBlast', 1.0, 15.0, 1.0), sfx(31, 'boom'), sfx(38, 'slam')], animAt=22)
+M['uthrow'] = throw(74, 48, 9, 90, 70, 70, [HOLD, (10, 9.2, 0, 0), (48, 9.2, 0, 0)], [bomb(14, always=True), sfx(26, 'fuse'), fx(48, 'mavBlast', 9.2, 2.0, 1.1), sfx(48, 'boom')], animAt=48)
+M['dthrow'] = throw(72, 38, 6, 78, 98, 44, [HOLD, (8, 5.0, 14.0), (18, 1.0, 26.0), (24, 1.0, 24.0), (31, 1.0, 13.0), (38, 1.0, 0, 0)], [sfx(8, 'flap'), bomb(20, always=True), sfx(24, 'whistle'), fx(31, 'mavBlast', 1.0, 15.0, 1.0), sfx(31, 'boom'), sfx(38, 'slam')], animAt=22)
 M['dthrow']['hits'] = [dict(f=31, dmg=4)]
 
 # --- get-ups and the ledge ------------------------------------------------------------------------------------------------------------------------
@@ -134,7 +134,8 @@ M['super2'] = mv('special', 176, [], [*STILL, sfx(6, 'gather'), sfx(14, 'bigflap
 M['breaker'] = mv('special', 62, [hb(0, 12, 20, 10.6, 5.0, 7.0, hitlag=1, **GRAB), hb(1, 12, 20, -10.6, 5.0, 7.0, hitlag=1, **GRAB), hb(2, 12, 20, 0, 4.0, 7.4, hitlag=1, **GRAB), hb(3, 12, 24, 0, -9.0, 9.0, hitlag=1, air=True, **GRAB)],
                   [ev(1, 'vel', x=0, y=0), ev(1, 'gravity', v=.2), sfx(3, 'gather'), sfx(12, 'bigflap'), fx(12, 'mavDowndraft', 0, -2, 1.4), ev(24, 'gravity', v=1)], intangible=[1, 14], commandGrab=dict(scare='breakerThrow', pct=0, air=True, leave=True), landKeep=True)
 # whoever it is stays where they were caught (stay); he goes. The scene, then the bomb
-M['breakerThrow'] = throw(76, 46, 34, 80, 90, 96, [(1, 8.0, 3.0, 0)], [*STILL, ev(3, 'slowmo'), sfx(12, 'bigflap'), fx(12, 'mavDowndraft', 0, -2, 1.4), ev(12, 'vel', y=6.5), ev(30, 'cutscene'), ev(45, 'nuke', id='warheadBurst'),
+# (34 in one blow launches far harder than the others' 14 to 16 after a beating, so its launch is lower: a fresh opponent lives, one over killAt never does)
+M['breakerThrow'] = throw(76, 46, 34, 80, 80, 52, [(1, 8.0, 3.0, 0)], [*STILL, ev(3, 'slowmo'), sfx(12, 'bigflap'), fx(12, 'mavDowndraft', 0, -2, 1.4), ev(12, 'vel', y=6.5), ev(30, 'cutscene'), ev(45, 'nuke', id='warheadBurst'),
                           sfx(46, 'nuke'), ev(46, 'vel', y=0), ev(46, 'gravity', v=1)], animAt=12)
 M['breakerThrow']['hold'][0]['stay'] = True
 M['breakerThrow']['throw'].update(releaseStay=True, killAt=60)
@@ -143,7 +144,7 @@ M['breakerThrow']['throw'].update(releaseStay=True, killAt=60)
 M['tauntUp'] = mv('ground', 150, [], [sfx(30, 'lick'), sfx(66, 'wind')], animAt=66)
 M['tauntDown'] = mv('ground', 210, [], [sfx(26, 'seat'), sfx(44, 'engine')], animAt=30)
 M['tauntSide'] = mv('ground', 140, [], [sfx(18, 'salute'), sfx(62, 'goggles'), sfx(88, 'thumb')], animAt=18)
-M['tauntLeft'] = mv('ground', 190, [], [sfx(16, 'paper'), sfx(58, 'paper'), sfx(92, 'paper'), sfx(128, 'gulp')], animAt=20, prop='maverick_map', propFrom=12, propUntil=128)
+M['tauntLeft'] = mv('ground', 190, [], [sfx(16, 'paper'), sfx(58, 'paper'), sfx(92, 'paper'), sfx(128, 'gulp')], animAt=20)
 
 for _n, _m in M.items():
     _m['anim'] = _n

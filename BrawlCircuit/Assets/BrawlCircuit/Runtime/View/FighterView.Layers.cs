@@ -66,7 +66,7 @@ namespace BrawlCircuit.View
                 bones.TryGetValue("head", out lookHead);
                 bones.TryGetValue("neck", out lookNeck);
             }
-            if (lookHead == null) return;
+            if (lookHead == null || (puppet && showClip != null && def.maverick != null)) return; // (Maverick in his own scene: his head is where the clip has it, over what he carries)
             Heads[port] = (lookHead.position, f.team, Time.frameCount);
             float target = 0;
             if (CalmState(f.state) && f.hitlag == 0 && faceBlend < 0.01f)

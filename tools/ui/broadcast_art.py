@@ -1,7 +1,7 @@
 """Draws the match broadcast's art (ui/kit/broadcast/v5) after the owner's BCSN / CAGE / WAC boards of 2026-12-23, and the
 home screen's tiles (ui/kit/home), the character select's hexagons (ui/kit/pick) and the VS screen's panel (ui/kit/vs).
 
-    python -I tools/ui/broadcast_art.py [ui/kit folder to write into] [--only=match|home|pick|vs]
+    python -I tools/ui/broadcast_art.py [ui/kit folder to write into] [--only=match|home|pick|vs|flood]
 
 Panels, icons and the fighters' slanted busts, at twice their size on the 1920 x 1080 canvas. Everything that changes in a
 match (names, damage, stocks, gauges, Surge) is drawn live over them by GameUI.HubHud.cs (the tiles: GameUI.Home.cs, the hexagons: GameUI.PickLook.cs), whose measurements match these."""
@@ -11,7 +11,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageChops
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 KIT = os.path.join(ROOT, 'BrawlCircuit/Assets/StreamingAssets/ui/kit')
-ONLY = next((a[7:] for a in sys.argv[1:] if a.startswith('--only=')), '')   # match, home, pick or vs; all of them without it
+ONLY = next((a[7:] for a in sys.argv[1:] if a.startswith('--only=')), '')   # match, home, pick, vs or flood (part of match); all of them without it
 DEST = next((a for a in sys.argv[1:] if not a.startswith('--')), KIT)
 OUT, HOME, PICK, VS = (os.path.join(DEST, d) for d in ('broadcast/v5', 'home', 'pick', 'vs'))
 S, AA = 2, 2                        # pixels per canvas unit, and the extra size it's drawn at before shrinking
@@ -171,6 +171,44 @@ def panel(net, kind):
     save(im, f'{net}-{kind0}')
 
 
+def flood(kind, round_):
+    """An ultimate on its fighter's own panel (GameUI.Flood.cs), white, tinted live: the panel filled, the light in it and a
+    streak of it, all upright (the game leans them, so the light's edge can cross them), and the line round it, leant here."""
+    w, h = SIZE[kind]
+    lean = LEAN if kind == 'wide' else 0.2
+    e, end = h * lean, '-round' if round_ else ''
+    shape = para(0, 0, w, h, lean)
+    if round_: shape = rounded(shape, 14)
+    upright = [(x - e / 2 - (h / 2 - y) * lean, y) for x, y in shape]
+    im = canvas(w - e, h)
+    m = mask(im.size, upright)
+    paste(im, Image.new('RGBA', im.size, (255, 255, 255, 255)), m); save(im, f'flood-body-{kind}{end}')
+    y, x = np.mgrid[0:im.height, 0:im.width].astype(float) / Q
+    cx, r = (212, 270) if kind == 'wide' else (92, 165)      # behind the fighter leaning out
+    a = .50 * np.clip(1 - x / (w * .62), 0, 1) + .62 * np.clip(1 - np.hypot(x - cx, (y - h * .55) * 1.3) / r, 0, 1) ** 1.4 + .10 * np.clip(1 - y / (h * .34), 0, 1)
+    a = (np.clip(a, 0, 1) * 255).astype(np.uint8)
+    im = Image.new('RGBA', im.size, (255, 255, 255, 0)); im.putalpha(ImageChops.multiply(Image.fromarray(a), m)); save(im, f'flood-light-{kind}{end}')
+    im = canvas(w, h, FLOOD_PAD)
+    stroke(im, shape, (255, 255, 255), 3.4, pad=FLOOD_PAD, glow=8); stroke(im, shape, (255, 255, 255), 3.4, pad=FLOOD_PAD, glow=3)
+    save(im, f'flood-line-{kind}{end}')
+
+
+FLOOD_PAD = 28
+
+
+def floods():
+    for kind in ('wide', 'slim'):
+        for round_ in (False, True): flood(kind, round_)
+    flood_streak()
+
+
+def flood_streak():
+    x = np.linspace(0, 1, 256)
+    a = np.where(x < .2, x / .2, (1 - x) / .8) ** 1.3
+    im = Image.new('RGBA', (256, 4), (255, 255, 255, 0)); im.putalpha(Image.fromarray(np.tile((a * 255).astype(np.uint8), (4, 1))))
+    im.save(os.path.join(OUT, 'flood-streak.png'), optimize=True)
+
+
 def header(net):
     """The clock's plate, top centre."""
     n, (w, h) = NETS[net], (260, 78)
@@ -214,7 +252,7 @@ def bug(net):
 # ---------------------------------------------------------------- the fighters' busts, cut to the panel's slant
 
 # where the face is on ui/kit/portraits/<id>.png (fractions): the centre it's framed on, and how much of it shows
-FACE = {'darwin': (.50, .43, .74), 'koko': (.455, .51, .70), 'echo': (.56, .57, .88), 'kaiser': (.56, .47, .80), 'grudge': (.52, .47, .82), 'kroakus': (.50, .45, .84), 'briggs': (.50, .50, .88), 'finn': (.50, .50, .96), 'scourge': (.50, .50, .86), 'cairn': (.60, .56, .72), 'maverick': (.50, .56, .84), 'jackpot': (.50, .55, .84)}
+FACE = {'darwin': (.50, .43, .74), 'koko': (.455, .51, .70), 'echo': (.56, .57, .88), 'kaiser': (.56, .47, .80), 'grudge': (.52, .47, .82), 'kroakus': (.50, .45, .84), 'briggs': (.50, .50, .88), 'finn': (.50, .50, .96), 'scourge': (.50, .50, .86), 'cairn': (.60, .56, .72), 'maverick': (.56, .46, .80), 'jackpot': (.50, .55, .84)}
 
 
 def busts():
@@ -283,6 +321,16 @@ def crystal(P, O, L, A):
     P((32, 2), (43, 16), (40, 58), (24, 58), (21, 16))
     P((9, 24), (18, 30), (21, 58), (12, 58), (4, 36)); P((55, 18), (61, 31), (53, 58), (43, 58), (46, 28))
     L([(32, 4), (32, 57)], 2.6, 0); L([(22, 17), (32, 23), (42, 17)], 2.6, 0)
+
+
+def bomb(P, O, L, A):
+    """Maverick: one of his rack, with a skull on it and its fuse lit."""
+    O(29, 38, 23)
+    P((23, 9), (37, 9), (37, 20), (23, 20))
+    L([(31, 9), (34, 4), (42, 4), (47, 9)], 4)
+    for dx, dy in ((0, -7), (6, -3), (7, 4), (-1, 7)): L([(52 + dx * .45, 13 + dy * .45), (52 + dx, 13 + dy)], 3)
+    O(29, 36, 11, 0); P((23, 42), (35, 42), (35, 51), (23, 51), f=0)
+    O(24.6, 37, 3.4); O(33.4, 37, 3.4); L([(29, 45), (29, 51)], 2)
 
 
 def bubble(P, O, L, A):
@@ -438,7 +486,7 @@ def tile_art(name, size, cast, rise=34):
 HEX = (192, 166)
 HPAD = 30                            # room round it: a ring's glow, and a head standing over its top edge
 # how wide the fighter is drawn, its centre, and how far its foot sits under the hexagon's
-HEX_CAST = {'darwin': (212, 96, 6), 'koko': (206, 98, 2), 'echo': (190, 92, 12), 'kaiser': (160, 98, 8), 'grudge': (206, 94, 8), 'kroakus': (190, 94, 8), 'briggs': (206, 96, 8), 'finn': (206, 96, 8), 'scourge': (196, 96, 8), 'cairn': (232, 88, 26), 'maverick': (216, 98, 8), 'jackpot': (190, 96, 8)}
+HEX_CAST = {'darwin': (212, 96, 6), 'koko': (206, 98, 2), 'echo': (190, 92, 12), 'kaiser': (160, 98, 8), 'grudge': (206, 94, 8), 'kroakus': (190, 94, 8), 'briggs': (206, 96, 8), 'finn': (206, 96, 8), 'scourge': (196, 96, 8), 'cairn': (232, 88, 26), 'maverick': (236, 92, 14), 'jackpot': (190, 96, 8)}
 
 
 def hexagon(inset=0):
@@ -500,8 +548,10 @@ if __name__ == '__main__':
             for kind in SIZE: panel(net, kind)
             header(net)
             if net != 'plain': bug(net)
+        floods()
         busts()
-        for f, w in ((claws, 64), (honey, 64), (shield, 64), (waves, 96), (target, 64), (drone, 96), (blasters, 128), (arms, 128), (fist, 64), (brain, 64), (dot, 64), (crescent, 64), (kunai, 64), (crate, 64), (rock, 64), (drop, 64), (bubble, 64), (crystal, 64)): icon(f.__name__, f, w)
+        for f, w in ((claws, 64), (honey, 64), (shield, 64), (waves, 96), (target, 64), (drone, 96), (blasters, 128), (arms, 128), (fist, 64), (brain, 64), (dot, 64), (crescent, 64), (kunai, 64), (crate, 64), (rock, 64), (drop, 64), (bubble, 64), (crystal, 64), (bomb, 64)): icon(f.__name__, f, w)
+    if ONLY == 'flood': floods()
     if ONLY in ('', 'home'):
         for t in TILES: tile(t)
         tile_art('play', TILES['play'], (('kaiser', 468, 268, 40), ('grudge', 612, 344, 34)), 48)

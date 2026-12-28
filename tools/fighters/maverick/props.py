@@ -276,7 +276,7 @@ def cloud(r, size, turn, under):
     return P * k @ R.T, N / np.linalg.norm(N, axis=1)[:, None] @ R.T
 
 
-def clouds(name, places, under, tint='eef2fb', most=60000):
+def clouds(name, places, under, tint='bfcae6', most=60000):
     parts, P, N = [], [], []
     for i, (at, size, turn, r) in enumerate(places):
         p, n = cloud(r, size, turn, under)

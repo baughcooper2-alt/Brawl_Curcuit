@@ -1285,6 +1285,219 @@
           "layerVolume": 0.8
         }
       }
+    },
+    "maverick": {
+      "_note": "Maverick: everything he swings leaves white, bill, feathers and feet alike; what goes bang has fire and smoke of its own (EffectsView.Maverick.cs) and no trail.",
+      "attack": {
+        "preset": "Normal_Medium",
+        "trail": "#ffffff",
+        "trailRim": "#dfe8f5",
+        "trailOwn": true,
+        "trailStyle": "edge",
+        "glint": "#ffffff",
+        "swing": "swing_strike"
+      },
+      "moves": {
+        "jab1": {
+          "preset": "Slash_Light",
+          "trailPart": "bill"
+        },
+        "jab2": {
+          "preset": "Slash_Light",
+          "trailPart": "bill"
+        },
+        "rapidJab": {
+          "preset": "Slash_Light",
+          "trailPart": "bill",
+          "swing": "swing_rapid"
+        },
+        "rapidJabFinisher": {
+          "preset": "Slash_Medium",
+          "trailPart": "wing",
+          "trailBoth": true
+        },
+        "dashAttack": {
+          "preset": "Normal_Medium",
+          "trailPart": "bill"
+        },
+        "ftilt": {
+          "preset": "Normal_Medium",
+          "trailPart": "bill"
+        },
+        "utilt": {
+          "preset": "Normal_Medium",
+          "trailPart": "bill",
+          "impact": "kraack",
+          "layer": "mat_wood",
+          "layerVolume": 0.6
+        },
+        "dtilt": {
+          "preset": "Normal_Light",
+          "swing": "swing_kick"
+        },
+        "fsmash": {
+          "preset": "Normal_Heavy",
+          "impact": "kraack",
+          "spark": "fire", "layer": "mat_fire",
+          "layerVolume": 0.7,
+          "trail": "none"
+        },
+        "usmash": {
+          "preset": "Normal_Heavy",
+          "impact": "kraack",
+          "spark": "fire", "layer": "mat_fire",
+          "layerVolume": 0.7,
+          "trail": "none"
+        },
+        "dsmash": {
+          "preset": "Normal_Heavy",
+          "trailPart": "wing",
+          "trailBoth": true,
+          "impact": "kraack",
+          "swing": "swing_heavy"
+        },
+        "nair": {
+          "preset": "Slash_Medium",
+          "trailPart": "wing",
+          "trailBoth": true
+        },
+        "fair": {
+          "preset": "Slash_Heavy",
+          "trailPart": "wing",
+          "trailBoth": false
+        },
+        "bair": {
+          "preset": "Normal_Heavy",
+          "trailPart": "wing",
+          "trailBoth": true,
+          "impact": "kraack"
+        },
+        "uair": {
+          "preset": "Slash_Medium",
+          "trailPart": "wing",
+          "trailBoth": true
+        },
+        "dair": {
+          "preset": "Normal_Heavy",
+          "swing": "swing_kick",
+          "impact": "meteor",
+          "trailBoth": true
+        },
+        "dairLand": {
+          "preset": "Normal_Light",
+          "swing": "swing_kick"
+        },
+        "pummel": {
+          "preset": "Slash_Light",
+          "trailPart": "bill"
+        },
+        "fthrow": {
+          "preset": "Normal_Heavy",
+          "swing": "swing_kick",
+          "impact": "kick",
+          "trailBoth": true
+        },
+        "bthrow": {
+          "preset": "Normal_Medium",
+          "swing": "swing_kick",
+          "trailBoth": true
+        },
+        "uthrow": {
+          "preset": "Normal_Heavy",
+          "impact": "kraack",
+          "spark": "fire", "layer": "mat_fire",
+          "layerVolume": 0.7,
+          "trail": "none"
+        },
+        "dthrow": {
+          "preset": "Normal_Heavy",
+          "impact": "kraack",
+          "spark": "fire", "layer": "mat_fire",
+          "layerVolume": 0.7,
+          "trail": "none"
+        },
+        "getupAttack": {
+          "preset": "Normal_Medium",
+          "swing": "swing_kick",
+          "trailBoth": true
+        },
+        "getupAttackDown": {
+          "preset": "Slash_Medium",
+          "trailPart": "wing",
+          "trailBoth": true
+        },
+        "getupAttackTrip": {
+          "preset": "Slash_Medium",
+          "trailPart": "wing",
+          "trailBoth": true
+        },
+        "ledgeAttack": {
+          "preset": "Normal_Medium",
+          "swing": "swing_kick",
+          "trailBoth": true
+        },
+        "sspecial": {
+          "preset": "Normal_Heavy",
+          "impact": "kraack",
+          "spark": "fire", "layer": "mat_fire",
+          "layerVolume": 0.7,
+          "trail": "none"
+        },
+        "sspecialAir": {
+          "preset": "Slash_Heavy",
+          "trailPart": "wing",
+          "trailBoth": true
+        },
+        "uspecial": {
+          "preset": "Slash_Medium",
+          "trailPart": "wing",
+          "trailBoth": true,
+          "layer": "mat_wind",
+          "layerVolume": 0.6
+        },
+        "dspecial": {
+          "preset": "Normal_Heavy",
+          "trailPart": "bill",
+          "impact": "kraack"
+        },
+        "dspecialAir": {
+          "preset": "Normal_Heavy",
+          "trailPart": "bill",
+          "impact": "kraack"
+        },
+        "breaker": {
+          "preset": "Normal_Heavy",
+          "trailPart": "wing",
+          "trailBoth": true,
+          "impact": "kraack",
+          "swing": "swing_heavy",
+          "trailScale": 1.4
+        },
+        "proj:bombBurst": {
+          "preset": "Normal_Heavy",
+          "impact": "kraack",
+          "spark": "fire", "layer": "mat_fire",
+          "layerVolume": 0.7
+        },
+        "proj:carpetBurst": {
+          "preset": "Normal_Heavy",
+          "impact": "kraack",
+          "spark": "fire", "layer": "mat_fire",
+          "layerVolume": 0.7
+        },
+        "proj:diveBurst": {
+          "preset": "Normal_Heavy",
+          "impact": "kraack",
+          "spark": "fire", "layer": "mat_fire",
+          "layerVolume": 0.7
+        },
+        "proj:warheadBurst": {
+          "preset": "Normal_Heavy",
+          "impact": "kraack",
+          "spark": "fire", "layer": "mat_fire",
+          "layerVolume": 0.7
+        }
+      }
     }
   }
 }

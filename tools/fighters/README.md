@@ -73,6 +73,10 @@ Finn (2026-12-25) is the latest whole example, and the one to follow for a body 
 Pictures: `kit/wear.py` `LOOKS`, his `art.py`, `tools/ui/broadcast_art.py` `FACE`. Screens: the fighter lists in `GameUI.HubPages.cs` and
 `GameUI.QuickPlay.cs`, `FighterMarks`, `HasKitState` and `KitStateRow` in `GameUI.HubHud.cs`. Checks: `ModelCheck.cs`, `Tests/Editor`.
 
+Maverick (2026-12-28) adds three things: a move that is a flight with bombs let go from it (`Sim/Engine/Maverick.cs`), a cutscene built from his own set
+pieces (`maverick/film.py` into `breakers.json`, `maverick/props.py`), and sounds made by one script (`maverick/sounds.py`). To add one fighter's pictures
+without redrawing everyone's, cut `FACE` and `HEX_CAST` in `broadcast_art.py` down to them and call `busts()` and `hexagons()`.
+
 ## Baking a few clips without Blender
 
 `kit/quickbake.py` writes changed clips into a finished model: from the fighter's folder,

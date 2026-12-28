@@ -39,9 +39,19 @@ Gauges come from the live match (`KitStateRow`):
 - Kroakus: his crescent (READY, OUT, RETURNING) and his chain (READY, ATTACHED, RETRACTING).
 - Tuga (id `cairn`): his crystal bar, cut in thirds (a shard takes up to one), with what was just spent paling away; its icon greys while it has
   stopped growing. In Full Plating a shield and its seconds.
+- Maverick: his rack, four bombs. A spent one is dark, and the next one coming back fills with honey from the bottom.
 
 A new fighter needs a stripe and dot colour (`FighterMarks`), a row in `KitStateRow` and `HasKitState`, and a face cut in
-`tools/ui/broadcast_art.py` (`FACE`). Without them it still works, with its player's colour and plain portrait.
+`tools/ui/broadcast_art.py` (`FACE`). For their ultimate, a line in `FloodFace` (`GameUI.Flood.cs`): where their head is in their portrait. Without them it still works, with its player's colour and plain portrait.
+
+### An ultimate on the panel
+
+`GameUI.Flood.cs` (the owner's pick, 2026-12-28). It happens on the fighter's own panel and nowhere else: no band across the
+screen, no black bars (cutscenes too), no announcer. The three bars burst, their light sweeps the panel right to left in the
+fighter's colour, they lean out over its top edge and the name lands; about two seconds on, the light goes back and the panel
+returns. Damage and stocks are hidden meanwhile, the other panels dim. A KO ends it early, a cutscene ends it at once. Reduced
+motion: a plain fade. Its art is white and tinted live (`broadcast_art.py --only=flood`).
+Check it with `UI Shots -ultOnly` (`-fighters kaiser,echo` for some of them).
 
 ## The menus
 

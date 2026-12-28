@@ -9,7 +9,7 @@
 //            straight above, from the floor looking up); a cut is two keys a hair apart
 //   set      the set: [{model (assets/models/props) | box | cyl | sphere (a colour) | image (a quad of backdrops/<image>, uv
 //            [u0, v0, u1, v1] of it), size [x, y, z] (heights; a model: scale; its "hull_" parts drawn as its outline,
-//            "glow_" ones as light), lit (an image lit like the set, not drawn as
+//            "glow_" ones as light), plain (a model without the ink line: clouds), lit (an image lit like the set, not drawn as
 //            painted light), on [from, to], keys [{t, x, y, z, yaw, pitch, roll, sx, sy, sz, ease}]}]: still, or moving along
 //            its keys (Mr. Monopoly's board and the giant boot hopping over it, Perry's rooftop and Danville behind it); a
 //            model's own animation: clip (its name in the .glb), clipAt (the scene time it starts), clipSpeed (Iron Man's
@@ -42,7 +42,7 @@ namespace BrawlCircuit.View
         public Color color = Color.white;
         public Vector3 size = Vector3.one;
         public Vector4 uv = new Vector4(0, 0, 1, 1);
-        public bool lit;
+        public bool lit, plain;          // (plain: a model with no ink line round it: clouds)
         public float cam = -1; // (0 up: held in front of the camera, this loosely)
         public float on0, on1 = -1;
         public string clip;              // the model's own animation, played from clipAt (scene seconds), clipSpeed x
@@ -120,7 +120,7 @@ namespace BrawlCircuit.View
                 {
                     var sp = new SetPieceDef
                     {
-                        model = Json.Str(p, "model"), image = Json.Str(p, "image"), water = Json.Str(p, "water"), lit = Json.Bool(p, "lit"), cam = (float)Json.Num(p, "cam", -1),
+                        model = Json.Str(p, "model"), image = Json.Str(p, "image"), water = Json.Str(p, "water"), lit = Json.Bool(p, "lit"), plain = Json.Bool(p, "plain"), cam = (float)Json.Num(p, "cam", -1),
                         clip = Json.Str(p, "clip"), clipAt = (float)Json.Num(p, "clipAt"), clipSpeed = (float)Json.Num(p, "clipSpeed", 1),
                         shape = Json.Has(p, "box") ? "box" : Json.Has(p, "cyl") ? "cyl" : Json.Has(p, "sphere") ? "sphere" : Json.Has(p, "shadow") ? "shadow" : null,
                     };
@@ -229,6 +229,7 @@ namespace BrawlCircuit.View
                 {
                     var m = asset.Instantiate(holder);
                     Mats.GlowParts(m);
+                    if (sp.plain) foreach (var r in m.GetComponentsInChildren<Renderer>(true)) foreach (var mat in r.materials) { mat.SetFloat("_Outline", 0); made.Add(mat); }
                     made.AddRange(Mats.HullParts(m)); // (outlined models: Brown Town's street, the giant Choomah)
                     var clip = sp.clip != null ? asset.Clip(sp.clip) : null;
                     if (clip != null)

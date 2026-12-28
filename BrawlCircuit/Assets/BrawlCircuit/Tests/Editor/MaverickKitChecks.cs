@@ -437,7 +437,7 @@ namespace BrawlCircuit.Tests
                 bool scene = false;
                 double top = 0, stood = double.NaN;
                 int frames = 0;
-                Run(w, 1100, () =>
+                Run(w, 1300, () =>
                 {
                     foreach (var e in w.events) if (e.type == "breakerScene" && e.id == "maverick_warhead") { scene = true; top = a.y; stood = b.x; }
                     if (w.breakerBy >= 0) frames++;
@@ -447,6 +447,20 @@ namespace BrawlCircuit.Tests
                 if (Math.Abs(stood - gap) > 8) return "they're taken along: " + (stood - gap);
                 if (frames < 600) return "the scene holds the match " + frames + " frames";
                 if (b.percent < 30 && b.stocks == 3) return "it does " + b.percent;
+            }
+            // through the buttons: it empties the meter, a fresh opponent lives through it, and one over 60% doesn't
+            foreach (double pct in new[] { 0.0, 65 })
+            {
+                var w = World(12, "grudge", true, "circuit");
+                var a = w.fighters[0];
+                var b = w.fighters[1];
+                b.percent = pct;
+                a.surge = 100;
+                a.surgeFull = 0;
+                if (!w.TryBreaker(a)) return "a full meter doesn't start it";
+                if (a.surge > 0) return "the meter isn't spent";
+                Run(w, 1500);
+                if (b.stocks < 3 != pct > 60) return $"at {pct}% they {(b.stocks < 3 ? "are KO'd" : "live")}";
             }
             return null;
         }
@@ -491,8 +505,36 @@ namespace BrawlCircuit.Tests
                 }
                 if (w.fighters[1].stats.damageTaken < 60) return $"a computer Maverick hardly hurts {foe}: {w.fighters[1].stats.damageTaken:0}";
             }
-            foreach (var id in new[] { "nspecialAir", "sspecial", "uspecial", "dspecialAir" }) if (!used.Contains(id)) return "a computer Maverick never uses " + id + ": " + string.Join(",", used);
+            foreach (var id in new[] { "nspecialAir", "sspecial", "dspecialAir" }) if (!used.Contains(id)) return "a computer Maverick never uses " + id + ": " + string.Join(",", used);
             return air < 12 || glided < 60 ? $"he lets go of {air} bombs in the air and glides {glided} frames" : null;
+        }
+
+        // Knocked off the side, below the floor and out of jumps, a computer Maverick has his wing flap left: he gets back.
+        public static string CpuReturns()
+        {
+            foreach (int side in new[] { -1, 1 })
+            {
+                var w = World(0, stage: "circuit");
+                var a = w.fighters[0];
+                var (x1, x2, top) = w.SolidFloor();
+                w.fighters[1].x = w.fighters[1].prevX = (x1 + x2) / 2;
+                Lift(a, 0);
+                a.x = a.prevX = side < 0 ? x1 - 26 : x2 + 26;
+                a.y = a.prevY = top - 16;
+                a.jumpsUsed = 9;
+                var cpu = new CpuController(0, 9, 11);
+                var inp = new InputFrame[2];
+                bool flapped = false, back = false;
+                for (int t = 0; t < 240 && !back; t++)
+                {
+                    inp[0] = cpu.Think(w);
+                    w.Step(inp);
+                    flapped |= a.move == "uspecial";
+                    back = a.grounded || a.ledgeId >= 0;
+                }
+                if (!back || a.stocks < 3) return $"off side {side} he doesn't get back (at {a.x - (side < 0 ? x1 : x2):0}, {a.y - top:0}, up special {flapped})";
+            }
+            return null;
         }
 
         public static IEnumerable<(string, Func<string>)> All()
@@ -512,6 +554,7 @@ namespace BrawlCircuit.Tests
             yield return ("maverick: Carpet Rollout", Carpet);
             yield return ("maverick: Warhead", Warhead);
             yield return ("maverick: CPUs play him", CpusPlay);
+            yield return ("maverick: a CPU gets back to the stage with him", CpuReturns);
         }
     }
 }

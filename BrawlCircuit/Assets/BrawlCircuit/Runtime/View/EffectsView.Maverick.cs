@@ -216,6 +216,7 @@ namespace BrawlCircuit.View
                 else if (w.NextBomb(f, def, out double x, out double y)) MavRing((float)x, (float)y, 5, 0.38f);
 
                 if (f.hitlag > 0) continue;
+                if (FighterView.LooseBomb(f, out float ba, out float bu) && w.frame % 2 == 0) BurstSparks((float)f.x + f.facing * ba, (float)f.y + bu + 3, MavCore, 1, 0.7f, Vector2.up, 0.5f, 8, 0.6f); // (a throw's bomb: its fuse)
                 string side = f.facing < 0 ? ".r" : ".l", other = f.facing < 0 ? ".l" : ".r";
                 bool burns = f.state == FState.ATTACK && f.move == "fsmash" && f.stateFrame >= 4 && f.stateFrame < 19;
                 bool his = f.state == FState.SPECIAL && f.move == "sspecial" && f.stateFrame >= 4 && f.stateFrame < 14;

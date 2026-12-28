@@ -159,4 +159,4 @@ the neck (`rig.py`, rule `head`; `sculpt.py`, part `chest`). Shape, colours, tex
 ## Feedback
 - 2026-12-27, model and rig: **approved**.
 - 2026-12-27, sample animations (idle, idle fidget, walk, run, jump, second jump, fall, land): **approved** 2026-12-28 ("leave the sleeves as they are": the dark undersides of his sleeves stay). The jog and the rest of the movement come with the moveset.
-- 2026-12-28, the whole moveset with the Final Smash scene and the rig correction: **approved** ("I approve, add him"). He becomes playable next.
+- 2026-12-28, the whole moveset with the Final Smash scene and the rig correction: **approved** ("I approve, add him"). He is in the game since then (code, data, menus, HUD, sounds, colours); how he plays waits for the owner's word.

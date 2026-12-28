@@ -32,12 +32,15 @@ namespace BrawlCircuit.Sim
                 if (f.hoverUsed++ == 0) events.Add(new SimEvent { type = "mavGlide", port = f.port, x = f.x, y = f.y + def.height * 0.5 });
             }
             else if (f.state == FState.AIR) f.fallCapMult = 1;
-            if (f.bombs >= s.bombs || !OnSolid(f) || f.state == FState.SPECIAL || f.state == FState.THROW) return;
+            if (!Reloading(f, s)) return;
             if (--f.bombWait > 0) return;
             f.bombWait = s.reload;
             f.bombs++;
             events.Add(new SimEvent { type = "mavReload", port = f.port, x = f.x, y = f.y + def.height * 0.6, level = f.bombs });
         }
+
+        // A bomb is on its way: he has room for one, both feet on real ground, and his hands free.
+        public bool Reloading(Fighter f, MaverickSpec s) => f.bombs < s.bombs && OnSolid(f) && f.state != FState.SPECIAL && f.state != FState.THROW;
 
         bool OnSolid(Fighter f) => f.grounded && f.groundId >= 0 && f.groundId < Stage.surfaces.Count && Stage.surfaces[f.groundId].solid;
 

@@ -462,6 +462,55 @@
    ]
   },
   {
+   "id": "maverick",
+   "specials": [
+    {
+     "input": "n",
+     "name": "BOMB TOSS",
+     "note": "In the air, straight down. Hold for the whole rack"
+    },
+    {
+     "input": "s",
+     "name": "BANKING RUN",
+     "note": "Special again lets a bomb go. On the ground: BACKBLAST, 5% to himself"
+    },
+    {
+     "input": "u",
+     "name": "DOWNDRAFT",
+     "note": "The wind under him blows them down"
+    },
+    {
+     "input": "d",
+     "name": "PELICAN DIVE",
+     "note": "Harder the further he falls. Miss and his beak is stuck"
+    }
+   ],
+   "supers": [
+    "",
+    "He flies off and bombs the stage. Rings show where",
+    "Catch them with his wings, or the wind under them"
+   ],
+   "names": [
+    "PECK, PECK PECK, WOODPECKER",
+    "RUNWAY",
+    "BILL SWING",
+    "SNAP",
+    "WEBBED SLAP",
+    "SHORT FUSE",
+    "FLAK",
+    "CLEAR THE DECK",
+    "BARREL ROLL",
+    "STRAFE",
+    "AIR BRAKE",
+    "BACKSTROKE",
+    "HEEL DROP",
+    "DOUBLE KICK",
+    "LOOP THE LOOP",
+    "BOMB AT THEIR FEET",
+    "BOMB AFTER THEM"
+   ]
+  },
+  {
    "id": "jackpot",
    "specials": [
     {

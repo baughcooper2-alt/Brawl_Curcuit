@@ -1400,7 +1400,56 @@
         "uthrowLeft",
         "utilt"
       ],
-      "fullLanding": true
+      "fullLanding": true,
+      "skins": [
+        {
+          "name": "Night Raid",
+          "swatch": [
+            0.329,
+            0.408,
+            0.847
+          ],
+          "table": "models/palettes/maverick-night-raid.png"
+        },
+        {
+          "name": "Desert Ace",
+          "swatch": [
+            0.878,
+            0.69,
+            0.376
+          ],
+          "table": "models/palettes/maverick-desert-ace.png"
+        },
+        {
+          "name": "Flamingo",
+          "swatch": [
+            1.0,
+            0.498,
+            0.706
+          ],
+          "table": "models/palettes/maverick-flamingo.png"
+        },
+        {
+          "name": "Arctic",
+          "swatch": [
+            0.561,
+            0.847,
+            0.941
+          ],
+          "table": "models/palettes/maverick-arctic.png"
+        },
+        {
+          "name": "Champion",
+          "swatch": [
+            1.0,
+            0.784,
+            0.227
+          ],
+          "table": "models/palettes/maverick-champion.png",
+          "gold": true
+        }
+      ],
+      "skinDefault": "Original"
     }
   },
   "rigs": {

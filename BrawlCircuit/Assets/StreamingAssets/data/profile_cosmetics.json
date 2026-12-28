@@ -14,7 +14,8 @@
     { "id": "kaiser_nightwatch", "name": "Kaiser's Night Watch", "image": "bc/Fighter_Select/Backgrounds/kaiser_background.png", "accent": "#52FF6A" },
     { "id": "grudge_alley", "name": "Grudge's Back Alley", "image": "bc/Fighter_Select/Backgrounds/grudge_background.png", "accent": "#FF409E" },
     { "id": "scourge_deep", "name": "Scourge's Deep", "image": "bc/Fighter_Select/Backgrounds/scourge_background.png", "accent": "#FFB70A" },
-    { "id": "cairn_specimen", "name": "Specimen 09", "image": "bc/Fighter_Select/Backgrounds/cairn_background.png", "accent": "#2FE6CC" }
+    { "id": "cairn_specimen", "name": "Specimen 09", "image": "bc/Fighter_Select/Backgrounds/cairn_background.png", "accent": "#2FE6CC" },
+    { "id": "maverick_flightline", "name": "Maverick's Flight Line", "image": "bc/Fighter_Select/Backgrounds/maverick_background.png", "accent": "#FF5A28" }
   ],
   "icons": [
     { "id": "darwin", "name": "Darwin", "image": "bc/Portraits/Darwin/head.png" },
@@ -24,6 +25,7 @@
     { "id": "echo", "name": "Echo", "image": "portraits/echo.png" },
     { "id": "scourge", "name": "Scourge", "image": "bc/Portraits/Scourge/head.png" },
     { "id": "cairn", "name": "Tuga", "image": "bc/Portraits/Cairn/head.png" },
+    { "id": "maverick", "name": "Maverick", "image": "bc/Portraits/Maverick/head.png" },
     { "id": "bolt", "name": "Bolt", "image": "bc/Icons/bolt.png", "color": "#FFCE32" },
     { "id": "star", "name": "Star", "image": "bc/Icons/star.png", "color": "#31DAFF" },
     { "id": "trophy", "name": "Trophy", "image": "bc/Icons/trophy.png", "color": "#FFCE32" },

@@ -1827,7 +1827,8 @@
         "bkb": 66,
         "kbg": 70,
         "releaseX": 12.6,
-        "releaseY": 9.6
+        "releaseY": 9.6,
+        "releaseVh": -0.5
       },
       "events": [
         {
@@ -1881,7 +1882,8 @@
         "bkb": 64,
         "kbg": 78,
         "releaseX": -8.4,
-        "releaseY": 41.0
+        "releaseY": 41.0,
+        "releaseVh": -0.5
       },
       "events": [
         {
@@ -1916,13 +1918,13 @@
         {
           "f": 10,
           "x": 9.2,
-          "y": 8.0,
+          "y": 0,
           "vh": 0
         },
         {
           "f": 48,
           "x": 9.2,
-          "y": 8.0,
+          "y": 0,
           "vh": 0
         }
       ],
@@ -1933,7 +1935,8 @@
         "bkb": 70,
         "kbg": 70,
         "releaseX": 9.2,
-        "releaseY": 8.0
+        "releaseY": 0,
+        "releaseVh": 0
       },
       "animAt": 48,
       "events": [
@@ -2003,8 +2006,8 @@
         {
           "f": 38,
           "x": 1.0,
-          "y": 0.6,
-          "vh": -0.5
+          "y": 0,
+          "vh": 0
         }
       ],
       "throw": {
@@ -2014,7 +2017,8 @@
         "bkb": 98,
         "kbg": 44,
         "releaseX": 1.0,
-        "releaseY": 0.6
+        "releaseY": 0,
+        "releaseVh": 0
       },
       "animAt": 22,
       "events": [
@@ -3145,10 +3149,11 @@
         "frame": 46,
         "dmg": 34,
         "angle": 80,
-        "bkb": 90,
-        "kbg": 96,
+        "bkb": 80,
+        "kbg": 52,
         "releaseX": 8.0,
         "releaseY": 3.0,
+        "releaseVh": 0,
         "releaseStay": true,
         "killAt": 60
       },
@@ -3281,9 +3286,6 @@
       "kind": "ground",
       "total": 190,
       "animAt": 20,
-      "prop": "maverick_map",
-      "propFrom": 12,
-      "propUntil": 128,
       "events": [
         {
           "f": 16,

@@ -163,6 +163,13 @@
       "ready": "tauntUp",
       "emote": "tauntDown"
     },
+    "maverick": {
+      "environment": "circuit",
+      "entrance": "tauntSide",
+      "fidget": "tauntUp",
+      "ready": "tauntSide",
+      "emote": "tauntDown"
+    },
     "jackpot": {"environment": "jackpot_casino", "entrance": "tauntUp", "fidget": "tauntSide", "ready": "tauntLeft", "emote": "tauntDown"}
   }
 }

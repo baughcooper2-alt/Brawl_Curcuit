@@ -17,7 +17,7 @@ namespace BrawlCircuit.View
     public partial class EffectsView
     {
         class HazardLook { public Color main, hot; public string model; public float puff; }
-        class HazardSeen { public GameObject go; public Transform model; public Material mark, back, front, sign, lane; public GameObject markGo, backGo, frontGo, signGo, laneGo; public float puff; public bool wanted; }
+        class HazardSeen { public GameObject go; public Transform model; public Material mark, back, front, sign, lane, own; public GameObject markGo, backGo, frontGo, signGo, laneGo; public float puff; public bool wanted; }
 
         static readonly Color HazardRed = new Color(1f, 0.30f, 0.20f), HazardGold = new Color(1f, 0.78f, 0.20f);
         static readonly Dictionary<string, HazardLook> HazardLooks = new Dictionary<string, HazardLook>
@@ -133,6 +133,14 @@ namespace BrawlCircuit.View
                 foreach (var r in all.GetComponentsInChildren<Renderer>(true))
                     if (!r.name.StartsWith(look.model) && !(r.transform.parent != null && r.transform.parent.name.StartsWith(look.model))) UnityEngine.Object.Destroy(r.gameObject);
                     else r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+                if (d.art == "drone") // (painted dark, like the stages: lifted, so it stands out from the crowd)
+                    foreach (var r in all.GetComponentsInChildren<Renderer>(true))
+                        if (r.name.StartsWith(look.model))
+                        {
+                            var bright = r.material; // (its own copy)
+                            if (bright.HasProperty("_Color")) bright.SetColor("_Color", new Color(3.4f, 3.2f, 2.9f, 1));
+                            s.own = bright;
+                        }
                 s.model = holder;
                 holder.gameObject.SetActive(false);
             }
@@ -352,7 +360,7 @@ namespace BrawlCircuit.View
 
         void DropHazard(HazardSeen s)
         {
-            foreach (var m in new[] { s.mark, s.back, s.front, s.sign, s.lane }) if (m != null) UnityEngine.Object.Destroy(m);
+            foreach (var m in new[] { s.mark, s.back, s.front, s.sign, s.lane, s.own }) if (m != null) UnityEngine.Object.Destroy(m);
             UnityEngine.Object.Destroy(s.go);
         }
 

@@ -19,8 +19,10 @@ namespace BrawlCircuit.View
             [Range(0, 1.5f)] public float footLock = 1;
             [Tooltip("How much of the legs' correction is drawn (1: all of it; 0: the clips as they are).")]
             [Range(0, 1)] public float footIk = 1;
-            [Tooltip("Stretches (over 1) or shortens the clips' strides: longer is fewer steps for the same ground.")]
-            [Range(0.5f, 2)] public float strideLength = 1;
+            [Tooltip("How far a run's stride carries them against the clip as made. Higher: slower legs and arms for the same speed.")]
+            [Range(0.5f, 3)] public float strideLength = 1;
+            [Tooltip("The same for a walk.")]
+            [Range(0.5f, 3)] public float walkStride = 1;
             [Tooltip("The fewest and most frames one full stride (two steps) may be played over, whatever the speed.")]
             public Vector2 strideFrames = new Vector2(8, 120);
             [Tooltip("How far the body tips into its speed, and back as it brakes (1: up to 9 degrees).")]

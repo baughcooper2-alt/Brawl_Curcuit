@@ -654,6 +654,7 @@ namespace BrawlCircuit
             clock.Lap("effects");
             launchDebug = new LaunchDebug(viewRoot);
             combatDebug = new CombatDebug(viewRoot);
+            moveDebug?.Destroy();
             moveDebug = new LocomotionDebug(viewRoot);
             bubbles = new OffscreenBubbles(viewRoot, world.fighters.Count);
             if (HomeRunNow != null) homeRunView = new HomeRunView(viewRoot, stageView, (float)HomeRunNow.best);

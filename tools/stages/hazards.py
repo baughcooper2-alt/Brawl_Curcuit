@@ -35,22 +35,22 @@ def drone():
     BRIGHT, LIGHT = K(255, 200, 70), K(255, 248, 230)
     k = Kit(3)
     side = turn('y', np.pi / 2)
-    k.box((0, 0, 6.6), (5.0, 3.4, 2.3), BRIGHT, METAL, 0, 1.0)
+    k.box((0, 0, 6.6), (5.0, 3.4, 2.3), BRIGHT, CLOTH, 0, 1.0)
     k.box((0, 0, 5.2), (5.1, 3.5, .55), NAVY, METAL, 0, .2)
-    k.box((-.4, 0, 9.0), (3.4, 2.5, .7), LIGHT, METAL, 0, .5)
-    k.box((-4.9, 0, 6.8), (.9, 2.4, 1.5), GOLD, METAL, 1, .3)
+    k.box((-.4, 0, 9.0), (3.4, 2.5, .7), LIGHT, CLOTH, 0, .5)
+    k.box((-4.9, 0, 6.8), (.9, 2.4, 1.5), GOLD, CLOTH, 1, .3)
     k.ring((5.6, 0, 6.2), 1.5, 2.5, 1.6, STEEL, METAL, 24, side)
     k.tube((4.8, 0, 6.2), (6.2, 0, 6.2), 1.6, K(18, 24, 44), METAL, 20)
     k.tube((6.1, 0, 6.2), (6.5, 0, 6.2), .8, K(90, 200, 230), METAL, 14)
     k.tube((-1.2, 0, 9.6), (-1.2, 0, 11.6), .22, STEEL, METAL, 8)
-    k.box((-1.2, 0, 12.0), (.9, .8, .65), RED, METAL, 0, .2)
+    k.box((-1.2, 0, 12.0), (.9, .8, .65), RED, CLOTH, 0, .2)
     for x in (-5.6, 5.0):
         for y in (-6.6, 6.6):
-            k.beam((np.sign(x) * 2.6, np.sign(y) * 2.0, 7.6), (x, y, 8.8), 1.1, .8, GOLD, METAL, .15)
+            k.beam((np.sign(x) * 2.6, np.sign(y) * 2.0, 7.6), (x, y, 8.8), 1.1, .8, GOLD, CLOTH, .15)
             k.tube((x, y, 7.8), (x, y, 9.8), .75, STEEL, METAL, 12)
-            k.ring((x, y, 9.6), 3.4, 4.1, 1.0, LIGHT, METAL, 28)
+            k.ring((x, y, 9.6), 3.4, 4.1, 1.0, LIGHT, CLOTH, 28)
             for a in (.5, .5 + np.pi / 2):
-                k.box((x, y, 9.9), (3.2, .34, .08), CREAM, METAL, 0, .04, R=rotz(a + x))
+                k.box((x, y, 9.9), (3.2, .34, .08), CREAM, CLOTH, 0, .04, R=rotz(a + x))
     for y in (-2.6, 2.6):
         k.tube((-3.2, y, 1.0), (3.2, y, 1.0), .35, STEEL, METAL, 8)
         for x in (-2.0, 2.0):

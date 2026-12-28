@@ -2463,7 +2463,7 @@ namespace BrawlCircuit
 
             if (game.showMovement && game.moveDebug != null && game.moveDebug.Rows > 0) // (View/LocomotionDebug.cs)
             {
-                float mh = 12 + 16 * game.moveDebug.Rows, my = h * 0.62f;
+                float mh = 12 + 16 * game.moveDebug.Rows, my = 88;
                 GUI.Box(new Rect(8, my, w - 16, mh), "", card);
                 GUI.Label(new Rect(14, my + 2, w - 28, mh), game.moveDebug.Text, mono);
             }

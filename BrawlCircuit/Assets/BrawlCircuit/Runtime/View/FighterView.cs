@@ -130,7 +130,8 @@ namespace BrawlCircuit.View
         public float ClipLength(string name) => isSprite ? SpriteClipTime(name) : ClipOf(name)?.duration ?? 0;
         // ...the clip one of their states plays (walk, run, idle...), and how far a cycle of it carries them (game units)
         public string StateClip(string key) => rig != null && rig.states.TryGetValue(key, out var c) ? c : null;
-        public float StrideLength(string key) => (float)def.height * Gait.strideLength * (strides.TryGetValue(key, out var s) ? s : key == "walk" ? 1.6f : 3.2f);
+        float StrideScale(string key) => key.Contains("walk") ? Gait.walkStride : Gait.strideLength;
+        public float StrideLength(string key) => (float)def.height * StrideScale(key) * (strides.TryGetValue(key, out var s) ? s : key == "walk" ? 1.6f : 3.2f);
         // ...a bone by name (the hand slots for props), and the model's holder (its scale: props set down beside them)
         public Transform Bone(string name) => name != null && bones.TryGetValue(Clean(name), out var t) ? t : null;
         public Transform Holder => holder;
@@ -2208,7 +2209,7 @@ namespace BrawlCircuit.View
         // ground at any fighter size (value = cycles). A fighter's own clips can set their stride.
         Sel Cycle(string key, float strideHeights) =>
             new Sel { key = key, clip = rig.states.TryGetValue(key, out var c) ? c : null, loop = true, cycles = true,
-                value = walkPhase / ((float)def.height * Gait.strideLength * (strides.TryGetValue(key, out var s) ? s : strideHeights)) };
+                value = walkPhase / ((float)def.height * StrideScale(key) * (strides.TryGetValue(key, out var s) ? s : strideHeights)) };
 
         static void Timeline(MoveDef m, out int start, out int end, out int total)
         {

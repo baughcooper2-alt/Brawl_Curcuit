@@ -21,6 +21,7 @@ namespace BrawlCircuit.View
         readonly Dictionary<int, (double vx, double ax, int frame)> last = new Dictionary<int, (double, double, int)>();
         readonly StringBuilder text = new StringBuilder();
         static Material mat;
+        const float Front = -12; // (in front of their own feet)
         int used;
         public int Rows { get; private set; }
         public string Text => text.ToString();
@@ -31,6 +32,8 @@ namespace BrawlCircuit.View
             root.SetParent(parent, false);
             root.gameObject.SetActive(false);
         }
+
+        public void Destroy() { if (root != null) Object.Destroy(root.gameObject); }
 
         // The speed the rules are taking them to in this state (0: stopping).
         static double Heading(Fighter f, CharacterDef def)
@@ -59,25 +62,25 @@ namespace BrawlCircuit.View
                 if (!f.IsActive || v == null) continue;
                 var def = GameData.Character(f);
                 last.TryGetValue(f.port, out var was);
-                if (was.frame != w.frame) last[f.port] = was = (f.vx, was.frame == 0 ? 0 : (f.vx - was.vx) / Mathf.Max(1, w.frame - was.frame), w.frame);
+                if (was.frame != w.frame) last[f.port] = was = (f.x - f.prevX, was.frame == 0 ? 0 : (f.x - f.prevX - was.vx) / Mathf.Max(1, w.frame - was.frame), w.frame);
                 double heading = Heading(f, def);
                 float x = (float)f.x, y = (float)f.y, h = (float)def.height;
-                Line(Speed, new Vector3(x, y + h * 1.12f, -2), new Vector3(x + v.ShownSpeed * 10, y + h * 1.12f, -2));
-                Line(Target, new Vector3(x, y + h * 1.17f, -2), new Vector3(x + (float)heading * 10, y + h * 1.17f, -2));
-                if (f.grounded) Line(Floor, new Vector3(x - h * 0.4f, y, -2), new Vector3(x + h * 0.4f, y, -2));
+                Line(Speed, new Vector3(x, y + h * 1.12f, Front), new Vector3(x + v.ShownSpeed * 10, y + h * 1.12f, Front));
+                Line(Target, new Vector3(x, y + h * 1.17f, Front), new Vector3(x + (float)heading * 10, y + h * 1.17f, Front));
+                if (f.grounded) Line(Floor, new Vector3(x - h * 0.4f, y, Front), new Vector3(x + h * 0.4f, y, Front));
                 float slid = 0;
                 string feet = "";
                 if (v.Steps != null)
                     foreach (var s in v.Steps)
                     {
                         if (!s.foot && !s.planted) continue;
-                        slid += s.slid;
+                        slid = Mathf.Max(slid, s.planted ? s.slidNow : 0);
                         feet += $" {s.name}:{(s.planted ? "DOWN" : "up")}";
-                        var at = new Vector3(s.planted ? s.touchAt.x : s.shown.x, s.planted ? y : s.shown.y, -2);
+                        var at = new Vector3(s.planted ? s.touchAt.x : s.shown.x, s.planted ? y : s.shown.y, Front);
                         Ring(s.planted ? Down : Up, at, h * 0.035f);
                         if (s.planted && s.slidNow > 0.02f * h) Line(Slid, at, at + Vector3.up * s.slidNow * 3);
                     }
-                text.Append($"P{f.port + 1} {f.charId,-7} {f.state,-10} speed {v.ShownSpeed,6:0.00}  heading {heading,6:0.00}  accel {was.ax,6:0.000}  {(f.grounded ? "GROUND" : "air   ")}  {v.ClipKey} x{v.StepRate(f):0.00}  traction {def.traction * f.tractionMult:0.000}  slid {slid:0.0} {feet}\n");
+                text.Append($"P{f.port + 1} {f.charId,-7} {f.state,-10} speed {v.ShownSpeed,6:0.00}  heading {heading,6:0.00}  accel {was.ax,6:0.000}  {(f.grounded ? "GROUND" : "air   ")}  {v.ClipKey} x{v.StepRate(f):0.00}  traction {def.traction * f.tractionMult:0.000}  slide {slid:0.00} {feet}\n");
                 Rows++;
             }
             for (int i = used; i < pool.Count; i++) pool[i].enabled = false;

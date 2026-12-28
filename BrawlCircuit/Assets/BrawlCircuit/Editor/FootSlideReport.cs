@@ -129,7 +129,7 @@ namespace BrawlCircuit.EditorTools
                     var perScene = new List<(string, Tally)>();
                     foreach (var (scene, keys) in Scenes)
                     {
-                        if (only.Length > 0 && !only.Contains(scene)) continue;
+                        if (only.Length > 0 && !only.Contains(scene.Replace(",", ""))) continue;
                         var all = new Tally();
                         perScene.Add((scene, all));
                         var cfg = new WorldConfig { stageId = "proving", seed = 1, stocks = 3, skipCountdown = true, movement = 4 };

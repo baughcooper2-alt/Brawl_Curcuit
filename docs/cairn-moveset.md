@@ -1,7 +1,16 @@
 # Cairn: Specimen 09
 
-The working moveset, 2026-12-27. Nothing here is in the game yet. The moves are the owner's; frames, damage and costs are my
-first balance, to tune in play.
+The moveset, 2026-12-27, being added to the game. The moves are the owner's; frames, damage and costs are my first balance, to
+tune in play.
+
+**Where it stands.** In: his model and clips, stats, every move and rule (`Sim/Engine/Cairn.cs`, tested by `CairnKitChecks.cs`), the
+computer player's data, crystals, faces, effects and sounds (written and compiling, not yet looked at in Unity). Still to do: the crystal
+bar on the HUD, portraits, icons and select-screen art, menu lists, arcade ending, trophy and clap clips (`tools/anim/podium.py`),
+colour skins, `ModelCheck` and `UIShots` with him, then fixing what looks wrong.
+
+**Settled while building.** The down smash, Bedrock Slam, shard and Booster spend crystal on use, hit or miss; the rest only when they
+land. The forward smash pays a quarter of its 25 uncharged, all of it after a second's charge. A new stock starts with half a bar. Geode
+also shortens the 3-second pause threefold. With an empty bar a shard still does 6. There is no one-bar super.
 
 A failed experiment. Researchers tried to infuse a giant tortoise's shell and skin with diamond. It did not take: unstable
 crystals now grow out of him and his shell has split. He is very grumpy about it.

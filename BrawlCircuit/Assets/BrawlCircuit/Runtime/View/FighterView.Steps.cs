@@ -269,6 +269,8 @@ namespace BrawlCircuit.View
         // The hips sink on a sprung drop, the feet staying where they are (the legs bend under them): hard into a landing by how
         // fast they fell, a little onto every running step, gathering into a dash and digging in to brake.
         float dip, dipVel, fallVy;
+        // The push that sinks the spring below (critically damped, w = 4 / settleFrames) by a wanted depth: its deepest is push / (w e).
+        const float Drop = 4 * 2.71828f;
         bool wasGrounded = true;
         Vector3 dipWas;
         bool dipped;
@@ -282,7 +284,7 @@ namespace BrawlCircuit.View
         void UpdateDip(Fighter f, LocomotionSettings.Fighter g, float H, bool mine, float dtFrames)
         {
             if (rootBone == null) return;
-            if (f.grounded && !wasGrounded) dipVel -= g.landCompression * H * Mathf.Clamp01(-fallVy / 3.2f) * 2.7f / Mathf.Max(3, g.settleFrames);
+            if (f.grounded && !wasGrounded) dipVel -= g.landCompression * H * Mathf.Clamp01(-fallVy / 3.2f) * Drop / Mathf.Max(3, g.settleFrames);
             if (f.grounded && !wasGrounded && !puppet && g.landShake > 0) // a heavy body coming down shakes the ground a little
                 GroundShake = Mathf.Max(GroundShake, g.landShake * Mathf.InverseLerp(1f, 3.2f, -fallVy));
             wasGrounded = f.grounded;
@@ -313,10 +315,12 @@ namespace BrawlCircuit.View
         {
             bool run = f.state != FState.WALK;
             Feel.CombatFeel.Instance?.combatAudio?.Step(f.port, f.charId, s.left, run);
-            if (!run) return;
             var g = Gait;
-            dipVel -= g.stepCompression * H * 2.7f / Mathf.Max(3, g.settleFrames) * Mathf.Clamp01(speed / 1.4f);
-            if (g.stepDust > 0) EffectsView.PlayAt("step-puff", new Vector3(s.touchAt.x, holder.position.y, s.limb.end.position.z), H * 0.6f * g.stepDust, new Color(1, 1, 1, 0.75f), 0, false, 1.2f);
+            dipVel -= g.stepCompression * H * Drop / Mathf.Max(3, g.settleFrames) * (run ? Mathf.Clamp01(speed / 1.4f) : 0.4f);
+            if (!run) return;
+            if (g.stepDust > 0 && !(f.state == FState.DASH && f.stateFrame < 6)) // (a dash's first push has its own, bigger: EffectsView)
+                EffectsView.PlayAt("step-cloud", new Vector3(s.touchAt.x, holder.position.y, s.limb.end.position.z),
+                    EffectsView.StepCloudSize(f.charId, H) * 0.42f, new Color(1, 1, 1, 0.9f), 0, f.vx < 0, 1.3f);
             if (!puppet && g.stepShake > 0) GroundShake = Mathf.Max(GroundShake, g.stepShake * Mathf.Clamp01(speed / 1.4f));
         }
     }

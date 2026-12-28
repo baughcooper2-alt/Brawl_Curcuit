@@ -1665,7 +1665,7 @@ namespace BrawlCircuit
             // the stage's opening takes the camera while it plays; its mesa landing shakes it
             {
                 if (InEntrance && stageView.IntroCamera(out var introPose, out float introWeight)) cameraRig.Hold(introPose, introWeight);
-                if (FighterView.GroundShake > 0) cameraRig.Shake(FighterView.GroundShake, Vector2.up); // (a heavy runner's steps)
+                if (FighterView.GroundShake > 0 && !reducedMotion) cameraRig.Shake(FighterView.GroundShake, Vector2.up); // (a heavy runner's steps)
                 FighterView.GroundShake = 0;
                 float landShake = stageView.TakeShake();
                 if (landShake > 0) cameraRig.Shake(landShake, Vector2.up);

@@ -48,6 +48,17 @@ namespace BrawlCircuit.View
             requests.Clear();
         }
 
+        // The dust a foot kicks up (tools/fx/make_step_dust.py): a fan of points thrown `dir`'s way (+1 / -1) along the floor that
+        // balls up into a cloud about half their height, solid white, and is gone in 24 frames at speed 1. k: 1 is a full
+        // dash's; the size also follows how much dust they raise (LocomotionSettings.stepDust: more for a heavy body).
+        void StepCloud(int port, float x, float y, float dir, float k, float speed = 1, float alpha = 0.95f)
+        {
+            var f = FxFighter(port);
+            Sheet("step-cloud", x, y, StepCloudSize(f != null ? f.charId : null, HeightOf(port)) * k, new Color(1, 1, 1, alpha), false, 0, dir > 0, speed, 3f); // (behind the fighters: it never hides one)
+        }
+
+        public static float StepCloudSize(string charId, float height) => height * (0.5f + 0.32f * LocomotionSettings.For(charId).stepDust);
+
         // A run braking or turning round on the spot: the pack's scuff off the planted foot, its dust thrown the way the
         // slide pushes it (slideDir: which way they slide; 0 for a turn on the spot, thrown behind where they now face).
         void PivotScuff(Fighter f, float slideDir, float k)

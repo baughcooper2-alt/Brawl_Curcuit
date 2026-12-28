@@ -1,4 +1,5 @@
 {
+  "fx/step-cloud.png": {"file": "fx/step-cloud.png", "size": [768, 576], "transparent": true, "frames": 12, "columns": 4, "rows": 3, "cell": [192, 192], "frame_order": "row-major", "suggested_fps": 30, "loop": false, "additive": false, "pivot": [0.86, 0.86], "scale": 1.0, "source": "tools/fx/make_step_dust.py"},
  "fx/dust-puff.png": {
   "file": "fx/dust-puff.png",
   "size": [

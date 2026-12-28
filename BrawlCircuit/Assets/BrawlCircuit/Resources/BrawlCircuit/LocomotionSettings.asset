@@ -21,8 +21,8 @@ MonoBehaviour:
     walkStride: 1
     strideFrames: {x: 8, y: 120}
     lean: 1
-    landCompression: 0.1
-    stepCompression: 0.012
+    landCompression: 0.05
+    stepCompression: 0.02
     runCrouch: 0
     brakeCompression: 0.04
     settleFrames: 9
@@ -38,14 +38,14 @@ MonoBehaviour:
     walkStride: 1
     strideFrames: {x: 8, y: 120}
     lean: 1.0
-    landCompression: 0.12
-    stepCompression: 0.02
+    landCompression: 0.075
+    stepCompression: 0.035
     runCrouch: 0
     brakeCompression: 0.055
     settleFrames: 13
     stepDust: 1.3
-    stepShake: 0.22
-    landShake: 0.9
+    stepShake: 0.4
+    landShake: 1.1
   - id: "briggs"
     stepHeight: 0.085
     footLock: 1
@@ -54,14 +54,14 @@ MonoBehaviour:
     walkStride: 1.5
     strideFrames: {x: 8, y: 120}
     lean: 0.9
-    landCompression: 0.13
-    stepCompression: 0.024
+    landCompression: 0.08
+    stepCompression: 0.032
     runCrouch: 0.03
     brakeCompression: 0.06
     settleFrames: 14
     stepDust: 1.5
-    stepShake: 0.28
-    landShake: 1.1
+    stepShake: 0.45
+    landShake: 1.2
   - id: "cairn"
     stepHeight: 0.085
     footLock: 1
@@ -70,14 +70,14 @@ MonoBehaviour:
     walkStride: 1.5
     strideFrames: {x: 8, y: 120}
     lean: 0.9
-    landCompression: 0.13
-    stepCompression: 0.024
+    landCompression: 0.08
+    stepCompression: 0.04
     runCrouch: 0.03
     brakeCompression: 0.06
     settleFrames: 14
     stepDust: 1.5
-    stepShake: 0.28
-    landShake: 1.1
+    stepShake: 0.45
+    landShake: 1.2
   - id: "scourge"
     stepHeight: 0.09
     footLock: 1
@@ -86,14 +86,14 @@ MonoBehaviour:
     walkStride: 1.1
     strideFrames: {x: 8, y: 120}
     lean: 1.0
-    landCompression: 0.11
-    stepCompression: 0.016
+    landCompression: 0.065
+    stepCompression: 0.03
     runCrouch: 0
     brakeCompression: 0.05
     settleFrames: 12
     stepDust: 1.15
-    stepShake: 0.1
-    landShake: 0.5
+    stepShake: 0.22
+    landShake: 0.7
   - id: "finn"
     stepHeight: 0.085
     footLock: 1
@@ -102,14 +102,14 @@ MonoBehaviour:
     walkStride: 1.5
     strideFrames: {x: 8, y: 120}
     lean: 0.8
-    landCompression: 0.12
-    stepCompression: 0.018
+    landCompression: 0.06
+    stepCompression: 0.028
     runCrouch: 0
     brakeCompression: 0.045
     settleFrames: 11
     stepDust: 1.1
-    stepShake: 0.06
-    landShake: 0.4
+    stepShake: 0.14
+    landShake: 0.5
   - id: "kaiser"
     stepHeight: 0.08
     footLock: 1
@@ -118,8 +118,8 @@ MonoBehaviour:
     walkStride: 1
     strideFrames: {x: 8, y: 120}
     lean: 1.0
-    landCompression: 0.09
-    stepCompression: 0.012
+    landCompression: 0.045
+    stepCompression: 0.02
     runCrouch: 0.02
     brakeCompression: 0.04
     settleFrames: 8
@@ -134,8 +134,8 @@ MonoBehaviour:
     walkStride: 1
     strideFrames: {x: 8, y: 120}
     lean: 1.1
-    landCompression: 0.09
-    stepCompression: 0.012
+    landCompression: 0.045
+    stepCompression: 0.02
     runCrouch: 0
     brakeCompression: 0.04
     settleFrames: 8
@@ -150,8 +150,8 @@ MonoBehaviour:
     walkStride: 1.5
     strideFrames: {x: 8, y: 120}
     lean: 1.1
-    landCompression: 0.12
-    stepCompression: 0.008
+    landCompression: 0.05
+    stepCompression: 0.014
     runCrouch: 0
     brakeCompression: 0.045
     settleFrames: 7
@@ -166,8 +166,8 @@ MonoBehaviour:
     walkStride: 1.4
     strideFrames: {x: 8, y: 120}
     lean: 1.2
-    landCompression: 0.09
-    stepCompression: 0.01
+    landCompression: 0.04
+    stepCompression: 0.016
     runCrouch: 0.015
     brakeCompression: 0.04
     settleFrames: 6
@@ -182,8 +182,8 @@ MonoBehaviour:
     walkStride: 1.45
     strideFrames: {x: 8, y: 120}
     lean: 1.2
-    landCompression: 0.07
-    stepCompression: 0.006
+    landCompression: 0.035
+    stepCompression: 0.01
     runCrouch: 0.04
     brakeCompression: 0.03
     settleFrames: 6

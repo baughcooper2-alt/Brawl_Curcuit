@@ -28,9 +28,9 @@ namespace BrawlCircuit.View
             [Tooltip("How far the body tips into its speed, and back as it brakes (1: up to 9 degrees).")]
             [Range(0, 2)] public float lean = 1;
             [Tooltip("How far the knees give on a hard landing (share of their height).")]
-            [Range(0, 0.3f)] public float landCompression = 0.10f;
+            [Range(0, 0.3f)] public float landCompression = 0.05f;
             [Tooltip("How far they sink onto each step at a run (share of their height).")]
-            [Range(0, 0.1f)] public float stepCompression = 0.012f;
+            [Range(0, 0.1f)] public float stepCompression = 0.02f;
             [Tooltip("How much lower than the clip they run (share of their height): bent legs keep a foot down for longer.")]
             [Range(0, 0.15f)] public float runCrouch;
             [Tooltip("How far they gather before a dash and dig in as they brake (share of their height).")]

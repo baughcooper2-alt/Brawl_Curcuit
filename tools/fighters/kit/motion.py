@@ -138,15 +138,17 @@ def skin():
             t = {5121: np.uint8, 5123: np.uint16, 5126: np.float32}[a['componentType']]
             c = {'VEC3': 3, 'VEC4': 4}[a['type']]
             return np.frombuffer(B, t, a['count'] * c, v.get('byteOffset', 0) + a.get('byteOffset', 0)).reshape(-1, c)
-        nd = next(x for x in G['nodes'] if 'mesh' in x and 'Glow' not in x['name'])
+        nd = next(x for x in G['nodes'] if 'mesh' in x and not x['name'].endswith(('Glow', 'Extra')))
         at = G['meshes'][nd['mesh']]['primitives'][0]['attributes']
         names = [G['nodes'][j]['name'] for j in G['skins'][nd['skin']]['joints']]
+        names = [n if n in REST else 'head' for n in names]    # (a face put on since: its eyes and lids ride on the head)
         P, J, W = (acc(at[x]).astype(float) for x in ('POSITION', 'JOINTS_0', 'WEIGHTS_0'))
         P = np.stack([P[:, 0], -P[:, 2], P[:, 1]], 1)[::9]
         J, W = J[::9].astype(int), W[::9]
         body = ~np.char.startswith(np.array(names)[J[np.arange(len(J)), W.argmax(1)]], 'tail')   # (his tail bends where it lies)
         top = np.array(names)[J[np.arange(len(J)), W.argmax(1)]]
         body &= ~np.isin(top, gear.SCALED if hasattr(gear, 'carry') else ()) & ~np.char.startswith(top, 'cloth_')
+        body &= ~np.isin(top, getattr(gear, 'LOOSE', ()))      # (nor what the physics keeps off it)
         if hasattr(gear, 'on_floor'):
             body &= gear.on_floor(P)                        # (what may go into the floor: claws)
         _skin = P[body], [np.array(names)[J[body, c]] for c in range(4)], W[body]
@@ -207,6 +209,8 @@ def clip(total, keys, loop=False, air=False, live=None, settle_feet=True):
             if not air or k['sit'] > 0:
                 lo = lowest(p)
                 p['off'] = p['off'] + A(0, 0, -lo * k['sit'] if k['sit'] > 0 and lo > 0 else max(0, -lo))
+        if hasattr(gear, 'hang'):                           # what hangs, swung by the finished motion (kit/loose.py)
+            gear.hang(ks, ps, loop, air)
         return ps
 
     def fn(t):

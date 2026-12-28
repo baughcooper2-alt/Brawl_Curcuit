@@ -1,8 +1,8 @@
 // =============================================================================
 // GameUI.BodyCam.cs - a cutscene that is somebody's body-cam footage (BreakerSceneDef.bodyCam: Kaiser's Breach and Clear):
 // over the scene's own shaky camera (BreakerScene) a wide lens's dark corners, a cold tint, sensor grain, the recording
-// overlay (REC, the unit, the clock running), what's said as a caption, the screen whiting out as the flashbang goes off, and
-// static as the feed opens and cuts out. Drawn off the sim's breakerFrame: it holds with the pause.
+// overlay (REC, the date and running clock over the unit's number, in a body camera's own lettering: BodyCamType.cs), what's
+// said as a caption, the screen whiting out as the flashbang goes off, and static as the feed opens and cuts out. Drawn off the sim's breakerFrame: it holds with the pause.
 // =============================================================================
 using BrawlCircuit.Sim;
 using UnityEngine;
@@ -12,7 +12,7 @@ namespace BrawlCircuit
     public partial class GameUI
     {
         static Texture2D lensTex, sensorTex;
-        GUIStyle camText, camCaption;
+        GUIStyle camCaption;
 
         // Clear in the middle, near black at the corners.
         static Texture2D LensTex()
@@ -49,6 +49,15 @@ namespace BrawlCircuit
             return sensorTex;
         }
 
+        // A line of the camera's own lettering (BodyCamType).
+        static void Stamp(string text, float x, float y, float cap, float alpha)
+        {
+            var old = GUI.color;
+            GUI.color = new Color(1, 1, 1, alpha);
+            foreach (var (at, uv) in BodyCamType.Lay(text, x, y, cap)) GUI.DrawTextureWithTexCoords(at, BodyCamType.Tex, uv);
+            GUI.color = old;
+        }
+
         void DrawBodyCam(SimWorld world, int f, float w, float h)
         {
             var scene = game.breakerScene;
@@ -61,20 +70,19 @@ namespace BrawlCircuit
             float white = scene.White(s);
             if (white > 0) Fill(all, new Color(1, 1, 1, white), false);
 
-            // (the game's own fonts: one made from the system's drew the match clock's digits in place of every label)
-            camText ??= new GUIStyle(GUI.skin.label) { font = bodyFont, fontSize = 20, alignment = TextAnchor.UpperRight, clipping = TextClipping.Overflow, wordWrap = false };
-            camCaption ??= new GUIStyle(GUI.skin.label) { font = bodyFont, fontSize = 26, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, clipping = TextClipping.Overflow };
-            var ink = new Color(0.92f, 0.96f, 0.97f, 0.92f);
-            float m = h * 0.055f;
+            // the stamp real footage carries: date, time and zone over the camera's name and number, both starting on one line, top right
+            const float ink = 0.96f;
+            float m = h * 0.045f, cap = h * 0.023f;
             int cs = 14 * 3600 + 7 * 60 + 31 + (int)s; // (a time on the clock, running)
-            string clock = (cs / 3600).ToString("00") + ":" + (cs / 60 % 60).ToString("00") + ":" + (cs % 60).ToString("00") + "." + (f % 60 * 100 / 60).ToString("00");
-            camText.alignment = TextAnchor.UpperRight;
-            OutlinedText(new Rect(w - m - 500, m, 500, 26), clock, camText, ink, 1);
-            OutlinedText(new Rect(w - m - 500, m + 26, 500, 26), scene.def.bodyCam, camText, ink, 1);
-            camText.alignment = TextAnchor.UpperLeft;
-            if (f / 30 % 2 == 0) Circle(new Vector2(m + 8, m + 12), 7, new Color(1f, 0.18f, 0.15f, 0.95f));
-            OutlinedText(new Rect(m + 24, m, 200, 26), "REC", camText, ink, 1);
+            string clock = "2026-08-14 " + (cs / 3600).ToString("00") + ":" + (cs / 60 % 60).ToString("00") + ":" + (cs % 60).ToString("00") + " -0500";
+            float left = w - m - Mathf.Max(BodyCamType.Width(clock, cap), BodyCamType.Width(scene.def.bodyCam, cap));
+            Stamp(clock, left, m, cap, ink);
+            Stamp(scene.def.bodyCam, left, m + cap * BodyCamType.Leading, cap, ink);
+            if (f / 30 % 2 == 0) Circle(new Vector2(m + cap * 0.5f, m + cap * 0.5f), cap * 0.42f, new Color(1f, 0.18f, 0.15f, 0.95f));
+            Stamp("REC", m + cap * 1.5f, m, cap, ink);
 
+            // (the game's own fonts: one made from the system's drew the match clock's digits in place of every label)
+            camCaption ??= new GUIStyle(GUI.skin.label) { font = bodyFont, fontSize = 26, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, clipping = TextClipping.Overflow };
             if (scene.Seq != null)
                 foreach (var (text, bt, dur, col) in scene.Seq.banners)
                 {

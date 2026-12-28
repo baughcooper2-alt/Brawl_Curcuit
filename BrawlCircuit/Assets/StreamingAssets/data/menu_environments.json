@@ -140,6 +140,13 @@
       "fidget": "tauntSide",
       "ready": "tauntLeft",
       "emote": "tauntDown"
+    },
+    "scourge": {
+      "environment": "circuit",
+      "entrance": "tauntUp",
+      "fidget": "tauntSide",
+      "ready": "tauntUp",
+      "emote": "tauntDown"
     }
   }
 }

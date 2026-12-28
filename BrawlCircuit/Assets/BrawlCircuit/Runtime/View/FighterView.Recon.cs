@@ -1,7 +1,6 @@
 // =============================================================================
 // FighterView.Recon.cs - Kaiser's Recon Mode on his model (CharacterDef.recon, Fighter.recon):
-//   * While his goggles are down, the states his rig lists as "recon:<state>" (the crouched stack walk, the upright run...) stand
-//     in for the plain ones, strides and all. Everything else is shared by both modes.
+//   * While his goggles are down he stands and moves another way (FighterView.Forms.cs).
 //   * The goggles themselves are worn over his eyes in every pose, his shared normals included: the goggles bone is set as his
 //     recon walk wears it, eased down (or back up) as he flips them. The glow they throw ahead shows while he's on the prowl
 //     (standing, moving, crouching), not in the middle of a kick.
@@ -17,48 +16,6 @@ namespace BrawlCircuit.View
 {
     public partial class FighterView
     {
-        RigInfo plainRig;
-        Dictionary<string, float> plainStrides;
-        readonly Dictionary<string, (RigInfo rig, Dictionary<string, float> strides)> stanceRigs = new(); // each stance's own set of clips, once worn
-
-        // Which stance's clips he moves by: the goggles', Koko's hands, Darwin with one gauntlet on or both ("g1", "g2"). Null: his plain ones.
-        string StanceOf(Fighter f)
-        {
-            if (puppet) return null; // (a cutscene's puppet wears them, but moves as its script says)
-            if (def.recon != null) return f.recon ? def.recon.pose : null;
-            int on = (f.gauntletR > 0 ? 1 : 0) + (f.gauntletL > 0 ? 1 : 0);
-            return on == 0 ? null : on == 1 ? "g1" : "g2";
-        }
-
-        // Which of his sets of clips he's on, before this frame's pose is picked.
-        void ReconRig(Fighter f)
-        {
-            if (def.recon == null && def.gauntlets == null || rig == null) return;
-            bool known = rig == plainRig;
-            foreach (var kv in stanceRigs) known |= kv.Value.rig == rig;
-            if (!known) // (the first time, or the Move Lab gave this view a rig of its own)
-            {
-                plainRig = rig;
-                plainStrides ??= strides;
-                stanceRigs.Clear();
-            }
-            string stance = StanceOf(f);
-            if (stance == null) { rig = plainRig; strides = plainStrides; return; }
-            if (!stanceRigs.TryGetValue(stance, out var s))
-            {
-                string prefix = stance + ":";
-                s.rig = new RigInfo { anims = plainRig.anims, rootBone = plainRig.rootBone, procedural = plainRig.procedural, moves = new Dictionary<string, (string, float)>(plainRig.moves), hold = plainRig.hold, limbs = plainRig.limbs };
-                s.strides = new Dictionary<string, float>(plainStrides);
-                foreach (var kv in plainRig.states) s.rig.states[kv.Key] = kv.Value;
-                foreach (var kv in plainRig.states) if (kv.Key.StartsWith(prefix)) s.rig.states[kv.Key.Substring(prefix.Length)] = kv.Value;
-                foreach (var kv in plainRig.moves) if (kv.Key.StartsWith(prefix)) s.rig.moves[kv.Key.Substring(prefix.Length)] = kv.Value;
-                foreach (var kv in plainStrides) if (kv.Key.StartsWith(prefix)) s.strides[kv.Key.Substring(prefix.Length)] = kv.Value;
-                stanceRigs[stance] = s;
-            }
-            rig = s.rig;
-            strides = s.strides;
-        }
-
         const float FlipFrames = 7, GlowFrames = 9;
         float gogglesDown, gogglesGlow;       // 0 up .. 1 over his eyes; 0 dark .. 1 throwing their light ahead
         bool wornKnown;

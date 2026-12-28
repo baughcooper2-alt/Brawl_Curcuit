@@ -1572,7 +1572,7 @@ namespace BrawlCircuit.View
             }
             foreach (var (go, slot) in attached)
             {
-                bool on = slot != busy && slot != busySlot && !freeHands && !hideAttached && !replaced && !BodyHidden(f);
+                bool on = slot != busy && slot != busySlot && !freeHands && !hideAttached && !replaced && !anchorGone && !BodyHidden(f);
                 if (go.activeSelf != on) go.SetActive(on);
             }
             if (stowSpec != null) PlaceStowed(stowed, time);
@@ -1728,7 +1728,7 @@ namespace BrawlCircuit.View
 
         void UpdateRope(Fighter f)
         {
-            bool on = f.ropeOn && def.kroakus == null; // (Kroakus's is a chain: FighterView.Kroakus.cs)
+            bool on = f.ropeOn && def.kroakus == null && def.anchor == null; // (Kroakus's and Scourge's are chains: FighterView.Kroakus.cs, ProjectilesView.Scourge.cs)
             if (!on)
             {
                 if (rope != null && rope.enabled) rope.enabled = false;
@@ -2609,9 +2609,10 @@ namespace BrawlCircuit.View
             // frozen by Darwin's Checkmate: held on the pose it caught them in, nothing moving, until it launches them
             if (f.mateLock) { if (mateFrozenAt < 0) mateFrozenAt = time; time = mateFrozenAt; dtFrames = 0; alpha = 0; }
             else mateFrozenAt = -1;
-            ReconRig(f); // (Kaiser: his recon stance and movement clips, FighterView.Recon.cs)
+            PickForm(f); // (Kaiser: his recon stance and movement clips, FighterView.Recon.cs)
             if (!puppet && port >= 0 && port < onStage.Length) onStage[port] = this;
-            bool hidden = f.state == FState.KO || f.state == FState.ELIMINATED;
+            bool hidden = f.state == FState.KO || f.state == FState.ELIMINATED || (def.kraken != null && f.blackout > 0); // (Scourge under the sea: the Kraken's him)
+            anchorGone = def.anchor != null && AnchorElsewhere(f);
             // moves can hide the fighter for a while (Rick inside a portal); the name tag stays
             var hm = (f.state == FState.SPECIAL || f.state == FState.THROW) && f.move != null ? def.Move(f.move) : null;
             bool inPortal = hm != null && hm.hidden != null && f.stateFrame >= hm.hidden[0] && f.stateFrame <= hm.hidden[1];
@@ -2670,7 +2671,7 @@ namespace BrawlCircuit.View
             ride = Mathf.Lerp(ride, rideTo, 1 - Mathf.Pow(0.7f, dtFrames));
             y += ride;
             // buried to the waist: drawn sunk into the floor, a mound of dirt round him
-            bool buried = f.state == FState.BURIED && !f.pinned; // (pinned under an iron: lying on the floor instead)
+            bool buried = f.state == FState.BURIED && !f.pinned && f.seaHold == 0; // (pinned under an iron: lying on the floor instead)
             sink = Mathf.Lerp(sink, buried ? -(float)def.height * 0.45f : 0, 1 - Mathf.Pow(buried ? 0.6f : 0.4f, dtFrames));
             y += sink;
             if (mound.activeSelf != buried) mound.SetActive(buried);
@@ -2695,7 +2696,7 @@ namespace BrawlCircuit.View
                 x += f.facing * ledgeShift.x * ledgeK;
                 y += ledgeShift.y * ledgeK;
             }
-            root.transform.localPosition = new Vector3(x, y + entranceDrop, 0) + entranceOffset;
+            root.transform.localPosition = new Vector3(x, y + entranceDrop, 0) + entranceOffset + DiveOffset(f);
             if (root.transform.localScale.x != entranceScale) root.transform.localScale = Vector3.one * entranceScale;
             // A run-turn clip that turns the body itself (Naruto's) keeps the old facing
             // while it plays, then the facing swaps at once (Animate turns the pose it
@@ -2756,6 +2757,7 @@ namespace BrawlCircuit.View
             if (isModel) react.Restore(); // last frame's reaction off before the clip poses the bones
             if (isModel) SpreadRestore();
             if (aimUpper != null) { aimUpper.localRotation = aimUpperWas; aimUpper = null; }
+            WardRestore();
             if (isModel) ViewBonesRestore();
             CrateRestore();
             if (isModel) Animate(f, time, dtFrames);
@@ -2779,6 +2781,7 @@ namespace BrawlCircuit.View
             if (isModel) UpdateHoldBreath(f, time, dtFrames); // breathing while holding a grab
             if (isModel) UpdateArmSpread();
             if (isModel) UpdateFistAim(f, x, y);
+            if (isModel) UpdateWard(time);
             if (isModel) UpdateTreads(f, dtFrames);
             if (isModel) react.Apply(f, time); // the hit reaction on top of everything that posed the bones
             if (isModel) UpdateFace(f, time, dtFrames); // what their face shows (FighterView.Face.cs)
@@ -3295,6 +3298,7 @@ namespace BrawlCircuit.View
             RootRule(curClip != null, curKey);
             LightClaws(f, time, dtFrames); // (Grudge's tiers: FighterView.Grudge.cs)
             WearGoggles(f, dtFrames); // (Kaiser in recon: FighterView.Recon.cs)
+            ScourgeLook(f, time, dtFrames); // (his anchor's glow, his camouflage: FighterView.Scourge.cs)
 
             if (limbs.Count > 0 && (curClip == null || sel.key.StartsWith("move")))
             {
@@ -3680,7 +3684,7 @@ namespace BrawlCircuit.View
         {
             if (mv == null) return null;
             if (mv.prop != null) return props.TryGetValue(PropKey(mv.prop, mv.propBone), out var pg) ? pg : null;
-            if (mv.freeHands || attached.Count == 0) return null;
+            if (mv.freeHands || attached.Count == 0 || anchorGone) return null;
             if (stowSpec != null && mv.stow != null && frame >= mv.stow[0] - 2 && frame <= mv.stow[1]) return null; // (on his back)
             return attached[0].go;
         }
@@ -3688,7 +3692,7 @@ namespace BrawlCircuit.View
         // The striking piece for a hit at (hx, hy) (fighter space, facing right) on `frame` of the move.
         Strike StrikeFor(Fighter f, MoveDef mv, string moveId, double hx, double hy, int frame)
         {
-            string key = moveId + "@" + frame + "@" + Mathf.RoundToInt((float)hx) + "," + Mathf.RoundToInt((float)hy) + (f.facing < 0 ? "<" : ">");
+            string key = moveId + "@" + frame + "@" + Mathf.RoundToInt((float)hx) + "," + Mathf.RoundToInt((float)hy) + (f.facing < 0 ? "<" : ">") + (anchorGone ? "away" : "");
             if (strikes.TryGetValue(key, out var st)) return st;
             st = default;
             // (a prop worn on the fist, Donny's boxing gloves, strikes with the fist: hitfx.json trailLimb)
@@ -3722,7 +3726,7 @@ namespace BrawlCircuit.View
                 var shape = BladeShape(weapon);
                 // the move's own prop whatever it is; an always-held item only if it's a blade (Rick's gun doesn't turn his
                 // punches into swings)
-                if (shape.tip != shape.grip && (mv.prop != null || shape.blade))
+                if (shape.tip != shape.grip && (mv.prop != null || shape.blade || def.anchor != null))
                 {
                     st.weapon = weapon;
                     st.blade = shape.blade;
@@ -3732,11 +3736,11 @@ namespace BrawlCircuit.View
                     best = (Local(weapon.transform.TransformPoint(shape.tip)) - at).magnitude * 0.75f;
                 }
             }
-            var limbs = StrikeBones(look?.trailPart);
+            var limbs = look?.trailPart != null ? StrikeBones(look.trailPart) : Limbs;
             for (int i = 0; i < limbs.GetLength(0); i++)
             {
-                if (!bones.TryGetValue(limbs[i, 0], out var end) || !bones.TryGetValue(limbs[i, 1], out var from)) continue;
-                bool kick = i >= 2;
+                if (!bones.TryGetValue(Clean(limbs[i, 0]), out var end) || !bones.TryGetValue(Clean(limbs[i, 1]), out var from)) continue;
+                bool kick = i == 2 || i == 3;
                 if (kick && armsOnly) continue;
                 float reach = hgt * (kick ? 0.02f : 0.045f);
                 var dir = (end.position - from.position).normalized;
@@ -3891,13 +3895,18 @@ namespace BrawlCircuit.View
             var tcol = TrailColor(fx, st, k);
             trail.color = new Color(tcol.r, tcol.g, tcol.b, opaque);
             trail2.color = Color.Lerp(Color.white, k > 0.6f && !(st.weapon != null && st.blade) ? new Color(1f, 0.8f, 0.5f) : trail.color, 0.25f);
-            trail2.color = new Color(trail2.color.r, trail2.color.g, trail2.color.b, opaque);
+            bool own = fx?.trailOwn == true;
+            if (own) trail2.color = Color.Lerp(trail.color, Color.white, 0.3f);
+            trail.hot = trailB.hot = trail2.hot = trailB2.hot = own ? 0.12f : 0.6f;
+            trail2.color = new Color(trail2.color.r, trail2.color.g, trail2.color.b, own ? opaque * 0.5f : opaque);
             trailHit |= f.hitVictims.Count > 0;
             // its look (Smash Ultimate's: a blade's edge, a heavy weapon's ragged streaks, a burning tail...) and that look's
             // second colour; the busy looks draw their own detail, so no accent streaks over them
             var (tstyle, trim) = TrailLook(fx, st, k, tcol);
             trail.Style = trailB.Style = tstyle;
             trail.rim = trailB.rim = trim;
+            if (own) for (int i = 0; i < accents.Length; i++) { accentLook[i].c = i == 1 ? trim : Color.Lerp(trail.color, Color.white, i == 0 ? 0.35f : 0); accents[i].hot = 0; }
+            else foreach (var ac in accents) ac.hot = 0.6f;
             bool accented = tstyle != "electric" && tstyle != "wind" && tstyle != "flame" && tstyle != "beam";
             bool inner = !jab;
             // the clean white trail (FX ART: NEW): a swing shows where it goes and no more; its colour comes when it hits
@@ -3905,8 +3914,11 @@ namespace BrawlCircuit.View
             if (clean)
             {
                 trail.Style = trailB.Style = "clean";
-                trail.color = Color.white;
-                trail.rim = trailB.rim = trailHit ? EffectsView.HitRim(f.charId) : new Color(0.5f, 0.6f, 0.8f);
+                if (!own) // (his own colour from the start, hit or miss: Scourge's deep yellow, hitfx.json trailOwn)
+                {
+                    trail.color = Color.white;
+                    trail.rim = trailB.rim = trailHit ? EffectsView.HitRim(f.charId) : new Color(0.5f, 0.6f, 0.8f);
+                }
                 accented = inner = false;
             }
             if (st.weapon != null)
@@ -4036,10 +4048,10 @@ namespace BrawlCircuit.View
         {
             end = from = null;
             if (st.end == null) return false;
-            foreach (var limbs in new[] { LimbBones, RigBones })
+            foreach (var limbs in new[] { Limbs, RigBones })
             for (int i = 0; i < limbs.GetLength(0); i++)
-                if (bones.TryGetValue(limbs[i, 0], out var e) && e == st.end)
-                    return bones.TryGetValue(limbs[i ^ 1, 0], out end) && bones.TryGetValue(limbs[i ^ 1, 1], out from);
+                if (bones.TryGetValue(Clean(limbs[i, 0]), out var e) && e == st.end)
+                    return bones.TryGetValue(Clean(limbs[i ^ 1, 0]), out end) && bones.TryGetValue(Clean(limbs[i ^ 1, 1]), out from);
             return false;
         }
 

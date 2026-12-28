@@ -387,42 +387,97 @@ mvs('super2', 'Super2_ArmedDrone', [(0, G), (8, S(hip=(0, 0.02, -0.09), lean=(14
 mvs('breaker', 'FinalSmash_Breach', [(0, G), (5, S(hip=(0, 0.01, -0.06), lean=(4, -20, 0), hd=(2, -6, 0), R=('up', (0.17, -0.02, 0.86), w(c=1.0)))), (9, key(COIL, headw=1, tail=(40, 0))), (14, LUNGE, 'in'), (24, key(LUNGE, hip=(0, -0.05, -0.085))), (34, key(COIL, hip=(0, 0.05, -0.17))), (62, G)], air=True)
 mvs('breakerThrow', 'FinalSmash_Catch', [(0, key(LUNGE, jaw=30)), (4, key(DB, jaw=3), 'in'), (12, key(DB, jaw=2, hd=(14, 10, 12), hip=(0, 0.0, -0.13))), (18, key(DB, jaw=2, hd=(10, -10, -12), hip=(0, -0.02, -0.12))), (22, key(DB, jaw=34, hd=(-20, 0, 0), hip=(0, 0.02, -0.08), lean=(26, 0, 0)), 'out'), (46, G)])
 
-# --- its body-cam footage (breach.py): the door, the flashbang, barking them down, the bite, and "good boy" ---
-add('Scene_DoorKick', 54, [(0, K), (12, key(BR, hip=(0, 0.03, -0.03), lean=(-12, 0, 0), sp=(20, 0, 0), ra=(0.07, -0.12, 0.42), rf=(-20, 0, 0), rk=(0.3, -1, 1), la=(0.10, 0.02, 0.07), lf=(0, 10, 0), jaw=2)), (17, key(BR, hip=(0, -0.03, -0.02), la=(0.10, 0.02, 0.07), lf=(0, 10, 0)), 'in'),
-    (23, key(BR, hip=(0, -0.03, -0.02), ra=(0.055, -0.320, 0.42), la=(0.10, 0.02, 0.07), lf=(0, 10, 0))), (36, S(hip=(0, -0.05, -0.09), lean=(18, 0, 0), ra=(0.11, -0.16, 0.07))), (54, K)])
-UNDER = S(hip=(0, -0.05, -0.090), lean=(26, 26, 0), sp=(4, 8, 0), ch=(4, 14, 0), R=('reach', (0.06, -0.400, 0.560), w(c=0.05, f=(0, -0.9, 0.5), p=(0, -0.3, 1))), L=('guard', (0.16, -0.08, 0.50)))
-add('Scene_FlashToss', 42, [(0, K), (10, S(hip=(0, 0.03, -0.110), lean=(20, -26, 0), ch=(2, -16, 0), R=('back', (0.20, 0.16, 0.36), w(c=0.8)), L=('guard', (0.12, -0.20, 0.54)))), (15, UNDER, 'in'), (20, UNDER), (30, COVER), (42, K)])
-DOG = key(COIL, hip=(0, 0.060, -0.130), lean=(52, 0, 0), headw=1, hd=(-6, 0, 0), ear=(60, 0), tail=(40, 0))
-add('Scene_Barks', 36, [(0, key(DOG, jaw=4)), (3, key(DOG, jaw=6, hip=(0, 0.085, -0.140), hd=(4, 0, 0))), (6, key(DOG, jaw=42, hip=(0, 0.020, -0.120), hd=(-16, 0, 0)), 'in'), (11, key(DOG, jaw=10, hip=(0, 0.035, -0.125))), (19, key(DOG, jaw=6, hip=(0, 0.085, -0.140), hd=(4, 4, 0))), (22, key(DOG, jaw=42, hip=(0, 0.015, -0.120), hd=(-16, -4, 0)), 'in'), (28, key(DOG, jaw=10))], loop=True)
+# --- its body-cam footage (breach.py): a police dog, on all fours from the first frame to the last ---
+# (his back level, hocks up, paws under his shoulders; hands and feet are given on the floor)
+PAWF = dict(f=(0.06, -1, -0.04), p=(0, 0, -1), e=(0.35, 1, 0.25), c=0.10, w=1.0)
+paw = lambda x, y, z=0.048, **k: ('floor', (x, y, z), {**PAWF, **k})
+FOUR = key(B, hip=(0, 0.185, -0.092), lean=(74, 0, 0), sp=(7, 0, 0), ch=(4, 0, 0), nk=(-34, 0, 0), hd=(2, 0, 0), headw=1, L=paw(0.098, -0.105), R=paw(0.098, -0.090),
+           la=(0.098, 0.235, 0.125), lf=(42, 6, 0), lt=-42, lk=(0.40, -1, 0.1), ra=(0.098, 0.262, 0.125), rf=(42, 6, 0), rt=-42, rk=(0.40, -1, 0.1), ear=(-4, 2), tail=(16, 0))
 
 
-def maul(f, k):                                       # jaws locked: the head whipping side to side, his weight hauling back in jerks
+def trot(f, k):                                       # diagonal pairs: a forepaw with the opposite hind foot
+    u = f / 22
+    for s, m, ph in (('L', 1, 0.0), ('R', -1, 0.5)):
+        for limb, o in ((s + 'at', ph), ('la' if s == 'R' else 'ra', ph)):
+            v = (u + o) % 1.0
+            fore, lift = (0.5 - v / 0.46, 0) if v < 0.46 else (-0.5 + (v - 0.46) / 0.54, np.sin(np.pi * (v - 0.46) / 0.54))
+            fore = fore if v < 0.46 else -0.5 + (3 - 2 * (fore + 0.5)) * (fore + 0.5) ** 2
+            k[limb] = k[limb] + A(0, -0.215 * fore, 0.052 * lift)
+            if limb.endswith('at'):
+                k[s + 'c'] = 0.10 + 0.45 * lift
+                k[s + 'f'] = A(0.06, -1 + 0.5 * lift, -0.04 - 0.9 * lift * (v < 0.75))
+            else:
+                n = limb[0]
+                k[n + 'f'] = k[n + 'f'] + A(26 * lift - 20 * max(0, fore) * (lift == 0), 0, 0)
+                k[n + 't'] = k[n + 't'] * (1 - lift) if lift else -k[n + 'f'][0]
+    b = np.cos(2 * TAU * (u - 0.10))
+    k['hip'] = k['hip'] + A(0, 0, -0.010 * b)
+    k['lean'] = k['lean'] + A(1.5 * sin(2 * TAU * u), 3.0 * sin(TAU * u), 0)
+    k['ch'] = k['ch'] + A(0, -4.0 * sin(TAU * u), 0)
+    k['hd'] = k['hd'] + A(1.5 * b, 0, 0)
+    k['tail'] = k['tail'] + A(0, 10 * sin(TAU * u))
+    k['jaw'] = 9 + 2 * b
+
+
+add('Scene_Trot', 22, [(0, key(FOUR, hip=(0, 0.185, -0.098), tail=(4, 0), ear=(8, 2)))], loop=True, live=trot, settle_feet=False)
+
+
+def ready(f, k):
+    u = TAU * f / 84
+    k['ch'] = k['ch'] + A(-1.4 * sin(3 * u), 0, 0)
+    k['jaw'] = 8 + 3 * sin(6 * u)
+    k['hd'] = k['hd'] + A(0, 5 * sin(u), 0)
+    k['tail'] = k['tail'] + A(3 * sin(u), 16 * sin(3 * u))
+
+
+LEAN4 = key(FOUR, hip=(0, 0.150, -0.104), lean=(77, 0, 0), hd=(-3, 0, 0), ear=(-10, 0))
+add('Scene_Ready', 84, [(0, FOUR), (30, LEAN4), (52, LEAN4), (70, key(FOUR, hip=(0.010, 0.190, -0.096)))], loop=True, live=ready)
+
+# (barks: thrown forward off his haunches, the forepaws hopping, the head up and jaws wide on each one)
+LOAD4 = key(FOUR, hip=(0, 0.215, -0.125), lean=(70, 0, 0), hd=(8, 0, 0), jaw=5, ear=(20, 0), tail=(26, 0))
+YAP4 = key(FOUR, hip=(0, 0.135, -0.098), lean=(68, 0, 0), sp=(2, 0, 0), ch=(-2, 0, 0), nk=(-40, 0, 0), hd=(-15, 0, 0), jaw=44, L=paw(0.112, -0.170, 0.082, c=0.25), R=paw(0.112, -0.155, 0.076, c=0.25), ear=(46, 4), tail=(30, 0))
+BACK4 = key(FOUR, hip=(0, 0.150, -0.104), lean=(74, 0, 0), hd=(-6, 0, 0), jaw=16, L=paw(0.112, -0.165), R=paw(0.112, -0.150), ear=(30, 0), tail=(24, 0))
+add('Scene_Barks', 36, [(0, LOAD4), (3, key(LOAD4, hip=(0, 0.225, -0.132))), (6, YAP4, 'in'), (11, BACK4, 'out'), (18, LOAD4), (22, key(YAP4, hd=(-13, -7, 5), hip=(0.012, 0.130, -0.100)), 'in'), (28, key(BACK4, hd=(-4, -5, 0)), 'out')], loop=True)
+
+# (the leap: long and flat, jaws first; they shut on frame 14, then the forepaws land and brace and the hips swing in under him)
+GATH4 = key(FOUR, hip=(0, 0.150, -0.130), lean=(70, 0, 0), sp=(16, 0, 0), ch=(12, 0, 0), jaw=10, L=paw(0.090, -0.020), R=paw(0.090, 0.010), la=(0.10, 0.090, 0.12), ra=(0.10, 0.120, 0.12), ear=(60, 0), tail=(0, 0))
+LEAP4 = key(FOUR, hip=(0, 0.080, 0.000), lean=(80, 0, 0), sp=(-6, 0, 0), ch=(-10, 0, 0), nk=(-26, 0, 0), hd=(-6, 0, 0), jaw=46, L=paw(0.110, -0.420, 0.260, c=0.2, f=(0.1, -1, 0.2)), R=paw(0.110, -0.380, 0.200, c=0.2, f=(0.1, -1, 0.0)),
+            la=(0.10, 0.360, 0.200), lf=(96, 4, 0), lt=0, ra=(0.10, 0.400, 0.150), rf=(100, 4, 0), rt=0, lk=(0.2, -1, -0.6), rk=(0.2, -1, -0.6), ear=(74, 0), tail=(-24, 0))
+GRIP4 = key(FOUR, hip=(0, 0.150, -0.110), lean=(82, 0, 0), sp=(8, 0, 0), ch=(8, 0, 0), nk=(-14, 0, 0), hd=(30, 0, 0), jaw=4, L=paw(0.140, -0.215), R=paw(0.150, -0.185), la=(0.125, 0.190, 0.115), ra=(0.130, 0.255, 0.115), ear=(54, 0), tail=(34, 0))
+add('Scene_Takedown', 26, [(0, GATH4), (5, key(LEAP4, jaw=26, L=paw(0.10, -0.250, 0.150, c=0.4), R=paw(0.10, -0.200, 0.110, c=0.4)), 'in'), (9, LEAP4, 'lin'), (12, key(LEAP4, hip=(0, 0.070, -0.020), hd=(8, 0, 0)), 'lin'), (14, key(GRIP4, hip=(0, 0.080, -0.060), hd=(20, 0, 0), la=(0.11, 0.340, 0.17), ra=(0.11, 0.380, 0.14)), 'in'),
+    (19, key(GRIP4, hip=(0, 0.130, -0.135), hd=(36, 8, 8)), 'out'), (26, GRIP4)], settle_feet=False)
+
+
+def maul(f, k):                                       # jaws locked: the head whips, the neck and chest go after it, his hips haul back
     q, r = sin(TAU * f / 12), sin(TAU * f / 24)
-    k['hd'] = k['hd'] + A(6 * abs(q), 30 * q, 26 * q)
-    k['nk'] = k['nk'] + A(0, 9 * sin(TAU * f / 12 - 0.4), 0)
-    k['ch'] = k['ch'] + A(0, 10 * sin(TAU * f / 12 - 0.9), 7 * q)
-    k['hip'] = k['hip'] + A(0.012 * sin(TAU * f / 12 - 1.6), 0.034 * r, -0.014 * abs(r))
+    k['hd'] = k['hd'] + A(6 * abs(q), 32 * q, 28 * q)
+    k['nk'] = k['nk'] + A(0, 13 * sin(TAU * f / 12 - 0.5), 0)
+    k['ch'] = k['ch'] + A(0, 11 * sin(TAU * f / 12 - 1.0), 8 * sin(TAU * f / 12 - 0.6))
+    k['hip'] = k['hip'] + A(-0.030 * sin(TAU * f / 12 - 1.7), 0.030 * r, -0.012 * abs(r))
+    k['lean'] = k['lean'] + A(0, 7 * sin(TAU * f / 12 - 1.9), 0)
+    k['tail'] = k['tail'] + A(0, 22 * sin(TAU * f / 12 - 2.6))
     k['ear'] = k['ear'] + A(0, 26 * sin(TAU * f / 12 - 1.2))
 
 
-add('Scene_Maul', 48, [(0, key(DG, hip=(0, 0.05, -0.200), jaw=5)), (12, key(DG, hip=(0, 0.08, -0.215), jaw=3, la=(0.13, 0.00, 0.09))), (24, key(DG, hip=(0, 0.05, -0.200), jaw=5)), (36, key(DG, hip=(0, 0.08, -0.215), jaw=3, ra=(0.13, 0.13, 0.11)))], loop=True, live=maul)
+HAUL4 = key(GRIP4, hip=(0, 0.205, -0.150), lean=(78, 0, 0), la=(0.135, 0.215, 0.110), ra=(0.135, 0.290, 0.110), jaw=3)
+add('Scene_Maul', 48, [(0, GRIP4), (10, HAUL4, 'in'), (24, key(GRIP4, L=paw(0.150, -0.175), R=paw(0.140, -0.225))), (34, key(HAUL4, L=paw(0.150, -0.175), R=paw(0.140, -0.225), la=(0.135, 0.285, 0.110), ra=(0.130, 0.215, 0.110)), 'in')], loop=True, live=maul)
+
+
+def pant(f, k):
+    q = sin(TAU * f / 12)
+    k['jaw'] = 17 + 5 * q
+    k['ch'] = k['ch'] + A(-1.8 * q, 0, 0)
+    k['hd'] = k['hd'] + A(0, 0, 6 * sin(TAU * f / 72))
+    k['wag'] = 30.0
+
+
+add('Scene_GoodBoy', 72, [(0, key(FOUR, lean=(70, 0, 0), nk=(-46, 0, 0), hd=(-24, 0, 0), ear=(-14, 0), tail=(34, 0)))], loop=True, live=pant)
 
 # --- emotes ---
 ATT = key(B, hip=(0, 0, 0.004), lean=(-1, -14, 0), sp=(-3, 0, 0), ch=(-5, 0, 0), nk=(-3, 0, 0), hd=(-3, -16, 0), L=('hang', (0.185, 0.000, 0.385), dict(c=0.9)), R=('hang', (0.185, 0.0, 0.385), dict(c=0.9)), la=(0.066, 0.012, 0.07), lf=(0, 14, 0), ra=(0.066, 0.012, 0.07), rf=(0, 14, 0), ear=(-10, 0))
 # (sits like a dog: haunches down, paws between his knees, chest up; then the salute from there)
 SITD = key(B, hip=(0, 0.110, -0.310), sit=1, lean=(-14, -12, 0), sp=(-2, 0, 0), ch=(-2, 0, 0), nk=(0, 0, 0), hd=(-2, -16, 0), L=('floor', (0.060, -0.130, 0.070), w(e=(0.6, 1, 0.2))), R=('floor', (0.060, -0.130, 0.070), w(e=(0.6, 1, 0.2))),
            la=(0.150, -0.105, 0.070), lf=(0, 26, 0), lk=(0.7, -0.8, 0.8), ra=(0.150, -0.105, 0.070), rf=(0, 26, 0), rk=(0.7, -0.8, 0.8), ear=(-12, 0), tail=(46, 0))
-
-
-def pant(f, k):
-    q = sin(TAU * f / 12)
-    k['jaw'] = 15 + 4 * q
-    k['ch'] = k['ch'] + A(-1.6 * q, 0, 0)
-    k['hd'] = k['hd'] + A(0, 0, 7 * sin(TAU * f / 72))
-    k['wag'] = 24.0
-
-
-add('Scene_GoodBoy', 72, [(0, key(SITD, lean=(-14, 0, 0), hd=(-16, 0, 0)))], loop=True, live=pant)
 
 SAL = ('head', (0.120, -0.120, 0.800), w(c=0.0, f=(-0.55, -0.25, 0.80), p=(0.1, -0.75, -0.6), e=(1, 0.15, -0.1)))
 mvs('tauntUp', 'EmoteUp_SitAndSalute', [(0, G), (10, ATT), (18, ATT), (32, SITD), (40, key(SITD, ch=(-5, 0, 0), hd=(-6, -16, 0))), (48, key(SITD, ch=(-6, 0, 0), hd=(-6, -18, 0), R=SAL), 'out3'), (70, key(SITD, ch=(-6, 0, 0), hd=(-6, -18, 0), R=SAL)), (76, SITD, 'in'), (96, G)], live=lambda f, k: k.update(wag=8.0 * (34 < f < 78)))

@@ -1615,6 +1615,7 @@ namespace BrawlCircuit.View
             if (FinnEvent(w, e)) return; // his water (EffectsView.Finn.cs)
             if (EchoFx(e)) return; // Echo's (EffectsView.Echo.cs)
             if (KitFx(e)) return; // Darwin's and Koko's colours (EffectsView.DarwinKoko.cs)
+            if (ScourgeEvent(w, e)) return; // his anchor, ink and sea (EffectsView.Scourge.cs)
             if (OnMoveEvent(w, e)) return; // Darwin's and Koko's, the Surge Meter's (EffectsView.Moves.cs)
             float x = (float)e.x, y = (float)e.y;
             if (MotionEvent(e, x, y)) return; // grab releases, platform drops, leaving the respawn platform (EffectsView.Motion.cs)
@@ -2417,6 +2418,7 @@ namespace BrawlCircuit.View
                     {
                         if (pd.visual == "clone") Smoke(x, y + 4, 14);
                         else if (pd.visual == "kaiser_charge" || pd.visual == "kaiser_flashbang" || e.id == "beeSwarm") { } // thrown by hand (Kaiser), or out of their hive (Grudge)
+                        else if (shooter.anchor != null) { } // (Scourge: his own powder and smoke, EffectsView.Scourge.cs)
                         else if (pd.visual == "pvzmelonpultspent" || pd.visual == "pvzmine") { } // set down, not fired (Crazy Dave's catapult, his mine)
                         else if (shooter.id == K && !lowFx) { } // Koko's blasters: their own flashes (EffectsView.DarwinKoko.cs, EffectsView.Fx60.cs)
                         else if (pd.visual == "slowsign") Smoke(x, y - (float)pd.r / 0.255f * 0.78f, 16); // dirt kicked up where it pops out
@@ -3006,6 +3008,7 @@ namespace BrawlCircuit.View
             KroakusLoops(w); // his aim, his launch, where he'll step out of the smoke (EffectsView.Kroakus.cs)
             BriggsLoops(w); // the ridge over him, the ball of rock, sparks and fuses (EffectsView.Briggs.cs)
             FinnLoops(w); // his puddles, the wave under him, spray (EffectsView.Finn.cs)
+            ScourgeLoops(w); // ink dripping off somebody (EffectsView.Scourge.cs)
             UpdatePuddles(w);
             UpdateAfflictions(w);
             UpdateBodyFire(w);
@@ -3426,6 +3429,11 @@ namespace BrawlCircuit.View
             PlaceKoLayer();
             PlayRequests(); // the steps' puffs and the swing smears FighterView asked for (EffectsView.Movement.cs)
             UpdateBreakerFx(dtFrames); // Donny's volcano, Aang's Avatar State (EffectsView.Breaker.cs)
+            if (kraken != null) // (Scourge's Final Smash: KrakenScene.cs)
+            {
+                kraken.Update(fxWorld, dtFrames);
+                if (kraken.Done) ClearScourge();
+            }
             clock += dtFrames;
             for (int i = later.Count - 1; i >= 0; i--)
                 if (i < later.Count && later[i].at <= clock)
@@ -3490,6 +3498,7 @@ namespace BrawlCircuit.View
             ClearGrudge();
             ClearKroakus(); ClearBriggs(); ClearFinn(); ClearHazards(); ClearItems();
             edgeWalls.Clear();
+            ClearScourge();
             foreach (var fx in live)
             {
                 UnityEngine.Object.Destroy(fx.go);

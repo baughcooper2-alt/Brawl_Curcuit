@@ -11,7 +11,7 @@ namespace BrawlCircuit.EditorTools
 {
     public static class ModelCheck
     {
-        static readonly string[] Fighters = { "darwin", "duddud", "kaiser", "grudge", "echo", "kroakus", "briggs", "finn" };
+        static readonly string[] Fighters = { "darwin", "duddud", "kaiser", "grudge", "echo", "kroakus", "briggs", "finn", "scourge" };
         static readonly string[] Needed =
         {
             "hips", "spine", "chest", "neck", "head",
@@ -21,7 +21,7 @@ namespace BrawlCircuit.EditorTools
         // Every fighter has a face that moves (tools/fighters/kit/face.py: the owner, 2026-12-24: "and future characters").
         static readonly string[] FaceBones = { "jaw", "ball.l", "ball.r", "lidu.l", "lidu.r", "lidd.l", "lidd.r" };
         static readonly string[] FaceShapes = { "browDown", "browUp", "browSad", "smile", "frown", "lipUp", "lipDown", "shut", "cheek", "narrow", "iris", "browCock" };
-        const int TriangleBudget = 55000; // (bodies kept at half: lower, their loose fur clumps cracked apart)
+        const int TriangleBudget = 62000; // (bodies kept at half: lower, their loose fur clumps cracked apart; Scourge, the heaviest at 60.6k, for his suckers, fringe and rope)
 
         [MenuItem("Brawl Circuit/Check Fighter Models")]
         public static void Menu() => Check();

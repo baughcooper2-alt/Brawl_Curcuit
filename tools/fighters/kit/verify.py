@@ -40,7 +40,7 @@ def walk(i):
 
 for r in G['scenes'][0]['nodes']:
     walk(r)
-nd = next(x for x in N if 'mesh' in x and 'Glow' not in x['name'])
+nd = next(x for x in N if 'mesh' in x and not x['name'].endswith(('Glow', 'Extra')))
 prims = G['meshes'][nd['mesh']]['primitives']
 skin = G['skins'][nd['skin']]
 IB = acc(skin['inverseBindMatrices']).reshape(-1, 4, 4).transpose(0, 2, 1)

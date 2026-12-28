@@ -11,6 +11,7 @@ import numpy as np
 from mathutils import Matrix, Quaternion
 
 sys.path[:0] = [os.getcwd(), os.path.dirname(os.path.abspath(__file__))]      # (run it in the fighter's own folder)
+import clips  # noqa: E402
 import gear  # noqa: E402
 from acts import C  # noqa: E402
 from anatomy import NAME  # noqa: E402
@@ -19,10 +20,13 @@ from poser import settle, solve  # noqa: E402
 from rig import BONES, NAMES  # noqa: E402
 
 CLIPS = {**CLIPS, **C}
+CHECKS = getattr(clips, 'CHECKS', {})
 args = sys.argv[sys.argv.index('--') + 1:]
 only = args[2].split(',') if len(args) > 2 else list(CLIPS)
 FPS = 60
 bpy.ops.wm.open_mainfile(filepath=os.path.abspath(args[0]))
+for a in list(bpy.data.actions):                         # (clips an earlier bake left in the file: they'd all be written out again)
+    bpy.data.actions.remove(a)
 sc = bpy.context.scene
 sc.render.fps = FPS
 arm = bpy.data.objects[NAME + 'Rig']
@@ -33,7 +37,7 @@ for b in arm.pose.bones:
 arm.animation_data_create()
 report = {}
 for name in only:
-    length, travel, loop, fn = CLIPS[name]
+    length, travel, loop, fn = CLIPS.get(name) or CHECKS[name]
     n = max(2, int(round(length * FPS)))
     act = bpy.data.actions.new(name)
     act.use_fake_user = True

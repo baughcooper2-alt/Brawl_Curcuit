@@ -11,7 +11,7 @@ namespace BrawlCircuit.Tests
 {
     public static class RosterChecks
     {
-        static readonly string[] Launch = { "darwin", "duddud", "kaiser", "grudge" };
+        static readonly string[] Launch = { "darwin", "duddud", "kaiser", "grudge", "scourge" };
 
         static SimWorld Match(string p1, string p2, string stage = "thecircuit")
         {

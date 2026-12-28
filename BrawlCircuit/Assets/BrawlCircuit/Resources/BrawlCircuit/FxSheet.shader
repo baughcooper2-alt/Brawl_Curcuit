@@ -9,6 +9,7 @@ Shader "BrawlCircuit/FxSheet"
         _Color ("Tint", Color) = (1, 1, 1, 1)
         _Frame ("Columns, rows, frame", Vector) = (4, 4, 0, 0)
         _Additive ("Additive", Float) = 1
+        _Mono ("In the tint alone (the sheet only says how bright)", Float) = 0
         _ZTest ("Depth test (the KO layer's: Always)", Float) = 4
     }
     SubShader
@@ -27,7 +28,7 @@ Shader "BrawlCircuit/FxSheet"
             sampler2D _MainTex;
             fixed4 _Color;
             float4 _Frame;
-            float _Additive;
+            float _Additive, _Mono;
             struct appdata { float4 vertex : POSITION; float2 uv : TEXCOORD0; };
             struct v2f { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; };
             v2f vert (appdata v)
@@ -41,7 +42,9 @@ Shader "BrawlCircuit/FxSheet"
             }
             fixed4 frag (v2f i) : SV_Target
             {
-                fixed4 c = tex2D(_MainTex, i.uv) * _Color;
+                fixed4 c = tex2D(_MainTex, i.uv);
+                c.rgb = lerp(c.rgb, max(c.r, max(c.g, c.b)), _Mono);
+                c *= _Color;
                 c.rgb *= c.a;
                 c.a *= 1 - _Additive;
                 return c;

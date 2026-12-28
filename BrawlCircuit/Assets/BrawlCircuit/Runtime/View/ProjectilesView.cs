@@ -9,6 +9,7 @@
 //     they leave him (UpdatePee: Sassy's pee)
 //   * visual "handcuffs" / "ball": Sassy's handcuffs and volleyball, tumbling
 //   * visual "fourwheeler": Donny's riderless four-wheeler driving along the floor; "grenade" tumbling; "mine" lying flat
+//   * visual "scourge_anchor": Scourge's anchor and its chain (ProjectilesView.Scourge.cs)
 //   * visual "clone": the owner's own fighter model running (Naruto's shadow clones)
 //   * visual "slowsign": Mike Nolan's SLOW sign, its octagon on the hitbox: pops up out of the
 //     ground with a wobble, stands there, and sinks back down before it's gone
@@ -143,7 +144,7 @@ namespace BrawlCircuit.View
                         e.fake.stateFrame = p.age;
                         e.puppet.Update(e.fake, alpha, time, dtFrames);
                         break;
-                    case "none":
+                    case "none": case AnchorVisual:
                         break;
                     case "rocket":
                         e.go.transform.localPosition = new Vector3(x, y, -1);
@@ -539,11 +540,12 @@ namespace BrawlCircuit.View
                 else if (e.visual == "briggs_cart") effects.Wreck(pos.x, pos.y + 5, 1);
                 else if (e.visual == "briggs_tnt" || e.visual == "briggs_bigcart") { } // (up they go: the blast is its own)
                 else if (e.visual == "wrcola" || e.visual == "wrgeyser") { } // the geyser takes over / it's spent
-                else if (e.visual != "none" && e.visual != "slowsign" && e.visual != "eve" && e.visual != "mo") effects.Burst(pos.x, pos.y, e.color, Mathf.Max(4, e.r * 1.4f));
+                else if (e.visual != "none" && e.visual != AnchorVisual && e.visual != "slowsign" && e.visual != "eve" && e.visual != "mo") effects.Burst(pos.x, pos.y, e.color, Mathf.Max(4, e.r * 1.4f));
                 Destroy(e);
                 live.Remove(uid);
             }
             UpdatePee(w, alpha);
+            UpdateAnchors(w, alpha, dtFrames); // Scourge's, and its chain (ProjectilesView.Scourge.cs)
             UpdateBlocks(w);
             UpdateIce(w, dtFrames); // Frozone's ice path (ProjectilesView.Ice.cs)
             UpdateItems(w, time);
@@ -679,7 +681,7 @@ namespace BrawlCircuit.View
             }
             e.go = new GameObject("Shot " + p.id);
             e.go.transform.SetParent(root, false);
-            if (e.visual == "none" || e.visual == "wrgeyser") return e;
+            if (e.visual == "none" || e.visual == "wrgeyser" || e.visual == AnchorVisual) return e; // (the anchor: UpdateAnchors)
             if (e.visual.StartsWith("finn_")) // Finn's water and bubbles
             {
                 bool wave = e.visual == "finn_wave", bubble = e.visual == "finn_bubble";
@@ -1134,6 +1136,7 @@ namespace BrawlCircuit.View
         public void Destroy()
         {
             foreach (var e in live.Values) Destroy(e);
+            DestroyAnchors();
             live.Clear();
             foreach (var g in blocks.Values) Object.Destroy(g);
             blocks.Clear();

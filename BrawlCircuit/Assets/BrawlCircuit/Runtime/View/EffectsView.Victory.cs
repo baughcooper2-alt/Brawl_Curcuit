@@ -44,6 +44,19 @@ namespace BrawlCircuit.View
                 case "dustCloud":
                     DustCloud(x, y, 9 * s);
                     break;
+                case "dustHaze": // a thin cloud of plaster dust hanging where something gave way (n puffs, anywhere in depth), slowly spreading
+                    for (int i = 0; i < (n > 0 ? n : 8); i++)
+                    {
+                        var off = new Vector3(Random.Range(-1f, 1f), Random.Range(-0.8f, 1f), Random.Range(-0.6f, 1f));
+                        var lit = own ? new Color(0.86f, 0.83f, 0.77f) : c;
+                        haze.Add(new PuffBatch.Puff
+                        {
+                            pos = p + off * 9 * s, vel = off * 0.32f * s, drag = 0.95f, rise = 0.012f * s,
+                            size = Random.Range(4f, 7.5f) * s, grow = 1.5f, life = Random.Range(50f, 85f), erodeFrom = 0.1f, opacity = 0.2f,
+                            lit0 = lit, lit1 = lit, shade0 = lit * 0.86f, shade1 = lit * 0.86f, spin = Random.Range(-0.01f, 0.01f),
+                        });
+                    }
+                    break;
                 case "dustDrift": // faint warm dust drifting past in the light
                     for (int i = 0; i < (n > 0 ? n : 1); i++)
                     {

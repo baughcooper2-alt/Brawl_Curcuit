@@ -78,13 +78,22 @@ namespace BrawlCircuit.Sim
         public void DevFillSurge()
         {
             if (!surge) return;
-            foreach (var f in fighters)
-            {
-                if (f.duoSecond || !f.IsActive) continue;
-                f.surge = 100;
-                f.surgeFull = 0;
-                devEvents.Add(new SimEvent { type = "surgeReady", port = f.port, x = f.x, y = f.y + GameData.Character(f).height * 0.5 });
-            }
+            foreach (var f in fighters) if (!f.duoSecond && f.IsActive) DevSetBars(f, (int)Mech.SURGE_BARS);
+        }
+
+        // Training and dev mode: f's meter at exactly this many bars (0: empty, all of them: full), between ticks. It fills on
+        // from there as ever, with the same signs as bars filled in play.
+        public void DevSetBars(Fighter f, int bars)
+        {
+            if (!surge) return;
+            var o = SurgeOwner(f);
+            int before = SurgeBars(o), all = (int)Mech.SURGE_BARS;
+            bars = System.Math.Max(0, System.Math.Min(all, bars));
+            o.surge = bars == all ? 100 : bars * SurgeBar;
+            o.surgeFull = 0;
+            o.surgeHold = 0;
+            if (!o.IsActive || bars < all && bars <= before) return;
+            devEvents.Add(new SimEvent { type = bars == all ? "surgeReady" : "surgeBar", port = o.port, x = o.x, y = o.y + GameData.Character(o).height * 0.5, dx = bars == all ? 0 : bars });
         }
 
         // Both bumpers with the meter full (Meter.cs): the Circuit Breaker starts (true). Not from an M&M's partner playing itself,

@@ -152,8 +152,34 @@ namespace BrawlCircuit.Tests
             return null;
         }
 
+        // The menu's SUPER METER: exactly the bars picked, up or down, yours only, and nothing with the meter off in the rules.
+        public static string MeterTiers()
+        {
+            var lab = new TrainingLab();
+            var w = World(lab);
+            var you = w.fighters[0];
+            w.DevSetBars(you, 3);
+            if (you.surge != 0) return "the meter filled with the rule off";
+            w.surge = true;
+            foreach (int bars in new[] { 1, 2, 3, 2, 0, 3, 1 })
+            {
+                w.DevSetBars(you, bars);
+                if (w.SurgeBars(you) != bars || w.SurgeReady(you) != (bars == 3)) return $"{bars} bars picked, {w.SurgeBars(you)} filled ({you.surge:0.0})";
+                Step(w, null, 1);
+                if (w.SurgeBars(you) != bars) return $"{bars} bars picked, {w.SurgeBars(you)} a tick later";
+                bool ready = w.events.Exists(e => e.type == "surgeReady" && e.port == 0);
+                if (ready != (bars == 3)) return $"{bars} bars picked: " + (ready ? "called full" : "not called full");
+            }
+            if (w.SurgeBars(w.fighters[1]) != 0) return "the dummy's meter filled too";
+            w.DevSetBars(you, 3);
+            lab.Reset(w);
+            if (!w.SurgeReady(you)) return "RESET emptied the meter";
+            return null;
+        }
+
         public static IEnumerable<(string, Func<string>)> All()
         {
+            yield return ("training: SUPER METER sets exactly the tier picked, yours only; RESET keeps it", MeterTiers);
             yield return ("training: the combo counter counts hits in hitstun, files the last and best", ComboCounts);
             yield return ("training: locked damage goes back after every combo (the dummy's only)", LockedDamage);
             yield return ("training: reset to the ledge / offstage; none on a walk-off", ResetSpots);

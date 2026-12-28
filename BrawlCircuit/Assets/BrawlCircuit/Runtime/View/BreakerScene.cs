@@ -14,6 +14,9 @@
 //            its keys (Mr. Monopoly's board and the giant boot hopping over it, Perry's rooftop and Danville behind it); a
 //            model's own animation: clip (its name in the .glb), clipAt (the scene time it starts), clipSpeed (Iron Man's
 //            Hulkbuster suiting up and throwing its uppercut)
+//            cam: it rides on the camera, its keys in the camera's own space (x right, y up, z ahead): what the one filming holds
+//            in front of them (Kaiser's handler's pistol, his boot at the door). The number is how loosely it's carried: 0 fixed
+//            to the shot, 1 bobbing with each footfall and trailing the camera's turns
 //            or water: "funnel" (a whirl, 1 high), "spout" (a jet along x, 1 long), "geyser" (the same, falling back over itself) or "top" (the surface, seen from below)
 //   bg       the colour behind everything; static [from, to]: TV static over the screen (GameUI); hud [from, to]: the one caught's
 //            damage card shown over it (the crewmate's: their % climbing out in space); silent [from, to]: the music off; then
@@ -39,6 +42,7 @@ namespace BrawlCircuit.View
         public Vector3 size = Vector3.one;
         public Vector4 uv = new Vector4(0, 0, 1, 1);
         public bool lit;
+        public float cam = -1; // (0 up: held in front of the camera, this loosely)
         public float on0, on1 = -1;
         public string clip;              // the model's own animation, played from clipAt (scene seconds), clipSpeed x
         public float clipAt, clipSpeed = 1;
@@ -115,7 +119,7 @@ namespace BrawlCircuit.View
                 {
                     var sp = new SetPieceDef
                     {
-                        model = Json.Str(p, "model"), image = Json.Str(p, "image"), water = Json.Str(p, "water"), lit = Json.Bool(p, "lit"),
+                        model = Json.Str(p, "model"), image = Json.Str(p, "image"), water = Json.Str(p, "water"), lit = Json.Bool(p, "lit"), cam = (float)Json.Num(p, "cam", -1),
                         clip = Json.Str(p, "clip"), clipAt = (float)Json.Num(p, "clipAt"), clipSpeed = (float)Json.Num(p, "clipSpeed", 1),
                         shape = Json.Has(p, "box") ? "box" : Json.Has(p, "cyl") ? "cyl" : Json.Has(p, "sphere") ? "sphere" : null,
                     };
@@ -186,7 +190,6 @@ namespace BrawlCircuit.View
             if (def != null)
                 seq = new VictorySequence(def.seq, root.transform, fx, aView, aFake, aDef, vView, vFake, vDef, AltOf(a, alts), 0, false, audio, clip)
                     { reducedMotion = reducedMotion, lowFx = lowFx, volume = volume };
-            if (def != null) foreach (var sp in def.set) set.Add((sp, Build(sp)));
             if (def == null || !def.seq.actors.Exists(x => x.ch == "victim")) vView.Hide(); // (a cutscene without them in it)
             var go = new GameObject("Circuit Breaker camera");
             go.transform.SetParent(root.transform, false);
@@ -197,6 +200,7 @@ namespace BrawlCircuit.View
             cam.nearClipPlane = Mathf.Max(0.3f, H * 0.02f);
             cam.farClipPlane = H * 400;
             cam.fieldOfView = 40;
+            if (def != null) foreach (var sp in def.set) set.Add((sp, Build(sp)));
         }
 
         static Fighter Puppet(Fighter src, CharacterDef def) =>
@@ -214,7 +218,7 @@ namespace BrawlCircuit.View
         Transform Build(SetPieceDef sp)
         {
             var holder = new GameObject("Set " + (sp.model ?? sp.image ?? sp.water ?? sp.shape)).transform;
-            holder.SetParent(root.transform, false);
+            holder.SetParent(sp.cam >= 0 ? cam.transform : root.transform, false);
             if (sp.water != null) { seas.Add(EffectsView.SeaPiece(holder, sp.water)); made.Add(seas[seas.Count - 1]); return holder; }
             if (sp.model != null)
             {
@@ -311,7 +315,24 @@ namespace BrawlCircuit.View
             var up = Mathf.Abs(Vector3.Dot(dir.normalized, Vector3.up)) > 0.98f ? Vector3.forward : Vector3.up;
             var rot = Quaternion.LookRotation(dir, up) * Quaternion.Euler(tilt.x, tilt.y, C("roll", 0) + tilt.z);
             cam.transform.SetPositionAndRotation(wp, rot);
+            Carry(s, hand, step, shake, tilt);
             cam.fieldOfView = C("fov", 40);
+        }
+
+        // What the one filming holds in front of the camera (set pieces with "cam"), on top of where its keys have it: it drops a
+        // beat after each footfall, swings with the stride, trails the camera's turns, trembles, and jolts back with a bump.
+        void Carry(float s, float hand, float step, float shake, Vector3 tilt)
+        {
+            float Nz(float rate, float seed) => Mathf.PerlinNoise(s * rate + seed, seed * 2.9f) - 0.5f;
+            float foot = Mathf.Repeat((s - 0.045f) * 3.1f, 1), thud = Mathf.Exp(-foot * 4) * Mathf.Sin(foot * 15), side = Mathf.Sin((s - 0.06f) * 3.1f * Mathf.PI);
+            foreach (var (sp, t) in set)
+            {
+                if (sp.cam <= 0 || !t.gameObject.activeSelf) continue;
+                t.localPosition += new Vector3(side * 0.013f * step + Nz(1.5f, 11) * 0.020f * hand, -thud * 0.026f * step + Nz(1.9f, 12) * 0.016f * hand,
+                                               -Mathf.Abs(side) * 0.008f * step - shake * 0.018f) * sp.cam * H;
+                t.localRotation = Quaternion.Euler(-tilt.x * 0.35f - thud * 5f * step + Nz(11, 13) * 1.6f * hand - shake * 4f, -tilt.y * 0.45f + side * 2.4f * step + Nz(9, 14) * 1.4f * hand,
+                                                   -tilt.z * 0.3f + side * 3.5f * step + Nz(2.2f, 15) * 3f * hand) * t.localRotation;
+            }
         }
 
         // Every blow stops the picture for a moment (longer the harder it is), and it catches up right after.

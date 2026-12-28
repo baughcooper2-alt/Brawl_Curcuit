@@ -214,6 +214,7 @@ namespace BrawlCircuit.View
                     int k = PhaseAt(ps.spec, s);
                     if (k >= 0 && ps.spec.phases[k].bone != null && ps.spec.phases[k].bone.Contains("handslot")) a.view.busySlot = a.view.Bone(ps.spec.phases[k].bone);
                 }
+                a.view.ward = VictoryData.Eval(def.path, "ward", s, 0, i); // (hands held out in front to keep somebody off: FighterView.Ward.cs)
                 a.view.Update(a.fake, 1, time, dtFrames);
                 var rt = a.view.root.transform;
                 // turned to its yaw, then tipped: tilt (degrees) pitches it forward about its feet (90: flat, head first, the way it

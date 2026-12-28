@@ -6,6 +6,7 @@
 # (CombatAudio.Moves.cs, SharedStep). Synthesised from scratch with make_move_sounds.py's tools; Briggs, Finn and Cairn are
 # made from the footsteps they already had. Mono, 44.1 kHz, 16-bit.
 #   walk  a foot set down        run  a deeper, harder thud        turn  the foot planted to stop or turn, with a scrape
+#   hand  (Darwin) his knuckles coming down in the gallop
 #   python3 tools/sounds/make_step_sounds.py [fighter ...]
 # =============================================================================
 import sys, wave, os
@@ -31,6 +32,11 @@ def scrape(r, t, lo, hi, at, width):
 # f0, f1: the drop in Hz; ring: how long it lasts; top: what the foot itself is made of
 def darwin(t, r, k):  # a gorilla's bare palms: a big soft boom and a leathery slap
     return thud(t, 175 - 20 * k, 76 - 8 * k, 0.045 + 0.025 * k, 0.75) + 1.1 * slap(r, t, 180, 700, 0.024) + 0.25 * slap(r, t, 900, 2600, 0.008)
+
+
+def knuckles(t, r, k):  # Darwin's fists in his gallop: harder and drier than his feet, with the knock of bone in it
+    knock = modes(t, ((290, .45, .020), (520, .22, .012)), r, 0.05)
+    return 0.8 * thud(t, 205, 105, 0.034, 0.6) + 0.8 * knock + 0.7 * slap(r, t, 300, 1100, 0.012)
 
 
 def duddud(t, r, k):  # Koko: small bare feet, and a tick from the arms on his back
@@ -90,12 +96,12 @@ WHO = {"darwin": (darwin, .36, .6), "briggs": (own("briggs"), .38, .62), "cairn"
 def main():
     for who, (fn, walk, run) in WHO.items():
         if len(sys.argv) > 1 and who not in sys.argv[1:]: continue
-        for what, k, peak, count in (("walk", 0, walk, 4), ("run", 1, run, 5), ("turn", 1, run * 0.9, 3)):
+        for what, k, peak, count in (("walk", 0, walk, 4), ("run", 1, run, 5), ("turn", 1, run * 0.9, 3)) + ((("hand", 1, 0.5, 4),) if who == "darwin" else ()):
             line = []
             for i in range(count):
                 r = np.random.default_rng(sum(map(ord, who + what)) * 37 + i)
                 t = times(0.5 if what == "turn" else 0.36)
-                x = np.asarray(fn(t, r, k, i) if fn.__name__ == "make" else fn(t, r, k), float)
+                x = np.asarray(fn(t, r, k, i) if fn.__name__ == "make" else (knuckles if what == "hand" else fn)(t, r, k), float)
                 x = x / np.max(np.abs(x))
                 if what == "turn": x = x + 0.4 * scrape(r, t, 350, 2200, 0.09, 0.045)
                 x -= np.mean(x); n = int(0.06 * SR); x[-n:] *= np.cos(np.linspace(0, np.pi / 2, n)) ** 2

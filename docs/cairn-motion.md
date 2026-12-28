@@ -143,3 +143,4 @@ The two hanging ends of his waist strap (`cloth_strap_a`, `cloth_strap_b`) move 
 - 2026-12-27, model: **approved**.
 - 2026-12-27, movement clips (idle, fidget, walks, crouch, crawl, jump set): **approved**. Next: the full moveset and the remaining movement. He stays out of the game until that is approved too.
 - 2026-12-27, full moveset and remaining movement: **approved**. He goes into the game as a playable character with the model as it is (no slimming down).
+- 2026-12-28: the owner agreed to bigger runs for the heavy fighters. Longer reach, more bob and lean, a much bigger arm swing in the sprint, dash, dash turn and running turn. Same speed and cycle. A higher foot lift was tried and dropped: the shin snapped. Awaiting the verdict.

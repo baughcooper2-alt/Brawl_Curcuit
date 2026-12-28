@@ -33,12 +33,13 @@ namespace BrawlCircuit.View
             internal float rise, since, length;
             internal int touch = -1;      // the point of its skin that carries it: the foot rolls over it, heel to toe
             internal Vector3 touchAt;     // ...and where that is on the floor (world)
-            internal bool seen;
+            internal bool seen, peel;     // (peel: it was standing when it last lifted)
         }
 
         List<StepLimb> steps;
         public IReadOnlyList<StepLimb> Steps => steps;
         float stepX, stepVx;       // the body's place last frame and its real speed along the floor (a frame)
+        float stepClock;           // frames shown so far
         bool stepSeen, stepping;
         public float ShownSpeed => stepVx;
         LocomotionSettings.Fighter gait;
@@ -106,6 +107,7 @@ namespace BrawlCircuit.View
             bool lunge = sink == 0 && Lunge(f);
             bool mine = lunge || f.grounded && sink == 0 && f.hitlag == 0 && (StrideState(f.state) || StandState(f.state));
             float bodyX = root.transform.position.x;
+            stepClock += dtFrames;
             if (dtFrames > 0.01f)
             {
                 stepVx = stepSeen ? (bodyX - stepX) / dtFrames : 0;
@@ -150,6 +152,7 @@ namespace BrawlCircuit.View
                 {
                     float rel = s.seen ? ((at.x - s.last.x) / dtFrames - stepVx) * way : 0; // the clip's swing about the body: + forward
                     s.since += dtFrames;
+                    if (!mine) s.peel = false;
                     if (!mine && s.planted && s.foot && f.grounded && PlantState(f.state) && speed < 0.055f * H) HandOver(s);
                     if (!mine) { s.planted = false; if (!f.grounded) s.since = 9; } // (coming down: a foot takes hold as it touches)
                     else if (!s.foot && (lunge || !s.planted && low > 0.05f * H)) s.planted = false; // (a hand up in the air)
@@ -180,14 +183,16 @@ namespace BrawlCircuit.View
                         else
                         {
                             float slack = (f.state == FState.RUN_TURN || f.state == FState.JUMP_SQUAT || against ? 0.34f : speed > 0.04f ? 0.2f : s.since > 12 ? 0.045f : 0.13f) * H;
-                            if (pull.magnitude > 0.5f * H || (pull.magnitude > slack || out_) && OthersDown(s)) Lift(s);
+                            // (a leg run out behind a body still moving lets go, the other down or not: it would only be dragged)
+                            if (pull.magnitude > 0.5f * H || out_ && behind && speed > 0.04f * H || (pull.magnitude > slack || out_) && OthersDown(s)) Lift(s);
                         }
                     }
                     else
                     {
                         bool ready = lunging ? s.since > 3.2f && low < 0.12f * H : stride
                             ? s.since > 2f && low < 0.1f * H && rel < 0.25f * speed && (at.x + s.off.x - s.limb.up.position.x) * way > -0.02f * H
-                            : s.since > (speed > 0.04f ? 3.5f : 4.5f) && (low < 0.13f * H);
+                            : s.since > (speed > 0.04f ? s.foot && speed > 0.04f * H && NoneDown() ? 2.5f : 3.5f : 4.5f) && low < 0.13f * H
+                                && (!s.peel || Mathf.Abs(s.off.x) < 0.04f * H || s.since > 7); // (one whole step, not a row of little ones)
                         if (ready)
                         {
                             s.planted = true; s.since = 0; s.slidNow = 0;
@@ -195,12 +200,15 @@ namespace BrawlCircuit.View
                             s.touch = lowest;
                             s.touchAt = s.anchor + (lowAt - at);
                             if (s.foot && (stride || lunging || speed > 0.25f)) FootDown(f, s, H, speed);
+                            else if (!s.foot && stride && f.state != FState.WALK) HandDown(f, s, H, speed);
                         }
                     }
                     // where it's drawn: on its anchor, or easing back onto the clip as it swings
                     if (s.planted) s.off = new Vector3(s.anchor.x - at.x, 0, s.anchor.z - at.z);
+                    else if (mine && !stride && !lunging && s.foot && s.peel && s.since < 1.5f) // braking: it peels off the floor where it stood, then steps
+                        s.off = new Vector3(s.anchor.x - at.x, 0, s.anchor.z - at.z);
                     else if (lunging && s.foot && low < 0.12f * H) s.off = Vector3.Lerp(s.off, new Vector3(ahead, 0, 0), 1 - Mathf.Pow(0.5f, dtFrames));
-                    else s.off *= Mathf.Pow(stride ? 0.62f : 0.68f, dtFrames);
+                    else s.off *= Mathf.Pow(stride ? 0.62f : s.peel ? 0.42f : 0.68f, dtFrames);
                     bool idleHand = !s.foot && !s.planted && low > 0.05f * H;
                     // up while it swings through, coming down as it reaches the front of its step
                     float air = stride ? Mathf.Clamp01(Mathf.Max(rel / Mathf.Max(0.01f, 0.6f * speed), s.since < 4 ? 1 : 0)) : 0.7f;
@@ -208,7 +216,7 @@ namespace BrawlCircuit.View
                         : s.planted ? -low
                         : lunging ? Mathf.Max(0, 0.075f * H - low)
                         : Mathf.Max(0, (stride ? Mathf.Max(0.03f * H, swingUp * air) : swingUp * air) - low);
-                    s.rise = Mathf.Lerp(s.rise, want, 1 - Mathf.Pow(s.planted ? 0.12f : 0.5f, dtFrames));
+                    s.rise = Mathf.Lerp(s.rise, want, 1 - Mathf.Pow(s.planted ? 0.12f : s.peel && !stride && s.since < 4 ? 0.3f : 0.5f, dtFrames));
                     if (s.planted) s.rise = Mathf.Max(s.rise, -low);
                     s.last = at;
                     s.seen = true;
@@ -249,7 +257,7 @@ namespace BrawlCircuit.View
             s.rise = 0;
         }
 
-        static void Lift(StepLimb s) { s.planted = false; s.since = 0; }
+        static void Lift(StepLimb s) { s.planted = false; s.peel = true; s.since = 0; }
 
         // (standing, one foot steps at a time: the other holds him up)
         bool OthersDown(StepLimb me)
@@ -258,11 +266,17 @@ namespace BrawlCircuit.View
             return true;
         }
 
+        bool NoneDown()
+        {
+            foreach (var s in steps) if (s.foot && s.planted) return false;
+            return true;
+        }
+
         void ForgetSteps()
         {
             stepping = false;
             if (steps == null) return;
-            foreach (var s in steps) { s.planted = s.seen = false; s.touch = -1; s.off = Vector3.zero; s.rise = 0; s.since = 9; }
+            foreach (var s in steps) { s.planted = s.seen = s.peel = false; s.touch = -1; s.off = Vector3.zero; s.rise = 0; s.since = 9; }
         }
 
         // --- The knees giving -----------------------------------------------------------------------------------------------
@@ -309,6 +323,19 @@ namespace BrawlCircuit.View
 
         // Shakes the ground under a heavy runner (read and cleared by the game loop).
         public static float GroundShake;
+
+        // A hand coming down in a run on all fours, for a fighter who has a sound for it (Darwin's knuckles): that, and a little dust.
+        // His two land almost together: the second is quieter, so it's one gallop and not a drum roll.
+        float handAt = -99;
+        void HandDown(Fighter f, StepLimb s, float H, float speed)
+        {
+            if (Feel.CombatFeel.Instance?.combatAudio?.Hand(f.charId, stepClock - handAt < 4 ? 0.45f : 1) != true) return;
+            handAt = stepClock;
+            dipVel -= 0.4f * Gait.stepCompression * H * Drop / Mathf.Max(3, Gait.settleFrames) * Mathf.Clamp01(speed / 1.4f);
+            if (Gait.stepDust > 0 && !(f.state == FState.DASH && f.stateFrame < 6))
+                EffectsView.PlayAt("step-cloud", new Vector3(s.touchAt.x, holder.position.y, s.limb.end.position.z),
+                    EffectsView.StepCloudSize(f.charId, H) * 0.3f, new Color(1, 1, 1, 0.75f), 0, f.vx < 0, 1.4f);
+        }
 
         // A foot touching down under them: its sound, its dust.
         void FootDown(Fighter f, StepLimb s, float H, float speed)

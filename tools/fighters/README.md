@@ -72,3 +72,9 @@ Finn (2026-12-25) is the latest whole example, and the one to follow for a body 
 `victories.json` (written by `tools/anim/podium.py`; run it again after every rebuilt model, it adds the trophy and clap clips; Finn brings his own).
 Pictures: `kit/wear.py` `LOOKS`, his `art.py`, `tools/ui/broadcast_art.py` `FACE`. Screens: the fighter lists in `GameUI.HubPages.cs` and
 `GameUI.QuickPlay.cs`, `FighterMarks`, `HasKitState` and `KitStateRow` in `GameUI.HubHud.cs`. Checks: `ModelCheck.cs`, `Tests/Editor`.
+
+## Baking a few clips without Blender
+
+`kit/quickbake.py` writes changed clips into a finished model: from the fighter's folder,
+`python ../kit/quickbake.py <finished.glb> <out.glb> Clip,Clip [--compare]`. It matches the Blender bake to within 0.05 degrees on Briggs and
+Cairn. Always bake from the finished model, check the result with `tools/anim/audit.py`, then copy it in.

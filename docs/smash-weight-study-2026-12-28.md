@@ -51,11 +51,23 @@ No rule, speed, hitbox or animation clip was changed.
   skidding with dust at that moment, but look at it.
 - Not checked: nobody has listened to it in play or felt it on a controller.
 
+## Follow-up, same day
+
+- **Braking.** The cause was a fully stretched back leg that was not allowed to lift while the other foot was in the air, so it was
+  dragged. It now lets go, peels off where it stood and takes one whole step (`peel` in `FighterView.Steps.cs`). Floor dragged by a foot
+  that is down, in game units over the test's stops and running turns, before to after: Briggs 2.6 to 0.7 and 1.2 to 0.5, Darwin 5.0 to
+  1.4 and 3.5 to 2.4, Finn 3.5 to 0.5, Grudge 2.1 to 0.6, Kaiser 1.7 to 0.4, Koko 1.5 to 0.1. Cairn's stop went from 0.9 to 1.5, his turn
+  from 1.7 to 1.1. At 30 fps Darwin's running turn went from 2.5 to 4.3. At 144 fps Briggs went from 8.8 to 1.0.
+- **Bigger runs.** Briggs (deeper lean, more bob, crate rocks, claws haul), Cairn (longer reach, bigger arm swing), Darwin (deeper tuck, longer
+  flight). Speeds, hitboxes and cycle lengths are the same. Feet stay planted (0 to 2% of the run at 60 fps).
+- **Darwin's hands** have their own sound, `step/darwin_hand_1` to `_4`, and a little dust. The second fist of a pair is quieter.
+- Seen before this too: Echo's back foot keeps lifting while he stands still after a stop. Not fixed.
+
 ## Next, if wanted
 
 1. Darwin's run cycle at 24 frames instead of 17, in line with heavy Smash fighters. His speed was kept as asked.
-2. Bigger poses in the heavy runs: Briggs' body and arms hardly change through a stride. This needs new animation.
-3. A sound for Darwin's hands in his gallop; only his feet have one now.
+2. Bigger poses in the heavy runs. Done, see the follow-up.
+3. A sound for Darwin's hands in his gallop. Done, see the follow-up.
 
 ## Sources
 

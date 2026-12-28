@@ -395,6 +395,15 @@ namespace BrawlCircuit.Audio
             else SharedStep(port, charId, running);
         }
 
+        // A hand coming down in a run on all fours (step/<fighter>_hand). False: this fighter has no sound for it.
+        public bool Hand(string charId, float vol)
+        {
+            string c = "step/" + charId + "_hand";
+            if (!bank.ContainsKey(c)) return false;
+            Play(c, MoveVolume * 0.8f * vol, 1, 0, 0);
+            return true;
+        }
+
         // A fighter's own voice / sound category for this (voice/<character>_<what>_<n>), null if it has none.
         // (Its bank's key: VoicePolicy.Key, a duo partner's own: Yellow never borrows Red's voice.)
         string OwnSound(SimWorld w, int port, string what)

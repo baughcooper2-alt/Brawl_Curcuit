@@ -12,7 +12,7 @@ SHOTS = {
     'vs': ('Maverick_BombToss', 14, (-0.9, -0.9, 0.05), 4, 1.35, (0, -0.10, 0.50)),
     'victory': ('Maverick_Salute', 40, (-0.35, -1, 0.04), 0, 1.3, (0, -0.02, 0.52)),
     'defeat': ('Maverick_Dizzy', 20, (-0.45, -1, 0.08), 0, 1.3, (0, -0.02, 0.52)),
-    'head': ('Maverick_Idle', 0, (-0.60, -1, 0.05), 0, 0.50, None),
+    'head': ('Maverick_Idle', 0, (-0.60, -1, 0.05), 0, 0.60, None),
 }
 if __name__ == '__main__':
-    art.main('maverick', 'Maverick', SHOTS, (0.55, 0.75, 1.0), aim=(0, -0.10, 0.07), rims=((0.75, 0.88, 1.0), (1.0, 0.85, 0.65)))
+    art.main('maverick', 'Maverick', SHOTS, (0.55, 0.75, 1.0), aim=(0, -0.08, 0.05), rims=((0.75, 0.88, 1.0), (1.0, 0.85, 0.65)))

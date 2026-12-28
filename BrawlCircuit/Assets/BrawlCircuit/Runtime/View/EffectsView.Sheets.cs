@@ -93,7 +93,7 @@ namespace BrawlCircuit.View
         static readonly string[] MatchSheets =
         {
             "hit-spark-light", "hit-spark-medium", "hit-spark-heavy", "crit-flash", "shield-bubble", "shield-hit", "dust-puff-small", "dust-puff-big",
-            "skid-dust", "pivot-scuff", "air-jump-ring", "jump-ring", "launch-burst", "grab-flash", "grab-release", "parry-flash", "charge-swirl", "tech-flash", "wall-hit",
+            "step-cloud", "skid-dust", "pivot-scuff", "air-jump-ring", "jump-ring", "launch-burst", "grab-flash", "grab-release", "parry-flash", "charge-swirl", "tech-flash", "wall-hit",
             "ledge-glint", "shield-break-shards", "dizzy-stars", "respawn-pad", "respawn-beam", "final-ready-aura", "spike-burst", "fx60:shared/trip-hit",
             "fx60t:shared/ko-edge-column", "hit-slash", "dodge-shimmer", "armor-up", "ko-chips", "respawn-leave", "clank-spark",
         };

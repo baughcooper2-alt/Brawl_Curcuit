@@ -141,21 +141,6 @@ namespace BrawlCircuit
             }
         }
 
-        // The match's GAME!, as in Smash Ultimate: just the word, huge and leaning across the middle of the screen, yellow
-        // fading to green, a thick black outline and a white one round that; it slams in from bigger, `since` seconds after
-        // the match ended.
-        static GUIStyle gameWord;
-        // word: GAME!, or TIME! when the clock ended it
-        void DrawGameBanner(float w, float h, float since, string word = "GAME!")
-        {
-            gameWord ??= new GUIStyle(banner) { fontSize = 250, clipping = TextClipping.Overflow, wordWrap = false };
-            float k = Mathf.SmoothStep(0, 1, Mathf.Clamp01(since / 0.14f)), cy = h * 0.4f;
-            if (Callout(word == "TIME!" ? "time" : "game", w / 2, cy, w * 0.7f, Mathf.Lerp(1.4f, 1f, k))) return;
-            ScaledAbout(new Vector2(w / 2, cy), Mathf.Lerp(1.4f, 1f, k), () => Leaning(cy, 0.2f, () =>
-                GradientText(new Rect(-w * 0.1f, cy - 160, w * 1.2f, 320), word, gameWord, new Color(1f, 0.98f, 0.42f),
-                             new Color(0.3f, 0.74f, 0.12f), Color.white, 17f, Ink, 10f)));
-        }
-
         // The banner (at rest at `geo`: BannerGeo) and its words, moving as BannerMotion says. False: no shader.
         bool DrawBanner(string words, Vector4 geo, float since, float going, float w, float h)
         {

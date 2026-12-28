@@ -57,14 +57,18 @@ namespace BrawlCircuit.View
             if (!calm) ScreenFlash(Color.Lerp(glow, Color.white, 0.5f), 0.2f, 7);
 
             float size = Mathf.Lerp(1.1f, 0.85f, Mathf.Abs(dir.y)); // (up and down there's less room)
-            KoSolidBurst(style, root0, ang, KoBackTurn, size * 1.18f, 1, lowFx, default);
-            if (!calm) KoSolidBurst(style, root0, ang, KoFrontTurn, size * 0.6f, 2.1f, true, default);
+            KoSolidBurst(style, root0, ang, KoBackTurn, size * 0.95f, KoPace, lowFx, default);
+            if (!calm) KoSolidBurst(style, root0, ang, KoFrontTurn, size * 0.5f, KoPace * 1.5f, true, default);
             KoCone(root0, ang, Color.Lerp(col, Color.white, 0.12f), size);
-            KoHoop(root0, ang, Color.Lerp(col, Color.white, 0.55f), 0, 24, 1.0f, 1.15f);
-            KoHoop(root0, ang, col, 4, 32, 1.75f, 0.95f);
-            if (!lowFx) KoHoop(root0, ang, Color.Lerp(glow, Color.white, 0.25f), 9, 36, 2.4f, 0.7f);
+            KoHoop(root0, ang, Color.Lerp(col, Color.white, 0.55f), 0, 18, 1.0f, 1.15f);
+            KoHoop(root0, ang, col, 3, 22, 1.75f, 0.95f);
+            if (!lowFx) KoHoop(root0, ang, Color.Lerp(glow, Color.white, 0.25f), 6, 24, 2.4f, 0.7f);
             return true;
         }
+
+        // How fast a splash plays against how it was made (84 frames): out and gone in about half a second, so nobody still fighting
+        // is hidden behind it for long.
+        const float KoPace = 2.4f;
 
         // How far the two fans are turned out of the screen's plane, in degrees: away behind the stage, and at the camera.
         const float KoBackTurn = -33, KoFrontTurn = 24;
@@ -85,7 +89,7 @@ namespace BrawlCircuit.View
             {
                 go = go, mat = mat, life = KoBurst3D.Life / rate, ownedMesh = mesh, update = (x, t) =>
                 {
-                    if (x.age * rate > 16 && beat++ % 2 == (rate > 1 ? 1 : 0)) return; // once it's out, drawn on twos, the two fans in turn
+                    if (x.age * rate > 16 && beat++ % 2 == (rate > KoPace ? 1 : 0)) return; // once it's out, drawn on twos, the two fans in turn
                     burst.Build(x.age * rate);
                     mesh.Clear();
                     mesh.SetVertices(burst.verts);
@@ -145,7 +149,7 @@ namespace BrawlCircuit.View
         void KoCone(Vector2 at, float ang, Color c, float size)
         {
             if (koConeMesh == null) koConeMesh = Lathe("ko cone", 44, new[] { (0f, 0.10f, 0f), (0.05f, 0.13f, 1f), (0.3f, 0.26f, 0.62f), (0.6f, 0.42f, 0.28f), (1f, 0.62f, 0f) });
-            KoLight(koConeMesh, at, Quaternion.Euler(0, 0, ang), 0.85f, 38, (fx, t) =>
+            KoLight(koConeMesh, at, Quaternion.Euler(0, 0, ang), 0.85f, 26, (fx, t) =>
             {
                 float grow = 1 - Mathf.Pow(1 - Mathf.Clamp01(fx.age / 11), 3);
                 fx.go.transform.localScale = new Vector3(2.7f * grow, 0.55f + 0.65f * grow, 0.55f + 0.65f * grow) * size;

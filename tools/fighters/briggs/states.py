@@ -170,19 +170,19 @@ def run(t):
     """A ram: helmet down, crate up, both claws swept back; the short legs hammer the floor and it all shakes."""
     p = pose()
     c = TAU * t
-    feet(p, t, 0.27, 0.300, 4, 58, 0.105, x=0.160, toe_out=10, knee=0.36, mid=0.045, hold=0.08, swing_pitch=64, carry=0.5)
+    feet(p, t, 0.36, 0.400, -8, 60, 0.170, x=0.165, toe_out=10, knee=0.40, mid=0.030, hold=0.10, swing_pitch=66, carry=0.6)
     dip, side = cos(2 * c - 1.5), sin(c + 0.3)
-    p['hips'] = A(0.020 * side, 0.030, -0.062 - 0.027 * dip)
-    p['hips_r'] = A(41 + 3.5 * dip, -12 * cos(c), 6 * side)
-    p['spine'] = A(7 + 2.0 * cos(2 * c - 2.0), 5 * cos(c), -4 * side)
-    p['chest'] = A(9 + 4.5 * cos(2 * c - 2.4), 11 * cos(c - 0.3), -3 * side)
+    p['hips'] = A(0.032 * side, 0.020, -0.058 - 0.050 * dip)
+    p['hips_r'] = A(43 + 8 * dip, -20 * cos(c), 9 * side)
+    p['spine'] = A(6 + 4.0 * cos(2 * c - 2.0), 9 * cos(c), -5 * side)
+    p['chest'] = A(8 + 8.0 * cos(2 * c - 2.4), 21 * cos(c - 0.3), -4 * side)
     p['neck'] = A(-16, 0, 0)
-    p['head'] = A(3 + 3.5 * cos(2 * c - 2.8), -2 * cos(c), 3 * side)
-    p['pk'] = A(-9 * thud(c, 2.0) + 3, 4 * cos(c - 1.0), 6 * sin(c - 0.7))
+    p['head'] = A(1 + 7 * cos(2 * c - 2.8), -9 * cos(c), 3 * side)
+    p['pk'] = A(-15 * thud(c, 2.0) + 4, 7 * cos(c - 1.0), 10 * sin(c - 0.7))
     b = cos(2 * c - 2.7)
     for s, o in (('.l', 0.0), ('.r', np.pi)):
         q = cos(c + o - 0.6)
-        arm(p, s, (0.355, 0.120 - 0.050 * q, 0.425 + 0.022 * b + 0.018 * q), (0.24, 0.60 + 0.08 * b, -0.76 - 0.14 * q), (-0.90, 0.20, 0.05), (0.90, 0.10, 0.55), 0.24)
+        arm(p, s, (0.385, 0.115 - 0.130 * q, 0.440 + 0.040 * b - 0.060 * q), (0.24, 0.55 - 0.45 * q + 0.08 * b, -0.76 - 0.20 * q), (-0.90, 0.20, 0.05), (0.90, 0.10, 0.55), 0.24)  # (they row: one hauled up behind as the other comes through)
     return p
 
 
@@ -242,7 +242,7 @@ def back(t):
 C['Briggs_Idle'] = clip(144, [(0, G)], loop=True, live=still)
 C['Briggs_Walk'] = (2.10, 2 * 0.215 / 0.62, True, walk)
 C['Briggs_Jog'] = (0.74, 0.245 / 0.42, True, jog)
-C['Briggs_Run'] = (0.56, 0.300 / 0.27, True, run)
+C['Briggs_Run'] = (0.56, 0.400 / 0.36, True, run)
 C['Briggs_Crawl'] = (0.72, 0.170 / 0.60, True, crawl)
 C['Briggs_WalkBack'] = (1.10, 0.120 / 0.66, True, back)
 

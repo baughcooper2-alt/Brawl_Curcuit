@@ -1,7 +1,7 @@
 // =============================================================================
 // GameUI.Settings.cs - SETTINGS in the broadcast look: the home fighter on their podium on the left, a strip of tabs and
 // slanted rows on the right.
-//   DISPLAY   the window, V-sync, the frame cap, the match HUD's network, reduced motion
+//   DISPLAY   the window, V-sync, the frame cap, the match HUD's network, reduced motion, reduce flashes
 //   QUALITY   the preset and every option under it
 //   AUDIO     the volumes
 //   CONTROLS  the button mapping screen, and player 1's keys
@@ -158,12 +158,14 @@ namespace BrawlCircuit
         {
             gfxRows ??= BuildGfxRows();
             int n = 0;
+            Rect Row(int i) => new Rect(PageX + 10, 272 + i * 93, PageW - 20, 80); // (seven of them: a little closer than the other tabs')
             for (int i = 0; i < gfxRows.Count; i++)
-                if (Array.IndexOf(DisplayRows, gfxRows[i].name) >= 0) GfxRowAt(i, SetRow(n++), RowIcon(gfxRows[i].name));
+                if (Array.IndexOf(DisplayRows, gfxRows[i].name) >= 0) GfxRowAt(i, Row(n++), RowIcon(gfxRows[i].name));
             // the match HUD's broadcast network (GameUI.HubHud.cs)
-            int nd = SettingRow("network", SetRow(n++), "lightning", "MATCH HUD", HudNetworkNames[HudNetworkIndex]);
+            int nd = SettingRow("network", Row(n++), "lightning", "MATCH HUD", HudNetworkNames[HudNetworkIndex]);
             if (nd != 0) SetHudNetwork(HudNetworkIndex + nd);
-            if (SettingRow("calm", SetRow(n), "layers", "REDUCED MOTION", OnOff(game.reducedMotion), game.reducedMotion ? 1 : 0) != 0) game.SetReducedMotion(!game.reducedMotion);
+            if (SettingRow("flashes", Row(n + 1), "lightning", "REDUCE FLASHES", OnOff(game.reducedFlashes), game.reducedFlashes ? 1 : 0) != 0) game.SetReducedFlashes(!game.reducedFlashes);
+            if (SettingRow("calm", Row(n), "layers", "REDUCED MOTION", OnOff(game.reducedMotion), game.reducedMotion ? 1 : 0) != 0) game.SetReducedMotion(!game.reducedMotion);
         }
 
         // Every option the presets set. (SELECT BACKGROUND belongs to the old character select: not here.)

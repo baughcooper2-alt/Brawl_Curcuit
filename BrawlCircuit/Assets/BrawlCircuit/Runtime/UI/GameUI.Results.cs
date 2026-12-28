@@ -421,7 +421,7 @@ namespace BrawlCircuit
             }
             // the flash at the turn: brightest the moment it's covered
             float flash = cover ? Mathf.Clamp01((k - 0.8f) / 0.2f) : Mathf.Clamp01(1 - k / 0.3f);
-            if (flash > 0) Fill(new Rect(0, 0, w, h), new Color(1, 1, 1, 0.85f * flash * flash), false);
+            WhiteOut(w, h, 0.6f * flash * flash);
         }
 
         string Name(Fighter f) => GameData.Character(f.baseChar ?? f.charId).name.ToUpper();

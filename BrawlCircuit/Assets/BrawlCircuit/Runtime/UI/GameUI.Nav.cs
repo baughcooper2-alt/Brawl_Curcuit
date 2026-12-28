@@ -250,10 +250,9 @@ namespace BrawlCircuit
 
         // --- KO call-outs ----------------------------------------------------------------------------------
         // A card slides in at the edge a fighter was knocked out of: their portrait, "P2" in their colour and
-        // "K.O.", for about two seconds.
+        // "KO!", for about two seconds; gone at once when the match ends (GAME! has the screen then).
         // (an M&M knocked out with the other still up: its own name and DOWN, no stock lost)
         readonly List<(int port, string who, Vector2 at, float t, string name, bool down)> koCards = new List<(int, string, Vector2, float, string, bool)>();
-        GUIStyle koBig, koSmall;
 
         public void OnEvents(SimWorld w)
         {
@@ -269,11 +268,10 @@ namespace BrawlCircuit
 
         void DrawKoCards(float w, float h)
         {
+            if (game.world != null && game.world.phase == "gameover") koCards.Clear();
             koCards.RemoveAll(k => Time.unscaledTime - k.t > 2.2f);
             var cam = Camera.main;
             if (cam == null || koCards.Count == 0) return;
-            koBig ??= new GUIStyle(title) { fontSize = 34, alignment = TextAnchor.MiddleLeft, clipping = TextClipping.Overflow };
-            koSmall ??= new GUIStyle(h2) { fontSize = 15, alignment = TextAnchor.MiddleLeft, normal = { textColor = Muted } };
             float s = UnityEngine.Screen.height / 720f;
             for (int i = 0; i < koCards.Count; i++)
             {
@@ -288,21 +286,36 @@ namespace BrawlCircuit
                 float a = inK * outK;
                 var dirIn = new Vector2(p.x < w / 2 ? -1 : 1, 0) * (1 - inK) * 60;
                 var r = new Rect(x + dirIn.x, y, cw, ch);
+                var keep = GUI.matrix; // (no bigger than the rest of the HUD on a tall screen; it shrinks towards the edge it's at)
+                float fit = Mathf.Min(1, w / (h * 16 / 9f));
+                var pin = new Vector2(p.x < w / 2 ? r.x : r.xMax, r.center.y);
+                GUI.matrix = keep * Matrix4x4.Translate(new Vector3(pin.x, pin.y, 0)) * Matrix4x4.Scale(new Vector3(fit, fit, 1)) * Matrix4x4.Translate(new Vector3(-pin.x, -pin.y, 0));
                 var pc = View.FighterView.SideColor(game.world, port);
                 var old = GUI.color;
                 GUI.color = new Color(1, 1, 1, a);
-                Fill(new Rect(r.x + 4, r.y + 5, r.width, r.height), new Color(0, 0, 0, 0.5f * a));
-                Fill(r, new Color(0.04f, 0.05f, 0.11f, 0.95f * a));
-                Fill(new Rect(r.x, r.y, 8, r.height), new Color(pc.r, pc.g, pc.b, a), false);
-                Frame(r, new Color(pc.r, pc.g, pc.b, a), 2);
-                var tex = Portrait(who);
-                if (tex != null) GUI.DrawTexture(new Rect(r.x + 12, r.y + 4, 64, 64), tex, ScaleMode.ScaleAndCrop);
-                OutlinedText(new Rect(r.x + 84, r.y + 2, 80, 42), "P" + (port + 1), koBig, pc, 1.5f);
-                var koPic = down ? null : Kit("callouts/ko.png");
-                if (koPic != null) GUI.DrawTexture(new Rect(r.x + 136, r.y + 4, 110, 40), koPic, ScaleMode.ScaleToFit);
-                else OutlinedText(new Rect(r.x + 140, r.y + 2, 110, 42), down ? "DOWN" : "K.O.", koBig, Color.white, 1.5f);
-                GUI.Label(new Rect(r.x + 86, r.y + 42, 160, 22), name.ToUpper(), koSmall);
+                // READY's plate, small: navy, edged in their colour, their face in it, and a gold KO! that slams on
+                const float lean = 0.3f;
+                Slant(new Rect(r.x + 4, r.y + 5, r.width, r.height), lean, new Color(0, 0, 0, 0.42f));
+                Slant(Grow(r, 2), lean, pc);
+                Slant(r, lean, new Color(IntroNavy.r, IntroNavy.g, IntroNavy.b, 1));
+                Slant(new Rect(r.x + 8, r.y, 76, ch), lean, new Color(pc.r, pc.g, pc.b, 0.28f));
+                var tex = HubPortrait(who) ?? Portrait(who);
+                HTex(new Rect(r.x + 14, r.y + 3, 68, ch - 3), tex, Color.white, ScaleMode.ScaleToFit);
+                HText(new Rect(r.x + 88, r.y + 4, 56, 32), "P" + (port + 1), 30, Color.Lerp(pc, Color.white, 0.25f), TextAnchor.MiddleLeft);
+                FitText(new Rect(r.x + 82, r.y + 38, 150, 26), name.ToUpper(), 22, Color.white, TextAnchor.MiddleLeft);
+                if (LCalm || age > 0.12f)
+                {
+                    float slam = LCalm ? 1 : 1 + 0.6f * (1 - EaseOut((age - 0.12f) / 0.12f));
+                    var tab = new Rect(r.xMax - 108, r.y - 10, down ? 104 : 92, 44);
+                    ScaledAbout(tab.center, slam, () =>
+                    {
+                        Slant(Grow(tab, 2), lean, IntroInk);
+                        Slant(tab, lean, IntroGold);
+                        HText(tab, down ? "DOWN" : "KO!", down ? 28 : 38, IntroInk);
+                    });
+                }
                 GUI.color = old;
+                GUI.matrix = keep;
             }
         }
     }

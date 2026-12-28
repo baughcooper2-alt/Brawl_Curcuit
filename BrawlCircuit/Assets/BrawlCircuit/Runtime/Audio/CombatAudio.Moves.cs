@@ -121,6 +121,13 @@ namespace BrawlCircuit.Audio
             Play("move/" + sound, MoveVolume * vol * (0.8f + 0.35f * h), pitch * (1.13f - 0.24f * h), priority, tickInFrame);
         }
 
+        // One of a fighter's own steps (sounds/step/<fighter>_<walk|run|turn>), if they have them.
+        void OwnStep(Fighter f, string what, float vol, int tickInFrame, float pitch = 1)
+        {
+            string own = "step/" + f.charId + what;
+            if (bank.ContainsKey(own)) Play(own, MoveVolume * vol, pitch, 0, tickInFrame);
+        }
+
         string Floor => world?.stageId != null && SoundSheet.Current.floors.TryGetValue(world.stageId, out var s) && bank.ContainsKey("move/step_" + s) ? s : "stone";
 
         // A cue of a fighter's own (sounds.json).
@@ -154,6 +161,7 @@ namespace BrawlCircuit.Audio
                         if (OwnSound(w, e.port, "land") != null) break;
                         Moved(f, "land", e.heavy ? 1.15f : 0.7f, tickInFrame, e.heavy ? 0.92f : 1.05f);
                         Moved(f, "step_" + Floor, e.heavy ? 0.9f : 0.6f, tickInFrame);
+                        OwnStep(f, "_run", e.heavy ? 1.3f : 0.75f, tickInFrame, e.heavy ? 0.82f : 0.95f); // (their weight coming down)
                         break;
                     case "wallLeap": Moved(f, "walljump", 1, tickInFrame); break;
                     case "dash": Moved(f, "dash", 0.7f, tickInFrame); break;
@@ -301,7 +309,8 @@ namespace BrawlCircuit.Audio
         {
             switch (f.state)
             {
-                case FState.SKID: case FState.RUN_TURN: Moved(f, "skid", 0.75f, tickInFrame); break;
+                case FState.SKID: case FState.RUN_TURN: Moved(f, "skid", 0.75f, tickInFrame); OwnStep(f, "_turn", 1, tickInFrame); break;
+                case FState.TURN: OwnStep(f, "_turn", 0.45f, tickInFrame, 1.12f); break;
                 case FState.ROLL: case FState.TECH_ROLL: case FState.GETUP_ROLL: case FState.LEDGE_ROLL:
                     if (OwnSound(w, f.port, "roll") == null && OwnSound(w, f.port, "dodge") == null) Moved(f, "roll", 0.85f, tickInFrame);
                     break;
@@ -347,10 +356,19 @@ namespace BrawlCircuit.Audio
             }
         }
 
-        // The shared footstep under a fighter without steps of its own.
+        // A foot of theirs coming down: their own step (sounds/step, tools/sounds/make_step_sounds.py), with the floor under it
+        // quietly on top. A fighter without steps of their own: the shared ones.
         void SharedStep(int port, string charId, bool running)
         {
             float h = Heft(charId);
+            string body = "step/" + charId + (running ? "_run" : "_walk");
+            if (bank.ContainsKey(body))
+            {
+                Play(body, MoveVolume * 0.95f, 1, 0, 0);
+                float big = running ? 0 : Mathf.InverseLerp(0.3f, 0.75f, h); // (a big body walking: the floor sounds lower and softer too)
+                Play("move/step_" + Floor, MoveVolume * (running ? 0.4f : 0.3f - 0.07f * big), (1.15f - 0.3f * h) * (1 - 0.24f * big), 0, 0);
+                return;
+            }
             string own = charId + "/step"; // (Briggs's boots)
             if (bank.ContainsKey(own)) { Play(own, MoveVolume * (running ? 0.9f : 0.6f), 1, 0, 0); return; }
             Play("move/step_" + Floor, MoveVolume * (running ? 0.85f : 0.55f) * (0.75f + 0.45f * h), 1.15f - 0.3f * h, 0, 0);

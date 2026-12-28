@@ -553,22 +553,57 @@ namespace BrawlCircuit.View
             }
         }
 
-        // Where the tag goes: over their head, and above another's when the two would lie on each other (a later player's
-        // over an earlier one's; eased, so it doesn't jump as they pass).
+        // Where the tag goes: over their head. When two would lie on each other the later player's steps aside, next to the
+        // earlier one's, and goes over it only when there's no room beside; it is kept under the match clock and on the screen
+        // (over their own body, if need be). Eased, so it doesn't jump as they pass.
         public static bool NoTags; // (an ultimate's close-up: nobody's in the way of its name)
         static readonly Vector3[] tagAt = new Vector3[16]; // (x, y, the frame it was put there)
-        const float TagWide = 7, TagTall = 9.5f;
-        float tagLift;
+        const float TagWide = 7.5f, TagTall = 9.5f;
+        float tagLift, tagShift;
+
+        static bool TagFree(int me, float x, float y)
+        {
+            for (int i = 0; i < me; i++)
+                if (Time.frameCount - tagAt[i].z <= 1 && Mathf.Abs(tagAt[i].x - x) < TagWide - 0.05f && Mathf.Abs(tagAt[i].y - y) < TagTall * 0.85f) return false;
+            return true;
+        }
+
+        // How far down a tag at (x, y) has to come to be clear of the clock and the screen's top edge.
+        static float TagDrop(float x, float y)
+        {
+            var cam = Camera.main;
+            if (cam == null) return 0;
+            Vector3 foot = cam.WorldToViewportPoint(new Vector3(x, y, 0)), top = cam.WorldToViewportPoint(new Vector3(x, y + TagTall, 0));
+            float unit = (top.y - foot.y) / TagTall;
+            if (top.z <= 0 || unit <= 0 || foot.y > 1.05f) return 0; // (well off the top: the edge bubble shows them)
+            float sw = Screen.width, sh = Mathf.Max(1, Screen.height), k = Mathf.Min(sw / 1920f, sh / 1080f); // (the HUD's canvas)
+            bool clock = Mathf.Abs(top.x - 0.5f) * sw < 145 * k + TagWide * 0.5f * unit * sh;
+            float limit = clock ? 1 - ((sh - 1080 * k) / 2 + 100 * k) / sh : 0.985f;
+            return Mathf.Clamp((top.y - limit) / unit, 0, 40);
+        }
+
         Vector3 TagSpot(float x, float y, float dtFrames)
         {
-            float to = y;
             int me = port % tagAt.Length;
-            for (int again = 0; again < 3; again++)
+            float toX = x, toY = y - TagDrop(x, y);
+            if (!TagFree(me, toX, toY))
+            {
+                float best = TagWide * 1.7f, bestX = float.NaN;
                 for (int i = 0; i < me; i++)
-                    if (Time.frameCount - tagAt[i].z <= 1 && Mathf.Abs(tagAt[i].x - x) < TagWide && Mathf.Abs(tagAt[i].y - to) < TagTall) to = tagAt[i].y + TagTall;
-            tagLift = Mathf.Lerp(tagLift, to - y, 1 - Mathf.Pow(0.8f, dtFrames));
-            tagAt[me] = new Vector3(x, y + tagLift, tag.gameObject.activeSelf ? Time.frameCount : -9);
-            return new Vector3(x, y + tagLift, 0);
+                    if (Time.frameCount - tagAt[i].z <= 1)
+                        for (int side = -1; side <= 1; side += 2)
+                        {
+                            float at = tagAt[i].x + side * TagWide, off = Mathf.Abs(at - x);
+                            if (off < best && TagFree(me, at, toY)) { best = off; bestX = at; }
+                        }
+                if (!float.IsNaN(bestX)) toX = bestX;
+                else for (int up = 0; up < 3 && !TagFree(me, toX, toY); up++) toY += TagTall;
+            }
+            float ease = 1 - Mathf.Pow(0.8f, dtFrames);
+            tagLift = Mathf.Lerp(tagLift, toY - y, ease);
+            tagShift = Mathf.Lerp(tagShift, toX - x, ease);
+            tagAt[me] = new Vector3(toX, toY, tag.gameObject.activeSelf ? Time.frameCount : -9);
+            return new Vector3(x + tagShift, y + tagLift, 0);
         }
 
         // A thick outline round the tag's lettering: black at half opacity (TextOutline.shader: copies of the text in a ring

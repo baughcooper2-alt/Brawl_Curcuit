@@ -82,3 +82,4 @@ A good-natured tough: one-sided smile, heavy lids. Teeth only when he strains or
 
 ## Feedback
 - 2026-12-24, on the model: "can we actually get rid of the barrels on his wrists and just make his arms there with like maybe a wrist gadget or sorts or nothing"; it will "help see the hands and claws better". The barrel bracers of the picture are gone: furry forearms, one slim leather cuff with a gold buckle, bare-skinned knuckles. Keep hands and claws clear of the body and easy to see in every pose.
+- 2026-12-28: the owner agreed to fix his braking and to a bigger run ("Yes, all three"). Lean 43 degrees, more bob and twist, the crate rocks, one row of claws hauls up behind as the other comes through. Same speed and cycle. Awaiting the verdict.

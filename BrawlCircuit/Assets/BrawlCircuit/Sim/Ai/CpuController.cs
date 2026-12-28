@@ -480,6 +480,8 @@ namespace BrawlCircuit.Sim
                     return LedgeOption(me, opp);
                 case FState.GRAB_HOLD:
                     return ThrowOption(w, me);
+                case FState.THROW:
+                    return SimWorld.Carrying(me, def) ? CargoOption(w, me, def) : new F();
                 case FState.CHUTE: case FState.BURIED:
                     return ChuteEscape(w, me);
             }
@@ -593,6 +595,7 @@ namespace BrawlCircuit.Sim
             string kill = Finisher(w, me);
             if (kill != null && rng.Chance(0.35 + level * 0.07)) return kill == "fthrow" ? new F(me.facing, 0) : kill == "bthrow" ? new F(-me.facing, 0) : kill == "uthrow" ? new F(0, 1) : new F(0, -1);
             if (rng.Chance(0.3)) return new F(0, 0, Btn.Attack);
+            if (GameData.Character(me).briggs != null && rng.Chance(0.3 + level * 0.05)) return new F(0, 1); // (into the crate: CargoOption)
             if (edgeBehind < edgeAhead && rng.Chance(0.7)) return new F(-me.facing, 0);
             int c = rng.Int(0, 2);
             return c == 0 ? new F(me.facing, 0) : c == 1 ? new F(0, 1) : new F(0, -1);

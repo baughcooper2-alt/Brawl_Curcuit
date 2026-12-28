@@ -151,3 +151,4 @@ then lets it drop to his shoulder and looks away. Clap, when he lost: slow, with
 - 2026-12-27, full moveset and remaining movement: **approved**. He goes into the game as a playable character with the model as it is (no slimming down).
 - 2026-12-28, in the game (my own look, not the owner's): held foes shown on their knees; swipe trails kept thin on short blows and left off body
   blows; Geode, Full Plating and the untouchable tint toned down so his shell keeps its colour; the ultimate's crystals grown by about 40%.
+- 2026-12-28: the owner agreed to bigger runs for the heavy fighters. Longer reach, more bob and lean, a much bigger arm swing in the sprint, dash, dash turn and running turn. Same speed and cycle. A higher foot lift was tried and dropped: the shin snapped. Awaiting the verdict.

@@ -16,6 +16,8 @@ Written 2026-12-23. His kit is in the moveset documents in `docs/`.
 - 2026-12-23: the owner: "then do darwin and fix any dsicprepencies still there". Sprint, jog and walk rebuilt (`tools/anim/bound.py`).
   The sprint follows the kit's words: closed fists planted outside his knees, feet in behind them, then a push and a flight.
   The jog and walk keep his own arms and back; only the legs and hips are new. Awaiting the verdict.
+- 2026-12-28: the owner agreed to a bigger run and hand sounds. His back now joins the gallop: deeper tuck, longer flight (`SURGE` in `tools/anim/bound.py`,
+  once only on a clip that has not had it). The cycle stays 17 frames, since the owner left him out of the slower legs. Awaiting the verdict.
 
 ## On the podium (2026-12-23)
 

@@ -1010,9 +1010,12 @@ namespace BrawlCircuit.View
             ScreenFlash(p.flashColor, Mathf.Min(0.5f, p.screenFlash), 6);
         }
 
-        // The whole screen flashing for a moment (on the KO layer, over everything).
+        // The whole screen flashing for a moment (on the KO layer, over everything). Soft: it tints the fight, it never hides it.
         void ScreenFlash(Color c, float alpha, float life)
         {
+            if (BrawlCircuit.Render.PostFx.reducedFlashes) return;
+            alpha = Mathf.Min(alpha * 0.65f, 0.26f);
+            life *= 1.3f;
             PlaceKoLayer();
             KoPiece(DiscMesh(), c, true, -2, life, (fx, t) =>
             {
@@ -1185,13 +1188,15 @@ namespace BrawlCircuit.View
         // more smoke as well as bigger puffs (up to half as many again), a small one a little less.
         static int SizedCount(int n, float size) => Mathf.Max(1, Mathf.RoundToInt(n * Mathf.Clamp(size / 3.33f, 0.8f, 1.5f)));
 
-        // Landing on their feet: dust pushed well out to either side of them.
+        // Landing on their feet: a cloud thrown well out to either side of them, bigger and slower from high up.
         void LandPuffs(float x, float y, int port, bool heavy)
         {
             float size = MoveSize(port);
-            int n = SizedCount(heavy ? 4 : 3, size);
-            FootPuffs(x - size * 1.2f, y, -0.9f * size, n, size * MoveDust, size * 0.8f);
-            FootPuffs(x + size * 1.2f, y, 0.9f * size, n, size * MoveDust, size * 0.8f);
+            for (int dir = -1; dir <= 1; dir += 2)
+            {
+                StepCloud(port, x + dir * size * (heavy ? 2.4f : 1.6f), y, dir, heavy ? 1.05f : 0.7f, heavy ? 1 : 1.2f);
+                DirDust(x + dir * size, y, dir, heavy ? 4 : 2, 1.8f * size, size * 0.45f);
+            }
         }
 
         // Smoke shoved hard along the floor from the feet, `dir` (+1 / -1): it shoots out and stops dead (a lot of drag) and
@@ -1757,14 +1762,13 @@ namespace BrawlCircuit.View
                         if (HasSheet("land-crack")) Sheet("land-crack", x, y, HeightOf(e.port) * 1.2f, new Color(1, 1, 1, 0.7f), false, 0, false, 1.25f);
                         else Sheet("dust-puff-big", x, y, MoveSize(e.port) * 8, new Color(1, 1, 1, 0.6f), false, 0, false, 1.3f);
                     }
-                    else Sheet("dust-puff-small", x, y, MoveSize(e.port) * 5, new Color(1, 1, 1, 0.5f), false, 0, false, 1.6f);
                     break;
                 case "pickup": Glint(x, y, 7, PickupAura, PickupRay, PickupSparkle); break;
                 case "dash": // dust kicked back off the feet
                 {
                     float size = MoveSize(e.port), back = FxFighter(e.port)?.facing ?? 1;
-                    FootPuffs(x - back * size * 0.6f, y, -back * 0.45f * size, SizedCount(3, size), size * MoveDust, size * 0.8f);
-                    Sheet("skid-dust", x - back * size * 2.5f, y, size * 6, new Color(1, 1, 1, 0.5f), false, 0, back > 0, 1.5f);
+                    StepCloud(e.port, x - back * size * 1.2f, y, -back, 1);
+                    DirDust(x - back * size, y, -back, 3, 1.6f * size, size * 0.45f);
                     break;
                 }
                 case "djump" when FxFighter(e.port)?.charId == "duddud": // Koko: both pistols fired straight down, the recoil his lift
@@ -1800,9 +1804,7 @@ namespace BrawlCircuit.View
                 case "jump": case "shorthop": // a little dust out from under the feet
                 {
                     float size = MoveSize(e.port);
-                    int n = SizedCount(2, size);
-                    FootPuffs(x - size * 0.4f, y, -0.3f * size, n, size * MoveDust * 0.85f, size * 0.4f);
-                    FootPuffs(x + size * 0.4f, y, 0.3f * size, n, size * MoveDust * 0.85f, size * 0.4f);
+                    for (int dir = -1; dir <= 1; dir += 2) StepCloud(e.port, x + dir * size * 0.7f, y, dir, e.type == "jump" ? 0.65f : 0.5f, 1.15f);
                     if (e.type == "jump") Sheet("jump-ring", x, y, size * 7, Color.white, true, 0, false, 1.4f);
                     break;
                 }
@@ -3035,7 +3037,7 @@ namespace BrawlCircuit.View
                 }
                 if (skid && prev != f.state && !(f.state == FState.IDLE && prev == FState.IDLE))
                 {
-                    FootPuffs((float)f.x - slideDir * size * 0.8f, (float)f.y, -slideDir * 0.2f * size, SizedCount(3, size), puff, size);
+                    StepCloud(f.port, (float)f.x + slideDir * size * 1.6f, (float)f.y, slideDir, f.state == FState.RUN_TURN ? 0.7f : 0.55f, 1.25f); // (shoved ahead of the foot that digs in)
                     if (f.state != FState.IDLE) PivotScuff(f, slideDir, f.state == FState.RUN_TURN ? 1.1f : 1); // the planted foot's scuff
                     skidCarry[f.port] = 0;
                 }

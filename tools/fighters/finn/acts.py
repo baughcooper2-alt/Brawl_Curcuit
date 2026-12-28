@@ -61,8 +61,20 @@ mvs('dashAttack', 'DashAttack', [(0, COIL), (4.5, DIVEB, 'out'), (9, BSLIDE, 'in
     live=both(paddles, shake(36, 48, 5, 9)))
 BOW = S(hip=(0.02, 0.02, -0.050), lean=(2, -34, -6), sp=(0, -30, 0), hd=(6, -14, 0), jaw=6, tg=0, tl=(6, -44, 60), ts=0.5, bl=(1.04, 0.96, 1))
 WHIP = S(hip=(0, 0.0, -0.045), turn=(0, 170, 0), sp=(0, 34, 0), hd=(4, 34, -8), jaw=30, tl=(6, -2, 90), ts=1.0, bl=(1.02, 1, 0.96), L=((0.360, -0.262, 0.150), dict(f=(25, 0, 0))), R=(0.345, -0.262, 0.082), la=(0.350, 0.240, 0.082), ra=(0.350, 0.240, 0.082))
+
+
+def spring(f, k):
+    """He hops round: all four paws leave the floor as he spins, the hind ones first and last, and are down for the hit and the hold."""
+    for paws_, hops in ((('Lat', 'Rat'), ((4, 12, 0.060), (13, 20, 0.032), (20, 32, 0.070))), (('la', 'ra'), ((5, 11, 0.050), (13, 19, 0.028), (21, 33, 0.060)))):
+        for i, n in enumerate(paws_):
+            for a, b, h in hops:
+                u = (f - a - i) / (b - a)
+                if 0 < u < 1:
+                    k[n] = k[n] + A(0, 0, h * sin(np.pi * u) ** 0.7)
+
+
 mvs('ftilt', 'ForwardTilt', [(0, key(BOW, lean=(0, -18, -3))), (5, BOW, 'out'), (8.4, key(WHIP, turn=(0, 84, 0), tl=(-6, -42, 70), hip=(0, 0, 0.010)), 'in'), (11, WHIP, 'lin'), (15, key(WHIP, turn=(0, 196, 0), tl=(-2, 34, 90)), 'out'), (21, key(WHIP, turn=(0, 150, 0), hip=(0, 0, 0.045), tl=(8, 10, 60), ts=0.5)),
-                             (28, S(turn=(0, 22, 0), hip=(0, 0, 0.012), tl=(8, -30, 40)), 'io'), (36, key(G, turn=(0, 0, 0)))])
+                             (28, S(turn=(0, 22, 0), hip=(0, 0, 0.012), tl=(8, -30, 40)), 'io'), (36, key(G, turn=(0, 0, 0)))], live=spring)
 DIP = S(hip=(0, 0.035, -0.125), lean=(9, 0, 0), sp=(6, 0, 0), hd=(14, 0, 0), jaw=0, ck=1.1, tl=(10, 0, 40), bl=(1.10, 1, 0.9))
 REAR = S(hip=(0, -0.010, 0.115), lean=(-66, 0, 0), sp=(-8, 0, 0), hd=(-14, 0, 0), jaw=4, tg=0, ck=1.12, tl=(-22, 0, 40), ts=0.55, bl=(0.95, 1.05, 1.04), **legs((0.350, -0.330, 0.170), None, (30, 0, 0), ft=20), la=((0.300, 0.250, 0.105), dict(f=(28, 0, 0), t=-26)),
          ra=((0.300, 0.250, 0.105), dict(f=(28, 0, 0), t=-26)))

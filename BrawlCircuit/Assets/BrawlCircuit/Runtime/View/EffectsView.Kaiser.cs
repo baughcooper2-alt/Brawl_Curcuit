@@ -163,6 +163,13 @@ namespace BrawlCircuit.View
                     t.gameObject.layer = root.gameObject.layer;
                     if (t.name.StartsWith("rotor")) d.rotors.Add(t);
                 }
+                // (painted near black: lifted, so its body stands out from a dark stage's sky, and edged in its lamps' colour)
+                foreach (var r in d.go.GetComponentsInChildren<Renderer>(true))
+                    foreach (var m in r.materials) // (its own copies)
+                    {
+                        if (m.HasProperty("_Color")) { var c = m.color; m.color = new Color(c.r * 2.8f, c.g * 2.9f, c.b * 2.8f, c.a); }
+                        if (m.HasProperty("_Rim")) m.SetColor("_Rim", d.armed ? new Color(1f, 0.55f, 0.42f) : new Color(0.62f, 1f, 0.6f));
+                    }
                 d.go.transform.localScale = Vector3.one * DroneScale;
                 d.scan = SightLine(d.go.name + " scan", 1.1f);
                 d.scan.transform.SetParent(d.go.transform, true);

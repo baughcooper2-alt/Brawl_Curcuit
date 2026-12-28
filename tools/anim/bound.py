@@ -5,6 +5,7 @@
 # Darwin's sprint is a gorilla's gallop (`gallop` below): closed fists down, feet in behind them, a push, and a flight.
 # The rest of the body keeps its own clip, played at the same point of the step. Works on the finished model, and writes the
 # strides (ground covered a loop, in body heights) into models.json. It can be run again on its own result.
+# A fifth word, `surge`, also throws Darwin's back into the gallop (SURGE below): once only, on a clip that has not had it yet.
 import json, os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -31,6 +32,11 @@ SPEC = {
                dict(clips=['Darwin_Walk'], keys=['walkSlow'], speed='walkSpeed', share=.4, every=34, touch=.25, hop=-.020, drop=-.010, kick=.24, drive=.16, roll=28, fold=34, lean=0, twist=7, nod=2))}
 
 
+# Darwin's back in the gallop, on top of his own clip (2026-12-28: "bigger poses in the heavy runs"). Degrees and metres; each is a wave once a loop, at its
+# most at the phase given: hips pitched nose down as the fists take his weight, the chest folding over them, then thrown open as he flies.
+SURGE = dict(hips=(9, .24), chest=(-15, .36), head=(9, .40), bob=(.035, .74), roll=(5, .30), fist=.21, foot=.13)
+
+
 def spline(ts, ps, t, v0, v1):
     """Through these points, leaving at v0 and arriving at v1 (per unit of t)."""
     ts, ps = np.array(ts, float), np.array(ps, float); m = np.zeros_like(ps)
@@ -47,7 +53,7 @@ def frame(y, x):  # a turn whose y is along `y` and whose x leans to `x` (the kn
     return np.array([(M[2,1]-M[1,2])/(4*w), (M[0,2]-M[2,0])/(4*w), (M[1,0]-M[0,1])/(4*w), w])
 
 
-def main(src, dst, who, models):
+def main(src, dst, who, models, surge=None):
     G = Glb(src); g = G.g; r = Rig(g); I = r.id; B = bytearray(G.b)
     text = open(models, encoding='utf-8').read(); md = json.loads(text); prof = md['profiles'][who]
     ch = json.load(open(os.path.join(os.path.dirname(models), 'characters', who + '.json'), encoding='utf-8')); H = ch['height']
@@ -99,6 +105,12 @@ def main(src, dst, who, models):
         for s in ('.l', '.r'):  # the hands closed, all the way round
             for f in ('index', 'middle', 'ring', 'pinky', 'thumb'):
                 for q in ('1', '2'): R[I[f+q+s]] = np.repeat(FR[I[f+q+s]][:1], N, 0)
+        if surge:
+            wave = lambda k: SURGE[k][0] * np.cos(2 * np.pi * (ph - SURGE[k][1]))
+            def turn(i, x, z=0 * ph):  # about the world's own axes: x, nose down; z, a shoulder dropped
+                P, Q, _ = r.world(T, R, K); more = np.stack([qexp(np.radians(np.array([a, 0, b]))) for a, b in zip(x, z)]); top = Q[r.par[i]] if r.par[i] >= 0 else np.repeat(np.array([[0, 0, 0, 1.]]), N, 0)
+                R[i] = norm(np.array([qm(qc(top[f]), qm(more[f], Q[i][f])) for f in range(N)]))
+            turn(hips, wave('hips'), wave('roll')); turn(I['chest'], wave('chest')); turn(I['head'], wave('head')); T[hips] = T[hips] + np.stack([0 * ph, wave('bob'), 0 * ph], 1)
         P, Q, _ = r.world(T, R, K); mid = P[hips][:, 2].mean() - P0[hips][0][2]; up = np.array([0, 1., 0])
         def path(p, at, touch, back, front, lift, reach):  # -> z of the touching point, its height, how far through the plant, planted?
             d = touch / stride; p = (p - at) % 1
@@ -129,7 +141,7 @@ def main(src, dst, who, models):
             still = world(grip(0)); low = still[:, 1].min(); spot = skin[still[:, 1] < low + .012].mean(0); far = P[u][:, 2].mean() - mid + .03; front, back = far + touch * .55, far - touch * .45
             RU, RL, RE = [], [], []
             for f in range(N):
-                z, y, s, down = path(ph[f] - late, at, touch, back, front, .15, (.03, .02))
+                z, y, s, down = path(ph[f] - late, at, touch, back, front, SURGE['fist'] if surge else .15, (.03, .02))
                 deg = (np.interp(s, (0, 1), (-9, 13)) if down else np.interp(s, (0, .3, .75, 1), (-9, -16, 34, 13))) - tip_
                 q = grip(deg); w = world(q); lie = qr(q[None], spot[None])[0]; goal = np.array([out * wide - lie[0], y + (z * rise) - w[:, 1].min(), z + mid - lie[2]])
                 A = P[u][f]; pole = np.array([out * .95, .1, -.45]); x = norm(goal - A); hinge = np.cross(pole, x); qu, ql, t, m = bend(u, l, A, goal, hinge, L, ref)
@@ -143,7 +155,7 @@ def main(src, dst, who, models):
             L = [np.linalg.norm(P0[l][0] - P0[u][0]), np.linalg.norm(P0[e][0] - P0[l][0])]; ref = (P0[l][0] - P0[u][0], P0[e][0] - P0[l][0], np.array([1., 0, 0]))
             hip = P[u][:, 2].mean() - mid; front, back = hip + touch * .50 + ball * .75, hip - touch * .50 + ball * .75; RU, RL, RE = [], [], []
             for f in range(N):
-                z, y, s, down = path(ph[f] - late, at, touch, back, front, .13, (.12, -.02))
+                z, y, s, down = path(ph[f] - late, at, touch, back, front, SURGE['foot'] if surge else .13, (.12, -.02))
                 deg = 44 * max(0, (s - .35) / .65) ** 1.5 if down else np.interp(s, (0, .25, .55, .85, 1), (0, -12, 30, 62, 44))
                 c, n_ = np.cos(np.radians(deg)), np.sin(np.radians(deg)); lift = max(ball * n_, -heel * n_) + sole * c
                 goal = np.array([out * wide, y + z * rise + lift, z + mid - ball * c + sole * n_]); A = P[u][f]
@@ -246,4 +258,4 @@ def main(src, dst, who, models):
     json.loads(text); open(models, 'w', encoding='utf-8', newline='').write(text); print(who, new)
 
 
-if __name__ == '__main__': main(*sys.argv[1:5])
+if __name__ == '__main__': main(*sys.argv[1:6])

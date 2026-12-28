@@ -89,3 +89,5 @@ Always a little too happy. Big eyes do most of the work, the teeth show in every
   the ultimate look like they are actually damaging him". Done: four shapes of his own (`more` in `visage.py`: `stuffed`, `kickL`, `kickR`, `kickF`, driven by
   `Mouthful` in `FighterView.Finn.cs`), a throw that starts small at his lips and stretches out with a blast of water (`OutOfHisMouth`, `SpitOut`), and
   seven blows in the ultimate, each with the match's own hit mark, a held picture, a flattened body and a cry of pain (`hit` events in `deep.py`).
+
+Forward tilt (2026-12-28): his back feet skated; he now hops into it (`spring` in `acts.py`). One clip can be put into the finished model with `tools/fighters/kit/putclip.py`.

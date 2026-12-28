@@ -55,6 +55,7 @@ namespace BrawlCircuit.Render
         const float ImpactTime = 0.05f, ImpactGap = 0.5f, ImpactAmt = 0.7f;
         const float GlitchTime = 0.4f;
         public static bool reducedMotion;         // SETTINGS > Reduced Motion: none of these play
+        public static bool reducedFlashes;        // SETTINGS > Reduce Flashes: no impact frame, no full-screen flash (EffectsView.ScreenFlash)
         float glitchStart = -10;
         static PostFx live;
         Vector2 waveAt;
@@ -72,7 +73,7 @@ namespace BrawlCircuit.Render
             float now = Time.unscaledTime;
             p.waveAt = new Vector2(v.x, v.y); p.waveStart = now; p.waveAmp = WaveAmp * k;
             p.fringeStart = now; p.fringeAmp = FringeAmp * k;
-            if (impact && now - p.impactStart >= ImpactGap) p.impactStart = now;
+            if (impact && !reducedFlashes && now - p.impactStart >= ImpactGap) p.impactStart = now;
         }
         readonly RenderTexture[] chain = new RenderTexture[BloomLevels];
 

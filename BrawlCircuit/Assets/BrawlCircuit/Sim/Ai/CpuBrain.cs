@@ -246,12 +246,70 @@ namespace BrawlCircuit.Sim
             return null;
         }
 
-        double Worth(SimWorld w, Fighter me, Fighter opp, Seen s, CharacterDef foe, string name, double dmg, double kb, double angle, int t, double total, int away, bool grab, int stuck)
+        // Briggs with someone in his crate: a throw that would finish them at once, else off to the nearer edge with them (as long as
+        // they'd stay in it), and out there with them. Up or into the ground when it's all the same.
+        int cargoFor = -1;
+        F CargoOption(SimWorld w, Fighter me, CharacterDef def)
+        {
+            var c = def.Move(me.move)?.carry;
+            var v = Actions.Partner(w, me);
+            if (c == null || v == null || me.stateFrame < c.from) { cargoFor = -1; return new F(); }
+            var foe = GameData.Character(v);
+            F Go(string way) => way == "up" ? new F(0, 0, 0, 0, 1) : way == "down" ? new F(0, 0, 0, 0, -1) : new F(0, 0, 0, way == "back" ? -me.facing : me.facing, 0);
+            bool Out(string id, int side)
+            {
+                var th = def.Move(id)?.throwData;
+                return th != null && Kills(w, me.x, me.y, Combat.ComputeKnockback(0, th.bkb, th.kbg, v.percent + th.dmg, th.dmg, foe.weight), th.angle, side, foe);
+            }
+            if (level >= 4)
+            {
+                if (Out(c.forward, me.facing)) return Go("forward");
+                if (Out(c.back, me.facing)) return Go("back");
+                if (Out(c.up, me.facing)) return Go("up");
+            }
+            if (cargoFor < 0) cargoFor = rng.Int(20, 50 + level * 8);
+            Bounds(w, out double l, out double r, out double _);
+            int side = me.x > (l + r) / 2 ? 1 : -1;
+            double edge = side > 0 ? r - me.x : me.x - l;
+            if (cargoFor-- > 0 && edge > 16 && me.grabTimer > 24) return new F(side * 0.9, 0);
+            cargoFor = -1;
+            if (edge < 40) return Go(me.facing == side ? "forward" : "back");
+            return Go(!me.grounded || rng.Chance(0.5) ? "up" : c.down != null && rng.Chance(0.6) ? "down" : "forward");
+        }
+
+        // A special of his that catches a blow and answers it (Kroakus' smoke, Scourge's riposte): its button, if he has one now.
+        static CounterSpec Catcher(Fighter me, CharacterDef def, out string slot)
+        {
+            foreach (var n in SpecialMoves)
+            {
+                var c = def.Move(Actions.Gear(me, n))?.counter;
+                if (c != null) { slot = n; return c; }
+            }
+            slot = null;
+            return null;
+        }
+        static F SpecialWay(Fighter me, string slot) =>
+            slot == "dspecial" ? new F(0, -1, Btn.Special) : slot == "uspecial" ? new F(0, 1, Btn.Special) : slot == "sspecial" ? new F(me.facing, 0, Btn.Special) : new F(0, 0, Btn.Special);
+
+        // The whole string a jab starts: each one after it is worth a little less (they may get away).
+        static double JabString(CharacterDef def, MoveDef m)
+        {
+            double sum = 0, k = 1;
+            for (int i = 0; m != null && i < 5; i++)
+            {
+                sum += Damage(m) * k;
+                k *= 0.8;
+                m = m.next != null ? def.Move(m.next) : null;
+            }
+            return Math.Min(sum, 14);
+        }
+
+        double Worth(SimWorld w, Fighter me, Fighter opp, Seen s, CharacterDef foe, string name, double dmg, double kb, double angle, int t, double total, int away, bool grab, int stuck, bool through = false)
         {
             if (s.intangible > t + SkillOf.delay) return -50;
-            bool shielding = s.state == FState.SHIELD || s.state == FState.SHIELD_STUN;
+            bool shielding = !through && (s.state == FState.SHIELD || s.state == FState.SHIELD_STUN); // (through: a blow no shield stops)
             double v = grab ? (shielding ? 26 : 14) : Math.Min(dmg, 22) * 0.9 * (shielding ? 0.25 : 1);
-            if (!grab && !shielding && Kills(w, foeX[Math.Min(t, Ahead)], foeY[Math.Min(t, Ahead)], kb, angle, away, foe)) v += 38;
+            if (!grab && !shielding && Kills(w, foeX[Math.Min(t, Ahead)], foeY[Math.Min(t, Ahead)], kb, angle, away, foe)) v += name == "fsmash" && level < 8 ? 38 - (8 - level) * 6 : 38; // (the middle levels don't live off it)
             else if (name.EndsWith("smash") && stuck < t) v -= 8;   // (a smash that wouldn't finish them is a risk for little)
             else if (name.EndsWith("tilt")) v += 3;                 // (quick, safe, and sets up the next)
             if (name == "dair" && foeY[Math.Min(t, Ahead)] > me.y + 2 && me.grounded) v -= 5;
@@ -261,8 +319,22 @@ namespace BrawlCircuit.Sim
             Bounds(w, out double l, out double r, out double _);
             double edge = away > 0 ? r - s.x : s.x - l;
             if (!grab && edge < 40 && SimMath.Cos(angle * Math.PI / 180) > 0.3) v += 4; // (off the stage with them)
+            if (name == "dair" && me.charId == "kroakus") v -= 2.5; // (the slam leaves him open if it's seen coming)
             foreach (var n in lately) if (n == name) v -= 4;
+            if (name == "fsmash" && level < 8 && w.frame - smashedAt < (8 - level) * 90) v -= 16;
             return v + (rng.Next() - 0.5) * 2 * SkillOf.noise;
+        }
+
+        static bool Buries(MoveDef m) // (stuck in the ground: a free blow after it)
+        {
+            foreach (var hb in m.hitboxes) if (hb.bury > 0) return true;
+            return false;
+        }
+
+        static bool Unblockable(MoveDef m)
+        {
+            foreach (var hb in m.hitboxes) if (hb.unblockable) return true;
+            return false;
         }
 
         static double Damage(MoveDef m)
@@ -286,7 +358,7 @@ namespace BrawlCircuit.Sim
             if (m == null || m.hitboxes.Count == 0) return;
             int t = Touches(m, start + wait, face, ax, ay, slide, foe, out var hb);
             if (t < 0) return;
-            double dmg = Damage(m), kb = Combat.ComputeKnockback(hb.fkb, hb.bkb, hb.kbg, s.percent, dmg, foe.weight);
+            double dmg = name == "jab1" ? JabString(def, m) : Damage(m), kb = Combat.ComputeKnockback(hb.fkb, hb.bkb, hb.kbg, s.percent, dmg, foe.weight);
             options.Add(new Option
             {
                 score = Worth(w, me, opp, s, foe, name, dmg, kb, hb.angle, t, start + wait + m.total, face, hb.isGrab, stuck),
@@ -301,6 +373,17 @@ namespace BrawlCircuit.Sim
         {
             if (thrown.TryGetValue(m, out var made)) return made;
             made = new MoveDef { total = m.total };
+            if (def.kroakus != null && m == def.Move("dair") && def.Move(def.kroakus.dropSlam) is MoveDef slam && slam.hitboxes.Count > 0)
+            {
+                // his chain straight down: whoever's under him, further down the later it is, by the slam that follows it
+                for (int at = 0; at < 12; at += 2)
+                {
+                    var b = slam.hitboxes[0].Scaled(1);
+                    b.start = def.kroakus.dropAt + at; b.end = b.start + 1; b.group = 0;
+                    b.x = 0; b.y = -4 * at - 4; b.r = 5;
+                    made.hitboxes.Add(b);
+                }
+            }
             foreach (var e in m.events)
             {
                 if (e.t != "proj" || e.id == null || !def.projectiles.TryGetValue(e.id, out var p)) continue;
@@ -396,9 +479,12 @@ namespace BrawlCircuit.Sim
                 if (!def.cpu.TryGetValue(n, out var u) || u.use != "hit" || (moving && n == "nspecial") || !Wants(me, def, n)) continue;
                 var m = def.Move(Actions.Gear(me, n));
                 if (m == null) continue;
+                bool full = def.finn != null && n == "nspecial" && me.belly > 0; // (Finn with a shot in his belly: it comes back harder)
+                if (full) u = new CpuUse { min = 12, max = 150, at = 15, per = 0.3, dmg = me.belly, kb = 60 + me.belly * 3 };
+                else if (def.finn != null && n == "nspecial" && level >= 6) { if (rng.Chance(0.5)) continue; } // (the squirt is only a nudge)
                 int t = Reaches(me, u, n == "sspecial" ? 0 : me.facing);
                 if (t < 0) continue;
-                options.Add(new Option { score = Worth(w, me, opp, s, foe, n, u.dmg, u.kb * (0.55 + s.percent / 133), 40, t, Math.Max(t + 12, m.total), me.facing, false, stuck) - (m.faceAway ? 9 : 0) - (n == "uspecial" ? 5 : 0), name = n, lands = true });
+                options.Add(new Option { score = (full ? 8 : Buries(m) ? 4 : 0) + Worth(w, me, opp, s, foe, n, u.dmg, u.kb * (0.55 + s.percent / 133), 40, t, Math.Max(t + 12, m.total), me.facing, false, stuck, Unblockable(m)) - (m.faceAway ? 9 : 0) - (n == "uspecial" ? 5 : 0), name = n, lands = true });
             }
         }
 
@@ -425,10 +511,11 @@ namespace BrawlCircuit.Sim
             lately.Add(o.name);
             if (lately.Count > 5) lately.RemoveAt(0);
             queue = new List<F>();
+            if (o.name == "fsmash") smashedAt = clock;
             switch (o.name)
             {
                 case "jab1":
-                    for (int i = 0; i < 2; i++) { queue.AddRange(Repeat(new F(), 5)); queue.Add(new F(0, 0, Btn.Attack)); }
+                    jabOn = rng.Chance(0.35 + level * 0.07); // (the rest of the string, if it lands: During)
                     return new F(0, 0, Btn.Attack);
                 case "dashAttack": return new F(dir, 0, Btn.Attack);
                 case "ftilt": return new F(dir * 0.6, 0, Btn.Attack);
@@ -552,6 +639,12 @@ namespace BrawlCircuit.Sim
             if (up && !dropping) return false; // (not yet: on their way up)
             waryOf = approaches;
             if (!rng.Chance(SkillOf.guard * (dropping ? 0.75 : 0.26))) return false;
+            if (Catcher(me, def, out string slot) != null && rng.Chance(0.05 + level * 0.03)) // (a guess that they'll swing: the smoke, not the shield)
+            {
+                queue = Repeat(new F(), 4);
+                o = SpecialWay(me, slot);
+                return true;
+            }
             wary = rng.Int(9, 18);
             o = new F(0, 0, Btn.Shield);
             return true;
@@ -574,10 +667,24 @@ namespace BrawlCircuit.Sim
                 int id = f.port * 100000 + seen.inst % 100000;
                 if (id == answered || f.moveInstance != seen.inst) continue;
                 double dx = f.x - me.x;
+                if (Eats(me, def, f, seen, dx, ground || air))
+                {
+                    answered = id;
+                    if (!rng.Chance(0.1 + level * 0.09)) continue;
+                    queue = Repeat(new F(0, 0, Btn.Special), def.finn.inhale.to);
+                    o = new F(0, 0, Btn.Special);
+                    return true;
+                }
                 if (Math.Abs(dx) > 60 || Math.Abs(f.y - me.y) > 45) continue;
                 if (!Incoming(w, me, def, f, seen, out int at, out int end, out bool grab)) continue;
                 answered = id;
                 if (!rng.Chance(sk.guard)) continue;
+                if (!grab && Catcher(me, def, out string slot) is CounterSpec c && at > c.from && at < c.to && !me.usedAir.Contains(slot) && rng.Chance(0.12 + level * 0.05))
+                {
+                    queue = Repeat(new F(), 4);
+                    o = SpecialWay(me, slot);
+                    return true;
+                }
                 o = Answer(me, Math.Sign(dx), at, end, grab, ground);
                 return true;
             }
@@ -588,12 +695,26 @@ namespace BrawlCircuit.Sim
                 double vx = p.vx - me.vx, vy = p.vy;
                 if (vx * vx + vy * vy < 0.2) continue;
                 int at = -1;
-                for (int t = 1; t <= 14; t++)
+                var swallow = me.belly <= 0 ? def.finn?.inhale : null; // (Finn: down it goes)
+                for (int t = 1; t <= (swallow != null ? 34 : 14); t++)
                 {
                     double bx = p.x + vx * t, by = p.y + vy * t;
                     if (Math.Abs(bx - me.x) < Width(def) + 3 && by > me.y - 2 && by < me.y + def.height + 2) { at = t; break; }
                 }
-                if (at < 0 || at > 10) continue;
+                if (at < 0) continue;
+                if (swallow != null && at > swallow.from && GameData.Character(p).projectiles.TryGetValue(p.id, out var pd) && pd.Reflectable)
+                {
+                    shotsSeen.Add(p.uid);
+                    if (shotsSeen.Count > 12) shotsSeen.RemoveAt(0);
+                    if (rng.Chance(0.1 + level * 0.09))
+                    {
+                        queue = Repeat(new F(0, 0, Btn.Special), Math.Min(swallow.to, at + 6));
+                        o = new F(0, 0, Btn.Special);
+                        return true;
+                    }
+                    continue;
+                }
+                if (at > 10) continue;
                 shotsSeen.Add(p.uid);
                 if (shotsSeen.Count > 12) shotsSeen.RemoveAt(0);
                 if (!rng.Chance(sk.guard)) continue;
@@ -607,6 +728,18 @@ namespace BrawlCircuit.Sim
                 o = Answer(me, p.x > me.x ? 1 : -1, at, at + 2, false, ground);
                 return true;
             }
+            return false;
+        }
+
+        // Finn, seeing someone take aim with a shot he can swallow: mouth open before it's on its way.
+        static bool Eats(Fighter me, CharacterDef def, Fighter f, Seen seen, double dx, bool free)
+        {
+            if (def.finn == null || me.belly > 0 || !free || Math.Abs(dx) < 16 || Math.Abs(dx) > 110 || Math.Abs(f.y - me.y) > 20 || dx * seen.facing > 0) return false;
+            var foe = GameData.Character(f);
+            var m = foe.Move(seen.move);
+            if (m == null) return false;
+            foreach (var e in m.events)
+                if (e.t == "proj" && e.id != null && e.f >= seen.frame && foe.projectiles.TryGetValue(e.id, out var pd) && pd.Reflectable && pd.hitbox != null) return true;
             return false;
         }
 
@@ -688,6 +821,7 @@ namespace BrawlCircuit.Sim
         }
 
         // ---- Supers -------------------------------------------------------------------------------------------------------------
+        int superHeld, superPatience;   // how long it has had one, and how long it saves up for a bigger one
         int superPlan;      // which one it's saving for (1, 2 or 3 = the ultimate); 0: not decided
 
         // SUPERS mode: the best the bars buy, when it would land (the lower levels: about whenever they have one).
@@ -695,7 +829,9 @@ namespace BrawlCircuit.Sim
         {
             if (!w.surge || !w.supers || def.supers == null || def.cpu == null || me.possessing >= 0) return false;
             int bars = w.SurgeReady(me) ? 3 : w.SurgeBars(me);
-            if (superPlan == 0) { double c = rng.Next(); superPlan = level <= 3 ? 1 : c < 0.34 ? 1 : c < 0.64 ? 2 : 3; }
+            if (bars < 1) superHeld = 0; else superHeld++;
+            if (superPlan > bars && bars >= 1 && superHeld > superPatience) superPlan = bars; // (held long enough: what there is, now)
+            if (superPlan == 0) { double c = rng.Next(); superPlan = level <= 3 ? 1 : c < 0.38 ? 1 : c < 0.68 ? 2 : 3; superPatience = rng.Int(400, 900); }
             if (bars < 1) return false;
             bool last = me.stocks <= 1 && me.percent > 80; // (about to go out with it unspent)
             if (bars < superPlan && !last) return false;
@@ -715,12 +851,12 @@ namespace BrawlCircuit.Sim
                 {
                     // a good player's moment: they can't get out of its way, or are in the middle of something, or it's quick
                     bool busy = stuck >= t - 4 || Punishable(opp) || s.state == FState.ATTACK || s.state == FState.SPECIAL || s.state == FState.LANDING;
-                    ok = busy || t <= 14 || rng.Chance(0.04) || last;
+                    ok = busy || t <= 18 || rng.Chance(0.05 + Math.Min(0.15, superHeld / 4000.0)) || last;
                     if (s.state == FState.SHIELD && u.use == "hit" && bars < 3) ok = false;
                 }
                 else if (!ok) ok = rng.Chance(0.004 * (4 - Math.Min(4, level))); // (a beginner lets one go at nothing now and then)
             }
-            if (ok) superPlan = 0;
+            if (ok) { superPlan = 0; superHeld = 0; }
             return ok;
         }
 
@@ -736,6 +872,7 @@ namespace BrawlCircuit.Sim
         {
             var sk = SkillOf;
             var seen = See(opp);
+            clock = w.frame;
             Path(w, opp, seen, sk.delay, foeX, foeY);
             int stuck = Math.Max(0, seen.stun - sk.delay);
             if (Punishable(opp) && seen.state == opp.state) stuck = Math.Max(stuck, 10);
@@ -902,8 +1039,20 @@ namespace BrawlCircuit.Sim
         }
 
         // While its own move plays: an aerial drifts after them (never off the edge with it, unless that's the idea).
+        bool jabOn;
+        int smashedAt = -9999, clock;
         F During(SimWorld w, Fighter me, Fighter opp)
         {
+            if (me.state == FState.ATTACK && me.move != null && me.move.StartsWith("jab") && jabOn)
+            {
+                // the next of the string while this one has touched them (their shield too, for the weaker ones), then the flurry held
+                var j = GameData.Character(me).Move(me.move);
+                if (j != null && (j.next != null || j.nextHold != null) && me.hitVictims.Count > 0 && (opp.state != FState.SHIELD || level < 5))
+                    return new F(0, 0, w.frame % 2 == 0 ? Btn.Attack : 0);
+                if (j != null && j.holdMax > 0 && Math.Abs(foeX[4] - me.x) < 26) return new F(0, 0, Btn.Attack);
+                return new F();
+            }
+            if (me.state == FState.ATTACK && me.move != null && me.move.StartsWith("rapid")) return new F(0, 0, Math.Abs(foeX[4] - me.x) < 26 ? Btn.Attack : 0);
             // Koko, a hit just landed: the Swap Blast, out of his hands far more often than into them
             var def = GameData.Character(me);
             if (def.recon?.swapMove != null && me.landedAt == w.frame - 1 && w.SwapReady(me, def) && rng.Chance(level * (me.recon ? 0.06 : 0.02)))

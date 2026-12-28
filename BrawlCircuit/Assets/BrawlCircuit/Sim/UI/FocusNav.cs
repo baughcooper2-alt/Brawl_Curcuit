@@ -76,13 +76,46 @@ namespace BrawlCircuit.Sim
         }
     }
 
-    // The character select's rules, with no drawing: two to four seats (Add / Remove), a 4 x 3 grid where only filled slots can be
+    // The character select's rules, with no drawing: two to four seats (Add / Remove), a honeycomb of twelve where only filled slots can be
     // focused, each seat's focus independent of its pick, A to pick then A again to be ready, B to step back (unready,
     // then unpick, then leave). Every seat but P1's is a CPU until a player joins it; once P1 is ready, P1's input picks for the CPUs, one after another.
     // Seats may pick the same fighter. Runtime/UI/GameUI.HubSelect.cs draws it; Tests/Editor/MenuNavChecks.cs checks it.
     public sealed class PickFlow
     {
-        public const int Cols = 4, Rows = 3, Slots = Cols * Rows, MaxSeats = 4;
+        public const int Slots = 12, MaxSeats = 4;
+
+        // The honeycomb: five columns of 2, 3, 2, 3 and 2 cells, every other one half a cell lower. A slot's column, and how far
+        // down it is in half cells; the slots run left to right, top to bottom.
+        public const int Columns = 5, HalfRows = 6;
+        static readonly int[] cellX = { 1, 3, 0, 2, 4, 1, 3, 0, 2, 4, 1, 3 }, cellY = { 0, 0, 1, 1, 1, 2, 2, 3, 3, 3, 4, 4 };
+        public static int CellX(int slot) => cellX[slot];
+        public static int CellY(int slot) => cellY[slot];
+
+        // The filled slot next to `from` that way, or `from` if there is none. Up and down stay in the column. Left and right go to
+        // the next column, whose cells sit half a cell higher and lower: a push along the honeycomb keeps to one zigzag line.
+        public int CellStep(int from, int dx, int dy)
+        {
+            if (from < 0 || from >= Slots) return from;
+            int x = cellX[from], y = cellY[from];
+            int At(int cx, int cy) { for (int i = 0; i < Slots; i++) if (cellX[i] == cx && cellY[i] == cy && slots[i] != null) return i; return -1; }
+            if (dx == 0)
+            {
+                for (int cy = y + 2 * dy; dy != 0 && cy >= 0 && cy < HalfRows; cy += 2 * dy) { int i = At(x, cy); if (i >= 0) return i; }
+                return from;
+            }
+            int first = y % 2 == 0 ? y + 1 : y - 1;
+            int a = At(x + dx, first), b = At(x + dx, 2 * y - first);
+            if (a >= 0 || b >= 0) return a >= 0 ? a : b;
+            // (a gap there: the nearest one further on)
+            int best = from, score = int.MaxValue;
+            for (int i = 0; i < Slots; i++)
+            {
+                int ax = (cellX[i] - x) * dx, ay = Math.Abs(cellY[i] - y);
+                if (slots[i] == null || ax <= 0 || ax * 2 + ay * 3 >= score) continue;
+                score = ax * 2 + ay * 3; best = i;
+            }
+            return best;
+        }
 
         public sealed class Seat
         {
@@ -177,7 +210,7 @@ namespace BrawlCircuit.Sim
         {
             var s = seats[seat];
             if (s.ready) return Out.Blocked;
-            int to = FocusNav.GridStep(Filled, Cols, s.focus, dx, dy);
+            int to = CellStep(s.focus, Math.Sign(dx), dx != 0 ? 0 : Math.Sign(dy));
             if (to == s.focus) return Out.Blocked;
             s.focus = to;
             return Out.Moved;

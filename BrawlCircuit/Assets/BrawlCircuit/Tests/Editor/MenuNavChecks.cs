@@ -41,6 +41,32 @@ namespace BrawlCircuit.Tests
             if (flow.Move(0, 1, 0) != PickFlow.Out.Blocked || s.focus != 1) return "right from the last fighter should stay put";
             if (flow.Move(0, 0, 1) != PickFlow.Out.Blocked || s.focus != 1) return "down onto blank slots should stay put";
             if (flow.Confirm(0) != PickFlow.Out.Picked) return "A should pick";
+
+            // the whole honeycomb: every cell can be reached, and going back the other way always comes home
+            var all = new string[PickFlow.Slots];
+            for (int i = 0; i < all.Length; i++) all[i] = "f" + i;
+            var full = new PickFlow(all);
+            var seen = new HashSet<int> { 0 };
+            var open = new Queue<int>(seen);
+            while (open.Count > 0)
+            {
+                int at = open.Dequeue();
+                foreach (var (dx, dy) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+                {
+                    int to = full.CellStep(at, dx, dy);
+                    if (to == at) continue;
+                    if (dx != 0 && System.Math.Abs(PickFlow.CellX(to) - PickFlow.CellX(at)) != 1) return "left and right go to the next column";
+                    if (dy != 0 && full.CellStep(to, 0, -dy) != at) return "down then up should come back";
+                    if (seen.Add(to)) open.Enqueue(to);
+                }
+            }
+            if (seen.Count != PickFlow.Slots) return "every fighter should be reachable, not " + seen.Count;
+            // along the top line: across all five columns and back without slipping a line
+            int c = 2;
+            for (int i = 0; i < 4; i++) c = full.CellStep(c, 1, 0);
+            if (c != 4) return "right along the first line should end on its last cell";
+            for (int i = 0; i < 4; i++) c = full.CellStep(c, -1, 0);
+            if (c != 2) return "and left should come back";
             return null;
         }
 

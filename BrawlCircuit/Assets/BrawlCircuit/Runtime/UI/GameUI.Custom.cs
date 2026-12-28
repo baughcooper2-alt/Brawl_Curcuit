@@ -112,9 +112,9 @@ namespace BrawlCircuit
         {
             string id = hubSpots[from].id;
             if (IsNavId(id)) return to;
-            if (id.StartsWith("cf")) // (the roster's own columns of five first)
+            if (id.StartsWith("cf")) // (the roster's own columns first)
             {
-                int beside = hubSpots.FindIndex(s => s.id == "cf" + (int.Parse(id.Substring(2)) + 5 * dx));
+                int beside = hubSpots.FindIndex(s => s.id == "cf" + (int.Parse(id.Substring(2)) + CustPerColumn * dx));
                 return beside >= 0 || dx < 0 ? beside : hubSpots.FindIndex(s => s.id == "ctab" + custTab);
             }
             bool inColumn = to >= 0 && !IsNavId(hubSpots[to].id) && !hubSpots[to].id.StartsWith("cf")
@@ -123,28 +123,40 @@ namespace BrawlCircuit
             return dx > 0 ? -1 : hubSpots.FindIndex(s => s.id == "cf" + HubRoster().IndexOf(customId));
         }
 
-        // The roster down the left, in the character select's hexagons: gold round the one in the room, white round the focus.
+        // The roster down the left, in the character select's honeycomb, three columns of four: gold round the one in the room,
+        // white round the focus. Those two are drawn last, over their neighbours.
+        const int CustPerColumn = 4;
         void CustRoster(List<string> roster)
         {
-            const float w = 152, h = w * 166f / 192, u = w / 192;
+            const float w = 172, h = w * 166f / 192, u = w / 192;
+            Rect At(int i) => new Rect(48 + i / CustPerColumn * w * 0.75f, 190 + (i % CustPerColumn + i / CustPerColumn % 2 * 0.5f) * h, w, h);
             for (int i = 0; i < roster.Count; i++)
             {
-                string id = "cf" + i, who = roster[i];
-                var r = new Rect(56 + i / 5 * (w * 1.6f) + i % 2 * (w * 0.52f), 200 + i % 5 * (h + 14), w, h);
-                bool on = who == customId, press = HubItem(id, r);
-                float f = LFocusAmt(id);
-                var a = Grow(r, 30 * u); // (the pictures' room round the hexagon)
-                ScaledAbout(r.center, (1 + 0.07f * f) * HubSquish(id), () =>
-                {
-                    HTex(a, Kit("pick/hex-plate.png"), Color.white);
-                    if (on) { HTex(a, Kit("pick/hex-lit.png"), A(LAmber, 0.8f)); HTex(a, Kit("pick/hex-ring.png"), LAmber); }
-                    if (f > 0.01f) ScaledAbout(r.center, on ? 1.075f : 1, () => HTex(a, Kit("pick/hex-ring.png"), A(Color.white, f)));
-                    var art = Kit("pick/hex-" + KitId(who) + ".png");
-                    if (art != null) HTex(a, art, Color.white);
-                    else HTex(new Rect(r.x + r.width * 0.2f, r.y + r.height * 0.1f, r.width * 0.6f, r.height * 0.8f), HubPortrait(who), Color.white, ScaleMode.ScaleToFit);
-                });
-                if (press && !on) { customId = who; HubSfx("menu_select"); }
+                // (the middle of the hexagon takes the mouse: that much of each never overlaps another)
+                var r = At(i);
+                if (HubItem("cf" + i, new Rect(r.x + w * 0.125f, r.y, w * 0.75f, h)) && roster[i] != customId) { customId = roster[i]; HubSfx("menu_select"); }
             }
+            for (int pass = 0; pass < 2; pass++)
+                for (int i = 0; i < roster.Count; i++)
+                {
+                    string id = "cf" + i, who = roster[i];
+                    bool on = who == customId;
+                    float f = LFocusAmt(id);
+                    if ((on || HubOn(id)) != (pass == 1)) continue;
+                    var r = At(i);
+                    var a = Grow(r, 30 * u); // (the pictures' room round the hexagon)
+                    ScaledAbout(r.center, (1 + 0.07f * f) * HubSquish(id), () =>
+                    {
+                        HTex(a, Kit("pick/hex-plate.png"), Color.white);
+                        if (on) HTex(a, Kit("pick/hex-lit.png"), A(LAmber, 0.8f));
+                        var art = Kit("pick/hex-" + KitId(who) + ".png");
+                        if (art != null) HTex(a, art, Color.white);
+                        else HTex(new Rect(r.x + r.width * 0.2f, r.y + r.height * 0.1f, r.width * 0.6f, r.height * 0.8f), HubPortrait(who), Color.white, ScaleMode.ScaleToFit);
+                        HTex(a, Kit("pick/hex-frame.png"), Color.white);
+                        if (on) HTex(a, Kit("pick/hex-ring.png"), LAmber);
+                        if (f > 0.01f) ScaledAbout(r.center, on ? 1.1f : 1, () => HTex(a, Kit("pick/hex-ring.png"), A(Color.white, f)));
+                    });
+                }
         }
 
         // Whose room this is, under them.

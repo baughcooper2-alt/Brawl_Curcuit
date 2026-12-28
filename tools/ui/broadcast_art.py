@@ -483,10 +483,12 @@ def tile_art(name, size, cast, rise=34):
 
 # ---------------------------------------------------------------- the character select's hexagons
 
-HEX = (192, 166)
-HPAD = 30                            # room round it: a ring's glow, and a head standing over its top edge
-# how wide the fighter is drawn, its centre, and how far its foot sits under the hexagon's
-HEX_CAST = {'darwin': (212, 96, 6), 'koko': (206, 98, 2), 'echo': (190, 92, 12), 'kaiser': (160, 98, 8), 'grudge': (206, 94, 8), 'kroakus': (190, 94, 8), 'briggs': (206, 96, 8), 'finn': (206, 96, 8), 'scourge': (196, 96, 8), 'cairn': (232, 88, 26), 'maverick': (236, 92, 14), 'jackpot': (190, 96, 8)}
+HEX = (192, 166)                     # a regular hexagon: in the honeycomb every cell shares its whole edge with its neighbours
+HPAD = 30                            # room round it for a ring's glow
+FRAME = 9                            # how wide the steel frame is; the fighter stays inside it
+# the face on ui/kit/portraits/<id>.png (fractions): its centre, and how much of the picture's width the hexagon shows
+HEX_CAST = {'darwin': (.46, .47, .66), 'koko': (.50, .52, .64), 'kaiser': (.56, .47, .72), 'grudge': (.52, .47, .64), 'echo': (.58, .60, .78), 'kroakus': (.56, .35, .54),
+            'briggs': (.57, .46, .60), 'finn': (.54, .43, .80), 'scourge': (.52, .47, .70), 'cairn': (.60, .60, .64), 'maverick': (.55, .58, .68), 'jackpot': (.62, .35, .72)}
 
 
 def hexagon(inset=0):
@@ -504,23 +506,28 @@ def hexagons():
             d.polygon(up([(w * x0 + 44, 0), (w * (x0 + wd) + 44, 0), (w * (x0 + wd) - 40, h), (w * x0 - 40, h)], HPAD), fill=c)
         paste(im, sl, m)
     im = blank(); m = mask(im.size, hexagon(), HPAD)
-    paste(im, gradient(im.size, (22, 62, 112), (5, 17, 37), 1), m); slashes(im, m, (60, 160, 235, 58))
-    stroke(im, hexagon(1), (40, 178, 216), 2, pad=HPAD); save(im, 'hex-plate', PICK)
+    paste(im, gradient(im.size, (34, 92, 158), (6, 22, 50), 1), m); slashes(im, m, (90, 190, 250, 66)); save(im, 'hex-plate', PICK)
     # lit: white, tinted live in the player's colour
     im = blank()
     paste(im, gradient(im.size, (255, 255, 255), (120, 120, 120), 1), m); slashes(im, m, (255, 255, 255, 120)); save(im, 'hex-lit', PICK)
-    im = blank(); stroke(im, hexagon(-1), (255, 255, 255), 5.5, pad=HPAD, glow=5); save(im, 'hex-ring', PICK)
-    im = blank(); paste(im, gradient(im.size, (12, 30, 56), (6, 17, 34), .72), m); stroke(im, hexagon(1), (62, 98, 138, 190), 1.6, pad=HPAD); save(im, 'hex-empty', PICK)
-    for who, (wd, cx, dy) in HEX_CAST.items():
+    # the frame, over the fighter: a dark seam where two cells meet, bevelled steel, and a cyan line round the opening
+    im = blank(); band = ImageChops.subtract(m, mask(im.size, hexagon(FRAME), HPAD))
+    paste(im, gradient(im.size, (196, 214, 232), (74, 96, 124), 1), band)
+    lit = blank(); d = ImageDraw.Draw(lit); o, n = up(hexagon(), HPAD), up(hexagon(FRAME), HPAD)
+    for k, c in enumerate(((255, 255, 255, 90), (255, 255, 255, 20), (0, 8, 24, 90), (0, 8, 24, 120), (0, 8, 24, 60), (255, 255, 255, 60))):
+        d.polygon([o[k], o[(k + 1) % 6], n[(k + 1) % 6], n[k]], fill=c)
+    paste(im, lit, band)
+    stroke(im, hexagon(.9), (5, 15, 34), 1.8, pad=HPAD); stroke(im, hexagon(FRAME), (5, 15, 34), 3.4, pad=HPAD); stroke(im, hexagon(FRAME - .4), (52, 206, 240), 1.3, pad=HPAD)
+    save(im, 'hex-frame', PICK)
+    im = blank(); stroke(im, hexagon(FRAME / 2), (255, 255, 255), FRAME, pad=HPAD, glow=5); save(im, 'hex-ring', PICK)
+    im = blank(); paste(im, gradient(im.size, (12, 30, 56), (6, 17, 34), .8), m); save(im, 'hex-empty', PICK)
+    for who, (cx, cy, span) in HEX_CAST.items():
         src = Image.open(os.path.join(KIT, 'portraits', who + '.png')).convert('RGBA')
-        src = src.crop(src.getbbox()); ht = wd * src.height / src.width
-        src = src.resize((int(wd * Q), int(ht * Q)), Image.LANCZOS)
-        im = blank()
-        x, y = int((cx - wd / 2 + HPAD) * Q), int((h - ht + dy + HPAD) * Q)
-        im.alpha_composite(src, (max(0, x), max(0, y)), (max(0, -x), max(0, -y)))
-        # held by the hexagon's lower half, free over its upper one
-        keep = ImageChops.lighter(mask(im.size, hexagon(3), HPAD), mask(im.size, [(14, -HPAD), (w - 14, -HPAD), (w - 4, h / 2), (4, h / 2)], HPAD))
-        im.putalpha(ImageChops.multiply(im.getchannel('A'), keep)); save(im, 'hex-' + who, PICK)
+        k = span * src.width / w                           # the portrait's pixels to one of the hexagon's units
+        x, y = cx * src.width - k * (w / 2 + HPAD), cy * src.height - k * (h / 2 + HPAD)
+        size = blank().size
+        im = src.transform(size, Image.EXTENT, (x, y, x + k * (w + 2 * HPAD), y + k * (h + 2 * HPAD)), Image.BICUBIC)
+        im.putalpha(ImageChops.multiply(im.getchannel('A'), mask(size, hexagon(FRAME / 2), HPAD))); save(im, 'hex-' + who, PICK)
 
 
 # ---------------------------------------------------------------- the VS screen: one player's panel, grey, tinted live in their colour and leant by the game

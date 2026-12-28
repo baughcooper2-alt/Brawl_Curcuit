@@ -1,8 +1,8 @@
 // =============================================================================
 // GameUI.PickLook.cs - how the CHARACTER SELECT looks, in the match broadcast's language (what its buttons do is in
 // GameUI.HubSelect.cs):
-//   the roster    big hexagons in a honeycomb, each fighter's head standing out of its frame; the one a player is on lights up
-//                 in that player's colour with their tag on its foot (two on one: a ring outside a ring). Art: ui/kit/pick.
+//   the roster    one honeycomb of steel-framed hexagons, edge to edge, a fighter's face filling each; the one a player is on
+//                 lights up in that player's colour with their tag on its foot (two on one: a ring outside a ring). Art: ui/kit/pick.
 //   the fighters  live in 3D, each over their player's card
 //   the cards     the fighter's stripe, the player's block, the name (wiping in as it changes) and what that player does next
 //   a computer    its level as nine bars, and REMOVE with three or four players
@@ -20,25 +20,19 @@ namespace BrawlCircuit
         const float CardLean = 0.3f;
         readonly float[] pickReadyAt2 = { -10, -10, -10, -10 };
 
-        // Rows of the roster on show: those with a fighter in them, and never fewer than two.
-        int PickRows
-        {
-            get
-            {
-                int last = 0;
-                for (int i = 0; i < PickFlow.Slots; i++) if (pick.slots[i] != null) last = i;
-                return Mathf.Max(2, last / PickFlow.Cols + 1);
-            }
-        }
-
-        // Rows of four, every other one shifted half a hexagon (the grid's steps stay PickFlow's four columns).
+        // Where slot `i` is in the honeycomb (PickFlow's cells): neighbours share a whole edge.
         Rect TileRect(int i)
         {
-            bool full = PickRows > 2; // (all twelve places taken: smaller, to keep clear of the fighters)
-            float w = PickSolo ? full ? 158 : 184 : full ? 138 : PickMany ? 164 : 174, h = w * 166f / 192, step = w + 8;
-            int col = i % PickFlow.Cols, row = i / PickFlow.Cols;
-            float x = PickSolo ? 60 : 960 - (PickFlow.Cols + 0.5f) * step / 2, y = PickSolo ? 200 : 210;
-            return new Rect(x + (col + row % 2 * 0.5f) * step, y + row * (h + 14), w, h);
+            float w = PickSolo ? 168 : 160, h = w * 166f / 192;
+            float x = PickSolo ? 80 : 960 - w * 2, y = PickSolo ? 190 : 206;
+            return new Rect(x + PickFlow.CellX(i) * w * 0.75f, y + PickFlow.CellY(i) * h / 2, w, h);
+        }
+
+        // Inside the hexagon itself: the corners of its box belong to its neighbours.
+        static bool InHex(Rect r, Vector2 p)
+        {
+            float dx = Mathf.Abs(p.x - r.center.x) / (r.width / 2), dy = Mathf.Abs(p.y - r.center.y) / (r.height / 2);
+            return dy <= 1 && dx + dy / 2 <= 1;
         }
 
         // Each player's card along the bottom. Solo: P1's under their fighter, the computer's under its own.
@@ -89,7 +83,7 @@ namespace BrawlCircuit
             var m0 = GUI.matrix;
             // (those a player is on last, over their neighbours)
             for (int pass = 0; pass < 2 && rosterA > 0.01f; pass++)
-                for (int i = 0; i < PickRows * PickFlow.Cols; i++)
+                for (int i = 0; i < PickFlow.Slots; i++)
                 {
                     if (PickOn(i) != (pass == 1)) continue;
                     float a = rosterA * (LCalm ? 1 : EaseOutCubic(Mathf.Clamp01((Time.unscaledTime - hubGoT - i * LRosterStagger) / 0.25f)));
@@ -101,7 +95,7 @@ namespace BrawlCircuit
             if (solo && rosterA > 0.01f)
             {
                 GUI.color = new Color(c0.r, c0.g, c0.b, c0.a * rosterA);
-                DrawFighterStats(PickShown(pick.Active(0)), new Rect(60, PickRows > 2 ? 660 : 586, 780, 170));
+                DrawFighterStats(PickShown(pick.Active(0)), new Rect(60, 660, 780, 170));
             }
             GUI.color = c0;
 
@@ -110,7 +104,7 @@ namespace BrawlCircuit
             {
                 int at = pick.Active(0);
                 string wait = at > 0 && !pick.seats[at].ready ? "P1: PICK " + SeatName(at) + "'S FIGHTER" : "WAITING FOR PLAYERS";
-                var strip = PickMany ? new Rect(710, PickRows > 2 ? 660 : 570, 500, 58) : new Rect(720, PickRows > 2 ? 680 : 600, 480, 58);
+                var strip = PickMany ? new Rect(710, 660, 500, 58) : new Rect(720, 680, 480, 58);
                 Slant(Grow(strip, 2), CardLean, A(LCyan, 0.7f));
                 Slant(strip, CardLean, Hex("#081A33"));
                 FitText(new Rect(strip.x + 24, strip.y, strip.width - 48, strip.height), wait, 36, Color.white, TextAnchor.MiddleCenter);
@@ -121,7 +115,7 @@ namespace BrawlCircuit
             for (int s = 0; s < pick.Count; s++)
             {
                 var sp = SeatPanel(s);
-                if (solo && s == 0) DrawTagPlate(0, new Rect(60, PickRows > 2 ? 860 : 790, 380, 50));
+                if (solo && s == 0) DrawTagPlate(0, new Rect(60, 860, 380, 50));
                 else DrawTagPlate(s, new Rect(sp.x + 26, sp.y - 60, 340, 48));
                 if (!pick.seats[s].cpu) continue;
                 if (PickMany) DrawRemove(s, new Rect(sp.x + 26, sp.y - 60, 166, 48));
@@ -192,10 +186,11 @@ namespace BrawlCircuit
             if (id == null)
             {
                 HTex(Art(r), Kit("pick/hex-empty.png"), Color.white);
+                HTex(Art(r), Kit("pick/hex-frame.png"), new Color(0.62f, 0.66f, 0.74f, 1));
                 HTex(new Rect(r.center.x - 18, r.center.y - 18, 36, 36), Bc("Icons/lock.png"), A(HMuted, 0.55f), ScaleMode.ScaleToFit);
                 return;
             }
-            bool hover = hubMouse && r.Contains(e.mousePosition);
+            bool hover = hubMouse && InHex(r, e.mousePosition);
             if (e.type == EventType.Repaint && hover)
             {
                 pickHover = i;
@@ -214,28 +209,22 @@ namespace BrawlCircuit
             ScaledAbout(r.center, (1 + 0.07f * f) * dip, () =>
             {
                 HTex(Art(r), Kit("pick/hex-plate.png"), Color.white);
-                if (first >= 0)
-                {
-                    HTex(Art(r), Kit("pick/hex-lit.png"), A(SeatColor(first), 0.8f * f));
-                    float beat = choosing && !LCalm ? 0.82f + 0.18f * Mathf.Sin(Time.unscaledTime * 6) : 1;
-                    int ring = 0;
-                    for (int s = pick.Count - 1; s >= 0; s--)
-                        if (SeatOn(s, i))
-                        {
-                            int k = n - 1 - ring++; // (the first player's innermost)
-                            var rc = A(Color.Lerp(SeatColor(s), Color.white, 0.12f), beat * f);
-                            ScaledAbout(r.center, 1 + 0.075f * k, () => HTex(Art(r), Kit("pick/hex-ring.png"), rc));
-                        }
-                }
+                if (first >= 0) HTex(Art(r), Kit("pick/hex-lit.png"), A(SeatColor(first), 0.8f * f));
                 var art = Kit("pick/hex-" + KitId(id) + ".png");
-                if (art != null)
-                {
-                    float k = 1 + 0.05f * f; // (the fighter leans in; their foot stays on the hexagon's)
-                    var a = Art(r);
-                    HTex(new Rect(a.center.x - a.width * k / 2, r.yMax - (r.yMax - a.y) * k, a.width * k, a.height * k), art, Color.white);
-                }
+                if (art != null) HTex(Art(r), art, Color.white);
                 else if (HubPortrait(id) is Texture2D pic)
                     HTex(new Rect(r.x + r.width * 0.2f, r.y + r.height * 0.1f, r.width * 0.6f, r.height * 0.8f), pic, Color.white, ScaleMode.ScaleToFit);
+                HTex(Art(r), Kit("pick/hex-frame.png"), Color.white);
+                if (first < 0) return;
+                float beat = choosing && !LCalm ? 0.82f + 0.18f * Mathf.Sin(Time.unscaledTime * 6) : 1;
+                int ring = 0;
+                for (int s = pick.Count - 1; s >= 0; s--)
+                    if (SeatOn(s, i))
+                    {
+                        int k = n - 1 - ring++; // (the first player's innermost)
+                        var rc = A(Color.Lerp(SeatColor(s), Color.white, 0.12f), beat * f);
+                        ScaledAbout(r.center, 1 + 0.1f * k, () => HTex(Art(r), Kit("pick/hex-ring.png"), rc));
+                    }
             });
             // who: their tags across its foot, a check once they've readied
             const float tw = 62, th = 30;

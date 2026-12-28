@@ -365,7 +365,8 @@ namespace BrawlCircuit.Audio
             if (bank.ContainsKey(body))
             {
                 Play(body, MoveVolume * 0.95f, 1, 0, 0);
-                Play("move/step_" + Floor, MoveVolume * (running ? 0.4f : 0.3f), 1.15f - 0.3f * h, 0, 0);
+                float big = running ? 0 : Mathf.InverseLerp(0.3f, 0.75f, h); // (a big body walking: the floor sounds lower and softer too)
+                Play("move/step_" + Floor, MoveVolume * (running ? 0.4f : 0.3f - 0.07f * big), (1.15f - 0.3f * h) * (1 - 0.24f * big), 0, 0);
                 return;
             }
             string own = charId + "/step"; // (Briggs's boots)

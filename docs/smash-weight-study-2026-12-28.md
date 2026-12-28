@@ -61,6 +61,9 @@ No rule, speed, hitbox or animation clip was changed.
 - **Bigger runs.** Briggs (deeper lean, more bob, crate rocks, claws haul), Cairn (longer reach, bigger arm swing), Darwin (deeper tuck, longer
   flight). Speeds, hitboxes and cycle lengths are the same. Feet stay planted (0 to 2% of the run at 60 fps).
 - **Darwin's hands** have their own sound, `step/darwin_hand_1` to `_4`, and a little dust. The second fist of a pair is quieter.
+- **Lower walking steps** for bigger fighters, asked for by the owner. Mixed with the stone floor: Darwin 174 to 120 Hz, Briggs 140 to 103,
+  Scourge 186 to 121, Cairn 130 to 94, Kaiser 197 to 154, Grudge 185 to 142, Finn 323 to 192. Koko, Kroakus and Echo are unchanged. Runs
+  and turns are unchanged.
 - Seen before this too: Echo's back foot keeps lifting while he stands still after a stop. Not fixed.
 
 ## Next, if wanted

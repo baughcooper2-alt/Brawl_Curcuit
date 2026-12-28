@@ -93,6 +93,18 @@ WHO = {"darwin": (darwin, .36, .6), "briggs": (own("briggs"), .38, .62), "cairn"
        "kroakus": (kroakus, .27, .42), "echo": (echo, .24, .38)}
 
 
+# How far a walk is brought down in tone, and where its top is rolled off (the owner, 2026-12-28: "the sfx for walking should have a
+# lower tone", "for bigger characters atleast"). The four biggest go down most, the middle ones half as much, Koko, Kroakus and Echo stay
+# light. Briggs and Cairn start low: much further and a small speaker would lose them.
+LOWER = {"darwin": (.76, 700), "scourge": (.76, 700), "briggs": (.82, 700), "cairn": (.94, 600), "grudge": (.86, 1000), "kaiser": (.86, 1000),
+         "finn": (.86, 1100)}
+
+
+def lower(x, k, top):
+    n = int(len(x) / k); x = np.interp(np.arange(n) * k, np.arange(len(x)), x)
+    f = np.fft.rfftfreq(n, 1 / SR); return np.fft.irfft(np.fft.rfft(x) / np.sqrt(1 + (f / top) ** 2), n)
+
+
 def main():
     for who, (fn, walk, run) in WHO.items():
         if len(sys.argv) > 1 and who not in sys.argv[1:]: continue
@@ -102,6 +114,7 @@ def main():
                 r = np.random.default_rng(sum(map(ord, who + what)) * 37 + i)
                 t = times(0.5 if what == "turn" else 0.36)
                 x = np.asarray(fn(t, r, k, i) if fn.__name__ == "make" else (knuckles if what == "hand" else fn)(t, r, k), float)
+                if what == "walk" and who in LOWER: x = lower(x, *LOWER[who])
                 x = x / np.max(np.abs(x))
                 if what == "turn": x = x + 0.4 * scrape(r, t, 350, 2200, 0.09, 0.045)
                 x -= np.mean(x); n = int(0.06 * SR); x[-n:] *= np.cos(np.linspace(0, np.pi / 2, n)) ** 2

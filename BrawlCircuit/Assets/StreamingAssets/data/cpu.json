@@ -69,5 +69,14 @@
     "super1": { "min": 8, "max": 196, "at": 27, "per": 0.43, "dmg": 36, "kb": 149, "air": 1 },
     "super2": { "min": 8, "max": 60, "at": 19, "per": 1.21, "dmg": 21, "kb": 119, "air": 1 },
     "breaker": { "min": 4, "max": 44, "at": 16, "dmg": 40 }
+  },
+  "scourge": {
+    "nspecial": { "min": 8, "max": 60, "at": 19, "per": 0.25, "dmg": 18, "kb": 145 },
+    "sspecial": { "min": 8, "max": 76, "at": 23, "per": 0.43, "dmg": 15, "kb": 121, "air": 1 },
+    "uspecial": { "min": 8, "max": 12, "at": 11, "per": 6.5, "dmg": 11, "kb": 76, "air": 1 },
+    "dspecial": { "min": 8, "max": 16, "at": 17, "per": 0, "dmg": 19, "kb": 122 },
+    "super1": { "min": 8, "max": 24, "at": 13, "per": 0, "dmg": 18, "kb": 159 },
+    "super2": { "min": 8, "max": 24, "at": 14, "dmg": 13, "kb": 120 },
+    "breaker": { "min": 8, "max": 300, "at": 30, "dmg": 40 }
   }
 }

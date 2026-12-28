@@ -282,6 +282,7 @@ namespace BrawlCircuit.Sim
             double slide, int stuck, int wait, double drift, bool full)
         {
             var m = def.Move(Actions.Gear(me, name));
+            if (m != null && m.hitboxes.Count == 0) m = Thrown(def, m);
             if (m == null || m.hitboxes.Count == 0) return;
             int t = Touches(m, start + wait, face, ax, ay, slide, foe, out var hb);
             if (t < 0) return;
@@ -291,6 +292,34 @@ namespace BrawlCircuit.Sim
                 score = Worth(w, me, opp, s, foe, name, dmg, kb, hb.angle, t, start + wait + m.total, face, hb.isGrab, stuck),
                 name = name, wait = wait, lands = true, drift = drift, full = full,
             });
+        }
+
+        // An attack that hits only with what it throws (Scourge's anchor up and down airs, Kaiser's flashbang, Briggs' dynamite),
+        // as boxes along the way that thing flies: judged like any other blow.
+        static readonly System.Runtime.CompilerServices.ConditionalWeakTable<MoveDef, MoveDef> thrown = new System.Runtime.CompilerServices.ConditionalWeakTable<MoveDef, MoveDef>();
+        static MoveDef Thrown(CharacterDef def, MoveDef m)
+        {
+            if (thrown.TryGetValue(m, out var made)) return made;
+            made = new MoveDef { total = m.total };
+            foreach (var e in m.events)
+            {
+                if (e.t != "proj" || e.id == null || !def.projectiles.TryGetValue(e.id, out var p)) continue;
+                int side = e.flip ? -1 : 1, life = Math.Min(p.life, 24);
+                void Box(HitboxDef hit, int at)
+                {
+                    if (hit == null || hit.dmg <= 0) return;
+                    var b = hit.Scaled(1);
+                    b.start = e.f + at; b.end = b.start + 1; b.group = 0;
+                    b.x = (e.x ?? 0) + side * p.speed * at;
+                    b.y = (e.y ?? 0) + p.vy * at - 0.5 * p.gravity * at * at;
+                    b.r = Math.Max(hit.r, p.r);
+                    made.hitboxes.Add(b);
+                }
+                for (int at = 0; at < life; at += 2) Box(p.hitbox, at);
+                if (p.fuse && p.burst != null && def.projectiles.TryGetValue(p.burst, out var blast)) Box(blast.hitbox, life);
+            }
+            thrown.Add(m, made);
+            return made;
         }
 
         readonly double[] standX = new double[Ahead + 1], standY = new double[Ahead + 1];

@@ -25,7 +25,7 @@ def look(key, ki, pitch, yaw, fill, fi, amb, rim, fog, near, far, amount, glow, 
 PLACES = {
     'canopy': dict(
         name='Canopy Outpost', text='A research camp high in the jungle: tree houses, rope bridges and a waterfall, with the whole crew out on the decks to watch.',
-        tint=[0.8, 0.8, 0.86], floorTint=[0.66, 0.74, 0.90], mist='#6f9c86', haze=[420, 1700, .16], sway={'amp': 5, 'y': [-210, 140], 'grass': 2}, gusts=.6,
+        tint=[0.8, 0.8, 0.86], floorTint=[0.54, 0.68, 0.90], mist='#6f9c86', haze=[420, 1700, .16], sway={'amp': 5, 'y': [-210, 140], 'grass': 2}, gusts=.6,
         petals={'rate': 2.2, 'color': '#8fc85a', 'from': [-420, 420, 150, 330, 60, 420]}, birds={'z': 1300, 'y': [150, 330], 'every': [8, 18]},
         scroll=[{'prefix': 'falls', 'uv': [0, .42]}], movers=[{'node': 'Dish', 'pivot': at(6.15, 8.6, 0), 'swing': [0, 34, 0], 'period': 16}],
         lights=[{'prefix': 'glow_leafy', 'mode': 'pulse', 'dim': .55, 'speed': 1.4}],
@@ -63,7 +63,7 @@ PLACES = {
         look=look('#ffe6d2', .96, 50, -22, '#5affd0', .22, ('#6a90ba', '#54749a', '#3a5070'), '#7affd8', '#5c8cb4', 460, 1550, .38, '#6affd0', .55, '#0c2050', None, .35)),
     'tidebreak': dict(
         name='Tidebreak Harbor', text='The fleet is in ahead of the storm: people on the quay steps, the boats, the market balconies, and the crane still landing the catch.',
-        tint=[0.88, 0.88, 0.9], floorTint=[0.68, 0.76, 0.92], mist='#4c7480', haze=[420, 1800, .14], sway={'amp': 3, 'y': [-210, 100], 'grass': 2}, gusts=.9,
+        tint=[0.88, 0.88, 0.9], floorTint=[0.56, 0.70, 0.92], mist='#4c7480', haze=[420, 1800, .14], sway={'amp': 3, 'y': [-210, 100], 'grass': 2}, gusts=.9,
         petals={'rain': True, 'rate': 42, 'color': '#d4e4ec', 'from': [-440, 440, 330, 430, -40, 440]}, birds={'z': 1200, 'y': [130, 300], 'every': [7, 15]},
         scroll=[{'prefix': 'water', 'uv': [.006, .010]}],
         movers=[{'node': 'Crane', 'pivot': at(2.75, 7.9, .45), 'swing': [0, 15, 0], 'period': 15}]

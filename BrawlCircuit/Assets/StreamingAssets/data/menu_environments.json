@@ -154,6 +154,7 @@
       "fidget": "tauntSide",
       "ready": "tauntUp",
       "emote": "tauntDown"
-    }
+    },
+    "jackpot": {"environment": "circuit", "entrance": "tauntUp", "fidget": "tauntSide", "ready": "tauntLeft", "emote": "tauntDown"}
   }
 }

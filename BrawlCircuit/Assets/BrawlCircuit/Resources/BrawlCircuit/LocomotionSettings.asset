@@ -116,6 +116,23 @@ MonoBehaviour:
     stepShake: 0.14
     landShake: 0.5
     runRumble: 0
+  - id: "jackpot"
+    stepHeight: 0.08
+    footLock: 1
+    footIk: 1
+    strideLength: 1.55
+    walkStride: 1.2
+    strideFrames: {x: 8, y: 120}
+    lean: 1.0
+    landCompression: 0.045
+    stepCompression: 0.02
+    runCrouch: 0.02
+    brakeCompression: 0.04
+    settleFrames: 8
+    stepDust: 1
+    stepShake: 0
+    landShake: 0
+    runRumble: 0
   - id: "kaiser"
     stepHeight: 0.08
     footLock: 1

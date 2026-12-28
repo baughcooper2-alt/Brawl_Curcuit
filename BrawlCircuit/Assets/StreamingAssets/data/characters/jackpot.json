@@ -1,0 +1,6854 @@
+{
+ "id": "jackpot",
+ "name": "Jackpot",
+ "description": "A raccoon in a stolen top hat. Fights with cards, dice and whatever the slot machine pays.",
+ "weight": 87,
+ "walkSpeed": 0.74,
+ "walkAccel": 0.1,
+ "initialDash": 2.02,
+ "dashFrames": 11,
+ "runSpeed": 1.88,
+ "runAccel": 0.11,
+ "traction": 0.105,
+ "ground": {
+  "brake": 2.0,
+  "dashRise": 2,
+  "runTurn": 6
+ },
+ "airSpeed": 1.16,
+ "airAccelBase": 0.013,
+ "airAccelAdd": 0.058,
+ "airFriction": 0.012,
+ "gravity": 0.093,
+ "maxFall": 1.6,
+ "fastFall": 2.58,
+ "fullHop": 2.4,
+ "shortHop": 1.5,
+ "doubleJump": 2.3,
+ "doubleJumps": 1,
+ "jumpHSpeed": 0.96,
+ "jumpMomentum": 0.78,
+ "height": 20.0,
+ "ecb": {
+  "w": 7.0,
+  "h": 15.0
+ },
+ "hurtboxes": [
+  {
+   "x1": 0,
+   "y1": 3.4,
+   "x2": 0,
+   "y2": 9.6,
+   "r": 3.5
+  },
+  {
+   "x1": 0.4,
+   "y1": 11.0,
+   "x2": 0.8,
+   "y2": 15.4,
+   "r": 4.2
+  }
+ ],
+ "ledgeHang": {
+  "x": 5.2,
+  "y": 17.6
+ },
+ "shieldY": 9.4,
+ "shieldR": 12.4,
+ "crawlSpeed": 0.4,
+ "crawlLow": 0.62,
+ "model": {
+  "profile": "jackpot",
+  "color": 2062918,
+  "accent": 16765770,
+  "scale": 1
+ },
+ "jackpot": {
+  "dice": {
+   "shot": "die",
+   "boom": "diceBoom",
+   "card": "looseCard",
+   "big": "bigDie",
+   "roll": 48,
+   "fizz": 16,
+   "pop": 10,
+   "fuse": 22,
+   "apart": 0.62
+  },
+  "deck": {
+   "card": "dealtCard",
+   "joker": "joker",
+   "low": 0.8,
+   "high": 1.35
+  },
+  "slot": {
+   "move": "dspecial",
+   "win": "slotWin",
+   "lose": "slotLose",
+   "pull": 18,
+   "stop": 62,
+   "hits": 5
+  },
+  "umbrella": {
+   "frames": 120,
+   "fall": 0.26,
+   "drift": 1.0
+  },
+  "barrage": {
+   "move": "super1",
+   "shot": "deckCard",
+   "end": "deckLast",
+   "from": 30,
+   "count": 52,
+   "last": 4,
+   "ring": 15.0,
+   "spread": 16
+  },
+  "wheel": {
+   "move": "super2",
+   "from": 16,
+   "to": 84,
+   "reach": 48,
+   "high": 30,
+   "pull": 0.85
+  },
+  "junkShots": [
+   "gust",
+   "gustUp",
+   "lidFly",
+   "lidBig",
+   "lidUp",
+   "lidDown",
+   "lidRoll"
+  ]
+ },
+ "gearMoves": {
+  "jab1": [
+   [
+    "junk:1",
+    "jab1J1"
+   ],
+   [
+    "junk:2",
+    "jab1J2"
+   ],
+   [
+    "junk:3",
+    "jab1J3"
+   ]
+  ],
+  "dashAttack": [
+   [
+    "junk:1",
+    "dashAttackJ1"
+   ],
+   [
+    "junk:2",
+    "dashAttackJ2"
+   ],
+   [
+    "junk:3",
+    "dashAttackJ3"
+   ]
+  ],
+  "ftilt": [
+   [
+    "junk:1",
+    "ftiltJ1"
+   ],
+   [
+    "junk:2",
+    "ftiltJ2"
+   ],
+   [
+    "junk:3",
+    "ftiltJ3"
+   ]
+  ],
+  "utilt": [
+   [
+    "junk:1",
+    "utiltJ1"
+   ],
+   [
+    "junk:2",
+    "utiltJ2"
+   ],
+   [
+    "junk:3",
+    "utiltJ3"
+   ]
+  ],
+  "dtilt": [
+   [
+    "junk:1",
+    "dtiltJ1"
+   ],
+   [
+    "junk:2",
+    "dtiltJ2"
+   ],
+   [
+    "junk:3",
+    "dtiltJ3"
+   ]
+  ],
+  "fsmash": [
+   [
+    "junk:1",
+    "fsmashJ1"
+   ],
+   [
+    "junk:2",
+    "fsmashJ2"
+   ],
+   [
+    "junk:3",
+    "fsmashJ3"
+   ]
+  ],
+  "usmash": [
+   [
+    "junk:1",
+    "usmashJ1"
+   ],
+   [
+    "junk:2",
+    "usmashJ2"
+   ],
+   [
+    "junk:3",
+    "usmashJ3"
+   ]
+  ],
+  "dsmash": [
+   [
+    "junk:1",
+    "dsmashJ1"
+   ],
+   [
+    "junk:2",
+    "dsmashJ2"
+   ],
+   [
+    "junk:3",
+    "dsmashJ3"
+   ]
+  ],
+  "nair": [
+   [
+    "junk:1",
+    "nairJ1"
+   ],
+   [
+    "junk:2",
+    "nairJ2"
+   ],
+   [
+    "junk:3",
+    "nairJ3"
+   ]
+  ],
+  "fair": [
+   [
+    "junk:1",
+    "fairJ1"
+   ],
+   [
+    "junk:2",
+    "fairJ2"
+   ],
+   [
+    "junk:3",
+    "fairJ3"
+   ]
+  ],
+  "bair": [
+   [
+    "junk:1",
+    "bairJ1"
+   ],
+   [
+    "junk:2",
+    "bairJ2"
+   ],
+   [
+    "junk:3",
+    "bairJ3"
+   ]
+  ],
+  "uair": [
+   [
+    "junk:1",
+    "uairJ1"
+   ],
+   [
+    "junk:2",
+    "uairJ2"
+   ],
+   [
+    "junk:3",
+    "uairJ3"
+   ]
+  ],
+  "dair": [
+   [
+    "junk:1",
+    "dairJ1"
+   ],
+   [
+    "junk:2",
+    "dairJ2"
+   ],
+   [
+    "junk:3",
+    "dairJ3"
+   ]
+  ],
+  "jab2J1": [
+   [
+    "junk:0",
+    "jab2"
+   ]
+  ],
+  "jab2J2": [
+   [
+    "junk:0",
+    "jab2"
+   ]
+  ],
+  "jab2J3": [
+   [
+    "junk:0",
+    "jab2"
+   ]
+  ],
+  "jab3J1": [
+   [
+    "junk:0",
+    "jab3"
+   ]
+  ],
+  "jab3J2": [
+   [
+    "junk:0",
+    "jab3"
+   ]
+  ],
+  "jab3J3": [
+   [
+    "junk:0",
+    "jab3"
+   ]
+  ]
+ },
+ "breaker": {
+  "name": "JACKPOT",
+  "pose": {
+   "move": "tauntLeft",
+   "from": 56,
+   "to": 84
+  },
+  "move": "breaker",
+  "reach": 52,
+  "scene": "jackpot_casino",
+  "sceneFrames": 480,
+  "sceneHits": [
+   {
+    "f": 84,
+    "dmg": 2
+   },
+   {
+    "f": 176,
+    "dmg": 2
+   },
+   {
+    "f": 300,
+    "dmg": 2
+   },
+   {
+    "f": 372,
+    "dmg": 5
+   },
+   {
+    "f": 384,
+    "dmg": 4
+   },
+   {
+    "f": 398,
+    "dmg": 4
+   }
+  ]
+ },
+ "supers": {
+  "super1": "super1",
+  "super2": "super2",
+  "names": [
+   "52 PICKUP",
+   "HIGH ROLLER",
+   "JACKPOT"
+  ]
+ },
+ "projectiles": {
+  "die": {
+   "life": 150,
+   "gravity": 0.13,
+   "color": 16765770,
+   "speed": 1.55,
+   "vy": 1.15,
+   "r": 2.2,
+   "visual": "jackpot_die",
+   "sits": true,
+   "rolls": true,
+   "friction": 0.045,
+   "pierce": true,
+   "hitFrames": 46,
+   "reflect": false,
+   "hitbox": {
+    "id": 0,
+    "start": 0,
+    "end": 0,
+    "x": 0,
+    "y": 0,
+    "r": 3.4,
+    "dmg": 2.5,
+    "angle": 70,
+    "bkb": 0,
+    "kbg": 0,
+    "fkb": 22,
+    "hitlag": 0.4,
+    "sdi": 1,
+    "shieldDmg": 0,
+    "group": 0,
+    "rehit": 0,
+    "type": "hit"
+   }
+  },
+  "diceBoom": {
+   "life": 5,
+   "gravity": 0,
+   "color": 16765770,
+   "speed": 0,
+   "r": 12.5,
+   "visual": "none",
+   "pierce": true,
+   "reflect": false,
+   "hitbox": {
+    "id": 0,
+    "start": 0,
+    "end": 0,
+    "x": 0,
+    "y": 0,
+    "r": 12.5,
+    "dmg": 9.5,
+    "angle": 62,
+    "bkb": 56,
+    "kbg": 66,
+    "fkb": 0,
+    "hitlag": 1.2,
+    "sdi": 1,
+    "shieldDmg": 0,
+    "group": 0,
+    "rehit": 0,
+    "type": "explosion"
+   },
+   "explode": 12.5,
+   "spawnY": 3
+  },
+  "looseCard": {
+   "life": 100,
+   "gravity": 0,
+   "color": 16765770,
+   "speed": 1.25,
+   "vy": 0.25,
+   "r": 2.4,
+   "visual": "jackpot_card",
+   "homing": 2.6,
+   "burst": "cardPop",
+   "fuse": true,
+   "hitbox": {
+    "id": 0,
+    "start": 0,
+    "end": 0,
+    "x": 0,
+    "y": 0,
+    "r": 3.0,
+    "dmg": 1,
+    "angle": 70,
+    "bkb": 0,
+    "kbg": 0,
+    "fkb": 8,
+    "hitlag": 0.3,
+    "sdi": 1,
+    "shieldDmg": 0,
+    "group": 0,
+    "rehit": 0,
+    "type": "slash"
+   }
+  },
+  "cardPop": {
+   "life": 5,
+   "gravity": 0,
+   "color": 16765770,
+   "speed": 0,
+   "r": 8.5,
+   "visual": "none",
+   "pierce": true,
+   "reflect": false,
+   "hitbox": {
+    "id": 0,
+    "start": 0,
+    "end": 0,
+    "x": 0,
+    "y": 0,
+    "r": 8.5,
+    "dmg": 7,
+    "angle": 64,
+    "bkb": 48,
+    "kbg": 62,
+    "fkb": 0,
+    "hitlag": 1.0,
+    "sdi": 1,
+    "shieldDmg": 0,
+    "group": 0,
+    "rehit": 0,
+    "type": "explosion"
+   },
+   "explode": 8.5
+  },
+  "bigDie": {
+   "life": 34,
+   "gravity": 0,
+   "color": 16765770,
+   "speed": 0,
+   "r": 17.0,
+   "visual": "jackpot_bigdie",
+   "pierce": true,
+   "reflect": false,
+   "hitbox": {
+    "id": 0,
+    "start": 0,
+    "end": 0,
+    "x": 0,
+    "y": 0,
+    "r": 17.0,
+    "dmg": 17,
+    "angle": 58,
+    "bkb": 62,
+    "kbg": 84,
+    "fkb": 0,
+    "hitlag": 1.8,
+    "sdi": 1,
+    "shieldDmg": 0,
+    "group": 0,
+    "rehit": 0,
+    "type": "explosion"
+   },
+   "hitFrames": 8,
+   "spawnY": 8,
+   "explode": 17.0
+  },
+  "dealtCard": {
+   "life": 34,
+   "gravity": 0,
+   "color": 16765770,
+   "speed": 4.1,
+   "r": 2.2,
+   "visual": "jackpot_card",
+   "burst": "cardBlast",
+   "hitbox": {
+    "id": 0,
+    "start": 0,
+    "end": 0,
+    "x": 0,
+    "y": 0,
+    "r": 3.0,
+    "dmg": 2,
+    "angle": 361,
+    "bkb": 0,
+    "kbg": 0,
+    "fkb": 6,
+    "hitlag": 0.4,
+    "sdi": 1,
+    "shieldDmg": 0,
+    "group": 0,
+    "rehit": 0,
+    "type": "slash"
+   }
+  },
+  "cardBlast": {
+   "life": 5,
+   "gravity": 0,
+   "color": 16765770,
+   "speed": 0,
+   "r": 8.0,
+   "visual": "none",
+   "pierce": true,
+   "reflect": false,
+   "hitbox": {
+    "id": 0,
+    "start": 0,
+    "end": 0,
+    "x": 0,
+    "y": 0,
+    "r": 8.0,
+    "dmg": 8,
+    "angle": 48,
+    "bkb": 44,
+    "kbg": 70,
+    "fkb": 0,
+    "hitlag": 1.1,
+    "sdi": 1,
+    "shieldDmg": 0,
+    "group": 0,
+    "rehit": 0,
+    "type": "explosion"
+   },
+   "explode": 8.0
+  },
+  "joker": {
+   "life": 34,
+   "gravity": 0,
+   "color": 16765770,
+   "speed": 4.1,
+   "r": 2.4,
+   "visual": "jackpot_joker",
+   "hitbox": {
+    "id": 0,
+    "start": 0,
+    "end": 0,
+    "x": 0,
+    "y": 0,
+    "r": 3.4,
+    "dmg": 11,
+    "angle": 48,
+    "bkb": 60,
+    "kbg": 76,
+    "fkb": 0,
+    "hitlag": 1.0,
+    "sdi": 1,
+    "shieldDmg": 0,
+    "group": 0,
+    "rehit": 0,
+    "type": "hit",
+    "hold": 52
+   }
+  },
+  "deckCard": {
+   "life": 46,
+   "gravity": 0,
+   "color": 16765770,
+   "speed": 3.7,
+   "r": 1.8,
+   "visual": "jackpot_deckcard",
+   "homing": 1.6,
+   "hitbox": {
+    "id": 0,
+    "start": 0,
+    "end": 0,
+    "x": 0,
+    "y": 0,
+    "r": 2.8,
+    "dmg": 0.7,
+    "angle": 70,
+    "bkb": 0,
+    "kbg": 0,
+    "fkb": 6,
+    "hitlag": 0.2,
+    "sdi": 1,
+    "shieldDmg": 0,
+    "group": 0,
+    "rehit": 0,
+    "type": "slash"
+   }
+  },
+  "deckLast": {
+   "life": 46,
+   "gravity": 0,
+   "color": 16765770,
+   "speed": 3.7,
+   "r": 2.2,
+   "visual": "jackpot_deckcard",
+   "homing": 4.0,
+   "burst": "cardBang",
+   "hitbox": {
+    "id": 0,
+    "start": 0,
+    "end": 0,
+    "x": 0,
+    "y": 0,
+    "r": 3.0,
+    "dmg": 1,
+    "angle": 60,
+    "bkb": 0,
+    "kbg": 0,
+    "fkb": 6,
+    "hitlag": 0.3,
+    "sdi": 1,
+    "shieldDmg": 0,
+    "group": 0,
+    "rehit": 0,
+    "type": "slash"
+   }
+  },
+  "cardBang": {
+   "life": 5,
+   "gravity": 0,
+   "color": 16765770,
+   "speed": 0,
+   "r": 9.0,
+   "visual": "none",
+   "pierce": true,
+   "reflect": false,
+   "hitbox": {
+    "id": 0,
+    "start": 0,
+    "end": 0,
+    "x": 0,
+    "y": 0,
+    "r": 9.0,
+    "dmg": 5.5,
+    "angle": 46,
+    "bkb": 58,
+    "kbg": 88,
+    "fkb": 0,
+    "hitlag": 1.5,
+    "sdi": 1,
+    "shieldDmg": 0,
+    "group": 0,
+    "rehit": 0,
+    "type": "explosion"
+   },
+   "explode": 9.0
+  },
+  "gust": {
+   "life": 12,
+   "gravity": 0,
+   "color": 16765770,
+   "speed": 3.0,
+   "r": 5.0,
+   "visual": "jackpot_gust",
+   "pierce": true,
+   "reflect": false,
+   "hitbox": {
+    "id": 0,
+    "start": 0,
+    "end": 0,
+    "x": 0,
+    "y": 0,
+    "r": 6.0,
+    "dmg": 5,
+    "angle": 361,
+    "bkb": 46,
+    "kbg": 60,
+    "fkb": 0,
+    "hitlag": 0.7,
+    "sdi": 1,
+    "shieldDmg": 0,
+    "group": 0,
+    "rehit": 0,
+    "type": "hit"
+   }
+  },
+  "gustUp": {
+   "life": 10,
+   "gravity": 0,
+   "color": 16765770,
+   "speed": 0.001,
+   "vy": 2.6,
+   "r": 5.0,
+   "visual": "jackpot_gust",
+   "pierce": true,
+   "reflect": false,
+   "hitbox": {
+    "id": 0,
+    "start": 0,
+    "end": 0,
+    "x": 0,
+    "y": 0,
+    "r": 6.4,
+    "dmg": 5,
+    "angle": 90,
+    "bkb": 46,
+    "kbg": 60,
+    "fkb": 0,
+    "hitlag": 0.7,
+    "sdi": 1,
+    "shieldDmg": 0,
+    "group": 0,
+    "rehit": 0,
+    "type": "hit"
+   }
+  },
+  "lidFly": {
+   "life": 90,
+   "gravity": 0,
+   "color": 13225686,
+   "speed": 3.5,
+   "r": 3.4,
+   "returnAt": 13,
+   "returnSpeed": 3.8,
+   "hitbox": {
+    "id": 0,
+    "start": 0,
+    "end": 0,
+    "x": 0,
+    "y": 0,
+    "r": 4.0,
+    "dmg": 6.5,
+    "angle": 50,
+    "bkb": 42,
+    "kbg": 54,
+    "fkb": 0,
+    "hitlag": 0.8,
+    "sdi": 1,
+    "shieldDmg": 0,
+    "group": 0,
+    "rehit": 0,
+    "type": "hit"
+   },
+   "visual": "jackpot_lid",
+   "pierce": true,
+   "reflect": false
+  },
+  "lidBig": {
+   "life": 110,
+   "gravity": 0,
+   "color": 13225686,
+   "speed": 4.6,
+   "r": 4.0,
+   "returnAt": 19,
+   "returnSpeed": 4.6,
+   "returnAfterHit": 3,
+   "hitbox": {
+    "id": 0,
+    "start": 0,
+    "end": 0,
+    "x": 0,
+    "y": 0,
+    "r": 4.8,
+    "dmg": 14,
+    "angle": 40,
+    "bkb": 38,
+    "kbg": 92,
+    "fkb": 0,
+    "hitlag": 1.4,
+    "sdi": 1,
+    "shieldDmg": 0,
+    "group": 0,
+    "rehit": 0,
+    "type": "hit"
+   },
+   "visual": "jackpot_lid",
+   "pierce": true,
+   "reflect": false
+  },
+  "lidUp": {
+   "life": 90,
+   "gravity": 0,
+   "color": 13225686,
+   "speed": 0.001,
+   "vy": 3.4,
+   "r": 3.4,
+   "returnAt": 10,
+   "returnSpeed": 3.8,
+   "hitbox": {
+    "id": 0,
+    "start": 0,
+    "end": 0,
+    "x": 0,
+    "y": 0,
+    "r": 4.4,
+    "dmg": 8,
+    "angle": 88,
+    "bkb": 42,
+    "kbg": 74,
+    "fkb": 0,
+    "hitlag": 0.9,
+    "sdi": 1,
+    "shieldDmg": 0,
+    "group": 0,
+    "rehit": 0,
+    "type": "hit"
+   },
+   "visual": "jackpot_lid",
+   "pierce": true,
+   "reflect": false
+  },
+  "lidDown": {
+   "life": 90,
+   "gravity": 0,
+   "color": 13225686,
+   "speed": 2.9,
+   "vy": -1.7,
+   "r": 3.4,
+   "returnAt": 11,
+   "returnSpeed": 3.8,
+   "hitbox": {
+    "id": 0,
+    "start": 0,
+    "end": 0,
+    "x": 0,
+    "y": 0,
+    "r": 4.2,
+    "dmg": 8,
+    "angle": 361,
+    "bkb": 38,
+    "kbg": 74,
+    "fkb": 0,
+    "hitlag": 0.9,
+    "sdi": 1,
+    "shieldDmg": 0,
+    "group": 0,
+    "rehit": 0,
+    "type": "hit"
+   },
+   "visual": "jackpot_lid",
+   "pierce": true,
+   "reflect": false
+  },
+  "lidRoll": {
+   "life": 90,
+   "gravity": 0,
+   "color": 13225686,
+   "speed": 2.5,
+   "r": 3.6,
+   "returnAt": 18,
+   "returnSpeed": 3.4,
+   "hitbox": {
+    "id": 0,
+    "start": 0,
+    "end": 0,
+    "x": 0,
+    "y": 0,
+    "r": 4.0,
+    "dmg": 6,
+    "angle": 80,
+    "bkb": 52,
+    "kbg": 28,
+    "fkb": 0,
+    "hitlag": 0.8,
+    "sdi": 1,
+    "shieldDmg": 0,
+    "group": 0,
+    "rehit": 0,
+    "type": "hit"
+   },
+   "visual": "jackpot_lid",
+   "pierce": true,
+   "reflect": false
+  }
+ },
+ "moves": {
+  "jab1": {
+   "kind": "ground",
+   "total": 18,
+   "next": "jab2",
+   "window": [
+    6,
+    17
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 4,
+     "end": 5,
+     "x": 11.0,
+     "y": 11.2,
+     "r": 3.8,
+     "dmg": 2.2,
+     "angle": 361,
+     "bkb": 14,
+     "kbg": 16,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 1,
+     "start": 4,
+     "end": 5,
+     "x": 5.8,
+     "y": 11.0,
+     "r": 3.6,
+     "dmg": 2.2,
+     "angle": 361,
+     "bkb": 14,
+     "kbg": 16,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    }
+   ],
+   "anim": "jab1"
+  },
+  "jab2": {
+   "kind": "ground",
+   "total": 19,
+   "next": "jab3",
+   "nextHold": "jab3",
+   "window": [
+    7,
+    18
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 4,
+     "end": 5,
+     "x": 11.0,
+     "y": 10.8,
+     "r": 3.8,
+     "dmg": 2.2,
+     "angle": 361,
+     "bkb": 14,
+     "kbg": 16,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 1,
+     "start": 4,
+     "end": 5,
+     "x": 5.8,
+     "y": 10.8,
+     "r": 3.6,
+     "dmg": 2.2,
+     "angle": 361,
+     "bkb": 14,
+     "kbg": 16,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    }
+   ],
+   "anim": "jab2"
+  },
+  "jab3": {
+   "kind": "ground",
+   "total": 36,
+   "events": [
+    {
+     "f": 3,
+     "t": "fx",
+     "id": "jackCards",
+     "x": 5,
+     "y": 11,
+     "v": 1.0
+    },
+    {
+     "f": 8,
+     "t": "fx",
+     "id": "jackBurst",
+     "x": 13,
+     "y": 10,
+     "v": 0.8
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 8,
+     "end": 10,
+     "x": 12.6,
+     "y": 10.0,
+     "r": 5.4,
+     "dmg": 5.6,
+     "angle": 44,
+     "bkb": 56,
+     "kbg": 72,
+     "fkb": 0,
+     "hitlag": 1.2,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 1,
+     "start": 8,
+     "end": 10,
+     "x": 6.0,
+     "y": 10.0,
+     "r": 4.4,
+     "dmg": 5.6,
+     "angle": 44,
+     "bkb": 56,
+     "kbg": 72,
+     "fkb": 0,
+     "hitlag": 1.2,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    }
+   ],
+   "anim": "jab3"
+  },
+  "dashAttack": {
+   "kind": "ground",
+   "total": 40,
+   "slide": true,
+   "traction": 0.3,
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 7,
+     "end": 11,
+     "x": 8.6,
+     "y": 3.0,
+     "r": 4.6,
+     "dmg": 8.5,
+     "angle": 78,
+     "bkb": 66,
+     "kbg": 48,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    },
+    {
+     "id": 1,
+     "start": 7,
+     "end": 11,
+     "x": 2.6,
+     "y": 3.0,
+     "r": 4.2,
+     "dmg": 8.5,
+     "angle": 78,
+     "bkb": 66,
+     "kbg": 48,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    },
+    {
+     "id": 2,
+     "start": 12,
+     "end": 20,
+     "x": 9.4,
+     "y": 3.0,
+     "r": 4.0,
+     "dmg": 5.5,
+     "angle": 76,
+     "bkb": 56,
+     "kbg": 38,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    }
+   ],
+   "anim": "dashAttack"
+  },
+  "ftilt": {
+   "kind": "ground",
+   "total": 27,
+   "events": [
+    {
+     "f": 2,
+     "t": "sfx",
+     "id": "jackpot/chips"
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 7,
+     "end": 9,
+     "x": 12.2,
+     "y": 10.6,
+     "r": 4.4,
+     "dmg": 6.5,
+     "angle": 66,
+     "bkb": 46,
+     "kbg": 30,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    },
+    {
+     "id": 1,
+     "start": 7,
+     "end": 9,
+     "x": 6.6,
+     "y": 10.6,
+     "r": 4.2,
+     "dmg": 6.5,
+     "angle": 66,
+     "bkb": 46,
+     "kbg": 30,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    }
+   ],
+   "anim": "ftilt"
+  },
+  "utilt": {
+   "kind": "ground",
+   "total": 29,
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 6,
+     "end": 7,
+     "x": 9.0,
+     "y": 9.6,
+     "r": 4.4,
+     "dmg": 6.5,
+     "angle": 86,
+     "bkb": 46,
+     "kbg": 62,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 1,
+     "start": 7,
+     "end": 10,
+     "x": 5.6,
+     "y": 20.0,
+     "r": 5.0,
+     "dmg": 7.5,
+     "angle": 89,
+     "bkb": 46,
+     "kbg": 66,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    }
+   ],
+   "anim": "utilt"
+  },
+  "dtilt": {
+   "kind": "ground",
+   "total": 23,
+   "crouch": true,
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 5,
+     "end": 7,
+     "x": 11.4,
+     "y": 2.4,
+     "r": 3.9,
+     "dmg": 5,
+     "angle": 76,
+     "bkb": 42,
+     "kbg": 26,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 1,
+     "start": 5,
+     "end": 7,
+     "x": 6.0,
+     "y": 2.6,
+     "r": 3.8,
+     "dmg": 5,
+     "angle": 76,
+     "bkb": 42,
+     "kbg": 26,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    }
+   ],
+   "anim": "dtilt"
+  },
+  "fsmash": {
+   "kind": "ground",
+   "total": 52,
+   "charge": {
+    "frame": 9,
+    "max": 60,
+    "dmg": 0.5
+   },
+   "events": [
+    {
+     "f": 3,
+     "t": "sfx",
+     "id": "jackpot/gather"
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 17,
+     "end": 20,
+     "x": 19.0,
+     "y": 10.4,
+     "r": 6.6,
+     "dmg": 14.5,
+     "angle": 361,
+     "bkb": 33,
+     "kbg": 98,
+     "fkb": 0,
+     "hitlag": 1.5,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    },
+    {
+     "id": 1,
+     "start": 17,
+     "end": 20,
+     "x": 10.6,
+     "y": 10.4,
+     "r": 5.8,
+     "dmg": 13.5,
+     "angle": 361,
+     "bkb": 33,
+     "kbg": 95,
+     "fkb": 0,
+     "hitlag": 1.4,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    }
+   ],
+   "anim": "fsmash"
+  },
+  "usmash": {
+   "kind": "ground",
+   "total": 50,
+   "charge": {
+    "frame": 7,
+    "max": 60
+   },
+   "events": [
+    {
+     "f": 4,
+     "t": "sfx",
+     "id": "jackpot/coins"
+    },
+    {
+     "f": 11,
+     "t": "fx",
+     "id": "jackCoinsUp",
+     "x": 1,
+     "y": 20,
+     "v": 1.0
+    },
+    {
+     "f": 25,
+     "t": "fx",
+     "id": "jackFirework",
+     "x": 0,
+     "y": 28,
+     "v": 1.2
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 11,
+     "end": 13,
+     "x": 1.0,
+     "y": 17.0,
+     "r": 6.0,
+     "dmg": 2,
+     "angle": 90,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 34,
+     "hitlag": 0.5,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 1,
+     "start": 15,
+     "end": 17,
+     "x": -4.6,
+     "y": 26.0,
+     "r": 5.6,
+     "dmg": 1.6,
+     "angle": 90,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 14,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 1,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 2,
+     "start": 15,
+     "end": 17,
+     "x": 4.6,
+     "y": 26.0,
+     "r": 5.6,
+     "dmg": 1.6,
+     "angle": 90,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 14,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 1,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 3,
+     "start": 18,
+     "end": 20,
+     "x": -4.6,
+     "y": 26.0,
+     "r": 5.6,
+     "dmg": 1.6,
+     "angle": 90,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 14,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 2,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 4,
+     "start": 18,
+     "end": 20,
+     "x": 4.6,
+     "y": 26.0,
+     "r": 5.6,
+     "dmg": 1.6,
+     "angle": 90,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 14,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 2,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 5,
+     "start": 21,
+     "end": 23,
+     "x": -4.6,
+     "y": 26.0,
+     "r": 5.6,
+     "dmg": 1.6,
+     "angle": 90,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 14,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 3,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 6,
+     "start": 21,
+     "end": 23,
+     "x": 4.6,
+     "y": 26.0,
+     "r": 5.6,
+     "dmg": 1.6,
+     "angle": 90,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 14,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 3,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 9,
+     "start": 25,
+     "end": 28,
+     "x": 0,
+     "y": 28.0,
+     "r": 8.6,
+     "dmg": 9.5,
+     "angle": 89,
+     "bkb": 40,
+     "kbg": 104,
+     "fkb": 0,
+     "hitlag": 1.4,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 8,
+     "rehit": 0,
+     "type": "explosion"
+    }
+   ],
+   "anim": "usmash"
+  },
+  "dsmash": {
+   "kind": "ground",
+   "total": 54,
+   "charge": {
+    "frame": 6,
+    "max": 60
+   },
+   "events": [
+    {
+     "f": 4,
+     "t": "sfx",
+     "id": "jackpot/wheel"
+    },
+    {
+     "f": 26,
+     "t": "fx",
+     "id": "jackRingOut",
+     "x": 0,
+     "y": 1,
+     "v": 1.0
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 9,
+     "end": 11,
+     "x": -9.6,
+     "y": 3.4,
+     "r": 6.0,
+     "dmg": 1.8,
+     "angle": 100,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 9,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 1,
+     "start": 9,
+     "end": 11,
+     "x": 9.6,
+     "y": 3.4,
+     "r": 6.0,
+     "dmg": 1.8,
+     "angle": 100,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 9,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 2,
+     "start": 13,
+     "end": 15,
+     "x": -9.6,
+     "y": 3.4,
+     "r": 6.0,
+     "dmg": 1.8,
+     "angle": 100,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 9,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 1,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 3,
+     "start": 13,
+     "end": 15,
+     "x": 9.6,
+     "y": 3.4,
+     "r": 6.0,
+     "dmg": 1.8,
+     "angle": 100,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 9,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 1,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 4,
+     "start": 17,
+     "end": 19,
+     "x": -9.6,
+     "y": 3.4,
+     "r": 6.0,
+     "dmg": 1.8,
+     "angle": 100,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 9,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 2,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 5,
+     "start": 17,
+     "end": 19,
+     "x": 9.6,
+     "y": 3.4,
+     "r": 6.0,
+     "dmg": 1.8,
+     "angle": 100,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 9,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 2,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 6,
+     "start": 21,
+     "end": 23,
+     "x": -9.6,
+     "y": 3.4,
+     "r": 6.0,
+     "dmg": 1.8,
+     "angle": 100,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 9,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 3,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 7,
+     "start": 21,
+     "end": 23,
+     "x": 9.6,
+     "y": 3.4,
+     "r": 6.0,
+     "dmg": 1.8,
+     "angle": 100,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 9,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 3,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 8,
+     "start": 26,
+     "end": 29,
+     "x": 12.2,
+     "y": 4.6,
+     "r": 6.8,
+     "dmg": 9,
+     "angle": 34,
+     "bkb": 44,
+     "kbg": 92,
+     "fkb": 0,
+     "hitlag": 1.3,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 8,
+     "rehit": 0,
+     "type": "hit"
+    },
+    {
+     "id": 9,
+     "start": 26,
+     "end": 29,
+     "x": -12.2,
+     "y": 4.6,
+     "r": 6.8,
+     "dmg": 9,
+     "angle": 146,
+     "bkb": 44,
+     "kbg": 92,
+     "fkb": 0,
+     "hitlag": 1.3,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 8,
+     "rehit": 0,
+     "type": "hit"
+    }
+   ],
+   "anim": "dsmash"
+  },
+  "nair": {
+   "kind": "air",
+   "total": 42,
+   "landingLag": 9,
+   "autoCancel": [
+    1,
+    34
+   ],
+   "events": [
+    {
+     "f": 5,
+     "t": "gravity",
+     "v": 0.6
+    },
+    {
+     "f": 29,
+     "t": "gravity",
+     "v": 1
+    },
+    {
+     "f": 5,
+     "t": "sfx",
+     "id": "jackpot/riffle"
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 6,
+     "end": 8,
+     "x": -6.8,
+     "y": 9.6,
+     "r": 5.4,
+     "dmg": 1.5,
+     "angle": 75,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 15,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 1,
+     "start": 6,
+     "end": 8,
+     "x": 6.8,
+     "y": 9.6,
+     "r": 5.4,
+     "dmg": 1.5,
+     "angle": 75,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 15,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 2,
+     "start": 11,
+     "end": 13,
+     "x": -6.8,
+     "y": 9.6,
+     "r": 5.4,
+     "dmg": 1.5,
+     "angle": 75,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 15,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 1,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 3,
+     "start": 11,
+     "end": 13,
+     "x": 6.8,
+     "y": 9.6,
+     "r": 5.4,
+     "dmg": 1.5,
+     "angle": 75,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 15,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 1,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 4,
+     "start": 16,
+     "end": 18,
+     "x": -6.8,
+     "y": 9.6,
+     "r": 5.4,
+     "dmg": 1.5,
+     "angle": 75,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 15,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 2,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 5,
+     "start": 16,
+     "end": 18,
+     "x": 6.8,
+     "y": 9.6,
+     "r": 5.4,
+     "dmg": 1.5,
+     "angle": 75,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 15,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 2,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 6,
+     "start": 21,
+     "end": 23,
+     "x": -6.8,
+     "y": 9.6,
+     "r": 5.4,
+     "dmg": 1.5,
+     "angle": 75,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 15,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 3,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 7,
+     "start": 21,
+     "end": 23,
+     "x": 6.8,
+     "y": 9.6,
+     "r": 5.4,
+     "dmg": 1.5,
+     "angle": 75,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 15,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 3,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 8,
+     "start": 26,
+     "end": 28,
+     "x": 0,
+     "y": 9.6,
+     "r": 10.0,
+     "dmg": 4.5,
+     "angle": 361,
+     "bkb": 44,
+     "kbg": 84,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 8,
+     "rehit": 0,
+     "type": "slash"
+    }
+   ],
+   "anim": "nair"
+  },
+  "fair": {
+   "kind": "air",
+   "total": 40,
+   "landingLag": 12,
+   "autoCancel": [
+    1,
+    32
+   ],
+   "events": [
+    {
+     "f": 8,
+     "t": "sfx",
+     "id": "jackpot/whip"
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 10,
+     "end": 11,
+     "x": 11.0,
+     "y": 18.0,
+     "r": 4.6,
+     "dmg": 9.5,
+     "angle": 361,
+     "bkb": 32,
+     "kbg": 90,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 1,
+     "start": 11,
+     "end": 13,
+     "x": 16.4,
+     "y": 11.6,
+     "r": 4.8,
+     "dmg": 11,
+     "angle": 361,
+     "bkb": 34,
+     "kbg": 92,
+     "fkb": 0,
+     "hitlag": 1.2,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 2,
+     "start": 11,
+     "end": 13,
+     "x": 9.4,
+     "y": 11.0,
+     "r": 4.6,
+     "dmg": 9.5,
+     "angle": 361,
+     "bkb": 32,
+     "kbg": 88,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 3,
+     "start": 14,
+     "end": 15,
+     "x": 14.0,
+     "y": 4.0,
+     "r": 4.4,
+     "dmg": 8.5,
+     "angle": 361,
+     "bkb": 28,
+     "kbg": 82,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    }
+   ],
+   "anim": "fair"
+  },
+  "bair": {
+   "kind": "air",
+   "total": 36,
+   "landingLag": 10,
+   "autoCancel": [
+    1,
+    30
+   ],
+   "events": [
+    {
+     "f": 8,
+     "t": "fx",
+     "id": "jackChipBurst",
+     "x": -11,
+     "y": 9.6,
+     "v": 0.9
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 8,
+     "end": 10,
+     "x": -11.6,
+     "y": 9.6,
+     "r": 5.0,
+     "dmg": 11.5,
+     "angle": 142,
+     "bkb": 34,
+     "kbg": 96,
+     "fkb": 0,
+     "hitlag": 1.2,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    },
+    {
+     "id": 1,
+     "start": 8,
+     "end": 10,
+     "x": -5.6,
+     "y": 9.4,
+     "r": 4.4,
+     "dmg": 10.5,
+     "angle": 142,
+     "bkb": 32,
+     "kbg": 92,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    },
+    {
+     "id": 2,
+     "start": 11,
+     "end": 15,
+     "x": -13.6,
+     "y": 9.6,
+     "r": 4.8,
+     "dmg": 6,
+     "angle": 142,
+     "bkb": 28,
+     "kbg": 62,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "explosion"
+    }
+   ],
+   "anim": "bair"
+  },
+  "uair": {
+   "kind": "air",
+   "total": 34,
+   "landingLag": 9,
+   "autoCancel": [
+    1,
+    28
+   ],
+   "events": [
+    {
+     "f": 6,
+     "t": "sfx",
+     "id": "jackpot/chips"
+    },
+    {
+     "f": 8,
+     "t": "fx",
+     "id": "jackChipUp",
+     "x": 0,
+     "y": 24,
+     "v": 1.0
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 7,
+     "end": 9,
+     "x": 3.6,
+     "y": 21.6,
+     "r": 5.6,
+     "dmg": 9.5,
+     "angle": 86,
+     "bkb": 36,
+     "kbg": 86,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    },
+    {
+     "id": 1,
+     "start": 9,
+     "end": 14,
+     "x": 0.0,
+     "y": 28.0,
+     "r": 4.6,
+     "dmg": 7,
+     "angle": 90,
+     "bkb": 34,
+     "kbg": 76,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    }
+   ],
+   "anim": "uair"
+  },
+  "dair": {
+   "kind": "air",
+   "total": 46,
+   "landMove": "dairLand",
+   "landingLag": 18,
+   "airDrift": 0.7,
+   "events": [
+    {
+     "f": 2,
+     "t": "velMul",
+     "x": 0.6,
+     "y": 0.3
+    },
+    {
+     "f": 2,
+     "t": "gravity",
+     "v": 0.35
+    },
+    {
+     "f": 13,
+     "t": "gravity",
+     "v": 1
+    },
+    {
+     "f": 13,
+     "t": "vel",
+     "y": -2.9
+    },
+    {
+     "f": 5,
+     "t": "sfx",
+     "id": "jackpot/grow"
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 14,
+     "end": 16,
+     "x": 0,
+     "y": -1.0,
+     "r": 6.8,
+     "dmg": 13,
+     "angle": 270,
+     "bkb": 28,
+     "kbg": 84,
+     "fkb": 0,
+     "hitlag": 1.5,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    },
+    {
+     "id": 1,
+     "start": 17,
+     "end": 28,
+     "x": 0,
+     "y": -1.4,
+     "r": 5.8,
+     "dmg": 9,
+     "angle": 285,
+     "bkb": 26,
+     "kbg": 68,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    }
+   ],
+   "anim": "dair"
+  },
+  "dairLand": {
+   "kind": "special",
+   "total": 24,
+   "animAt": 1,
+   "landKeep": true,
+   "events": [
+    {
+     "f": 1,
+     "t": "fx",
+     "id": "jackChipSlam",
+     "x": 0,
+     "y": 0.4,
+     "v": 1.0
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 1,
+     "end": 3,
+     "x": 8.0,
+     "y": 2.4,
+     "r": 5.0,
+     "dmg": 5,
+     "angle": 60,
+     "bkb": 52,
+     "kbg": 44,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    },
+    {
+     "id": 1,
+     "start": 1,
+     "end": 3,
+     "x": -8.0,
+     "y": 2.4,
+     "r": 5.0,
+     "dmg": 5,
+     "angle": 120,
+     "bkb": 52,
+     "kbg": 44,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    }
+   ],
+   "anim": "dairLand"
+  },
+  "grab": {
+   "kind": "grab",
+   "total": 34,
+   "events": [
+    {
+     "f": 5,
+     "t": "fx",
+     "id": "jackSnare",
+     "x": 10,
+     "y": 10,
+     "v": 1.0
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 7,
+     "end": 9,
+     "x": 11.0,
+     "y": 10.4,
+     "r": 4.4,
+     "dmg": 0,
+     "angle": 0,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "grab"
+    },
+    {
+     "id": 1,
+     "start": 7,
+     "end": 9,
+     "x": 5.6,
+     "y": 10.0,
+     "r": 4.0,
+     "dmg": 0,
+     "angle": 0,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "grab"
+    }
+   ],
+   "anim": "grab"
+  },
+  "dashGrab": {
+   "kind": "grab",
+   "total": 42,
+   "slide": true,
+   "events": [
+    {
+     "f": 8,
+     "t": "fx",
+     "id": "jackSnare",
+     "x": 12,
+     "y": 10,
+     "v": 1.0
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 10,
+     "end": 13,
+     "x": 13.0,
+     "y": 10.0,
+     "r": 4.6,
+     "dmg": 0,
+     "angle": 0,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "grab"
+    },
+    {
+     "id": 1,
+     "start": 10,
+     "end": 13,
+     "x": 6.6,
+     "y": 10.0,
+     "r": 4.2,
+     "dmg": 0,
+     "angle": 0,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "grab"
+    }
+   ],
+   "anim": "dashGrab"
+  },
+  "pivotGrab": {
+   "kind": "grab",
+   "total": 38,
+   "events": [
+    {
+     "f": 7,
+     "t": "fx",
+     "id": "jackSnare",
+     "x": 12,
+     "y": 10,
+     "v": 1.0
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 9,
+     "end": 11,
+     "x": 13.0,
+     "y": 10.2,
+     "r": 4.8,
+     "dmg": 0,
+     "angle": 0,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "grab"
+    },
+    {
+     "id": 1,
+     "start": 9,
+     "end": 11,
+     "x": 6.6,
+     "y": 10.0,
+     "r": 4.4,
+     "dmg": 0,
+     "angle": 0,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "grab"
+    }
+   ],
+   "anim": "pivotGrab"
+  },
+  "pummel": {
+   "kind": "pummel",
+   "total": 14,
+   "pummel": {
+    "frame": 5,
+    "dmg": 1.2
+   },
+   "hitboxes": [],
+   "anim": "pummel"
+  },
+  "fthrow": {
+   "kind": "throw",
+   "total": 46,
+   "hold": [
+    {
+     "f": 1,
+     "x": 11.0,
+     "y": 10.0,
+     "vh": -0.5
+    },
+    {
+     "f": 8,
+     "x": 11.0,
+     "y": 11.5,
+     "vh": -0.5
+    },
+    {
+     "f": 13,
+     "x": 10.4,
+     "y": 11.5,
+     "vh": -0.5
+    },
+    {
+     "f": 17,
+     "x": 11.0,
+     "y": 11.5,
+     "vh": -0.5
+    },
+    {
+     "f": 22,
+     "x": 26.0,
+     "y": 11.5,
+     "vh": -0.5
+    }
+   ],
+   "throw": {
+    "frame": 22,
+    "dmg": 9,
+    "angle": 40,
+    "bkb": 62,
+    "kbg": 66,
+    "releaseX": 26.0,
+    "releaseY": 11.5
+   },
+   "animAt": 16,
+   "events": [
+    {
+     "f": 6,
+     "t": "fx",
+     "id": "jackChipUnder",
+     "x": 11,
+     "y": 1.4,
+     "v": 1.0
+    },
+    {
+     "f": 16,
+     "t": "sfx",
+     "id": "jackpot/kick"
+    },
+    {
+     "f": 22,
+     "t": "fx",
+     "id": "jackChipBoom",
+     "x": 26,
+     "y": 4,
+     "v": 1.2
+    }
+   ],
+   "hitboxes": [],
+   "anim": "fthrow"
+  },
+  "bthrow": {
+   "kind": "throw",
+   "total": 50,
+   "hold": [
+    {
+     "f": 1,
+     "x": 11.0,
+     "y": 10.0,
+     "vh": -0.5
+    },
+    {
+     "f": 6,
+     "x": 12.0,
+     "y": 11,
+     "vh": -0.5
+    },
+    {
+     "f": 11,
+     "x": 4.0,
+     "y": 15,
+     "vh": -0.5
+    },
+    {
+     "f": 16,
+     "x": -12.0,
+     "y": 12,
+     "vh": -0.5
+    },
+    {
+     "f": 21,
+     "x": 3.0,
+     "y": 9,
+     "vh": -0.5
+    },
+    {
+     "f": 25,
+     "x": 10.0,
+     "y": 12,
+     "vh": -0.5
+    },
+    {
+     "f": 28,
+     "x": -13.0,
+     "y": 12,
+     "vh": -0.5
+    }
+   ],
+   "throw": {
+    "frame": 28,
+    "dmg": 10,
+    "angle": 136,
+    "bkb": 62,
+    "kbg": 72,
+    "releaseX": -13.0,
+    "releaseY": 12
+   },
+   "animAt": 28,
+   "events": [
+    {
+     "f": 4,
+     "t": "sfx",
+     "id": "jackpot/riffle"
+    },
+    {
+     "f": 28,
+     "t": "fx",
+     "id": "jackBurst",
+     "x": -13,
+     "y": 12,
+     "v": 1.0
+    }
+   ],
+   "hitboxes": [],
+   "anim": "bthrow"
+  },
+  "uthrow": {
+   "kind": "throw",
+   "total": 50,
+   "hold": [
+    {
+     "f": 1,
+     "x": 11.0,
+     "y": 10.0,
+     "vh": -0.5
+    },
+    {
+     "f": 8,
+     "x": 9.0,
+     "y": 13,
+     "vh": -0.5
+    },
+    {
+     "f": 14,
+     "x": 9.0,
+     "y": 21,
+     "vh": -0.5
+    },
+    {
+     "f": 24,
+     "x": 9.0,
+     "y": 18.5,
+     "vh": -0.5
+    },
+    {
+     "f": 28,
+     "x": 9.0,
+     "y": 24,
+     "vh": -0.5
+    }
+   ],
+   "throw": {
+    "frame": 28,
+    "dmg": 8,
+    "angle": 90,
+    "bkb": 70,
+    "kbg": 64,
+    "releaseX": 9.0,
+    "releaseY": 24
+   },
+   "animAt": 27,
+   "events": [
+    {
+     "f": 8,
+     "t": "fx",
+     "id": "jackSlotUnder",
+     "x": 9,
+     "y": 0.4,
+     "v": 1.0
+    },
+    {
+     "f": 14,
+     "t": "sfx",
+     "id": "jackpot/lever"
+    },
+    {
+     "f": 28,
+     "t": "fx",
+     "id": "jackCoinsBoom",
+     "x": 9,
+     "y": 18,
+     "v": 1.2
+    },
+    {
+     "f": 28,
+     "t": "sfx",
+     "id": "jackpot/win"
+    }
+   ],
+   "hitboxes": [],
+   "anim": "uthrow"
+  },
+  "dthrow": {
+   "kind": "throw",
+   "total": 46,
+   "hold": [
+    {
+     "f": 1,
+     "x": 11.0,
+     "y": 10.0,
+     "vh": -0.5
+    },
+    {
+     "f": 8,
+     "x": 10.0,
+     "y": 20,
+     "vh": -0.5
+    },
+    {
+     "f": 14,
+     "x": 10.4,
+     "y": 24,
+     "vh": -0.5
+    },
+    {
+     "f": 19,
+     "x": 11.0,
+     "y": 10,
+     "vh": 0
+    },
+    {
+     "f": 22,
+     "x": 11.0,
+     "y": 2.0,
+     "vh": 0
+    },
+    {
+     "f": 24,
+     "x": 11.0,
+     "y": 4.0,
+     "vh": 0
+    }
+   ],
+   "throw": {
+    "frame": 24,
+    "dmg": 7,
+    "angle": 76,
+    "bkb": 58,
+    "kbg": 34,
+    "releaseX": 11.0,
+    "releaseY": 4.0
+   },
+   "victimPose": "lieFaceDown",
+   "animAt": 19,
+   "events": [
+    {
+     "f": 6,
+     "t": "fx",
+     "id": "jackTable",
+     "x": 11,
+     "y": 0.4,
+     "v": 1.0
+    },
+    {
+     "f": 19,
+     "t": "sfx",
+     "id": "jackpot/table"
+    },
+    {
+     "f": 19,
+     "t": "fx",
+     "id": "jackTableBreak",
+     "x": 11,
+     "y": 6,
+     "v": 1.0
+    }
+   ],
+   "hitboxes": [],
+   "anim": "dthrow"
+  },
+  "getupAttack": {
+   "kind": "ground",
+   "total": 42,
+   "intangible": [
+    1,
+    20
+   ],
+   "events": [
+    {
+     "f": 13,
+     "t": "fx",
+     "id": "jackScatter",
+     "x": 0,
+     "y": 3,
+     "v": 1.0
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 13,
+     "end": 18,
+     "x": 9.4,
+     "y": 4.0,
+     "r": 5.2,
+     "dmg": 6.5,
+     "angle": 361,
+     "bkb": 52,
+     "kbg": 46,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 1,
+     "start": 13,
+     "end": 18,
+     "x": -9.4,
+     "y": 4.0,
+     "r": 5.2,
+     "dmg": 6.5,
+     "angle": 361,
+     "bkb": 52,
+     "kbg": 46,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    }
+   ],
+   "anim": "getupAttack"
+  },
+  "getupAttackDown": {
+   "kind": "ground",
+   "total": 42,
+   "intangible": [
+    1,
+    21
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 14,
+     "end": 16,
+     "x": 10.0,
+     "y": 3.6,
+     "r": 4.8,
+     "dmg": 6.5,
+     "angle": 361,
+     "bkb": 52,
+     "kbg": 46,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    },
+    {
+     "id": 1,
+     "start": 17,
+     "end": 20,
+     "x": -10.0,
+     "y": 3.6,
+     "r": 4.8,
+     "dmg": 6.5,
+     "angle": 361,
+     "bkb": 52,
+     "kbg": 46,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    }
+   ],
+   "anim": "getupAttackDown"
+  },
+  "getupAttackTrip": {
+   "kind": "ground",
+   "total": 38,
+   "intangible": [
+    1,
+    18
+   ],
+   "events": [
+    {
+     "f": 13,
+     "t": "fx",
+     "id": "jackDicePops",
+     "x": 0,
+     "y": 2,
+     "v": 1.0
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 13,
+     "end": 16,
+     "x": 9.8,
+     "y": 3.6,
+     "r": 5.4,
+     "dmg": 5.5,
+     "angle": 361,
+     "bkb": 50,
+     "kbg": 42,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "explosion"
+    },
+    {
+     "id": 1,
+     "start": 13,
+     "end": 16,
+     "x": -9.8,
+     "y": 3.6,
+     "r": 5.4,
+     "dmg": 5.5,
+     "angle": 361,
+     "bkb": 50,
+     "kbg": 42,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "explosion"
+    }
+   ],
+   "anim": "getupAttackTrip"
+  },
+  "ledgeAttack": {
+   "kind": "ground",
+   "total": 50,
+   "intangible": [
+    1,
+    23
+   ],
+   "events": [
+    {
+     "f": 20,
+     "t": "fx",
+     "id": "jackCards",
+     "x": 8,
+     "y": 4,
+     "v": 1.0
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 20,
+     "end": 24,
+     "x": 13.4,
+     "y": 4.4,
+     "r": 5.0,
+     "dmg": 8.5,
+     "angle": 45,
+     "bkb": 88,
+     "kbg": 22,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 1,
+     "start": 20,
+     "end": 24,
+     "x": 7.0,
+     "y": 4.4,
+     "r": 4.8,
+     "dmg": 8.5,
+     "angle": 45,
+     "bkb": 88,
+     "kbg": 22,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    }
+   ],
+   "anim": "ledgeAttack"
+  },
+  "nspecial": {
+   "kind": "special",
+   "total": 44,
+   "airDrift": 0.6,
+   "landingLag": 6,
+   "landKeep": true,
+   "animAt": 20,
+   "oneOut": "die",
+   "maxOut": 1,
+   "events": [
+    {
+     "f": 3,
+     "t": "sfx",
+     "id": "jackpot/shake"
+    },
+    {
+     "f": 1,
+     "t": "fallCap",
+     "v": 0.6
+    },
+    {
+     "f": 20,
+     "t": "dice",
+     "x": 8.0,
+     "y": 11.0
+    },
+    {
+     "f": 20,
+     "t": "sfx",
+     "id": "jackpot/throw"
+    }
+   ],
+   "hitboxes": [],
+   "anim": "nspecial"
+  },
+  "sspecial": {
+   "kind": "special",
+   "total": 40,
+   "airDrift": 0.6,
+   "landingLag": 6,
+   "landKeep": true,
+   "animAt": 15,
+   "events": [
+    {
+     "f": 3,
+     "t": "sfx",
+     "id": "jackpot/riffle"
+    },
+    {
+     "f": 1,
+     "t": "fallCap",
+     "v": 0.6
+    },
+    {
+     "f": 15,
+     "t": "deal",
+     "x": 9.0,
+     "y": 11.5
+    },
+    {
+     "f": 15,
+     "t": "sfx",
+     "id": "jackpot/flick"
+    }
+   ],
+   "hitboxes": [],
+   "anim": "sspecial"
+  },
+  "uspecial": {
+   "kind": "special",
+   "total": 52,
+   "airDrift": 0.8,
+   "helpless": true,
+   "landingLag": 20,
+   "animAt": 9,
+   "ledgeGrabFrom": 14,
+   "events": [
+    {
+     "f": 1,
+     "t": "velMul",
+     "x": 0.3,
+     "y": 0
+    },
+    {
+     "f": 1,
+     "t": "gravity",
+     "v": 0.05
+    },
+    {
+     "f": 2,
+     "t": "fx",
+     "id": "jackMiniSlot",
+     "x": 0,
+     "y": 0,
+     "v": 1.0
+    },
+    {
+     "f": 3,
+     "t": "sfx",
+     "id": "jackpot/lever"
+    },
+    {
+     "f": 9,
+     "t": "vel",
+     "x": 0.55,
+     "y": 3.95
+    },
+    {
+     "f": 9,
+     "t": "gravity",
+     "v": 1
+    },
+    {
+     "f": 9,
+     "t": "fx",
+     "id": "jackCoinsBoom",
+     "x": 0,
+     "y": 1,
+     "v": 1.0
+    },
+    {
+     "f": 9,
+     "t": "sfx",
+     "id": "jackpot/win"
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 9,
+     "end": 11,
+     "x": 0,
+     "y": 3.0,
+     "r": 7.6,
+     "dmg": 6,
+     "angle": 88,
+     "bkb": 74,
+     "kbg": 40,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "explosion"
+    },
+    {
+     "id": 1,
+     "start": 13,
+     "end": 15,
+     "x": 0,
+     "y": 9.0,
+     "r": 7.0,
+     "dmg": 1.4,
+     "angle": 90,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 30,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 1,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 2,
+     "start": 17,
+     "end": 19,
+     "x": 0,
+     "y": 9.0,
+     "r": 7.0,
+     "dmg": 1.4,
+     "angle": 90,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 30,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 2,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 3,
+     "start": 21,
+     "end": 23,
+     "x": 0,
+     "y": 9.0,
+     "r": 7.0,
+     "dmg": 1.4,
+     "angle": 90,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 30,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 3,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 6,
+     "start": 25,
+     "end": 27,
+     "x": 0,
+     "y": 12.0,
+     "r": 7.6,
+     "dmg": 4,
+     "angle": 80,
+     "bkb": 52,
+     "kbg": 78,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 6,
+     "rehit": 0,
+     "type": "slash"
+    }
+   ],
+   "anim": "uspecial"
+  },
+  "dspecial": {
+   "kind": "special",
+   "total": 84,
+   "groundOnly": true,
+   "animAt": 17,
+   "events": [
+    {
+     "f": 5,
+     "t": "fx",
+     "id": "jackSeat",
+     "x": 0,
+     "y": 0,
+     "v": 1.0
+    },
+    {
+     "f": 16,
+     "t": "sfx",
+     "id": "jackpot/lever"
+    }
+   ],
+   "hitboxes": [],
+   "anim": "dspecial"
+  },
+  "slotWin": {
+   "kind": "special",
+   "total": 34,
+   "intangible": [
+    1,
+    16
+   ],
+   "animAt": 12,
+   "events": [
+    {
+     "f": 1,
+     "t": "sfx",
+     "id": "jackpot/win"
+    },
+    {
+     "f": 12,
+     "t": "junk"
+    }
+   ],
+   "hitboxes": [],
+   "anim": "slotWin"
+  },
+  "slotLose": {
+   "kind": "special",
+   "total": 30,
+   "animAt": 10,
+   "events": [
+    {
+     "f": 1,
+     "t": "sfx",
+     "id": "jackpot/lose"
+    }
+   ],
+   "hitboxes": [],
+   "anim": "slotLose"
+  },
+  "super1": {
+   "kind": "special",
+   "total": 112,
+   "airDrift": 0,
+   "landingLag": 14,
+   "intangible": [
+    1,
+    28
+   ],
+   "landKeep": true,
+   "animAt": 30,
+   "events": [
+    {
+     "f": 1,
+     "t": "vel",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "f": 1,
+     "t": "gravity",
+     "v": 0
+    },
+    {
+     "f": 6,
+     "t": "sfx",
+     "id": "jackpot/riffle"
+    },
+    {
+     "f": 12,
+     "t": "fx",
+     "id": "jackDeckUp",
+     "x": 0,
+     "y": 12,
+     "v": 1.0
+    },
+    {
+     "f": 28,
+     "t": "sfx",
+     "id": "jackpot/barrage"
+    },
+    {
+     "f": 88,
+     "t": "gravity",
+     "v": 1
+    }
+   ],
+   "hitboxes": [],
+   "anim": "super1"
+  },
+  "super2": {
+   "kind": "special",
+   "total": 116,
+   "airDrift": 0,
+   "landKeep": true,
+   "landingLag": 14,
+   "intangible": [
+    1,
+    20
+   ],
+   "animAt": 84,
+   "events": [
+    {
+     "f": 1,
+     "t": "vel",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "f": 1,
+     "t": "gravity",
+     "v": 0
+    },
+    {
+     "f": 8,
+     "t": "sfx",
+     "id": "jackpot/wheelBig"
+    },
+    {
+     "f": 12,
+     "t": "fx",
+     "id": "jackWheel",
+     "x": 0,
+     "y": 0.4,
+     "v": 1.0
+    },
+    {
+     "f": 84,
+     "t": "sfx",
+     "id": "jackpot/boom"
+    },
+    {
+     "f": 84,
+     "t": "fx",
+     "id": "jackWheelBoom",
+     "x": 0,
+     "y": 6,
+     "v": 1.6
+    },
+    {
+     "f": 92,
+     "t": "gravity",
+     "v": 1
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 20,
+     "end": 22,
+     "x": -11.0,
+     "y": 7.0,
+     "r": 9.0,
+     "dmg": 1.7,
+     "angle": 95,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 8,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 1,
+     "start": 20,
+     "end": 22,
+     "x": 0,
+     "y": 9.0,
+     "r": 9.0,
+     "dmg": 1.7,
+     "angle": 95,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 8,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 2,
+     "start": 20,
+     "end": 22,
+     "x": 11.0,
+     "y": 7.0,
+     "r": 9.0,
+     "dmg": 1.7,
+     "angle": 95,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 8,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 3,
+     "start": 26,
+     "end": 28,
+     "x": -11.0,
+     "y": 7.0,
+     "r": 9.0,
+     "dmg": 1.7,
+     "angle": 95,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 8,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 1,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 4,
+     "start": 26,
+     "end": 28,
+     "x": 0,
+     "y": 9.0,
+     "r": 9.0,
+     "dmg": 1.7,
+     "angle": 95,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 8,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 1,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 5,
+     "start": 26,
+     "end": 28,
+     "x": 11.0,
+     "y": 7.0,
+     "r": 9.0,
+     "dmg": 1.7,
+     "angle": 95,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 8,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 1,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 6,
+     "start": 32,
+     "end": 34,
+     "x": -11.0,
+     "y": 7.0,
+     "r": 9.0,
+     "dmg": 1.7,
+     "angle": 95,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 8,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 2,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 7,
+     "start": 32,
+     "end": 34,
+     "x": 0,
+     "y": 9.0,
+     "r": 9.0,
+     "dmg": 1.7,
+     "angle": 95,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 8,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 2,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 8,
+     "start": 32,
+     "end": 34,
+     "x": 11.0,
+     "y": 7.0,
+     "r": 9.0,
+     "dmg": 1.7,
+     "angle": 95,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 8,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 2,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 9,
+     "start": 38,
+     "end": 40,
+     "x": -11.0,
+     "y": 7.0,
+     "r": 9.0,
+     "dmg": 1.7,
+     "angle": 95,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 8,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 3,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 10,
+     "start": 38,
+     "end": 40,
+     "x": 0,
+     "y": 9.0,
+     "r": 9.0,
+     "dmg": 1.7,
+     "angle": 95,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 8,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 3,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 11,
+     "start": 38,
+     "end": 40,
+     "x": 11.0,
+     "y": 7.0,
+     "r": 9.0,
+     "dmg": 1.7,
+     "angle": 95,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 8,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 3,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 12,
+     "start": 44,
+     "end": 46,
+     "x": -11.0,
+     "y": 7.0,
+     "r": 9.0,
+     "dmg": 1.7,
+     "angle": 95,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 8,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 4,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 13,
+     "start": 44,
+     "end": 46,
+     "x": 0,
+     "y": 9.0,
+     "r": 9.0,
+     "dmg": 1.7,
+     "angle": 95,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 8,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 4,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 14,
+     "start": 44,
+     "end": 46,
+     "x": 11.0,
+     "y": 7.0,
+     "r": 9.0,
+     "dmg": 1.7,
+     "angle": 95,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 8,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 4,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 15,
+     "start": 50,
+     "end": 52,
+     "x": -11.0,
+     "y": 7.0,
+     "r": 9.0,
+     "dmg": 1.7,
+     "angle": 95,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 8,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 5,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 16,
+     "start": 50,
+     "end": 52,
+     "x": 0,
+     "y": 9.0,
+     "r": 9.0,
+     "dmg": 1.7,
+     "angle": 95,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 8,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 5,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 17,
+     "start": 50,
+     "end": 52,
+     "x": 11.0,
+     "y": 7.0,
+     "r": 9.0,
+     "dmg": 1.7,
+     "angle": 95,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 8,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 5,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 18,
+     "start": 56,
+     "end": 58,
+     "x": -11.0,
+     "y": 7.0,
+     "r": 9.0,
+     "dmg": 1.7,
+     "angle": 95,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 8,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 6,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 19,
+     "start": 56,
+     "end": 58,
+     "x": 0,
+     "y": 9.0,
+     "r": 9.0,
+     "dmg": 1.7,
+     "angle": 95,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 8,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 6,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 20,
+     "start": 56,
+     "end": 58,
+     "x": 11.0,
+     "y": 7.0,
+     "r": 9.0,
+     "dmg": 1.7,
+     "angle": 95,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 8,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 6,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 21,
+     "start": 62,
+     "end": 64,
+     "x": -11.0,
+     "y": 7.0,
+     "r": 9.0,
+     "dmg": 1.7,
+     "angle": 95,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 8,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 7,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 22,
+     "start": 62,
+     "end": 64,
+     "x": 0,
+     "y": 9.0,
+     "r": 9.0,
+     "dmg": 1.7,
+     "angle": 95,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 8,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 7,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 23,
+     "start": 62,
+     "end": 64,
+     "x": 11.0,
+     "y": 7.0,
+     "r": 9.0,
+     "dmg": 1.7,
+     "angle": 95,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 8,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 7,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 24,
+     "start": 68,
+     "end": 70,
+     "x": -11.0,
+     "y": 7.0,
+     "r": 9.0,
+     "dmg": 1.7,
+     "angle": 95,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 8,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 8,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 25,
+     "start": 68,
+     "end": 70,
+     "x": 0,
+     "y": 9.0,
+     "r": 9.0,
+     "dmg": 1.7,
+     "angle": 95,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 8,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 8,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 26,
+     "start": 68,
+     "end": 70,
+     "x": 11.0,
+     "y": 7.0,
+     "r": 9.0,
+     "dmg": 1.7,
+     "angle": 95,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 8,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 8,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 40,
+     "start": 84,
+     "end": 88,
+     "x": 0,
+     "y": 9.0,
+     "r": 17.0,
+     "dmg": 13,
+     "angle": 52,
+     "bkb": 66,
+     "kbg": 94,
+     "fkb": 0,
+     "hitlag": 1.9,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 30,
+     "rehit": 0,
+     "type": "explosion"
+    },
+    {
+     "id": 41,
+     "start": 84,
+     "end": 88,
+     "x": 17.0,
+     "y": 8.0,
+     "r": 11.0,
+     "dmg": 13,
+     "angle": 48,
+     "bkb": 66,
+     "kbg": 94,
+     "fkb": 0,
+     "hitlag": 1.9,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 30,
+     "rehit": 0,
+     "type": "explosion"
+    },
+    {
+     "id": 42,
+     "start": 84,
+     "end": 88,
+     "x": -17.0,
+     "y": 8.0,
+     "r": 11.0,
+     "dmg": 13,
+     "angle": 132,
+     "bkb": 66,
+     "kbg": 94,
+     "fkb": 0,
+     "hitlag": 1.9,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 30,
+     "rehit": 0,
+     "type": "explosion"
+    }
+   ],
+   "anim": "super2"
+  },
+  "breaker": {
+   "kind": "special",
+   "total": 66,
+   "airDrift": 0.2,
+   "intangible": [
+    1,
+    15
+   ],
+   "commandGrab": {
+    "scare": "breakerThrow",
+    "pct": 0,
+    "air": true
+   },
+   "landKeep": true,
+   "animAt": 15,
+   "events": [
+    {
+     "f": 1,
+     "t": "vel",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "f": 1,
+     "t": "gravity",
+     "v": 0
+    },
+    {
+     "f": 3,
+     "t": "sfx",
+     "id": "jackpot/riffle"
+    },
+    {
+     "f": 15,
+     "t": "fx",
+     "id": "jackGold",
+     "x": 10,
+     "y": 11.5,
+     "v": 1.0
+    },
+    {
+     "f": 15,
+     "t": "sfx",
+     "id": "jackpot/goldCard"
+    },
+    {
+     "f": 34,
+     "t": "gravity",
+     "v": 1
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 15,
+     "end": 17,
+     "x": 12.0,
+     "y": 11.0,
+     "r": 7.0,
+     "dmg": 0,
+     "angle": 0,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 0,
+     "hitlag": 1,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "grab"
+    },
+    {
+     "id": 1,
+     "start": 17,
+     "end": 19,
+     "x": 19.5,
+     "y": 11.0,
+     "r": 7.0,
+     "dmg": 0,
+     "angle": 0,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 0,
+     "hitlag": 1,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "grab"
+    },
+    {
+     "id": 2,
+     "start": 19,
+     "end": 21,
+     "x": 27.0,
+     "y": 11.0,
+     "r": 7.0,
+     "dmg": 0,
+     "angle": 0,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 0,
+     "hitlag": 1,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "grab"
+    },
+    {
+     "id": 3,
+     "start": 21,
+     "end": 23,
+     "x": 34.5,
+     "y": 11.0,
+     "r": 7.0,
+     "dmg": 0,
+     "angle": 0,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 0,
+     "hitlag": 1,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "grab"
+    },
+    {
+     "id": 4,
+     "start": 23,
+     "end": 25,
+     "x": 42.0,
+     "y": 11.0,
+     "r": 7.0,
+     "dmg": 0,
+     "angle": 0,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 0,
+     "hitlag": 1,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "grab"
+    },
+    {
+     "id": 5,
+     "start": 25,
+     "end": 27,
+     "x": 49.5,
+     "y": 11.0,
+     "r": 7.0,
+     "dmg": 0,
+     "angle": 0,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 0,
+     "hitlag": 1,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "grab"
+    }
+   ],
+   "anim": "breaker"
+  },
+  "breakerThrow": {
+   "kind": "throw",
+   "total": 96,
+   "hold": [
+    {
+     "f": 1,
+     "x": 14.0,
+     "y": 10.0,
+     "vh": -0.5
+    },
+    {
+     "f": 28,
+     "x": 14.0,
+     "y": 12.0,
+     "vh": -0.5
+    },
+    {
+     "f": 31,
+     "x": 14.0,
+     "y": 13.0,
+     "vh": -0.5
+    }
+   ],
+   "throw": {
+    "frame": 31,
+    "dmg": 16,
+    "angle": 44,
+    "bkb": 86,
+    "kbg": 92,
+    "releaseX": 14.0,
+    "releaseY": 13.0,
+    "killAt": 60
+   },
+   "animAt": 31,
+   "events": [
+    {
+     "f": 3,
+     "t": "slowmo"
+    },
+    {
+     "f": 26,
+     "t": "cutscene"
+    },
+    {
+     "f": 31,
+     "t": "fx",
+     "id": "jackCoinsBoom",
+     "x": 14,
+     "y": 10,
+     "v": 2.2
+    },
+    {
+     "f": 31,
+     "t": "sfx",
+     "id": "jackpot/boom"
+    },
+    {
+     "f": 36,
+     "t": "fx",
+     "id": "jackShower",
+     "x": 0,
+     "y": 40,
+     "v": 1.0
+    }
+   ],
+   "hitboxes": [],
+   "anim": "breakerThrow"
+  },
+  "jab1J1": {
+   "kind": "ground",
+   "total": 19,
+   "next": "jab2J1",
+   "window": [
+    7,
+    18
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 5,
+     "end": 6,
+     "x": 15.6,
+     "y": 11.0,
+     "r": 3.4,
+     "dmg": 3,
+     "angle": 361,
+     "bkb": 14,
+     "kbg": 16,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 1,
+     "start": 5,
+     "end": 6,
+     "x": 8.6,
+     "y": 11.0,
+     "r": 3.4,
+     "dmg": 3,
+     "angle": 361,
+     "bkb": 14,
+     "kbg": 16,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    }
+   ],
+   "anim": "jab1J1"
+  },
+  "jab2J1": {
+   "kind": "ground",
+   "total": 20,
+   "next": "jab3J1",
+   "nextHold": "jab3J1",
+   "window": [
+    8,
+    19
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 5,
+     "end": 6,
+     "x": 15.0,
+     "y": 14.0,
+     "r": 3.6,
+     "dmg": 3,
+     "angle": 361,
+     "bkb": 14,
+     "kbg": 16,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 1,
+     "start": 5,
+     "end": 6,
+     "x": 8.6,
+     "y": 12.4,
+     "r": 3.4,
+     "dmg": 3,
+     "angle": 361,
+     "bkb": 14,
+     "kbg": 16,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    }
+   ],
+   "anim": "jab2J1"
+  },
+  "jab3J1": {
+   "kind": "ground",
+   "total": 36,
+   "events": [
+    {
+     "f": 9,
+     "t": "sfx",
+     "id": "jackpot/open"
+    },
+    {
+     "f": 9,
+     "t": "fx",
+     "id": "jackGust",
+     "x": 13,
+     "y": 10.6,
+     "v": 0.7
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 9,
+     "end": 12,
+     "x": 12.6,
+     "y": 10.6,
+     "r": 6.8,
+     "dmg": 7,
+     "angle": 361,
+     "bkb": 62,
+     "kbg": 76,
+     "fkb": 0,
+     "hitlag": 1.2,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    }
+   ],
+   "anim": "jab3J1"
+  },
+  "dashAttackJ1": {
+   "kind": "ground",
+   "total": 42,
+   "slide": true,
+   "traction": 0.24,
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 8,
+     "end": 18,
+     "x": 16.6,
+     "y": 10.0,
+     "r": 3.8,
+     "dmg": 10,
+     "angle": 42,
+     "bkb": 58,
+     "kbg": 68,
+     "fkb": 0,
+     "hitlag": 1.2,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 1,
+     "start": 8,
+     "end": 18,
+     "x": 9.0,
+     "y": 10.0,
+     "r": 4.0,
+     "dmg": 8.5,
+     "angle": 48,
+     "bkb": 54,
+     "kbg": 60,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    }
+   ],
+   "anim": "dashAttackJ1"
+  },
+  "ftiltJ1": {
+   "kind": "ground",
+   "total": 30,
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 9,
+     "end": 11,
+     "x": 19.4,
+     "y": 10.6,
+     "r": 3.6,
+     "dmg": 9.5,
+     "angle": 361,
+     "bkb": 34,
+     "kbg": 86,
+     "fkb": 0,
+     "hitlag": 1.2,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 1,
+     "start": 9,
+     "end": 11,
+     "x": 11.4,
+     "y": 10.6,
+     "r": 3.6,
+     "dmg": 8,
+     "angle": 361,
+     "bkb": 32,
+     "kbg": 80,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    }
+   ],
+   "anim": "ftiltJ1"
+  },
+  "utiltJ1": {
+   "kind": "ground",
+   "total": 31,
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 7,
+     "end": 8,
+     "x": 13.0,
+     "y": 15.0,
+     "r": 4.4,
+     "dmg": 8,
+     "angle": 84,
+     "bkb": 44,
+     "kbg": 70,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 1,
+     "start": 8,
+     "end": 10,
+     "x": 3.0,
+     "y": 25.6,
+     "r": 5.0,
+     "dmg": 9,
+     "angle": 90,
+     "bkb": 46,
+     "kbg": 72,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 2,
+     "start": 10,
+     "end": 11,
+     "x": -10.6,
+     "y": 18.0,
+     "r": 4.2,
+     "dmg": 8,
+     "angle": 98,
+     "bkb": 44,
+     "kbg": 70,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    }
+   ],
+   "anim": "utiltJ1"
+  },
+  "dtiltJ1": {
+   "kind": "ground",
+   "total": 26,
+   "crouch": true,
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 7,
+     "end": 9,
+     "x": 15.0,
+     "y": 2.0,
+     "r": 3.8,
+     "dmg": 6,
+     "angle": 100,
+     "bkb": 48,
+     "kbg": 24,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 1,
+     "start": 7,
+     "end": 9,
+     "x": 8.4,
+     "y": 2.2,
+     "r": 3.8,
+     "dmg": 6,
+     "angle": 96,
+     "bkb": 48,
+     "kbg": 24,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    }
+   ],
+   "anim": "dtiltJ1"
+  },
+  "fsmashJ1": {
+   "kind": "ground",
+   "total": 52,
+   "charge": {
+    "frame": 9,
+    "max": 60
+   },
+   "events": [
+    {
+     "f": 16,
+     "t": "sfx",
+     "id": "jackpot/open"
+    },
+    {
+     "f": 16,
+     "t": "fx",
+     "id": "jackGust",
+     "x": 16,
+     "y": 10.6,
+     "v": 1.2
+    },
+    {
+     "f": 17,
+     "t": "proj",
+     "id": "gust",
+     "x": 20,
+     "y": 10.6
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 16,
+     "end": 19,
+     "x": 15.0,
+     "y": 10.6,
+     "r": 7.4,
+     "dmg": 15.5,
+     "angle": 361,
+     "bkb": 36,
+     "kbg": 96,
+     "fkb": 0,
+     "hitlag": 1.5,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    }
+   ],
+   "anim": "fsmashJ1"
+  },
+  "usmashJ1": {
+   "kind": "ground",
+   "total": 48,
+   "charge": {
+    "frame": 8,
+    "max": 60
+   },
+   "events": [
+    {
+     "f": 13,
+     "t": "sfx",
+     "id": "jackpot/open"
+    },
+    {
+     "f": 13,
+     "t": "fx",
+     "id": "jackGustUp",
+     "x": 0,
+     "y": 24,
+     "v": 1.1
+    },
+    {
+     "f": 14,
+     "t": "proj",
+     "id": "gustUp",
+     "x": 0,
+     "y": 28
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 13,
+     "end": 17,
+     "x": 0,
+     "y": 24.0,
+     "r": 8.2,
+     "dmg": 14.5,
+     "angle": 90,
+     "bkb": 38,
+     "kbg": 100,
+     "fkb": 0,
+     "hitlag": 1.5,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    }
+   ],
+   "anim": "usmashJ1"
+  },
+  "dsmashJ1": {
+   "kind": "ground",
+   "total": 50,
+   "charge": {
+    "frame": 6,
+    "max": 60
+   },
+   "events": [
+    {
+     "f": 8,
+     "t": "sfx",
+     "id": "jackpot/open"
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 9,
+     "end": 11,
+     "x": -9.4,
+     "y": 4.0,
+     "r": 5.6,
+     "dmg": 2,
+     "angle": 100,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 9,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 1,
+     "start": 9,
+     "end": 11,
+     "x": 9.4,
+     "y": 4.0,
+     "r": 5.6,
+     "dmg": 2,
+     "angle": 100,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 9,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 2,
+     "start": 13,
+     "end": 15,
+     "x": -9.4,
+     "y": 4.0,
+     "r": 5.6,
+     "dmg": 2,
+     "angle": 100,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 9,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 1,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 3,
+     "start": 13,
+     "end": 15,
+     "x": 9.4,
+     "y": 4.0,
+     "r": 5.6,
+     "dmg": 2,
+     "angle": 100,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 9,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 1,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 4,
+     "start": 17,
+     "end": 19,
+     "x": -9.4,
+     "y": 4.0,
+     "r": 5.6,
+     "dmg": 2,
+     "angle": 100,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 9,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 2,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 5,
+     "start": 17,
+     "end": 19,
+     "x": 9.4,
+     "y": 4.0,
+     "r": 5.6,
+     "dmg": 2,
+     "angle": 100,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 9,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 2,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 8,
+     "start": 22,
+     "end": 24,
+     "x": 11.6,
+     "y": 4.6,
+     "r": 6.2,
+     "dmg": 9.5,
+     "angle": 36,
+     "bkb": 42,
+     "kbg": 90,
+     "fkb": 0,
+     "hitlag": 1.3,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 8,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 9,
+     "start": 22,
+     "end": 24,
+     "x": -11.6,
+     "y": 4.6,
+     "r": 6.2,
+     "dmg": 9.5,
+     "angle": 144,
+     "bkb": 42,
+     "kbg": 90,
+     "fkb": 0,
+     "hitlag": 1.3,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 8,
+     "rehit": 0,
+     "type": "slash"
+    }
+   ],
+   "anim": "dsmashJ1"
+  },
+  "nairJ1": {
+   "kind": "air",
+   "total": 42,
+   "landingLag": 9,
+   "autoCancel": [
+    1,
+    34
+   ],
+   "events": [
+    {
+     "f": 5,
+     "t": "sfx",
+     "id": "jackpot/open"
+    },
+    {
+     "f": 5,
+     "t": "gravity",
+     "v": 0.55
+    },
+    {
+     "f": 25,
+     "t": "gravity",
+     "v": 1
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 6,
+     "end": 8,
+     "x": -7.4,
+     "y": 10.0,
+     "r": 5.8,
+     "dmg": 2,
+     "angle": 75,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 15,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 1,
+     "start": 6,
+     "end": 8,
+     "x": 7.4,
+     "y": 10.0,
+     "r": 5.8,
+     "dmg": 2,
+     "angle": 75,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 15,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 2,
+     "start": 11,
+     "end": 13,
+     "x": -7.4,
+     "y": 10.0,
+     "r": 5.8,
+     "dmg": 2,
+     "angle": 75,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 15,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 1,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 3,
+     "start": 11,
+     "end": 13,
+     "x": 7.4,
+     "y": 10.0,
+     "r": 5.8,
+     "dmg": 2,
+     "angle": 75,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 15,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 1,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 4,
+     "start": 16,
+     "end": 18,
+     "x": -7.4,
+     "y": 10.0,
+     "r": 5.8,
+     "dmg": 2,
+     "angle": 75,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 15,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 2,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 5,
+     "start": 16,
+     "end": 18,
+     "x": 7.4,
+     "y": 10.0,
+     "r": 5.8,
+     "dmg": 2,
+     "angle": 75,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 15,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 2,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 8,
+     "start": 21,
+     "end": 23,
+     "x": 0,
+     "y": 10.0,
+     "r": 11.0,
+     "dmg": 6,
+     "angle": 361,
+     "bkb": 44,
+     "kbg": 86,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 8,
+     "rehit": 0,
+     "type": "slash"
+    }
+   ],
+   "anim": "nairJ1"
+  },
+  "fairJ1": {
+   "kind": "air",
+   "total": 38,
+   "landingLag": 11,
+   "autoCancel": [
+    1,
+    31
+   ],
+   "events": [
+    {
+     "f": 8,
+     "t": "vel",
+     "x": 1.35
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 9,
+     "end": 13,
+     "x": 17.4,
+     "y": 9.6,
+     "r": 3.8,
+     "dmg": 11,
+     "angle": 361,
+     "bkb": 34,
+     "kbg": 92,
+     "fkb": 0,
+     "hitlag": 1.3,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 1,
+     "start": 9,
+     "end": 13,
+     "x": 9.6,
+     "y": 9.8,
+     "r": 3.8,
+     "dmg": 9,
+     "angle": 361,
+     "bkb": 32,
+     "kbg": 86,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    }
+   ],
+   "anim": "fairJ1"
+  },
+  "bairJ1": {
+   "kind": "air",
+   "total": 40,
+   "landingLag": 12,
+   "autoCancel": [
+    1,
+    33
+   ],
+   "events": [
+    {
+     "f": 10,
+     "t": "sfx",
+     "id": "jackpot/open"
+    },
+    {
+     "f": 10,
+     "t": "fx",
+     "id": "jackGust",
+     "x": -14,
+     "y": 10,
+     "v": 1.0
+    },
+    {
+     "f": 11,
+     "t": "proj",
+     "id": "gust",
+     "x": 18,
+     "y": 10,
+     "flip": true
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 10,
+     "end": 13,
+     "x": -13.0,
+     "y": 10.0,
+     "r": 7.0,
+     "dmg": 12,
+     "angle": 144,
+     "bkb": 38,
+     "kbg": 94,
+     "fkb": 0,
+     "hitlag": 1.3,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    }
+   ],
+   "anim": "bairJ1"
+  },
+  "uairJ1": {
+   "kind": "air",
+   "total": 32,
+   "landingLag": 9,
+   "autoCancel": [
+    1,
+    26
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 7,
+     "end": 10,
+     "x": 1.6,
+     "y": 28.4,
+     "r": 4.2,
+     "dmg": 10.5,
+     "angle": 88,
+     "bkb": 36,
+     "kbg": 88,
+     "fkb": 0,
+     "hitlag": 1.2,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 1,
+     "start": 7,
+     "end": 10,
+     "x": 1.2,
+     "y": 21.4,
+     "r": 4.0,
+     "dmg": 8.5,
+     "angle": 88,
+     "bkb": 34,
+     "kbg": 82,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    }
+   ],
+   "anim": "uairJ1"
+  },
+  "dairJ1": {
+   "kind": "air",
+   "total": 60,
+   "landMove": "spearLand",
+   "landingLag": 22,
+   "airDrift": 0.3,
+   "events": [
+    {
+     "f": 1,
+     "t": "velMul",
+     "x": 0.4,
+     "y": 0.2
+    },
+    {
+     "f": 1,
+     "t": "gravity",
+     "v": 0.2
+    },
+    {
+     "f": 12,
+     "t": "gravity",
+     "v": 0
+    },
+    {
+     "f": 12,
+     "t": "vel",
+     "x": 0.5,
+     "y": -4.0
+    },
+    {
+     "f": 12,
+     "t": "fallCap",
+     "v": 3
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 13,
+     "end": 40,
+     "x": 0,
+     "y": -6.0,
+     "r": 4.0,
+     "dmg": 12.5,
+     "angle": 272,
+     "bkb": 30,
+     "kbg": 82,
+     "fkb": 0,
+     "hitlag": 1.4,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 1,
+     "start": 13,
+     "end": 40,
+     "x": 0,
+     "y": 0.6,
+     "r": 3.8,
+     "dmg": 9,
+     "angle": 285,
+     "bkb": 26,
+     "kbg": 70,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    }
+   ],
+   "anim": "dairJ1"
+  },
+  "spearLand": {
+   "kind": "special",
+   "total": 28,
+   "animAt": 1,
+   "landKeep": true,
+   "events": [
+    {
+     "f": 1,
+     "t": "fx",
+     "id": "jackDust",
+     "x": 0,
+     "y": 0.4,
+     "v": 1.0
+    },
+    {
+     "f": 1,
+     "t": "sfx",
+     "id": "jackpot/stick"
+    }
+   ],
+   "hitboxes": [],
+   "anim": "spearLand"
+  },
+  "jab1J2": {
+   "kind": "ground",
+   "total": 18,
+   "next": "jab2J2",
+   "window": [
+    7,
+    17
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 4,
+     "end": 6,
+     "x": 10.4,
+     "y": 11.0,
+     "r": 4.8,
+     "dmg": 3,
+     "angle": 361,
+     "bkb": 16,
+     "kbg": 16,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    }
+   ],
+   "anim": "jab1J2"
+  },
+  "jab2J2": {
+   "kind": "ground",
+   "total": 19,
+   "next": "jab3J2",
+   "nextHold": "jab3J2",
+   "window": [
+    8,
+    18
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 5,
+     "end": 6,
+     "x": 10.4,
+     "y": 11.0,
+     "r": 4.8,
+     "dmg": 3,
+     "angle": 361,
+     "bkb": 16,
+     "kbg": 16,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    }
+   ],
+   "anim": "jab2J2"
+  },
+  "jab3J2": {
+   "kind": "ground",
+   "total": 38,
+   "events": [
+    {
+     "f": 11,
+     "t": "sfx",
+     "id": "jackpot/clang"
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 11,
+     "end": 14,
+     "x": 12.0,
+     "y": 10.6,
+     "r": 6.0,
+     "dmg": 7.5,
+     "angle": 361,
+     "bkb": 62,
+     "kbg": 78,
+     "fkb": 0,
+     "hitlag": 1.3,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    }
+   ],
+   "anim": "jab3J2"
+  },
+  "dashAttackJ2": {
+   "kind": "ground",
+   "total": 44,
+   "slide": true,
+   "traction": 0.18,
+   "armorFrom": 5,
+   "armorTo": 24,
+   "armorMax": 14,
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 7,
+     "end": 13,
+     "x": 9.6,
+     "y": 10.0,
+     "r": 5.6,
+     "dmg": 11,
+     "angle": 46,
+     "bkb": 60,
+     "kbg": 72,
+     "fkb": 0,
+     "hitlag": 1.3,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    },
+    {
+     "id": 1,
+     "start": 14,
+     "end": 24,
+     "x": 9.0,
+     "y": 9.8,
+     "r": 5.0,
+     "dmg": 7,
+     "angle": 54,
+     "bkb": 52,
+     "kbg": 60,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    }
+   ],
+   "anim": "dashAttackJ2"
+  },
+  "ftiltJ2": {
+   "kind": "ground",
+   "total": 32,
+   "animAt": 9,
+   "events": [
+    {
+     "f": 9,
+     "t": "proj",
+     "id": "lidFly",
+     "x": 9,
+     "y": 10.6
+    },
+    {
+     "f": 9,
+     "t": "sfx",
+     "id": "jackpot/lidThrow"
+    }
+   ],
+   "hitboxes": [],
+   "anim": "ftiltJ2"
+  },
+  "utiltJ2": {
+   "kind": "ground",
+   "total": 30,
+   "events": [
+    {
+     "f": 8,
+     "t": "sfx",
+     "id": "jackpot/clang"
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 7,
+     "end": 8,
+     "x": 10.0,
+     "y": 12.0,
+     "r": 5.0,
+     "dmg": 8,
+     "angle": 86,
+     "bkb": 46,
+     "kbg": 70,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    },
+    {
+     "id": 1,
+     "start": 8,
+     "end": 11,
+     "x": 5.0,
+     "y": 23.0,
+     "r": 5.6,
+     "dmg": 9,
+     "angle": 90,
+     "bkb": 46,
+     "kbg": 72,
+     "fkb": 0,
+     "hitlag": 1.2,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    }
+   ],
+   "anim": "utiltJ2"
+  },
+  "dtiltJ2": {
+   "kind": "ground",
+   "total": 28,
+   "crouch": true,
+   "animAt": 8,
+   "events": [
+    {
+     "f": 8,
+     "t": "proj",
+     "id": "lidRoll",
+     "x": 8,
+     "y": 4.0
+    },
+    {
+     "f": 8,
+     "t": "sfx",
+     "id": "jackpot/lidThrow"
+    }
+   ],
+   "hitboxes": [],
+   "anim": "dtiltJ2"
+  },
+  "fsmashJ2": {
+   "kind": "ground",
+   "total": 52,
+   "charge": {
+    "frame": 9,
+    "max": 60
+   },
+   "animAt": 17,
+   "events": [
+    {
+     "f": 17,
+     "t": "proj",
+     "id": "lidBig",
+     "x": 10,
+     "y": 10.6
+    },
+    {
+     "f": 17,
+     "t": "sfx",
+     "id": "jackpot/lidThrow"
+    },
+    {
+     "f": 17,
+     "t": "fx",
+     "id": "jackBurst",
+     "x": 10,
+     "y": 10.6,
+     "v": 0.7
+    }
+   ],
+   "hitboxes": [],
+   "anim": "fsmashJ2"
+  },
+  "usmashJ2": {
+   "kind": "ground",
+   "total": 48,
+   "charge": {
+    "frame": 7,
+    "max": 60
+   },
+   "events": [
+    {
+     "f": 14,
+     "t": "proj",
+     "id": "lidUp",
+     "x": 1,
+     "y": 24
+    },
+    {
+     "f": 12,
+     "t": "sfx",
+     "id": "jackpot/lidThrow"
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 12,
+     "end": 14,
+     "x": 2.0,
+     "y": 18.0,
+     "r": 6.0,
+     "dmg": 13,
+     "angle": 88,
+     "bkb": 38,
+     "kbg": 98,
+     "fkb": 0,
+     "hitlag": 1.4,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    }
+   ],
+   "anim": "usmashJ2"
+  },
+  "dsmashJ2": {
+   "kind": "ground",
+   "total": 48,
+   "charge": {
+    "frame": 6,
+    "max": 60
+   },
+   "events": [
+    {
+     "f": 10,
+     "t": "sfx",
+     "id": "jackpot/lidSpin"
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 10,
+     "end": 13,
+     "x": 12.0,
+     "y": 3.6,
+     "r": 5.8,
+     "dmg": 13,
+     "angle": 32,
+     "bkb": 38,
+     "kbg": 92,
+     "fkb": 0,
+     "hitlag": 1.3,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    },
+    {
+     "id": 1,
+     "start": 13,
+     "end": 17,
+     "x": -12.0,
+     "y": 3.6,
+     "r": 5.8,
+     "dmg": 13,
+     "angle": 148,
+     "bkb": 38,
+     "kbg": 92,
+     "fkb": 0,
+     "hitlag": 1.3,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    }
+   ],
+   "anim": "dsmashJ2"
+  },
+  "nairJ2": {
+   "kind": "air",
+   "total": 40,
+   "landingLag": 9,
+   "autoCancel": [
+    1,
+    32
+   ],
+   "events": [
+    {
+     "f": 5,
+     "t": "sfx",
+     "id": "jackpot/lidSpin"
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 6,
+     "end": 10,
+     "x": 7.6,
+     "y": 9.6,
+     "r": 6.2,
+     "dmg": 9,
+     "angle": 361,
+     "bkb": 38,
+     "kbg": 84,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    },
+    {
+     "id": 1,
+     "start": 6,
+     "end": 10,
+     "x": -7.6,
+     "y": 9.6,
+     "r": 6.2,
+     "dmg": 9,
+     "angle": 361,
+     "bkb": 38,
+     "kbg": 84,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    },
+    {
+     "id": 2,
+     "start": 11,
+     "end": 22,
+     "x": 7.4,
+     "y": 9.6,
+     "r": 5.4,
+     "dmg": 6,
+     "angle": 361,
+     "bkb": 32,
+     "kbg": 70,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    },
+    {
+     "id": 3,
+     "start": 11,
+     "end": 22,
+     "x": -7.4,
+     "y": 9.6,
+     "r": 5.4,
+     "dmg": 6,
+     "angle": 361,
+     "bkb": 32,
+     "kbg": 70,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    }
+   ],
+   "anim": "nairJ2"
+  },
+  "fairJ2": {
+   "kind": "air",
+   "total": 36,
+   "landingLag": 10,
+   "animAt": 9,
+   "autoCancel": [
+    1,
+    30
+   ],
+   "events": [
+    {
+     "f": 9,
+     "t": "proj",
+     "id": "lidDown",
+     "x": 8,
+     "y": 10
+    },
+    {
+     "f": 9,
+     "t": "sfx",
+     "id": "jackpot/lidThrow"
+    }
+   ],
+   "hitboxes": [],
+   "anim": "fairJ2"
+  },
+  "bairJ2": {
+   "kind": "air",
+   "total": 38,
+   "landingLag": 10,
+   "animAt": 10,
+   "autoCancel": [
+    1,
+    32
+   ],
+   "events": [
+    {
+     "f": 10,
+     "t": "proj",
+     "id": "lidFly",
+     "x": 8,
+     "y": 10,
+     "flip": true
+    },
+    {
+     "f": 10,
+     "t": "sfx",
+     "id": "jackpot/lidThrow"
+    }
+   ],
+   "hitboxes": [],
+   "anim": "bairJ2"
+  },
+  "uairJ2": {
+   "kind": "air",
+   "total": 34,
+   "landingLag": 9,
+   "animAt": 8,
+   "autoCancel": [
+    1,
+    28
+   ],
+   "events": [
+    {
+     "f": 8,
+     "t": "proj",
+     "id": "lidUp",
+     "x": 1,
+     "y": 22
+    },
+    {
+     "f": 8,
+     "t": "sfx",
+     "id": "jackpot/lidThrow"
+    }
+   ],
+   "hitboxes": [],
+   "anim": "uairJ2"
+  },
+  "dairJ2": {
+   "kind": "air",
+   "total": 60,
+   "landMove": "lidLand",
+   "landingLag": 20,
+   "airDrift": 0.5,
+   "events": [
+    {
+     "f": 1,
+     "t": "velMul",
+     "x": 0.5,
+     "y": 0.3
+    },
+    {
+     "f": 1,
+     "t": "gravity",
+     "v": 0.3
+    },
+    {
+     "f": 11,
+     "t": "gravity",
+     "v": 0
+    },
+    {
+     "f": 11,
+     "t": "vel",
+     "y": -3.4
+    },
+    {
+     "f": 11,
+     "t": "fallCap",
+     "v": 3
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 12,
+     "end": 40,
+     "x": 0,
+     "y": -0.6,
+     "r": 7.0,
+     "dmg": 12.5,
+     "angle": 272,
+     "bkb": 28,
+     "kbg": 82,
+     "fkb": 0,
+     "hitlag": 1.4,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    }
+   ],
+   "anim": "dairJ2"
+  },
+  "lidLand": {
+   "kind": "special",
+   "total": 26,
+   "animAt": 1,
+   "landKeep": true,
+   "events": [
+    {
+     "f": 1,
+     "t": "fx",
+     "id": "jackChipSlam",
+     "x": 0,
+     "y": 0.4,
+     "v": 1.0
+    },
+    {
+     "f": 1,
+     "t": "sfx",
+     "id": "jackpot/clang"
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 1,
+     "end": 3,
+     "x": 8.4,
+     "y": 2.4,
+     "r": 5.2,
+     "dmg": 5.5,
+     "angle": 60,
+     "bkb": 54,
+     "kbg": 44,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    },
+    {
+     "id": 1,
+     "start": 1,
+     "end": 3,
+     "x": -8.4,
+     "y": 2.4,
+     "r": 5.2,
+     "dmg": 5.5,
+     "angle": 120,
+     "bkb": 54,
+     "kbg": 44,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    }
+   ],
+   "anim": "lidLand"
+  },
+  "jab1J3": {
+   "kind": "ground",
+   "total": 24,
+   "next": "jab2J3",
+   "window": [
+    10,
+    23
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 7,
+     "end": 9,
+     "x": 12.4,
+     "y": 9.8,
+     "r": 5.6,
+     "dmg": 4.4,
+     "angle": 361,
+     "bkb": 18,
+     "kbg": 18,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    },
+    {
+     "id": 1,
+     "start": 7,
+     "end": 9,
+     "x": 6.0,
+     "y": 10.0,
+     "r": 4.4,
+     "dmg": 4.4,
+     "angle": 361,
+     "bkb": 18,
+     "kbg": 18,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    }
+   ],
+   "anim": "jab1J3"
+  },
+  "jab2J3": {
+   "kind": "ground",
+   "total": 26,
+   "next": "jab3J3",
+   "nextHold": "jab3J3",
+   "window": [
+    10,
+    25
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 7,
+     "end": 9,
+     "x": 12.4,
+     "y": 10.2,
+     "r": 5.6,
+     "dmg": 4.4,
+     "angle": 361,
+     "bkb": 18,
+     "kbg": 18,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    },
+    {
+     "id": 1,
+     "start": 7,
+     "end": 9,
+     "x": 6.0,
+     "y": 10.2,
+     "r": 4.4,
+     "dmg": 4.4,
+     "angle": 361,
+     "bkb": 18,
+     "kbg": 18,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    }
+   ],
+   "anim": "jab2J3"
+  },
+  "jab3J3": {
+   "kind": "ground",
+   "total": 46,
+   "events": [
+    {
+     "f": 14,
+     "t": "sfx",
+     "id": "jackpot/bagSlam"
+    },
+    {
+     "f": 14,
+     "t": "fx",
+     "id": "jackLitter",
+     "x": 13,
+     "y": 2,
+     "v": 0.8
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 14,
+     "end": 16,
+     "x": 12.6,
+     "y": 5.6,
+     "r": 6.6,
+     "dmg": 9.5,
+     "angle": 66,
+     "bkb": 62,
+     "kbg": 74,
+     "fkb": 0,
+     "hitlag": 1.5,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    }
+   ],
+   "anim": "jab3J3"
+  },
+  "dashAttackJ3": {
+   "kind": "ground",
+   "total": 48,
+   "slide": true,
+   "traction": 0.24,
+   "events": [
+    {
+     "f": 10,
+     "t": "sfx",
+     "id": "jackpot/bagSwing"
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 11,
+     "end": 15,
+     "x": 12.4,
+     "y": 8.0,
+     "r": 6.6,
+     "dmg": 13,
+     "angle": 50,
+     "bkb": 62,
+     "kbg": 76,
+     "fkb": 0,
+     "hitlag": 1.4,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    },
+    {
+     "id": 1,
+     "start": 16,
+     "end": 20,
+     "x": 6.0,
+     "y": 15.0,
+     "r": 5.6,
+     "dmg": 9,
+     "angle": 70,
+     "bkb": 54,
+     "kbg": 62,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    }
+   ],
+   "anim": "dashAttackJ3"
+  },
+  "ftiltJ3": {
+   "kind": "ground",
+   "total": 40,
+   "events": [
+    {
+     "f": 11,
+     "t": "sfx",
+     "id": "jackpot/bagSwing"
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 12,
+     "end": 14,
+     "x": 14.6,
+     "y": 9.6,
+     "r": 6.2,
+     "dmg": 13,
+     "angle": 361,
+     "bkb": 36,
+     "kbg": 90,
+     "fkb": 0,
+     "hitlag": 1.4,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    },
+    {
+     "id": 1,
+     "start": 12,
+     "end": 14,
+     "x": 7.0,
+     "y": 10.0,
+     "r": 5.0,
+     "dmg": 11.5,
+     "angle": 361,
+     "bkb": 34,
+     "kbg": 86,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    }
+   ],
+   "anim": "ftiltJ3"
+  },
+  "utiltJ3": {
+   "kind": "ground",
+   "total": 38,
+   "events": [
+    {
+     "f": 9,
+     "t": "sfx",
+     "id": "jackpot/bagSwing"
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 10,
+     "end": 11,
+     "x": 12.0,
+     "y": 10.0,
+     "r": 5.8,
+     "dmg": 11,
+     "angle": 84,
+     "bkb": 48,
+     "kbg": 74,
+     "fkb": 0,
+     "hitlag": 1.3,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    },
+    {
+     "id": 1,
+     "start": 11,
+     "end": 14,
+     "x": 3.0,
+     "y": 24.0,
+     "r": 6.4,
+     "dmg": 12,
+     "angle": 90,
+     "bkb": 50,
+     "kbg": 76,
+     "fkb": 0,
+     "hitlag": 1.3,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    }
+   ],
+   "anim": "utiltJ3"
+  },
+  "dtiltJ3": {
+   "kind": "ground",
+   "total": 34,
+   "crouch": true,
+   "events": [
+    {
+     "f": 8,
+     "t": "sfx",
+     "id": "jackpot/bagSwing"
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 9,
+     "end": 12,
+     "x": 13.2,
+     "y": 3.4,
+     "r": 5.4,
+     "dmg": 9,
+     "angle": 74,
+     "bkb": 56,
+     "kbg": 42,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    },
+    {
+     "id": 1,
+     "start": 9,
+     "end": 12,
+     "x": 6.4,
+     "y": 3.2,
+     "r": 4.6,
+     "dmg": 9,
+     "angle": 74,
+     "bkb": 56,
+     "kbg": 42,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    }
+   ],
+   "anim": "dtiltJ3"
+  },
+  "fsmashJ3": {
+   "kind": "ground",
+   "total": 66,
+   "charge": {
+    "frame": 12,
+    "max": 60
+   },
+   "events": [
+    {
+     "f": 22,
+     "t": "sfx",
+     "id": "jackpot/bagSwing"
+    },
+    {
+     "f": 24,
+     "t": "fx",
+     "id": "jackLitter",
+     "x": 16,
+     "y": 8,
+     "v": 1.2
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 24,
+     "end": 27,
+     "x": 15.6,
+     "y": 9.4,
+     "r": 7.6,
+     "dmg": 21,
+     "angle": 361,
+     "bkb": 36,
+     "kbg": 100,
+     "fkb": 0,
+     "hitlag": 1.8,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    },
+    {
+     "id": 1,
+     "start": 24,
+     "end": 27,
+     "x": 7.0,
+     "y": 10.0,
+     "r": 5.6,
+     "dmg": 18,
+     "angle": 361,
+     "bkb": 34,
+     "kbg": 96,
+     "fkb": 0,
+     "hitlag": 1.6,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    }
+   ],
+   "anim": "fsmashJ3"
+  },
+  "usmashJ3": {
+   "kind": "ground",
+   "total": 58,
+   "charge": {
+    "frame": 9,
+    "max": 60
+   },
+   "events": [
+    {
+     "f": 13,
+     "t": "sfx",
+     "id": "jackpot/bagSwing"
+    },
+    {
+     "f": 20,
+     "t": "fx",
+     "id": "jackLitter",
+     "x": 0,
+     "y": 26,
+     "v": 1.0
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 14,
+     "end": 16,
+     "x": 10.0,
+     "y": 9.0,
+     "r": 6.4,
+     "dmg": 4,
+     "angle": 100,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 40,
+     "hitlag": 0.7,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    },
+    {
+     "id": 1,
+     "start": 20,
+     "end": 24,
+     "x": 0.0,
+     "y": 26.0,
+     "r": 8.0,
+     "dmg": 15,
+     "angle": 90,
+     "bkb": 40,
+     "kbg": 100,
+     "fkb": 0,
+     "hitlag": 1.6,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 1,
+     "rehit": 0,
+     "type": "hit"
+    }
+   ],
+   "anim": "usmashJ3"
+  },
+  "dsmashJ3": {
+   "kind": "ground",
+   "total": 56,
+   "charge": {
+    "frame": 7,
+    "max": 60
+   },
+   "events": [
+    {
+     "f": 12,
+     "t": "sfx",
+     "id": "jackpot/bagSwing"
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 13,
+     "end": 16,
+     "x": 13.6,
+     "y": 4.0,
+     "r": 6.4,
+     "dmg": 15.5,
+     "angle": 34,
+     "bkb": 40,
+     "kbg": 92,
+     "fkb": 0,
+     "hitlag": 1.5,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    },
+    {
+     "id": 1,
+     "start": 17,
+     "end": 20,
+     "x": -13.6,
+     "y": 4.0,
+     "r": 6.4,
+     "dmg": 15.5,
+     "angle": 146,
+     "bkb": 40,
+     "kbg": 92,
+     "fkb": 0,
+     "hitlag": 1.5,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    }
+   ],
+   "anim": "dsmashJ3"
+  },
+  "nairJ3": {
+   "kind": "air",
+   "total": 48,
+   "landingLag": 13,
+   "autoCancel": [
+    1,
+    38
+   ],
+   "events": [
+    {
+     "f": 8,
+     "t": "sfx",
+     "id": "jackpot/bagSwing"
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 9,
+     "end": 13,
+     "x": 9.6,
+     "y": 9.6,
+     "r": 6.8,
+     "dmg": 11.5,
+     "angle": 361,
+     "bkb": 38,
+     "kbg": 86,
+     "fkb": 0,
+     "hitlag": 1.2,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    },
+    {
+     "id": 1,
+     "start": 13,
+     "end": 18,
+     "x": -9.6,
+     "y": 9.6,
+     "r": 6.8,
+     "dmg": 11.5,
+     "angle": 361,
+     "bkb": 38,
+     "kbg": 86,
+     "fkb": 0,
+     "hitlag": 1.2,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    },
+    {
+     "id": 2,
+     "start": 19,
+     "end": 24,
+     "x": 9.0,
+     "y": 9.6,
+     "r": 6.0,
+     "dmg": 8,
+     "angle": 361,
+     "bkb": 32,
+     "kbg": 74,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    }
+   ],
+   "anim": "nairJ3"
+  },
+  "fairJ3": {
+   "kind": "air",
+   "total": 50,
+   "landingLag": 17,
+   "autoCancel": [
+    1,
+    41
+   ],
+   "events": [
+    {
+     "f": 14,
+     "t": "sfx",
+     "id": "jackpot/bagSwing"
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 15,
+     "end": 16,
+     "x": 10.0,
+     "y": 19.0,
+     "r": 6.2,
+     "dmg": 13,
+     "angle": 361,
+     "bkb": 34,
+     "kbg": 92,
+     "fkb": 0,
+     "hitlag": 1.4,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    },
+    {
+     "id": 1,
+     "start": 16,
+     "end": 18,
+     "x": 14.0,
+     "y": 9.0,
+     "r": 6.8,
+     "dmg": 15,
+     "angle": 330,
+     "bkb": 32,
+     "kbg": 90,
+     "fkb": 0,
+     "hitlag": 1.6,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    }
+   ],
+   "anim": "fairJ3"
+  },
+  "bairJ3": {
+   "kind": "air",
+   "total": 46,
+   "landingLag": 14,
+   "autoCancel": [
+    1,
+    38
+   ],
+   "events": [
+    {
+     "f": 12,
+     "t": "sfx",
+     "id": "jackpot/bagSwing"
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 13,
+     "end": 16,
+     "x": -13.0,
+     "y": 10.0,
+     "r": 6.8,
+     "dmg": 15,
+     "angle": 142,
+     "bkb": 36,
+     "kbg": 96,
+     "fkb": 0,
+     "hitlag": 1.5,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    },
+    {
+     "id": 1,
+     "start": 13,
+     "end": 16,
+     "x": -6.0,
+     "y": 10.0,
+     "r": 5.0,
+     "dmg": 13,
+     "angle": 142,
+     "bkb": 34,
+     "kbg": 92,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    }
+   ],
+   "anim": "bairJ3"
+  },
+  "uairJ3": {
+   "kind": "air",
+   "total": 42,
+   "landingLag": 12,
+   "autoCancel": [
+    1,
+    34
+   ],
+   "events": [
+    {
+     "f": 9,
+     "t": "sfx",
+     "id": "jackpot/bagSwing"
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 10,
+     "end": 11,
+     "x": 9.4,
+     "y": 16.0,
+     "r": 6.0,
+     "dmg": 11.5,
+     "angle": 80,
+     "bkb": 36,
+     "kbg": 88,
+     "fkb": 0,
+     "hitlag": 1.3,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    },
+    {
+     "id": 1,
+     "start": 11,
+     "end": 14,
+     "x": 0.0,
+     "y": 25.4,
+     "r": 6.8,
+     "dmg": 13,
+     "angle": 90,
+     "bkb": 38,
+     "kbg": 90,
+     "fkb": 0,
+     "hitlag": 1.4,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    }
+   ],
+   "anim": "uairJ3"
+  },
+  "dairJ3": {
+   "kind": "air",
+   "total": 54,
+   "landingLag": 20,
+   "autoCancel": [
+    1,
+    46
+   ],
+   "airDrift": 0.7,
+   "events": [
+    {
+     "f": 2,
+     "t": "velMul",
+     "x": 0.6,
+     "y": 0.3
+    },
+    {
+     "f": 2,
+     "t": "gravity",
+     "v": 0.4
+    },
+    {
+     "f": 17,
+     "t": "gravity",
+     "v": 1
+    },
+    {
+     "f": 17,
+     "t": "vel",
+     "y": -2.2
+    },
+    {
+     "f": 16,
+     "t": "sfx",
+     "id": "jackpot/bagSwing"
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 17,
+     "end": 20,
+     "x": 3.0,
+     "y": -2.0,
+     "r": 7.4,
+     "dmg": 16,
+     "angle": 270,
+     "bkb": 30,
+     "kbg": 86,
+     "fkb": 0,
+     "hitlag": 1.8,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    }
+   ],
+   "anim": "dairJ3"
+  },
+  "tauntUp": {
+   "kind": "ground",
+   "total": 128,
+   "events": [
+    {
+     "f": 20,
+     "t": "sfx",
+     "id": "jackpot/riffle"
+    }
+   ],
+   "hitboxes": [],
+   "anim": "tauntUp"
+  },
+  "tauntDown": {
+   "kind": "ground",
+   "total": 118,
+   "events": [
+    {
+     "f": 30,
+     "t": "sfx",
+     "id": "jackpot/chips"
+    }
+   ],
+   "hitboxes": [],
+   "anim": "tauntDown"
+  },
+  "tauntSide": {
+   "kind": "ground",
+   "total": 124,
+   "events": [
+    {
+     "f": 26,
+     "t": "sfx",
+     "id": "jackpot/flick"
+    }
+   ],
+   "hitboxes": [],
+   "anim": "tauntSide"
+  },
+  "tauntLeft": {
+   "kind": "ground",
+   "total": 124,
+   "events": [
+    {
+     "f": 24,
+     "t": "sfx",
+     "id": "jackpot/coins"
+    }
+   ],
+   "hitboxes": [],
+   "anim": "tauntLeft"
+  }
+ }
+}

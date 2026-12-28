@@ -74,6 +74,14 @@ FIGHTERS = {
             ('Star-Nose',  '#ff7aa8', dict(fur=(264, 1.7, 1.35), leather=(200, .8, 1.0), cloth=(172, .9, 1.15), brass=(330, .7, 1.05))),
             ('Snowdrift',  '#e4ecf4', dict(fur=(212, .35, 3.0), leather=(212, .75, .95), cloth=(204, .8, 1.3), brass=(204, .3, 1.1))),
         ]),
+    'jackpot': dict(kit='jackpot', parts=dict(
+        coat=(150, 26, .45, 1, .05, 1), gold=(42, 14, .50, 1, .25, 1), lining=(342, 24, .45, 1, .10, .80)),
+        palettes=[
+            ('High Roller', '#6a3cff', dict(coat=(262, .85, 1.05), gold=(46, .55, 1.1), lining=(190, .9, .9))),
+            ('Red Table',   '#e02638', dict(coat=(354, 1.05, 1.25), lining=(150, .9, .75))),
+            ('House Money', '#dfe6ef', dict(coat=(215, .14, 2.3), gold=(8, 1.0, .85), lining=(220, .7, .8))),
+            ('Night Shift', '#2f3a55', dict(coat=(222, .55, .62), gold=(205, .35, 1.15), lining=(262, .8, .8))),
+        ]),
     'finn': dict(kit='finn', parts=dict(
         skin=(226, 20, .45, 1, .10, 1), spots=(193, 13, .40, 1, .15, 1), belly=(25, 40, 0, .22, .55, 1)),
         palettes=[

@@ -458,7 +458,7 @@ namespace BrawlCircuit
 
         // --- the fighter's own gauges --------------------------------------------------------------------------------------
         // Read live from the fighter: lit in its colour while it's in play, grey while it isn't. `small`: no words.
-        static bool HasKitState(string id) => id is "grudge" or "kaiser" or "duddud" or "echo" or "darwin" or "kroakus" or "briggs" or "finn" or "scourge" or "cairn";
+        static bool HasKitState(string id) => id is "grudge" or "kaiser" or "duddud" or "echo" or "darwin" or "kroakus" or "briggs" or "finn" or "scourge" or "cairn" or "jackpot";
         readonly float[] kitWide = new float[8]; // how wide each fighter's row came out last time: too wide for its place, it's drawn smaller
 
         void KitState(Rect r, NetLook look, Fighter f, SimWorld world, bool small = false)
@@ -607,6 +607,15 @@ namespace BrawlCircuit
                     float grown = def.cairn != null && def.cairn.bar.full > 0 ? Mathf.Clamp01((float)(f.crystal / def.cairn.bar.full)) : 0;
                     Chip("crystal", 1, grown > 0.02f, grown >= 0.999f ? CHoney : CTeal, Mathf.RoundToInt(grown * 100) + "%");
                     Icon("shield", 1, f.plating > 0, CCyan, f.plating > 0 ? Mathf.CeilToInt(f.plating / 60f) + "s" : null);
+                    break;
+                }
+                case "jackpot":
+                {
+                    // what the slot machine paid and how many hits it's good for; his dice, while they're out
+                    if (f.junk > 0) Chip(f.junk == SimWorld.Umbrella ? "umbrella" : f.junk == SimWorld.Lid ? "lid" : "bag", 1, !f.lidOut, f.lidOut ? CCyan : CYellow, f.lidOut ? "OUT" : "×" + f.junkHits);
+                    bool rolling = false;
+                    foreach (var p in world.projectiles) if (!p.dead && p.owner == f.port && p.id == "die") rolling = true;
+                    Icon("dice", 1, rolling, CLime);
                     break;
                 }
                 case "darwin":

@@ -72,6 +72,12 @@ def scourge(t, r, k):  # talons and a heavy cloak
     return thud(t, 170 - 20 * k, 76 - 6 * k, 0.036 + 0.02 * k, 0.65) + 0.9 * talon + cloak
 
 
+def jackpot(t, r, k):  # hard leather heels: heel, then toe
+    tap = modes(t, ((640, .25, .010), (1180, .14, .007)), r, 0.05) + 0.35 * slap(r, t, 900, 3600, 0.005)
+    toe = bandpass(nz(r, t), 700, 2600) * bump(t, 0.045 - 0.012 * k, 0.006) * 0.4
+    return 0.8 * thud(t, 205 - 20 * k, 98, 0.024 + 0.012 * k, 0.5) + 0.75 * tap + toe
+
+
 def own(name):  # a fighter who already has steps: those, lower and longer for a run, softer for a walk
     folder = os.path.join(ROOT, name)
     files = sorted(f for f in os.listdir(folder) if f.startswith("step_") and f.endswith(".wav") and f[5].isdigit())
@@ -90,14 +96,14 @@ def own(name):  # a fighter who already has steps: those, lower and longer for a
 # peak: walk, run, turn (a heavy body louder, a light one hardly there)
 WHO = {"darwin": (darwin, .36, .6), "briggs": (own("briggs"), .38, .62), "cairn": (own("cairn"), .38, .62), "scourge": (scourge, .32, .54),
        "finn": (own("finn"), .32, .54), "kaiser": (kaiser, .32, .54), "grudge": (grudge, .31, .52), "duddud": (duddud, .26, .42),
-       "kroakus": (kroakus, .27, .42), "echo": (echo, .24, .38)}
+       "kroakus": (kroakus, .27, .42), "echo": (echo, .24, .38), "jackpot": (jackpot, .28, .46)}
 
 
 # How far a walk is brought down in tone, and where its top is rolled off (the owner, 2026-12-28: "the sfx for walking should have a
 # lower tone", "for bigger characters atleast"). The four biggest go down most, the middle ones half as much, Koko, Kroakus and Echo stay
 # light. Briggs and Cairn start low: much further and a small speaker would lose them.
 LOWER = {"darwin": (.76, 700), "scourge": (.76, 700), "briggs": (.82, 700), "cairn": (.94, 600), "grudge": (.86, 1000), "kaiser": (.86, 1000),
-         "finn": (.86, 1100)}
+         "finn": (.86, 1100), "jackpot": (.90, 1200)}
 
 
 def lower(x, k, top):

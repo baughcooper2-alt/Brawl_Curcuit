@@ -269,9 +269,9 @@ namespace BrawlCircuit.View
                 if (def == null) continue;
                 float h = def.height > 0 ? (float)def.height : 16, x = (float)f.x, y = (float)f.y;
                 // held still by a psychic hold (Neural Lock, the dome): the violet cage round them, its foot at theirs
-                if (f.psyHold > 0) KeepLoop("grid:" + f.port, "psy-grid", x, y - h * 0.05f, h * 1.5f, Color.white, false, -3.9f);
+                if (f.psyHold > 0 && !HeldByJoker(f)) KeepLoop("grid:" + f.port, "psy-grid", x, y - h * 0.05f, h * 1.5f, Color.white, false, -3.9f);
                 // ...and the mind link: firing signal running from the brain of whoever holds them to their middle
-                var holder = f.psyHold > 0 && f.psyHoldBy >= 0 && f.psyHoldBy != f.port ? FxFighter(f.psyHoldBy) : null;
+                var holder = f.psyHold > 0 && f.psyHoldBy >= 0 && f.psyHoldBy != f.port && !HeldByJoker(f) ? FxFighter(f.psyHoldBy) : null;
                 if (holder != null)
                 {
                     float hh = HeightOf(holder.port);

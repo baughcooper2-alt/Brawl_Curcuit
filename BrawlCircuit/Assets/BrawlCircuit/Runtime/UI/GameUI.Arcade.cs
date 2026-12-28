@@ -377,6 +377,7 @@ namespace BrawlCircuit
             "finn" => "Finn wears the belt as a pool ring. The Circuit floods one arena for the party and nobody minds, because the whole city comes to swim. By sunset he is asleep on his back in the middle of it, one paw on the gold, blowing bubbles.",
             "scourge" => "Scourge nails the belt to the mast where the crew can see it, then eats dinner under it, all eight arms busy. Nobody asks for a share. He gives them one anyway. By morning the ship is gone, and so is the arena's best anchor.",
             "cairn" => "Tuga sets the belt on his shell and goes home, slowly. Moss reaches it by spring. By summer, crystals have grown through the buckle, and travelers walk for days to rest beside the champion who never once told them he had won.",
+            "jackpot" => "Jackpot bets the belt on one hand of cards that same night, and wins a second belt. He gives it to the doorman. Then he tips his hat to the empty seats, flips a coin for the last bus home, and walks, because it landed on its edge.",
             _ => "The lights stay on all night. The Circuit has a new champion.",
         };
 

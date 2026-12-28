@@ -143,6 +143,8 @@ def place(k):
         p['toes' + s] = k[l + 't']
         kn = k[l + 'k'] * m
         p['knee' + s] = kn * (1 - w) + D['hips'] @ kn * w
+    if hasattr(gear, 'hands'):                          # (a hand that goes with something of his own, wherever his head is)
+        gear.hands(p, D, H)
     p['done'] = 1
     return p
 

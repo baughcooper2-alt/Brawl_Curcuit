@@ -987,6 +987,7 @@ namespace BrawlCircuit.Sim
             if (def.gauntlets != null && n == "dspecial") return me.gauntletR <= 0 || me.gauntletL <= 0;
             if (def.honey != null && n == "nspecial") return me.percent > 30 && me.honey > def.honey.max * 0.5;
             if (def.recon != null && n == "dspecial") return !me.recon || me.overcharge > 0; // (Koko's cannon loaded: back to the arms to fire it)
+            if (def.jackpot != null && n == "dspecial") return me.junk == 0; // (something in his hands already: use that)
             if (def.cairn != null && n == "nspecial") return me.crystal < def.cairn.bar.full * 0.7;
             return true;
         }

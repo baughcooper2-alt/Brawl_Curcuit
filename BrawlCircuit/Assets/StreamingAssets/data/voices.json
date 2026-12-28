@@ -12,7 +12,8 @@
     "finn": "finn_spawn",
     "echo": "echo_spawn",
     "scourge": "scourge_spawn",
-    "cairn": "cairn_spawn"
+    "cairn": "cairn_spawn",
+    "jackpot": "jackpot_spawn"
   },
   "victory": {
     "darwin": "darwin_victory",
@@ -24,7 +25,8 @@
     "finn": "finn_victory",
     "echo": "echo_victory",
     "scourge": "scourge_victory",
-    "cairn": "cairn_victory"
+    "cairn": "cairn_victory",
+    "jackpot": "jackpot_victory"
   },
   "counter": {
     "darwin": [

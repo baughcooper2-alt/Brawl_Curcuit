@@ -23,6 +23,8 @@ LOOKS = {
                    victory=dict(jaw=12, smile=1, browUp=.6, cheek=.6), defeat=dict(LOSE, browSad=1.4, frown=1.6, lidu=26)),
     'cairn': dict(full=dict(browDown=.6, frown=.5), head=dict(browDown=.7, frown=.5), vs=dict(jaw=20, browDown=1, lipUp=.5, lipDown=.4),
                   victory=dict(browDown=.4, browCock=.8, smile=.3), defeat=dict(LOSE, browSad=1.0, frown=1.2)),
+    'jackpot': dict(full=dict(smile=.7, browCock=.8, lidu=16), head=dict(smile=.8, browCock=.9, browDown=.3, lidu=13), vs=dict(jaw=17, browDown=1, lipUp=.6, lipDown=.3, cheek=.3),
+                    victory=dict(smile=1, browCock=.9, cheek=.5, lidu=22, jaw=4), defeat=dict(LOSE, browSad=1.3, frown=1.6, lidu=20)),
     'finn': dict(full=dict(jaw=12, smile=1, browUp=.4, cheek=.3), head=dict(jaw=15, smile=1.1, browUp=.5, cheek=.4), vs=dict(browDown=.5, cheek=.3, iris=.4),
                  victory=dict(jaw=26, smile=1, browUp=.6, cheek=.5), defeat=dict(LOSE, browSad=1.3, frown=1.4)),
 }

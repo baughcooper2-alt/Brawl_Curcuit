@@ -424,6 +424,7 @@
         "wave": "finn/wave_loop 0.7",
         "move:waveRide": "finn/wave_loop 0.75 1.08"
       }
-    }
+    },
+    "jackpot": {"loops": {"lidFly": "jackpot/lid_loop 0.6", "lidBig": "jackpot/lid_loop 0.8 0.85", "lidUp": "jackpot/lid_loop 0.6 1.1", "lidDown": "jackpot/lid_loop 0.6", "lidRoll": "jackpot/lid_loop 0.6 0.8", "move:super1": "jackpot/deck_loop 0.5"}}
   }
 }

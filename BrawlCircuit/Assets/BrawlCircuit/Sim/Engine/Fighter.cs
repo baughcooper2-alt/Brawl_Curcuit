@@ -302,6 +302,13 @@ namespace BrawlCircuit.Sim
         public int crystalInst = -1;     // ...the move instance that has already paid
         public double crystalShare;      // ...and how much of its cost he had (0..1)
         public int plating;              // Full Plating: frames left
+        // Jackpot (Engine/Jackpot.cs)
+        public int junk, junkHits;       // what the slot machine paid him (SimWorld.Umbrella, Lid, Bag; 0: nothing), and the blows left in it
+        public int junkNext;             // ...won, not in his hands yet
+        public int junkInst = -1;        // ...the attack that last wore it
+        public int reels;                // the machine's nine pictures, two bits each (SimWorld.Picture)
+        public int floatUsed;            // frames of Umbrella Float since he last stood on something
+        public bool floating, wasFloating, lidOut;
         public double backAngle;         // his Circuit Breaker: which way his back points, degrees from straight up (+: right)
         public int barShot, barLeft;     // Dash Barrage: which lunge, frames left to aim it...
         public double barAngle, barX, barY, barLen; // ...where the bar points, where the leap or the lunge began, how far this lunge goes
@@ -425,6 +432,8 @@ namespace BrawlCircuit.Sim
             crystal = def.cairn?.bar.start ?? 0;
             crystalWait = plating = 0;
             crystalInst = -1;
+            junk = junkHits = junkNext = reels = floatUsed = 0;
+            junkInst = -1;
         }
 
         Fighter() { }

@@ -44,6 +44,7 @@ namespace BrawlCircuit.Sim
             public double noise;    // how wrong its opinion of a move can be
             public double wild;     // chance a decision is just any attack
             public double guard;    // chance it answers an attack it sees coming
+            public double parry;    // chance it lets go of its shield just as a blow lands: a perfect shield
             public double edge;     // chance it goes after someone knocked off the stage
             public double super;    // how well it picks the moment for a super (else: whenever)
             public double press;    // how much it pushes forward instead of waiting
@@ -52,15 +53,15 @@ namespace BrawlCircuit.Sim
         static readonly Skill[] Skills =
         {
             new Skill(),
-            new Skill { delay = 30, think = 42, noise = 24, wild = 0.60, guard = 0.03, edge = 0.00, super = 0.0, press = 0.35 },
-            new Skill { delay = 26, think = 34, noise = 21, wild = 0.48, guard = 0.07, edge = 0.00, super = 0.1, press = 0.42 },
-            new Skill { delay = 23, think = 27, noise = 18, wild = 0.36, guard = 0.13, edge = 0.05, super = 0.2, press = 0.50 },
-            new Skill { delay = 20, think = 21, noise = 15, wild = 0.26, guard = 0.20, edge = 0.22, super = 0.35, press = 0.56 },
-            new Skill { delay = 17, think = 16, noise = 12, wild = 0.17, guard = 0.29, edge = 0.40, super = 0.5, press = 0.62 },
-            new Skill { delay = 14, think = 12, noise = 9, wild = 0.10, guard = 0.40, edge = 0.56, super = 0.65, press = 0.68 },
-            new Skill { delay = 11, think = 8, noise = 6, wild = 0.05, guard = 0.52, edge = 0.70, super = 0.8, press = 0.74 },
-            new Skill { delay = 8, think = 5, noise = 4, wild = 0.02, guard = 0.64, edge = 0.84, super = 0.9, press = 0.80 },
-            new Skill { delay = 6, think = 2, noise = 2, wild = 0.00, guard = 0.76, edge = 0.95, super = 1.0, press = 0.86 },
+            new Skill { delay = 30, think = 42, noise = 24, wild = 0.60, guard = 0.03, parry = 0, edge = 0.00, super = 0.0, press = 0.35 },
+            new Skill { delay = 26, think = 34, noise = 21, wild = 0.48, guard = 0.07, parry = 0, edge = 0.00, super = 0.1, press = 0.42 },
+            new Skill { delay = 23, think = 27, noise = 18, wild = 0.36, guard = 0.13, parry = 0.04, edge = 0.05, super = 0.2, press = 0.50 },
+            new Skill { delay = 20, think = 21, noise = 15, wild = 0.26, guard = 0.20, parry = 0.08, edge = 0.22, super = 0.35, press = 0.56 },
+            new Skill { delay = 17, think = 16, noise = 12, wild = 0.17, guard = 0.29, parry = 0.14, edge = 0.40, super = 0.5, press = 0.62 },
+            new Skill { delay = 14, think = 12, noise = 9, wild = 0.10, guard = 0.40, parry = 0.22, edge = 0.56, super = 0.65, press = 0.68 },
+            new Skill { delay = 11, think = 8, noise = 6, wild = 0.05, guard = 0.52, parry = 0.32, edge = 0.70, super = 0.8, press = 0.74 },
+            new Skill { delay = 8, think = 5, noise = 4, wild = 0.02, guard = 0.64, parry = 0.44, edge = 0.84, super = 0.9, press = 0.80 },
+            new Skill { delay = 6, think = 2, noise = 2, wild = 0.00, guard = 0.76, parry = 0.56, edge = 0.95, super = 1.0, press = 0.86 },
         };
         Skill SkillOf => Skills[Math.Max(1, Math.Min(9, level))];
 
@@ -222,6 +223,29 @@ namespace BrawlCircuit.Sim
             return x + dx > b.right || x + dx < b.left || y + dy > b.top || y + dy < b.bottom;
         }
 
+        static readonly string[] Throws = { "bthrow", "fthrow", "uthrow", "dthrow" };
+
+        // The throw that would knock out whoever it has hold of (null: none would).
+        string Finisher(SimWorld w, Fighter me)
+        {
+            var v = me.grabPartner >= 0 && me.grabPartner < w.fighters.Count ? w.fighters[me.grabPartner] : null;
+            return v == null ? null : Finisher(w, me, me.x, me.y, v.percent, GameData.Character(v));
+        }
+
+        static string Finisher(SimWorld w, Fighter me, double x, double y, double percent, CharacterDef foe)
+        {
+            var def = GameData.Character(me);
+            foreach (var n in Throws)
+            {
+                var th = def.Move(Actions.Gear(me, n))?.throwData;
+                if (th == null || th.kbg <= 0) continue;
+                double kb = Combat.ComputeKnockback(0, th.bkb, th.kbg, percent + th.dmg, th.dmg, foe.weight);
+                if (n == "uthrow") kb = Combat.UpThrowLift(kb, new HitboxDef { angle = th.angle, kbg = th.kbg, bkb = th.bkb }, n, percent);
+                if (Kills(w, x, y, kb, th.angle, me.facing, foe)) return n;
+            }
+            return null;
+        }
+
         double Worth(SimWorld w, Fighter me, Fighter opp, Seen s, CharacterDef foe, string name, double dmg, double kb, double angle, int t, double total, int away, bool grab, int stuck)
         {
             if (s.intangible > t + SkillOf.delay) return -50;
@@ -231,6 +255,7 @@ namespace BrawlCircuit.Sim
             else if (name.EndsWith("smash") && stuck < t) v -= 8;   // (a smash that wouldn't finish them is a risk for little)
             else if (name.EndsWith("tilt")) v += 3;                 // (quick, safe, and sets up the next)
             if (name == "dair" && foeY[Math.Min(t, Ahead)] > me.y + 2 && me.grounded) v -= 5;
+            if (grab && s.percent > 80 && Finisher(w, me, me.x, me.y, s.percent, foe) != null) v += 20; // (a throw to finish them with)
             v -= stuck >= t ? -9 : t * 0.45;              // sure to land, or slow enough to be seen coming
             v -= Math.Max(0, total - t) * 0.09;           // what a miss would cost
             Bounds(w, out double l, out double r, out double _);
@@ -431,6 +456,76 @@ namespace BrawlCircuit.Sim
         int answered = -1;          // the last attack it has made up its mind about
         readonly List<int> shotsSeen = new List<int>();
 
+        // Will the attack it sees `f` in the middle of reach it? In how many frames from now, until when, and is it a grab.
+        bool Incoming(SimWorld w, Fighter me, CharacterDef def, Fighter f, Seen seen, out int at, out int end, out bool grab)
+        {
+            at = -1; end = 0; grab = false;
+            var m = GameData.Character(f).Move(seen.move);
+            if (m == null || m.hitboxes.Count == 0 || seen.charging) return false;
+            int late = SkillOf.delay;
+            Path(w, f, seen, late, thX, thY);
+            double hw = Width(def);
+            foreach (var hb in m.hitboxes)
+                for (int fr = hb.start; fr <= hb.end; fr++)
+                {
+                    int t = fr - seen.frame - late;
+                    if (t < 1 || t > 16) continue;
+                    double bx = thX[t] + hb.x * seen.facing, by = thY[t] + hb.y;
+                    double ex = Math.Max(0, Math.Abs(bx - me.x) - hw), ey = by < me.y ? me.y - by : by > me.y + def.height ? by - me.y - def.height : 0;
+                    if (ex * ex + ey * ey > (hb.r + 1.5) * (hb.r + 1.5)) continue;
+                    if (at < 0 || t < at) { at = t; grab = hb.isGrab; }
+                    end = Math.Max(end, Math.Min(t + hb.end - fr, 24));
+                }
+            return at >= 0;
+        }
+
+        // ---- The shield, put up before the blow ---------------------------------------------------------------------------------
+        // Most attacks land sooner than anyone can see them coming, so a player shields when one is likely: someone dropping in on
+        // them, or right beside them while they aren't busy themselves. Then they watch from behind it, and the better ones let go
+        // as the blow lands (a perfect shield, Combat.ApplyParry).
+        int wary;               // frames left of holding it up
+        int waryOf = -1;        // the approach it has made up its mind about (their port and when they left the ground, or came near)
+        int read = -1;          // the attack it has decided whether to parry
+        bool parryIt, wasNear, wasUp;
+        int approaches, nearFor;
+
+        bool Guard(SimWorld w, Fighter me, Fighter opp, Seen seen, CharacterDef def, out F o)
+        {
+            o = new F();
+            double dx = seen.x - me.x, adx = Math.Abs(dx), dy = seen.y - me.y;
+            bool near = adx < 44 && Math.Abs(dy) < 42 && seen.stun <= 0, up = near && !seen.grounded;
+            if (near && !wasNear || up && !wasUp || near && --nearFor <= 0) { approaches++; nearFor = 40; }
+            wasNear = near; wasUp = up;
+            if (me.state == FState.PARRY) { wary = 0; thinkIn = 0; return false; } // (theirs to punish at once)
+            if (me.state == FState.SHIELD || me.state == FState.SHIELD_STUN)
+            {
+                if (wary <= 0) return false;
+                wary--;
+                bool swinging = seen.move != null && (seen.state == FState.ATTACK || seen.state == FState.AIR_ATTACK || seen.state == FState.SPECIAL || seen.state == FState.GRAB);
+                if (swinging && opp.moveInstance == seen.inst && Incoming(w, me, def, opp, seen, out int at, out _, out bool grab))
+                {
+                    if (grab && at > 2) { wary = 0; o = new F(0, 0, Btn.Shield | Btn.Jump); return true; }
+                    int id = opp.port * 100000 + seen.inst % 100000;
+                    if (id != read) { read = id; parryIt = rng.Chance(SkillOf.parry); }
+                    if (parryIt && at <= (int)Mech.PARRY_WINDOW - 1 && me.state == FState.SHIELD) { wary = 0; queue = Repeat(new F(), at + 1); return true; }
+                    wary = Math.Max(wary, at + 3);
+                }
+                else if (!near || me.shieldHP < 14 || Punishable(opp)) wary = 0;
+                if (wary <= 0) return false;
+                o = new F(0, 0, Btn.Shield);
+                return true;
+            }
+            if (!CanAct(me) || !near || waryOf == approaches || me.shieldHP < 20) return false;
+            if (seen.state == FState.SHIELD || seen.state == FState.LANDING || Punishable(opp)) return false;
+            bool dropping = up && seen.vy < 0.2 && dx * seen.vx <= 0.1;
+            if (up && !dropping) return false; // (not yet: on their way up)
+            waryOf = approaches;
+            if (!rng.Chance(SkillOf.guard * (dropping ? 0.75 : 0.26))) return false;
+            wary = rng.Int(9, 18);
+            o = new F(0, 0, Btn.Shield);
+            return true;
+        }
+
         // An attack or a shot about to reach it that it chose to answer: true, with the answer.
         bool Defend(SimWorld w, Fighter me, CharacterDef def, out F o)
         {
@@ -449,25 +544,7 @@ namespace BrawlCircuit.Sim
                 if (id == answered || f.moveInstance != seen.inst) continue;
                 double dx = f.x - me.x;
                 if (Math.Abs(dx) > 60 || Math.Abs(f.y - me.y) > 45) continue;
-                var fdef = GameData.Character(f);
-                var m = fdef.Move(seen.move);
-                if (m == null || m.hitboxes.Count == 0 || seen.charging) continue;
-                Path(w, f, seen, sk.delay, thX, thY);
-                int at = -1, end = 0;
-                bool grab = false;
-                double hw = Width(def);
-                foreach (var hb in m.hitboxes)
-                    for (int fr = hb.start; fr <= hb.end; fr += 2)
-                    {
-                        int t = fr - seen.frame - sk.delay;
-                        if (t < 1 || t > 16) continue;
-                        double bx = thX[t] + hb.x * seen.facing, by = thY[t] + hb.y;
-                        double ex = Math.Max(0, Math.Abs(bx - me.x) - hw), ey = by < me.y ? me.y - by : by > me.y + def.height ? by - me.y - def.height : 0;
-                        if (ex * ex + ey * ey > (hb.r + 1.5) * (hb.r + 1.5)) continue;
-                        if (at < 0 || t < at) { at = t; grab = hb.isGrab; }
-                        end = Math.Max(end, Math.Min(t + hb.end - fr, 24));
-                    }
-                if (at < 0) continue;
+                if (!Incoming(w, me, def, f, seen, out int at, out int end, out bool grab)) continue;
                 answered = id;
                 if (!rng.Chance(sk.guard)) continue;
                 o = Answer(me, Math.Sign(dx), at, end, grab, ground);
@@ -557,7 +634,7 @@ namespace BrawlCircuit.Sim
                 return c < 0.6 ? new F(-from * 0.5, 0, Btn.Jump) : new F(0, 0, Btn.Shield);
             }
             bool low = me.shieldHP < 18;
-            if (level >= 6 && at >= 3 && !low && c < 0.05 * (level - 4))
+            if (at >= 3 && !low && c < SkillOf.parry * 0.6)
             {
                 queue = Repeat(new F(0, 0, Btn.Shield), at - 1); // let go of it just as it lands: a perfect shield
                 queue.AddRange(Repeat(new F(), 4));
@@ -639,6 +716,7 @@ namespace BrawlCircuit.Sim
             foeWasOff = foeOff;
 
             if (Defend(w, me, def, out var answer)) { thinkIn = sk.think / 2; return answer; }
+            if (Guard(w, me, opp, seen, def, out var up)) return up;
             if (w.stageItems.Count > 0 && ItemPlay(w, me, opp, def, foeOff, out var fetch)) return fetch;
             if (SuperTime(w, me, opp, seen, def, stuck)) { queue = Repeat(new F(), 6); return new F(0, 0, Btn.Super); }
 

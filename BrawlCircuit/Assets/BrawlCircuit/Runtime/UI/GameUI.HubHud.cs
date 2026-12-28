@@ -117,7 +117,7 @@ namespace BrawlCircuit
                 foreach (var f in System.IO.Directory.GetFiles(dir, "*.png")) { V5(System.IO.Path.GetFileNameWithoutExtension(f)); yield return true; }
             Kit("fx/bar-filled.png");
             Kit("broadcast/tag-icon.png");
-            foreach (var n in new[] { "ready-sheet", "ready-word", "fight-sheet", "fight-word", "go", "game", "time", "sudden-death", "ko", "circuit-breaker" }) { Kit("callouts/" + n + ".png"); yield return true; }
+            foreach (var n in new[] { "game", "time", "sudden-death", "ko", "circuit-breaker" }) { Kit("callouts/" + n + ".png"); yield return true; }
         }
 
         // Every letter a match can write, read out of the fonts as the game opens: the first use of each looked its kerning up, 15..20 ms

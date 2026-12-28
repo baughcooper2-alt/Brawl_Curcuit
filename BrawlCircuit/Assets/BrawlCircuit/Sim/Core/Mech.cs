@@ -73,6 +73,8 @@ namespace BrawlCircuit.Sim
         // SHIELD_MIN_HOLD - 1 frames first. After shieldstun the shield is held SHIELD_STUN_LOCK frames more before it can
         // be dropped or grabbed out of (a jump or an up special out of it doesn't wait).
         public static double PARRY_DEFENDER_EXTRA_HITLAG = 8, SHIELD_STUN_LOCK = 4;
+        // ...and what it earns them: this much of the Surge Meter (x the rules' SURGE SPEED), and this much of the shield back.
+        public static double PARRY_SURGE = 12, PARRY_SHIELD = 15;
         // 1: an attacker frozen in hitlag keeps its hitboxes out (Smash Ultimate); 0: they're out of play until it ends.
         // Set by the GAME RULES' MOVEMENT presets (MovementFeel, mechanics.json MOVEMENT_PRESETS "mech").
         public static double HITBOXES_IN_HITLAG;

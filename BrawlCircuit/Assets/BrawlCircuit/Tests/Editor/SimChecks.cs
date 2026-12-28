@@ -443,7 +443,7 @@ namespace BrawlCircuit.Tests
             return w;
         }
 
-        // A tapped shield is up 3 frames, then letting go takes 11, the first 5 of them a parry. Held, it drops the frame
+        // A tapped shield is up 3 frames, then letting go takes 11, the first 6 of them a parry. Held, it drops the frame
         // it's let go. A jump cancels the drop at any point.
         public static string PerfectShieldFrames()
         {
@@ -468,8 +468,8 @@ namespace BrawlCircuit.Tests
         }
 
         // The jab on a held shield, then the same jab parried (the shield let go 2 frames before it lands): the attacker
-        // freezes 11 frames longer, the parrier 8 longer, the shield takes nothing; a jump pressed early in the freeze
-        // comes out the frame it ends, 3 frames before the attacker can move.
+        // freezes 16 frames longer, the parrier 8 longer, the shield is mended and the Surge Meter fed; a jump pressed early in the freeze
+        // comes out the frame it ends, 8 frames before the attacker can move.
         public static string ParryFreeze()
         {
             var w = Duel();
@@ -493,9 +493,9 @@ namespace BrawlCircuit.Tests
                 parry = Step2(w, k == 10 ? jab : I(), k < hitAt - 2 ? I(0, 0, Btn.Shield) : I(), "parry", 1);
             }
             if (parry == null) return $"letting go 2 frames before the jab didn't parry it: {v.state} {v.stateFrame}";
-            if (a.hitlag - aShield != 11) return $"attacker frozen {a.hitlag} (on a shield {aShield}): want 11 more";
+            if (a.hitlag - aShield != 16) return $"attacker frozen {a.hitlag} (on a shield {aShield}): want 16 more";
             if (v.hitlag - vShield != 8) return $"parrier frozen {v.hitlag} (on a shield {vShield}): want 8 more";
-            if (v.shieldHP < hp - Mech.SHIELD_REGEN * 2 - 1e-6) return $"the parry cost the shield {hp - v.shieldHP:0.00}";
+            if (v.shieldHP < Math.Min(Mech.SHIELD_MAX, hp + Mech.PARRY_SHIELD) - 1e-6) return $"the parry left the shield at {v.shieldHP:0.00} (from {hp:0.00})";
             int freeV = -1, freeA = -1;
             for (int k = 1; k < 80 && (freeV < 0 || freeA < 0); k++)
             {
@@ -508,7 +508,7 @@ namespace BrawlCircuit.Tests
                 }
                 if (freeA < 0 && aBefore == 0) freeA = k;
             }
-            if (freeA - freeV != 3) return $"the parrier moved {freeA - freeV} frames before the attacker, want 3";
+            if (freeA - freeV != 8) return $"the parrier moved {freeA - freeV} frames before the attacker, want 8";
             return null;
         }
 
@@ -926,7 +926,7 @@ namespace BrawlCircuit.Tests
             yield return ("launch: same arc, sooner; weak hits untouched", LaunchSameArcSooner);
             yield return ("launch: aerial DI bends, capped, no drift", LaunchBends);
             yield return ("shield break: twice as high, 5 s stunned", ShieldBreakStun);
-            yield return ("perfect shield: 3 frames up, 11 to let go (5 parry), a jump cancels it", PerfectShieldFrames);
+            yield return ("perfect shield: 3 frames up, 11 to let go (6 parry), a jump cancels it", PerfectShieldFrames);
             yield return ("perfect shield: attacker +11, parrier +8 frozen, no shield damage, buffered out of it", ParryFreeze);
             yield return ("shieldstun: 4 more frames held before a grab or a let-go, not a jump", ShieldstunLock);
             yield return ("counters flash the moment they're pressed", CounterFlashOnPress);

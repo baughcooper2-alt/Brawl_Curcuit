@@ -58,12 +58,15 @@ namespace BrawlCircuit.Sim
         }
 
         // A chase's share of the meter (Combat.Chase): none while the bars just spent hold it.
-        public void ChaseSurge(Fighter f)
+        public void ChaseSurge(Fighter f) => EarnSurge(f, Mech.CHASE_SURGE);
+
+        // `amount` of the meter for something done well (a chase, a parry): none while the bars just spent hold it.
+        public void EarnSurge(Fighter f, double amount)
         {
             var o = SurgeOwner(f);
             if (!surge || o.surgeHold > 0 || o.surge >= 100 - 1e-6) return;
             int before = SurgeBars(f);
-            o.surge = System.Math.Min(100, o.surge + Mech.CHASE_SURGE * surgeRate);
+            o.surge = System.Math.Min(100, o.surge + amount * surgeRate);
             double y = f.y + GameData.Character(f).height * 0.5;
             if (o.surge >= 100 - 1e-6)
             {

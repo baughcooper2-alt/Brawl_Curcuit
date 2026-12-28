@@ -41,6 +41,8 @@ namespace BrawlCircuit.View
         public float hudClearance = 5f;
         [Tooltip("Room kept over the highest fighter's head when the HUD's panels take the bottom of the screen (units).")]
         public float hudHeadroom = 14f;
+        [Tooltip("Share of the screen's height, from the top, under the match clock: an item lying on a high platform is kept below it.")]
+        [Range(0f, 0.3f)] public float clockShare = 0.1f;
 
         [Header("Zoom")]
         [Tooltip("Vertical field of view (degrees). Stage art is sized for 38.")]

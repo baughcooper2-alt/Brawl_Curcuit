@@ -1078,7 +1078,7 @@ namespace BrawlCircuit.Sim
 
         // A perfect shield: no shield damage, no shieldstun. The attacker freezes PARRY_ATTACKER_EXTRA_HITLAG frames longer than
         // the blow on a shield would have frozen them (a projectile's thrower: not at all), the parrier PARRY_DEFENDER_EXTRA_HITLAG
-        // longer, so the parrier moves first.
+        // longer, so the parrier moves first. It earns them some of the Surge Meter and mends their shield.
         static void ApplyParry(SimWorld w, Fighter v, HitSrc src)
         {
             var a = src.attacker;
@@ -1088,6 +1088,8 @@ namespace BrawlCircuit.Sim
             v.hitlag = hl + (int)Mech.PARRY_DEFENDER_EXTRA_HITLAG;
             v.vx = 0;
             if (!src.projectile) a.hitlag = hl + (int)Mech.PARRY_ATTACKER_EXTRA_HITLAG;
+            v.shieldHP = Math.Min(Mech.SHIELD_MAX, v.shieldHP + Mech.PARRY_SHIELD);
+            w.EarnSurge(v, Mech.PARRY_SURGE);
             v.EnterStateDeferred(FState.PARRY);
             w.events.Add(new SimEvent { type = "parry", port = v.port, attacker = a.port, x = src.hx, y = src.hy, dmg = dmg, hitlag = v.hitlag });
         }

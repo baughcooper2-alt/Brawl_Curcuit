@@ -589,6 +589,9 @@ namespace BrawlCircuit.Sim
             Bounds(w, out double l, out double rr, out double t);
             double edgeAhead = me.facing > 0 ? rr - me.x : me.x - l;
             double edgeBehind = me.facing > 0 ? me.x - l : rr - me.x;
+            // one that would finish them: that one (the better players nearly always see it)
+            string kill = Finisher(w, me);
+            if (kill != null && rng.Chance(0.35 + level * 0.07)) return kill == "fthrow" ? new F(me.facing, 0) : kill == "bthrow" ? new F(-me.facing, 0) : kill == "uthrow" ? new F(0, 1) : new F(0, -1);
             if (rng.Chance(0.3)) return new F(0, 0, Btn.Attack);
             if (edgeBehind < edgeAhead && rng.Chance(0.7)) return new F(-me.facing, 0);
             int c = rng.Int(0, 2);

@@ -75,11 +75,11 @@ M['fairAway'] = mv('air', 34, [hb(0, 8, 10, 13.4, 11.0, 4.6, 9, 361, 30, 84), hb
 M['bair'] = mv('air', 44, [hb(0, 11, 12, -10.0, 11.4, 4.0, 5, 140, 74, 88, hitlag=1.4)], [ev(11, 'proj', id='inkShot', x=-13.0, y=11.4, flip=True), ev(11, 'vel', x=1.9, y=0.35), ev(11, 'fx', id='flintlock', x=-11.5, y=11.4)],
               landingLag=12, autoCancel=[1, 34], prop='scourge_flintlock', propBone='handslot.l', propFrom=3, propUntil=36)
 M['uair'] = mv('air', 46, [], [ev(10, 'proj', id='anchorSling', x=1.0, y=20.0)], landingLag=16, autoCancel=[1, 38])
-M['uairAway'] = mv('air', 30, [hb(0, 6, 8, 5.0, 20.0, 4.4, 6.5, 80, 34, 72), hb(1, 8, 10, -1.0, 23.4, 4.8, 7, 88, 36, 74)], landingLag=8, autoCancel=[1, 24])
+M['uairAway'] = mv('air', 30, [hb(0, 6, 8, 5.0, 20.0, 4.4, 6.5, 80, 34, 132), hb(1, 8, 10, -1.0, 23.4, 4.8, 7, 88, 36, 136)], landingLag=8, autoCancel=[1, 24])
 # out of his sleeve it falls: onto the floor and there it lies, or the chain snaps tight and down he goes after it
 M['dair'] = mv('air', 66, [], [ev(5, 'velMul', x=0.4, y=0.2), ev(5, 'fallCap', v=0.5), ev(14, 'proj', id='anchorDrop', x=2.0, y=2.0), ev(16, 'fallCap', v=1)], landingLag=26, airDrift=0.4)
 _d = [hb(i, 10 + 4 * i, 11 + 4 * i, 1.6 if i % 2 else -1.6, -0.6, 5.0, 1.6, 270, 0, 0, fkb=14, hitlag=0.6, group=i) for i in range(5)]
-M['dairAway'] = mv('air', 50, [*_d, hb(5, 31, 33, 0, -1.0, 5.6, 5, 285, 30, 82, group=5, hitlag=1.3)], [ev(8, 'velMul', x=0.8, y=0.2), ev(8, 'fallCap', v=0.6), ev(33, 'fallCap', v=1)], landingLag=16, autoCancel=[1, 6])
+M['dairAway'] = mv('air', 50, [*_d, hb(5, 31, 33, 0, -1.0, 5.6, 5, 285, 36, 82, group=5, hitlag=1.3)], [ev(8, 'velMul', x=0.8, y=0.2), ev(8, 'fallCap', v=0.6), ev(33, 'fallCap', v=1)], landingLag=16, autoCancel=[1, 6])
 
 # --- grabs: by the collar, always with the free one -------------------------------------------------------------------------
 G = dict(type='grab')
@@ -99,7 +99,7 @@ def throw(total, frame, dmg, angle, bkb, kbg, hold, events=(), **kw):  # hold: (
 # (the forward throw is blank in his document: hung on the anchor and swung off it, from the Dead Weight draft)
 M['fthrow'] = throw(46, 22, 9, 42, 62, 64, [(1, 10, 12), (9, 4.0, 11), (14, 2.0, 12), (22, 14, 12)])
 M['fthrowAway'] = throw(40, 18, 7, 42, 66, 54, [(1, 10, 12), (8, 5.0, 12), (12, 4.0, 12.6), (18, 13, 12)])
-M['bthrow'] = throw(52, 27, 10.5, 135, 60, 72, [(1, 10, 12), (9, 8.0, 10), (17, 3.0, 23), (22, -5, 24), (27, -12, 11)])
+M['bthrow'] = throw(52, 27, 10.5, 135, 60, 84, [(1, 10, 12), (9, 8.0, 10), (17, 3.0, 23), (22, -5, 24), (27, -12, 11)])
 M['uthrow'] = throw(46, 21, 7, 90, 70, 60, [(1, 10, 12), (9, 8.0, 7), (14, 6.0, 9), (21, 4.0, 24)])
 # pinned, then he's up over them on a jet of his own ink
 M['dthrow'] = throw(72, 52, 3, 74, 58, 34, [(1, 10, 12), (8, 9.0, 12, -0.5, 1), (13, 7.6, 0.5, 0, 1), (52, 7.6, 0.5, 0, 1)], [ev(22, 'fx', id='inkJet', x=7.6, y=14, v=28), ev(52, 'ink', v=420)], victimPose='lie', animAt=22)
@@ -160,7 +160,7 @@ P = {
     'anchorShot': dict(A, speed=4.6, gravity=0.16, r=4.4, reach=14, reach2=42, rebound=True, powerPerSec=0.86, speedPerSec=0.25, hitbox=pb(4.8, dmg=14, angle=361, bkb=44, kbg=82, hitlag=1.5)),
     'anchorLob': dict(A, speed=2.0, vy=1.5, gravity=0.13, r=4.2, reach=0, hitbox=pb(4.6, dmg=12, angle=60, bkb=52, kbg=64, hitlag=1.3)),
     'anchorUp': dict(A, speed=0, vy=5.6, gravity=0.10, r=4.0, homeAt=13, pullMove='uspecialPull', hitbox=pb(4.4, dmg=3, angle=90, fkb=6, hitlag=0.8)),
-    'anchorSling': dict(A, speed=0, vy=3.0, gravity=0.30, r=4.2, homeAt=9, hitbox=pb(4.8, dmg=11, angle=88, bkb=36, kbg=84, hitlag=1.3)),
+    'anchorSling': dict(A, speed=0, vy=3.0, gravity=0.30, r=4.2, homeAt=9, hitbox=pb(4.8, dmg=11, angle=88, bkb=36, kbg=104, hitlag=1.3)),
     'anchorFling': dict(A, speed=2.7, vy=0.55, gravity=0.17, r=4.2, reach=0, hitbox=pb(4.6, dmg=8, angle=45, bkb=52, kbg=58, hitlag=1.2)),
     'anchorDrop': dict(A, speed=0, vy=-1.2, gravity=0.22, r=4.2, taut=15, tautPull=3.7, hitbox=pb(4.6, dmg=14, angle=275, bkb=24, kbg=84, hitlag=1.5)),
     'anchorPlant': dict(A, speed=0, vy=-1.5, gravity=0.30, r=4.0, hitbox=pb(3.6, dmg=6, angle=280, bkb=20, kbg=50)),

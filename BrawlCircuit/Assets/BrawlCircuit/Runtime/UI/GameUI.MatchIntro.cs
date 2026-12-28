@@ -1,14 +1,13 @@
 // =============================================================================
-// GameUI.MatchIntro.cs - the animated READY... FIGHT! call-outs at a match's start (ui/kit/callouts/ready-sheet.png and
-// fight-sheet.png: 4 x 4 atlases of 512 x 256 cells, row-major from the top left; ready-word.png / fight-word.png the
-// still words for reduced motion). From the 2D READY / FIGHT pack.
+// GameUI.MatchIntro.cs - our own READY and FIGHT! at a match's start: the circuit closing. Drawn live in the broadcast style
+// (docs/ui-guide.md), in a slim band under the clock, clear of the fighters' heads.
 //
-//  * READY over the whole countdown: its pop-in (frames 0-4, 16 a second), its hold (frames 5-9, cycling) and its
-//    clear-out (frames 10-15) timed to end on the countdown's last frame, so it's gone as FIGHT! slams in.
-//  * FIGHT! from the first frame of play: its 16 frames at 24 a second (two thirds of a second), the last ones clearing.
+//  * READY over the whole countdown: a navy plate opens, its letters land one after another, and two lines of current run in
+//    from the edges of the screen, lighting the plate's segments as they come. They arrive on the countdown's last frame.
+//  * FIGHT! from the first frame of play: the circuit is closed. The plate snaps to gold, a flash runs back out along both
+//    lines, and the plate snaps shut two thirds of a second later.
 //  * The announcer's "Ready... FIGHT!" is timed to the same frames (Sfx.OnPhase), FIGHT! on the first frame of play.
-// Run on the sim's phase clock (world.phaseFrame), so a pause holds it. Drawn in OnGUI only; false when a sheet is
-// missing (the old ready / go call-outs then).
+// Run on the sim's phase clock (world.phaseFrame), so a pause holds it. Reduced motion: plain plates that fade.
 // =============================================================================
 using UnityEngine;
 
@@ -16,63 +15,112 @@ namespace BrawlCircuit
 {
     public partial class GameUI
     {
-        const float IntroWidth = 0.62f; // of the screen's width, like the call-outs it replaces
-        const float IntroHeight = 0.27f; // of its height, from the top: over the fighters' heads
+        const float IntroY = 232, IntroH = 132, IntroLean = 0.42f; // the plate's middle, height and lean on the 1920 x 1080 canvas
+        const float ReadyW = 560, FightW = 640;
+        const int FightFrames = 42;
+        static readonly Color IntroNavy = new Color(0.03f, 0.1f, 0.2f, 0.96f), IntroInk = new Color(0.04f, 0.09f, 0.19f), IntroGold = new Color(1f, 0.776f, 0.16f);
 
-        // One cell of a call-out sheet, centred at (cx, cy), `width` across (the cells are 2:1).
-        bool IntroCell(string sheet, int frame, float cx, float cy, float width, float alpha)
+        static float EaseOut(float t) { t = 1 - Mathf.Clamp01(t); return 1 - t * t * t; }
+        static float BackOut(float t) { t = Mathf.Clamp01(t) - 1; return 1 + t * t * (2.7f * t + 1.7f); } // (a little past, and back)
+
+        // The plate `w` x `h` about the middle line: a shadow, its edge, its fill.
+        void IntroPlate(float w, float h, Color fill, Color edge, float a)
         {
-            var t = Kit("callouts/" + sheet + "-sheet.png");
-            if (t == null) return false;
-            frame = Mathf.Clamp(frame, 0, 15);
-            int col = frame % 4, row = frame / 4;
-            float hx = 0.5f / t.width, hy = 0.5f / t.height; // (half a texel in: no bleed from the next cell)
-            var uv = new Rect(col * 0.25f + hx, 1 - (row + 1) * 0.25f + hy, 0.25f - 2 * hx, 0.25f - 2 * hy);
-            float hh = width * 0.5f;
-            var old = GUI.color;
-            GUI.color = new Color(old.r, old.g, old.b, old.a * alpha);
-            GUI.DrawTextureWithTexCoords(new Rect(cx - width / 2, cy - hh / 2, width, hh), t, uv);
-            GUI.color = old;
-            return true;
+            if (w < 1 || h < 1) return;
+            var r = new Rect(HW / 2 - w / 2, IntroY - h / 2, w, h);
+            Slant(new Rect(r.x + 8, r.y + 10, w, h), IntroLean, new Color(0, 0, 0, 0.42f * a));
+            Slant(Grow(r, 4), IntroLean, new Color(edge.r, edge.g, edge.b, a));
+            Slant(r, IntroLean, new Color(fill.r, fill.g, fill.b, fill.a * a));
         }
 
-        // The still word (reduced motion), faded by alpha.
-        bool IntroWord(string word, float cx, float cy, float width, float alpha)
+        // A word letter by letter: `pop(i)` gives each one's size (0: not yet there).
+        void IntroLetters(string s, int size, float squeeze, Color c, float a, System.Func<int, float> pop)
         {
-            var t = Kit("callouts/" + word + "-word.png");
-            if (t == null) return false;
-            float hh = width * t.height / t.width;
-            var old = GUI.color;
-            GUI.color = new Color(old.r, old.g, old.b, old.a * alpha);
-            GUI.DrawTexture(new Rect(cx - width / 2, cy - hh / 2, width, hh), t);
-            GUI.color = old;
-            return true;
+            var st = HFont(size, TextAnchor.MiddleLeft);
+            float all = 0;
+            foreach (char ch in s) all += st.CalcSize(new GUIContent(ch.ToString())).x * squeeze;
+            float x = HW / 2 - all / 2;
+            for (int i = 0; i < s.Length; i++)
+            {
+                string l = s[i].ToString();
+                float lw = st.CalcSize(new GUIContent(l)).x, k = pop(i);
+                if (k > 0.01f)
+                    ScaledAbout(new Vector2(x + lw / 2, IntroY), k, () => HText(new Rect(x - 40, IntroY - 100, lw + 80, 200), l, size, new Color(c.r, c.g, c.b, c.a * a)));
+                x += lw * squeeze;
+            }
         }
 
-        // READY over the countdown (frame: the countdown's frame, total: its length). False: no sheet.
-        bool DrawReadyIntro(int frame, int total, float w, float h)
+        // The current along one side, from the screen's edge (0) to the plate (1): `from`..`to` of the way lit.
+        void IntroWire(int side, float plateW, float from, float to, Color c, float a, float thick)
         {
-            if (Kit("callouts/ready-sheet.png") == null) return false;
-            float cx = w / 2, cy = h * IntroHeight, width = w * IntroWidth;
-            int left = total - frame;
-            if (game.reducedMotion)
-                return IntroWord("ready", cx, cy, width, Mathf.Clamp01(frame / 8f) * Mathf.Clamp01(left / 6f)) || true;
-            int cell;
-            if (frame < 19) cell = frame * 16 / 60;                  // pop in: frames 0-4
-            else if (left <= 23) cell = 15 - (left - 1) * 16 / 60;   // clear out: frames 10-15, the last on its last frame
-            else cell = 5 + (frame / 4) % 5;                         // hold: 5-9
-            return IntroCell("ready", cell, cx, cy, width, 1);
+            float edge = side < 0 ? 0 : HW, end = HW / 2 + side * (plateW / 2 + 14);
+            float x0 = Mathf.Lerp(edge, end, from), x1 = Mathf.Lerp(edge, end, to);
+            if (Mathf.Abs(x1 - x0) < 1) return;
+            float l = Mathf.Min(x0, x1), w = Mathf.Abs(x1 - x0);
+            var white = Tex(Color.white);
+            HTex(new Rect(l, IntroY - thick * 2.2f, w, thick * 4.4f), white, new Color(c.r, c.g, c.b, 0.18f * a));
+            HTex(new Rect(l, IntroY - thick / 2, w, thick), white, new Color(c.r, c.g, c.b, a));
         }
 
-        // FIGHT! over the first frames of play (frame: the playing phase's frame). False: no sheet.
-        bool DrawFightIntro(int frame, float w, float h)
+        // READY over the countdown (frame: the countdown's frame, total: its length).
+        void DrawReadyIntro(int frame, int total)
         {
-            if (Kit("callouts/fight-sheet.png") == null) return false;
-            float cx = w / 2, cy = h * IntroHeight, width = w * IntroWidth;
-            if (game.reducedMotion)
-                return IntroWord("fight", cx, cy, width, Mathf.Clamp01((40 - frame) / 10f)) || true;
-            if (frame >= 40) return true; // (16 frames at 24 a second: done)
-            return IntroCell("fight", frame * 24 / 60, cx, cy, width, 1);
+            if (Event.current.type != EventType.Repaint) return;
+            var keep = GUI.matrix;
+            HubCanvas();
+            float a = LCalm ? Mathf.Clamp01(frame / 10f) : Mathf.Clamp01(frame / 4f);
+            float open = LCalm ? 1 : EaseOut(frame / 11f), run = Mathf.Clamp01((frame - 6f) / Mathf.Max(1, total - 7));
+            if (!LCalm)
+                foreach (int side in new[] { -1, 1 })
+                {
+                    IntroWire(side, ReadyW, 0, open, HexNavyLine, 0.55f * a, 3);
+                    IntroWire(side, ReadyW, 0, run, CCyan, a, 5);
+                    // its head: a spark that runs in
+                    float edge = side < 0 ? 0 : HW, x = Mathf.Lerp(edge, HW / 2 + side * (ReadyW / 2 + 14), run);
+                    Slant(new Rect(x - 13, IntroY - 13, 26, 26), IntroLean, new Color(1, 1, 1, a));
+                }
+            IntroPlate(ReadyW * open, IntroH, IntroNavy, CCyan, a);
+            if (LCalm || frame > 5)
+                IntroLetters("READY", 118, 1.04f, Color.white, a, i => LCalm ? 1 : BackOut((frame - 6 - i * 3) / 9f));
+            // ten segments along the plate's foot light from both ends toward the middle: how long is left
+            const int Segs = 10;
+            float sw = (ReadyW - 90) / Segs, sx = HW / 2 - (ReadyW - 90) / 2 - (IntroH / 2 - 14) * IntroLean;
+            if (LCalm || frame > 11)
+                for (int i = 0; i < Segs; i++)
+                {
+                    float order = Mathf.Min(i, Segs - 1 - i) / (Segs / 2f);
+                    bool lit = run > order + 0.1f || run >= 1;
+                    Slant(new Rect(sx + i * sw + 3, IntroY + IntroH / 2 - 20, sw - 6, 9), IntroLean, lit ? new Color(IntroGold.r, IntroGold.g, IntroGold.b, a) : new Color(1, 1, 1, 0.16f * a));
+                }
+            GUI.matrix = keep;
         }
+
+        static readonly Color HexNavyLine = new Color(0.16f, 0.4f, 0.55f);
+
+        // FIGHT! over the first frames of play (frame: the playing phase's frame).
+        void DrawFightIntro(int frame)
+        {
+            if (Event.current.type != EventType.Repaint || frame >= FightFrames) return;
+            var keep = GUI.matrix;
+            HubCanvas();
+            int left = FightFrames - frame;
+            float a = LCalm ? Mathf.Clamp01(left / 10f) : 1, shut = LCalm ? 1 : Mathf.Clamp01(left / 7f);
+            float slam = LCalm ? 1 : 1 + 0.32f * (1 - EaseOut(frame / 6f));
+            if (!LCalm)
+            {
+                float back = EaseOut(frame / 16f); // the flash running back out along the lines
+                foreach (int side in new[] { -1, 1 })
+                    IntroWire(side, FightW, 0, 1 - back, IntroGold, Mathf.Clamp01(1.4f - back), 7);
+            }
+            ScaledAbout(new Vector2(HW / 2, IntroY), slam, () =>
+            {
+                IntroPlate(FightW * (LCalm ? 1 : Mathf.Lerp(0.9f, 1, EaseOut(frame / 8f))), IntroH * shut * shut, IntroGold, IntroInk, a);
+                if (shut >= 1) IntroLetters("FIGHT!", 134, 1.04f, IntroInk, a, i => 1);
+                if (!LCalm && frame < 7) IntroPlateFlash(1 - frame / 7f);
+            });
+            GUI.matrix = keep;
+        }
+
+        void IntroPlateFlash(float a) => Slant(new Rect(HW / 2 - FightW / 2, IntroY - IntroH / 2, FightW, IntroH), IntroLean, new Color(1, 1, 1, 0.85f * a));
     }
 }

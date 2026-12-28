@@ -1652,10 +1652,9 @@ namespace BrawlCircuit
         // (flashing at peak high).
 
         // --- Match HUD (Smash Ultimate style) -----------------------------------------------------------
-        GUIStyle hudPctStyle, hudSignStyle, hudNameStyle, hudTagStyle, bannerBig;
+        GUIStyle hudPctStyle, hudSignStyle, hudNameStyle, hudTagStyle;
         readonly float[] hudLastPct = new float[4];
         readonly float[] hudShakeUntil = new float[4];
-        static Texture2D streakTex;
 
         // Text with a thick outline, an optional thin inner outline, and a two-tone (lit top) fill.
         static void GradientText(Rect r, string text, GUIStyle st, Color top, Color bottom, Color outline, float thick, Color? inner = null, float innerThick = 0)
@@ -2031,49 +2030,6 @@ namespace BrawlCircuit
             ScaledAbout(new Vector2(cx, cy), scale, () => GUI.DrawTexture(new Rect(cx - width / 2, cy - hh / 2, width, hh), t));
             GUI.color = old;
             return true;
-        }
-
-        void Banner(string text, Color top, Color bottom, bool streak, float w, float h, int ageFrames)
-        {
-            bannerBig ??= new GUIStyle(banner) { fontSize = 138, clipping = TextClipping.Overflow };
-            float k = Mathf.Clamp01(ageFrames / 8f);
-            float cy = h * 0.42f;
-            if (streak)
-            {
-                if (streakTex == null)
-                {
-                    streakTex = new Texture2D(256, 64, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
-                    for (int y = 0; y < 64; y++)
-                        for (int x = 0; x < 256; x++)
-                        {
-                            float v = (y - 31.5f) / 32f, u = x / 255f;
-                            float a = Mathf.Exp(-v * v * 6) * Mathf.SmoothStep(0, 1, Mathf.Min(u, 1 - u) * 5);
-                            streakTex.SetPixel(x, y, new Color(1, 1, 1, a));
-                        }
-                    streakTex.Apply();
-                }
-                float sw = w * (0.35f + 0.95f * k);
-                var old = GUI.color;
-                GUI.color = new Color(Accent.r, Accent.g, Accent.b, 0.8f);
-                GUI.DrawTexture(new Rect(w / 2 - sw / 2, cy - 78, sw, 156), streakTex);
-                GUI.color = new Color(Neon.r, Neon.g, Neon.b, 0.85f);
-                GUI.DrawTexture(new Rect(w / 2 - sw * 0.47f, cy - 38, sw * 0.94f, 76), streakTex);
-                GUI.color = new Color(1, 1, 1, 0.95f);
-                GUI.DrawTexture(new Rect(w / 2 - sw * 0.44f, cy - 12, sw * 0.88f, 24), streakTex);
-                GUI.color = old;
-            }
-            var m = GUI.matrix;
-            GUIUtility.ScaleAroundPivot(Vector2.one * Mathf.Lerp(1.35f, 1f, Mathf.SmoothStep(0, 1, k)), new Vector2(w / 2, cy));
-            // the circuit "glitch": cyan and magenta ghosts split off either side, closing in as it lands
-            float split = 3 + 16 * (1 - k);
-            var oldTc = bannerBig.normal.textColor;
-            TextColor(bannerBig, new Color(Neon.r, Neon.g, Neon.b, 0.75f));
-            GUI.Label(new Rect(-split, cy - 95, w, 190), text, bannerBig);
-            TextColor(bannerBig, new Color(Accent.r, Accent.g, Accent.b, 0.75f));
-            GUI.Label(new Rect(split, cy - 95, w, 190), text, bannerBig);
-            TextColor(bannerBig, oldTc);
-            GradientText(new Rect(0, cy - 95, w, 190), text, bannerBig, top, bottom, Ink, 9f, Color.white, 4f);
-            GUI.matrix = m;
         }
 
         // The Knight's SOUL vessel (as in Hollow Knight): a round glass over his portrait, filling with white SOUL from the
@@ -2477,23 +2433,13 @@ namespace BrawlCircuit
 
             DrawStageTitle(world, w, h);
 
-            // Smash Ultimate style call-outs: 3-2-1 and FIGHT! (with a speed streak); GAME! on the select's red banner.
+            // The call-outs: READY over the countdown, FIGHT! as it ends, GAME! on the select's red banner.
             if (world.phase == "countdown" && !game.InEntrance) // (the entrances come first)
             {
-                double left = Mech.COUNTDOWN_FRAMES - world.phaseFrame;
-                if (world.suddenDeath) DrawSuddenDeathTitle(w, h, world.phaseFrame); // (over a new 3-2-1)
-                // the animated READY (GameUI.MatchIntro.cs), else the owner's READY call-out (callouts/ready.png) over the
-                // whole countdown, else the 3-2-1
-                if (!DrawReadyIntro(world.phaseFrame, (int)Mech.COUNTDOWN_FRAMES, w, h)
-                    && !Callout("ready", w / 2, h * 0.42f, w * 0.62f, Mathf.Lerp(1.3f, 1f, Mathf.SmoothStep(0, 1, Mathf.Clamp01(world.phaseFrame / 8f)))))
-                    Banner(left > 100 ? "3" : left > 50 ? "2" : "1", Color.white, new Color(0.72f, 0.78f, 0.9f), false, w, h, world.phaseFrame % 50);
+                if (world.suddenDeath) DrawSuddenDeathTitle(w, h, world.phaseFrame);
+                else DrawReadyIntro(world.phaseFrame, (int)Mech.COUNTDOWN_FRAMES); // (GameUI.MatchIntro.cs)
             }
-            else if (world.phase == "playing" && world.phaseFrame < 50 && !arena && DrawFightIntro(world.phaseFrame, w, h)) { } // (GameUI.MatchIntro.cs)
-            else if (world.phase == "playing" && world.phaseFrame < 50 && !arena && Kit("callouts/go.png") != null)
-                Callout("go", w / 2, h * 0.42f, w * 0.62f, Mathf.Lerp(1.4f, 1f, Mathf.SmoothStep(0, 1, Mathf.Clamp01(world.phaseFrame / 8f))),
-                        Mathf.Clamp01((50 - world.phaseFrame) / 10f));
-            else if (world.phase == "playing" && world.phaseFrame < 50 && !arena)
-                Banner("FIGHT!", new Color(1f, 0.95f, 0.45f), new Color(1f, 0.45f, 0.08f), true, w, h, world.phaseFrame);
+            else if (world.phase == "playing" && world.phaseFrame < 50 && !arena) DrawFightIntro(world.phaseFrame);
             else if (world.phase == "gameover" && !game.resultsShown && game.HomeRunNow == null)
                 DrawGameBanner(w, h, world.phaseFrame / 60f, world.timeUp && !world.suddenDeath ? "TIME!" : "GAME!"); // (the fighter select's READY TO FIGHT! banner, GameUI.Ready.cs)
 

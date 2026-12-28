@@ -211,6 +211,7 @@ namespace BrawlCircuit.View
             tilt = tiltVel = Vector2.zero;
             jolt = joltVel = Vector2.zero; trauma = 0; punchT = 99;
             registered.Clear();
+            awayNow.Clear();
             seen.Clear();
         }
 
@@ -227,6 +228,8 @@ namespace BrawlCircuit.View
         public float hudCover;
 
         public bool duel = true; // one on one: closer while one of them is off the stage or on the respawn pad (Away)
+
+        readonly Dictionary<int, float> awayNow = new Dictionary<int, float>(); // port -> Away, eased (no jump as they leave the pad)
 
         // How far off the fight this one is (0 on or over the stage .. 1): out past its edge, under it, or on the respawn pad.
         float Away(Fighter f, StageDef st, float fx, float fy)
@@ -282,13 +285,18 @@ namespace BrawlCircuit.View
                 // where they're heading: a little of their speed (units a second), capped
                 var vel = new Vector2((float)(f.x - f.prevX), (float)(f.y - f.prevY)) * 60f;
                 var lead = Vector2.ClampMagnitude(vel * set.velocityLeadFactor, set.maxLead);
-                float away = two ? Away(f, st, fx, fy) : 0;
-                if (away > 0 && f.state != FState.RESPAWN)
+                float away = 0;
+                if (two)
+                {
+                    awayNow.TryGetValue(f.port, out away);
+                    awayNow[f.port] = away = Mathf.MoveTowards(away, Away(f, st, fx, fy), 0.05f * dtFrames);
+                }
+                if (away > 0 && f.state != FState.RESPAWN && st.solids != null && st.solids.Count > 0)
                 {
                     // framed no further out than this: past it their picture in a bubble shows them (Bubbles)
                     var deck = st.solids[0];
-                    fx = Mathf.Clamp(fx, (float)deck.x1 - set.duelReach.x, (float)deck.x2 + set.duelReach.x);
-                    fy = Mathf.Clamp(fy, (float)deck.y2 - set.duelReach.y, (float)deck.y2 + set.duelReach.z);
+                    fx = Mathf.Lerp(fx, Mathf.Clamp(fx, (float)deck.x1 - set.duelReach.x, (float)deck.x2 + set.duelReach.x), away);
+                    fy = Mathf.Lerp(fy, Mathf.Clamp(fy, (float)deck.y2 - set.duelReach.y, (float)deck.y2 + set.duelReach.z), away);
                 }
                 if (away > 0)
                 {
@@ -373,6 +381,21 @@ namespace BrawlCircuit.View
                 float low = feet - set.hudClearance * (1 - set.duelTighter * awayB);
                 targetD = Mathf.Min(Mathf.Max(targetD, (heads + set.hudHeadroom * (1 - set.duelTighter * awayT) - low) / (2 * tanH * (1 - cover))), Mathf.Max(minD, set.maxDistance));
                 ty = Mathf.Min(ty, low + targetD * tanH * (1 - 2 * cover));
+            }
+
+            // an item lying up on a high platform: far enough out, and high enough, that it's under the clock and not behind it
+            if (n > 0 && follow < 0)
+            {
+                float itemTop = float.MinValue;
+                foreach (var it in w.stageItems)
+                    if (it.grounded && it.holder < 0) itemTop = Mathf.Max(itemTop, (float)(it.y + 2 * StageItems.All[it.kind].r) + 2);
+                if (itemTop > heads)
+                {
+                    float low = feet - set.hudClearance, free = 1 - cover - set.clockShare;
+                    targetD = Mathf.Min(Mathf.Max(targetD, (itemTop - low) / (2 * tanH * free)), Mathf.Max(minD, set.maxDistance));
+                    ty = Mathf.Max(ty, itemTop - targetD * tanH * (1 - 2 * set.clockShare));
+                    ty = Mathf.Min(ty, low + targetD * tanH * (1 - 2 * cover));
+                }
             }
 
             // the finishing blow's close-up: swings in fast on the one hit, and back out as fast after

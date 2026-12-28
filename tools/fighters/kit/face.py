@@ -67,23 +67,24 @@ def normals(p, F, ids):
 class Line:
     """The mouth's line, corner to corner (his right to his left), as points; seen from above it gives the height."""
 
-    def __init__(self, pts):
-        self.p = np.asarray(pts, float)
+    def __init__(self, pts, duck=0.0):
+        """duck: how steeply the cut drops in front of the line (metres per metre, 10 mm at most), to pass under a hooked beak."""
+        self.p, self.duck = np.asarray(pts, float), duck
         self.len = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(self.p[:, :2], axis=0), axis=1))])
 
     def near(self, q):
         """How far along (0..1), the line's height there, and how far off to the side, for places seen from above."""
         q = np.asarray(q, float)
-        best, at, z = np.full(len(q), 9.0), np.zeros(len(q)), np.zeros(len(q))
+        best, at, z, y = np.full(len(q), 9.0), np.zeros(len(q)), np.zeros(len(q)), np.zeros(len(q))
         for i in range(len(self.p) - 1):
             a, b = self.p[i], self.p[i + 1]
             ab = (b - a)[:2]
             t = np.clip((q[:, :2] - a[:2]) @ ab / max(1e-12, ab @ ab), 0, 1)
             d = np.linalg.norm(q[:, :2] - a[:2] - t[:, None] * ab, axis=1)
             s = d < best
-            best[s], z[s] = d[s], (a[2] + t * (b[2] - a[2]))[s]
+            best[s], z[s], y[s] = d[s], (a[2] + t * (b[2] - a[2]))[s], (a[1] + t * (b[1] - a[1]))[s]
             at[s] = ((self.len[i] + t * (self.len[i + 1] - self.len[i])) / self.len[-1])[s]
-        return at, z, best
+        return at, z - np.clip(self.duck * (y - q[:, 1] - .0015), 0, .010), best
 
     def at(self, u):
         s = np.asarray(u, float) * self.len[-1]
@@ -318,7 +319,7 @@ def build(src, dst, V):
     to, un = V.to, V.un
     k = (to(np.eye(3)) - to(np.zeros((3, 3)))).diagonal()                                    # face space's own stretch
     q = un(B.p)
-    ln = Line(V.LINE)
+    ln = Line(V.LINE, getattr(V, 'DUCK', 0.0))
     a = ln.len[-1] / 2 if not hasattr(V, 'HALF') else V.HALF
     skin = np.zeros(len(B.p), bool)
     for s in V.SKIN:

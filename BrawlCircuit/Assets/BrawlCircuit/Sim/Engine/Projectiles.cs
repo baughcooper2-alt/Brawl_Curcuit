@@ -55,6 +55,7 @@ namespace BrawlCircuit.Sim
                 f.overcharge--;
                 w.events.Add(new SimEvent { type = "overchargeShot", port = f.port, x = x, y = y, level = f.overcharge });
             }
+            if (p.chip > 0) w.CutShard(f, def, w.projectiles[w.projectiles.Count - 1], p); // Cairn's: as big as the crystal he paid for it
             if (p.anchor) w.AnchorAway(f, def, w.projectiles[w.projectiles.Count - 1], p); // Scourge's anchor: he's Away now
             if (p.returnAt > 0) f.hatOut = true; // a boomerang hat: off his head until he catches it
             if (p.item != null && p.item == def.hatItem) f.hatOut = true; // Darwin's banana gun thrown: out of his hands until he picks it up
@@ -881,9 +882,10 @@ namespace BrawlCircuit.Sim
                     if (p.x > s.x1 && p.x < s.x2 && p.y > s.y1 && p.y < s.y2)
                     {
                         // a bouncy one (WALL-E's cube) comes down on the floor and bounces up again, a few times
-                        if (p.bounced < def.bounces && p.prevY >= s.y2 && p.vy < 0)
+                        if (p.bounced < def.bounces && p.prevY >= s.y2 && p.vy < 0 && p.big >= def.chipLeast)
                         {
                             p.bounced++;
+                            if (def.chip > 0) { p.big *= def.chip; p.power *= def.chip; }
                             p.y = s.y2 + 0.1;
                             p.vy = -p.vy * def.bounceK;
                             p.vx *= 0.8;

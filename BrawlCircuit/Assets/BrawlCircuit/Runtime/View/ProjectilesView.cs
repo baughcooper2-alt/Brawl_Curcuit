@@ -196,6 +196,21 @@ namespace BrawlCircuit.View
                         e.core.SetFloat("_T", time);
                         break;
                     }
+                    case "cairn_shard": // end over end, as big as he tore it off
+                    {
+                        float r = (float)(pd.r * p.big);
+                        e.r = r;
+                        e.go.transform.localPosition = new Vector3(x, y, -1.5f);
+                        e.model.localScale = Vector3.one * r * Mathf.Clamp01((p.age + 3) / 5f);
+                        e.model.localRotation = Quaternion.Euler(0, 0, -(p.age + alpha) * 11 * p.facing) * Quaternion.Euler(18, p.uid * 53, 0);
+                        break;
+                    }
+                    case "cairn_barrage": // points first
+                        e.go.transform.localPosition = new Vector3(x, y, -1.5f);
+                        e.go.transform.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(vel.y, vel.x) * Mathf.Rad2Deg - 90);
+                        e.model.localScale = Vector3.one * e.r * Mathf.Clamp01((p.age + 2) / 4f);
+                        e.model.localRotation = Quaternion.Euler(0, p.uid * 53 + (p.age + alpha) * 6, 0);
+                        break;
                     case "kroakusCrescent": // spinning flat, tipped a little towards the camera, quicker on its way home
                         e.go.transform.localPosition = new Vector3(x, y, -1.5f);
                         e.model.localRotation = Quaternion.Euler(-32, 14 * p.facing, 0) * Quaternion.Euler(0, 0, -(p.age + alpha) * (p.turnAt > 0 ? 40f : 32f) * p.facing);
@@ -537,6 +552,7 @@ namespace BrawlCircuit.View
                 else if (e.visual == "briggs_boulder") effects.RockBreak(pos.x, pos.y, e.r);
                 else if (e.visual == "finn_drop") effects.SeaPop(pos.x, pos.y, 2.2f);
                 else if (e.visual.StartsWith("finn_")) effects.SeaPop(pos.x, pos.y, e.r);
+                else if (e.visual.StartsWith("cairn_")) effects.CrystalBreak(pos.x, pos.y, e.r);
                 else if (e.visual == "briggs_cart") effects.Wreck(pos.x, pos.y + 5, 1);
                 else if (e.visual == "briggs_tnt" || e.visual == "briggs_bigcart") { } // (up they go: the blast is its own)
                 else if (e.visual == "wrcola" || e.visual == "wrgeyser") { } // the geyser takes over / it's spent
@@ -695,6 +711,36 @@ namespace BrawlCircuit.View
                     e.model = w.transform;
                 }
                 else e.model = Mats.Primitive(PrimitiveType.Sphere, e.go.transform, e.core).transform;
+                return e;
+            }
+            if (e.visual.StartsWith("cairn_")) // Cairn's crystal: one long one and smaller ones grown out of its side
+            {
+                bool volley = e.visual == "cairn_barrage";
+                e.model = new GameObject("crystal").transform;
+                e.model.SetParent(e.go.transform, false);
+                var pieces = new[]
+                {
+                    (EffectsView.CrnTeal, new Vector3(0, 0, 0), new Vector3(0.95f, volley ? 3.4f : 2.5f, 0.95f), 0f), (EffectsView.CrnBlue, new Vector3(0.40f, -0.28f, 0.06f), new Vector3(0.62f, 1.5f, 0.62f), -26f),
+                    (EffectsView.CrnGreen, new Vector3(-0.38f, -0.36f, -0.10f), new Vector3(0.52f, 1.25f, 0.52f), 30f), (EffectsView.CrnBlue, new Vector3(0.05f, -0.42f, -0.36f), new Vector3(0.44f, 1.0f, 0.44f), 8f),
+                };
+                foreach (var (c, at, size, lean) in pieces)
+                {
+                    var g = new GameObject("piece");
+                    g.transform.SetParent(e.model, false);
+                    g.transform.localPosition = at;
+                    g.transform.localRotation = Quaternion.Euler(0, 0, lean);
+                    g.transform.localScale = size;
+                    g.AddComponent<MeshFilter>().sharedMesh = ElementMeshes.Crystal();
+                    g.AddComponent<MeshRenderer>().sharedMaterial = Mats.Ice(new Color(c.r, c.g, c.b, 0.95f));
+                }
+                var tail = e.go.AddComponent<TrailRenderer>();
+                tail.material = Mats.Glow(EffectsView.CrnTeal);
+                tail.time = volley ? 0.16f : 0.12f;
+                tail.startWidth = e.r * 1.1f;
+                tail.endWidth = 0.2f;
+                tail.minVertexDistance = 0.5f;
+                tail.startColor = new Color(1, 1, 1, 0.55f);
+                tail.endColor = new Color(1, 1, 1, 0);
                 return e;
             }
             if (e.visual == "hkshade") // the Knight's Shade Soul: a black spirit with one white eye, wisps of void streaming off it

@@ -137,6 +137,7 @@ namespace BrawlCircuit.Sim
             {
                 if (fr < hb.start || fr > hb.end) continue;
                 if ((hb.full && !full) || (hb.notFull && full)) continue; // a finisher for a full charge only, or the ordinary one
+                if (hb.crystal > 0 && !SimWorld.PaidFor(f, hb)) continue; // (Cairn hadn't the crystal for it)
                 Offset(f, def, hb, reach, shoulder, charm, out double ox, out double oy, out double r);
                 if (hb.spell && charm != null) r *= charm.spellSize;
                 double x = f.x + ox;
@@ -437,6 +438,7 @@ namespace BrawlCircuit.Sim
             double dmg = src.dmgOverride ?? hb.dmg;
             dmg *= StaleMult(a, src.staleKey);
             if (MoveCharges(a) && !src.projectile) dmg *= ChargeMult(a);
+            if (!src.projectile && !src.throwing && a.port != v.port) dmg += w.CrystalBlow(a, adef, src.staleKey, src.hx, src.hy); // Cairn's crystals breaking on them
             if (src.aerial && a.shortHopAerial) dmg *= Mech.SHORT_HOP_AERIAL_DAMAGE;
             if (w.PlayerCount == 2) dmg *= Mech.ONE_V_ONE_DAMAGE_MULT;
             if (a.teamBoost > 0) dmg *= SimWorld.TeamPower;
@@ -504,6 +506,7 @@ namespace BrawlCircuit.Sim
             bool wasGrounded = v.grounded;
             w.HoneyBurst(v, vdef, a);
             if (a.port != v.port) v.unhit = 0; // (Scourge's healing starts its wait over)
+            if (a.port != v.port) w.KnockCrystal(v, vdef, dmg); // (Cairn's bar)
             if (v.armorFrames > 0 && Actions.MoveOf(v) is MoveDef held && held.armorMax > 0 && dmg > held.armorMax) v.armorFrames = 0; // too much for this armour
             v.hypnoTimer = 0; // a hit snaps them out of Crazy Dave's hypnosis
             v.pinned = false; // (and out from under Mr. Monopoly's iron)
@@ -543,6 +546,8 @@ namespace BrawlCircuit.Sim
             // fills it isn't the first one his Overshield shrugs off)
             bool shieldArmor = vdef.overshield != null && v.overshieldTimer > 0 && !src.throwing && a.port != v.port && dmg <= vdef.overshield.armorDmg;
             shieldArmor |= SimWorld.Carrying(v, vdef) && !src.throwing && a.port != v.port && dmg <= vdef.briggs.cargo.armor; // (not enough to make Briggs let go)
+            bool plated = SimWorld.Plated(v, vdef, dmg) && !src.throwing && a.port != v.port; // Cairn's Full Plating
+            shieldArmor |= plated;
             if (a.port != v.port)
             {
                 if (adef.overshield != null) Actions.AddOvershield(w, a, adef, dmg * adef.overshield.perDealt);
@@ -721,7 +726,7 @@ namespace BrawlCircuit.Sim
                 if (!src.projectile) a.hitlag = hl;
                 // (Master Chief's Overshield taking it: id "overshield", its shimmer instead of Baymax's armour spark)
                 w.events.Add(Describe(new SimEvent { type = "armor", port = v.port, attacker = a.port, x = v.x, y = v.y + vdef.height * 0.5, dmg = dmg, kb = kb, hitlag = hl,
-                                                     id = shrugged ? "shrug" : shieldArmor && v.armorFrames == 0 && !baymaxArmor ? "overshield" : null }, src, wasGrounded));
+                                                     id = shrugged ? "shrug" : plated ? "plating" : shieldArmor && v.armorFrames == 0 && !baymaxArmor ? "overshield" : null }, src, wasGrounded));
                 if (baymaxArmor && --v.armorHits == 0 && !shrugged) w.events.Add(new SimEvent { type = "armorOff", port = v.port, x = v.x, y = v.y + vdef.height * 0.5 });
                 return;
             }
@@ -1366,7 +1371,7 @@ namespace BrawlCircuit.Sim
                             continue;
                         }
                         bool touch = false;
-                        if (shielding && !h.hb.isGrab) touch = Overlap(h, shieldBubble);
+                        if (shielding && !h.hb.isGrab && !h.hb.unblockable) touch = Overlap(h, shieldBubble);
                         if (!touch) touch = AnyOverlap(h, hurt);
                         if (!touch && hasBalloons && !h.hb.isGrab && Overlap(h, balloon))
                         {
@@ -1564,10 +1569,11 @@ namespace BrawlCircuit.Sim
                 if (DomeStops(w, h)) { DevNote(w, h, "stopped by a bubble shield", false); continue; } // Master Chief's bubble shield is between them
                 var counter = CounterActive(v);
                 if (counter != null && !(counter.meleeOnly && h.projectile)) { DevNote(w, h, "countered", true); TriggerCounter(w, v, h, counter); continue; }
-                if (IsParrying(v)) { DevNote(w, h, "parried", true); ApplyParry(w, v, h); continue; }
+                bool through = h.hb != null && h.hb.unblockable; // (Cairn's Bedrock Slam: no shield stops it)
+                if (IsParrying(v) && !through) { DevNote(w, h, "parried", true); ApplyParry(w, v, h); continue; }
                 if (!h.projectile && Guarding(v)) { DevNote(w, h, "guarded", true); GuardHit(w, v, h); continue; }
-                DevNote(w, h, IsShielding(v) ? "shielded" : v.barrier > 0 ? "barrier" : "hit", true);
-                if (IsShielding(v))
+                DevNote(w, h, IsShielding(v) && !through ? "shielded" : v.barrier > 0 ? "barrier" : "hit", true);
+                if (IsShielding(v) && !through)
                 {
                     ApplyShieldHit(w, v, h);
                     // a move whose follow-up comes off a shield too (the Knight's pogo bounces off anything)

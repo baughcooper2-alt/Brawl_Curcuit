@@ -1613,6 +1613,7 @@ namespace BrawlCircuit.View
             if (e.type.StartsWith("hazard") && HazardEvent(w, e)) return; // the stage's own dangers (EffectsView.Hazards.cs)
             if (BriggsEvent(w, e)) return; // his dirt, rock and carts (EffectsView.Briggs.cs)
             if (FinnEvent(w, e)) return; // his water (EffectsView.Finn.cs)
+            if (CairnEvent(w, e)) return; // his crystal (EffectsView.Cairn.cs)
             if (EchoFx(e)) return; // Echo's (EffectsView.Echo.cs)
             if (KitFx(e)) return; // Darwin's and Koko's colours (EffectsView.DarwinKoko.cs)
             if (ScourgeEvent(w, e)) return; // his anchor, ink and sea (EffectsView.Scourge.cs)
@@ -3009,6 +3010,7 @@ namespace BrawlCircuit.View
             BriggsLoops(w); // the ridge over him, the ball of rock, sparks and fuses (EffectsView.Briggs.cs)
             FinnLoops(w); // his puddles, the wave under him, spray (EffectsView.Finn.cs)
             ScourgeLoops(w); // ink dripping off somebody (EffectsView.Scourge.cs)
+            CairnLoops(w); // his weight, crystal coming off him in the air (EffectsView.Cairn.cs)
             UpdatePuddles(w);
             UpdateAfflictions(w);
             UpdateBodyFire(w);
@@ -3496,7 +3498,7 @@ namespace BrawlCircuit.View
         {
             ClearKaiser();
             ClearGrudge();
-            ClearKroakus(); ClearBriggs(); ClearFinn(); ClearHazards(); ClearItems();
+            ClearKroakus(); ClearBriggs(); ClearFinn(); crnSeen.Clear(); ClearHazards(); ClearItems();
             edgeWalls.Clear();
             ClearScourge();
             foreach (var fx in live)

@@ -147,6 +147,13 @@
       "fidget": "tauntSide",
       "ready": "tauntUp",
       "emote": "tauntDown"
+    },
+    "cairn": {
+      "environment": "circuit",
+      "entrance": "tauntUp",
+      "fidget": "tauntSide",
+      "ready": "tauntUp",
+      "emote": "tauntDown"
     }
   }
 }

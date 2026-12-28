@@ -862,7 +862,7 @@ def parts():
     for sx, m in SIDES:
         ax_ = norm(WRIST - ELBOW) * m
         F = frame(ax_, (0, 1, 0))
-        turns = [(0.136, 0.0670, 8), (0.108, 0.0720, -7), (0.079, 0.0755, 9), (0.050, 0.0770, -6), (0.022, 0.0765, 7)]
+        turns = [(0.136, 0.0610, 8), (0.108, 0.0690, -7), (0.079, 0.0755, 9), (0.050, 0.0770, -6), (0.022, 0.0765, 7)]
         for k, (along, r, tilt) in enumerate(turns):
             n = 20
             a = np.linspace(0, TAU, n, endpoint=False)
@@ -872,7 +872,7 @@ def parts():
             v = np.concatenate([ELBOW * m + ax_ * (along + off + q)[:, None] + d * (r + e + 0.0010 * np.sin(5 * a + k * 2))[:, None] for q, e in prof])
             fc = [[i_ * n + j, i_ * n + (j + 1) % n, (i_ + 1) * n + (j + 1) % n, (i_ + 1) * n + j] for i_ in range(len(prof) - 1) for j in range(n)]
             h.put(v, fc if sx > 0 else [q[::-1] for q in fc])
-        c = ELBOW * m + ax_ * 0.140 + A(0, -1, 0) * 0.050 - PALM * m * 0.034                           # its loose end
+        c = ELBOW * m + ax_ * 0.140 + A(0, -1, 0) * 0.046 - PALM * m * 0.031                           # its loose end
         h.sheet(np.array([[c + ax_ * a_ + norm(A(0, -0.55, 0) - PALM * m * 0.8) * (0.006 * np.sin(a_ * 60)) + norm(np.cross(ax_, A(0, -0.55, 0) - PALM * m * 0.8)) * b_ for b_ in np.linspace(-0.012, 0.012, 4)] for a_ in np.linspace(0, 0.034, 5)]), 0.003)
     hard('wraps', 'wrap', h, 'wraps')
 
@@ -918,9 +918,10 @@ def parts():
             d = norm(CUFF_AX * m + nn * rg.uniform(-.1, .5) + np.cross(CUFF_AX * m, nn) * rg.uniform(-.6, .6))
             h.rope([q - d * 0.008, q + d * ln * 0.45, q + d * ln], [0.0120 * rg.uniform(.7, 1.3), 0.0075, 0.0003], 3, side=np.cross(CUFF_AX * m, nn), flat=0.45)
     hard('fray', 'shorts', h, 'shorts')
-    return [(a, b, on_head(v) if a in ON_HEAD else on_jar(v) if a in ON_JAR else v, *rest) for a, b, v, *rest in out]
+    return [(a, b, on_head(v) if a in ON_HEAD else on_jar(v) if a in ON_JAR else on_hand(v) if a in ON_HAND else v, *rest) for a, b, v, *rest in out]
 
 
 ON_HEAD = ('head', 'eyes', 'lids', 'teeth', 'teeth_low', 'plaster', 'ruff', 'hair1', 'hair2', 'hair3')
 ON_JAR = ('jar', 'wand', 'drip')
+ON_HAND = ('body', 'tufts', 'claws', 'claw_glow')
 OWNERS = {}

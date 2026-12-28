@@ -889,6 +889,9 @@ namespace BrawlCircuit.Sim
                         f.vy = Math.Sqrt(2 * def.gravity * f.gravityMult * top);
                         break;
                     }
+                    case "crystal": w.SpendCrystal(f, def, m); break; // Cairn pays for this move now (Cairn.cs)
+                    case "boost": w.Boost(f, m, e); break;            // ...up, as high as that buys
+                    case "plating": w.PlateUp(f, def); break;
                     case "puddle": // Finn's water on the floor, v to each side of x ahead, for dur frames
                         w.FinnPuddle(f, def, e.x ?? 0, e.v, e.dur);
                         break;
@@ -2050,6 +2053,7 @@ namespace BrawlCircuit.Sim
             if (w.BriggsSpecial(f, def, m)) return; // his boulder, minecart and burrow (Briggs.cs)
             if (w.FinnSpecial(f, def, m)) return; // his inhaling, his wave and his whirlpool (Finn.cs)
             if (w.ScourgeSpecial(f, def, m)) return; // Scourge reeling it in, or hauling himself to it (Scourge.cs)
+            if (w.CairnSpecial(f, def, m)) return; // his Geode, and his Circuit Breaker's turret (Cairn.cs)
             if (w.GrudgeSpecial(f, def, m)) return; // Grudge's jar, lunge, climbing and Dash Barrage (Grudge.cs)
             RunMoveEvents(w, f, def, m);
             if (MoveOf(f) != m) return; // an event moved him on to his next move (Ralph letting go of his kart): it runs now

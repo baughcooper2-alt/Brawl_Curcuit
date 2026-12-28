@@ -35,25 +35,25 @@ def base():
     k = {'hip': A(0, 0, 0), 'lean': A(0, 0, 0), 'sp': A(0, 0, 0), 'ch': A(0, 0, 0), 'nk': A(0, 0, 0), 'hd': A(0, 0, 0), 'headw': 1.0, 'jaw': 0.0,
          'turn': A(0, 0, 0), 'piv': A(0, 0, 0.42), 'off': A(0, 0, 0), 'sit': 0.0, 'ear': A(0, 2), **gear.key()}
     for s, U, l in SIDES:
-        k[U + 'at'], k[U + 'w'], k[U + 'ext'] = A(0.24, -0.03, 0.40), 0.0, 0.0
+        k[U + 'at'], k[U + 'w'], k[U + 'ext'], k[U + 'form'] = A(0.24, -0.03, 0.40), 0.0, 0.0, np.zeros((len(FINGERS) + 2, 3))
         k[U + 'f'], k[U + 'p'], k[U + 'e'], k[U + 'c'] = [A(*v) if isinstance(v, tuple) else v for v in STYLES['hang']]
         k[l + 'a'], k[l + 'f'], k[l + 't'], k[l + 'k'], k[l + 'w'] = ANKLE.copy(), A(0, 6, 0), 0.0, A(0.14, -1, 0), 0.0
     return k
 
 
 def key(b, **kw):
-    """A copy of key pose b with changes. L / R: an arm (style, at, {f, p, e, c, w, ext}); la / ra: an ankle; everything else by name."""
+    """A copy of key pose b with changes. L / R: an arm (style, at, {f, p, e, c, w, ext, form}); la / ra: an ankle; everything else by name."""
     k = {n: (v.copy() if isinstance(v, np.ndarray) else v) for n, v in b.items()}
     for n, v in kw.items():
         if n in 'LR':
             st, at = v[0], v[1]
             f, p, e, c = STYLES[st]
-            o = dict(f=f, p=p, e=e, c=c, w=0.0, ext=0.0)
+            o = dict(f=f, p=p, e=e, c=c, w=0.0, ext=0.0, form=np.zeros((len(FINGERS) + 2, 3)))
             o.update(v[2] if len(v) > 2 else {})
             k[n + 'at'] = A(*at)
             for q in 'fpe':
                 k[n + q] = A(*o[q])
-            k[n + 'c'], k[n + 'w'], k[n + 'ext'] = float(o['c']), float(o['w']), float(o['ext'])
+            k[n + 'c'], k[n + 'w'], k[n + 'ext'], k[n + 'form'] = float(o['c']), float(o['w']), float(o['ext']), np.array(o['form'], float)
         elif n in ('la', 'ra') or isinstance(k[n], np.ndarray):
             v = A(*v) if isinstance(v, (tuple, list)) else np.asarray(v, float)
             if len(v) < len(k[n]):
@@ -78,8 +78,35 @@ EASE = {'lin': lambda u: u, 'io': lambda u: u * u * (3 - 2 * u), 'in': lambda u:
         'out3': lambda u: 1 - (1 - u) ** 3, 'hit': lambda u: u ** 1.6}
 
 
+def turned(fa, pa, fb, pb, k):
+    """A hand's (fingers, palm) k of the way from one to the other, turning about one axis the short way round."""
+    def frame(f, p):
+        f = f / np.linalg.norm(f)
+        p = p - f * (p @ f)
+        p = p / np.linalg.norm(p)
+        return np.stack([f, p, np.cross(f, p)], 1)
+    P, Q = frame(fa, pa), frame(fb, pb)
+    R = Q @ P.T
+    ang = np.arccos(np.clip((np.trace(R) - 1) / 2, -1, 1))
+    if ang < 1e-4:
+        return Q[:, 0], Q[:, 1]
+    S = (R + R.T) / 2 - np.cos(ang) * np.eye(3)                 # (the axis, sound even at half a turn)
+    ax = S[:, np.argmax(np.diag(S))] / (1 - np.cos(ang))
+    ax = ax / np.linalg.norm(ax)
+    if ax @ A(R[2, 1] - R[1, 2], R[0, 2] - R[2, 0], R[1, 0] - R[0, 1]) < 0:
+        ax = -ax
+    v = P[:, :2]
+    c, s = np.cos(ang * k), np.sin(ang * k)
+    v = v * c + np.cross(ax, v.T).T * s + np.outer(ax, ax @ v) * (1 - c)
+    return v[:, 0], v[:, 1]
+
+
 def mix(a, b, k):
-    return {n: a[n] + (b[n] - a[n]) * k for n in a}
+    o = {n: a[n] + (b[n] - a[n]) * k for n in a}
+    for U in 'LR':                                              # a hand with a form of its own turns over whole: eased straight, it would snap round
+        if a[U + 'form'].any() or b[U + 'form'].any():
+            o[U + 'f'], o[U + 'p'] = turned(a[U + 'f'], a[U + 'p'], b[U + 'f'], b[U + 'p'], k)
+    return o
 
 
 def at(keys, f, loop=None):
@@ -107,7 +134,7 @@ def place(k):
             v = k[U + q] * m
             v = in_chest(p, v, True) * (1 - w) + v * w
             p[n + s] = v if np.linalg.norm(v) > 1e-4 else A(0.01, -1, 0.02)
-        p['curl' + s], p['ext' + s] = k[U + 'c'], k[U + 'ext']
+        p['curl' + s], p['ext' + s], p['form' + s] = k[U + 'c'], k[U + 'ext'], k[U + 'form']
         w = k[l + 'w']                                  # 1: a foot in the air, carried by the hips
         an = k[l + 'a'] * m
         p['ankle' + s] = an * (1 - w) + (H['hips'] + D['hips'] @ (an - REST['hips'])) * w

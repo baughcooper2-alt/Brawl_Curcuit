@@ -48,6 +48,7 @@ namespace BrawlCircuit.Feel
         public bool? trailLimb;      // its trail follows the fist / foot even with a prop on it (Donny's boxing gloves)
         public bool? trailBoth;      // a second trail on the other arm (or leg): a blow struck with both (Donny's down air)
         public bool? trailArms;      // its trail is on the arms, never the legs, however near a foot is (Freddy's down smash slam)
+        public string trailPart;     // its trail follows a part of its own instead of a fist or foot: "rig" (Koko's metal arms) or "tail"
         public double volume = double.NaN, pitch = double.NaN; // multipliers on its impact sounds
         public bool? crit;           // every hit of it is a critical hit
         public List<int> critHitboxes; // ...or only hits from these hitbox ids (a sweetspot)
@@ -77,6 +78,7 @@ namespace BrawlCircuit.Feel
                 trailLimb = trailLimb ?? under.trailLimb,
                 trailBoth = trailBoth ?? under.trailBoth,
                 trailArms = trailArms ?? under.trailArms,
+                trailPart = trailPart ?? under.trailPart,
                 volume = double.IsNaN(volume) ? under.volume : volume,
                 pitch = double.IsNaN(pitch) ? under.pitch : pitch,
                 crit = crit ?? under.crit,
@@ -121,6 +123,7 @@ namespace BrawlCircuit.Feel
             if (d.ContainsKey("trailLimb")) e.trailLimb = Json.Bool(o, "trailLimb");
             if (d.ContainsKey("trailBoth")) e.trailBoth = Json.Bool(o, "trailBoth");
             if (d.ContainsKey("trailArms")) e.trailArms = Json.Bool(o, "trailArms");
+            if (d.ContainsKey("trailPart")) e.trailPart = Json.Str(o, "trailPart");
             if (d.ContainsKey("noFire")) e.noFire = Json.Bool(o, "noFire");
             var ch = Json.Arr(o, "critHitboxes");
             if (ch != null)

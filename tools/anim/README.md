@@ -208,6 +208,10 @@ makes `<run>.gif` beside each folder (30 fps: half speed, every frame shown; `--
 `darwin_gadgets.py` holds Darwin's bare-hand moves since 2026-12-27 (clips `Darwin_Gad_*`), on `darwin_moveset.py`'s poses. Its gadgets come from
 `tools/fighters/darwin/gadgets.py`. Where they hit is set by hand in `darwin.json`: take only `models.json` from `apply_moveset.py` for them.
 
+`koko_tricks.py` holds the moves that make Koko's stances two separate movesets (2026-12-27; clips `Koko_Rig_Arm_*` and `Koko_Trick_*`), on
+`koko_moveset.py`'s poses. Its numbers come first, from `koko_tricks_data.py` (the clips are keyed on those frames); take only `models.json` from
+`apply_moveset.py`. `gfly.r`, `gf.r`, `gu.r` in a pose send the blaster out of his hand through the air (his thrown forward tilt).
+
 `darwin_moveset.py` and `koko_moveset.py` hold every clip of theirs (moves and states), written with `posekit.py`'s short
 helpers. To change one and put it in the game, from `tools/anim` (`M` = `..\..\BrawlCircuit\Assets\StreamingAssets`):
 

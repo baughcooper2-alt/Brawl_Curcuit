@@ -1,6 +1,6 @@
 // =============================================================================
 // KokoKitChecks.cs - Koko's kit (data/characters/duddud.json, docs/koko-moveset-2026-12-23-stances.md): the Arm Stance / Hand Stance
-// swap, his heavy shot and his quick volley (walking while he fires), the rapid jab out of his jab 2, the tripping tail sweep,
+// swap, his heavy shot and his quick volley (walking while he fires), the rapid jab out of his jab 2, his two whole movesets,
 // and his supers and Arsenal Overdrive set up. Each returns null on success or a failure
 // message (run with SimChecks).
 // =============================================================================
@@ -215,21 +215,97 @@ namespace BrawlCircuit.Tests
             return null;
         }
 
-        // The down tilt (tail sweep) trips.
-        public static string TailSweepTrips()
+        // The Arm Stance's down tilt hooks an ankle: whoever it hits comes toward him, not away.
+        public static string AnkleHookPulls()
         {
             var w = World();
             var a = w.fighters[0];
             var v = w.fighters[1];
             Run(w, 30);
-            v.x = v.prevX = a.x + a.facing * 6;
-            v.vx = 0;
+            Place(v, a.x + a.facing * 11);
+            double x0 = v.x;
             Drive(w, 8, k => I(0, -1, 0)); // (crouched first: a down tilt, not a smash)
             Drive(w, 1, k => I(0, -1, Btn.Attack));
             if (a.move != "dtilt") return "down + Attack isn't his down tilt (" + a.move + ")";
-            bool tripped = false;
-            for (int k = 0; k < 40 && !tripped; k++) { Run(w, 1); tripped = v.tripped; }
-            if (!tripped) return "the tail sweep didn't trip (" + v.state + ", " + v.percent + "%)";
+            Run(w, 34);
+            if (v.percent <= 0) return "the ankle hook missed";
+            return (x0 - v.x) * a.facing > 1 ? null : $"the ankle hook didn't pull ({x0:0.0} to {v.x:0.0})";
+        }
+
+        // Every move of his two sets that he does differently now lands on someone standing where it reaches.
+        public static string BothSetsLand()
+        {
+            foreach (var (move, dx, dy) in new[] {
+                ("jab3", 8.0, 0.0), ("dashAttack", 14, 0), ("utilt", 1, 10), ("dtilt", 9, 0), ("usmash", 1, 12), ("dsmash", 7, 0), ("dsmash", -7, 0), ("nair", 6, 0), ("fair", 9, 0), ("bair", -10, 2), ("uair", 1, 12), ("dair", 0, -14),
+                ("ftiltH", 12, 0), ("utiltH", 3, 6), ("nairH", 5, 0), ("fairH", 9, 0), ("bairH", -7, 0), ("usmashH", 0, 11), ("dsmashH", 8, 0), ("dsmashH", -8, 0) })
+            {
+                var w = World();
+                var a = w.fighters[0];
+                var v = w.fighters[1];
+                Run(w, 30);
+                bool air = GameData.Character("duddud").Move(move).kind == "air";
+                if (move.EndsWith("H")) Swap(w);
+                if (air) { a.y = a.prevY = 40; a.grounded = false; a.groundId = -1; a.vy = 0; }
+                a.EnterState(air ? FState.AIR_ATTACK : FState.ATTACK, move, true);
+                double hurt = v.percent;
+                for (int k = 0; k < 40 && v.percent <= hurt; k++)
+                {
+                    Place(v, a.x + a.facing * dx);
+                    v.y = v.prevY = Math.Max(a.y + dy, 0);
+                    if (v.y > 0.5) { v.grounded = false; v.groundId = -1; }
+                    Run(w, 1);
+                }
+                if (v.percent <= hurt) return $"{move} missed someone at ({dx}, {dy})";
+            }
+            return null;
+        }
+
+        // The Arm Stance's down air is a pogo stick: he springs up off a person and off the floor.
+        public static string PogoBounces()
+        {
+            foreach (bool person in new[] { true, false })
+            {
+                var w = World();
+                var a = w.fighters[0];
+                var v = w.fighters[1];
+                Run(w, 30);
+                if (!person) Place(v, a.x + 60);
+                a.y = a.prevY = person ? 26 : 14; a.grounded = false; a.groundId = -1; a.vx = a.vy = 0;
+                a.EnterState(FState.AIR_ATTACK, "dair", true);
+                bool up = false;
+                double low = a.y;
+                for (int k = 0; k < 60 && !up; k++) { if (person) Place(v, a.x); Run(w, 1); low = Math.Min(low, a.y); up = a.vy > 1 && a.y > low + 1; }
+                if (!up) return person ? "the pogo didn't bounce off a person (" + a.move + ", " + v.percent + "%)" : "the pogo didn't bounce off the floor (" + a.state + ")";
+                if (person && a.move != "pogoHop") return "bounced off a person into " + a.move;
+            }
+            return null;
+        }
+
+        // The kick of both blasters behind him pushes him forward.
+        public static string KickbackPushes()
+        {
+            var w = World();
+            var a = w.fighters[0];
+            Run(w, 30);
+            Place(w.fighters[1], a.x - a.facing * 60);
+            a.y = a.prevY = 40; a.grounded = false; a.groundId = -1; a.vx = a.vy = 0;
+            double x0 = a.x;
+            a.EnterState(FState.AIR_ATTACK, "bair", true);
+            Run(w, 24);
+            return (a.x - x0) * a.facing > 6 ? null : $"the back air's kick moved him only {(a.x - x0) * a.facing:0.0}";
+        }
+
+        // No move is shared between the stances: each has its own clip and its own numbers.
+        public static string TwoWholeSets()
+        {
+            var d = GameData.Character("duddud");
+            foreach (var kv in d.gearMoves) foreach (var (_, hands) in kv.Value)
+            {
+                if (!hands.EndsWith("H")) continue;
+                var a = d.Move(kv.Key); var b = d.Move(hands);
+                if (kv.Key.EndsWith("throw") && a.throwData.dmg == b.throwData.dmg && a.throwData.kbg == b.throwData.kbg) return kv.Key + " throws the same in both stances";
+                if (kv.Key != "pivotGrab" && (b.anim ?? hands) == (a.anim ?? kv.Key)) return kv.Key + " is the same animation in both stances";
+            }
             return null;
         }
 
@@ -309,7 +385,11 @@ namespace BrawlCircuit.Tests
             yield return ("Koko: heavy shot or quick fire", HeavyOrQuick);
             yield return ("Koko: Hand Stance moves", HandMoves);
             yield return ("Koko: rapid jab out of jab 2", RapidJabOutOfJab2);
-            yield return ("Koko: tail sweep trips", TailSweepTrips);
+            yield return ("Koko: two whole movesets", TwoWholeSets);
+            yield return ("Koko: every new move lands", BothSetsLand);
+            yield return ("Koko: the ankle hook pulls", AnkleHookPulls);
+            yield return ("Koko: the pogo bounces", PogoBounces);
+            yield return ("Koko: the back air's kick", KickbackPushes);
             yield return ("Koko: walks while firing the volley", VolleyWalks);
             yield return ("Koko: a CPU uses both stances", CpuUsesBoth);
             yield return ("Koko: supers and Arsenal Overdrive", SupersAndUltimate);

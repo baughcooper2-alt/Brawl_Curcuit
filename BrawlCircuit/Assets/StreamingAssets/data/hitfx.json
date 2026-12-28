@@ -152,28 +152,31 @@
           "swing": "swing_light"
         },
         "jab3": {
-          "spark": "fire",
+          "trailPart": "rig",
+          "spark": "metal",
           "impact": "whack",
-          "layer": "mat_cartoon",
-          "layerVolume": 0.4,
-          "swing": "swing_kick",
-          "trailStyle": "blunt"
+          "layer2": "mat_robot",
+          "layer2Volume": 0.35,
+          "trailBoth": true
         },
         "dashAttack": {
           "spark": "fire",
-          "layer": "mat_laser",
+          "layer": "mat_cartoon",
           "layerVolume": 0.4,
-          "trailStyle": "heavy",
+          "swing": "swing_kick",
+          "trailStyle": "blunt",
           "trailScale": 1.4,
           "trailBoth": true
         },
         "utilt": {
+          "trailPart": "rig",
           "spark": "metal",
           "layer2": "mat_robot",
           "layer2Volume": 0.3,
           "trailBoth": true
         },
         "dtilt": {
+          "trailPart": "rig",
           "spark": "metal",
           "layer2": "mat_robot",
           "layer2Volume": 0.3,
@@ -194,25 +197,35 @@
           ]
         },
         "usmash": {
+          "trailPart": "rig",
           "impact": "kraack",
-          "spark": "fire",
-          "layer2": "mat_cartoon",
-          "layer2Volume": 0.3
+          "spark": "metal",
+          "layer2": "mat_robot",
+          "layer2Volume": 0.4,
+          "trailStyle": "heavy",
+          "trailScale": 1.5,
+          "trailBoth": true
         },
         "dsmash": {
           "impact": "kraack",
           "spark": "fire",
-          "layer2": "mat_laser",
-          "layer2Volume": 0.4,
+          "layer": "mat_spin",
+          "layer2": "mat_cartoon",
+          "layer2Volume": 0.3,
+          "swing": "swing_kick",
+          "trailStyle": "blunt",
+          "trailScale": 1.4,
           "trailBoth": true
         },
         "nair": {
-          "spark": "fire",
+          "trailPart": "rig",
+          "spark": "metal",
           "layer": "mat_spin",
-          "trailStyle": "flame",
+          "trailStyle": "heavy",
           "trailBoth": true
         },
         "fair": {
+          "trailPart": "rig",
           "spark": "metal",
           "impact": "whack",
           "layer2": "mat_robot",
@@ -222,22 +235,105 @@
           "trailBoth": true
         },
         "bair": {
+          "trail": "none",
           "spark": "fire",
           "layer": "mat_laser"
         },
         "uair": {
+          "trailPart": "rig",
+          "spark": "metal",
+          "layer2": "mat_robot",
+          "layer2Volume": 0.3,
+          "trailStyle": "heavy"
+        },
+        "dair": {
+          "trailPart": "rig",
+          "spark": "metal",
+          "impact": "meteor",
+          "layer2": "mat_cartoon",
+          "layer2Volume": 0.4,
+          "trailBoth": true
+        },
+        "ftiltH": {
+          "trail": "none",
+          "spark": "metal",
+          "swing": "swing_light",
+          "layer": "mat_spin",
+          "layerVolume": 0.3
+        },
+        "utiltH": {
           "spark": "fire",
+          "layer": "mat_cartoon",
+          "layerVolume": 0.35,
           "swing": "swing_kick",
           "trailStyle": "blunt"
         },
-        "dair": {
+        "nairH": {
+          "trail": "none",
           "spark": "fire",
-          "impact": "meteor",
-          "layer": "mat_laser",
-          "layerVolume": 0.5,
-          "layer2": "mat_cartoon",
-          "layer2Volume": 0.3,
+          "layer": "mat_spin",
+          "layerVolume": 0.3,
+          "swing": "swing_kick",
+          "trailStyle": "blunt",
           "trailBoth": true
+        },
+        "fairH": {
+          "trail": "none",
+          "spark": "fire",
+          "layer": "mat_cartoon",
+          "layerVolume": 0.4,
+          "swing": "swing_light"
+        },
+        "bairH": { "trail": "none",
+          "spark": "fire",
+          "layer": "mat_cartoon",
+          "layerVolume": 0.4,
+          "swing": "swing_kick",
+          "trailStyle": "blunt",
+          "trailBoth": true
+        },
+        "usmashH": {
+          "trail": "none",
+          "spark": "fire",
+          "layer": "mat_laser",
+          "layerVolume": 0.45
+        },
+        "dsmashH": {
+          "trail": "none",
+          "spark": "fire",
+          "impact": "whack",
+          "layer": "mat_laser",
+          "layerVolume": 0.5
+        },
+        "fthrow": {
+          "trailPart": "rig"
+        },
+        "bthrow": {
+          "trailPart": "rig"
+        },
+        "dthrow": {
+          "trailPart": "rig"
+        },
+        "dtiltH": {
+          "trailPart": "tail"
+        },
+        "uthrow": {
+          "trail": "none"
+        },
+        "uthrowH": {
+          "trail": "none"
+        },
+        "bthrowH": {
+          "trail": "none"
+        },
+        "ftilt": {
+          "trailPart": "rig"
+        },
+        "uairH": {
+          "trail": "none"
+        },
+        "dairH": {
+          "trail": "none"
         },
         "proj:bullet*": {
           "spark": "fire",

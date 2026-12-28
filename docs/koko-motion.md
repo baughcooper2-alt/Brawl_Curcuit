@@ -18,6 +18,15 @@ Written 2026-12-23, after his two stances were built (`docs/koko-moveset-2026-12
 | Neutral special | both barrels at once, thrown back a step | left, right, left, right while he walks |
 | Close hits | fists, wrench and tail | pistol-whips; claws do the grabbing |
 
+## Two movesets (2026-12-27)
+
+- **Said by the owner:** "back to fixing koko to be more unique as well"; "we should have seperate movesets for when the guns are in hands and mechanical hands".
+- **Arm Stance, a climbing machine:** the arms plant, vault, lift, whirl and drum; he is what they throw about. Heavy wind-up, one hard stop, long settle.
+- **Hand Stance, a trick-shooting acrobat:** he turns over, round or upside down in nearly every move, tail as a fifth limb, and lands cocky.
+- (Inferred) One machine used a new way each time, never a new gadget: gadgets are Darwin's.
+- The metal arms must work in the plane he fights in (one ahead and one behind, or one above and one below). Out to his sides they can't be
+  seen from the match camera: the first clap, shears and stilts were posed that way and had to be redone.
+
 ## Rules for changing his clips
 
 - A gun in his hand must never drift off it: it rides the metal claw in the skeleton, so `ease_snaps.py` puts it back after smoothing.

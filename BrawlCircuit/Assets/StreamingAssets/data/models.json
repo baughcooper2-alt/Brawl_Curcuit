@@ -1793,8 +1793,8 @@
           0.3158
         ],
         "jab3": [
-          "Koko_Jab_3",
-          0.3333
+          "Koko_Rig_Arm_Clap",
+          0.3214
         ],
         "rapidJab": [
           "Koko_Rapid_Jab",
@@ -1805,52 +1805,52 @@
           0.4474
         ],
         "dashAttack": [
-          "Koko_Dash_Attack",
-          0.303
+          "Koko_Rig_Arm_Vault",
+          0.3333
         ],
         "ftilt": [
           "Koko_Tilt_F",
           0.3125
         ],
         "utilt": [
-          "Koko_Tilt_U",
-          0.25
+          "Koko_Rig_Arm_Shears",
+          0.2258
         ],
         "dtilt": [
-          "Koko_Tilt_D",
-          0.3
+          "Koko_Rig_Arm_Ankle_Hook",
+          0.2759
         ],
         "fsmash": [
           "Koko_Smash_F",
           0.3929
         ],
         "usmash": [
-          "Koko_Smash_U",
-          0.4082
+          "Koko_Rig_Arm_Stilts",
+          0.3191
         ],
         "dsmash": [
-          "Koko_Smash_D",
-          0.34
+          "Koko_Rig_Arm_Flare",
+          0.32
         ],
         "nair": [
-          "Koko_Air_N",
-          0.3056
+          "Koko_Rig_Arm_Windmill",
+          0.2105
         ],
         "fair": [
-          "Koko_Air_F",
-          0.303
+          "Koko_Rig_Arm_Hammer",
+          0.275
         ],
         "bair": [
-          "Koko_Air_B",
+          "Koko_Rig_Arm_Kickback",
           0.3333
         ],
         "uair": [
-          "Koko_Air_U",
-          0.3125
+          "Koko_Rig_Arm_One_Two",
+          0.2353
         ],
         "dair": [
-          "Koko_Air_D",
-          0.3077
+          "Koko_Rig_Arm_Pogo",
+          0.3
         ],
         "grab": [
           "Koko_Grab",
@@ -1869,20 +1869,20 @@
           0.3684
         ],
         "fthrow": [
-          "Koko_Throw_F",
-          0.3404
+          "Koko_Rig_Arm_Whirl",
+          0.5192
         ],
         "bthrow": [
-          "Koko_Throw_B",
-          0.4048
+          "Koko_Rig_Arm_Suplex",
+          0.3478
         ],
         "uthrow": [
-          "Koko_Throw_U",
-          0.2364
+          "Koko_Rig_Arm_Barrel_Lift",
+          0.3542
         ],
         "dthrow": [
-          "Koko_Throw_D",
-          0.3542
+          "Koko_Rig_Arm_Drum",
+          0.4583
         ],
         "getupAttack": [
           "Koko_Getup_Attack",
@@ -2005,24 +2005,24 @@
           0.2812
         ],
         "ftiltH": [
-          "Koko_H_Tilt_F",
-          0.28
+          "Koko_Trick_Gun_Toss",
+          0.2222
         ],
         "utiltH": [
-          "Koko_H_Tilt_U",
-          0.2222
+          "Koko_Trick_Flip_Kick",
+          0.2083
         ],
         "fsmashH": [
           "Koko_H_Smash_F",
           0.386
         ],
         "usmashH": [
-          "Koko_H_Smash_U",
-          0.4082
+          "Koko_Trick_Tail_Top",
+          0.2821
         ],
         "dsmashH": [
-          "Koko_H_Smash_D",
-          0.3125
+          "Koko_Trick_Splits",
+          0.275
         ],
         "grabH": [
           "Koko_H_Grab",
@@ -2041,20 +2041,20 @@
           0.3404
         ],
         "bthrowH": [
-          "Koko_H_Throw_B",
-          0.4048
+          "Koko_Trick_Leapfrog",
+          0.5
         ],
         "uthrowH": [
-          "Koko_H_Throw_U",
-          0.2364
+          "Koko_Trick_Juggle",
+          0.66
         ],
         "dthrowH": [
           "Koko_H_Throw_D",
           0.3542
         ],
         "bairH": [
-          "Koko_H_Air_B",
-          0.3333
+          "Koko_Trick_Mule_Kick",
+          0.28
         ],
         "uairH": [
           "Koko_H_Air_U",
@@ -2175,6 +2175,18 @@
         "swapBlastH": [
           "Koko_H_Swap_Blast",
           0.2778
+        ],
+        "pogoHop": [
+          "Koko_Rig_Arm_Pogo_Hop",
+          0.2692
+        ],
+        "nairH": [
+          "Koko_Trick_Cartwheel",
+          0.1786
+        ],
+        "fairH": [
+          "Koko_Trick_Tail_Whip",
+          0.2308
         ]
       }
     },

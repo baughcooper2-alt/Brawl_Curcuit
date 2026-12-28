@@ -89,3 +89,5 @@ keys behind.
 Add the results to the live model with `add_clips.py`. An animation-only FBX (like the basic-states pack) needs a
 throwaway skinned mesh to export joints from Blender.
 
+
+`koko_rods.py` makes the hidden ends of Koko's pistons longer, so his metal arms stay in one piece at full reach (2026-12-27; already in the live model).

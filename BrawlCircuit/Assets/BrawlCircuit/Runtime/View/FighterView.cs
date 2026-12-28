@@ -3653,6 +3653,10 @@ namespace BrawlCircuit.View
 
         readonly Dictionary<string, Strike> strikes = new Dictionary<string, Strike>();
         static readonly string[,] LimbBones = { { "hand.l", "lowerarm.l" }, { "hand.r", "lowerarm.r" }, { "toes.l", "lowerleg.l" }, { "toes.r", "lowerleg.r" } };
+        // ...and what a move strikes with instead when hitfx.json names it (trailPart): Koko's metal arms, each from its wrist to
+        // the end of what it holds, or the end of a tail.
+        static readonly string[,] RigBones = { { "muzzle.l", "ServoWrist.L" }, { "muzzle.r", "ServoWrist.R" } }, TailBones = { { "tail.11", "tail.08" } };
+        static string[,] StrikeBones(string part) => part == "rig" ? RigBones : part == "tail" ? TailBones : LimbBones;
 
         // The bottom middle of the prop the current move shows (shown and drawn: a jetpack's nozzles), world space; null if none.
         public Vector3? MovePropBottom(Fighter f)
@@ -3728,9 +3732,10 @@ namespace BrawlCircuit.View
                     best = (Local(weapon.transform.TransformPoint(shape.tip)) - at).magnitude * 0.75f;
                 }
             }
-            for (int i = 0; i < LimbBones.GetLength(0); i++)
+            var limbs = StrikeBones(look?.trailPart);
+            for (int i = 0; i < limbs.GetLength(0); i++)
             {
-                if (!bones.TryGetValue(LimbBones[i, 0], out var end) || !bones.TryGetValue(LimbBones[i, 1], out var from)) continue;
+                if (!bones.TryGetValue(limbs[i, 0], out var end) || !bones.TryGetValue(limbs[i, 1], out var from)) continue;
                 bool kick = i >= 2;
                 if (kick && armsOnly) continue;
                 float reach = hgt * (kick ? 0.02f : 0.045f);
@@ -3947,7 +3952,7 @@ namespace BrawlCircuit.View
                 float w = hgt * (jab ? 0.07f : Mathf.Lerp(0.09f, 0.17f, k)) * big * wideK;
                 if (clean) // as wide as what it hits with, near enough
                 {
-                    w = Mathf.Clamp(reach * (jab ? 0.95f : 1.3f), hgt * 0.12f, hgt * (jab ? 0.24f : 0.42f));
+                    w = Mathf.Clamp(reach * (jab ? 0.95f : 1.3f), hgt * 0.12f, hgt * (jab ? 0.24f : fx?.trailPart != null ? 0.26f : 0.42f)); // (a metal arm or a tail is thin)
                     trail.life = jab ? 7 : Mathf.Lerp(9, 12, k);
                 }
                 trail.StepStreak(true, tip, st.from.position, w, dtFrames);
@@ -4031,9 +4036,10 @@ namespace BrawlCircuit.View
         {
             end = from = null;
             if (st.end == null) return false;
-            for (int i = 0; i < LimbBones.GetLength(0); i++)
-                if (bones.TryGetValue(LimbBones[i, 0], out var e) && e == st.end)
-                    return bones.TryGetValue(LimbBones[i ^ 1, 0], out end) && bones.TryGetValue(LimbBones[i ^ 1, 1], out from);
+            foreach (var limbs in new[] { LimbBones, RigBones })
+            for (int i = 0; i < limbs.GetLength(0); i++)
+                if (bones.TryGetValue(limbs[i, 0], out var e) && e == st.end)
+                    return bones.TryGetValue(limbs[i ^ 1, 0], out end) && bones.TryGetValue(limbs[i ^ 1, 1], out from);
             return false;
         }
 

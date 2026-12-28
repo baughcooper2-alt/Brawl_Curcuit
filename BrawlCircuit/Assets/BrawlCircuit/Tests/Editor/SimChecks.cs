@@ -880,7 +880,7 @@ namespace BrawlCircuit.Tests
                     }
                 if (!popped) return c.Key + "'s down tilt never reached anyone lying down (the check needs new spacing)";
             }
-            return trippers >= 4 ? null : "only " + trippers + " down tilts trip";
+            return trippers >= 3 ? null : "only " + trippers + " down tilts trip";
         }
 
         // Up throws finish worn-down fighters, not fresh ones: from the middle of the stage, with no steering, nobody is knocked

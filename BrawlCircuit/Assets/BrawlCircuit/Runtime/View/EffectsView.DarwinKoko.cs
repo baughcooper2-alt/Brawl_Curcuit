@@ -35,41 +35,41 @@ namespace BrawlCircuit.View
             Q(D, "gsDThrow", 19, "floor", "frontFeet", 0.45f),
             Q(D, "getupAttack", -1, "sweep", "feet", 0.70f), Q(D, "getupAttackDown", -1, "sweep", "feet", 0.70f), Q(D, "getupAttackTrip", -1, "sweep", "feet", 0.62f), Q(D, "ledgeAttack", -1, "arc", "front", 0.50f),
             // Koko: his blasters are on his backpack's arms or in his hands (joints muzzle.l / muzzle.r), his jets on his pack; ...H: the Hand Stance
-            Q(K, "jab1", -1, "spark", "hand.l", 0.30f), Q(K, "jab2", -1, "arc", "hand.r", 0.40f), Q(K, "jab3", -1, "muzzle", "muzzle.l", 0.62f), Q(K, "jab3", -1, "muzzle", "muzzle.r", 0.62f),
+            Q(K, "jab1", -1, "spark", "hand.l", 0.30f), Q(K, "jab2", -1, "arc", "hand.r", 0.40f),
             Q(K, "rapidJab", 2, "vent", "muzzle.l", 0.34f), Q(K, "rapidJab", 5, "spark", "far", 0.20f), Q(K, "rapidJab", 8, "vent", "muzzle.r", 0.34f), Q(K, "rapidJab", 11, "spark", "far", 0.20f),
             Q(K, "rapidJab", 29, "muzzle", "front", 0.95f), Q(K, "rapidJab", 29, "ring", "far", 0.55f),
-            Q(K, "dashAttack", 4, "slide", "feet", 0.7f), Q(K, "dashAttack", 9, "slide", "feet", 0.7f), Q(K, "dashAttack", -1, "arc", "front", 0.50f), Q(K, "ftilt", -1, "metal", "muzzle.r", 0.60f), Q(K, "ftilt", -1, "streak", "front", 0.55f),
-            Q(K, "utilt", -1, "metal", "muzzle.r", 0.45f), Q(K, "utilt", 10, "arcUp", "above", 0.62f), Q(K, "dtilt", -1, "metal", "muzzle.l", 0.42f), Q(K, "dtilt", -1, "ribbon", "frontFeet", 0.62f),
+            Q(K, "ftilt", -1, "metal", "muzzle.r", 0.60f), Q(K, "ftilt", -1, "streak", "front", 0.55f),
             Q(K, "fsmash", 8, "core", "chest", 0.55f), Q(K, "fsmash", 15, "vents", "pack", 0.38f), Q(K, "fsmash", 22, "blast", "front", 0.45f), Q(K, "fsmash", 22, "muzzle", "front", 1.20f), Q(K, "fsmash", 24, "ventsBack", "pack", 0.40f),
-            Q(K, "usmash", 10, "core", "chest", 0.45f), Q(K, "usmash", -1, "pillars", "feet", 2.0f), Q(K, "usmash", -1, "blast", "above", 0.5f),
-            Q(K, "dsmash", 8, "vents", "pack", 0.40f), Q(K, "dsmash", -1, "sweep", "feet", 1.0f), 
-            Q(K, "dtiltH", -1, "ribbon", "frontFeet", 0.42f), Q(K, "nairH", -1, "ring", "body", 0.62f), Q(K, "fairH", -1, "arc", "front", 0.45f),
-            Q(K, "nair", -1, "ring", "body", 0.80f), Q(K, "nair", -1, "spokes", "body", 0.60f), Q(K, "fair", -1, "arc", "front", 0.55f), Q(K, "fair", -1, "ventsBack", "pack", 0.60f),
-            Q(K, "bair", -1, "muzzleBack", "muzzle.l", 0.80f), Q(K, "bair", -1, "muzzleBack", "muzzle.r", 0.80f), Q(K, "uair", -1, "fan", "above", 0.70f), Q(K, "dair", 12, "muzzleDown", "muzzle.l", 0.80f), Q(K, "dair", 12, "muzzleDown", "muzzle.r", 0.80f),
+            Q(K, "dtiltH", -1, "ribbon", "frontFeet", 0.42f),
             Q(K, "nspecial", 19, "muzzle", "muzzle.l", 0.70f), Q(K, "nspecial", 19, "muzzle", "muzzle.r", 0.70f), Q(K, "nspecial", 19, "ring", "far", 0.32f), Q(K, "nspecial", 20, "ventsBack", "pack", 0.38f),
             Q(K, "nspecialH", 10, "vent", "muzzle.r", 0.34f), Q(K, "nspecialH", 14, "vent", "muzzle.l", 0.34f), Q(K, "nspecialH", 18, "vent", "muzzle.r", 0.34f), Q(K, "nspecialH", 22, "vent", "muzzle.l", 0.34f),
             Q(K, "sspecialH", 6, "slide", "feet", 0.7f), Q(K, "sspecialH", 10, "vent", "muzzle.l", 0.38f), Q(K, "sspecialH", 10, "vent", "muzzle.r", 0.38f), Q(K, "sspecialH", 13, "vent", "muzzle.l", 0.38f), Q(K, "sspecialH", 13, "vent", "muzzle.r", 0.38f), Q(K, "sspecialH", 16, "muzzle", "muzzle.l", 0.40f), Q(K, "sspecialH", 16, "muzzle", "muzzle.r", 0.40f), Q(K, "sspecialH", 18, "slide", "feet", 0.6f),
             Q(K, "uspecialH", 11, "floor", "feet", 0.55f), Q(K, "uspecialH", 11, "muzzleDown", "muzzle.l", 0.55f), Q(K, "uspecialH", 11, "muzzleDown", "muzzle.r", 0.55f), Q(K, "uspecialH", 15, "muzzleDown", "muzzle.l", 0.40f), Q(K, "uspecialH", 17, "muzzleDown", "muzzle.r", 0.40f), Q(K, "uspecialH", 19, "muzzleDown", "muzzle.l", 0.40f), Q(K, "uspecialH", 21, "muzzleDown", "muzzle.r", 0.40f), Q(K, "uspecialH", 23, "muzzleDown", "muzzle.l", 0.40f),
             Q(K, "jab1H", -1, "metal", "muzzle.l", 0.30f), Q(K, "jab2H", -1, "metal", "muzzle.r", 0.36f), Q(K, "jab3H", 8, "vent", "muzzle.l", 0.40f), Q(K, "jab3H", 11, "vent", "muzzle.r", 0.40f), Q(K, "jab3H", 14, "muzzle", "muzzle.l", 0.42f), Q(K, "jab3H", 14, "muzzle", "muzzle.r", 0.42f),
             Q(K, "dashAttackH", 4, "slide", "feet", 0.7f), Q(K, "dashAttackH", 9, "slide", "feet", 0.7f), Q(K, "dashAttackH", -1, "ring", "body", 0.40f), Q(K, "dashAttackH", 12, "muzzle", "muzzle.r", 0.45f),
-            Q(K, "ftiltH", -1, "metal", "front", 0.45f), Q(K, "ftiltH", -1, "spark", "muzzle.l", 0.30f), Q(K, "utiltH", 5, "ventUp", "muzzle.l", 0.42f), Q(K, "utiltH", 8, "ventUp", "muzzle.r", 0.42f), Q(K, "utiltH", 10, "spark", "above", 0.34f),
             Q(K, "fsmashH", 4, "core", "chest", 0.55f), Q(K, "fsmashH", 15, "blast", "front", 0.45f), Q(K, "fsmashH", 15, "muzzle", "muzzle.l", 0.95f), Q(K, "fsmashH", 15, "muzzle", "muzzle.r", 0.95f), Q(K, "fsmashH", 17, "ventsBack", "pack", 0.38f),
-            Q(K, "usmashH", 6, "core", "chest", 0.45f), Q(K, "usmashH", -1, "pillars", "feet", 2.0f), Q(K, "usmashH", -1, "blast", "above", 0.5f), Q(K, "dsmashH", -1, "sweep", "feet", 1.0f), Q(K, "dsmashH", -1, "spark", "muzzle.l", 0.45f), Q(K, "dsmashH", -1, "spark", "muzzle.r", 0.45f),
-            Q(K, "bairH", -1, "muzzleBack", "muzzle.l", 0.65f), Q(K, "bairH", -1, "muzzleBack", "muzzle.r", 0.65f), Q(K, "uairH", -1, "fan", "above", 0.65f), Q(K, "dairH", 9, "muzzleDown", "muzzle.l", 0.70f), Q(K, "dairH", 9, "muzzleDown", "muzzle.r", 0.70f),
+            Q(K, "uairH", -1, "fan", "above", 0.65f), Q(K, "dairH", 9, "muzzleDown", "muzzle.l", 0.70f), Q(K, "dairH", 9, "muzzleDown", "muzzle.r", 0.70f),
             Q(K, "grabH", -1, "metal", "far", 0.34f), Q(K, "dashGrabH", 6, "slide", "feet", 0.5f), Q(K, "dashGrabH", -1, "metal", "far", 0.34f), Q(K, "pivotGrabH", -1, "metal", "far", 0.34f),
-            Q(K, "fthrowH", 23, "vent", "muzzle.l", 0.5f), Q(K, "fthrowH", 26, "vent", "muzzle.r", 0.5f), Q(K, "bthrowH", -1, "muzzleBack", "body", 0.65f), Q(K, "uthrowH", 33, "fan", "above", 0.55f), Q(K, "dthrowH", 20, "floor", "frontFeet", 0.7f), Q(K, "dthrowH", 23, "muzzleDown", "front", 0.55f),
+            Q(K, "fthrowH", 23, "vent", "muzzle.l", 0.5f), Q(K, "fthrowH", 26, "vent", "muzzle.r", 0.5f), Q(K, "dthrowH", 20, "floor", "frontFeet", 0.7f), Q(K, "dthrowH", 23, "muzzleDown", "front", 0.55f),
             Q(K, "super1H", 10, "core", "chest", 0.60f), Q(K, "super1H", 20, "blast", "front", 0.55f), Q(K, "super1H", 36, "blast", "front", 0.55f),
             Q(K, "sspecial", 10, "streak", "front", 0.90f), Q(K, "sspecial", -1, "spark", "far", 0.42f), Q(K, "sspecial", 19, "metal", "front", 0.55f),
             Q(K, "uspecial", 11, "floor", "feet", 0.60f), Q(K, "uspecialAir", 11, "ring", "under", 0.45f),
             Q(K, "dspecialAmp", 6, "ring", "body", 0.75f),
             Q(K, "pivotGrab", -1, "metal", "front", 0.50f), Q(K, "dashGrab", 6, "slide", "feet", 0.5f),
-            Q(K, "fthrow", 23, "muzzle", "muzzle.r", 0.85f), Q(K, "bthrow", -1, "muzzleBack", "body", 0.70f), Q(K, "uthrow", 33, "fan", "above", 0.60f), Q(K, "dthrow", 20, "floor", "frontFeet", 0.7f), Q(K, "dthrow", 23, "muzzleDown", "front", 0.60f),
             Q(K, "getupAttack", -1, "sweep", "feet", 0.75f), Q(K, "getupAttackDown", -1, "sweep", "feet", 0.75f), Q(K, "getupAttackTrip", -1, "ribbon", "frontFeet", 0.50f), Q(K, "ledgeAttack", -1, "muzzle", "front", 0.60f),
             Q(K, "super1", 10, "core", "chest", 0.60f), Q(K, "super1", 20, "blast", "front", 0.60f), Q(K, "super1", 36, "blast", "front", 0.60f),
             Q(K, "super2", 12, "core", "chest", 0.60f), Q(K, "super2Combo", 24, "spark", "far", 0.50f), Q(K, "super2Combo", 31, "spark", "far", 0.50f), Q(K, "super2Combo", 41, "ring", "far", 0.50f),
             Q(K, "super2Combo", 60, "muzzle", "front", 0.80f), Q(K, "super2Combo", 68, "muzzle", "front", 0.80f), Q(K, "super2Combo", 92, "boom", "far", 1.30f),
             Q(K, "breaker", 6, "vents", "pack", 0.80f), Q(K, "breaker", 20, "core", "chest", 0.90f), Q(K, "breaker", 36, "blast", "body", 1.10f), Q(K, "breaker", 139, "boom", "body", 1.60f),
             Q(K, "tauntDown", 52, "glint", "front", 0.24f), Q(K, "tauntUp", 26, "glint", "above", 0.20f), Q(K, "tauntSide", 62, "glint", "muzzle.l", 0.20f), Q(K, "tauntSideH", 62, "glint", "muzzle.l", 0.20f), Q(K, "tauntUpH", 30, "glint", "above", 0.20f), Q(K, "tauntDownH", 59, "glint", "front", 0.24f), Q(K, "tauntLeft", 22, "core", "chest", 0.30f), Q(K, "tauntLeft", 36, "core", "chest", 0.40f), Q(K, "tauntLeft", 37, "spark", "muzzle.l", 0.16f), Q(K, "tauntLeft", 37, "spark", "muzzle.r", 0.16f),
+            // (his two movesets' bigger moments, clashes, planted claws, the thrown blaster, are in EffectsView.KokoTricks.cs)
+            Q(K, "jab3", -1, "metal", "muzzle.l", 0.42f), Q(K, "jab3", -1, "metal", "muzzle.r", 0.42f), Q(K, "dashAttack", -1, "arc", "front", 0.55f), Q(K, "utilt", 7, "metal", "muzzle.r", 0.45f), Q(K, "utilt", 7, "arcBack", "muzzle.l", 0.45f),
+            Q(K, "dtilt", -1, "metal", "muzzle.r", 0.42f), Q(K, "dtilt", -1, "ribbon", "frontFeet", 0.62f), Q(K, "usmash", 10, "core", "chest", 0.45f), Q(K, "usmash", 13, "ventsBack", "pack", 0.40f), Q(K, "dsmash", 7, "vents", "pack", 0.40f), Q(K, "dsmash", -1, "sweep", "feet", 1.0f),
+            Q(K, "nair", -1, "spokes", "body", 0.60f), Q(K, "nair", 21, "ring", "body", 0.80f), Q(K, "fair", 12, "trailDown", "front", 0.60f), Q(K, "fair", 10, "ventsBack", "pack", 0.60f),
+            Q(K, "bair", -1, "muzzleBack", "muzzle.l", 0.80f), Q(K, "bair", -1, "muzzleBack", "muzzle.r", 0.80f), Q(K, "uair", 8, "up", "muzzle.r", 0.38f), Q(K, "uair", 14, "up", "muzzle.l", 0.50f), Q(K, "dair", 12, "down", "under", 0.45f),
+            Q(K, "uthrow", 20, "ventUp", "muzzle.l", 0.80f), Q(K, "uthrow", 20, "ventUp", "muzzle.r", 0.80f), Q(K, "uthrow", 20, "fan", "above", 0.60f),
+            Q(K, "utiltH", 5, "arcUp", "front", 0.55f), Q(K, "utiltH", 12, "ventUp", "muzzle.r", 0.42f), Q(K, "nairH", 8, "spark", "muzzle.l", 0.30f), Q(K, "nairH", 8, "spark", "muzzle.r", 0.30f), Q(K, "fairH", -1, "arc", "front", 0.50f), Q(K, "bairH", -1, "arcBack", "body", 0.50f),
+            Q(K, "usmashH", 6, "core", "chest", 0.45f), Q(K, "usmashH", 21, "blast", "above", 0.5f), Q(K, "usmashH", 21, "fan", "above", 0.6f), Q(K, "bthrowH", 24, "muzzleBack", "muzzle.l", 0.60f), Q(K, "bthrowH", 24, "muzzleBack", "muzzle.r", 0.60f), Q(K, "uthrowH", 36, "fan", "above", 0.55f),
         };
 
         readonly Dictionary<int, (string move, int frame)> kitLast = new Dictionary<int, (string, int)>();
@@ -372,6 +372,7 @@ namespace BrawlCircuit.View
                     continue; // (held still by a hit: nothing drawn twice)
                 }
                 if (darwin && (f.state == FState.ATTACK || f.state == FState.AIR_ATTACK || f.state == FState.THROW || f.state == FState.GRAB)) GadgetTick(w, f, x, y, h);
+                if (!darwin && f.move != null) KokoTick(f, x, y, h);
                 if (f.move != null && (f.state == FState.SPECIAL || f.state == FState.ATTACK || f.state == FState.AIR_ATTACK || f.state == FState.THROW || f.state == FState.GRAB))
                 {
                     var m = GameData.Character(f).Move(f.move);

@@ -332,6 +332,7 @@ GUN_GRIP = getattr(spec, "GUN_GRIP", {})        # {side: (loc, quat)}: the pisto
 JAWS = getattr(spec, "JAWS", {})                # {side: {bone: (axis, degrees)}}
 CLIPS = getattr(spec, "CLIPS", {})              # {side: (ammo clip bone, what carries it in its pouch, (hand loc, quat), (gun loc, quat))}
 #   "clip.r": 0 in its pouch, 1 in his hand, 2 in the pistol; "toss.r": metres thrown up off the hand; "cspin.r", "gspin.r": degrees
+#   "gfly.r": 0..1 the pistol out of his hand and at "gf.r" forward, "gu.r" up (metres in the fighter's frame), for a throw
 #   the clip / the pistol is spun about its own side axis
 #   (a tool that hangs on him, Koko's wrench: its "hand" is {"at": where the fist holds it, in the hand bone's own frame})
 SCALE_BONES = tuple(getattr(spec, "SCALE_BONES", ()))
@@ -403,12 +404,13 @@ def servo(pose, side, to, pole, q):
     pose.set_world_rot(n[2], q @ REST[n[2]].to_quaternion())
 
 
-def grip_gun(pose, side, k, spin=0.0):
+def grip_gun(pose, side, k, spin=0.0, fly=(0.0, 0.0, 0.0)):
     h, g = "hand." + side, "gun." + side
     a = pose.world(h) @ Matrix.Translation(GUN_GRIP[side][0]) @ Quaternion(GUN_GRIP[side][1]).to_matrix().to_4x4()
     b = pose.world(SERVO_REST[side]["n"][3]) @ SERVO_REST[side]["gun"]
     k = max(0.0, min(1.0, k))
     m = Matrix.Translation(a.to_translation().lerp(b.to_translation(), k)) @ a.to_quaternion().slerp(b.to_quaternion(), k).to_matrix().to_4x4()
+    if fly[0]: m = Matrix.Translation(W((fly[1], fly[2], 0)).lerp(m.to_translation(), 1 - fly[0])) @ m.to_quaternion().to_matrix().to_4x4()   # thrown: through the air, in the plane they fight in
     if spin: m = m @ Matrix.Rotation(math.radians(spin), 4, "X")
     pose.basis[g] = pose.world0(g).inverted() @ m
     pose.cache = {}
@@ -438,7 +440,7 @@ def carry_clip(pose, side, k, toss, spin):
 
 
 def carry_props(pose):
-    for side, (k, spin) in getattr(pose, "guns", {}).items(): grip_gun(pose, side, k, spin)
+    for side, v in getattr(pose, "guns", {}).items(): grip_gun(pose, side, *v)
     for side, v in getattr(pose, "clips", {}).items(): carry_clip(pose, side, *v)
 
 
@@ -469,7 +471,7 @@ def normalise(keys):
     for _, k, *_ in keys:
         for n, v in k.items():
             if n in LIMBS: used_limb.add(n)
-            elif n.startswith(("gun.", "fist.", "point.", "jaw.", "clip.", "toss.", "cspin.", "gspin.")): guns.add(n)
+            elif n.startswith(("gun.", "fist.", "point.", "jaw.", "clip.", "toss.", "cspin.", "gspin.", "gfly.", "gf.", "gu.")): guns.add(n)
             elif n.startswith("servo.") or (n == "tail" and TAIL): pass
             elif isinstance(v, dict): used_rot.add(n)
     out, cur = [], {}
@@ -647,7 +649,7 @@ def build(st):
                     ax = REST[bn].to_3x3().inverted() @ (REST["gun." + side].to_3x3() @ Vector((0, 0, 1)))
                 pose.basis[bn] = Quaternion(ax, math.radians(deg * st.get("jaw." + side, 0.0))).to_matrix().to_4x4()
             pose.cache = {}
-            pose.guns[side] = (st.get("gun." + side, 1.0), st.get("gspin." + side, 0.0))
+            pose.guns[side] = (st.get("gun." + side, 1.0), st.get("gspin." + side, 0.0), (st.get("gfly." + side, 0.0), st.get("gf." + side, 0.0), st.get("gu." + side, 0.0)))
         pose.clips = {s: (st.get("clip." + s, 0.0), st.get("toss." + s, 0.0), st.get("cspin." + s, 0.0)) for s in CLIPS}
         carry_props(pose)
     for side in GUN_HAND:

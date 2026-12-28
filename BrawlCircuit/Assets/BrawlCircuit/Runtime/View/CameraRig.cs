@@ -10,6 +10,8 @@
 //      and pulls out only when that would cut off the highest head.
 //   3. Zoom: the distance that fits the box in the view (both ways, by the field of view and the screen's aspect),
 //      clamped to minDistance..maxDistance (a stage can hold it further back: StageDef.minCamDist).
+//      One on one (duel), whoever is off the stage getting back, or waiting on the respawn pad, may sit close to the edge
+//      of the screen: less padding on their side and no lead, so the fight stays large (CameraSettings: Duel).
 //   4. Stage bounds: the visible view (at its distance) never goes past the stage's camera rectangle grown by
 //      stageBoundsMargin; a view wider / taller than it holds the rectangle's centre on that axis.
 //   5. Smoothing: SmoothDamp, panning on panSmoothTime, pulling out fast (zoomOutSmoothTime) and closing in slow
@@ -224,6 +226,18 @@ namespace BrawlCircuit.View
         // The share of the screen's height, from the bottom, under the HUD's panels (GameUI.HudCover): nobody is framed there.
         public float hudCover;
 
+        public bool duel = true; // one on one: closer while one of them is off the stage or on the respawn pad (Away)
+
+        // How far off the fight this one is (0 on or over the stage .. 1): out past its edge, under it, or on the respawn pad.
+        float Away(Fighter f, StageDef st, float fx, float fy)
+        {
+            if (f.state == FState.RESPAWN) return 1;
+            if (st.solids == null || st.solids.Count == 0) return 0;
+            var deck = st.solids[0];
+            float past = Mathf.Max(fx - (float)deck.x2, (float)deck.x1 - fx), under = (float)deck.y2 - fy;
+            return Mathf.Clamp01(Mathf.Max(past, under) / Mathf.Max(1, set.duelAwayFrom));
+        }
+
         // alpha: how far the render is between the last two sim ticks (fighters are drawn there too), so the framing
         // glides with them on a screen faster than 60 Hz. dtFrames: 60ths of a second since the last frame.
         public void Update(SimWorld w, float dtFrames, float alpha = 1)
@@ -254,7 +268,10 @@ namespace BrawlCircuit.View
             float minX = float.MaxValue, maxX = float.MinValue, minY = float.MaxValue, maxY = float.MinValue;
             float keepL = float.MaxValue, keepR = float.MinValue, keepB = float.MaxValue, keepT = float.MinValue, keepShown = float.MaxValue;
             float feet = float.MaxValue, heads = float.MinValue; // (for the HUD: no lead through the floor)
-            int n = 0;
+            int n = 0, sides = 0;
+            foreach (var f in w.fighters) if (f.state != FState.ELIMINATED) sides++;
+            bool two = duel && sides == 2 && follow < 0;
+            float awayL = 0, awayR = 0, awayB = 0, awayT = 0; // (how far off the fight whoever is outermost on each side is)
             foreach (var f in w.fighters)
             {
                 if (!registered.Contains(f.port) || follow >= 0 && f.port != follow) continue;
@@ -265,6 +282,29 @@ namespace BrawlCircuit.View
                 // where they're heading: a little of their speed (units a second), capped
                 var vel = new Vector2((float)(f.x - f.prevX), (float)(f.y - f.prevY)) * 60f;
                 var lead = Vector2.ClampMagnitude(vel * set.velocityLeadFactor, set.maxLead);
+                float away = two ? Away(f, st, fx, fy) : 0;
+                if (away > 0 && f.state != FState.RESPAWN)
+                {
+                    // framed no further out than this: past it their picture in a bubble shows them (Bubbles)
+                    var deck = st.solids[0];
+                    fx = Mathf.Clamp(fx, (float)deck.x1 - set.duelReach.x, (float)deck.x2 + set.duelReach.x);
+                    fy = Mathf.Clamp(fy, (float)deck.y2 - set.duelReach.y, (float)deck.y2 + set.duelReach.z);
+                }
+                if (away > 0)
+                {
+                    lead *= 1 - away;
+                    if (fx < minX) awayL = away;
+                    if (fx > maxX) awayR = away;
+                    if (fy < minY) awayB = away;
+                    if (fy + h > maxY) awayT = away;
+                }
+                else if (two)
+                {
+                    if (fx <= minX) awayL = 0;
+                    if (fx >= maxX) awayR = 0;
+                    if (fy <= minY) awayB = 0;
+                    if (fy + h >= maxY) awayT = 0;
+                }
                 minX = Mathf.Min(minX, fx, fx + lead.x);
                 maxX = Mathf.Max(maxX, fx, fx + lead.x);
                 minY = Mathf.Min(minY, fy, fy + lead.y);
@@ -284,11 +324,12 @@ namespace BrawlCircuit.View
                 n++;
                 if (f.kbx * f.kbx + f.kby * f.kby < set.fastLaunch * set.fastLaunch)
                 {
-                    keepL = Mathf.Min(keepL, fx - 12);
-                    keepR = Mathf.Max(keepR, fx + 12);
-                    keepB = Mathf.Min(keepB, fy - 6);
+                    float edge = 1 - 0.75f * away;
+                    keepL = Mathf.Min(keepL, fx - 12 * edge);
+                    keepR = Mathf.Max(keepR, fx + 12 * edge);
+                    keepB = Mathf.Min(keepB, fy - 6 * edge);
                     keepShown = Mathf.Min(keepShown, fy + h * 0.4f);
-                    keepT = Mathf.Max(keepT, fy + h + 8);
+                    keepT = Mathf.Max(keepT, fy + h + 8 * edge);
                 }
             }
             DebugHasBox = n > 0;
@@ -299,8 +340,8 @@ namespace BrawlCircuit.View
                 float mx = cr != null ? (float)(cr.left + cr.right) / 2 : 0;
                 minX = mx - 60; maxX = mx + 60; minY = feet = 0; maxY = heads = 40;
             }
-            minX -= set.paddingX; maxX += set.paddingX;
-            minY -= set.paddingBottom; maxY += set.paddingTop;
+            minX -= set.paddingX * (1 - set.duelTighter * awayL); maxX += set.paddingX * (1 - set.duelTighter * awayR);
+            minY -= set.paddingBottom * (1 - set.duelTighter * awayB); maxY += set.paddingTop * (1 - set.duelTighter * awayT);
             float width = Mathf.Max(maxX - minX, set.minBox.x), height = Mathf.Max(maxY - minY, set.minBox.y);
             float cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
             DebugBox = new Rect(cx - width / 2, cy - height / 2, width, height);
@@ -329,8 +370,8 @@ namespace BrawlCircuit.View
             float cover = Mathf.Clamp(hudCover, 0, 0.4f);
             if (cover > 0)
             {
-                float low = feet - set.hudClearance;
-                targetD = Mathf.Min(Mathf.Max(targetD, (heads + set.hudHeadroom - low) / (2 * tanH * (1 - cover))), Mathf.Max(minD, set.maxDistance));
+                float low = feet - set.hudClearance * (1 - set.duelTighter * awayB);
+                targetD = Mathf.Min(Mathf.Max(targetD, (heads + set.hudHeadroom * (1 - set.duelTighter * awayT) - low) / (2 * tanH * (1 - cover))), Mathf.Max(minD, set.maxDistance));
                 ty = Mathf.Min(ty, low + targetD * tanH * (1 - 2 * cover));
             }
 

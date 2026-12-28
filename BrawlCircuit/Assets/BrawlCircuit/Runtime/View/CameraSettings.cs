@@ -69,6 +69,14 @@ namespace BrawlCircuit.View
         [Tooltip("After a KO the zoom is held this long before it may start closing in on whoever's left.")]
         public float koZoomHoldDelay = 0.5f;
 
+        [Header("Duel (one on one)")]
+        [Tooltip("One on one: this far off the stage (past its edge or under it) a fighter counts as fully away from the fight; one on the respawn pad always does.")]
+        public float duelAwayFrom = 30f;
+        [Tooltip("Share of the padding (and headroom) taken off the side of a fighter who is away.")]
+        [Range(0f, 1f)] public float duelTighter = 0.45f;
+        [Tooltip("One on one: nobody is framed further than this off the stage: past its edges, under its floor, over its floor. Beyond it their bubble shows them.")]
+        public Vector3 duelReach = new Vector3(85f, 48f, 88f);
+
         [Header("Parallax tilt (2.5D)")]
         [Tooltip("The camera's own downward tip (degrees) looking onto the fighters.")]
         public float basePitch = 6.84f;

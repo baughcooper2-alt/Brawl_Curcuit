@@ -17,6 +17,7 @@ namespace BrawlCircuit
     public partial class GameUI
     {
         const float IntroWidth = 0.62f; // of the screen's width, like the call-outs it replaces
+        const float IntroHeight = 0.27f; // of its height, from the top: over the fighters' heads
 
         // One cell of a call-out sheet, centred at (cx, cy), `width` across (the cells are 2:1).
         bool IntroCell(string sheet, int frame, float cx, float cy, float width, float alpha)
@@ -52,7 +53,7 @@ namespace BrawlCircuit
         bool DrawReadyIntro(int frame, int total, float w, float h)
         {
             if (Kit("callouts/ready-sheet.png") == null) return false;
-            float cx = w / 2, cy = h * 0.42f, width = w * IntroWidth;
+            float cx = w / 2, cy = h * IntroHeight, width = w * IntroWidth;
             int left = total - frame;
             if (game.reducedMotion)
                 return IntroWord("ready", cx, cy, width, Mathf.Clamp01(frame / 8f) * Mathf.Clamp01(left / 6f)) || true;
@@ -67,7 +68,7 @@ namespace BrawlCircuit
         bool DrawFightIntro(int frame, float w, float h)
         {
             if (Kit("callouts/fight-sheet.png") == null) return false;
-            float cx = w / 2, cy = h * 0.42f, width = w * IntroWidth;
+            float cx = w / 2, cy = h * IntroHeight, width = w * IntroWidth;
             if (game.reducedMotion)
                 return IntroWord("fight", cx, cy, width, Mathf.Clamp01((40 - frame) / 10f)) || true;
             if (frame >= 40) return true; // (16 frames at 24 a second: done)

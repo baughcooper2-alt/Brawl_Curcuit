@@ -80,7 +80,7 @@ namespace BrawlCircuit
 
         // The stripe beside a fighter's portrait and their stock dots, as on the owner's boards.
         static readonly Color CPink = Hex("#FF2E9A"), CCyan = Hex("#28E0F6"), CLime = Hex("#A8F03C"), CYellow = Hex("#FFC928"), CRed = Hex("#F0263A"),
-            CMagenta = Hex("#E044FF"), CHoney = Hex("#FFA61E"), CJade = Hex("#3FE08A"), CCrystal = Hex("#2FE6CC"), CBomb = Hex("#FF4B33");
+            CMagenta = Hex("#E044FF"), CHoney = Hex("#FFA61E"), CJade = Hex("#3FE08A"), CTeal = Hex("#35E6C8"), CCrystal = Hex("#2FE6CC"), CBomb = Hex("#FF4B33");
 
         static (Color stripe, Color dots) FighterMarks(string net, string id, Color port)
         {
@@ -94,8 +94,10 @@ namespace BrawlCircuit
                 "kroakus" => (CJade, CJade),
                 "briggs" => (CHoney, CRed),
                 "finn" => (CCyan, CCyan),
+                "scourge" => (CHoney, CHoney),
                 "cairn" => (CCrystal, CCrystal),
                 "maverick" => (CBomb, CHoney),
+                "jackpot" => (CYellow, CLime),
                 _ => (port, port),
             };
             return (s, net == "cage" ? CRed : d);
@@ -477,7 +479,7 @@ namespace BrawlCircuit
 
         // --- the fighter's own gauges --------------------------------------------------------------------------------------
         // Read live from the fighter: lit in its colour while it's in play, grey while it isn't. `small`: no words.
-        static bool HasKitState(string id) => id is "grudge" or "kaiser" or "duddud" or "echo" or "darwin" or "kroakus" or "briggs" or "finn" or "cairn" or "maverick";
+        static bool HasKitState(string id) => id is "grudge" or "kaiser" or "duddud" or "echo" or "darwin" or "kroakus" or "briggs" or "finn" or "scourge" or "cairn" or "maverick" or "jackpot";
         readonly float[] crystalWas = new float[8]; // where each one's crystal bar was a moment ago: what a move just took shows pale, then goes
         readonly float[] kitWide = new float[8]; // how wide each fighter's row came out last time: too wide for its place, it's drawn smaller
 
@@ -624,6 +626,10 @@ namespace BrawlCircuit
                     Icon("bubble", 1, f.belly != 0, CHoney, f.belly != 0 && !small ? "FULL" : null);
                     break;
                 }
+                case "scourge":
+                    // his anchor: on his arm, or out there on its chain (he's lighter and quicker without it)
+                    Chip("anchor", 1, !f.anchorOut, f.anchorOut ? CRed : CTeal, f.anchorOut ? "OUT" : "HOME");
+                    break;
                 case "cairn":
                 {
                     // his crystal, cut in thirds (the biggest shard takes one); its icon is grey while a blow has stopped it growing.
@@ -660,6 +666,15 @@ namespace BrawlCircuit
                         GUI.DrawTextureWithTexCoords(new Rect(at.x, at.yMax - ih * next, ih, ih * next), icon, new Rect(0, 0, 1, next));
                         GUI.color = was;
                     }
+                    break;
+                }
+                case "jackpot":
+                {
+                    // what the slot machine paid and how many hits it's good for; his dice, while they're out
+                    if (f.junk > 0) Chip(f.junk == SimWorld.Umbrella ? "umbrella" : f.junk == SimWorld.Lid ? "lid" : "bag", 1, !f.lidOut, f.lidOut ? CCyan : CYellow, f.lidOut ? "OUT" : "×" + f.junkHits);
+                    bool rolling = false;
+                    foreach (var p in world.projectiles) if (!p.dead && p.owner == f.port && p.id == "die") rolling = true;
+                    Icon("dice", 1, rolling, CLime);
                     break;
                 }
                 case "darwin":

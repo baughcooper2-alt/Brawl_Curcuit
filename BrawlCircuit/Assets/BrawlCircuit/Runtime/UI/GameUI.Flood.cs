@@ -29,6 +29,7 @@ namespace BrawlCircuit
             "echo" => (0.50f, 0.03f, 0.88f),
             "finn" => (0.52f, 0.05f, 0.70f),
             "grudge" => (0.48f, 0.10f, 0.77f),
+            "jackpot" => (0.63f, 0.05f, 0.66f),
             "kaiser" => (0.52f, 0.01f, 0.76f),
             "kroakus" => (0.54f, 0.17f, 0.68f),
             "maverick" => (0.54f, 0.33f, 0.92f),

@@ -1404,6 +1404,7 @@ namespace BrawlCircuit.Sim
             f.slowTimer = 0;
             f.belly = 0;   // (what Finn had swallowed is gone with him)
             f.swift = 0;
+            f.junk = f.junkHits = f.junkNext = 0; // (Jackpot's winnings, too)
             f.element = 0; // the Card-Jitsu enchantment wears off with the stock
             f.belts = 0;   // ...and so do his belts and his ninja form
             f.ninjaTimer = 0;

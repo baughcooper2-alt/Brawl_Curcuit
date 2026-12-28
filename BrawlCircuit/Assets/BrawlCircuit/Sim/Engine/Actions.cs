@@ -233,6 +233,11 @@ namespace BrawlCircuit.Sim
                 case "gauntlet:1": return f.gauntletR > 0 != f.gauntletL > 0; // Darwin with one gauntlet on
                 case "gauntlet:2": return f.gauntletR > 0 && f.gauntletL > 0; // ...with both
             }
+            if (tag.StartsWith("junk:")) // Jackpot with the umbrella (1), the bin lid (2) or the rubbish bag (3) in his hands; 0: it's worn out
+            {
+                int what = tag[5] - '0';
+                return what == 0 ? f.junkHits <= 0 : f.junk == what && f.junkHits > 0 && (world == null || world.Armed(f, what));
+            }
             if (tag.StartsWith("grip:")) return f.grabPartner >= 0 && f.grabMove == tag.Substring(5); // held by that move's grab (Darwin's Gravity Slam)
             if (tag.StartsWith("chest:")) return f.tgChest == tag.Substring(6); // Terraria Guy's chest weapon
             if (tag.StartsWith("out:")) // at least n of his shots of that id out (Terraria Guy's bananas: "out:tgBanana:3"; his glove: "out:tgGlove")
@@ -898,6 +903,9 @@ namespace BrawlCircuit.Sim
                     case "plating": w.PlateUp(f, def); break;
                     case "bomb": w.DropBomb(f, def, e); break;        // Maverick lets one go (Maverick.cs)
                     case "nuke": w.Nuke(f, def, e.id); break;         // ...and the big one, for whoever stands near
+                    case "dice": w.RollDice(f, def, e); break;       // Jackpot's (Jackpot.cs)
+                    case "deal": w.DealCard(f, def, e); break;
+                    case "junk": w.TakeJunk(f, def); break;
                     case "puddle": // Finn's water on the floor, v to each side of x ahead, for dur frames
                         w.FinnPuddle(f, def, e.x ?? 0, e.v, e.dur);
                         break;
@@ -1625,6 +1633,7 @@ namespace BrawlCircuit.Sim
         {
             if (TryAirActions(w, f, def)) return;
             CheckFastFall(f);
+            w.UmbrellaFloat(f, def); // (Jackpot's)
         }
 
         static void FALL_SPECIAL(SimWorld w, Fighter f, CharacterDef def)
@@ -2093,6 +2102,7 @@ namespace BrawlCircuit.Sim
             if (w.BriggsSpecial(f, def, m)) return; // his boulder, minecart and burrow (Briggs.cs)
             if (w.FinnSpecial(f, def, m)) return; // his inhaling, his wave and his whirlpool (Finn.cs)
             if (w.ScourgeSpecial(f, def, m)) return; // Scourge reeling it in, or hauling himself to it (Scourge.cs)
+            if (w.JackpotSpecial(f, def, m)) return; // his slot machine and his Powers (Jackpot.cs)
             if (w.CairnSpecial(f, def, m)) return; // his Geode, and his Circuit Breaker's turret (Cairn.cs)
             if (w.MaverickSpecial(f, def, m)) return; // his swoop, his gust and Carpet Rollout (Maverick.cs)
             if (w.GrudgeSpecial(f, def, m)) return; // Grudge's jar, lunge, climbing and Dash Barrage (Grudge.cs)

@@ -82,6 +82,14 @@
       "flood": "#CFF2FF",
       "rim": "#4FA8FF",
       "room": "finn"
+    },
+    "jackpot_casino": {
+      "name": "Jackpot's Casino",
+      "cyan": "#FFC24A",
+      "gold": "#FFB52E",
+      "flood": "#FFE6C2",
+      "rim": "#FF8A5C",
+      "room": "jackpot"
     }
   },
   "fighters": {
@@ -161,6 +169,7 @@
       "fidget": "tauntUp",
       "ready": "tauntSide",
       "emote": "tauntDown"
-    }
+    },
+    "jackpot": {"environment": "jackpot_casino", "entrance": "tauntUp", "fidget": "tauntSide", "ready": "tauntLeft", "emote": "tauntDown"}
   }
 }

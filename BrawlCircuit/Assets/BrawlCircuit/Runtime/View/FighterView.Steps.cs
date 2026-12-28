@@ -306,6 +306,8 @@ namespace BrawlCircuit.View
                 : f.state == FState.DASH && f.stateFrame <= 3 ? -Mathf.Max(g.brakeCompression, g.runCrouch) * H
                 : f.state == FState.DASH || f.state == FState.RUN ? -g.runCrouch * H
                 : (f.state == FState.SKID || f.state == FState.IDLE || f.state == FState.RUN_TURN) ? -g.brakeCompression * H * Mathf.Clamp01(Mathf.Abs((float)f.vx) / 1.4f) : 0;
+            if (mine && !puppet && g.runRumble > 0 && (f.state == FState.DASH || f.state == FState.RUN))
+                RunRumble = Mathf.Max(RunRumble, g.runRumble * Mathf.Clamp01(Mathf.Abs((float)f.vx) / 1.4f));
             float w = 4f / Mathf.Max(3, g.settleFrames); // (a critically damped spring, stepped in pieces of a frame at most)
             for (float left = dtFrames; left > 0; left -= 1)
             {
@@ -323,6 +325,8 @@ namespace BrawlCircuit.View
 
         // Shakes the ground under a heavy runner (read and cleared by the game loop).
         public static float GroundShake;
+        // ...and the rumble that goes on for as long as the heaviest of them runs (LocomotionSettings.runRumble).
+        public static float RunRumble;
 
         // A hand coming down in a run on all fours, for a fighter who has a sound for it (Darwin's knuckles): that, and a little dust.
         // His two land almost together: the second is quieter, so it's one gallop and not a drum roll.

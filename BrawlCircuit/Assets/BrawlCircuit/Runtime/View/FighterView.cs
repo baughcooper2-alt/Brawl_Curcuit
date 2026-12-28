@@ -2348,6 +2348,7 @@ namespace BrawlCircuit.View
                 turnCarry = false;
             }
             if (f.state != FState.GRAB_RELEASE) wasHeld = f.state == FState.GRABBED || f.state == FState.THROWN;
+            if (JackpotSel(f, time, out var gambler)) return gambler; // (standing with it, floating under it: FighterView.Jackpot.cs)
             switch (f.state)
             {
                 // stopped out of a dash or run but still sliding: braked into the skid until they've slowed (cosmetic)
@@ -3307,6 +3308,7 @@ namespace BrawlCircuit.View
             ScourgeLook(f, time, dtFrames); // (his anchor's glow, his camouflage: FighterView.Scourge.cs)
             CairnLook(f, dtFrames); // (his crystals, as tall as his bar is full: FighterView.Cairn.cs)
             MaverickLook(f, dtFrames); // (the bombs left on his crate, his map: FighterView.Maverick.cs)
+            JackpotLook(f, sel.clip, dtFrames); // (what the slot machine paid, in his hand: FighterView.Jackpot.cs)
 
             if (limbs.Count > 0 && (curClip == null || sel.key.StartsWith("move")))
             {

@@ -13,7 +13,8 @@
     "echo": "echo_spawn",
     "scourge": "scourge_spawn",
     "cairn": "cairn_spawn",
-    "maverick": "maverick_spawn"
+    "maverick": "maverick_spawn",
+    "jackpot": "jackpot_spawn"
   },
   "victory": {
     "darwin": "darwin_victory",
@@ -26,7 +27,8 @@
     "echo": "echo_victory",
     "scourge": "scourge_victory",
     "cairn": "cairn_victory",
-    "maverick": "maverick_victory"
+    "maverick": "maverick_victory",
+    "jackpot": "jackpot_victory"
   },
   "counter": {
     "darwin": [

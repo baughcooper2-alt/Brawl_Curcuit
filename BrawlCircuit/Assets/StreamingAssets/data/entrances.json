@@ -1,4 +1,6 @@
 {
   "speed": 2,
-  "fighters": {}
+  "fighters": {
+    "jackpot": {"script": "clip", "clip": "Jackpot_Entrance", "ready": 3.0, "length": 4.4, "sounds": [[0.0, "jackpot/riffle", 0.7], [0.66, "jackpot/flick", 0.9]], "camera": {"leadIn": 0.3, "out": 0.9}}
+  }
 }

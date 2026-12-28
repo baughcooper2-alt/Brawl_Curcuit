@@ -1179,6 +1179,158 @@
       ],
       "skinDefault": "Original"
     },
+    "jackpot": {
+      "file": "assets/models/jackpot.glb",
+      "rig": "jackpot",
+      "fit": 1,
+      "look": "painted",
+      "tintAmt": 0,
+      "rimAmt": 0.8,
+      "credit": "Original Brawl Circuit fighter (built from the owner's key art by tools/fighters/jackpot)",
+      "strides": {
+        "walkSlow": 0.429,
+        "walk": 0.899,
+        "run": 1.816,
+        "dash": 1.816
+      },
+      "keepLunge": [
+        "bair",
+        "bairJ1",
+        "bairJ2",
+        "bairJ3",
+        "breaker",
+        "breakerThrow",
+        "bthrow",
+        "dair",
+        "dairJ1",
+        "dairJ2",
+        "dairJ3",
+        "dairLand",
+        "dashAttack",
+        "dashAttackJ1",
+        "dashAttackJ2",
+        "dashAttackJ3",
+        "dashGrab",
+        "dsmash",
+        "dsmashJ1",
+        "dsmashJ2",
+        "dsmashJ3",
+        "dspecial",
+        "dthrow",
+        "dtilt",
+        "dtiltJ1",
+        "dtiltJ2",
+        "dtiltJ3",
+        "fair",
+        "fairJ1",
+        "fairJ2",
+        "fairJ3",
+        "fsmash",
+        "fsmashJ1",
+        "fsmashJ2",
+        "fsmashJ3",
+        "fthrow",
+        "ftilt",
+        "ftiltJ1",
+        "ftiltJ2",
+        "ftiltJ3",
+        "grab",
+        "jab1",
+        "jab1J1",
+        "jab1J2",
+        "jab1J3",
+        "jab2",
+        "jab2J1",
+        "jab2J2",
+        "jab2J3",
+        "jab3",
+        "jab3J1",
+        "jab3J2",
+        "jab3J3",
+        "lidLand",
+        "nair",
+        "nairJ1",
+        "nairJ2",
+        "nairJ3",
+        "nspecial",
+        "pivotGrab",
+        "pummel",
+        "slotLose",
+        "slotWin",
+        "spearLand",
+        "sspecial",
+        "super1",
+        "super2",
+        "uair",
+        "uairJ1",
+        "uairJ2",
+        "uairJ3",
+        "usmash",
+        "usmashJ1",
+        "usmashJ2",
+        "usmashJ3",
+        "uspecial",
+        "uthrow",
+        "utilt",
+        "utiltJ1",
+        "utiltJ2",
+        "utiltJ3"
+      ],
+      "ledgeShift": [
+        1.0,
+        0.0
+      ],
+      "goodSide": 1,
+      "skins": [
+        {
+          "name": "High Roller",
+          "swatch": [
+            0.416,
+            0.235,
+            1.0
+          ],
+          "table": "models/palettes/jackpot-high-roller.png"
+        },
+        {
+          "name": "Red Table",
+          "swatch": [
+            0.878,
+            0.149,
+            0.22
+          ],
+          "table": "models/palettes/jackpot-red-table.png"
+        },
+        {
+          "name": "House Money",
+          "swatch": [
+            0.875,
+            0.902,
+            0.937
+          ],
+          "table": "models/palettes/jackpot-house-money.png"
+        },
+        {
+          "name": "Night Shift",
+          "swatch": [
+            0.184,
+            0.227,
+            0.333
+          ],
+          "table": "models/palettes/jackpot-night-shift.png"
+        },
+        {
+          "name": "Champion",
+          "swatch": [
+            1.0,
+            0.784,
+            0.227
+          ],
+          "table": "models/palettes/jackpot-champion.png",
+          "gold": true
+        }
+      ],
+      "skinDefault": "Original"
+    },
     "maverick": {
       "file": "assets/models/maverick.glb",
       "rig": "maverick",
@@ -4831,6 +4983,440 @@
         "tauntSideLeft": [
           "Cairn_TauntFlickLeft",
           0.4933
+        ]
+      }
+    },
+    "jackpot": {
+      "anims": null,
+      "rootBone": "hips",
+      "states": {
+        "idle": "Jackpot_Idle",
+        "idleFidget": "Jackpot_IdleFidget",
+        "walkSlow": "Jackpot_Walk",
+        "walk": "Jackpot_Jog",
+        "run": "Jackpot_Run",
+        "dash": "Jackpot_Run",
+        "initialDash": "Jackpot_InitialDash",
+        "dashTurn": "Jackpot_DashTurn",
+        "skid": "Jackpot_Skid",
+        "runTurn": "Jackpot_RunTurn",
+        "turn": "Jackpot_Turn",
+        "crawl": "Jackpot_Crawl",
+        "crouchDown": "Jackpot_CrouchDown",
+        "crouch": "Jackpot_Crouch",
+        "crouchUp": "Jackpot_CrouchUp",
+        "jumpSquat": "Jackpot_JumpSquat",
+        "air": "Jackpot_Air",
+        "fall": "Jackpot_Fall",
+        "djump": "Jackpot_DoubleJump",
+        "land": "Jackpot_Land",
+        "landFallSpecial": "Jackpot_LandHard",
+        "fallSpecial": "Jackpot_FallSpecial",
+        "airDodge": "Jackpot_AirDodge",
+        "shieldOn": "Jackpot_ShieldOn",
+        "shield": "Jackpot_Shield",
+        "shieldOff": "Jackpot_ShieldOff",
+        "shieldHit": "Jackpot_ShieldHit",
+        "shieldBreak": "Jackpot_ShieldBreak",
+        "dizzy": "Jackpot_Dizzy",
+        "parry": "Jackpot_Parry",
+        "spotDodge": "Jackpot_SpotDodge",
+        "roll": "Jackpot_Roll",
+        "rollBack": "Jackpot_RollBack",
+        "hit": "Jackpot_Hit",
+        "hitHeavy": "Jackpot_HitHeavy",
+        "hitFront": "Jackpot_Hit",
+        "hitBack": "Jackpot_HitBack",
+        "hitAbove": "Jackpot_HitAbove",
+        "hitBelow": "Jackpot_HitBelow",
+        "hitAir": "Jackpot_HitAir",
+        "hitStagger": "Jackpot_HitStagger",
+        "launch": "Jackpot_Launch",
+        "tumble": "Jackpot_Tumble",
+        "thrown": "Jackpot_Thrown",
+        "captured": "Jackpot_Captured",
+        "capturedHit": "Jackpot_CapturedHit",
+        "stuck": "Jackpot_Stuck",
+        "lieDown": "Jackpot_LieDown",
+        "lie": "Jackpot_Lie",
+        "lieFaceDown": "Jackpot_LieFaceDown",
+        "getUp": "Jackpot_GetUp",
+        "getUpDown": "Jackpot_GetUpDown",
+        "getUpTrip": "Jackpot_GetUpTrip",
+        "tech": "Jackpot_Tech",
+        "techRoll": "Jackpot_TechRoll",
+        "techRollBack": "Jackpot_TechRollBack",
+        "grabHold": "Jackpot_GrabHold",
+        "hang": "Jackpot_LedgeHang",
+        "ledgeWait": "Jackpot_LedgeHang",
+        "ledgeCatch": "Jackpot_LedgeCatch",
+        "ledgeGetup": "Jackpot_LedgeGetup",
+        "ledgeRoll": "Jackpot_LedgeRoll",
+        "ledgeJump": "Jackpot_LedgeJump",
+        "ledgeTrumped": "Jackpot_LedgeTrumped",
+        "respawn": "Jackpot_Respawn",
+        "junkIdle1": "Jackpot_IdleUmbrella",
+        "junkIdle2": "Jackpot_IdleLid",
+        "junkIdle3": "Jackpot_IdleBag",
+        "brollyFloat": "Jackpot_Umbrella_Float",
+        "clap": "Jackpot_Clap"
+      },
+      "moves": {
+        "jab1": [
+          "Jackpot_Jab1_CardSlash",
+          0.2222
+        ],
+        "jab2": [
+          "Jackpot_Jab2_ReverseSlash",
+          0.2105
+        ],
+        "jab3": [
+          "Jackpot_Jab3_ThreeCards",
+          0.2222
+        ],
+        "dashAttack": [
+          "Jackpot_DashAttack_TailSweep",
+          0.175
+        ],
+        "ftilt": [
+          "Jackpot_ForwardTilt_ChipKnuckles",
+          0.2593
+        ],
+        "utilt": [
+          "Jackpot_UpTilt_LuckyUppercut",
+          0.2069
+        ],
+        "dtilt": [
+          "Jackpot_DownTilt_ClawSweep",
+          0.2174
+        ],
+        "fsmash": [
+          "Jackpot_ForwardSmash_AllIn",
+          0.3269
+        ],
+        "usmash": [
+          "Jackpot_UpSmash_CoinFireworks",
+          0.22
+        ],
+        "dsmash": [
+          "Jackpot_DownSmash_RouletteWheel",
+          0.1667
+        ],
+        "nair": [
+          "Jackpot_NeutralAir_CardOrbit",
+          0.1429
+        ],
+        "fair": [
+          "Jackpot_ForwardAir_CardWhip",
+          0.25
+        ],
+        "bair": [
+          "Jackpot_BackAir_ChipKick",
+          0.2222
+        ],
+        "uair": [
+          "Jackpot_UpAir_RaiseTheStakes",
+          0.2059
+        ],
+        "dair": [
+          "Jackpot_DownAir_ChipStomp",
+          0.3043
+        ],
+        "dairLand": [
+          "Jackpot_DownAir_Land",
+          0.0417
+        ],
+        "grab": [
+          "Jackpot_Grab_CardSnare",
+          0.2059
+        ],
+        "dashGrab": [
+          "Jackpot_DashGrab_TwoCards",
+          0.2381
+        ],
+        "pivotGrab": [
+          "Jackpot_PivotGrab_CardRing",
+          0.2368
+        ],
+        "pummel": [
+          "Jackpot_Pummel_ChipFlick",
+          0.3571
+        ],
+        "fthrow": [
+          "Jackpot_ForwardThrow_ChipSlide",
+          0.3478
+        ],
+        "bthrow": [
+          "Jackpot_BackThrow_CardSpin",
+          0.56
+        ],
+        "uthrow": [
+          "Jackpot_UpThrow_Payout",
+          0.54
+        ],
+        "dthrow": [
+          "Jackpot_DownThrow_PokerTable",
+          0.413
+        ],
+        "getupAttack": [
+          "Jackpot_GetUpAttack_BackSpin",
+          0.3095
+        ],
+        "getupAttackDown": [
+          "Jackpot_GetUpAttack_TailCircle",
+          0.3333
+        ],
+        "getupAttackTrip": [
+          "Jackpot_GetUpAttack_DiceThrow",
+          0.3421
+        ],
+        "ledgeAttack": [
+          "Jackpot_LedgeAttack_CardsFirst",
+          0.4
+        ],
+        "nspecial": [
+          "Jackpot_NeutralSpecial_Dice",
+          0.4545
+        ],
+        "sspecial": [
+          "Jackpot_SideSpecial_DealtCard",
+          0.375
+        ],
+        "uspecial": [
+          "Jackpot_UpSpecial_Payout",
+          0.1731
+        ],
+        "dspecial": [
+          "Jackpot_DownSpecial_SlotMachine",
+          0.2024
+        ],
+        "slotWin": [
+          "Jackpot_DownSpecial_Jackpot",
+          0.3529
+        ],
+        "slotLose": [
+          "Jackpot_DownSpecial_NoLuck",
+          0.3333
+        ],
+        "super1": [
+          "Jackpot_Super1_FiftyTwo",
+          0.2679
+        ],
+        "super2": [
+          "Jackpot_Super2_HighRoller",
+          0.7241
+        ],
+        "breaker": [
+          "Jackpot_Ultimate_GoldenCard",
+          0.2273
+        ],
+        "breakerThrow": [
+          "Jackpot_Ultimate_TakeABow",
+          0.3229
+        ],
+        "jab1J1": [
+          "Jackpot_Umbrella_Jab1",
+          0.2632
+        ],
+        "jab2J1": [
+          "Jackpot_Umbrella_Jab2",
+          0.25
+        ],
+        "jab3J1": [
+          "Jackpot_Umbrella_Jab3Open",
+          0.25
+        ],
+        "dashAttackJ1": [
+          "Jackpot_Umbrella_DashLance",
+          0.1905
+        ],
+        "ftiltJ1": [
+          "Jackpot_Umbrella_LongPoke",
+          0.3
+        ],
+        "utiltJ1": [
+          "Jackpot_Umbrella_OverheadSwing",
+          0.2258
+        ],
+        "dtiltJ1": [
+          "Jackpot_Umbrella_AnkleHook",
+          0.2692
+        ],
+        "fsmashJ1": [
+          "Jackpot_Umbrella_GustForward",
+          0.3077
+        ],
+        "usmashJ1": [
+          "Jackpot_Umbrella_GustUp",
+          0.2708
+        ],
+        "dsmashJ1": [
+          "Jackpot_Umbrella_FloorSpin",
+          0.18
+        ],
+        "nairJ1": [
+          "Jackpot_Umbrella_AirSpin",
+          0.1429
+        ],
+        "fairJ1": [
+          "Jackpot_Umbrella_AirLunge",
+          0.2368
+        ],
+        "bairJ1": [
+          "Jackpot_Umbrella_GustBack",
+          0.25
+        ],
+        "uairJ1": [
+          "Jackpot_Umbrella_AirThrustUp",
+          0.2188
+        ],
+        "dairJ1": [
+          "Jackpot_Umbrella_SpearDive",
+          0.2167
+        ],
+        "spearLand": [
+          "Jackpot_Umbrella_SpearLand",
+          0.0357
+        ],
+        "jab1J2": [
+          "Jackpot_Lid_Jab1Bash",
+          0.2222
+        ],
+        "jab2J2": [
+          "Jackpot_Lid_Jab2Reverse",
+          0.2632
+        ],
+        "jab3J2": [
+          "Jackpot_Lid_Jab3SpinBash",
+          0.2895
+        ],
+        "dashAttackJ2": [
+          "Jackpot_Lid_DashCharge",
+          0.1591
+        ],
+        "ftiltJ2": [
+          "Jackpot_Lid_Frisbee",
+          0.2812
+        ],
+        "utiltJ2": [
+          "Jackpot_Lid_UpSwing",
+          0.2333
+        ],
+        "dtiltJ2": [
+          "Jackpot_Lid_FloorRoll",
+          0.2857
+        ],
+        "fsmashJ2": [
+          "Jackpot_Lid_Ricochet",
+          0.3269
+        ],
+        "usmashJ2": [
+          "Jackpot_Lid_Skyward",
+          0.25
+        ],
+        "dsmashJ2": [
+          "Jackpot_Lid_FloorSpin",
+          0.2083
+        ],
+        "nairJ2": [
+          "Jackpot_Lid_AirSpin",
+          0.15
+        ],
+        "fairJ2": [
+          "Jackpot_Lid_AirThrowDown",
+          0.25
+        ],
+        "bairJ2": [
+          "Jackpot_Lid_AirThrowBack",
+          0.2632
+        ],
+        "uairJ2": [
+          "Jackpot_Lid_AirThrowUp",
+          0.2353
+        ],
+        "dairJ2": [
+          "Jackpot_Lid_RideDown",
+          0.2
+        ],
+        "lidLand": [
+          "Jackpot_Lid_RideLand",
+          0.0385
+        ],
+        "jab1J3": [
+          "Jackpot_Bag_Jab1Swing",
+          0.2917
+        ],
+        "jab2J3": [
+          "Jackpot_Bag_Jab2Back",
+          0.2692
+        ],
+        "jab3J3": [
+          "Jackpot_Bag_Jab3Slam",
+          0.3043
+        ],
+        "dashAttackJ3": [
+          "Jackpot_Bag_DashSwing",
+          0.2292
+        ],
+        "ftiltJ3": [
+          "Jackpot_Bag_WideSwing",
+          0.3
+        ],
+        "utiltJ3": [
+          "Jackpot_Bag_UpSwing",
+          0.2632
+        ],
+        "dtiltJ3": [
+          "Jackpot_Bag_FloorSweep",
+          0.2647
+        ],
+        "fsmashJ3": [
+          "Jackpot_Bag_FullTurn",
+          0.3636
+        ],
+        "usmashJ3": [
+          "Jackpot_Bag_SpinUp",
+          0.2414
+        ],
+        "dsmashJ3": [
+          "Jackpot_Bag_FullCircle",
+          0.2321
+        ],
+        "nairJ3": [
+          "Jackpot_Bag_AirSpin",
+          0.1875
+        ],
+        "fairJ3": [
+          "Jackpot_Bag_AirSlam",
+          0.3
+        ],
+        "bairJ3": [
+          "Jackpot_Bag_AirBack",
+          0.2826
+        ],
+        "uairJ3": [
+          "Jackpot_Bag_AirOverhead",
+          0.2381
+        ],
+        "dairJ3": [
+          "Jackpot_Bag_AirDrop",
+          0.3148
+        ],
+        "tauntUp": [
+          "Jackpot_EmoteUp_HatBow",
+          0.4688
+        ],
+        "tauntDown": [
+          "Jackpot_EmoteDown_CardTower",
+          0.5085
+        ],
+        "tauntSide": [
+          "Jackpot_EmoteRight_CoinFlip",
+          0.371
+        ],
+        "tauntLeft": [
+          "Jackpot_EmoteLeft_Shuffle",
+          0.5161
         ]
       }
     },

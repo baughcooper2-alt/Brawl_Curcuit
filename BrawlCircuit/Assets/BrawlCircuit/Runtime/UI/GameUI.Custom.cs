@@ -289,8 +289,8 @@ namespace BrawlCircuit
 
         // CUSTOMIZE's turn: LB / RB or the right stick (Q / E on the keyboard) spin the fighter, a mouse drag over them
         // turns them by hand (nothing turns them on its own); the speed eases in and out.
-        // The turn that has a fighter face the customize camera when they come on. The rooms lie behind the arena, so in a room of
-        // their own it looks back the other way.
+        // The turn that has a fighter face the customize camera when they come on (0 left them showing their back).
+        // The fighters' own rooms open the other way from the arena: whoever has none stands in the arena, half a turn round.
         static float CustFaceYaw(string id) => string.IsNullOrEmpty(View.MenuEnvironments.For(id)?.room) ? 20 : -160;
 
         void TurnCustom(Rect stage)

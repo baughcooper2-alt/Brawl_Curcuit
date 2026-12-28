@@ -48,6 +48,7 @@ namespace BrawlCircuit.View
             public FighterView puppet;
             public Fighter fake;
             public string visual;
+            public int lastAge = -1; // (Jackpot's gusts: the last tick that drew one)
             public Color color;
             public float r;
             public bool seen;
@@ -132,6 +133,7 @@ namespace BrawlCircuit.View
                 e.seen = true;
                 float x = Mathf.Lerp((float)p.prevX, (float)p.x, alpha), y = Mathf.Lerp((float)p.prevY, (float)p.y, alpha);
                 var vel = new Vector2((float)p.vx, (float)p.vy);
+                if (UpdateJackpot(e, p, pd, x, y, vel, alpha)) continue; // cards, dice, bin lid (ProjectilesView.Jackpot.cs)
                 if (UpdatePixel(e, p, pd, x, y, vel)) continue; // Terraria Guy's pixel-art things (ProjectilesView.Pixel.cs)
                 if (UpdateElemental(e, p, x, y, vel, time, dtFrames)) continue; // fire, acid, ice, energy, bolts (ProjectilesView.Elements.cs)
                 switch (e.visual)
@@ -556,6 +558,7 @@ namespace BrawlCircuit.View
                 else if (e.visual == "briggs_boulder") effects.RockBreak(pos.x, pos.y, e.r);
                 else if (e.visual == "finn_drop") effects.SeaPop(pos.x, pos.y, 2.2f);
                 else if (e.visual.StartsWith("finn_")) effects.SeaPop(pos.x, pos.y, e.r);
+                else if (JackpotShot(e.visual)) effects.JkSpent(pos.x, pos.y, e.r, e.visual);
                 else if (e.visual.StartsWith("cairn_")) effects.CrystalBreak(pos.x, pos.y, e.r);
                 else if (e.visual == "briggs_cart") effects.Wreck(pos.x, pos.y + 5, 1);
                 else if (e.visual == "briggs_tnt" || e.visual == "briggs_bigcart") { } // (up they go: the blast is its own)
@@ -636,6 +639,7 @@ namespace BrawlCircuit.View
         // Prop models a character's shots, items and builds use that its data never names (picked in code).
         static readonly Dictionary<string, string[]> PropExtras = new Dictionary<string, string[]>
         {
+            { "jackpot", new[] { "jackpot_spade", "jackpot_heart", "jackpot_club", "jackpot_diamond", "jackpot_joker", "jackpot_die", "jackpot_lid", "jackpot_chip", "jackpot_coin" } },
         };
 
         // Loads (once) every prop model the match's characters could throw, drop or build, so none of them is read from
@@ -703,6 +707,7 @@ namespace BrawlCircuit.View
             e.go = new GameObject("Shot " + p.id);
             e.go.transform.SetParent(root, false);
             if (e.visual == "none" || e.visual == "wrgeyser" || e.visual == AnchorVisual) return e; // (the anchor: UpdateAnchors)
+            if (JackpotShot(e.visual)) { CreateJackpot(e, p, pd); return e; } // (ProjectilesView.Jackpot.cs)
             if (e.visual.StartsWith("finn_")) // Finn's water and bubbles
             {
                 bool wave = e.visual == "finn_wave", bubble = e.visual == "finn_bubble";

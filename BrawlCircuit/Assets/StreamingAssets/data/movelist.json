@@ -509,6 +509,56 @@
     "BOMB AT THEIR FEET",
     "BOMB AFTER THEM"
    ]
+  },
+  {
+   "id": "jackpot",
+   "specials": [
+    {
+     "input": "n",
+     "name": "LUCKY ROLL",
+     "note": "5 or less blows up. 9 or more is one giant die"
+    },
+    {
+     "input": "s",
+     "name": "DEALER'S HAND",
+     "note": "High cards hit harder. A joker grabs"
+    },
+    {
+     "input": "u",
+     "name": "PAYOUT",
+     "note": "Rides a slot machine up on its coins"
+    },
+    {
+     "input": "d",
+     "name": "SLOT MACHINE",
+     "note": "Three in a row: umbrella, bin lid or trash bag"
+    }
+   ],
+   "supers": [
+    "All 52 cards at once",
+    "A roulette wheel drags rivals in, then blows",
+    "A golden card into his casino"
+   ],
+   "names": [
+    "CARD SLASHES",
+    "TAIL SWEEP",
+    "CHIP KNUCKLES",
+    "LUCKY UPPERCUT",
+    "CLAW SWEEP",
+    "ALL IN",
+    "COIN FIREWORKS",
+    "ROULETTE WHEEL",
+    "CARD ORBIT",
+    "CARD WHIP",
+    "CHIP KICK",
+    "RAISE THE STAKES",
+    "CHIP STOMP",
+    "CHIP FLICK",
+    "CHIP SLIDE",
+    "CARD SPIN",
+    "PAYOUT",
+    "POKER TABLE"
+   ]
   }
  ]
 }

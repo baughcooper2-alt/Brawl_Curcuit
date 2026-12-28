@@ -37,14 +37,8 @@ namespace BrawlCircuit
         public bool QuickTest => quickFrom; // the match came from QUICK PLAY: its testing strip shows
         bool quickFrom;
 
-        // The fighters in the order QUICK PLAY cycles them: the launch roster first, then the extras kept for the sim checks.
-        static List<string> QuickFighters()
-        {
-            var l = new List<string>();
-            foreach (var id in new[] { "darwin", "duddud", "kaiser", "grudge", "echo", "kroakus", "briggs", "finn", "scourge", "cairn", "maverick" }) if (GameData.Characters.ContainsKey(id)) l.Add(id);
-            foreach (var id in GameData.CharacterOrder) if (!l.Contains(id)) l.Add(id);
-            return l;
-        }
+        // The fighters in the order QUICK PLAY cycles them.
+        static List<string> QuickFighters() => HubRoster();
 
         static List<string> QuickStages(bool training = false)
         {

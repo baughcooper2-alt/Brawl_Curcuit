@@ -98,13 +98,8 @@ namespace BrawlCircuit
 
         string customId;
 
-        List<string> HubRoster()
-        {
-            var l = new List<string>();
-            foreach (var id in new[] { "darwin", "duddud", "kaiser", "grudge", "echo", "kroakus", "briggs", "finn", "scourge", "cairn", "maverick" }) if (GameData.Characters.ContainsKey(id)) l.Add(id);
-            if (l.Count == 0) foreach (var id in GameData.CharacterOrder) if (l.Count < 2) l.Add(id);
-            return l;
-        }
+        // Everyone in roster.json's "characters", in its order: a new fighter is in every menu as soon as they are on that list.
+        static List<string> HubRoster() => new List<string>(GameData.CharacterOrder);
 
         // A pedestal: the owner's 3D pedestal with the fighter on it (PedestalStage), else the owner's platform sprite (ui/kit/platforms: P1 red, P2 blue, 3:1, the feet's spot on its standing
         // surface at 37% of its height) and, standing on it, `id`'s model in its idle (PedestalStage, a texture of its own).

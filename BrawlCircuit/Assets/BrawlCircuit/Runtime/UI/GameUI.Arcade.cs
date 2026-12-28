@@ -375,8 +375,10 @@ namespace BrawlCircuit
             "kroakus" => "Master Kroakus bows to the crowd, bows to the belt and sets it down on a stone by the pond. Ten students ask what winning feels like. He pours the tea first. By the time they have finished it, they have stopped asking.",
             "briggs" => "Briggs melts nothing down and sells nothing off. He bolts the belt over the mine gate, where the whole crew can see it on the way in. Then he buys everyone lunch, and somehow a second lunch, and is back digging by two.",
             "finn" => "Finn wears the belt as a pool ring. The Circuit floods one arena for the party and nobody minds, because the whole city comes to swim. By sunset he is asleep on his back in the middle of it, one paw on the gold, blowing bubbles.",
+            "scourge" => "Scourge nails the belt to the mast where the crew can see it, then eats dinner under it, all eight arms busy. Nobody asks for a share. He gives them one anyway. By morning the ship is gone, and so is the arena's best anchor.",
             "cairn" => "They hang the belt on Tuga and it slides straight off his shell. He looks at it for a long time. Then he goes home, shuts the door and pulls his head in. In the morning there is a small new crystal on his back, gold all the way through. He tells nobody.",
             "maverick" => "Maverick loops the bowl twice with the belt in his pouch and salutes everyone he has bombed. On the way out he lets go of something. It is confetti, four crates of it. He says he meant to do that. The belt turns up a week later, at the bottom of his lunch.",
+            "jackpot" => "Jackpot bets the belt on one hand of cards that same night, and wins a second belt. He gives it to the doorman. Then he tips his hat to the empty seats, flips a coin for the last bus home, and walks, because it landed on its edge.",
             _ => "The lights stay on all night. The Circuit has a new champion.",
         };
 

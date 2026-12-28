@@ -91,3 +91,7 @@ Always a little too happy. Big eyes do most of the work, the teeth show in every
   seven blows in the ultimate, each with the match's own hit mark, a held picture, a flattened body and a cry of pain (`hit` events in `deep.py`).
 
 Forward tilt (2026-12-28): his back feet skated; he now hops into it (`spring` in `acts.py`). One clip can be put into the finished model with `tools/fighters/kit/putclip.py`.
+
+Ledge climbs (2026-12-28): he floated high above the stage in the climb, the roll and the ledge attack, because the clips raised him and the game
+(`Climb` in `Actions.cs`) raised him as well. The poses are still set out from the hang, but `lifted` in `states.py` takes the game's share off again.
+`climb` hauls him clear of the edge first (a puppy over a garden wall), then tips him in. In the roll the tip of his tail may dip through the floor for a few frames.

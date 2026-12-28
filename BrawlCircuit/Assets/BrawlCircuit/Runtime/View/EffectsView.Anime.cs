@@ -68,6 +68,8 @@ namespace BrawlCircuit.View
             ["maverick"] = Look(Motif.Wind, "#c4d2ea", "#ffffff", "#ffffff", "#1d2432", "#4a566e", "#ffffff", "#ffffff", "#ffffff"),
             // ... but his bombs and dynamite: fire over the purple-grey of their smoke, nothing white in it (the blast: EffectsView.Maverick.cs)
             ["maverick:fire"] = Look(Motif.Flame, "#ff5a00", "#ffb51f", "#fff3a6", "#352a40", "#6e5f7c", "#ff6a00", "#ffe04d", "#ffd23d"),
+            // Jackpot: gold chips and coins out of a table-green blast, a wink of card red
+            ["jackpot"] = Look(Motif.Chunk, "#0f8f4c", "#ffcf3a", "#fffbe6", "#0c1f16", "#14623a", "#ffbe2e", "#fff3c0", "#ff4a62"),
             // the rest of the roster
             ["brik"] = Look(Motif.Chunk, "#d9591c", "#ffb347", "#fff4dc", "#3a1a0c", "#7a3a18", "#b5501f", "#ffc98a", "#ffe08a"),
             ["marrow"] = Look(Motif.Slash, "#3f7fe0", "#a9d0ff", "#ffffff", "#0e1a38", "#2a4a8c", "#5b9bff", "#ffffff", "#e8f3ff"),

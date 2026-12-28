@@ -622,9 +622,10 @@ namespace BrawlCircuit.Sim
         // A smash attack (forward / up / down smash with a charge): held Mech.SMASH_EXTRA_HOLD frames past its full charge.
         public bool IsSmash => HasCharge && (BaseId == "fsmash" || BaseId == "usmash" || BaseId == "dsmash");
 
-        // The plain move this is his other set's version of ("fsmashH": Koko's Hand Stance; "fsmashG1", "fsmashG2": Darwin in one gauntlet or two).
+        // The plain move this is his other set's version of ("fsmashH": Koko's Hand Stance; "fsmashG1", "fsmashG2": Darwin in one gauntlet or two;
+        // "fsmashJ1".."J3": Jackpot with an umbrella, a bin lid, a rubbish bag).
         public string BaseId => Plain(id);
-        public static string Plain(string id) => id == null ? null : id.EndsWith("G1") || id.EndsWith("G2") ? id.Substring(0, id.Length - 2) : id.EndsWith("H") ? id.Substring(0, id.Length - 1) : id;
+        public static string Plain(string id) => id == null ? null : id.EndsWith("G1") || id.EndsWith("G2") || SimWorld.JunkMove(id) ? id.Substring(0, id.Length - 2) : id.EndsWith("H") ? id.Substring(0, id.Length - 1) : id;
         // How long it can be held (frames).
         public int ChargeLimit => IsSmash ? chargeMax + Mech.SMASH_EXTRA_HOLD : chargeMax;
         // The charge frames its damage, projectiles and speed-ups are worked out from: held frames as they are up to
@@ -1662,6 +1663,41 @@ namespace BrawlCircuit.Sim
     public class WaveSpec { public int ready, frames, min, air; public double speed, accel, jump, puddle; public string move, outMove, shot; }
     public class WhirlSpec { public int from, to, at, life; public double reach, high, pull, lift, puddle; public string move; }
 
+    // Jackpot's kit (Engine/Jackpot.cs says what each is for).
+    public class JackpotSpec
+    {
+        public DiceSpec dice;
+        public DeckSpec deck;
+        public SlotSpec slot;
+        public BrollySpec brolly;
+        public DeckBarrage barrage;
+        public WheelSpec wheel;
+        public List<string> junkShots; // projectiles that count as a blow with what he's holding
+        public static JackpotSpec From(object o)
+        {
+            if (o == null) return null;
+            object d = Json.Obj(o, "dice"), k = Json.Obj(o, "deck"), s = Json.Obj(o, "slot"), u = Json.Obj(o, "umbrella"), b = Json.Obj(o, "barrage"), w = Json.Obj(o, "wheel");
+            return new JackpotSpec
+            {
+                dice = new DiceSpec { shot = Json.Str(d, "shot"), boom = Json.Str(d, "boom"), card = Json.Str(d, "card"), big = Json.Str(d, "big"), roll = Json.Int(d, "roll"), fizz = Json.Int(d, "fizz"), pop = Json.Int(d, "pop"), fuse = Json.Int(d, "fuse"), apart = Json.Num(d, "apart", 1) },
+                deck = new DeckSpec { card = Json.Str(k, "card"), joker = Json.Str(k, "joker"), low = Json.Num(k, "low", 1), high = Json.Num(k, "high", 1) },
+                slot = new SlotSpec { move = Json.Str(s, "move"), win = Json.Str(s, "win"), lose = Json.Str(s, "lose"), pull = Json.Int(s, "pull"), stop = Json.Int(s, "stop"), hits = Json.Int(s, "hits", 5) },
+                brolly = new BrollySpec { frames = Json.Int(u, "frames"), fall = Json.Num(u, "fall", 1), drift = Json.Num(u, "drift", 1) },
+                barrage = new DeckBarrage { move = Json.Str(b, "move"), shot = Json.Str(b, "shot"), end = Json.Str(b, "end"), from = Json.Int(b, "from"), count = Json.Int(b, "count"), last = Json.Int(b, "last"), ring = Json.Num(b, "ring"), spread = Json.Num(b, "spread") },
+                wheel = new WheelSpec { move = Json.Str(w, "move"), from = Json.Int(w, "from"), to = Json.Int(w, "to"), reach = Json.Num(w, "reach"), high = Json.Num(w, "high"), pull = Json.Num(w, "pull") },
+                junkShots = (Json.Arr(o, "junkShots") ?? new List<object>()).ConvertAll(x => (string)x),
+            };
+        }
+    }
+    // They stop at age `roll`; then `fizz` frames to the bang, `pop` to the cards, or `fuse` to the big die. The second's thrown `apart` x as fast.
+    public class DiceSpec { public string shot, boom, card, big; public int roll, fizz, pop, fuse; public double apart; }
+    // A two does `low` x the card's damage, an ace `high` x.
+    public class DeckSpec { public string card, joker; public double low, high; }
+    public class SlotSpec { public string move, win, lose; public int pull, stop, hits; }
+    public class BrollySpec { public int frames; public double fall, drift; }
+    public class DeckBarrage { public string move, shot, end; public int from, count, last; public double ring, spread; }
+    public class WheelSpec { public string move; public int from, to; public double reach, high, pull; }
+
     // Cairn's kit (Engine/Cairn.cs says what each is for).
     public class CairnSpec
     {
@@ -1874,6 +1910,7 @@ namespace BrawlCircuit.Sim
         public LungeSpec lunge;
         public KroakusSpec kroakus;                          // Master Kroakus's kit (Engine/Kroakus.cs; null for everyone else)
         public BriggsSpec briggs;                            // Briggs's kit (Engine/Briggs.cs; null for everyone else)
+        public JackpotSpec jackpot;                          // Jackpot's kit (Engine/Jackpot.cs; null for everyone else)
         public CairnSpec cairn;                              // Cairn's kit (Engine/Cairn.cs; null for everyone else)
         public MaverickSpec maverick;                        // Maverick's kit (Engine/Maverick.cs)
         public FinnSpec finn;                                // Finn's kit (Engine/Finn.cs; null for everyone else)
@@ -2194,6 +2231,7 @@ namespace BrawlCircuit.Sim
             c.finn = FinnSpec.From(Json.Obj(o, "finn"));
             c.cairn = CairnSpec.From(Json.Obj(o, "cairn"));
             c.maverick = MaverickSpec.From(Json.Obj(o, "maverick"));
+            c.jackpot = JackpotSpec.From(Json.Obj(o, "jackpot"));
             c.lunge = LungeSpec.From(Json.Obj(o, "lunge"));
             c.barrage = BarrageSpec.From(Json.Obj(o, "barrage"));
             c.hatRespawn = Json.Int(o, "hatRespawn", 300);

@@ -1010,7 +1010,143 @@ def finn(st, M, k):
     finish(st, k, [rock, reef, toys])
 
 
-ALL = dict(darwin=darwin, koko=koko, kaiser=kaiser, grudge=grudge, echo=echo, kroakus=kroakus, briggs=briggs, finn=finn)
+
+# --- Jackpot: the back room of his casino -----------------------------------------------------------------------------------------------------
+def jackpot(st, M, k):
+    WINE, GOLD_, RED, INK, FELT, CREAM = K(104, 26, 50), K(240, 178, 58), K(188, 30, 50), K(34, 26, 44), K(24, 104, 66), K(248, 236, 208)
+    rng = np.random.default_rng(52)
+    shell(st, tiled(st, 'wall', 'plaster', K(84, 26, 46), .34, 3), None, tiled(st, 'roof', 'plaster', K(48, 22, 40), .4, 7), GOLD_ * .82, INK, k)
+
+    # a deep carpet: gold lozenges, a spade or a diamond in each
+    def carpet(p):
+        x, y = p[:, 0] / m, p[:, 1] / m
+        P_ = np.stack([x, y, 0 * x], 1)
+        u, v = (x + y) / 1.5, (x - y) / 1.5
+        fu, fv = np.abs(u - np.floor(u) - .5), np.abs(v - np.floor(v) - .5)
+        edge = np.minimum(.5 - fu, .5 - fv)
+        cx, cy = ((u - np.floor(u) - .5) + (v - np.floor(v) - .5)) * .75, ((u - np.floor(u) - .5) - (v - np.floor(v) - .5)) * .75
+        odd = (np.floor(u) + np.floor(v)) % 2 > .5
+        dia = np.abs(cx) / .15 + np.abs(cy) / .22 - 1
+        leaf = np.minimum(np.minimum(np.hypot(np.abs(cx) - .085, cy + .045) / .10, np.abs(cx) / np.maximum(.17 * (1 - (cy + .02) / .24), 1e-3) + (cy < -.04) * 9 + (cy > .22) * 9), np.abs(cx) / .035 + (np.abs(cy + .14) > .09) * 9) - 1
+        c = mix(np.broadcast_to(K(98, 22, 46), P_.shape), K(66, 16, 40), smooth(.3, .7, fbm(P_ * .7, 4, 3)))
+        c = mix(c, K(206, 146, 52), smooth(.030, .020, edge))
+        c = mix(c, np.where(odd[:, None], K(214, 150, 54), K(28, 92, 62)), smooth(.06, -.02, np.where(odd, dia, leaf)))
+        nap = fbm(P_ * 40, 9, 3)
+        return c * (.80 + .36 * nap)[:, None], .003 * nap, np.full(len(p), .96)
+    sheet(st, 'carpet', 'Floor', carpet, -(W2 + .3) * m, (W2 + .3) * m, -7.6 * m, 3.0 * m, 0, n=2048, h=1.0, gx=8, gy=8)
+
+    # velvet right across the back, gathered up under a gold rail
+    def velvet(u, v):
+        f = np.sin(u * 2 * np.pi * 23 + .5 * np.sin(v * 5 + u * 31))
+        return mix(np.broadcast_to(K(70, 12, 34), (len(u), 3)), K(188, 34, 62), smooth(-.9, 1, f)) * (.62 + .50 * v)[:, None]
+    quad(st, 'Curtain', picture(st, 'curtain', velvet, 1024, 512), (0, 2.90, 2.10), 10.4, 4.1)
+    k.box((0, 2.80, 3.78), (W2, .14, .10), GOLD_, METAL, 0, .01)
+    for x in np.linspace(-4.8, 4.8, 13):                                    # swags
+        for a, b in zip(np.linspace(-.40, .40, 9), np.linspace(-.40, .40, 9)[1:]):
+            z = lambda q: 3.42 + 1.4 * q * q
+            k.tube((x + a, 2.74, z(a)), (x + b, 2.74, z(b)), .055, GOLD_ * .92, CLOTH, 8)
+        k.tube((x + .40, 2.74, 3.66), (x + .40, 2.74, 3.30), .075, GOLD_, CLOTH, 10, .035)
+
+    # the wheel on the wall behind him
+    WX, WZ, n = .10, 2.02, 26
+    y0 = 2.62
+    disc = lambda r0, r1, y, a0, a1, col, seg=3: [k.beam((WX + (r0 + r1) / 2 * np.cos(a), y, WZ + (r0 + r1) / 2 * np.sin(a)), (WX + (r0 + r1) / 2 * np.cos(b), y, WZ + (r0 + r1) / 2 * np.sin(b)), .10, r1 - r0, col, METAL, up=(np.cos((a + b) / 2), 0, np.sin((a + b) / 2)))
+                                                   for a, b in zip(np.linspace(a0, a1, seg + 1), np.linspace(a0, a1, seg + 1)[1:])]
+    k.tube((WX, y0 + .16, WZ), (WX, y0 + .02, WZ), 1.50, WINE * .9, WOOD, 56)
+    for i in range(n):
+        a = 2 * np.pi * i / n
+        disc(1.02, 1.40, y0 - .02, a, a + 2 * np.pi / n, FELT if i == 0 else RED if i % 2 else INK, 2)
+        k.beam((WX + 1.02 * np.cos(a), y0 - .08, WZ + 1.02 * np.sin(a)), (WX + 1.40 * np.cos(a), y0 - .08, WZ + 1.40 * np.sin(a)), .025, .05, GOLD_, METAL, up=(0, 1, 0))
+    disc(1.40, 1.58, y0 - .05, 0, 2 * np.pi, GOLD_, 52)
+    disc(.94, 1.03, y0 - .05, 0, 2 * np.pi, GOLD_, 40)
+    for a in np.arange(8) * np.pi / 4 + .2:
+        k.beam((WX + .2 * np.cos(a), y0 - .06, WZ + .2 * np.sin(a)), (WX + .96 * np.cos(a), y0 - .06, WZ + .96 * np.sin(a)), .06, .07, GOLD_ * 1.05, METAL, up=(0, 1, 0))
+    k.tube((WX, y0, WZ), (WX, y0 - .26, WZ), .34, GOLD_, METAL, 24, .16)
+
+    def bulb(x, y, z, r=.05):
+        t = np.arange(8) * np.pi / 4
+        V = [A(x + r * np.cos(q), y, z + r * np.sin(q)) * m for q in t] + [A(x + r * .6 * np.cos(q), y - r * .8, z + r * .6 * np.sin(q)) * m for q in t]
+        st.plain('Bulbs', M['bulb'] if 'bulb' in M else M['warm'], V, [(j, (j + 1) % 8, 8 + (j + 1) % 8, 8 + j) for j in range(8)] + [tuple(range(8, 16))])
+    for a in np.arange(26) * 2 * np.pi / 26:
+        bulb(WX + 1.49 * np.cos(a), y0 - .11, WZ + 1.49 * np.sin(a))
+
+    # his slot machines, three pictures to a row
+    def reels(u, v):
+        gx, gy = u * 3, v * 3
+        i, j = np.minimum(gx.astype(int), 2), np.minimum(gy.astype(int), 2)
+        x, y = gx - i - .5, gy - j - .5
+        c = np.broadcast_to(CREAM, (len(u), 3)).copy()
+        c *= (1 - .55 * smooth(.40, .50, np.maximum(np.abs(x), np.abs(y))))[:, None]
+        kind = np.where(j == 1, 0, (i * 2 + j + 1) % 3)
+        seven = ((np.abs(y - .22) < .07) & (np.abs(x) < .24)) | ((np.abs(x - .12 - (y - .1) * .55) < .085) & (y < .25) & (y > -.30))
+        diam = np.abs(x) / .22 + np.abs(y) / .31 < 1
+        coin = np.hypot(x, y) < .25
+        for kk, shape, col in ((0, seven, RED), (1, diam, K(30, 128, 84)), (2, coin, GOLD_)):
+            c[(kind == kk) & shape] = col
+        return c
+
+    def machine(x, y, a, s=1.0, body=RED):
+        k.at((x, y, 0), -a)
+        k.box((0, 0, .50 * s), (.56 * s, .42 * s, .50 * s), body * .8, METAL, 2, .006)
+        k.box((0, .04 * s, 1.42 * s), (.52 * s, .36 * s, .44 * s), body, METAL, 2, .006)
+        k.box((0, -.18 * s, .98 * s), (.60 * s, .34 * s, .05 * s), GOLD_, METAL, 0, .01)
+        k.box((0, -.34 * s, 1.42 * s), (.47 * s, .03 * s, .39 * s), GOLD_, METAL, 0, .006)
+        k.box((0, -.44 * s, .42 * s), (.34 * s, .06 * s, .09 * s), INK, METAL, 0, .01)
+        k.tube((0, .38 * s, 1.86 * s), (0, -.32 * s, 1.86 * s), .52 * s, body, METAL, 36)
+        k.tube((0, -.32 * s, 1.86 * s), (0, -.36 * s, 1.86 * s), .47 * s, GOLD_, METAL, 36)
+        k.tube((0, -.36 * s, 2.03 * s), (0, -.38 * s, 2.03 * s), .25 * s, K(120, 20, 40), METAL, 36)
+        k.beam((-.13 * s, -.40 * s, 2.15 * s), (.13 * s, -.40 * s, 2.15 * s), .03, .065 * s, GOLD_ * 1.1, METAL, up=(0, 0, 1))
+        k.beam((.10 * s, -.40 * s, 2.13 * s), (-.05 * s, -.40 * s, 1.86 * s), .065 * s, .03, GOLD_ * 1.1, METAL, up=(0, 1, 0))
+        k.tube((.56 * s, 0, 1.15 * s), (.70 * s, 0, 1.15 * s), .07 * s, GOLD_, METAL, 14)
+        k.tube((.68 * s, 0, 1.15 * s), (.72 * s, -.05 * s, 1.78 * s), .028 * s, STEEL * 1.4, METAL, 8)
+        k.ball((.72 * s, -.05 * s, 1.84 * s), .085 * s, RED, METAL) if hasattr(k, 'ball') else k.tube((.72 * s, -.05 * s, 1.77 * s), (.72 * s, -.05 * s, 1.92 * s), .085 * s, RED, METAL, 14, .05 * s)
+        k.at()
+        t = np.radians(a)
+        c = lambda u, v, w: (x + u * np.cos(t) - v * np.sin(t), y + u * np.sin(t) + v * np.cos(t), w)
+        quad(st, 'Reels', M['reels'], c(0, -.378 * s, 1.42 * s), .82 * s, .66 * s, -a)
+        for q in np.linspace(-1, 1, 6):
+            bulb(*c(q * .50 * s, -.36 * s, (1.86 + .50 * np.sqrt(max(0, 1 - q * q))) * s), .035 * s)
+    M['reels'] = picture(st, 'glow_reels', reels, 512, 512)
+    machine(-2.55, 1.75, 16, 1.18)
+    machine(-3.95, 1.25, 28, 1.05, FELT)
+    machine(3.35, 1.80, -16, 1.12, K(116, 52, 150))
+
+    # stools before them
+    for x, y in ((-2.25, .55), (-3.30, .15)):
+        k.tube((x, y, 0), (x, y, .05), .24, GOLD_, METAL, 20)
+        k.tube((x, y, .05), (x, y, .58), .045, STEEL * 1.4, METAL, 10)
+        k.tube((x, y, .58), (x, y, .72), .27, RED, CLOTH, 22, .24)
+
+    # chips in stacks, and coins come out all over the floor
+    def chips(x, y, h, cols, r=.17):
+        for i in range(h):
+            dx, dy = rng.uniform(-.018, .018, 2)
+            c, z = cols[i % len(cols)], i * .058
+            k.tube((x + dx, y + dy, z), (x + dx, y + dy, z + .054), r, c, METAL, 22)
+            for a in np.arange(6) * np.pi / 3 + rng.uniform(0, 1):
+                k.box((x + dx + r * .93 * np.cos(a), y + dy + r * .93 * np.sin(a), z + .027), (.028, .028, .0275), CREAM, METAL, 2, 0)
+    for x, y, h, c in ((-1.55, 1.55, 9, (INK, GOLD_)), (-1.18, 1.72, 6, (RED,)), (-1.30, 1.28, 4, (FELT,)), (1.75, 1.60, 11, (FELT, INK)), (2.12, 1.40, 7, (INK, GOLD_)), (1.82, 1.18, 4, (RED,)), (2.45, 1.75, 14, (GOLD_, INK)), (4.55, .9, 8, (RED,)), (4.2, .55, 5, (FELT,))):
+        chips(x, y, h, c)
+    for _ in range(80):
+        x, y = rng.uniform(-3.6, 3.8), rng.uniform(-1.9, 1.5)
+        if np.hypot(x, y) < 1.75:
+            continue
+        k.tube((x, y, .003), (x, y, .022), .062, GOLD_ * rng.uniform(.9, 1.1), METAL, 12)
+    # two dice as big as footstools
+    for x, y, s, a in ((2.95, .35, .30, 24), (3.75, .10, .24, -18)):
+        k.at((x, y, 0), a)
+        k.box((0, 0, s), (s, s, s), CREAM, METAL, 2, .012)
+        for u, v in ((-.5, -.5), (.5, .5), (0, 0), (.5, -.5), (-.5, .5)):
+            k.tube((u * s, -s * .985, s + v * s), (u * s, -s * 1.015, s + v * s), s * .15, INK, METAL, 14)
+        for u, v in ((-.45, -.45), (.45, .45), (0, 0)):
+            k.tube((u * s, v * s, s * 1.985), (u * s, v * s, s * 2.015), s * .15, RED, METAL, 14)
+        k.at()
+    for x, y in ((-1.9, .6), (2.0, .6)):
+        lampshade(st, k, M, x, y, 3.30, FELT * .9, .36)
+    finish(st, k)
+
+
+ALL = dict(darwin=darwin, koko=koko, kaiser=kaiser, grudge=grudge, echo=echo, kroakus=kroakus, briggs=briggs, finn=finn, jackpot=jackpot)
 
 
 def build(who, st, M, pic, quick):

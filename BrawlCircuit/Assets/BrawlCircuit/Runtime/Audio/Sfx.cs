@@ -472,6 +472,19 @@ namespace BrawlCircuit.Audio
                     case "puddle" when e.id == SimWorld.Pool: Play(Variant("finn/wet"), 0.35f, 0.85f); break;
                     case "burst" when e.id != null && e.id.StartsWith("bubble"): Play(File("finn/burst"), 0.7f); break;
                     case "burst" when e.id == "wave" || e.id == "waveBreak" || e.id == "gulpShot": Play(File("finn/blast"), 0.55f, 1.1f); break;
+                    // Jackpot: his dice, his slot machine and what it pays (his moves' own sounds are in jackpot.json)
+                    case "diceLand": Play(Variant("jackpot/dieLand"), 0.7f); Play(File(e.level <= 5 ? "jackpot/lose" : "jackpot/ding"), e.level <= 5 ? 0.4f : 0.5f, e.level >= 9 ? 1.25f : 1); break;
+                    case "dicePop": Play(File("jackpot/dicePop"), 0.8f); break;
+                    case "cardDealt": Play(File("jackpot/dealt"), 0.6f, e.shot >= 52 ? 0.75f : 1.15f - 0.02f * (e.shot % 13)); break;
+                    case "jokerGrab": Play(File("jackpot/joker"), 0.9f); break;
+                    case "jokerLetGo": Play(File("jackpot/dicePop"), 0.8f, 0.85f); break;
+                    case "slotSpin": Play(File("jackpot/reels"), 0.6f); break;
+                    case "slotPays": Play(File("announcer/jackpot"), 0.8f); break;
+                    case "junkOn": Play(File("jackpot/take"), 0.6f); break;
+                    case "junkWorn": Play(File("jackpot/worn"), 0.4f); break;
+                    case "junkGone": Play(File("jackpot/broken"), 0.75f); break;
+                    case "brollyUp": Play(File("jackpot/open"), 0.6f); break;
+                    case "jackGust": case "jackGustUp": Play(File("jackpot/gust"), 0.7f); break;
                     // Cairn: his crystal (his moves' own sounds are in cairn.json)
                     case "crystalHit": Play(Variant("cairn/crunch"), 0.35f + 0.55f * (float)e.level, 1.15f - 0.25f * (float)e.level); break;
                     case "crystalLost": Play(File("cairn/lost"), 0.3f + 0.02f * (float)e.dmg); break;

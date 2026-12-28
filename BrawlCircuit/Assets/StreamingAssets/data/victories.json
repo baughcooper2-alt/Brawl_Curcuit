@@ -585,6 +585,79 @@
     }
    ]
   },
+  "jackpot": {
+   "title": "Champion",
+   "winsAt": 0.8,
+   "end": 2.6,
+   "enterUntil": 0,
+   "clips": [
+    {
+     "t": 0,
+     "clip": "Jackpot_Trophy",
+     "fade": 1
+    },
+    {
+     "t": 1.15,
+     "clip": "Jackpot_TrophyHold",
+     "loop": true,
+     "fade": 6
+    }
+   ],
+   "props": [
+    {
+     "id": "trophy",
+     "scale": 0.135,
+     "phases": [
+      {
+       "t": 0,
+       "bone": "hand.r",
+       "pos": [
+        -0.0677,
+        0.0167,
+        -0.043
+       ],
+       "rot": [
+        -4.38,
+        -26.68,
+        -12.33
+       ]
+      }
+     ]
+    }
+   ],
+   "events": [
+    {
+     "t": 0.8,
+     "fx": "confetti",
+     "n": 34,
+     "at": [
+      -0.8,
+      0.45,
+      0
+     ]
+    },
+    {
+     "t": 0.8,
+     "fx": "confetti",
+     "n": 34,
+     "at": [
+      0.8,
+      0.45,
+      0
+     ]
+    },
+    {
+     "t": 0.8,
+     "fx": "sparkles",
+     "bone": "hand.r",
+     "at": [
+      0,
+      0.25,
+      0
+     ]
+    }
+   ]
+  },
   "cairn": {
    "title": "Champion",
    "winsAt": 1.06,

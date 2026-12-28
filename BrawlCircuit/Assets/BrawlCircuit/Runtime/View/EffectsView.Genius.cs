@@ -120,7 +120,7 @@ namespace BrawlCircuit.View
             foreach (var p in w.projectiles) if (!p.dead && (p.id == "stormCloud" || p.id == "mindMark")) GeniusShot(w, p, (float)p.x, (float)p.y);
             foreach (var v in w.fighters)
             {
-                if (v.psyHold <= 0 || v.psyHoldBy < 0 || w.frame % 3 != 0) continue;
+                if (v.psyHold <= 0 || v.psyHoldBy < 0 || HeldByJoker(v) || w.frame % 3 != 0) continue;
                 var f = FxFighter(v.psyHoldBy);
                 if (f == null || f.charId != D || f.move != "super2" || f.state != FState.SPECIAL) continue;
                 var b = BrainOf(f, HeightOf(f.port));

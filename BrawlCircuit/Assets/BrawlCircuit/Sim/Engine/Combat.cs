@@ -532,6 +532,7 @@ namespace BrawlCircuit.Sim
                 a.stats.attacksLanded++;
             }
             if (a.port != v.port) a.landedAt = w.frame;
+            if (a.port != v.port && !src.throwing) w.JunkBlow(a, adef, src.staleKey, src.instance); // (Jackpot's umbrella, lid or bag)
             if (src.projectile && a.port != v.port) w.LoadCannon(a, adef, src.staleKey.Substring(5)); // ("proj:id")
             w.CheckEndo(v);
             // the crewmate keeps the last ability that hit him (attack, projectile, throw, counter...) to replay with his side special
@@ -627,7 +628,7 @@ namespace BrawlCircuit.Sim
                     v.psyLiftLeft = hb.lift > 0 ? 40 : 0;
                     v.psyLift = hb.lift / 40;
                     w.events.Add(Describe(new SimEvent { type = "hit", port = v.port, attacker = a.port, x = src.hx, y = src.hy, dmg = dmg, kb = 0, angle = 0, hitlag = v.hitlag }, src, wasGrounded));
-                    w.events.Add(new SimEvent { type = "psyLock", port = v.port, attacker = a.port, x = v.x, y = v.y + vdef.height * 0.5, stun = hb.hold });
+                    w.events.Add(new SimEvent { type = adef.jackpot != null ? "jokerGrab" : "psyLock", port = v.port, attacker = a.port, x = v.x, y = v.y + vdef.height * 0.5, stun = hb.hold });
                     return;
                 }
                 w.events.Add(Describe(new SimEvent { type = "hit", port = v.port, attacker = a.port, x = src.hx, y = src.hy, dmg = dmg, kb = 0, angle = 0, hitlag = v.hitlag }, src, wasGrounded));
@@ -873,7 +874,7 @@ namespace BrawlCircuit.Sim
         {
             var vdef = GameData.Character(v);
             StartLaunch(w, v, v.psyHoldBy, new PendingLaunch { kb = v.psyHoldKb, angle = v.psyHoldAngle }, 2);
-            w.events.Add(new SimEvent { type = "psyRelease", port = v.port, attacker = v.psyHoldBy, x = v.x, y = v.y + vdef.height * 0.5, kb = v.psyHoldKb, angle = v.psyHoldAngle });
+            w.events.Add(new SimEvent { type = v.psyHoldBy >= 0 && GameData.Character(w.fighters[v.psyHoldBy]).jackpot != null ? "jokerLetGo" : "psyRelease", port = v.port, attacker = v.psyHoldBy, x = v.x, y = v.y + vdef.height * 0.5, kb = v.psyHoldKb, angle = v.psyHoldAngle });
         }
 
         // The Surge Meter's break out of a combo (Meter.cs): every rival within Mech.BURST_RADIUS of f is pushed straight off (no

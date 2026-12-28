@@ -104,7 +104,7 @@ namespace BrawlCircuit
         readonly TrainingLab ownLab = new TrainingLab();
         public TrainingLab lab => run is FirstLesson l ? l.lab : ownLab; // TRAINING's dummy settings, reset spot and combo counter (kept all session)
         public bool devMode;              // ...or DEV: an endless match; pausing opens the dev menu (percents, characters, CPUs)
-        public float devSpeed = 1;        // dev mode and TRAINING: game speed (1, 0.5, 0.25)
+        public float devSpeed = 1;        // dev mode and TRAINING: game speed (1, 0.5, 0.25; TRAINING: any 5% step from 0.05)
         public ResultsStage resultsStage; // the results screen's fighters (3D, each panel's own camera)
         public BreakerScene breakerScene; // a Circuit Breaker's cutscene playing (its own camera over the whole screen)
         public readonly List<PlayerSetup> players = new List<PlayerSetup>();

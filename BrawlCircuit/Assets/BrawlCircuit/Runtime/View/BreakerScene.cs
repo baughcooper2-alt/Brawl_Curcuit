@@ -17,6 +17,7 @@
 //            cam: it rides on the camera, its keys in the camera's own space (x right, y up, z ahead): what the one filming holds
 //            in front of them (Kaiser's handler's pistol, his boot at the door). The number is how loosely it's carried: 0 fixed
 //            to the shot, 1 bobbing with each footfall and trailing the camera's turns
+//            or shadow (a colour): a round patch of dark lying on the floor, soft at its edge, its key "a" how dark (0..1; Maverick's bomb)
 //            or water: "funnel" (a whirl, 1 high), "spout" (a jet along x, 1 long), "geyser" (the same, falling back over itself) or "top" (the surface, seen from below)
 //   bg       the colour behind everything; static [from, to]: TV static over the screen (GameUI); hud [from, to]: the one caught's
 //            damage card shown over it (the crewmate's: their % climbing out in space); silent [from, to]: the music off; then
@@ -121,9 +122,9 @@ namespace BrawlCircuit.View
                     {
                         model = Json.Str(p, "model"), image = Json.Str(p, "image"), water = Json.Str(p, "water"), lit = Json.Bool(p, "lit"), cam = (float)Json.Num(p, "cam", -1),
                         clip = Json.Str(p, "clip"), clipAt = (float)Json.Num(p, "clipAt"), clipSpeed = (float)Json.Num(p, "clipSpeed", 1),
-                        shape = Json.Has(p, "box") ? "box" : Json.Has(p, "cyl") ? "cyl" : Json.Has(p, "sphere") ? "sphere" : null,
+                        shape = Json.Has(p, "box") ? "box" : Json.Has(p, "cyl") ? "cyl" : Json.Has(p, "sphere") ? "sphere" : Json.Has(p, "shadow") ? "shadow" : null,
                     };
-                    sp.color = VictoryData.Col(Json.Str(p, "box") ?? Json.Str(p, "cyl") ?? Json.Str(p, "sphere") ?? Json.Str(p, "color"), Color.white);
+                    sp.color = VictoryData.Col(Json.Str(p, "box") ?? Json.Str(p, "cyl") ?? Json.Str(p, "sphere") ?? Json.Str(p, "shadow") ?? Json.Str(p, "color"), Color.white);
                     var sz = Json.Arr(p, "size");
                     if (sz != null) sp.size = new Vector3(N(sz, 0, 1), N(sz, 1, 1), N(sz, 2, 1));
                     var uv = Json.Arr(p, "uv");
@@ -256,6 +257,17 @@ namespace BrawlCircuit.View
                 made.Add(mat);
                 Mats.Primitive(PrimitiveType.Quad, holder, mat);
             }
+            else if (sp.shape == "shadow")
+            {
+                var mat = Mats.Glow(sp.color, false);
+                made.Add(mat);
+                shades[holder] = mat;
+                var g = new GameObject("shadow");
+                g.transform.SetParent(holder, false);
+                g.transform.localRotation = Quaternion.Euler(90, 0, 0);
+                g.AddComponent<MeshFilter>().sharedMesh = ShadowMesh();
+                g.AddComponent<MeshRenderer>().sharedMaterial = mat;
+            }
             else if (sp.shape != null)
             {
                 var type = sp.shape == "cyl" ? PrimitiveType.Cylinder : sp.shape == "sphere" ? PrimitiveType.Sphere : PrimitiveType.Cube;
@@ -269,6 +281,36 @@ namespace BrawlCircuit.View
         }
 
         readonly List<Material> seas = new List<Material>(); // the set's moving water
+        readonly Dictionary<Transform, Material> shades = new Dictionary<Transform, Material>(); // its shadows
+
+        // A round shadow, radius 1: as dark as it gets out to half way, gone at the rim.
+        static Mesh shadowMesh;
+        static Mesh ShadowMesh()
+        {
+            if (shadowMesh != null) return shadowMesh;
+            const int n = 40;
+            var v = new List<Vector3> { Vector3.zero };
+            var c = new List<Color> { Color.white };
+            var t = new List<int>();
+            foreach (var (r, a) in new[] { (0.55f, 1f), (0.8f, 0.72f), (1f, 0f) })
+                for (int i = 0; i < n; i++)
+                {
+                    float q = i * Mathf.PI * 2 / n;
+                    v.Add(new Vector3(Mathf.Cos(q) * r, Mathf.Sin(q) * r, 0));
+                    c.Add(new Color(1, 1, 1, a));
+                }
+            for (int i = 0; i < n; i++)
+            {
+                int j = (i + 1) % n;
+                t.AddRange(new[] { 0, 1 + j, 1 + i });
+                for (int k = 0; k < 2; k++) t.AddRange(new[] { 1 + k * n + i, 1 + k * n + j, 1 + (k + 1) * n + i, 1 + k * n + j, 1 + (k + 1) * n + j, 1 + (k + 1) * n + i });
+            }
+            shadowMesh = new Mesh { name = "round shadow" };
+            shadowMesh.SetVertices(v);
+            shadowMesh.SetColors(c);
+            shadowMesh.SetTriangles(t, 0);
+            return shadowMesh;
+        }
 
         void PlaceSet(float s)
         {
@@ -282,6 +324,7 @@ namespace BrawlCircuit.View
                 t.localPosition = new Vector3(K("x", 0), K("y", 0), K("z", 0)) * H;
                 t.localRotation = Quaternion.Euler(K("pitch", 0), K("yaw", 0), K("roll", 0));
                 t.localScale = Vector3.Scale(sp.size, new Vector3(K("sx", 1), K("sy", 1), K("sz", 1))) * H;
+                if (shades.TryGetValue(t, out var sh)) sh.SetColor("_Color", new Color(sp.color.r, sp.color.g, sp.color.b, K("a", 1)));
                 if (setClips.TryGetValue(t, out var c))
                     c.clip.Apply(c.bones, Mathf.Clamp((s - sp.clipAt) * sp.clipSpeed, 0, c.clip.duration));
             }

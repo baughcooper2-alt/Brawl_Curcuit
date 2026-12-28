@@ -294,6 +294,7 @@ namespace BrawlCircuit
             if (game.world.surge && def.supers?.names != null)
                 for (int i = 0; i < 3 && i < sheet.supers.Count; i++)
                 {
+                    if (def.supers.names[i] == "") continue; // (none for this many bars: Cairn)
                     keys.Clear();
                     SuperKeys(b, keys);
                     Big(def.supers.names[i], sheet.supers[i], i + 1);

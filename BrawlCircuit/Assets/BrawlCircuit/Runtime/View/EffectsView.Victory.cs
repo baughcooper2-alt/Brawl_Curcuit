@@ -15,7 +15,7 @@ namespace BrawlCircuit.View
             "dust", "dustCloud", "dustDrift", "sparkle", "sparkles", "confetti", "candy", "burst", "goldBurst", "smoke", "puff",
             "flash", "ring", "portal", "chi", "streaks", "ice", "iceTrail", "vapor", "snow", "petals", "bills", "gold", "soul", "spark",
             "glow", "jet", "scan", "sweep", "spot", "stars", "graffiti", "boardSparks", "orbit", "outline", "mist", "bricks", "crack",
-            "clicks", "eyeGlow", "explosion", "bubbles", "spray", "splash", "geyser",
+            "clicks", "eyeGlow", "explosion", "mushroom", "bubbles", "spray", "splash", "geyser",
         };
 
         static readonly Color VicGold = new Color(1f, 0.82f, 0.3f), VicPale = new Color(0.85f, 0.95f, 1f);
@@ -103,6 +103,9 @@ namespace BrawlCircuit.View
                     break;
                 case "explosion": // the match's explosion (a rocket, a grenade): the bigger s, the bigger the blast
                     Explosion(x, y, 20 * s);
+                    break;
+                case "mushroom": // a bomb going off a planet away, up and to the left; s: how long a unit is (EffectsView.Maverick.cs)
+                    Mushroom(p, new Vector3(-0.60f, 0.742f, -0.30f), 45 * s, dur * 60);
                     break;
                 case "flash":
                     Flash(x, y, own ? Color.white : c, 9 * s, 10, 0.8f);

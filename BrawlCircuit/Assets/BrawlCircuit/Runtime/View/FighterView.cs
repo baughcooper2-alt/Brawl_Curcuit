@@ -2411,6 +2411,7 @@ namespace BrawlCircuit.View
                     return State("jumpSquat", false, 0.42f + 0.58f * Mathf.Min(1, fr / TakeoffFrames));
                 case FState.LANDING: return State("land", false, Mathf.Min(1, fr / (float)Mathf.Max(2, f.landLag)));
                 case FState.AIR when f.hovering && rig.states.ContainsKey("hover"): return State("hover", true, time); // Bill hanging in the air
+                case FState.AIR when f.gliding && rig.states.ContainsKey("glide"): return State("glide", true, time); // Maverick, wings spread
                 // his last wing flap, slow and heavy, then the tired fall it leaves him in (Echo)
                 case FState.AIR when OutOfJumps(f) && f.stateFrame < DjumpLen("djumpLast") && HasState("djumpLast"): return State("djumpLast", false, fr / DjumpLen("djumpLast"));
                 case FState.AIR when OutOfJumps(f) && HasState("fallTired"): return State("fallTired", true, time);
@@ -2471,6 +2472,7 @@ namespace BrawlCircuit.View
                     return State(hk, false, Mathf.Min(1, (fr + 2) / (22f + 12f * react.Power)));
                 }
                 // held: its own held stance (struggling), flinching while it's pummelled; a move's own held pose comes first
+                case FState.GRABBED when onKnees && HasState("crouch"): return State("crouch", false, Mathf.Min(1, fr / 12f) * (crouchPlay ? 1 : 0.3f)); // (Cairn hauls them down: FighterView.Cairn.cs)
                 case FState.GRABBED when !(f.heldPose != null && HasState(f.heldPose)) && HasState("captured"):
                     return f.hitlag > 0 && HasState("capturedHit") ? State("capturedHit", false, Mathf.Clamp01(1 - f.hitlag / 10f)) : State("captured", true, time);
                 // thrown without a throw's own held pose: flung; a grab let go of: the held one breaks free, the grabber's hands let go
@@ -2660,6 +2662,7 @@ namespace BrawlCircuit.View
                 && GameData.Character(partner).Move(partner.move) is MoveDef pm && pm.victimHide
                 && partner.stateFrame >= pm.victimHideFrom && partner.stateFrame <= pm.victimHideTo) inPortal = true; // (swallowed by Crazy Dave's chomper: part of the throw)
             if (TakenUnder(f, partner)) inPortal = true; // (down Briggs's hole with him)
+            onKnees = HauledDown(f, partner);
             if (InHisMouth(f, partner)) inPortal = true; // (Finn has them: FighterView.Finn.cs)
             if (SimWorld.Vanished(f)) inPortal = true; // (Kroakus's smoke dodge: gone till he comes out of it)
             root.SetActive(!hidden && !inPortal && !forceHidden);
@@ -2821,6 +2824,7 @@ namespace BrawlCircuit.View
             if (isModel) UpdateArmSpread();
             if (isModel) UpdateFistAim(f, x, y);
             if (isModel) UpdateWard(time);
+            if (isModel) UpdateSceneLook(); // (FighterView.SceneLook.cs)
             if (isModel) UpdateTreads(f, dtFrames);
             if (isModel) react.Apply(f, time); // the hit reaction on top of everything that posed the bones
             if (isModel) UpdateFace(f, time, dtFrames); // what their face shows (FighterView.Face.cs)
@@ -2925,11 +2929,11 @@ namespace BrawlCircuit.View
             if (Calling >= 0) emission = Color.black; // (their moment: in their own colours)
             else if (f.mateLock) emission = new Color(0.35f, 0.2f, 0.6f) * (0.7f + 0.3f * Mathf.Sin(Time.unscaledTime * 5)); // Checkmate: a violet hold
             else if (f.invincible > 0 && blink) emission = new Color(0.5f, 0.5f, 0.5f);
-            else if (f.intangible > 0 || f.iframe) emission = new Color(0.22f, 0.28f, 0.34f); // a cool tint: still reads as safe, but the pose shows through
+            else if (f.intangible > 0 || f.iframe) emission = new Color(0.22f, 0.28f, 0.34f) * (def.cairn != null ? 0.3f : 1); // a cool tint: still reads as safe, but the pose shows through
             // charging: one short gold flash as the charge starts, then the rim light carries it (UpdateChargeRim), not a
             // whole-body blink that hides the pose
             else if (f.charging && f.chargeFrames < 5) emission = new Color(0.35f, 0.27f, 0.05f) * (1 - f.chargeFrames / 5f);
-            else if (f.state == FState.SPECIAL && mv != null && mv.armorFrom.HasValue && f.stateFrame >= mv.armorFrom && f.stateFrame <= mv.armorTo) emission = new Color(0.6f, 0.25f, 0.05f);
+            else if (f.state == FState.SPECIAL && mv != null && mv.armorFrom.HasValue && f.stateFrame >= mv.armorFrom && f.stateFrame <= mv.armorTo) emission = def.cairn != null ? CairnShine * 0.6f : new Color(0.6f, 0.25f, 0.05f);
             else if (f.hitlag > 0 && f.pendingLaunch != null) emission = Color.white * Mathf.Lerp(0.3f, 0, (struckFor - 2) / 3f); // (two frames, then gone: the freeze shows their face, not a white shape)
             else if (f.kneel) emission = EffectsView.GrudgePink * (0.18f + 0.18f * Mathf.Sin(time * 16));
             else if (f.shrug > 0 && f.armorHits > 0) emission = EffectsView.GrudgePink * (0.28f + 0.14f * Mathf.Sin(time * (f.shrug < 60 ? 24 : 7))); // Grudge shrugging it off (quicker as it wears off)
@@ -3303,6 +3307,7 @@ namespace BrawlCircuit.View
             WearGoggles(f, dtFrames); // (Kaiser in recon: FighterView.Recon.cs)
             ScourgeLook(f, time, dtFrames); // (his anchor's glow, his camouflage: FighterView.Scourge.cs)
             CairnLook(f, dtFrames); // (his crystals, as tall as his bar is full: FighterView.Cairn.cs)
+            MaverickLook(f, dtFrames); // (the bombs left on his crate, his map: FighterView.Maverick.cs)
             JackpotLook(f, sel.clip, dtFrames); // (what the slot machine paid, in his hand: FighterView.Jackpot.cs)
 
             if (limbs.Count > 0 && (curClip == null || sel.key.StartsWith("move")))
@@ -3893,6 +3898,12 @@ namespace BrawlCircuit.View
             float k = Strength(f.move, mv), hgt = (float)def.height;
             bool jab = f.move.StartsWith("jab") && st.weapon == null;
             var fx = Feel.HitFx.Resolve(f.charId, f.move);
+            if (f.hitlag > 0 && fx?.TrailSlim > 0) // (a hit's freeze: his arm only shakes on the spot, so what's drawn fades and nothing's added)
+            {
+                foreach (var t in new[] { trail, trail2, trailB, trailB2 }) t.Step(false, Vector3.zero, Vector3.zero, dtFrames);
+                foreach (var ac in accents) ac.Step(false, Vector3.zero, Vector3.zero, dtFrames);
+                return;
+            }
             float big = (float)(fx?.TrailScale ?? 1); // (hitfx.json trailScale: a wider, longer trail)
             // its effect preset's trail (AttackEffectProfile: width, how long it lingers, opacity; its colour is in fx.trail)
             var preset = Feel.VfxPresets.Get(fx?.preset);
@@ -3901,6 +3912,7 @@ namespace BrawlCircuit.View
             trail.color = new Color(tcol.r, tcol.g, tcol.b, opaque);
             trail2.color = Color.Lerp(Color.white, k > 0.6f && !(st.weapon != null && st.blade) ? new Color(1f, 0.8f, 0.5f) : trail.color, 0.25f);
             bool own = fx?.trailOwn == true;
+            trail.slim = trailB.slim = (float)(fx?.TrailSlim ?? 0);
             if (own) trail2.color = Color.Lerp(trail.color, Color.white, 0.3f);
             trail.hot = trailB.hot = trail2.hot = trailB2.hot = own ? 0.12f : 0.6f;
             trail2.color = new Color(trail2.color.r, trail2.color.g, trail2.color.b, own ? opaque * 0.5f : opaque);

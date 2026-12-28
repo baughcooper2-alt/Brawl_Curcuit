@@ -657,6 +657,79 @@
      ]
     }
    ]
+  },
+  "cairn": {
+   "title": "Champion",
+   "winsAt": 1.06,
+   "end": 3.0,
+   "enterUntil": 0,
+   "clips": [
+    {
+     "t": 0,
+     "clip": "Cairn_Trophy",
+     "fade": 1
+    },
+    {
+     "t": 2.6,
+     "clip": "Cairn_TrophyHold",
+     "loop": true,
+     "fade": 6
+    }
+   ],
+   "props": [
+    {
+     "id": "trophy",
+     "scale": 0.15,
+     "phases": [
+      {
+       "t": 0,
+       "bone": "hand.r",
+       "pos": [
+        0.034,
+        0.0836,
+        0.1614
+       ],
+       "rot": [
+        -64.22,
+        -34.24,
+        72.28
+       ]
+      }
+     ]
+    }
+   ],
+   "events": [
+    {
+     "t": 1.06,
+     "fx": "confetti",
+     "n": 34,
+     "at": [
+      -0.8,
+      0.45,
+      0
+     ]
+    },
+    {
+     "t": 1.06,
+     "fx": "confetti",
+     "n": 34,
+     "at": [
+      0.8,
+      0.45,
+      0
+     ]
+    },
+    {
+     "t": 1.06,
+     "fx": "sparkles",
+     "bone": "hand.r",
+     "at": [
+      0,
+      0.25,
+      0
+     ]
+    }
+   ]
   }
  }
 }

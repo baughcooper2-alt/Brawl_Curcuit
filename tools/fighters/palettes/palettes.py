@@ -2,8 +2,8 @@
 eyes, teeth and glow alone. A part is found by its colour, so one small table per palette recolours the model in the game
 (Toon.shader _Skin), the select screen's head and the big portraits alike.
 
-    python tools/fighters/palettes/palettes.py            writes everything (models.json "skins" too)
-    python tools/fighters/palettes/palettes.py --sheet out.jpg    only a picture of every palette, to look at
+    python tools/fighters/palettes/palettes.py [fighter ...]      writes everything (models.json "skins" too), or only theirs
+    python tools/fighters/palettes/palettes.py --sheet out.jpg [fighter ...]    only a picture of every palette, to look at
 
 A palette is {part: (hue, saturation x, brightness x)}; the hue None keeps the part's own. FIGHTERS holds each fighter's parts:
 (hue, half width in degrees, least saturation, most saturation, least value, most value).
@@ -90,6 +90,14 @@ FIGHTERS = {
             ('Kelp',        '#37c46e', dict(skin=(152, .9, .72), spots=(74, .9, 1.15), belly=(60, 1.4, .97))),
             ('Midnight',    '#7a5cff', dict(skin=(258, .8, .42), spots=(286, .75, 1.25), belly=(250, .7, .80))),
         ]),
+    'cairn': dict(kit='cairn', parts=dict(
+        skin=(222, 38, .04, .34, .12, .86), shell=(33, 16, .12, .42, .40, 1), cloth=(12, 24, .05, .28, .08, .36), crystal=(182, 40, .36, 1, .12, 1)),
+        palettes=[
+            ('Old Growth', '#7fc24a', dict(skin=(34, 1.5, .92), shell=(92, 1.5, .62), cloth=(26, 1.8, .8), crystal=(78, 1.0, 1.7))),
+            ('Amethyst',   '#a86cff', dict(skin=(262, 1.7, .82), shell=(300, .55, .98), cloth=(250, 1.5, .8), crystal=(276, .85, 1.45))),
+            ('Obsidian',   '#4be0ff', dict(skin=(230, 1.2, .46), shell=(222, .55, .42), cloth=(222, .6, .6), crystal=(188, .62, 2.2))),
+            ('Citrine',    '#ffb52e', dict(skin=(24, 2.0, .74), shell=(44, .55, 1.10), cloth=(210, 1.4, .9), crystal=(40, 1.05, 1.9))),
+        ]),
 }
 CHAMPION = ('Champion', '#ffc83a')  # the last look: a gold statue of the fighter, earned by mastery
 
@@ -166,9 +174,9 @@ def looks(who):
 def slug(name): return name.lower().replace(' ', '-')
 
 
-def sheet(path):
-    w = 330; S = Image.new('RGB', (6 * w, len(FIGHTERS) * w), (74, 86, 108))
-    for y, (who, f) in enumerate(FIGHTERS.items()):
+def sheet(path, whom):
+    w = 330; S = Image.new('RGB', (6 * w, len(whom) * w), (74, 86, 108))
+    for y, (who, f) in enumerate((w_, FIGHTERS[w_]) for w_ in whom):
         art = Image.open(os.path.join(KIT, 'characters', f['kit'] + '-full.png')).convert('RGBA')
         art = art.crop(art.getbbox()); art.thumbnail((w - 10, w - 10))
         for x, im in enumerate([art] + [apply(t, art) for _, _, t in looks(who)]):
@@ -176,12 +184,13 @@ def sheet(path):
     S.save(path, quality=90)
 
 
-def write():
+def write(whom):
     mp = os.path.join(ROOT, 'data', 'models.json')
     raw = open(mp, encoding='utf-8-sig', newline='').read(); nl = '\r\n' if '\r\n' in raw else '\n'
     d = json.loads(raw)
     out = os.path.join(ROOT, 'models', 'palettes'); os.makedirs(out, exist_ok=True)
-    for who, f in FIGHTERS.items():
+    for who in whom:
+        f = FIGHTERS[who]
         head = Image.open(os.path.join(KIT, 'pick', 'hex-%s.png' % f['kit'])).convert('RGBA')
         full = Image.open(os.path.join(KIT, 'portraits', f['kit'] + '.png')).convert('RGBA').resize((160, 160), Image.LANCZOS)
         full.save(os.path.join(KIT, 'icons', 'stock-%s-original.png' % f['kit']))
@@ -200,5 +209,6 @@ def write():
 
 
 if __name__ == '__main__':
-    if '--sheet' in sys.argv: sheet(sys.argv[sys.argv.index('--sheet') + 1])
-    else: write()
+    who = sys.argv[1:]
+    if '--sheet' in who: sheet(who[who.index('--sheet') + 1], who[who.index('--sheet') + 2:] or list(FIGHTERS))
+    else: write(who or list(FIGHTERS))

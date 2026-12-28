@@ -13,7 +13,7 @@ from anatomy import *
 S2 = (('.l', 'L', np.eye(3)), ('.r', 'R', np.diag([-1., 1, 1])))
 HANDS = [f'{n}{i}{s}' for s in ('.l', '.r') for n in DIGITS for i in (1, 2, 3)] + [f'thumb{i}{s}' for s in ('.l', '.r') for i in (1, 2)]
 FANS = [n + s for s in ('.l', '.r') for n in FAN]
-SCALED = [*FANS, *(n + s for s in ('.l', '.r') for n in ('cuff', 'wrist_down', 'hand', 'one1', 'two1', 'three1', 'bomb')), 'pouch', 'crate', 'neck2']   # bones whose clips keep place and size too
+SCALED = [*FANS, *(n + s for s in ('.l', '.r') for n in ('cuff', 'wrist_down', 'hand', 'one1', 'two1', 'three1', 'bomb')), 'pouch', 'crate', 'neck2', 'stick_a.l', 'stick_a.r', 'goggles', 'tongue1']   # bones whose clips keep place and size too
 LOOSE = [*HANDS, *FANS, 'hand.l', 'hand.r', 'wrist_down.l', 'wrist_down.r']           # (feathers may brush the floor without lifting him off it)
 STRIPS = {n: [f'cloth_{n}.{i:02d}' for i in range(len(pts))] for n, (_, pts) in CLOTH.items()}
 BOOT = [A(x, y, -.080) for x, y in ((-.030, .055), (.010, .060), (-.024, -.020), (.040, -.010))]                      # points of his sole, off the ankle
@@ -28,16 +28,20 @@ def pose():
     for s, _, _ in S2:
         p['wg' + s], p['wa' + s], p['fx' + s], p['q' + s], p['spread' + s], p['grip' + s] = 0.0, HANG_WING.copy(), 0.0, np.zeros(4), 0.0, 0.0
         p['bomb' + s], p['bomb_up' + s], p['fuse' + s], p['flap' + s] = A(0, 0), 0.0, A(0, 0), A(0, 0)
+        p['bh' + s], p['bz' + s], p['th' + s], p['tz' + s] = 0.0, 1.0, 0.0, 1.0
+    p['gog'], p['tg'] = 0.0, 0.0
     return p
 
 
 def key():
     """L/Rwg, L/Rwa: wings (above). fx: feathers bent up by the air (degrees). q: extra curl of each feather finger and the thumb (degrees); sp: fingers spread.
     pouch: swung back, to his left; puff: blown up (1: a fifth bigger). crate: turned on his back; crup: metres off it. fu: a fuse bent back, to his left.
-    tail: up, to his left, fanned out. reach: metres his neck is stretched. still: how much of his rocking his neck takes out before it gets to his head."""
-    k = {'pouch': A(0, 0), 'puff': 0.0, 'crate': A(0, 0, 0), 'crup': 0.0, 'tail': A(0, 0, 0), 'reach': 0.0, 'still': 0.0, 'grip': 0.0}
+    bh / bz: his bomb of that side in that hand (0 on the crate .. 1) and its size (0: gone); th / tz: the same for a stick of dynamite off his vest.
+    gog: goggles pulled down over his eyes. tg: tongue out. tail: up, to his left, fanned out. reach: metres his neck is stretched. fl: 1 in a clip off the floor: the floor is there all the same, now. still: how much of his rocking his neck takes out before it gets to his head."""
+    k = {'pouch': A(0, 0), 'puff': 0.0, 'crate': A(0, 0, 0), 'crup': 0.0, 'tail': A(0, 0, 0), 'reach': 0.0, 'still': 0.0, 'grip': 0.0, 'gog': 0.0, 'tg': 0.0, 'fl': 0.0}
     for _, U, _ in S2:
         k[U + 'wg'], k[U + 'wa'], k[U + 'fx'], k[U + 'q'], k[U + 'sp'], k[U + 'fu'] = 0.0, HANG_WING.copy(), 0.0, np.zeros(4), 0.0, A(0, 0)
+        k[U + 'bh'], k[U + 'bz'], k[U + 'th'], k[U + 'tz'] = 0.0, 1.0, 0.0, 1.0
     return k
 
 
@@ -45,6 +49,8 @@ def place(k, p):
     p['pouch'], p['puff'], p['crate'], p['crate_up'], p['tail'], p['reach'] = k['pouch'].copy(), k['puff'], k['crate'].copy(), k['crup'], k['tail'].copy(), k['reach']
     for s, U, _ in S2:
         p['wg' + s], p['wa' + s], p['fx' + s], p['q' + s], p['spread' + s], p['fuse' + s], p['grip' + s] = k[U + 'wg'], k[U + 'wa'].copy(), k[U + 'fx'], k[U + 'q'].copy(), k[U + 'sp'], k[U + 'fu'].copy(), k['grip']
+        p['bh' + s], p['bz' + s], p['th' + s], p['tz' + s] = (k[U + n] for n in ('bh', 'bz', 'th', 'tz'))
+    p['gog'], p['tg'] = k['gog'], k['tg']
 
 
 def neck(p, child):
@@ -57,9 +63,9 @@ def solve(p, child):
     from poser import eul, rx, ry, rz
     child('pouch', rx(p['pouch'][0]) @ rz(p['pouch'][1]))
     child('pouch_tip', rx(p['pouch'][0] * .7) @ rz(p['pouch'][1] * .6))
-    child('tongue1', np.eye(3))
-    child('tongue2', np.eye(3))
-    child('goggles', np.eye(3))
+    child('tongue1', rx(-14 * p['tg']), A(0, -.95, .30) * .150 * p['tg'])
+    child('tongue2', rx(-26 * p['tg']))
+    child('goggles', rx(46 * p['gog']), A(0, -.047, -.034) * p['gog'])
     child('crate', eul(p['crate']), A(0, .30, .95) * p['crate_up'])
     for s, _, S in S2:
         child('bomb' + s, rx(p['bomb' + s][0]) @ ry(p['bomb' + s][1]), A(0, 0, 1) * p['bomb_up' + s])
@@ -91,6 +97,7 @@ def scale(p):
         w = float(np.clip(p['wg' + s], 0, 1))
         k = 1 + (OPEN_HAND[1] - 1) * w
         out['hand' + s] = (k,) * 3
+        out['bomb' + s], out['stick_a' + s] = (max(.001, p['bz' + s]),) * 3, (max(.001, p['tz' + s]),) * 3
         for n, (_, g) in OPEN.items():
             out[n + '1' + s] = ((1 + (g - 1) * w) / k,) * 3
         out['cuff' + s] = (max(.001, 1 - float(smooth(.15, .60, w))),) * 3
@@ -98,6 +105,27 @@ def scale(p):
         for i, n in enumerate(FAN):                                                   # (from the hand inwards, one after another, as a fan is drawn)
             out[n + s] = (max(.001, float(smooth(.08 + .07 * i, .66 + .08 * i, w))),) * 3
     return out
+
+
+def free(p, D, H):
+    """What he has taken in his hand: a bomb off the crate, which keeps itself upright, or a stick off his vest, held in his fist with the fuse at the thumb."""
+    from poser import PARENT, REST, toward
+    for s, _, S in S2:
+        for n, w, goal, R in (('bomb' + s, p['bh' + s], H['handslot' + s] + D['hand' + s] @ (S @ PALM) * .066, np.eye(3)),
+                              ('stick_a' + s, p['th' + s], H['handslot' + s] + D['hand' + s] @ (S @ FWD) * .046, D['hand' + s] @ frame(S @ FWD, S @ PALM) @ frame(S @ STICK_WAY['a'], S @ PALM).T)):
+            if w <= 0:
+                continue
+            was, at = D[n], H[n]
+            to, on = toward(was, R, w), at + (goal - at) * w
+            if n[0] == 's':                                                           # (its bone starts at the fuse: it is the middle that's held)
+                on = on + to @ (S @ STICK_WAY['a']) * STICK_H * w
+            for c in PARENT:                                                          # (its own fuse goes with it)
+                q = c
+                while q is not None and q != n:
+                    q = PARENT[q]
+                if q == n and c != n:
+                    H[c], D[c] = on + to @ was.T @ (H[c] - at), to @ was.T @ D[c]
+            D[n], H[n] = to, on
 
 
 # --- Hands and wings -------------------------------------------------------------------------------------------------------------------------
@@ -231,6 +259,44 @@ def swing(trail, ks, pit, yaw, up, cp, air):
 
 def hang(ks, ps, loop, air):
     steady(ps, [k['still'] for k in ks], loop)
+    clear(ps, [1 if not air or k['fl'] > .5 else 0 for k in ks], air)
+
+
+def clear(ps, floor, air):
+    """Keeps his feather fingers out of the floor (they lie on it), and in a clip off the floor his toes: hand, wing or foot is lifted as much as it needs, a little before and after too, so nothing jumps."""
+    from poser import eul, solve
+    from rig import SEG
+    n = len(ps)
+    if not any(floor):
+        return
+    tips = {s: [(b, SEG[b][1], SEG[b][0]) for b in (d + '3' + s for d in DIGITS)] for s in ('.l', '.r')}
+    toes = {s: [('toes' + s, TOES[t][1] * A(m[0, 0], 1, 1), SEG['toes' + s][0]) for t in TOES] for s, _, m in S2}
+    look = [f for f in range(n) if floor[f]]
+    for _ in range(4):
+        need = {(w, s): np.zeros(n) for w in ('hand', 'foot') for s in ('.l', '.r')}
+        for f in look:
+            D, H, _, _ = solve(ps[f])
+            for w, q in (('hand', tips), ('foot', toes if air else {})):
+                for s, pts in q.items():
+                    need[w, s][f] = max(0, .004 - min((D[b] @ (t - h) + H[b])[2] for b, t, h in pts))
+        if max(x.max() for x in need.values()) < .003:
+            return
+        for (w, s), x in need.items():
+            if x.max() < .003:
+                continue
+            i = np.arange(n)
+            wide = np.maximum.reduce([np.interp(i + d, i, x) for d in (-1, 0, 1)])
+            g = np.exp(-.5 * ((i[:, None] - i) / 1.6) ** 2)
+            x = np.maximum(x, (g @ wide) / g.sum(1))
+            for f in range(n):
+                p, up = ps[f], eul(ps[f]['turn']).T @ A(0, 0, x[f]) if 'turn' in ps[f] else A(0, 0, x[f])
+                if x[f] < 1e-4:
+                    continue
+                if w == 'foot':
+                    p['ankle' + s] = p['ankle' + s] + up
+                else:
+                    p['hand' + s] = p['hand' + s] + up * (1 - p['wg' + s])
+                    p['wa' + s] = p['wa' + s] + A(130, 0, 190, 0, 0, 0) * up[2] * p['wg' + s]
 
 
 def steady(ps, share, loop):

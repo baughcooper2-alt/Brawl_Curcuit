@@ -135,6 +135,7 @@ def _weights(p, rule):
         W[:, ix('head')], W[:, ix('neck2')], W[:, ix('neck')], W[:, ix('chest')] = h, (1 - h) * n2, (1 - h) * (1 - n2) * (1 - c), (1 - h) * (1 - n2) * c
         bag = sculpt.pouch_field().fn()(p.astype(np.float32))                                      # the skin against the back of the bag goes with it, or it would come through as his beak opens
         k = smooth(.034, .014, bag) * smooth(-.012, -.028, y) * smooth(.104, .084, np.abs(x)) * smooth(-.030, -.058, z - sculpt.ML(y))
+        k *= (h + (1 - h) * n2) ** 2                                                               # ...but only as far down as the neck turns with the head: lower, it was dragged out into a slab when he looked up
         W *= (1 - k)[:, None]
         W[:, ix('pouch')] = k
         return W
@@ -173,11 +174,6 @@ def _weights(p, rule):
     if rule == 'tail':
         names = list(TAIL)
         W[np.arange(len(p)), [ix(names[i]) for i in np.stack([sculpt.along(p, np.array(TAIL[n]))[2] for n in names]).argmin(0)]] = 1
-        return W
-    if rule == 'chest':                                      # the down right under the bag gives way when it swings back
-        k = .85 * smooth(.036, .014, sculpt.pouch_field().fn()(p.astype(np.float32))) * smooth(.545, .575, z)
-        W = trunk(p) * (1 - k)[:, None]
-        W[:, ix('pouch')] = k
         return W
     if rule in ('trunk', 'legs'):
         return globals()[rule](p)

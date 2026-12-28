@@ -213,6 +213,10 @@ namespace BrawlCircuit.View
                         e.model.localScale = Vector3.one * e.r * Mathf.Clamp01((p.age + 2) / 4f);
                         e.model.localRotation = Quaternion.Euler(0, p.uid * 53 + (p.age + alpha) * 6, 0);
                         break;
+                    case "maverick_bomb": // Maverick's: fuse up, swinging a little as it falls, nose over if it was thrown
+                        e.go.transform.localPosition = new Vector3(x, y, -1.5f);
+                        e.model.localRotation = Quaternion.Euler(0, 0, Mathf.Clamp(-vel.x * 26, -70, 70) + Mathf.Sin((p.age + alpha) * 0.35f + p.uid) * 9) * Quaternion.Euler(0, p.uid * 71 + (p.age + alpha) * 5, 0);
+                        break;
                     case "kroakusCrescent": // spinning flat, tipped a little towards the camera, quicker on its way home
                         e.go.transform.localPosition = new Vector3(x, y, -1.5f);
                         e.model.localRotation = Quaternion.Euler(-32, 14 * p.facing, 0) * Quaternion.Euler(0, 0, -(p.age + alpha) * (p.turnAt > 0 ? 40f : 32f) * p.facing);
@@ -558,6 +562,7 @@ namespace BrawlCircuit.View
                 else if (e.visual.StartsWith("cairn_")) effects.CrystalBreak(pos.x, pos.y, e.r);
                 else if (e.visual == "briggs_cart") effects.Wreck(pos.x, pos.y + 5, 1);
                 else if (e.visual == "briggs_tnt" || e.visual == "briggs_bigcart") { } // (up they go: the blast is its own)
+                else if (e.visual == "maverick_bomb") { } // (the same)
                 else if (e.visual == "wrcola" || e.visual == "wrgeyser") { } // the geyser takes over / it's spent
                 else if (e.visual != "none" && e.visual != AnchorVisual && e.visual != "slowsign" && e.visual != "eve" && e.visual != "mo") effects.Burst(pos.x, pos.y, e.color, Mathf.Max(4, e.r * 1.4f));
                 Destroy(e);
@@ -716,6 +721,13 @@ namespace BrawlCircuit.View
                     e.model = w.transform;
                 }
                 else e.model = Mats.Primitive(PrimitiveType.Sphere, e.go.transform, e.core).transform;
+                return e;
+            }
+            if (e.visual == "maverick_bomb") // one off Maverick's crate, the size it is there (tools/fighters/maverick/props.py)
+            {
+                e.model = ModelLibrary.Get("assets/models/props/maverick_bomb.glb")?.Instantiate(e.go.transform)?.transform;
+                if (e.model == null) e.model = Mats.Primitive(PrimitiveType.Sphere, e.go.transform, Mats.Toon(e.color)).transform;
+                e.model.localScale = Vector3.one * (p.id == "carpetBomb" ? 27 : 23); // (a little bigger, to be seen falling)
                 return e;
             }
             if (e.visual.StartsWith("cairn_")) // Cairn's crystal: one long one and smaller ones grown out of its side

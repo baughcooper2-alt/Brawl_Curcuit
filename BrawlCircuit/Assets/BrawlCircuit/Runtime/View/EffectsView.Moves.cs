@@ -312,8 +312,8 @@ namespace BrawlCircuit.View
                 if (DarwinPsyFx && inMove && f.charId == "darwin" && f.move == "burst" && f.stateFrame <= 34)
                     KeepLoop("dome:" + f.port, "psy-dome", x, y - 0.5f, h * 1.8f, Color.white, false, -3.4f);
                 // a move's armour on (Koko's Hydraulic Haymaker): the metal sheen across him
-                // (and the pack's clang once as it switches on)
-                if (inMove && m.armorFrom.HasValue && m.armorTo.HasValue && f.stateFrame >= m.armorFrom.Value && f.stateFrame <= m.armorTo.Value)
+                // (and the pack's clang once as it switches on; Cairn's is only his shell)
+                if (inMove && def.cairn == null && m.armorFrom.HasValue && m.armorTo.HasValue && f.stateFrame >= m.armorFrom.Value && f.stateFrame <= m.armorTo.Value)
                 {
                     if (armorShown.Add(f.port)) Sheet("armor-up", x, y + h * 0.5f, h * 1.4f, Color.white, true, 0, false, 1.2f, -3.66f);
                     KeepLoop("armor:" + f.port, "armor-shine", x, y + h * 0.5f, h * 1.1f, Color.white, f.facing < 0, -3.8f);

@@ -36,6 +36,7 @@ namespace BrawlCircuit.View
                 case "finn": return new FaceKind { jaw = 30, lidU = 140, lidD = 48, look = 10, cocky = 0.4f, fierce = 0, sour = 2, pinch = 0.3f, worry = 1.4f };
                 case "jackpot": return new FaceKind { jaw = 24, lidU = 62, lidD = 30, look = 12, cocky = 0.9f, fierce = 0.3f, sour = 1.8f, pinch = 0.4f, worry = 1.2f };
                 case "cairn": return new FaceKind { jaw = 26, lidU = 62, lidD = 28, look = 10, cocky = 0, fierce = 0, sour = 1.2f, worry = 0.8f }; // (his sculpted scowl is his calm face)
+                case "maverick": return new FaceKind { jaw = 24, lidU = 72, lidD = 17, look = 13, cocky = 0.5f, fierce = 0.4f, sour = 1 }; // (his faces are a table: FighterView.Maverick.cs)
                 default: return new FaceKind { jaw = 22, lidU = 62, lidD = 28, look = 12, cocky = 0.3f, fierce = 0.3f, sour = 1 };
             }
         }
@@ -109,6 +110,8 @@ namespace BrawlCircuit.View
 
             System.Array.Clear(faceTo, 0, FaceParts);
             float speed = Express(f, time);
+            if (def.maverick != null) speed = MaverickFace(speed); // (his own, clip by clip: FighterView.Maverick.cs)
+            if (LookingAbout) speed = SceneFace(); // (a cutscene has them looking for something: FighterView.SceneLook.cs)
             if (ouch > 0) { System.Array.Clear(faceTo, 0, FaceParts); Wince(Mathf.Min(1, ouch)); F(Jaw, 0.9f * Mathf.Min(1, ouch)); ouch -= 0.018f * Mathf.Max(0.3f, dtFrames); speed = 0.75f; }
             if (def.finn != null) speed = Mouthful(f, time, speed);
             if (def.cairn != null) faceTo[Smile] = 0; // (Cairn has nothing to smile about)
@@ -348,6 +351,8 @@ namespace BrawlCircuit.View
         // Where the eyes turn (degrees right and up, as the face sees it): their nearest rival; rolling when dazed.
         Vector2 Gaze(Fighter f)
         {
+            if (LookingAbout) return SceneGaze();
+            if (def.maverick != null && mavGaze != Vector2.zero) return mavGaze;
             if (f.state == FState.DIZZY && !f.loveStun)
                 return PostFxCalm ? Vector2.zero : new Vector2(Mathf.Cos(faceClock * 0.13f), Mathf.Sin(faceClock * 0.13f)) * 10;
             if (faceNow[LidL] > 0.8f || (f.state == FState.HITSTUN && f.hitlag > 0)) return gaze;

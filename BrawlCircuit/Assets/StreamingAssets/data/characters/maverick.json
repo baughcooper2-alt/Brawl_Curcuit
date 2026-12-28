@@ -1,0 +1,3313 @@
+{
+  "id": "maverick",
+  "name": "Maverick",
+  "description": "A pelican with a crate of bombs, a very good opinion of himself and nowhere to put either. Stays above you until he runs out of things to drop.",
+  "weight": 90,
+  "walkSpeed": 0.62,
+  "walkAccel": 0.08,
+  "initialDash": 1.62,
+  "dashFrames": 12,
+  "runSpeed": 1.42,
+  "runAccel": 0.09,
+  "traction": 0.1,
+  "airSpeed": 1.22,
+  "airAccelBase": 0.012,
+  "airAccelAdd": 0.062,
+  "airFriction": 0.01,
+  "gravity": 0.092,
+  "maxFall": 1.5,
+  "fastFall": 2.45,
+  "fullHop": 2.24,
+  "shortHop": 1.42,
+  "doubleJump": 2.14,
+  "doubleJumps": 2,
+  "jumpHSpeed": 0.9,
+  "jumpMomentum": 0.8,
+  "height": 20.0,
+  "ecb": {
+    "w": 6.6,
+    "h": 17.0
+  },
+  "hurtboxes": [
+    {
+      "x1": 0,
+      "y1": 3.0,
+      "x2": 0,
+      "y2": 4.0,
+      "r": 3.2
+    },
+    {
+      "x1": -0.6,
+      "y1": 8.6,
+      "x2": 0.2,
+      "y2": 10.4,
+      "r": 4.6
+    },
+    {
+      "x1": 1.2,
+      "y1": 15.4,
+      "x2": 2.2,
+      "y2": 15.8,
+      "r": 3.4
+    }
+  ],
+  "ledgeHang": {
+    "x": 6.6,
+    "y": 17.6
+  },
+  "shieldY": 9.6,
+  "shieldR": 12.0,
+  "crawlSpeed": 0,
+  "model": {
+    "profile": "maverick",
+    "color": 8014380,
+    "accent": 16753178,
+    "scale": 1
+  },
+  "ground": {
+    "brake": 2.2,
+    "dashRise": 2,
+    "runTurn": 6
+  },
+  "maverick": {
+    "rack": {
+      "bombs": 4,
+      "reload": 45,
+      "shot": "bomb",
+      "move": "nspecialAir"
+    },
+    "alt": {
+      "per": 4.0,
+      "most": 8
+    },
+    "glide": {
+      "frames": 90,
+      "fall": 0.32
+    },
+    "swoop": {
+      "move": "sspecialAir",
+      "x": 3.0,
+      "y": 5.0,
+      "from": 8,
+      "to": 26
+    },
+    "carpet": {
+      "move": "super2",
+      "count": 8,
+      "every": 8,
+      "pair": 3,
+      "up": 14,
+      "drop": 62,
+      "to": 130,
+      "down": 140,
+      "landed": 170,
+      "rise": 6.4,
+      "high": 0.74,
+      "from": 50
+    }
+  },
+  "gearMoves": {
+    "nspecial": [
+      [
+        "dry+air",
+        "bombDryAir"
+      ],
+      [
+        "dry",
+        "bombDry"
+      ],
+      [
+        "air",
+        "nspecialAir"
+      ]
+    ],
+    "sspecial": [
+      [
+        "air",
+        "sspecialAir"
+      ]
+    ],
+    "dspecial": [
+      [
+        "air",
+        "dspecialAir"
+      ]
+    ]
+  },
+  "breaker": {
+    "name": "WARHEAD",
+    "move": "breaker",
+    "reach": 44,
+    "scene": "maverick_warhead",
+    "sceneFrames": 1000,
+    "pose": {
+      "move": "tauntSide",
+      "from": 84,
+      "to": 112
+    }
+  },
+  "supers": {
+    "super2": "super2",
+    "names": [
+      "",
+      "CARPET ROLLOUT",
+      "WARHEAD"
+    ]
+  },
+  "projectiles": {
+    "bomb": {
+      "speed": 0,
+      "vy": -1.2,
+      "life": 240,
+      "gravity": 0.13,
+      "burst": "bombBurst",
+      "drift": 1.0,
+      "hitbox": {
+        "id": 0,
+        "start": 0,
+        "end": 0,
+        "x": 0,
+        "y": 0,
+        "r": 3.0,
+        "dmg": 7,
+        "angle": 66,
+        "bkb": 46,
+        "kbg": 56,
+        "fkb": 0,
+        "hitlag": 1.0,
+        "sdi": 1,
+        "shieldDmg": 0,
+        "group": 0,
+        "rehit": 0,
+        "type": "hit"
+      },
+      "sits": true,
+      "landBurst": true,
+      "round": true,
+      "detonates": true,
+      "r": 2.4,
+      "visual": "maverick_bomb",
+      "color": 14693422
+    },
+    "bombLob": {
+      "speed": 0.95,
+      "vy": 1.0,
+      "life": 240,
+      "gravity": 0.12,
+      "burst": "bombBurst",
+      "hitbox": {
+        "id": 0,
+        "start": 0,
+        "end": 0,
+        "x": 0,
+        "y": 0,
+        "r": 3.0,
+        "dmg": 9,
+        "angle": 58,
+        "bkb": 50,
+        "kbg": 60,
+        "fkb": 0,
+        "hitlag": 1.0,
+        "sdi": 1,
+        "shieldDmg": 0,
+        "group": 0,
+        "rehit": 0,
+        "type": "hit"
+      },
+      "sits": true,
+      "landBurst": true,
+      "round": true,
+      "detonates": true,
+      "r": 2.4,
+      "visual": "maverick_bomb",
+      "color": 14693422
+    },
+    "bombBurst": {
+      "life": 5,
+      "r": 7.0,
+      "explode": 7.0,
+      "hitbox": {
+        "id": 0,
+        "start": 0,
+        "end": 0,
+        "x": 0,
+        "y": 0,
+        "r": 7.0,
+        "dmg": 7,
+        "angle": 70,
+        "bkb": 46,
+        "kbg": 56,
+        "fkb": 0,
+        "hitlag": 1.1,
+        "sdi": 1,
+        "shieldDmg": 0,
+        "group": 0,
+        "rehit": 0,
+        "type": "hit"
+      },
+      "speed": 0,
+      "gravity": 0,
+      "visual": "none",
+      "color": 16756768,
+      "pierce": true,
+      "reflect": false
+    },
+    "diveBurst": {
+      "life": 4,
+      "r": 8.0,
+      "explode": 8.0,
+      "hitbox": {
+        "id": 0,
+        "start": 0,
+        "end": 0,
+        "x": 0,
+        "y": 0,
+        "r": 8.0,
+        "dmg": 6,
+        "angle": 70,
+        "bkb": 56,
+        "kbg": 60,
+        "fkb": 0,
+        "hitlag": 1.3,
+        "sdi": 1,
+        "shieldDmg": 0,
+        "group": 0,
+        "rehit": 0,
+        "type": "hit"
+      },
+      "speed": 0,
+      "gravity": 0,
+      "visual": "none",
+      "color": 16756768,
+      "pierce": true,
+      "reflect": false
+    },
+    "carpetBomb": {
+      "speed": 0,
+      "vy": -3.4,
+      "life": 240,
+      "gravity": 0.1,
+      "burst": "carpetBurst",
+      "reflect": false,
+      "hitbox": {
+        "id": 0,
+        "start": 0,
+        "end": 0,
+        "x": 0,
+        "y": 0,
+        "r": 2.6,
+        "dmg": 11.5,
+        "angle": 74,
+        "bkb": 54,
+        "kbg": 62,
+        "fkb": 0,
+        "hitlag": 1.0,
+        "sdi": 1,
+        "shieldDmg": 0,
+        "group": 0,
+        "rehit": 0,
+        "type": "hit"
+      },
+      "sits": true,
+      "landBurst": true,
+      "round": true,
+      "detonates": false,
+      "r": 3.0,
+      "visual": "maverick_bomb",
+      "color": 14693422
+    },
+    "carpetBurst": {
+      "life": 5,
+      "r": 4.0,
+      "explode": 8.0,
+      "hitbox": {
+        "id": 0,
+        "start": 0,
+        "end": 0,
+        "x": 0,
+        "y": 0,
+        "r": 4.0,
+        "dmg": 11.5,
+        "angle": 74,
+        "bkb": 54,
+        "kbg": 62,
+        "fkb": 0,
+        "hitlag": 1.3,
+        "sdi": 1,
+        "shieldDmg": 0,
+        "group": 0,
+        "rehit": 0,
+        "type": "hit"
+      },
+      "speed": 0,
+      "gravity": 0,
+      "visual": "none",
+      "color": 16756768,
+      "pierce": true,
+      "reflect": false
+    },
+    "warheadBurst": {
+      "life": 6,
+      "r": 40.0,
+      "explode": 30.0,
+      "hitbox": {
+        "id": 0,
+        "start": 0,
+        "end": 0,
+        "x": 0,
+        "y": 0,
+        "r": 40.0,
+        "dmg": 24,
+        "angle": 70,
+        "bkb": 70,
+        "kbg": 86,
+        "fkb": 0,
+        "hitlag": 1.6,
+        "sdi": 1,
+        "shieldDmg": 0,
+        "group": 0,
+        "rehit": 0,
+        "type": "hit"
+      },
+      "speed": 0,
+      "gravity": 0,
+      "visual": "none",
+      "color": 16756768,
+      "pierce": true,
+      "reflect": false
+    }
+  },
+  "moves": {
+    "jab1": {
+      "kind": "ground",
+      "total": 18,
+      "next": "jab2",
+      "window": [
+        6,
+        17
+      ],
+      "events": [
+        {
+          "f": 2,
+          "t": "sfx",
+          "id": "maverick/peck"
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 4,
+          "end": 5,
+          "x": 12.6,
+          "y": 13.0,
+          "r": 3.6,
+          "dmg": 2,
+          "angle": 361,
+          "bkb": 12,
+          "kbg": 14,
+          "fkb": 0,
+          "hitlag": 0.8,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 1,
+          "start": 4,
+          "end": 5,
+          "x": 7.0,
+          "y": 13.4,
+          "r": 3.8,
+          "dmg": 2,
+          "angle": 361,
+          "bkb": 12,
+          "kbg": 14,
+          "fkb": 0,
+          "hitlag": 0.8,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ],
+      "anim": "jab1"
+    },
+    "jab2": {
+      "kind": "ground",
+      "total": 20,
+      "next": "rapidJab",
+      "nextHold": "rapidJab",
+      "window": [
+        6,
+        19
+      ],
+      "events": [
+        {
+          "f": 2,
+          "t": "sfx",
+          "id": "maverick/peck"
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 4,
+          "end": 5,
+          "x": 12.8,
+          "y": 11.0,
+          "r": 3.6,
+          "dmg": 2,
+          "angle": 361,
+          "bkb": 12,
+          "kbg": 14,
+          "fkb": 0,
+          "hitlag": 0.8,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 1,
+          "start": 4,
+          "end": 5,
+          "x": 7.0,
+          "y": 12.4,
+          "r": 3.8,
+          "dmg": 2,
+          "angle": 361,
+          "bkb": 12,
+          "kbg": 14,
+          "fkb": 0,
+          "hitlag": 0.8,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ],
+      "anim": "jab2"
+    },
+    "rapidJab": {
+      "kind": "ground",
+      "total": 46,
+      "holdLoop": {
+        "from": 1,
+        "to": 12,
+        "max": 90
+      },
+      "animThen": {
+        "anim": "rapidJabFinisher",
+        "from": 13
+      },
+      "events": [
+        {
+          "f": 2,
+          "t": "sfx",
+          "id": "maverick/peck"
+        },
+        {
+          "f": 5,
+          "t": "sfx",
+          "id": "maverick/peck"
+        },
+        {
+          "f": 8,
+          "t": "sfx",
+          "id": "maverick/peck"
+        },
+        {
+          "f": 11,
+          "t": "sfx",
+          "id": "maverick/peck"
+        },
+        {
+          "f": 19,
+          "t": "sfx",
+          "id": "maverick/flap"
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 3,
+          "end": 4,
+          "x": 12.8,
+          "y": 12.6,
+          "r": 4.2,
+          "dmg": 0.6,
+          "angle": 361,
+          "bkb": 6,
+          "kbg": 8,
+          "fkb": 0,
+          "hitlag": 0.35,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 1,
+          "start": 3,
+          "end": 4,
+          "x": 7.0,
+          "y": 12.6,
+          "r": 4.2,
+          "dmg": 0.6,
+          "angle": 361,
+          "bkb": 6,
+          "kbg": 8,
+          "fkb": 0,
+          "hitlag": 0.35,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 2,
+          "start": 6,
+          "end": 7,
+          "x": 12.8,
+          "y": 10.8,
+          "r": 4.2,
+          "dmg": 0.6,
+          "angle": 361,
+          "bkb": 6,
+          "kbg": 8,
+          "fkb": 0,
+          "hitlag": 0.35,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 1,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 3,
+          "start": 6,
+          "end": 7,
+          "x": 7.0,
+          "y": 10.8,
+          "r": 4.2,
+          "dmg": 0.6,
+          "angle": 361,
+          "bkb": 6,
+          "kbg": 8,
+          "fkb": 0,
+          "hitlag": 0.35,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 1,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 4,
+          "start": 9,
+          "end": 10,
+          "x": 12.8,
+          "y": 13.4,
+          "r": 4.2,
+          "dmg": 0.6,
+          "angle": 361,
+          "bkb": 6,
+          "kbg": 8,
+          "fkb": 0,
+          "hitlag": 0.35,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 2,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 5,
+          "start": 9,
+          "end": 10,
+          "x": 7.0,
+          "y": 13.4,
+          "r": 4.2,
+          "dmg": 0.6,
+          "angle": 361,
+          "bkb": 6,
+          "kbg": 8,
+          "fkb": 0,
+          "hitlag": 0.35,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 2,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 6,
+          "start": 12,
+          "end": 13,
+          "x": 12.8,
+          "y": 11.6,
+          "r": 4.2,
+          "dmg": 0.6,
+          "angle": 361,
+          "bkb": 6,
+          "kbg": 8,
+          "fkb": 0,
+          "hitlag": 0.35,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 3,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 7,
+          "start": 12,
+          "end": 13,
+          "x": 7.0,
+          "y": 11.6,
+          "r": 4.2,
+          "dmg": 0.6,
+          "angle": 361,
+          "bkb": 6,
+          "kbg": 8,
+          "fkb": 0,
+          "hitlag": 0.35,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 3,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 8,
+          "start": 22,
+          "end": 24,
+          "x": 12.0,
+          "y": 10.0,
+          "r": 6.0,
+          "dmg": 4,
+          "angle": 42,
+          "bkb": 78,
+          "kbg": 60,
+          "fkb": 0,
+          "hitlag": 1.2,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 4,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 9,
+          "start": 22,
+          "end": 24,
+          "x": 5.0,
+          "y": 10.0,
+          "r": 6.0,
+          "dmg": 4,
+          "angle": 42,
+          "bkb": 78,
+          "kbg": 60,
+          "fkb": 0,
+          "hitlag": 1.2,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 4,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ],
+      "anim": "rapidJab"
+    },
+    "dashAttack": {
+      "kind": "ground",
+      "total": 40,
+      "slide": true,
+      "traction": 0.04,
+      "jumpFrom": 22,
+      "events": [
+        {
+          "f": 4,
+          "t": "sfx",
+          "id": "maverick/flap"
+        },
+        {
+          "f": 7,
+          "t": "vel",
+          "x": 2.2
+        },
+        {
+          "f": 8,
+          "t": "sfx",
+          "id": "maverick/skim"
+        },
+        {
+          "f": 17,
+          "t": "vel",
+          "x": 1.7,
+          "y": 1.55
+        },
+        {
+          "f": 17,
+          "t": "sfx",
+          "id": "maverick/flap"
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 8,
+          "end": 12,
+          "x": 12.0,
+          "y": 6.0,
+          "r": 4.8,
+          "dmg": 8,
+          "angle": 58,
+          "bkb": 58,
+          "kbg": 70,
+          "fkb": 0,
+          "hitlag": 1.2,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 1,
+          "start": 8,
+          "end": 12,
+          "x": 3.0,
+          "y": 5.6,
+          "r": 5.6,
+          "dmg": 8,
+          "angle": 58,
+          "bkb": 58,
+          "kbg": 70,
+          "fkb": 0,
+          "hitlag": 1.2,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 2,
+          "start": 13,
+          "end": 20,
+          "x": 9.0,
+          "y": 8.0,
+          "r": 5.4,
+          "dmg": 5,
+          "angle": 70,
+          "bkb": 52,
+          "kbg": 50,
+          "fkb": 0,
+          "hitlag": 1.0,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ],
+      "anim": "dashAttack"
+    },
+    "ftilt": {
+      "kind": "ground",
+      "total": 30,
+      "events": [
+        {
+          "f": 6,
+          "t": "sfx",
+          "id": "maverick/swing"
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 8,
+          "end": 10,
+          "x": 13.6,
+          "y": 12.0,
+          "r": 4.4,
+          "dmg": 7,
+          "angle": 361,
+          "bkb": 32,
+          "kbg": 84,
+          "fkb": 0,
+          "hitlag": 1.2,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 1,
+          "start": 8,
+          "end": 10,
+          "x": 7.4,
+          "y": 12.6,
+          "r": 4.4,
+          "dmg": 6,
+          "angle": 361,
+          "bkb": 30,
+          "kbg": 80,
+          "fkb": 0,
+          "hitlag": 1.0,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ],
+      "anim": "ftilt"
+    },
+    "utilt": {
+      "kind": "ground",
+      "total": 34,
+      "events": [
+        {
+          "f": 3,
+          "t": "sfx",
+          "id": "maverick/gape"
+        },
+        {
+          "f": 9,
+          "t": "sfx",
+          "id": "maverick/clack"
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 9,
+          "end": 11,
+          "x": 1.6,
+          "y": 24.0,
+          "r": 5.0,
+          "dmg": 8,
+          "angle": 88,
+          "bkb": 40,
+          "kbg": 86,
+          "fkb": 0,
+          "hitlag": 1.3,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 1,
+          "start": 9,
+          "end": 11,
+          "x": 1.2,
+          "y": 17.0,
+          "r": 4.6,
+          "dmg": 7,
+          "angle": 88,
+          "bkb": 40,
+          "kbg": 82,
+          "fkb": 0,
+          "hitlag": 1.0,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ],
+      "anim": "utilt"
+    },
+    "dtilt": {
+      "kind": "ground",
+      "total": 26,
+      "crouch": true,
+      "events": [
+        {
+          "f": 7,
+          "t": "sfx",
+          "id": "maverick/slap"
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 7,
+          "end": 9,
+          "x": 10.0,
+          "y": 2.6,
+          "r": 4.2,
+          "dmg": 5,
+          "angle": 82,
+          "bkb": 46,
+          "kbg": 38,
+          "fkb": 0,
+          "hitlag": 1.0,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 1,
+          "start": 7,
+          "end": 9,
+          "x": 5.0,
+          "y": 2.8,
+          "r": 4.0,
+          "dmg": 5,
+          "angle": 82,
+          "bkb": 46,
+          "kbg": 38,
+          "fkb": 0,
+          "hitlag": 1.0,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ],
+      "anim": "dtilt"
+    },
+    "fsmash": {
+      "kind": "ground",
+      "total": 56,
+      "charge": {
+        "frame": 12,
+        "max": 60,
+        "dmg": 0.375
+      },
+      "slide": true,
+      "traction": 0.09,
+      "events": [
+        {
+          "f": 3,
+          "t": "sfx",
+          "id": "maverick/fuse"
+        },
+        {
+          "f": 19,
+          "t": "fx",
+          "id": "mavBlast",
+          "x": 13.6,
+          "y": 10.0,
+          "v": 1.2
+        },
+        {
+          "f": 19,
+          "t": "sfx",
+          "id": "maverick/boom"
+        },
+        {
+          "f": 19,
+          "t": "vel",
+          "x": -2.1
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 19,
+          "end": 21,
+          "x": 13.6,
+          "y": 10.0,
+          "r": 7.4,
+          "dmg": 16,
+          "angle": 361,
+          "bkb": 38,
+          "kbg": 96,
+          "fkb": 0,
+          "hitlag": 1.6,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ],
+      "anim": "fsmash"
+    },
+    "usmash": {
+      "kind": "ground",
+      "total": 60,
+      "charge": {
+        "frame": 9,
+        "max": 60
+      },
+      "events": [
+        {
+          "f": 4,
+          "t": "sfx",
+          "id": "maverick/fuse"
+        },
+        {
+          "f": 16,
+          "t": "fx",
+          "id": "mavFlak",
+          "x": -2.0,
+          "y": 19.0,
+          "v": 0.5
+        },
+        {
+          "f": 16,
+          "t": "sfx",
+          "id": "maverick/flak"
+        },
+        {
+          "f": 20,
+          "t": "fx",
+          "id": "mavFlak",
+          "x": -2.0,
+          "y": 21.6,
+          "v": 0.6
+        },
+        {
+          "f": 20,
+          "t": "sfx",
+          "id": "maverick/flak"
+        },
+        {
+          "f": 24,
+          "t": "fx",
+          "id": "mavFlak",
+          "x": -2.0,
+          "y": 24.2,
+          "v": 0.7
+        },
+        {
+          "f": 24,
+          "t": "sfx",
+          "id": "maverick/flak"
+        },
+        {
+          "f": 29,
+          "t": "fx",
+          "id": "mavFlak",
+          "x": -2.0,
+          "y": 27.0,
+          "v": 1.1
+        },
+        {
+          "f": 29,
+          "t": "sfx",
+          "id": "maverick/boom"
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 16,
+          "end": 17,
+          "x": -2.0,
+          "y": 19.0,
+          "r": 4.6,
+          "dmg": 3,
+          "angle": 90,
+          "bkb": 0,
+          "kbg": 0,
+          "fkb": 30,
+          "hitlag": 0.5,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 1,
+          "start": 20,
+          "end": 21,
+          "x": -2.0,
+          "y": 21.6,
+          "r": 5.5,
+          "dmg": 3,
+          "angle": 90,
+          "bkb": 0,
+          "kbg": 0,
+          "fkb": 30,
+          "hitlag": 0.5,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 1,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 2,
+          "start": 24,
+          "end": 25,
+          "x": -2.0,
+          "y": 24.2,
+          "r": 6.3999999999999995,
+          "dmg": 3,
+          "angle": 90,
+          "bkb": 0,
+          "kbg": 0,
+          "fkb": 30,
+          "hitlag": 0.5,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 2,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 3,
+          "start": 29,
+          "end": 31,
+          "x": -2.0,
+          "y": 27.0,
+          "r": 8.6,
+          "dmg": 7,
+          "angle": 90,
+          "bkb": 46,
+          "kbg": 108,
+          "fkb": 0,
+          "hitlag": 1.5,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 3,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ],
+      "anim": "usmash"
+    },
+    "dsmash": {
+      "kind": "ground",
+      "total": 52,
+      "charge": {
+        "frame": 6,
+        "max": 60
+      },
+      "events": [
+        {
+          "f": 8,
+          "t": "sfx",
+          "id": "maverick/flap"
+        },
+        {
+          "f": 11,
+          "t": "fx",
+          "id": "mavGust",
+          "x": 12,
+          "y": 0.4,
+          "v": 1.0
+        },
+        {
+          "f": 11,
+          "t": "fx",
+          "id": "mavGust",
+          "x": -12,
+          "y": 0.4,
+          "v": 1.0
+        },
+        {
+          "f": 11,
+          "t": "sfx",
+          "id": "maverick/slam"
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 11,
+          "end": 13,
+          "x": 12.6,
+          "y": 3.6,
+          "r": 5.8,
+          "dmg": 11,
+          "angle": 35,
+          "bkb": 46,
+          "kbg": 88,
+          "fkb": 0,
+          "hitlag": 1.4,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 1,
+          "start": 11,
+          "end": 13,
+          "x": -12.6,
+          "y": 3.6,
+          "r": 5.8,
+          "dmg": 11,
+          "angle": 145,
+          "bkb": 46,
+          "kbg": 88,
+          "fkb": 0,
+          "hitlag": 1.4,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 2,
+          "start": 11,
+          "end": 13,
+          "x": 0,
+          "y": 4.4,
+          "r": 6.4,
+          "dmg": 11,
+          "angle": 45,
+          "bkb": 46,
+          "kbg": 88,
+          "fkb": 0,
+          "hitlag": 1.4,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ],
+      "anim": "dsmash"
+    },
+    "nair": {
+      "kind": "air",
+      "total": 42,
+      "landingLag": 9,
+      "autoCancel": [
+        1,
+        30
+      ],
+      "events": [
+        {
+          "f": 4,
+          "t": "sfx",
+          "id": "maverick/spin"
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 6,
+          "end": 9,
+          "x": 0,
+          "y": 10.0,
+          "r": 9.8,
+          "dmg": 8,
+          "angle": 361,
+          "bkb": 34,
+          "kbg": 80,
+          "fkb": 0,
+          "hitlag": 1.0,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 1,
+          "start": 10,
+          "end": 22,
+          "x": 0,
+          "y": 10.0,
+          "r": 9.0,
+          "dmg": 5,
+          "angle": 361,
+          "bkb": 26,
+          "kbg": 60,
+          "fkb": 0,
+          "hitlag": 1.0,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ],
+      "anim": "nair"
+    },
+    "fair": {
+      "kind": "air",
+      "total": 42,
+      "landingLag": 12,
+      "autoCancel": [
+        1,
+        34
+      ],
+      "events": [
+        {
+          "f": 8,
+          "t": "sfx",
+          "id": "maverick/swing"
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 10,
+          "end": 13,
+          "x": 13.0,
+          "y": 9.6,
+          "r": 4.8,
+          "dmg": 10,
+          "angle": 361,
+          "bkb": 32,
+          "kbg": 90,
+          "fkb": 0,
+          "hitlag": 1.2,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 1,
+          "start": 10,
+          "end": 13,
+          "x": 6.6,
+          "y": 10.0,
+          "r": 4.8,
+          "dmg": 9,
+          "angle": 361,
+          "bkb": 30,
+          "kbg": 86,
+          "fkb": 0,
+          "hitlag": 1.0,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ],
+      "anim": "fair"
+    },
+    "bair": {
+      "kind": "air",
+      "total": 48,
+      "landingLag": 14,
+      "autoCancel": [
+        1,
+        36
+      ],
+      "events": [
+        {
+          "f": 8,
+          "t": "sfx",
+          "id": "maverick/flap"
+        },
+        {
+          "f": 11,
+          "t": "sfx",
+          "id": "maverick/clap"
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 11,
+          "end": 13,
+          "x": -10.4,
+          "y": 11.0,
+          "r": 5.4,
+          "dmg": 13,
+          "angle": 140,
+          "bkb": 34,
+          "kbg": 98,
+          "fkb": 0,
+          "hitlag": 1.5,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 1,
+          "start": 11,
+          "end": 13,
+          "x": -4.6,
+          "y": 11.0,
+          "r": 5.0,
+          "dmg": 12,
+          "angle": 140,
+          "bkb": 32,
+          "kbg": 94,
+          "fkb": 0,
+          "hitlag": 1.4,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ],
+      "anim": "bair"
+    },
+    "uair": {
+      "kind": "air",
+      "total": 44,
+      "landingLag": 13,
+      "autoCancel": [
+        1,
+        36
+      ],
+      "events": [
+        {
+          "f": 8,
+          "t": "sfx",
+          "id": "maverick/flap"
+        },
+        {
+          "f": 11,
+          "t": "sfx",
+          "id": "maverick/clap"
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 11,
+          "end": 13,
+          "x": 3.0,
+          "y": 20.0,
+          "r": 5.6,
+          "dmg": 9,
+          "angle": 86,
+          "bkb": 38,
+          "kbg": 88,
+          "fkb": 0,
+          "hitlag": 1.3,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 1,
+          "start": 11,
+          "end": 13,
+          "x": -3.4,
+          "y": 20.0,
+          "r": 5.6,
+          "dmg": 9,
+          "angle": 94,
+          "bkb": 38,
+          "kbg": 88,
+          "fkb": 0,
+          "hitlag": 1.3,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ],
+      "anim": "uair"
+    },
+    "dair": {
+      "kind": "air",
+      "total": 58,
+      "landMove": "dairLand",
+      "landingLag": 22,
+      "airDrift": 0.5,
+      "events": [
+        {
+          "f": 1,
+          "t": "velMul",
+          "x": 0.6,
+          "y": 0.2
+        },
+        {
+          "f": 1,
+          "t": "gravity",
+          "v": 0.35
+        },
+        {
+          "f": 13,
+          "t": "gravity",
+          "v": 1
+        },
+        {
+          "f": 13,
+          "t": "vel",
+          "x": 0,
+          "y": -3.0
+        },
+        {
+          "f": 13,
+          "t": "sfx",
+          "id": "maverick/dive"
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 15,
+          "end": 24,
+          "x": 0,
+          "y": 0.4,
+          "r": 6.0,
+          "dmg": 10,
+          "angle": 275,
+          "bkb": 24,
+          "kbg": 86,
+          "fkb": 0,
+          "hitlag": 1.4,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit",
+          "alt": 1.0
+        }
+      ],
+      "anim": "dair"
+    },
+    "dairLand": {
+      "kind": "special",
+      "total": 26,
+      "animAt": 1,
+      "landKeep": true,
+      "events": [
+        {
+          "f": 1,
+          "t": "fx",
+          "id": "mavDust",
+          "x": 0,
+          "y": 0.4,
+          "v": 1.0
+        },
+        {
+          "f": 1,
+          "t": "sfx",
+          "id": "maverick/slap"
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 1,
+          "end": 2,
+          "x": 0,
+          "y": 2.6,
+          "r": 8.4,
+          "dmg": 4,
+          "angle": 80,
+          "bkb": 48,
+          "kbg": 36,
+          "fkb": 0,
+          "hitlag": 1.0,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ],
+      "anim": "dairLand"
+    },
+    "grab": {
+      "kind": "grab",
+      "total": 34,
+      "events": [
+        {
+          "f": 5,
+          "t": "sfx",
+          "id": "maverick/flap"
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 8,
+          "end": 10,
+          "x": 9.4,
+          "y": 8.6,
+          "r": 4.4,
+          "dmg": 0,
+          "angle": 0,
+          "bkb": 0,
+          "kbg": 0,
+          "fkb": 0,
+          "hitlag": 1.0,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "grab"
+        },
+        {
+          "id": 1,
+          "start": 8,
+          "end": 10,
+          "x": 4.6,
+          "y": 8.6,
+          "r": 4.0,
+          "dmg": 0,
+          "angle": 0,
+          "bkb": 0,
+          "kbg": 0,
+          "fkb": 0,
+          "hitlag": 1.0,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "grab"
+        }
+      ],
+      "anim": "grab"
+    },
+    "dashGrab": {
+      "kind": "grab",
+      "total": 42,
+      "slide": true,
+      "events": [
+        {
+          "f": 5,
+          "t": "sfx",
+          "id": "maverick/flap"
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 10,
+          "end": 13,
+          "x": 10.8,
+          "y": 7.6,
+          "r": 4.6,
+          "dmg": 0,
+          "angle": 0,
+          "bkb": 0,
+          "kbg": 0,
+          "fkb": 0,
+          "hitlag": 1.0,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "grab"
+        },
+        {
+          "id": 1,
+          "start": 10,
+          "end": 13,
+          "x": 5.4,
+          "y": 7.6,
+          "r": 4.2,
+          "dmg": 0,
+          "angle": 0,
+          "bkb": 0,
+          "kbg": 0,
+          "fkb": 0,
+          "hitlag": 1.0,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "grab"
+        }
+      ],
+      "anim": "dashGrab"
+    },
+    "pivotGrab": {
+      "kind": "grab",
+      "total": 40,
+      "events": [
+        {
+          "f": 5,
+          "t": "sfx",
+          "id": "maverick/flap"
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 10,
+          "end": 12,
+          "x": 11.0,
+          "y": 8.6,
+          "r": 4.8,
+          "dmg": 0,
+          "angle": 0,
+          "bkb": 0,
+          "kbg": 0,
+          "fkb": 0,
+          "hitlag": 1.0,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "grab"
+        },
+        {
+          "id": 1,
+          "start": 10,
+          "end": 12,
+          "x": 5.4,
+          "y": 8.6,
+          "r": 4.2,
+          "dmg": 0,
+          "angle": 0,
+          "bkb": 0,
+          "kbg": 0,
+          "fkb": 0,
+          "hitlag": 1.0,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "grab"
+        }
+      ],
+      "anim": "pivotGrab"
+    },
+    "pummel": {
+      "kind": "pummel",
+      "total": 18,
+      "pummel": {
+        "frame": 6,
+        "dmg": 1.2
+      },
+      "events": [
+        {
+          "f": 6,
+          "t": "sfx",
+          "id": "maverick/peck"
+        }
+      ],
+      "hitboxes": [],
+      "anim": "pummel"
+    },
+    "fthrow": {
+      "kind": "throw",
+      "total": 40,
+      "hold": [
+        {
+          "f": 1,
+          "x": 8.6,
+          "y": 9.0,
+          "vh": -0.5
+        },
+        {
+          "f": 9,
+          "x": 6.4,
+          "y": 9.4,
+          "vh": -0.5
+        },
+        {
+          "f": 14,
+          "x": 12.6,
+          "y": 9.6,
+          "vh": -0.5
+        }
+      ],
+      "throw": {
+        "frame": 14,
+        "dmg": 8,
+        "angle": 40,
+        "bkb": 66,
+        "kbg": 70,
+        "releaseX": 12.6,
+        "releaseY": 9.6
+      },
+      "events": [
+        {
+          "f": 12,
+          "t": "sfx",
+          "id": "maverick/kick"
+        }
+      ],
+      "hitboxes": [],
+      "anim": "fthrow"
+    },
+    "bthrow": {
+      "kind": "throw",
+      "total": 68,
+      "hold": [
+        {
+          "f": 1,
+          "x": 8.6,
+          "y": 9.0,
+          "vh": -0.5
+        },
+        {
+          "f": 10,
+          "x": 8.0,
+          "y": 12.0,
+          "vh": -0.5
+        },
+        {
+          "f": 18,
+          "x": 9.6,
+          "y": 27.0,
+          "vh": -0.5
+        },
+        {
+          "f": 25,
+          "x": 3.0,
+          "y": 40.0,
+          "vh": -0.5
+        },
+        {
+          "f": 32,
+          "x": -8.4,
+          "y": 41.0,
+          "vh": -0.5
+        }
+      ],
+      "throw": {
+        "frame": 32,
+        "dmg": 10,
+        "angle": 138,
+        "bkb": 64,
+        "kbg": 78,
+        "releaseX": -8.4,
+        "releaseY": 41.0
+      },
+      "events": [
+        {
+          "f": 8,
+          "t": "sfx",
+          "id": "maverick/flap"
+        },
+        {
+          "f": 20,
+          "t": "sfx",
+          "id": "maverick/flap"
+        },
+        {
+          "f": 32,
+          "t": "sfx",
+          "id": "maverick/kick"
+        }
+      ],
+      "hitboxes": [],
+      "anim": "bthrow"
+    },
+    "uthrow": {
+      "kind": "throw",
+      "total": 74,
+      "hold": [
+        {
+          "f": 1,
+          "x": 8.6,
+          "y": 9.0,
+          "vh": -0.5
+        },
+        {
+          "f": 10,
+          "x": 9.2,
+          "y": 8.0,
+          "vh": 0
+        },
+        {
+          "f": 48,
+          "x": 9.2,
+          "y": 8.0,
+          "vh": 0
+        }
+      ],
+      "throw": {
+        "frame": 48,
+        "dmg": 9,
+        "angle": 90,
+        "bkb": 70,
+        "kbg": 70,
+        "releaseX": 9.2,
+        "releaseY": 8.0
+      },
+      "animAt": 48,
+      "events": [
+        {
+          "f": 14,
+          "t": "bomb",
+          "x": 0.0,
+          "y": 0.0,
+          "v": 1
+        },
+        {
+          "f": 26,
+          "t": "sfx",
+          "id": "maverick/fuse"
+        },
+        {
+          "f": 48,
+          "t": "fx",
+          "id": "mavBlast",
+          "x": 9.2,
+          "y": 2.0,
+          "v": 1.1
+        },
+        {
+          "f": 48,
+          "t": "sfx",
+          "id": "maverick/boom"
+        }
+      ],
+      "hitboxes": [],
+      "anim": "uthrow"
+    },
+    "dthrow": {
+      "kind": "throw",
+      "total": 72,
+      "hold": [
+        {
+          "f": 1,
+          "x": 8.6,
+          "y": 9.0,
+          "vh": -0.5
+        },
+        {
+          "f": 8,
+          "x": 5.0,
+          "y": 14.0,
+          "vh": -0.5
+        },
+        {
+          "f": 18,
+          "x": 1.0,
+          "y": 26.0,
+          "vh": -0.5
+        },
+        {
+          "f": 24,
+          "x": 1.0,
+          "y": 24.0,
+          "vh": -0.5
+        },
+        {
+          "f": 31,
+          "x": 1.0,
+          "y": 13.0,
+          "vh": -0.5
+        },
+        {
+          "f": 38,
+          "x": 1.0,
+          "y": 0.6,
+          "vh": -0.5
+        }
+      ],
+      "throw": {
+        "frame": 38,
+        "dmg": 6,
+        "angle": 78,
+        "bkb": 98,
+        "kbg": 44,
+        "releaseX": 1.0,
+        "releaseY": 0.6
+      },
+      "animAt": 22,
+      "events": [
+        {
+          "f": 8,
+          "t": "sfx",
+          "id": "maverick/flap"
+        },
+        {
+          "f": 20,
+          "t": "bomb",
+          "x": 0.0,
+          "y": 0.0,
+          "v": 1
+        },
+        {
+          "f": 24,
+          "t": "sfx",
+          "id": "maverick/whistle"
+        },
+        {
+          "f": 31,
+          "t": "fx",
+          "id": "mavBlast",
+          "x": 1.0,
+          "y": 15.0,
+          "v": 1.0
+        },
+        {
+          "f": 31,
+          "t": "sfx",
+          "id": "maverick/boom"
+        },
+        {
+          "f": 38,
+          "t": "sfx",
+          "id": "maverick/slam"
+        }
+      ],
+      "hitboxes": [],
+      "hits": [
+        {
+          "f": 31,
+          "dmg": 4
+        }
+      ],
+      "anim": "dthrow"
+    },
+    "getupAttack": {
+      "kind": "ground",
+      "total": 46,
+      "intangible": [
+        1,
+        23
+      ],
+      "events": [
+        {
+          "f": 14,
+          "t": "sfx",
+          "id": "maverick/kick"
+        },
+        {
+          "f": 20,
+          "t": "sfx",
+          "id": "maverick/kick"
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 15,
+          "end": 17,
+          "x": 9.8,
+          "y": 4.4,
+          "r": 5.2,
+          "dmg": 6,
+          "angle": 361,
+          "bkb": 54,
+          "kbg": 46,
+          "fkb": 0,
+          "hitlag": 1.0,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 1,
+          "start": 21,
+          "end": 23,
+          "x": -9.8,
+          "y": 4.4,
+          "r": 5.2,
+          "dmg": 6,
+          "angle": 361,
+          "bkb": 54,
+          "kbg": 46,
+          "fkb": 0,
+          "hitlag": 1.0,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ],
+      "anim": "getupAttack"
+    },
+    "getupAttackDown": {
+      "kind": "ground",
+      "total": 46,
+      "intangible": [
+        1,
+        20
+      ],
+      "events": [
+        {
+          "f": 7,
+          "t": "sfx",
+          "id": "maverick/slap"
+        },
+        {
+          "f": 14,
+          "t": "sfx",
+          "id": "maverick/slam"
+        },
+        {
+          "f": 14,
+          "t": "fx",
+          "id": "mavGust",
+          "x": 10,
+          "y": 0.4,
+          "v": 0.7
+        },
+        {
+          "f": 14,
+          "t": "fx",
+          "id": "mavGust",
+          "x": -10,
+          "y": 0.4,
+          "v": 0.7
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 14,
+          "end": 17,
+          "x": 10.4,
+          "y": 3.4,
+          "r": 5.4,
+          "dmg": 6,
+          "angle": 361,
+          "bkb": 54,
+          "kbg": 46,
+          "fkb": 0,
+          "hitlag": 1.0,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 1,
+          "start": 14,
+          "end": 17,
+          "x": -10.4,
+          "y": 3.4,
+          "r": 5.4,
+          "dmg": 6,
+          "angle": 361,
+          "bkb": 54,
+          "kbg": 46,
+          "fkb": 0,
+          "hitlag": 1.0,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ],
+      "anim": "getupAttackDown"
+    },
+    "getupAttackTrip": {
+      "kind": "ground",
+      "total": 44,
+      "intangible": [
+        1,
+        18
+      ],
+      "events": [
+        {
+          "f": 15,
+          "t": "sfx",
+          "id": "maverick/slam"
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 15,
+          "end": 18,
+          "x": 9.6,
+          "y": 4.0,
+          "r": 6.0,
+          "dmg": 5,
+          "angle": 361,
+          "bkb": 50,
+          "kbg": 42,
+          "fkb": 0,
+          "hitlag": 1.0,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 1,
+          "start": 15,
+          "end": 18,
+          "x": 2.4,
+          "y": 3.6,
+          "r": 5.6,
+          "dmg": 5,
+          "angle": 361,
+          "bkb": 50,
+          "kbg": 42,
+          "fkb": 0,
+          "hitlag": 1.0,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ],
+      "anim": "getupAttackTrip"
+    },
+    "ledgeAttack": {
+      "kind": "ground",
+      "total": 56,
+      "intangible": [
+        1,
+        28
+      ],
+      "events": [
+        {
+          "f": 6,
+          "t": "sfx",
+          "id": "maverick/flap"
+        },
+        {
+          "f": 16,
+          "t": "sfx",
+          "id": "maverick/flap"
+        },
+        {
+          "f": 24,
+          "t": "sfx",
+          "id": "maverick/kick"
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 25,
+          "end": 28,
+          "x": 13.0,
+          "y": 7.0,
+          "r": 5.2,
+          "dmg": 8,
+          "angle": 45,
+          "bkb": 86,
+          "kbg": 24,
+          "fkb": 0,
+          "hitlag": 1.0,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 1,
+          "start": 25,
+          "end": 28,
+          "x": 6.4,
+          "y": 7.4,
+          "r": 5.0,
+          "dmg": 8,
+          "angle": 45,
+          "bkb": 86,
+          "kbg": 24,
+          "fkb": 0,
+          "hitlag": 1.0,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ],
+      "anim": "ledgeAttack"
+    },
+    "nspecial": {
+      "kind": "special",
+      "total": 44,
+      "landKeep": true,
+      "events": [
+        {
+          "f": 6,
+          "t": "sfx",
+          "id": "maverick/fuse"
+        },
+        {
+          "f": 18,
+          "t": "bomb",
+          "x": 9,
+          "y": 17,
+          "v": 0,
+          "id": "bombLob"
+        },
+        {
+          "f": 18,
+          "t": "sfx",
+          "id": "maverick/swing"
+        }
+      ],
+      "hitboxes": [],
+      "anim": "nspecial"
+    },
+    "nspecialAir": {
+      "kind": "special",
+      "total": 26,
+      "holdLoop": {
+        "from": 2,
+        "to": 10,
+        "max": 60
+      },
+      "airDrift": 1.0,
+      "landingLag": 8,
+      "events": [
+        {
+          "f": 8,
+          "t": "sfx",
+          "id": "maverick/click"
+        },
+        {
+          "f": 10,
+          "t": "bomb",
+          "x": 4.4,
+          "y": 8.5,
+          "v": 0,
+          "id": "bomb"
+        }
+      ],
+      "hitboxes": [],
+      "anim": "nspecialAir"
+    },
+    "bombDry": {
+      "kind": "special",
+      "total": 46,
+      "animAt": 24,
+      "landKeep": true,
+      "events": [
+        {
+          "f": 8,
+          "t": "sfx",
+          "id": "maverick/rattle"
+        },
+        {
+          "f": 16,
+          "t": "sfx",
+          "id": "maverick/rattle"
+        },
+        {
+          "f": 24,
+          "t": "fx",
+          "id": "mavFeather",
+          "x": -3,
+          "y": 14,
+          "v": 1.0
+        }
+      ],
+      "hitboxes": [],
+      "anim": "bombDry"
+    },
+    "bombDryAir": {
+      "kind": "special",
+      "total": 30,
+      "animAt": 12,
+      "airDrift": 1.0,
+      "landingLag": 8,
+      "events": [
+        {
+          "f": 6,
+          "t": "sfx",
+          "id": "maverick/rattle"
+        },
+        {
+          "f": 12,
+          "t": "fx",
+          "id": "mavFeather",
+          "x": -3,
+          "y": 8,
+          "v": 1.0
+        }
+      ],
+      "hitboxes": [],
+      "anim": "bombDryAir"
+    },
+    "sspecialAir": {
+      "kind": "special",
+      "total": 34,
+      "airDrift": 0.2,
+      "landingLag": 12,
+      "oncePerAir": true,
+      "landKeep": true,
+      "events": [
+        {
+          "f": 1,
+          "t": "vel",
+          "x": 0.6,
+          "y": 0.5
+        },
+        {
+          "f": 1,
+          "t": "gravity",
+          "v": 0
+        },
+        {
+          "f": 5,
+          "t": "vel",
+          "x": 2.5,
+          "y": -1.9
+        },
+        {
+          "f": 10,
+          "t": "vel",
+          "x": 3.3,
+          "y": -1.2
+        },
+        {
+          "f": 14,
+          "t": "vel",
+          "x": 3.5,
+          "y": 0.1
+        },
+        {
+          "f": 18,
+          "t": "vel",
+          "x": 3.0,
+          "y": 1.4
+        },
+        {
+          "f": 22,
+          "t": "vel",
+          "x": 2.2,
+          "y": 1.9
+        },
+        {
+          "f": 26,
+          "t": "gravity",
+          "v": 1
+        },
+        {
+          "f": 26,
+          "t": "velMul",
+          "x": 0.6,
+          "y": 0.6
+        },
+        {
+          "f": 4,
+          "t": "sfx",
+          "id": "maverick/swoop"
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 8,
+          "end": 14,
+          "x": 6.6,
+          "y": 7.6,
+          "r": 6.4,
+          "dmg": 10,
+          "angle": 48,
+          "bkb": 48,
+          "kbg": 78,
+          "fkb": 0,
+          "hitlag": 1.2,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 1,
+          "start": 15,
+          "end": 22,
+          "x": 6.0,
+          "y": 9.4,
+          "r": 5.8,
+          "dmg": 8,
+          "angle": 70,
+          "bkb": 48,
+          "kbg": 66,
+          "fkb": 0,
+          "hitlag": 1.0,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ],
+      "anim": "sspecialAir"
+    },
+    "sspecial": {
+      "kind": "special",
+      "total": 96,
+      "faceAway": true,
+      "slide": true,
+      "traction": 0.1,
+      "landKeep": true,
+      "events": [
+        {
+          "f": 3,
+          "t": "sfx",
+          "id": "maverick/fuse"
+        },
+        {
+          "f": 14,
+          "t": "fx",
+          "id": "mavBlast",
+          "x": 5.0,
+          "y": 9.4,
+          "v": 1.3
+        },
+        {
+          "f": 14,
+          "t": "sfx",
+          "id": "maverick/boom"
+        },
+        {
+          "f": 14,
+          "t": "selfDmg",
+          "v": 5
+        },
+        {
+          "f": 14,
+          "t": "vel",
+          "x": -2.3,
+          "y": 1.13
+        },
+        {
+          "f": 38,
+          "t": "sfx",
+          "id": "maverick/slam"
+        },
+        {
+          "f": 39,
+          "t": "velMul",
+          "x": 0.4
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 14,
+          "end": 16,
+          "x": 5.0,
+          "y": 9.0,
+          "r": 8.4,
+          "dmg": 18,
+          "angle": 361,
+          "bkb": 48,
+          "kbg": 84,
+          "fkb": 0,
+          "hitlag": 1.7,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 1,
+          "start": 15,
+          "end": 34,
+          "x": -4.0,
+          "y": 9.4,
+          "r": 6.4,
+          "dmg": 18,
+          "angle": 361,
+          "bkb": 48,
+          "kbg": 84,
+          "fkb": 0,
+          "hitlag": 1.7,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ],
+      "anim": "sspecial"
+    },
+    "uspecial": {
+      "kind": "special",
+      "total": 52,
+      "gust": {
+        "w": 16,
+        "h": 44,
+        "push": 2.1,
+        "from": 9,
+        "to": 17
+      },
+      "airDrift": 0.9,
+      "helpless": true,
+      "landingLag": 16,
+      "ledgeGrabFrom": 14,
+      "events": [
+        {
+          "f": 1,
+          "t": "velMul",
+          "x": 0.4,
+          "y": 0.1
+        },
+        {
+          "f": 1,
+          "t": "gravity",
+          "v": 0.2
+        },
+        {
+          "f": 9,
+          "t": "vel",
+          "y": 3.75
+        },
+        {
+          "f": 9,
+          "t": "gravity",
+          "v": 1
+        },
+        {
+          "f": 5,
+          "t": "sfx",
+          "id": "maverick/gather"
+        },
+        {
+          "f": 9,
+          "t": "sfx",
+          "id": "maverick/bigflap"
+        },
+        {
+          "f": 9,
+          "t": "fx",
+          "id": "mavDowndraft",
+          "x": 0,
+          "y": -2,
+          "v": 1.0
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 9,
+          "end": 12,
+          "x": 0,
+          "y": -1.0,
+          "r": 7.6,
+          "dmg": 5,
+          "angle": 280,
+          "bkb": 40,
+          "kbg": 50,
+          "fkb": 0,
+          "hitlag": 0.9,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ],
+      "anim": "uspecial"
+    },
+    "dspecial": {
+      "kind": "special",
+      "total": 90,
+      "landMove": "diveLand",
+      "onHit": "diveHit",
+      "airDrift": 0.35,
+      "events": [
+        {
+          "f": 1,
+          "t": "vel",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "f": 5,
+          "t": "vel",
+          "x": 0.4,
+          "y": 2.0
+        },
+        {
+          "f": 5,
+          "t": "sfx",
+          "id": "maverick/flap"
+        },
+        {
+          "f": 18,
+          "t": "vel",
+          "x": 1.5,
+          "y": -3.9
+        },
+        {
+          "f": 18,
+          "t": "gravity",
+          "v": 0
+        },
+        {
+          "f": 18,
+          "t": "sfx",
+          "id": "maverick/dive"
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 18,
+          "end": 90,
+          "x": 4.0,
+          "y": 1.6,
+          "r": 5.6,
+          "dmg": 11,
+          "angle": 60,
+          "bkb": 44,
+          "kbg": 82,
+          "fkb": 0,
+          "hitlag": 1.5,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit",
+          "alt": 1.0
+        }
+      ],
+      "anim": "dspecial"
+    },
+    "dspecialAir": {
+      "kind": "special",
+      "total": 90,
+      "landMove": "diveLand",
+      "onHit": "diveHit",
+      "airDrift": 0.35,
+      "events": [
+        {
+          "f": 1,
+          "t": "velMul",
+          "x": 0.5,
+          "y": 0.2
+        },
+        {
+          "f": 1,
+          "t": "gravity",
+          "v": 0.3
+        },
+        {
+          "f": 6,
+          "t": "vel",
+          "x": 0.3,
+          "y": 1.0
+        },
+        {
+          "f": 18,
+          "t": "vel",
+          "x": 1.5,
+          "y": -3.9
+        },
+        {
+          "f": 18,
+          "t": "gravity",
+          "v": 0
+        },
+        {
+          "f": 18,
+          "t": "sfx",
+          "id": "maverick/dive"
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 18,
+          "end": 90,
+          "x": 4.0,
+          "y": 1.6,
+          "r": 5.6,
+          "dmg": 11,
+          "angle": 60,
+          "bkb": 44,
+          "kbg": 82,
+          "fkb": 0,
+          "hitlag": 1.5,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit",
+          "alt": 1.0
+        }
+      ],
+      "anim": "dspecialAir"
+    },
+    "diveHit": {
+      "kind": "special",
+      "total": 34,
+      "animAt": 6,
+      "landKeep": true,
+      "events": [
+        {
+          "f": 1,
+          "t": "vel",
+          "x": -0.6,
+          "y": 1.9
+        },
+        {
+          "f": 1,
+          "t": "gravity",
+          "v": 1
+        },
+        {
+          "f": 1,
+          "t": "sfx",
+          "id": "maverick/flap"
+        }
+      ],
+      "hitboxes": [],
+      "anim": "diveHit"
+    },
+    "diveLand": {
+      "kind": "special",
+      "total": 60,
+      "animAt": 1,
+      "landKeep": true,
+      "events": [
+        {
+          "f": 1,
+          "t": "vel",
+          "x": 0
+        },
+        {
+          "f": 1,
+          "t": "bomb",
+          "x": 5.0,
+          "y": 2.0,
+          "v": 0,
+          "id": "diveBurst",
+          "to": "mavDust"
+        },
+        {
+          "f": 2,
+          "t": "sfx",
+          "id": "maverick/stuck"
+        },
+        {
+          "f": 34,
+          "t": "sfx",
+          "id": "maverick/pop"
+        }
+      ],
+      "hitboxes": [],
+      "anim": "diveLand"
+    },
+    "super2": {
+      "kind": "special",
+      "total": 176,
+      "intangible": [
+        1,
+        150
+      ],
+      "animAt": 14,
+      "airDrift": 0,
+      "landKeep": true,
+      "events": [
+        {
+          "f": 1,
+          "t": "vel",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "f": 1,
+          "t": "gravity",
+          "v": 0
+        },
+        {
+          "f": 6,
+          "t": "sfx",
+          "id": "maverick/gather"
+        },
+        {
+          "f": 14,
+          "t": "sfx",
+          "id": "maverick/bigflap"
+        },
+        {
+          "f": 62,
+          "t": "proj",
+          "id": "carpetBomb",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "f": 65,
+          "t": "proj",
+          "id": "carpetBomb",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "f": 78,
+          "t": "proj",
+          "id": "carpetBomb",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "f": 81,
+          "t": "proj",
+          "id": "carpetBomb",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "f": 94,
+          "t": "proj",
+          "id": "carpetBomb",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "f": 97,
+          "t": "proj",
+          "id": "carpetBomb",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "f": 110,
+          "t": "proj",
+          "id": "carpetBomb",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "f": 113,
+          "t": "proj",
+          "id": "carpetBomb",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "f": 52,
+          "t": "sfx",
+          "id": "maverick/flyby"
+        },
+        {
+          "f": 170,
+          "t": "sfx",
+          "id": "maverick/flap"
+        }
+      ],
+      "hitboxes": [],
+      "anim": "super2"
+    },
+    "breaker": {
+      "kind": "special",
+      "total": 62,
+      "intangible": [
+        1,
+        14
+      ],
+      "commandGrab": {
+        "scare": "breakerThrow",
+        "pct": 0,
+        "air": true,
+        "leave": true
+      },
+      "landKeep": true,
+      "events": [
+        {
+          "f": 1,
+          "t": "vel",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "f": 1,
+          "t": "gravity",
+          "v": 0.2
+        },
+        {
+          "f": 3,
+          "t": "sfx",
+          "id": "maverick/gather"
+        },
+        {
+          "f": 12,
+          "t": "sfx",
+          "id": "maverick/bigflap"
+        },
+        {
+          "f": 12,
+          "t": "fx",
+          "id": "mavDowndraft",
+          "x": 0,
+          "y": -2,
+          "v": 1.4
+        },
+        {
+          "f": 24,
+          "t": "gravity",
+          "v": 1
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 12,
+          "end": 20,
+          "x": 10.6,
+          "y": 5.0,
+          "r": 7.0,
+          "dmg": 0,
+          "angle": 0,
+          "bkb": 0,
+          "kbg": 0,
+          "fkb": 0,
+          "hitlag": 1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "grab"
+        },
+        {
+          "id": 1,
+          "start": 12,
+          "end": 20,
+          "x": -10.6,
+          "y": 5.0,
+          "r": 7.0,
+          "dmg": 0,
+          "angle": 0,
+          "bkb": 0,
+          "kbg": 0,
+          "fkb": 0,
+          "hitlag": 1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "grab"
+        },
+        {
+          "id": 2,
+          "start": 12,
+          "end": 20,
+          "x": 0,
+          "y": 4.0,
+          "r": 7.4,
+          "dmg": 0,
+          "angle": 0,
+          "bkb": 0,
+          "kbg": 0,
+          "fkb": 0,
+          "hitlag": 1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "grab"
+        },
+        {
+          "id": 3,
+          "start": 12,
+          "end": 24,
+          "x": 0,
+          "y": -9.0,
+          "r": 9.0,
+          "dmg": 0,
+          "angle": 0,
+          "bkb": 0,
+          "kbg": 0,
+          "fkb": 0,
+          "hitlag": 1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "grab",
+          "air": true
+        }
+      ],
+      "anim": "breaker"
+    },
+    "breakerThrow": {
+      "kind": "throw",
+      "total": 76,
+      "hold": [
+        {
+          "f": 1,
+          "x": 8.0,
+          "y": 3.0,
+          "vh": 0,
+          "stay": true
+        }
+      ],
+      "throw": {
+        "frame": 46,
+        "dmg": 34,
+        "angle": 80,
+        "bkb": 90,
+        "kbg": 96,
+        "releaseX": 8.0,
+        "releaseY": 3.0,
+        "releaseStay": true,
+        "killAt": 60
+      },
+      "animAt": 12,
+      "events": [
+        {
+          "f": 1,
+          "t": "vel",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "f": 1,
+          "t": "gravity",
+          "v": 0
+        },
+        {
+          "f": 3,
+          "t": "slowmo"
+        },
+        {
+          "f": 12,
+          "t": "sfx",
+          "id": "maverick/bigflap"
+        },
+        {
+          "f": 12,
+          "t": "fx",
+          "id": "mavDowndraft",
+          "x": 0,
+          "y": -2,
+          "v": 1.4
+        },
+        {
+          "f": 12,
+          "t": "vel",
+          "y": 6.5
+        },
+        {
+          "f": 30,
+          "t": "cutscene"
+        },
+        {
+          "f": 45,
+          "t": "nuke",
+          "id": "warheadBurst"
+        },
+        {
+          "f": 46,
+          "t": "sfx",
+          "id": "maverick/nuke"
+        },
+        {
+          "f": 46,
+          "t": "vel",
+          "y": 0
+        },
+        {
+          "f": 46,
+          "t": "gravity",
+          "v": 1
+        }
+      ],
+      "hitboxes": [],
+      "anim": "breakerThrow"
+    },
+    "tauntUp": {
+      "kind": "ground",
+      "total": 150,
+      "animAt": 66,
+      "events": [
+        {
+          "f": 30,
+          "t": "sfx",
+          "id": "maverick/lick"
+        },
+        {
+          "f": 66,
+          "t": "sfx",
+          "id": "maverick/wind"
+        }
+      ],
+      "hitboxes": [],
+      "anim": "tauntUp"
+    },
+    "tauntDown": {
+      "kind": "ground",
+      "total": 210,
+      "animAt": 30,
+      "events": [
+        {
+          "f": 26,
+          "t": "sfx",
+          "id": "maverick/seat"
+        },
+        {
+          "f": 44,
+          "t": "sfx",
+          "id": "maverick/engine"
+        }
+      ],
+      "hitboxes": [],
+      "anim": "tauntDown"
+    },
+    "tauntSide": {
+      "kind": "ground",
+      "total": 140,
+      "animAt": 18,
+      "events": [
+        {
+          "f": 18,
+          "t": "sfx",
+          "id": "maverick/salute"
+        },
+        {
+          "f": 62,
+          "t": "sfx",
+          "id": "maverick/goggles"
+        },
+        {
+          "f": 88,
+          "t": "sfx",
+          "id": "maverick/thumb"
+        }
+      ],
+      "hitboxes": [],
+      "anim": "tauntSide"
+    },
+    "tauntLeft": {
+      "kind": "ground",
+      "total": 190,
+      "animAt": 20,
+      "prop": "maverick_map",
+      "propFrom": 12,
+      "propUntil": 128,
+      "events": [
+        {
+          "f": 16,
+          "t": "sfx",
+          "id": "maverick/paper"
+        },
+        {
+          "f": 58,
+          "t": "sfx",
+          "id": "maverick/paper"
+        },
+        {
+          "f": 92,
+          "t": "sfx",
+          "id": "maverick/paper"
+        },
+        {
+          "f": 128,
+          "t": "sfx",
+          "id": "maverick/gulp"
+        }
+      ],
+      "hitboxes": [],
+      "anim": "tauntLeft"
+    }
+  }
+}

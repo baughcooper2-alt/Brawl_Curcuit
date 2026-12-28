@@ -103,6 +103,6 @@ if __name__ == '__main__':
     save('lines/cairn_taunt_1', room(mix((0, huff(0.3, 70, 96, 62)), (0.38, growl(0.8, 48, 1.3)))), 0.85)
     save('lines/cairn_victory', room(mix((0, 0.6 * sigh), (0.55, growl(0.6, 52, 1.4)), (1.25, huff(0.36, 80, 104, 58))), 0.5, 0.22), 0.85)
     try:
-        announce('cairn', 'Tooga', ())    # (his id is cairn; his name is Tuga)
+        announce('cairn', 'Tooga', ())  # (Tuga, spelled as it's said; his files keep the id cairn)
     except (OSError, subprocess.CalledProcessError) as e:
         print('no speech on this machine: announcer and crowd not made', e)

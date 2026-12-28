@@ -45,6 +45,7 @@ namespace BrawlCircuit.Feel
         public string trailStyle;    // its swing trail's look (SwingTrail.Styles: standard edge heavy blunt twotone electric wind flame beam, plain)
         public string trailRim;      // that look's second colour ("#rrggbb": a two-tone edge, a heavy blade's hot inside, a flame's tips)
         public double trailScale = double.NaN; // its swing trail this many times as wide, and a little longer (FighterView)
+        public double trailSlim = double.NaN; // its fist / foot trail is never wider than this share of its own length (Cairn: a short, slow blow is a dash, not a blob)
         public bool? trailOwn;       // its trail's streaks and inner arc in the trail's own two colours, not white (Scourge's deep yellow)
         public bool? trailLimb;      // its trail follows the fist / foot even with a prop on it (Donny's boxing gloves)
         public bool? trailBoth;      // a second trail on the other arm (or leg): a blow struck with both (Donny's down air)
@@ -76,6 +77,7 @@ namespace BrawlCircuit.Feel
                 trailStyle = trailStyle ?? under.trailStyle,
                 trailRim = trailRim ?? under.trailRim,
                 trailScale = double.IsNaN(trailScale) ? under.trailScale : trailScale,
+                trailSlim = double.IsNaN(trailSlim) ? under.trailSlim : trailSlim,
                 trailOwn = trailOwn ?? under.trailOwn,
                 trailLimb = trailLimb ?? under.trailLimb,
                 trailBoth = trailBoth ?? under.trailBoth,
@@ -94,6 +96,7 @@ namespace BrawlCircuit.Feel
         public double Pitch => double.IsNaN(pitch) ? 1 : pitch;
         public double LayerVolume => double.IsNaN(layerVolume) ? 1 : layerVolume;
         public double Layer2Volume => double.IsNaN(layer2Volume) ? 1 : layer2Volume;
+        public double TrailSlim => double.IsNaN(trailSlim) ? 0 : trailSlim;
         public double TrailScale => double.IsNaN(trailScale) ? 1 : trailScale;
         public string Layer => layer == "none" ? null : layer;
         public string Layer2 => layer2 == "none" ? null : layer2;
@@ -122,6 +125,7 @@ namespace BrawlCircuit.Feel
             if (d.ContainsKey("pitch")) e.pitch = Json.Num(o, "pitch", 1);
             if (d.ContainsKey("crit")) e.crit = Json.Bool(o, "crit");
             if (d.ContainsKey("trailScale")) e.trailScale = Json.Num(o, "trailScale", 1);
+            if (d.ContainsKey("trailSlim")) e.trailSlim = Json.Num(o, "trailSlim", 0);
             if (d.ContainsKey("trailOwn")) e.trailOwn = Json.Bool(o, "trailOwn");
             if (d.ContainsKey("trailLimb")) e.trailLimb = Json.Bool(o, "trailLimb");
             if (d.ContainsKey("trailBoth")) e.trailBoth = Json.Bool(o, "trailBoth");

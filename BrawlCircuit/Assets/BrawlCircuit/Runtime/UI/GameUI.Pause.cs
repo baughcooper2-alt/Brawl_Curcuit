@@ -1,7 +1,7 @@
 // =============================================================================
 // GameUI.Pause.cs - the pause menu in the menus' own look, on their 1920 x 1080 canvas over the dimmed match: slanted
 // plates, the picked one gold-edged and a little larger. The controller's focus is GameUI.Nav.cs's (rects registered as
-// they're drawn); on a volume, left / right change it. TRAINING's menu (GameUI.Training.cs) is drawn with the same parts.
+// they're drawn); on a slider, left / right change it. TRAINING's menu (GameUI.Training.cs) is drawn with the same parts.
 // =============================================================================
 using System;
 using System.Collections.Generic;
@@ -80,37 +80,36 @@ namespace BrawlCircuit
             return d;
         }
 
-        // A volume: its name, twenty bars and the number. Left / right on it, or the mouse along its bars.
-        int volumeDrag = -1;
-        void PauseVolume(Rect r, string name, int which)
+        // A slider in 5% steps: its name, twenty bars and the number. Left / right on it, or the mouse along its bars.
+        // set is given any step from 0 to 1 and keeps to its own range. off: greyed (the music, switched off).
+        string sliderDrag;
+        void PauseSlider(string key, Rect r, string name, float labelW, float value, Action<float> set, string unit = "", bool off = false)
         {
             const int pips = 20;
-            const float step = 16.5f;
-            float bx = r.x + 270;
-            bool press = PauseHit("vol" + which, r, out float f);
+            float bx = r.x + labelW, step = (r.width - labelW - 100) / pips;
+            PauseHit(key, r, out float f);
             var e = Event.current;
-            if (e.type == EventType.Repaint) pauseRows.Add((r, d => Nudge(which, d * 0.05f)));
+            if (e.type != EventType.Repaint) return;
+            pauseRows.Add((r, d => set(Mathf.Clamp01((Mathf.Round(value * pips) + d) / pips))));
             // (held and drawn along the bars: the mouse's own events, as the button under it takes only clicks)
             var m = UnityEngine.InputSystem.Mouse.current;
-            if (m != null && e.type == EventType.Repaint)
+            if (m != null)
             {
-                if (m.leftButton.wasPressedThisFrame && r.Contains(e.mousePosition) && e.mousePosition.x > bx - 20) volumeDrag = which;
-                if (!m.leftButton.isPressed) { if (volumeDrag == which) volumeDrag = -1; }
-                else if (volumeDrag == which)
+                if (m.leftButton.wasPressedThisFrame && r.Contains(e.mousePosition) && e.mousePosition.x > bx - 20) sliderDrag = key;
+                if (!m.leftButton.isPressed) { if (sliderDrag == key) sliderDrag = null; }
+                else if (sliderDrag == key)
                 {
-                    float to = Mathf.Round(Mathf.Clamp01((e.mousePosition.x - bx) / (pips * step)) * 20) / 20;
-                    if (Mathf.Abs(to - Volume(which)) > 0.001f) Nudge(which, to - Volume(which));
+                    float to = Mathf.Round(Mathf.Clamp01((e.mousePosition.x - bx) / (pips * step)) * pips) / pips;
+                    if (Mathf.Abs(to - value) > 0.001f) set(to);
                 }
             }
-            if (e.type != EventType.Repaint) return;
             CustPlate(r, f, CardLean);
-            HText(new Rect(r.x + 34, r.y, 230, r.height), name, 32, Color.white, TextAnchor.MiddleLeft);
-            float shown = Eased("pzvol" + which, Volume(which)) * pips;
-            bool mute = which == 0 && !game.musicOn;
+            HText(new Rect(r.x + 34, r.y, labelW - 40, r.height), name, 32, Color.white, TextAnchor.MiddleLeft);
+            float shown = Eased("pz" + key, value) * pips;
             for (int i = 0; i < pips; i++)
                 Slant(new Rect(bx + i * step, r.center.y - 15, step - 4, 30), CardLean,
-                      Color.Lerp(A(HMuted, 0.35f), mute ? HMuted : Color.Lerp(LCyan, LAmber, f), Mathf.Clamp01(shown - i)));
-            HText(new Rect(bx + pips * step, r.y, r.xMax - bx - pips * step - 30, r.height), Mathf.RoundToInt(Volume(which) * 100).ToString(), 32, mute ? HSilver : Color.white, TextAnchor.MiddleRight);
+                      Color.Lerp(A(HMuted, 0.35f), off ? HMuted : Color.Lerp(LCyan, LAmber, f), Mathf.Clamp01(shown - i)));
+            HText(new Rect(bx + pips * step, r.y, r.xMax - bx - pips * step - 24, r.height), Mathf.RoundToInt(value * 100) + unit, 32, off ? HSilver : Color.white, TextAnchor.MiddleRight);
         }
 
         // The match behind, dimmed, and a navy panel with its title: everything after is on the canvas. Give the matrix back.
@@ -136,7 +135,7 @@ namespace BrawlCircuit
             KeyLine(new Rect(0, 1014, HW, 50), 34, null, Color.white, items);
         }
 
-        // Pause and results, from MatchMenuTick: left / right on a volume change it (true: taken).
+        // Pause and results, from MatchMenuTick: left / right on a slider change it (true: taken).
         bool PauseRowStep(int by)
         {
             if (by == 0 || !game.paused || !navShown || !navFocus.HasValue) return false;
@@ -193,7 +192,11 @@ namespace BrawlCircuit
             if (PauseButton("songs", new Rect(x + half + 16, y, half, 54), "SONGS")) { pauseSongs = true; navFocus = null; }
             y += 62;
             string[] names = { "MUSIC VOLUME", "EFFECTS", "HIT SOUNDS", "VOICES", "CROWD" };
-            for (int i = 0; i < names.Length; i++, y += 56) PauseVolume(new Rect(x, y, bw, 50), names[i], i);
+            for (int i = 0; i < names.Length; i++, y += 56)
+            {
+                int which = i;
+                PauseSlider("vol" + i, new Rect(x, y, bw, 50), names[i], 270, Volume(i), v => Nudge(which, v - Volume(which)), "", i == 0 && !game.musicOn);
+            }
 
             if (climb || !UsePadGlyphs) PauseKeys(("A", "SELECT"), ("B", "RESUME"));
             else PauseKeys(("A", "SELECT"), ("B", "RESUME"), ("Y", lesson ? "SKIP STEP" : "RESTART"));

@@ -310,6 +310,11 @@ namespace BrawlCircuit.Sim
         public int floatUsed;            // frames of Umbrella Float since he last stood on something
         public bool floating, wasFloating, lidOut;
         public double backAngle;         // his Circuit Breaker: which way his back points, degrees from straight up (+: right)
+        // Maverick (Engine/Maverick.cs)
+        public int bombs, bombWait;      // in his rack; frames till the next one's in
+        public double dropFrom;          // the highest he's been on this fall
+        public bool gliding;             // wings spread this frame (set again each tick; hoverUsed: how much of it he's used)
+        public double carpetX;           // Carpet Rollout: where he comes down again
         public int barShot, barLeft;     // Dash Barrage: which lunge, frames left to aim it...
         public double barAngle, barX, barY, barLen; // ...where the bar points, where the leap or the lunge began, how far this lunge goes
         public double overshield;        // Master Chief: his shield gauge (CharacterDef.overshield; empty while his Overshield is up)
@@ -431,6 +436,8 @@ namespace BrawlCircuit.Sim
             honey = def.honey?.max ?? 0;
             crystal = def.cairn?.bar.start ?? 0;
             crystalWait = plating = 0;
+            bombs = def.maverick?.bombs ?? 0;
+            bombWait = def.maverick?.reload ?? 0;
             crystalInst = -1;
             junk = junkHits = junkNext = reels = floatUsed = 0;
             junkInst = -1;

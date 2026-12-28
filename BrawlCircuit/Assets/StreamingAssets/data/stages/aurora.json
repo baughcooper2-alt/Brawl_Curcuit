@@ -94,6 +94,7 @@
     "_about": "Built in code (tools/stages/places/aurora.py): sculpted and painted like the arena, the deck and platforms at the gameplay sizes, a themed crowd sitting all round (backdrops/crowd/aurora-a..c.png, crowd.py).",
     "model": "aurora",
     "ownPlatforms": true,
+    "oneSided": ["glow_cyan", "glow_stream", "deck", "platform", "glacier", "glow_heat", "planks", "shards", "signs", "reactor", "glow_lamp", "camp", "wire", "flag0", "flag1", "flag2", "flag3", "snow", "CrowdRow_b", "CrowdRow_c", "CrowdRow_a", "ring0", "ring1"],
     "far": 3000,
     "toon": 0,
     "shade": 0.8,

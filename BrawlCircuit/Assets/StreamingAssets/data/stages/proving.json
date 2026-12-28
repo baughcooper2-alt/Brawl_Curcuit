@@ -1,7 +1,7 @@
 {
   "id": "proving",
   "name": "Proving Grounds",
-  "description": "A plain, light test stage for tuning how the game moves and feels: one deck, three platforms, nothing heavy behind it.",
+  "description": "The Circuit's own training hall: one deck, three platforms, heavy bags, targets and height gauges, and the engineers watching from behind the glass.",
   "thumb": "proving",
   "solids": [
     {
@@ -90,37 +90,35 @@
     "platform": 1846613
   },
   "scenery": {
-    "model": "proving",
+    "_about": "Built in code (tools/stages/proving.py): the Circuit's training hall in the stages' own painted style. The deck hovers on three engines; behind it a tiled wall with control rooms, height gauges, heavy bags, targets and training robots. No crowd, few draws: still the lightest stage.",
+    "model": "proving_hall",
     "ownPlatforms": true,
+    "oneSided": ["glow_guide", "glow_amber", "glow_window", "wall"],
     "far": 3000,
     "toon": 0,
     "shade": 0.8,
+    "materialDetail": 1.0,
+    "compressTextures": true,
     "mist": "#14213f",
-    "mistY": [
-      -200,
-      -420
-    ],
-    "haze": [
-      300,
-      2000,
-      0.3
-    ],
-    "glow": [
-      1.0,
-      1.0,
-      1.0
-    ],
-    "receiveShadows": [
-      "Deck_",
-      "Plat_",
-      "Pillar_"
-    ],
-    "castShadows": [
-      "Plat_"
+    "mistY": [-235, -420],
+    "haze": [300, 1500, 0.2],
+    "tint": [0.86, 0.88, 0.94],
+    "floorTint": [1.0, 1.0, 1.0],
+    "glow": [1.0, 1.0, 1.0],
+    "receiveShadows": ["Deck_", "Plat_"],
+    "castShadows": ["Plat_"],
+    "movers": [
+      {"node": "Bag0", "pivot": [-148, 217, 330], "swing": [0, 0, 3.5], "period": 4.1},
+      {"node": "Bag1", "pivot": [148, 217, 330], "swing": [0, 0, 3.0], "period": 3.7, "phase": 0.4},
+      {"node": "Bag2", "pivot": [-430, 217, 330], "swing": [0, 0, 2.2], "period": 4.6, "phase": 0.7},
+      {"node": "Bag3", "pivot": [430, 217, 330], "swing": [0, 0, 2.6], "period": 4.3, "phase": 0.2},
+      {"node": "Target0", "pivot": [0, 0, 0], "bob": [0, 16, 0], "period": 7.5},
+      {"node": "Target1", "pivot": [0, 0, 0], "bob": [0, 16, 0], "period": 6.4, "phase": 0.5},
+      {"node": "Scan_Ring", "pivot": [0, 82, 608], "spin": [0, 0, 8]}
     ]
   },
   "look": {
-    "_about": "Navy and cyan test set: a cool key from the front right, a cyan fill and rim from the left, deep-navy shade, a polished deck, haze and height fog so the pillars and wall fall back, a cyan glow band low behind the deck, bloom only on the neon.",
+    "_about": "Navy and cyan training hall: a cool key from the front right, a cyan fill and rim from the left, deep-navy shade, a polished deck, haze and height fog so the pillars and wall fall back, a cyan glow band low behind the deck, bloom only on the neon.",
     "key": {
       "color": "#eef3ff",
       "intensity": 0.9,

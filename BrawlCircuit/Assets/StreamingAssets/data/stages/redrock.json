@@ -94,6 +94,7 @@
     "_about": "Built in code (tools/stages/places/redrock.py): sculpted and painted like the arena, the deck and platforms at the gameplay sizes, a themed crowd sitting all round (backdrops/crowd/redrock-a..c.png, crowd.py).",
     "model": "redrock",
     "ownPlatforms": true,
+    "oneSided": ["glow_orange", "deck", "platform", "canyon", "rocks", "blankets", "cactus", "glow_red", "signs", "glow_lamp", "paddock", "poles", "wire", "flag0", "flag1", "flag2", "flag3", "check", "ground", "CrowdRow_c", "CrowdRow_a", "CrowdRow_b", "buggy0", "buggy1", "buggy2", "pump"],
     "far": 3000,
     "toon": 0,
     "shade": 0.8,

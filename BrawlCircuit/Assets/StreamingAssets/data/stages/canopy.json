@@ -94,6 +94,7 @@
     "_about": "Built in code (tools/stages/places/canopy.py): sculpted and painted like the arena, the deck and platforms at the gameplay sizes, a themed crowd sitting all round (backdrops/crowd/canopy-a..c.png, crowd.py).",
     "model": "canopy",
     "ownPlatforms": true,
+    "oneSided": ["glow_lamp", "deck", "platform", "tree0", "tree1", "glow_cyan", "signs", "treehouse", "flag0", "flag1", "flag2", "flag3", "bank", "benches", "falls", "foam", "dome", "dish", "ground", "CrowdRow_c", "CrowdRow_b", "CrowdRow_a"],
     "far": 3000,
     "toon": 0,
     "shade": 0.8,
@@ -127,6 +128,7 @@
       "MainDeck"
     ],
     "glassAlpha": 0.4,
+    "floorTint": [0.66, 0.74, 0.90],
     "tint": [
       0.8,
       0.8,

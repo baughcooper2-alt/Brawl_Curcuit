@@ -545,6 +545,9 @@ namespace BrawlCircuit.View
             var h = Json.Arr(cfg, "haze");
             var haze = h != null ? new Vector4((float)(double)h[0], (float)(double)h[1], (float)(double)h[2], 0) : new Vector4(120, 1000, 0.4f, 0);
             var tint = Json.Arr(cfg, "tint");
+            var floorTint = Json.Arr(cfg, "floorTint"); // the deck and platforms' own light (a cooler, darker floor: brown fighters stand out on wood)
+            var oneSided = new HashSet<string>(); // materials whose backs are never seen: not drawn (Editor/OneSided.cs finds them; a quarter off the arena's drawing)
+            foreach (var o in Json.Arr(cfg, "oneSided") ?? new List<object>()) oneSided.Add((string)o);
             var glow = Json.Arr(cfg, "glow");
             Color Rgb(List<object> a, Color fallback) => a != null ? new Color((float)(double)a[0], (float)(double)a[1], (float)(double)a[2], 1) : fallback;
             var sway = Json.Obj(cfg, "sway");
@@ -567,6 +570,7 @@ namespace BrawlCircuit.View
                     m.SetVector("_MistY", mistY);
                     m.SetVector("_Haze", haze);
                     string mn = m.name;
+                    if (oneSided.Contains(mn.Replace(" (Instance)", ""))) m.SetFloat("_Cull", (float)UnityEngine.Rendering.CullMode.Back);
                     if (m.HasProperty("_SceneryMaterialDetail"))
                         m.SetFloat("_SceneryMaterialDetail", mn.StartsWith("hull_") ? 0 : materialDetail);
                     if (mn.StartsWith("hull_"))
@@ -593,6 +597,9 @@ namespace BrawlCircuit.View
                         m.renderQueue = 3000;
                     }
                     else if (tint != null) m.SetColor("_Warm", Rgb(tint, Color.white));
+                    // drawn after the floor and the fighters: what they hide of it is never worked out
+                    if (m.renderQueue == 2000 && !mn.StartsWith("deck") && !mn.StartsWith("platform")) m.renderQueue = 2010;
+                    if (floorTint != null && (mn.StartsWith("deck") || mn.StartsWith("platform"))) m.color *= Rgb(floorTint, Color.white);
                     if (sway != null && mn.Contains("sway_"))
                     {
                         bool grass = mn.Contains("grass");

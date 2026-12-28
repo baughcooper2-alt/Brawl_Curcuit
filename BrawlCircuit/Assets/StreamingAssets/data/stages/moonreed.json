@@ -94,6 +94,7 @@
     "_about": "Built in code (tools/stages/places/moonreed.py): sculpted and painted like the arena, the deck and platforms at the gameplay sizes, a themed crowd sitting all round (backdrops/crowd/moonreed-a..c.png, crowd.py).",
     "model": "moonreed",
     "ownPlatforms": true,
+    "oneSided": ["deck", "sway_blade", "platform", "shore", "glow_lamp", "signs", "cloth1", "posts", "boat0", "boat1", "boat2", "boat3", "petal", "willow", "bamboo", "sway_pine", "lilypad", "CrowdRow_a", "CrowdRow_c", "CrowdRow_b"],
     "far": 3000,
     "toon": 0,
     "shade": 0.8,

@@ -94,19 +94,23 @@ Shader "BrawlCircuit/SceneryLit"
             {
                 float3 d = 0;
                 rimOut = 0;
-                for (int s = 0; s < 6; s++)
+                int lamps = (int)_BC_SpotN;
+                [loop] for (int s = 0; s < lamps; s++)
                 {
-                    if (s >= (int)_BC_SpotN) break;
                     float3 L = _BC_SpotPos[s].xyz - wp;
-                    float dist = length(L);
+                    float far = dot(L, L), along = dot(-L, _BC_SpotDir[s].xyz), edge = _BC_SpotDir[s].w;
+                    // (outside its cone: most of the screen, so told apart before anything dear is worked out; the cones are narrow, edge > 0)
+                    [branch] if (along > 0 && along * along > edge * edge * far && far <= _BC_SpotPos[s].w * _BC_SpotPos[s].w)
+                    {
+                    float dist = sqrt(far);
                     L /= max(dist, 1e-3);
-                    float cosA = dot(-L, _BC_SpotDir[s].xyz);
-                    if (cosA <= _BC_SpotDir[s].w || dist > _BC_SpotPos[s].w) continue; // (outside its cone: most of the screen)
+                    float cosA = along / max(dist, 1e-3);
                     float cone = smoothstep(_BC_SpotDir[s].w, _BC_SpotCol[s].w, cosA);
                     float nl = saturate(dot(n, L) * (1 - 0.5 * wrap) + 0.5 * wrap); // (wrap: a lamp low over the floor still lights it)
                     nl = lerp(nl, smoothstep(0.12, 0.28, nl), toon);
                     d += _BC_SpotCol[s].rgb * cone * nl;
                     rimOut += _BC_SpotCol[s].rgb * cone * pow(1 - saturate(dot(n, v)), 2.5) * saturate(dot(n, L) * 0.6 + 0.4);
+                    }
                 }
                 return d;
             }
@@ -197,16 +201,20 @@ Shader "BrawlCircuit/SceneryLit"
                     // do not assume the red channel of every metallic/roughness texture contains occlusion.
                     float rough = _SceneryRoughness;
                     float metal = _SceneryMetallic;
+                    float packedAo = 1;
                     if (_SceneryHasMR > 0)
                     {
-                        float2 rm = tex2D(_OrmMap, i.uv).gb;
-                        rough *= rm.x;
-                        metal *= rm.y;
+                        float3 orm = tex2D(_OrmMap, i.uv).rgb;
+                        rough *= orm.g;
+                        metal *= orm.b;
+                        packedAo = orm.r;
                     }
                     rough = clamp(rough, 0.08, 1);
                     metal = saturate(metal);
                     float ao = 1;
-                    if (_SceneryAoStrength > 0)
+                    if (_SceneryHasMR > 1.5) // (the same picture holds the occlusion, as most sets have it: read once)
+                        ao = lerp(1, packedAo, _SceneryAoStrength);
+                    else if (_SceneryAoStrength > 0)
                         ao = lerp(1, tex2D(_SceneryAoMap, i.uv).r, _SceneryAoStrength);
                     // Retain texture-painted light and the original shade/toon controls. Add a controlled,
                     // roughness-dependent highlight and colored grazing sheen, not a second full diffuse light.

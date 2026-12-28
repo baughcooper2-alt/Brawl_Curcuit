@@ -5,6 +5,7 @@
 //         3  the mark on the deck where one will strike: a dashed ring turning, filling as it comes
 //         4  a warning sign: a rounded triangle with an exclamation mark
 //         5  chevrons running along the deck, the way something is about to come through
+//         6  a flyer's lights: a soft halo round it and a headlight beam ahead (uv x: the way it flies)
 // _T: time in frames, _Grow: how far along it is (0..1), _Alpha: fading, _Size: its width and height in world units.
 Shader "BrawlCircuit/Hazard"
 {
@@ -116,6 +117,12 @@ Shader "BrawlCircuit/Hazard"
                     float3 col = lerp(ink, _Color.rgb, fill);
                     col = lerp(col, ink, max(bar, dotd));
                     c = pre(col, outer, 0);
+                }
+                else if (kind == 6)
+                {
+                    float halo = saturate(1 - length(p * float2(1.9, 1.25)));
+                    float ahead = saturate(p.x), beam = smoothstep(0.10 + ahead * 0.55, 0.0, abs(p.y + 0.10 * ahead)) * smoothstep(0.12, 0.30, p.x) * pow(saturate(1 - p.x), 1.4);
+                    c = pre(_Color.rgb, halo * halo * 0.85, 0.85) + pre(_Hot.rgb, beam * 0.55, 0.9);
                 }
                 else
                 {

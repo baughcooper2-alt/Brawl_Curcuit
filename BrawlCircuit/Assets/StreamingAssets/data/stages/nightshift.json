@@ -94,6 +94,7 @@
     "_about": "Built in code (tools/stages/places/nightshift.py): sculpted and painted like the arena, the deck and platforms at the gameplay sizes, a themed crowd sitting all round (backdrops/crowd/nightshift-a..c.png, crowd.py).",
     "model": "nightshift",
     "ownPlatforms": true,
+    "oneSided": ["deck", "brick", "glow_panes", "panes_dark", "towersign", "glow_signs", "platform", "plum", "roof", "left", "glow_amber", "glow_violet", "teal", "right", "middle", "glow_bulb", "wire", "far", "poles", "cloth1", "cloth2", "cloth3", "cloth4", "street", "glow_red", "cars", "CrowdRow_c", "CrowdRow_a", "CrowdRow_b", "train"],
     "far": 3000,
     "toon": 0,
     "shade": 0.8,

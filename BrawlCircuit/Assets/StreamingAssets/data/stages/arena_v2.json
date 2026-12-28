@@ -94,6 +94,7 @@
     "_about": "Built in code (tools/stages/arena): sculpted, painted armour in the fighters' own style. The deck and platforms at the gameplay sizes, the field at y -125, a bowl of stands 510-900 back with a fan in every seat (backdrops/crowd/fans-a..d.png, fans.py), the big screen under the roof's arch, two gates.",
     "model": "arena_v2",
     "ownPlatforms": true,
+    "oneSided": ["glow_gold", "deck", "platform", "glow_warmwhite", "glow_ads", "glow_ribbon", "glow_door", "glow_window", "stands", "banners", "glow_display", "screen", "gate", "legs", "floor", "floor_far", "CrowdRow_c", "CrowdRow_b", "CrowdRow_d", "CrowdRow_a"],
     "far": 3000,
     "toon": 0,
     "shade": 0.8,

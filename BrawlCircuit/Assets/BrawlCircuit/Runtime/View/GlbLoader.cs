@@ -572,6 +572,7 @@ namespace BrawlCircuit.View
                     {
                         made.SetTexture("_SceneryAoMap", aoTex);
                         made.SetFloat("_SceneryAoStrength", Mathf.Clamp01((float)Json.Num(aoInfo, "strength", 1)));
+                        if (mr != null && mr == aoTex) made.SetFloat("_SceneryHasMR", 2); // (one picture for all three: read once)
                     }
                     var emissive = TexUv0(Json.Obj(m, "emissiveTexture"));
                     if (emissive != null) made.SetTexture("_SceneryEmissionMap", emissive);

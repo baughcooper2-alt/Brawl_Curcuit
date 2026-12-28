@@ -94,6 +94,7 @@
     "_about": "Built in code (tools/stages/places/tidebreak.py): sculpted and painted like the arena, the deck and platforms at the gameplay sizes, a themed crowd sitting all round (backdrops/crowd/tidebreak-a..c.png, crowd.py).",
     "model": "tidebreak",
     "ownPlatforms": true,
+    "oneSided": ["glow_lamp", "deck", "platform", "stone", "plank", "redwall", "tealwall", "creamwall", "glow_panes", "panes_dark", "signs", "glow_red", "wire", "flag0", "flag1", "flag2", "flag3", "rock", "glow_beam", "mole", "posts", "foam", "CrowdRow_b", "CrowdRow_a", "CrowdRow_c", "jib", "catch", "buoy0", "glow_green", "buoy1", "buoy2"],
     "far": 3000,
     "toon": 0,
     "shade": 0.8,
@@ -127,6 +128,7 @@
       "MainDeck"
     ],
     "glassAlpha": 0.4,
+    "floorTint": [0.68, 0.76, 0.92],
     "tint": [
       0.88,
       0.88,

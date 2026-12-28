@@ -123,6 +123,7 @@ namespace BrawlCircuit.View
                 s.backGo = HazardCard(s, kind, look.main, look.hot, out s.back);
                 if (kind != 2) s.frontGo = HazardCard(s, kind, look.main, look.hot, out s.front);
             }
+            if (d.art == "drone") s.backGo = HazardCard(s, 6, look.main, new Color(1f, 0.95f, 0.78f), out s.back);
             var set = look.model != null ? HazardSet() : null;
             if (set != null)
             {
@@ -185,11 +186,18 @@ namespace BrawlCircuit.View
                 s.laneGo.transform.localScale = Vector3.Scale(s.laneGo.transform.localScale, new Vector3(r.dir, 1, 1));
                 if (s.model == null) return;
                 s.model.gameObject.SetActive(struck);
+                if (s.backGo != null && !struck) s.backGo.SetActive(false);
                 if (!struck) return;
                 float bob = d.art == "drone" ? Mathf.Sin(age * 0.16f) * 0.8f : d.art == "buggy" ? Mathf.Abs(Mathf.Sin(age * 0.45f)) * 0.9f : Mathf.Sin(age * 0.12f) * 0.7f;
                 float lean = d.art == "drone" ? -9 : d.art == "buggy" ? Mathf.Sin(age * 0.45f) * 2.2f : 0;
                 s.model.localPosition = new Vector3(x, y + bob, d.art == "wave" ? 2 : 0);
                 s.model.localRotation = Quaternion.Euler(0, r.dir > 0 ? 0 : 180, 0) * Quaternion.Euler(0, 0, lean);
+                if (s.backGo != null)
+                {
+                    // (its lights: seen against a dark hall and a bright crowd alike)
+                    SetCard(s.backGo, s.back, new Vector3(x, y + bob + tall * 0.5f - 21, 6), 74, 42, t, 1, BrawlCircuit.Render.PostFx.reducedMotion ? 0.8f : 0.8f + 0.12f * Mathf.Sin(age * 0.3f));
+                    s.backGo.transform.localScale = Vector3.Scale(s.backGo.transform.localScale, new Vector3(r.dir, 1, 1));
+                }
                 bool onDeck = x > deck.x1 - 2 && x < deck.x2 + 2;
                 if (d.art == "wave" && s.puff > 2.2f)
                 {

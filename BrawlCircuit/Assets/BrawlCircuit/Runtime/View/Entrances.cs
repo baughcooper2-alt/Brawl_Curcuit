@@ -101,6 +101,7 @@ namespace BrawlCircuit.View
         {
             switch (d.script)
             {
+                case "clip": return new EntranceClip(d, c);
             }
             return null;
         }

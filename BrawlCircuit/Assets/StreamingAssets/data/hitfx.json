@@ -764,6 +764,197 @@
         }
       }
     },
+    "cairn": {
+      "_note": "Cairn: fists and shell are dead weight and rock, the braces ring. His trails run blue to green; what breaks off on a hit is EffectsView.Cairn.cs.",
+      "attack": {
+        "preset": "Normal_Medium",
+        "trail": "#16b8e6",
+        "trailRim": "#38ff8f",
+        "trailStyle": "twotone",
+        "trailOwn": true,
+        "glint": "#a8fff0",
+        "swing": "swing_heavy"
+      },
+      "moves": {
+        "jab1": {
+          "preset": "Normal_Light",
+          "swing": "swing_strike"
+        },
+        "jab2": {
+          "preset": "Normal_Light",
+          "swing": "swing_strike",
+          "layer": "mat_metal",
+          "layerVolume": 0.45
+        },
+        "jab3": {
+          "preset": "Normal_Light",
+          "swing": "swing_strike"
+        },
+        "jab4": {
+          "preset": "Normal_Light",
+          "swing": "swing_strike",
+          "layer": "mat_metal",
+          "layerVolume": 0.45
+        },
+        "jab5": {
+          "preset": "Normal_Medium",
+          "impact": "whack",
+          "layer": "mat_rock",
+          "layerVolume": 0.6
+        },
+        "dashAttack": {
+          "preset": "Normal_Heavy",
+          "impact": "kraack",
+          "swing": "swing_heavy",
+          "layer": "mat_rock",
+          "layerVolume": 0.6
+        },
+        "ftilt": {
+          "preset": "Normal_Medium",
+          "trailScale": 1.3,
+          "layer": "mat_metal",
+          "layerVolume": 0.45
+        },
+        "utilt": {
+          "preset": "Normal_Medium",
+          "trailScale": 1.2
+        },
+        "dtilt": {
+          "preset": "Normal_Medium",
+          "trailBoth": true
+        },
+        "fsmash": {
+          "preset": "Normal_Heavy",
+          "impact": "kraack",
+          "swing": "swing_heavy",
+          "trailScale": 1.7
+        },
+        "usmash": {
+          "preset": "Normal_Heavy",
+          "impact": "kraack",
+          "swing": "swing_heavy",
+          "trailScale": 1.5,
+          "trailBoth": true
+        },
+        "dsmash": {
+          "preset": "Normal_Heavy",
+          "impact": "kraack",
+          "swing": "swing_heavy",
+          "layer": "mat_rock",
+          "layerVolume": 0.6
+        },
+        "nair": {
+          "preset": "Normal_Medium",
+          "trailScale": 1.3,
+          "layer": "mat_rock",
+          "layerVolume": 0.6
+        },
+        "fair": {
+          "preset": "Normal_Heavy",
+          "impact": "kraack",
+          "swing": "swing_heavy",
+          "trailScale": 1.6,
+          "layer": "mat_metal",
+          "layerVolume": 0.45
+        },
+        "bair": {
+          "preset": "Normal_Heavy",
+          "impact": "kraack",
+          "swing": "swing_heavy",
+          "layer": "mat_rock",
+          "layerVolume": 0.6
+        },
+        "uair": {
+          "preset": "Normal_Medium",
+          "trailBoth": true,
+          "trailScale": 1.4,
+          "layer": "mat_metal",
+          "layerVolume": 0.45
+        },
+        "dair": {
+          "preset": "Normal_Heavy",
+          "impact": "meteor",
+          "swing": "swing_heavy"
+        },
+        "dairLand": {
+          "preset": "Normal_Medium",
+          "layer": "mat_rock",
+          "layerVolume": 0.6
+        },
+        "pummel": {
+          "preset": "Normal_Light"
+        },
+        "fthrow": {
+          "preset": "Normal_Heavy",
+          "impact": "kraack",
+          "swing": "swing_heavy",
+          "trailScale": 1.4
+        },
+        "bthrow": {
+          "preset": "Normal_Heavy",
+          "impact": "kraack",
+          "swing": "swing_heavy",
+          "layer": "mat_rock",
+          "layerVolume": 0.6
+        },
+        "uthrow": {
+          "preset": "Normal_Medium",
+          "trailBoth": true
+        },
+        "dthrow": {
+          "preset": "Normal_Heavy",
+          "impact": "kraack",
+          "swing": "swing_heavy",
+          "layer": "mat_rock",
+          "layerVolume": 0.6
+        },
+        "ledgeAttack": {
+          "preset": "Normal_Medium",
+          "trailBoth": true
+        },
+        "getupAttack": {
+          "preset": "Normal_Medium",
+          "layer": "mat_rock",
+          "layerVolume": 0.6
+        },
+        "getupAttackDown": {
+          "preset": "Normal_Medium",
+          "layer": "mat_rock",
+          "layerVolume": 0.6
+        },
+        "getupAttackTrip": {
+          "preset": "Normal_Medium",
+          "layer": "mat_rock",
+          "layerVolume": 0.6
+        },
+        "uspecial": {
+          "preset": "Normal_Medium",
+          "layer": "mat_rock",
+          "layerVolume": 0.6
+        },
+        "dspecial": {
+          "preset": "Normal_Heavy",
+          "impact": "meteor",
+          "swing": "swing_heavy",
+          "trailBoth": true,
+          "layer": "mat_rock",
+          "layerVolume": 0.6
+        },
+        "dspecialAir": {
+          "preset": "Normal_Heavy",
+          "impact": "meteor",
+          "swing": "swing_heavy",
+          "trailBoth": true
+        },
+        "dspecialLand": {
+          "preset": "Normal_Heavy",
+          "impact": "meteor",
+          "swing": "swing_heavy",
+          "layer": "mat_rock",
+          "layerVolume": 0.6
+        }
+      }
+    },
     "scourge": {
       "_note": "Scourge: deep yellow, all of it (Anchor_ presets, drawn by EffectsView.Scourge.cs). Iron with the anchor in his hand or on its chain; his bare tentacles land wetter.",
       "attack": {

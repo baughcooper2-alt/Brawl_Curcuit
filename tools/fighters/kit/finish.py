@@ -33,6 +33,10 @@ def unwrap(o):
     if o.name == 'body':
         hd = (c[:, 2] > 0.728) & (np.abs(c[:, 0]) < 0.2)
         groups = [hd, ~hd]
+    split = getattr(paint, 'SPLIT', {}).get(o['painter'])            # (fingers and the like: a number for each face; those with different numbers never share an island, so none lies over another)
+    if split:
+        k = split(c)
+        groups = [k == i for i in np.unique(k)]
     scale = np.zeros(n)
     pick([o])
     for g in groups:
@@ -40,7 +44,7 @@ def unwrap(o):
         me.update()
         bpy.context.tool_settings.mesh_select_mode = (False, False, True)
         bpy.ops.object.mode_set(mode='EDIT')
-        bpy.ops.uv.smart_project(angle_limit=np.radians(62), island_margin=0.0, area_weight=0.4, scale_to_bounds=False)
+        bpy.ops.uv.smart_project(angle_limit=np.radians(getattr(paint, 'ANGLE', 62)), island_margin=0.0, area_weight=0.4, scale_to_bounds=False)
         bpy.ops.object.mode_set(mode='OBJECT')
         big = {**{'eyes': 2.6, 'lens': 2.0, 'patch': 2.2, 'brows': 1.5, 'lids': 1.3, 'goggles': 1.3, 'buckle': 1.3}, **getattr(paint, 'SHARE', {})}.get(o['painter'], 1.0)
         scale[g] = 1.55 if o.name == 'body' and g is groups[0] else big
@@ -66,7 +70,10 @@ def unwrap(o):
 def occlusion(objs, rays=48, reach=0.16):
     """How much sky each vertex sees, 0..1 (every part in the way counts, except the light)."""
     vs, fs, n = [], [], 0
+    off = getattr(paint, 'LIFTS_OFF', ())            # (painters whose parts come away: what they sit on must not keep their shadow)
     for o in objs:
+        if o['painter'] in off:
+            continue
         vs += [v.co for v in o.data.vertices]
         fs += [[i + n for i in p.vertices] for p in o.data.polygons]
         n += len(o.data.vertices)
@@ -113,9 +120,10 @@ def ridges(o, sharp=20, step=0.002):
 
 
 def rasterize(uvs, attrs, tag):
-    """Triangles (T, 3, 2) in 0..1 with corner attributes (T, 3, K) -> texel list."""
+    """Triangles (T, 3, 2) in 0..1 with corner attributes (T, 3, K) -> texel list. A sliver that falls between the texels' middles takes the
+    one it lies on, if that is free: left bare, it would wear whatever its neighbour in the picture bleeds into it."""
     P = uvs * SIZE - 0.5
-    px, py, vals, tags, tri = [], [], [], [], []
+    px, py, vals, tags, tri, bare = [], [], [], [], [], []
     for i in range(len(P)):
         a, b, c = P[i]
         x0, y0 = np.floor(P[i].min(0)).astype(int)
@@ -124,12 +132,14 @@ def rasterize(uvs, attrs, tag):
         gx, gy = gx.ravel(), gy.ravel()
         det = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])
         if abs(det) < 1e-9:
+            bare.append(i)
             continue
         w1 = ((gx - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (gy - a[1])) / det
         w2 = ((b[0] - a[0]) * (gy - a[1]) - (gx - a[0]) * (b[1] - a[1])) / det
         w = np.stack([1 - w1 - w2, w1, w2], 1)
         s = w.min(1) > -0.02
         if not s.any():
+            bare.append(i)
             continue
         px.append(gx[s])
         py.append(gy[s])
@@ -138,7 +148,12 @@ def rasterize(uvs, attrs, tag):
         tri.append(np.full(s.sum(), i))
     f = np.concatenate
     px, py = np.clip(f(px), 0, SIZE - 1), np.clip(f(py), 0, SIZE - 1)
-    return px, py, f(vals), f(tags), f(tri)
+    bare = np.array(bare, int)
+    x, y = np.clip(np.rint(P[bare].mean(1)).astype(int), 0, SIZE - 1).T
+    _, one = np.unique(y * SIZE + x, return_index=True)
+    one = one[~np.isin((y * SIZE + x)[one], py * SIZE + px)]
+    bare = bare[one]
+    return np.r_[px, x[one]], np.r_[py, y[one]], np.r_[f(vals), attrs[bare].mean(1)], np.r_[f(tags), tag[bare]], np.r_[f(tri), bare]
 
 
 def spread(img, mask, steps=10):
@@ -243,7 +258,8 @@ def run(objs, folder, log, name=NAME, skin=True):
             shade = 0.50 + 0.50 * paint.smooth(0.25, 0.95, a)                    # soft painted shadow in the creases
             if k in ('eyes', 'lens'):
                 shade = 0.8 + 0.2 * shade
-            lift = getattr(paint, 'BRIGHT', {}).get(k, 0)                       # (what keeps its light even in the creases)
+            lift = getattr(paint, 'BRIGHT', {}).get(k, 0)                       # (what keeps its light even in the creases: a share, or a function of the place)
+            lift = lift(p) if callable(lift) else lift
             shade, a = shade + (1 - shade) * lift, a + (1 - a) * lift
             top = 1 + 0.05 * n[:, 2]
             tint = np.stack([shade ** 0.88, shade ** 1.0, shade ** 1.02], 1)     # (warm in the shade)

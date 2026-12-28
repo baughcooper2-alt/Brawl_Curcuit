@@ -1,5 +1,5 @@
 """Scourge's clips. STANCE is the key art's own pose, fitted to it through its camera (feet planted wide, chest turned to the enemy, the anchor's
-point on the floor beside him, his coat flung back): his idle and the pose everything starts from."""
+point on the floor beside him, his coat hanging): his idle and the pose everything starts from."""
 from anatomy import *
 from motion import base, clip, key
 from gear import STEEL
@@ -8,7 +8,7 @@ from poser import FOOT, Pad, step, toe_bend
 STANCE = key(base(), hip=A(0.022, -0.032, -0.024), lean=A(2, 0, 0), sp=A(-19, 3, 15.5), ch=A(2.5, -11, -4), nk=A(26, 4, -10), hd=A(-1, 11.5, 3),
              la=A(0.150, -0.095, 0.085), ra=A(0.152, 0.075, 0.085), lf=A(0, 16, 0), rf=A(0, 48, 0), lk=A(0.45, -1, 0), rk=A(0.9, -0.8, 0),
              R=('hang', (0.383, 0.064, 0.553), dict(f=(0.093, 0.073, -0.977), p=(-1, 0, -0.1), e=(0.746, 0.594, 0.18))),
-             L=('hang', (0.350, 0.215, 0.620), dict(f=(0.05, 0.35, -1), p=(-1, 0, -0.1), e=(0.301, 1.082, -0.171))), fl=60, wind=A(4.0, 2.0, 0.4))
+             L=('hang', (0.350, 0.215, 0.620), dict(f=(0.05, 0.35, -1), p=(-1, 0, -0.1), e=(0.301, 1.082, -0.171))), wind=A(0, 2.0, 0.4))
 
 
 TIP = A(0.484, -0.018)                                         # where the anchor's point stands beside him
@@ -47,7 +47,7 @@ def idle(t):
     k = key(S, hip=S['hip'] + A(0.018 * side(0), 0.002 - 0.050 * s(0), -0.018 - 0.022 * s(0) ** 2 - 0.016 * s(0)),
             lean=S['lean'] + A(3.6 * s(4), 2.0 * side(6), 2.6 * side(2)), sp=S['sp'] + A(-3.6 * s(1) + 3.6 * s(20), 0, -3.0 * side(10)),
             ch=S['ch'] + A(5.0 * s(15), 5.0 * s(18), -2.4 * side(18)), nk=S['nk'] + A(-4.0 * s(18), -2.0 * s(22), 0), hd=S['hd'] + A(4.0 * s(28), -2.0 * s(24), 2.4 * side(24)),
-            plant=1.0, Rtip=TIP, heft=0.5, fl=60 + 9 * s(30), wind=S['wind'] * (1 + 0.35 * s(12)))
+            plant=1.0, Rtip=TIP, heft=0.5, wind=S['wind'] * (1 + 0.35 * s(12)))
     k['Lat'] = S['Lat'] + A(0.016 * side(26), 0.040 * s(28), 0.014 * s(20))
     k['Lf'] = S['Lf'] + A(0.08 * side(30), 0.32 * s(34), 0)
     k['Lt'] = curls(n * t - 0.30, S['Lt'], (3, 5, 7, 9, 11))
@@ -77,8 +77,7 @@ def walk(t):
     light, heave = beat(t, 0.10, 0.14), beat(t, 0.93, 0.17)
     k = key(base(), hip=A(0.002 + 0.028 * np.cos(TAU * (t - 0.20)), -0.004 + 0.018 * wave(t - 0.35), -0.038 - 0.056 * drop - 0.018 * light + 0.018 * heave),
             lean=A(4 + 5 * heave, -13 - 7 * np.cos(TAU * t), -4 - 6 * drop + 4 * light), sp=A(-7 + 8 * late, 1 + 3 * np.cos(TAU * (t - 0.05)), -4 - 8 * late),
-            ch=A(4 + 6 * last - 3 * heave, -3 + 5 * np.cos(TAU * (t - 0.08)), -6 - 9 * late), nk=A(17 - 6 * last, 5, 8 + 9 * late), hd=A(-2 + 4 * last, 1.5 * wave(t), -2 - 5 * last),
-            fl=26 + 8 * wave(t - 0.2), wind=A(0, 5.5, 0.6))
+            ch=A(4 + 6 * last - 3 * heave, -3 + 5 * np.cos(TAU * (t - 0.08)), -6 - 9 * late), nk=A(17 - 6 * last, 5, 8 + 9 * late), hd=A(-2 + 4 * last, 1.5 * wave(t), -2 - 5 * last), wind=A(0, 5.5, 0.6))
     feet(k, t, (0.0, 0.58, WALK * 0.58, -18, 34, 0.052, 0.098, 14), (R_, 0.62, WALK * 0.62, -8, 24, 0.030, 0.112, 26))
     haul = beat(t, 0.02, 0.22)
     k.update(key(k, R=('hang', (0.318 - 0.012 * haul, 0.118 + 0.040 * haul - 0.02 * late, 0.505 - 0.010 * late), dict(f=(0.12, 0.62, -0.78), p=(-1, 0, -0.1), e=(0.6, 0.9, 0.1)))))
@@ -99,8 +98,7 @@ def jog(t):
     drop, late, last = dl * 0.75 + dr, 0.75 * beat(t, 0.165, 0.19) + beat(t, 0.655, 0.22), 0.75 * beat(t, 0.22, 0.20) + beat(t, 0.71, 0.23)
     k = key(base(), hip=A(0.026 * np.cos(TAU * (t - 0.17)), 0.016 - 0.024 * (beat(t, 0.38, 0.2) + beat(t, 0.88, 0.2)), -0.056 - 0.060 * drop),
             lean=A(20 - 5 * drop, -14 - 9 * np.cos(TAU * t), 4 * np.cos(TAU * (t - 0.15)) - 2), sp=A(5 + 6 * late, 1 + 4 * np.cos(TAU * (t - 0.05)), -3 * np.cos(TAU * (t - 0.15)) - 2),
-            ch=A(4 + 8 * last, -8 + 9 * np.cos(TAU * (t - 0.09)), -4 - 3 * beat(t, 0.65, 0.25)), nk=A(-4 - 7 * last, 8, 4), hd=A(5 + 5 * last, 1, -2),
-            fl=16 + 6 * wave(2 * t), wind=A(0, 10, 0.8))
+            ch=A(4 + 8 * last, -8 + 9 * np.cos(TAU * (t - 0.09)), -4 - 3 * beat(t, 0.65, 0.25)), nk=A(-4 - 7 * last, 8, 4), hd=A(5 + 5 * last, 1, -2), wind=A(0, 10, 0.8))
     feet(k, t, (0.0, 0.46, TRUDGE * 0.46, -10, 42, 0.125, 0.098, 12), (R_, 0.47, TRUDGE * 0.47, -4, 30, 0.100, 0.110, 20))
     jerk = beat(t, 0.90, 0.20) + 0.7 * beat(t, 0.40, 0.18)       # (each push-off hauls the arm straight)
     k.update(key(k, R=('back', (0.268, 0.025 + 0.050 * jerk, 0.500 + 0.010 * jerk), dict(f=(0.12, -0.06 + 0.10 * jerk, -1.0), p=(-1, 0.1, -0.15), e=(0.75, 0.6, 0.2)))))
@@ -122,8 +120,7 @@ def sprint(t):
     drop, late, last = 0.6 * dl + dr, 0.6 * beat(t, 0.17, 0.19) + beat(t, 0.67, 0.21), 0.6 * beat(t, 0.24, 0.2) + beat(t, 0.74, 0.22)
     k = key(base(), hip=A(0.020 * np.cos(TAU * (t - 0.15)), -0.006, -0.058 - 0.046 * drop + 0.040 * fly),
             lean=A(23 - 4 * drop, -16 - 13 * np.cos(TAU * t), 4 * np.cos(TAU * (t - 0.12)) - 2), sp=A(7 + 5 * late, 3 + 7 * np.cos(TAU * (t - 0.04)), -3 * np.cos(TAU * (t - 0.12))),
-            ch=A(5 + 7 * last, -2 + 13 * np.cos(TAU * (t - 0.08)), -5 - 3 * beat(t, 0.66, 0.25)), nk=A(-8 - 6 * last, 9, 4), hd=A(4 + 4 * last, 2, -2),
-            fl=10, wind=A(0, 21, 1.5), heft=0.45)
+            ch=A(5 + 7 * last, -2 + 13 * np.cos(TAU * (t - 0.08)), -5 - 3 * beat(t, 0.66, 0.25)), nk=A(-8 - 6 * last, 9, 4), hd=A(4 + 4 * last, 2, -2), wind=A(0, 21, 1.5), heft=0.45)
     feet(k, t, (0.0, 0.29, SPRINT * 0.29, 0, 66, 0.165, 0.080, 8), (R_, 0.31, SPRINT * 0.31, 2, 40, 0.135, 0.090, 14), back=0.01)
     thud = late
     k.update(key(k, R=('guard', (0.205, -0.135, 0.880 - 0.018 * thud + 0.014 * fly), dict(f=tuple(A(*SLUNG['f']) + A(0, 0, 0.16 * fly - 0.05 * thud)), p=SLUNG['p'], e=SLUNG['e']))))
@@ -136,7 +133,7 @@ def sprint(t):
 
 def rig_check():
     """Not a move: throws every joint and hanging thing about, to see the rig hold together."""
-    calm = key(STANCE, fl=0, wind=A(0, 0, 0))
+    calm = key(STANCE, wind=A(0, 0, 0))
     left, right = key(calm, hd=A(-6, 62, 0), nk=A(20, 20, -8)), key(calm, hd=A(-6, -48, 0), nk=A(20, -20, 0))
     crouch = key(calm, hip=A(0, 0.02, -0.170), lean=A(16, 0, 0), sp=A(4, 0, 0), ch=A(14, 0, 0), nk=A(-6, 0, 0), hd=A(4, 0, 0),
                  R=('hang', (0.36, 0.20, 0.62), dict(f=(0.35, 0.65, -0.75), p=(-1, 0, -0.1), e=(0.5, 1, 0.3))), L=('hang', (0.36, 0.20, 0.62), dict(f=(0.35, 0.65, -0.75), p=(-1, 0, -0.1), e=(0.5, 1, 0.3))))
@@ -152,7 +149,7 @@ def rig_check():
 
 def tendril_check():
     """Not a move either: his head and body at everyday speed, to see the weight of his face tendrils."""
-    calm = key(STANCE, fl=0, wind=A(0, 0, 0))
+    calm = key(STANCE, wind=A(0, 0, 0))
     left, right = key(calm, hd=A(-2, 40, 2)), key(calm, hd=A(-2, -22, 2))
     down, up = key(calm, hd=A(20, 11, 3), nk=A(32, 4, -10)), key(calm, hd=A(-16, 11, 3))
     low, high = key(calm, hip=STANCE['hip'] + A(0, 0, -0.060)), key(calm, hip=STANCE['hip'] + A(0, 0, 0.100), sp=A(-22, 3, 14))

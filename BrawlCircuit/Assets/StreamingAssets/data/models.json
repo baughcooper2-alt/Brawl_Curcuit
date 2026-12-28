@@ -1059,6 +1059,76 @@
           "bone": "handslot.r"
         }
       ]
+    },
+    "cairn": {
+      "file": "assets/models/cairn.glb",
+      "rig": "cairn",
+      "fit": 1,
+      "look": "painted",
+      "tintAmt": 0,
+      "rimAmt": 0.8,
+      "credit": "Original Brawl Circuit fighter (built from the owner's key art by tools/fighters/cairn)",
+      "strides": {
+        "walkSlow": 0.38,
+        "walk": 0.551,
+        "run": 1.185,
+        "dash": 1.185
+      },
+      "keepLunge": [
+        "bair",
+        "bairLeft",
+        "breaker",
+        "breakerAim",
+        "breakerAimLeft",
+        "breakerEnd",
+        "breakerEndLeft",
+        "breakerLeft",
+        "bthrow",
+        "dair",
+        "dairLand",
+        "dashAttack",
+        "dashAttackLeft",
+        "dashGrab",
+        "dsmash",
+        "dspecial",
+        "dspecialAir",
+        "dspecialLand",
+        "dthrow",
+        "dtilt",
+        "fair",
+        "fairLeft",
+        "fsmash",
+        "fthrow",
+        "ftilt",
+        "geode",
+        "geodeOut",
+        "grab",
+        "jab1",
+        "jab2",
+        "jab3",
+        "jab4",
+        "jab5",
+        "nair",
+        "nspecial",
+        "pivotGrab",
+        "pivotGrabLeft",
+        "pummel",
+        "sspecial",
+        "super2",
+        "uair",
+        "uairLeft",
+        "usmash",
+        "usmashLeft",
+        "uspecial",
+        "uthrow",
+        "utilt",
+        "utiltLeft"
+      ],
+      "ledgeShift": [
+        1.0,
+        0.0
+      ],
+      "fullLanding": true
     }
   },
   "rigs": {
@@ -4283,6 +4353,315 @@
         "away:tauntLeft": [
           "Scourge_AwayTaunt_NotHere",
           0.3
+        ]
+      }
+    },
+    "cairn": {
+      "anims": null,
+      "rootBone": "hips",
+      "states": {
+        "idle": "Cairn_Idle",
+        "idleFidget": "Cairn_IdleFidget",
+        "walkSlow": "Cairn_Walk",
+        "walk": "Cairn_Stomp",
+        "crouchDown": "Cairn_CrouchDown",
+        "crouch": "Cairn_Crouch",
+        "crouchUp": "Cairn_CrouchUp",
+        "crawl": "Cairn_Crawl",
+        "jumpSquat": "Cairn_JumpSquat",
+        "air": "Cairn_Air",
+        "djump": "Cairn_DoubleJump",
+        "fall": "Cairn_Fall",
+        "fastFall": "Cairn_FastFall",
+        "land": "Cairn_Land",
+        "run": "Cairn_Sprint",
+        "dash": "Cairn_Sprint",
+        "initialDash": "Cairn_InitialDash",
+        "dashTurn": "Cairn_DashTurn",
+        "skid": "Cairn_Skid",
+        "runTurn": "Cairn_RunTurn",
+        "turn": "Cairn_Turn",
+        "landFallSpecial": "Cairn_LandHard",
+        "fallSpecial": "Cairn_FallSpecial",
+        "airDodge": "Cairn_AirDodge",
+        "shieldOn": "Cairn_ShieldOn",
+        "shield": "Cairn_Shield",
+        "shieldOff": "Cairn_ShieldOff",
+        "shieldHit": "Cairn_ShieldHit",
+        "shieldBreak": "Cairn_ShieldBreak",
+        "dizzy": "Cairn_Dizzy",
+        "parry": "Cairn_Parry",
+        "spotDodge": "Cairn_SpotDodge",
+        "roll": "Cairn_Roll",
+        "rollBack": "Cairn_RollBack",
+        "hit": "Cairn_Hit",
+        "hitHeavy": "Cairn_HitHeavy",
+        "hitFront": "Cairn_HitFront",
+        "hitBack": "Cairn_HitBack",
+        "hitAbove": "Cairn_HitAbove",
+        "hitBelow": "Cairn_HitBelow",
+        "hitAir": "Cairn_HitAir",
+        "hitStagger": "Cairn_HitStagger",
+        "launch": "Cairn_Launch",
+        "tumble": "Cairn_Tumble",
+        "thrown": "Cairn_Thrown",
+        "captured": "Cairn_Captured",
+        "capturedHit": "Cairn_CapturedHit",
+        "stuck": "Cairn_Stuck",
+        "lieDown": "Cairn_LieDown",
+        "lie": "Cairn_Lie",
+        "lieFaceDown": "Cairn_LieFaceDown",
+        "getUp": "Cairn_GetUp",
+        "getUpDown": "Cairn_GetUpDown",
+        "getUpTrip": "Cairn_GetUpTrip",
+        "tech": "Cairn_Tech",
+        "techRoll": "Cairn_TechRoll",
+        "techRollBack": "Cairn_TechRollBack",
+        "grabHold": "Cairn_GrabHold",
+        "hang": "Cairn_LedgeHang",
+        "ledgeWait": "Cairn_LedgeHang",
+        "ledgeCatch": "Cairn_LedgeCatch",
+        "ledgeGetup": "Cairn_LedgeGetup",
+        "ledgeRoll": "Cairn_LedgeRoll",
+        "ledgeJump": "Cairn_LedgeJump",
+        "ledgeTrumped": "Cairn_LedgeTrumped",
+        "respawn": "Cairn_Respawn",
+        "geodeHit": "Cairn_GeodeHit",
+        "breakerShot": "Cairn_BreakerShot",
+        "clap": "Cairn_Clap"
+      },
+      "moves": {
+        "jab1": [
+          "Cairn_Jab1",
+          0.2593
+        ],
+        "jab2": [
+          "Cairn_Jab2",
+          0.25
+        ],
+        "jab3": [
+          "Cairn_Jab3",
+          0.2759
+        ],
+        "jab4": [
+          "Cairn_Jab4",
+          0.2667
+        ],
+        "jab5": [
+          "Cairn_Jab5",
+          0.25
+        ],
+        "dashAttack": [
+          "Cairn_DashAttack",
+          0.2188
+        ],
+        "dashAttackLeft": [
+          "Cairn_DashAttackLeft",
+          0.2188
+        ],
+        "ftilt": [
+          "Cairn_ForwardTilt",
+          0.2826
+        ],
+        "utilt": [
+          "Cairn_UpTilt",
+          0.2619
+        ],
+        "utiltLeft": [
+          "Cairn_UpTiltLeft",
+          0.2619
+        ],
+        "dtilt": [
+          "Cairn_DownTilt",
+          0.275
+        ],
+        "fsmash": [
+          "Cairn_ForwardSmash",
+          0.3514
+        ],
+        "usmash": [
+          "Cairn_UpSmash",
+          0.3235
+        ],
+        "usmashLeft": [
+          "Cairn_UpSmashLeft",
+          0.3235
+        ],
+        "dsmash": [
+          "Cairn_DownSmash",
+          0.3571
+        ],
+        "nair": [
+          "Cairn_NeutralAir",
+          0.1667
+        ],
+        "fair": [
+          "Cairn_ForwardAir",
+          0.3103
+        ],
+        "fairLeft": [
+          "Cairn_ForwardAirLeft",
+          0.3103
+        ],
+        "bair": [
+          "Cairn_BackAir",
+          0.2692
+        ],
+        "bairLeft": [
+          "Cairn_BackAirLeft",
+          0.2692
+        ],
+        "uair": [
+          "Cairn_UpAir",
+          0.25
+        ],
+        "uairLeft": [
+          "Cairn_UpAirLeft",
+          0.25
+        ],
+        "dair": [
+          "Cairn_DownAir",
+          0.25
+        ],
+        "dairLand": [
+          "Cairn_DownAirLand",
+          0.0294
+        ],
+        "grab": [
+          "Cairn_Grab",
+          0.2273
+        ],
+        "dashGrab": [
+          "Cairn_DashGrab",
+          0.2407
+        ],
+        "pivotGrab": [
+          "Cairn_PivotGrab",
+          0.25
+        ],
+        "pivotGrabLeft": [
+          "Cairn_PivotGrabLeft",
+          0.25
+        ],
+        "pummel": [
+          "Cairn_Pummel",
+          0.4091
+        ],
+        "fthrow": [
+          "Cairn_ForwardThrow",
+          0.3621
+        ],
+        "bthrow": [
+          "Cairn_BackThrow",
+          0.4459
+        ],
+        "uthrow": [
+          "Cairn_UpThrow",
+          0.35
+        ],
+        "dthrow": [
+          "Cairn_DownThrow",
+          0.4886
+        ],
+        "nspecial": [
+          "Cairn_GeodeIn",
+          0.5833
+        ],
+        "geode": [
+          "Cairn_Geode",
+          0.0083
+        ],
+        "geodeOut": [
+          "Cairn_GeodeOut",
+          0.3636
+        ],
+        "sspecial": [
+          "Cairn_ShardShot",
+          0.4286
+        ],
+        "uspecial": [
+          "Cairn_Booster",
+          0.2424
+        ],
+        "dspecial": [
+          "Cairn_BedrockSlam",
+          0.3889
+        ],
+        "dspecialAir": [
+          "Cairn_BedrockDrop",
+          0.3
+        ],
+        "dspecialLand": [
+          "Cairn_BedrockLand",
+          0.0227
+        ],
+        "super2": [
+          "Cairn_FullPlating",
+          0.4054
+        ],
+        "breaker": [
+          "Cairn_CircuitBreaker",
+          0.1122
+        ],
+        "breakerLeft": [
+          "Cairn_CircuitBreakerLeft",
+          0.1122
+        ],
+        "breakerAim": [
+          "Cairn_BreakerAim",
+          0.5
+        ],
+        "breakerAimLeft": [
+          "Cairn_BreakerAimLeft",
+          0.5
+        ],
+        "breakerEnd": [
+          "Cairn_BreakerEnd",
+          0.4167
+        ],
+        "breakerEndLeft": [
+          "Cairn_BreakerEndLeft",
+          0.4167
+        ],
+        "ledgeAttack": [
+          "Cairn_LedgeAttack",
+          0.45
+        ],
+        "getupAttack": [
+          "Cairn_GetUpAttack",
+          0.36
+        ],
+        "getupAttackDown": [
+          "Cairn_GetUpAttackDown",
+          0.34
+        ],
+        "getupAttackTrip": [
+          "Cairn_GetUpAttackTrip",
+          0.3261
+        ],
+        "tauntUp": [
+          "Cairn_TauntKnuckles",
+          0.3125
+        ],
+        "tauntUpLeft": [
+          "Cairn_TauntKnucklesLeft",
+          0.3125
+        ],
+        "tauntDown": [
+          "Cairn_TauntSit",
+          0.1579
+        ],
+        "tauntDownLeft": [
+          "Cairn_TauntSitLeft",
+          0.1579
+        ],
+        "tauntSide": [
+          "Cairn_TauntFlick",
+          0.4933
+        ],
+        "tauntSideLeft": [
+          "Cairn_TauntFlickLeft",
+          0.4933
         ]
       }
     }

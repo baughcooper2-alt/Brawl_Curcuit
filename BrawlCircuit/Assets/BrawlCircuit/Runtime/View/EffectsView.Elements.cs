@@ -244,7 +244,8 @@ namespace BrawlCircuit.View
         }
 
         // Shards of ice (the crystal) flung out from (x, y) around dir, tumbling, falling and shrinking away.
-        public void IceShards(float x, float y, int n, Vector2 dir, float spread, float speed, float size, float life = 28)
+        // (tints: other colours than ice: Cairn's crystal.)
+        public void IceShards(float x, float y, int n, Vector2 dir, float spread, float speed, float size, float life = 28, Color[] tints = null)
         {
             if (lowFx) return; // (Low performance: none)
             float a0 = Mathf.Atan2(dir.y, dir.x);
@@ -256,7 +257,7 @@ namespace BrawlCircuit.View
                 float len = size * Random.Range(0.6f, 1.3f), thick = len * Random.Range(0.3f, 0.45f), lf = life * Random.Range(0.75f, 1.15f);
                 var spin = Random.rotation;
                 var axis = Random.onUnitSphere * Random.Range(8f, 20f);
-                MeshFx(ElementMeshes.Crystal(), i % 3 == 0 ? new Color(0.68f, 0.88f, 1f, 0.9f) : IceTint, false, lf, (fx, t) =>
+                MeshFx(ElementMeshes.Crystal(), tints != null ? tints[i % tints.Length] : i % 3 == 0 ? new Color(0.68f, 0.88f, 1f, 0.9f) : IceTint, false, lf, (fx, t) =>
                 {
                     float f = t * lf;
                     fx.go.transform.localPosition = p0 + v * f + new Vector3(0, -0.07f * f * f, 0);

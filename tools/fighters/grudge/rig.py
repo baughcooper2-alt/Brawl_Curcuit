@@ -24,7 +24,7 @@ def _shapes():
         s['hand' + sd] = ((WRIST + ARM * 0.012) * m, (WRIST + ARM * 0.060) * m, 0.052)
         for f, r in [(f, v[2]) for f, v in FINGERS.items()] + [('thumb', 0.024)]:
             for k in '12':
-                a, b = SEG[f + k + sd]
+                a, b = off_hand(SEG[f + k + sd])
                 s[f + k + sd] = (a, b, r)
     return s
 
@@ -70,6 +70,8 @@ def weights(p, rule):
             W[:, IX['ear1' + s]] += k * (1 - t)
             W[:, IX['ear2' + s]] += k * t
         return W
+    if rule == 'body':
+        p = off_hand(p)
     names = {'body': TORSO + ['head'] + both(*LIMB), 'near': ['spine', 'chest', 'neck'] + both('shoulder'), 'shorts': ['hips'] + both('upperleg'), 'wraps': both('lowerarm')}[rule]
     d = np.full(W.shape, 9.0)
     for n in names:
@@ -102,6 +104,11 @@ def weights(p, rule):
             k = smooth(0.575, 0.470, p[:, 2]) * smooth(0.02, -0.07, p[:, 1]) * (p[:, 0] * sg > 0) * 0.92
             W *= (1 - k)[:, None]
             W[:, IX['flap' + s]] = k
+    if rule == 'wraps':                                     # the last turn leans with the hand, so a wrist bent back doesn't open it
+        for s, sg in (('.l', 1), ('.r', -1)):
+            k = 0.42 * smooth(0.092, 0.152, (p * A(sg, 1, 1) - ELBOW) @ norm(WRIST - ELBOW)) * (p[:, 0] * sg > 0)
+            W *= (1 - k)[:, None]
+            W[:, IX['hand' + s]] += k
     W[W < 0.02 * W.max(1, keepdims=True)] = 0
     cut = np.sort(W, 1)[:, -4][:, None]
     W[W < cut] = 0
@@ -121,5 +128,6 @@ def hidden(name, p):
     cloth = (sculpt.shorts_fn(q) < -0.004) & (p[:, 2] > 0.268) & (p[:, 2] < 0.405) & ok
     a = p * np.where(p[:, :1] < 0, A(-1, 1, 1), 1.0) - ELBOW
     t = a @ norm(WRIST - ELBOW)
-    bound = (t > 0.018) & (t < 0.132) & (np.linalg.norm(a - t[:, None] * norm(WRIST - ELBOW), axis=1) < 0.09)
+    # (under the wraps; not near the wrist, where a hand bent back shows the skin inside)
+    bound = (t > 0.018) & (t < 0.070) & (np.linalg.norm(a - t[:, None] * norm(WRIST - ELBOW), axis=1) < 0.09)
     return leather | cloth | bound | (p[:, 2] > 0.745)

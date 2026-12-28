@@ -296,6 +296,13 @@ namespace BrawlCircuit.Sim
         public int swift;                // frames of puddle speed left...
         public double swiftBy = 1, swiftAccel = 1; // ...how much faster, and how much sooner
         public bool surfing;             // on his wave
+        // Cairn (Engine/Cairn.cs)
+        public double crystal;           // his bar (CrystalBar.full: full)
+        public int crystalWait;          // ...frames before it grows again after a blow
+        public int crystalInst = -1;     // ...the move instance that has already paid
+        public double crystalShare;      // ...and how much of its cost he had (0..1)
+        public int plating;              // Full Plating: frames left
+        public double backAngle;         // his Circuit Breaker: which way his back points, degrees from straight up (+: right)
         public int barShot, barLeft;     // Dash Barrage: which lunge, frames left to aim it...
         public double barAngle, barX, barY, barLen; // ...where the bar points, where the leap or the lunge began, how far this lunge goes
         public double overshield;        // Master Chief: his shield gauge (CharacterDef.overshield; empty while his Overshield is up)
@@ -415,6 +422,9 @@ namespace BrawlCircuit.Sim
             hoverUsed = 0;
             dealNext = 0;
             honey = def.honey?.max ?? 0;
+            crystal = def.cairn?.bar.start ?? 0;
+            crystalWait = plating = 0;
+            crystalInst = -1;
         }
 
         Fighter() { }

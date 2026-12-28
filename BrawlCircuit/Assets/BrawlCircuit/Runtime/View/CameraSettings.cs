@@ -28,9 +28,9 @@ namespace BrawlCircuit.View
         [Tooltip("Room added each side of the fighters' box (units).")]
         public float paddingX = 16f;
         [Tooltip("Room added under the fighters' feet (units).")]
-        public float paddingBottom = 16f;
+        public float paddingBottom = 8f;
         [Tooltip("Room added over the fighters' heads (units).")]
-        public float paddingTop = 22f;
+        public float paddingTop = 14f;
         [Tooltip("The smallest box framed (units wide / tall): two fighters close together don't fill the screen.")]
         public Vector2 minBox = new Vector2(84f, 48f);
         [Tooltip("Lifts the focus above the box's centre (units), so the floor sits in the lower part of the screen.")]
@@ -47,10 +47,15 @@ namespace BrawlCircuit.View
         [Header("Zoom")]
         [Tooltip("Vertical field of view (degrees). Stage art is sized for 38.")]
         public float fieldOfView = 38f;
-        [Tooltip("Closest the camera comes (units from the fighters' plane): fighters at close and medium range all hold this " +
-                 "distance. 135 shows a view about 93 tall (Darwin, 24 tall, about a quarter of the screen, like a close 1v1 in a Smash game); " +
-                 "fighters further apart than that view still pull it out.")]
-        public float minDistance = 135f;
+        [Tooltip("Closest the camera comes (units from the fighters' plane), with the fighters touching: 75 shows a view about 52 tall, " +
+                 "so Tuga standing beside someone is about a third of the screen.")]
+        public float minDistance = 75f;
+        [Tooltip("Fighters this near each other (units, feet to feet) are touching: the camera is at its closest.")]
+        public float closeGap = 8f;
+        [Tooltip("How much further out the camera goes for every unit they are apart beyond that: any knockback at all opens the view a little.")]
+        public float zoomPerGap = 0.6f;
+        [Tooltip("The closest it comes on a fighter with nobody else in play (units).")]
+        public float aloneDistance = 113f;
         [Tooltip("Furthest it goes (units): the stage never shrinks to nothing.")]
         public float maxDistance = 800f;
 
@@ -62,7 +67,9 @@ namespace BrawlCircuit.View
         [Header("Smoothing (seconds)")]
         [Tooltip("Time to catch up when panning (x / y).")]
         public float panSmoothTime = 0.16f;
-        [Tooltip("Time to pull out: quick, so a launched fighter is never cut off.")]
+        [Tooltip("Time to ease out while everyone is well inside the frame: slow, so a small knockback drifts the camera back.")]
+        public float zoomOutEaseTime = 0.45f;
+        [Tooltip("Time to pull out when somebody nears the edge of the frame: quick, so a launched fighter is never cut off.")]
         public float zoomOutSmoothTime = 0.15f;
         [Tooltip("Time to close back in: slow, so it settles gently after a KO or when they come back to the middle.")]
         public float zoomInSmoothTime = 0.65f;

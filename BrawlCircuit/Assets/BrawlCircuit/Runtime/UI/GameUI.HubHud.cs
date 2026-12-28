@@ -80,7 +80,7 @@ namespace BrawlCircuit
 
         // The stripe beside a fighter's portrait and their stock dots, as on the owner's boards.
         static readonly Color CPink = Hex("#FF2E9A"), CCyan = Hex("#28E0F6"), CLime = Hex("#A8F03C"), CYellow = Hex("#FFC928"), CRed = Hex("#F0263A"),
-            CMagenta = Hex("#E044FF"), CHoney = Hex("#FFA61E"), CJade = Hex("#3FE08A");
+            CMagenta = Hex("#E044FF"), CHoney = Hex("#FFA61E"), CJade = Hex("#3FE08A"), CCrystal = Hex("#2FE6CC");
 
         static (Color stripe, Color dots) FighterMarks(string net, string id, Color port)
         {
@@ -94,6 +94,7 @@ namespace BrawlCircuit
                 "kroakus" => (CJade, CJade),
                 "briggs" => (CHoney, CRed),
                 "finn" => (CCyan, CCyan),
+                "cairn" => (CCrystal, CCrystal),
                 _ => (port, port),
             };
             return (s, net == "cage" ? CRed : d);
@@ -253,7 +254,7 @@ namespace BrawlCircuit
                 if (names != null)
                 {
                     int buy = SuperBuy(owner, world);
-                    SurgeSegments(look, new Rect(x + 628, y + 18, 262, 46), owner, world.SurgeReady(f), SuperLabels, Vector2.zero, buy);
+                    SurgeSegments(look, new Rect(x + 628, y + 18, 262, 46), owner, world.SurgeReady(f), SuperLabels(names), Vector2.zero, buy);
                     SuperLine(look, new Rect(x + 600, y + 76, 262, 46), i, names, buy);
                 }
                 else
@@ -292,8 +293,9 @@ namespace BrawlCircuit
             if (world.surge && !gone)
             {
                 var owner = world.SurgeOwner(f);
-                bool supers = SuperNames(owner, world) != null;
-                SurgeSegments(look, new Rect(tx - 14, y + 94, x + 420 - tx + 14, 30), owner, world.SurgeReady(f), supers ? SuperLabels : null, Vector2.zero, supers ? SuperBuy(owner, world) : 0);
+                var names = SuperNames(owner, world);
+                bool supers = names != null;
+                SurgeSegments(look, new Rect(tx - 14, y + 94, x + 420 - tx + 14, 30), owner, world.SurgeReady(f), supers ? SuperLabels(names) : null, Vector2.zero, supers ? SuperBuy(owner, world) : 0);
             }
             GUI.color = old;
             if (!gone && !HasKitState(id)) HudGauges(new Vector2(x + 60, y - 40), f, world);
@@ -305,15 +307,22 @@ namespace BrawlCircuit
             return n != null && n.Length >= (int)Mech.SURGE_BARS ? new List<string>(n) : null;
         }
 
-        static readonly List<string> SuperLabels = new List<string> { "SUPER 1", "SUPER 2", "ULT" };
+        // The bars' names. No name for the first super: the fighter has none, their cheapest takes two bars (Cairn).
+        static readonly List<string> AllSupers = new List<string> { "SUPER 1", "SUPER 2", "ULT" }, NoFirstSuper = new List<string> { "", "SUPER 2", "ULT" };
+        static List<string> SuperLabels(List<string> names) => names[0] == "" ? NoFirstSuper : AllSupers;
 
         // Which super the meter would play now (Sim/Engine/Meter.cs): 1, 2, 3 (the ultimate), 0 none yet.
-        static int SuperBuy(Fighter owner, SimWorld world) => world.SurgeReady(owner) ? 3 : Mathf.Min(2, world.SurgeBars(owner));
+        static int SuperBuy(Fighter owner, SimWorld world)
+        {
+            if (world.SurgeReady(owner)) return 3;
+            int bars = Mathf.Min(2, world.SurgeBars(owner));
+            return bars == 1 && GameData.Character(owner)?.supers?.super1 == null ? 0 : bars;
+        }
 
         // Under the bars: the buttons (a player's own) and the move they'd play now; nothing filled yet: the first, in grey.
         void SuperLine(NetLook look, Rect r, int i, List<string> names, int buy)
         {
-            string name = names[Mathf.Max(0, buy - 1)];
+            string name = buy > 0 ? names[buy - 1] : names[0] != "" ? names[0] : names[1];
             if (buy == 0) { FitText(r, name, 32, A(look.soft, 0.6f), TextAnchor.MiddleCenter, false); return; }
             var setup = i < game.players.Count ? game.players[i] : null;
             var art = new List<Texture2D>();
@@ -454,7 +463,8 @@ namespace BrawlCircuit
 
         // --- the fighter's own gauges --------------------------------------------------------------------------------------
         // Read live from the fighter: lit in its colour while it's in play, grey while it isn't. `small`: no words.
-        static bool HasKitState(string id) => id is "grudge" or "kaiser" or "duddud" or "echo" or "darwin" or "kroakus" or "briggs" or "finn";
+        static bool HasKitState(string id) => id is "grudge" or "kaiser" or "duddud" or "echo" or "darwin" or "kroakus" or "briggs" or "finn" or "cairn";
+        readonly float[] crystalWas = new float[8]; // where each one's crystal bar was a moment ago: what a move just took shows pale, then goes
         readonly float[] kitWide = new float[8]; // how wide each fighter's row came out last time: too wide for its place, it's drawn smaller
 
         void KitState(Rect r, NetLook look, Fighter f, SimWorld world, bool small = false)
@@ -517,6 +527,19 @@ namespace BrawlCircuit
                 HText(new Rect(b.x + 15 + iw + 7, b.y, tw + 4, b.height), word, 27, tc, TextAnchor.MiddleLeft, lit && !dark);
             }
 
+            // a slanted bar, `fill` of it full, cut at `marks`; `was`: it was this full a moment ago
+            void Track(Rect track, float fill, Color c, float was, params float[] marks) => Skewed(track, SegLean, () =>
+            {
+                var white = Tex(Color.white);
+                Color dark = new Color(0.04f, 0.04f, 0.07f);
+                float full = track.width - 4;
+                HTex(track, white, A(look.frame, 0.7f));
+                HTex(Grow(track, -2), white, dark);
+                if (was > fill) HTex(new Rect(track.x + 2, track.y + 2, full * was, track.height - 4), white, new Color(1, 1, 1, 0.75f));
+                HTex(new Rect(track.x + 2, track.y + 2, full * fill, track.height - 4), white, c);
+                foreach (float m in marks) HTex(new Rect(track.x + track.width * m - 1, track.y + 2, 2, track.height - 4), white, A(dark, 0.8f));
+            });
+
             switch (f.baseChar ?? f.charId)
             {
                 case "grudge":
@@ -530,15 +553,9 @@ namespace BrawlCircuit
                         float ih = small ? 30 : 34, bw = small ? 34 : 96;
                         var b = Next(ih + 8 + bw, can, CHoney);
                         HTex(new Rect(b.x, b.center.y - ih / 2, ih, ih), V5("icon-honey"), can ? CHoney : A(look.soft, 0.6f));
-                        var track = new Rect(b.x + ih + 8, b.center.y - 8, bw, 16);
-                        Skewed(track, SegLean, () =>
-                        {
-                            HTex(track, Tex(Color.white), A(look.frame, 0.7f));
-                            HTex(Grow(track, -2), Tex(Color.white), new Color(0.04f, 0.04f, 0.07f));
-                            HTex(new Rect(track.x + 2, track.y + 2, (track.width - 4) * fill, track.height - 4), Tex(Color.white), can ? CHoney : A(CHoney, 0.6f));
-                            for (double c = def.honey.cost; c < def.honey.max - 1; c += def.honey.cost)
-                                HTex(new Rect(track.x + track.width * (float)(c / def.honey.max) - 1, track.y + 2, 2, track.height - 4), Tex(Color.white), new Color(0.04f, 0.04f, 0.07f, 0.8f));
-                        });
+                        var uses = new List<float>();
+                        for (double c = def.honey.cost; c < def.honey.max - 1; c += def.honey.cost) uses.Add((float)(c / def.honey.max));
+                        Track(new Rect(b.x + ih + 8, b.center.y - 8, bw, 16), fill, can ? CHoney : A(CHoney, 0.6f), 0, uses.ToArray());
                     }
                     Icon("shield", 1, f.armorHits > 0 || def.grudge != null && f.percent >= def.grudge.armorAt, CCyan);
                     break;
@@ -591,6 +608,22 @@ namespace BrawlCircuit
                     foreach (var p in world.puddles) if (p.kind == SimWorld.Pool && p.owner == f.port) pools++;
                     Icon("drop", 1, pools > 0, f.swift > 0 ? CLime : CCyan, pools > 0 ? "×" + pools : null);
                     Icon("bubble", 1, f.belly != 0, CHoney, f.belly != 0 && !small ? "FULL" : null);
+                    break;
+                }
+                case "cairn":
+                {
+                    // his crystal, cut in thirds (the biggest shard takes one); its icon is grey while a blow has stopped it growing.
+                    // Plated: for how much longer
+                    if (def.cairn == null) break;
+                    int slot = f.port % 8;
+                    float fill = Mathf.Clamp01((float)(f.crystal / def.cairn.bar.full));
+                    crystalWas[slot] = Mathf.Max(fill, Mathf.MoveTowards(Mathf.Min(1, crystalWas[slot]), fill, Time.unscaledDeltaTime * 0.5f));
+                    bool full = fill >= 0.999f, growing = f.crystalWait <= 0 && f.plating <= 0 || full;
+                    float ih = small ? 30 : 34, bw = small ? 96 : f.plating > 0 ? 200 : 280, bh = small ? 20 : 24;
+                    var b = Next(ih + 8 + bw, full, CCrystal);
+                    HTex(new Rect(b.x, b.center.y - ih / 2, ih, ih), V5("icon-crystal"), growing ? CCrystal : A(look.soft, 0.6f));
+                    Track(new Rect(b.x + ih + 8, b.center.y - bh / 2, bw, bh), fill, full ? Color.Lerp(CCrystal, Color.white, 0.35f) : CCrystal, crystalWas[slot], 1 / 3f, 2 / 3f);
+                    if (f.plating > 0) Icon("shield", 1, true, CCyan, small ? null : Mathf.CeilToInt(f.plating / 60f) + "s");
                     break;
                 }
                 case "darwin":

@@ -1,4 +1,7 @@
-"""Every clip of Maverick's by what it is for, and which one the game plays when. So far the owner's samples; his moves come once those are approved."""
+"""Every clip of Maverick's by what it is for, and which one the game plays when."""
+import about, air, emotes, grabs, ground, specials  # noqa: E401, F401
+from basics import CLIP_OF  # noqa: F401
 from states import C, STATES  # noqa: F401
 
-CLIP_OF = {}                     # move: (clip, where in it the blow lands)
+STATES.update(about.STATES_)
+assert not [n for n in STATES.values() if 'Maverick_' + n not in C]

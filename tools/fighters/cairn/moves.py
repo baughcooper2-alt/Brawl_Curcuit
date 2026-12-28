@@ -143,7 +143,7 @@ P = {
 }
 
 CAIRN = dict(
-    id='cairn', name='Cairn', description='Specimen 09: a tortoise they tried to turn to diamond. It grows out of him, it hurts, and he is going to make that your problem.',
+    id='cairn', name='Tuga', description='Specimen 09: a tortoise they tried to turn to diamond. It grows out of him, it hurts, and he is going to make that your problem.',
     # the slowest there is, on the ground and in the air
     weight=118, walkSpeed=0.44, walkAccel=0.06, initialDash=1.32, dashFrames=14, runSpeed=1.10, runAccel=0.07, traction=0.105, airSpeed=0.90, airAccelBase=0.010, airAccelAdd=0.040,
     airFriction=0.010, gravity=0.112, maxFall=1.92, fastFall=3.05, fullHop=2.33, shortHop=1.46, doubleJump=2.12, doubleJumps=1, jumpHSpeed=0.80, jumpMomentum=0.70, height=H,

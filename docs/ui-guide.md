@@ -37,6 +37,8 @@ Gauges come from the live match (`KitStateRow`):
 - Echo: his sonar disc, lit while it is out.
 - Darwin: charged gauntlet punches left, Eureka stacks.
 - Kroakus: his crescent (READY, OUT, RETURNING) and his chain (READY, ATTACHED, RETRACTING).
+- Tuga (id `cairn`): his crystal bar, cut in thirds (a shard takes up to one), with what was just spent paling away; its icon greys while it has
+  stopped growing. In Full Plating a shield and its seconds.
 
 A new fighter needs a stripe and dot colour (`FighterMarks`), a row in `KitStateRow` and `HasKitState`, and a face cut in
 `tools/ui/broadcast_art.py` (`FACE`). Without them it still works, with its player's colour and plain portrait.
@@ -46,6 +48,7 @@ A new fighter needs a stripe and dot colour (`FighterMarks`), a row in `KitState
 - `GameUI.Hub.cs`: screens, focus, input, screen changes, footer. `GameUI.Lobby.cs`: the title.
   `GameUI.Custom.cs`: CUSTOMIZE.
   `GameUI.Home.cs`: HOME and the strip of pages along the top. `GameUI.HubPages.cs`: PLAY, ONLINE, GAME MODES. `GameUI.PausePages.cs`: the pause menu's MOVES and CONTROLS.
+  `GameUI.Pause.cs`: the pause menu and its parts (buttons, steppers, 5% sliders). `GameUI.Training.cs`: training's; game speed and the testing tools are under its ADVANCED.
   `GameUI.Prompts.cs`: button prompts. Always ask it (`RoleKey`, `KeyLine`) for the button that does a thing, never write "A" or "B".
   `GameUI.Settings.cs`: SETTINGS, and the tab strip and rows other pages share. `GameUI.StatsPage.cs`: STATS. `GameUI.Controls.cs`: button mapping.
   `GameUI.HubSelect.cs`: what the character select does; `GameUI.PickLook.cs`: how it looks. `View/MenuWorld.cs`: the 3D arena behind them and its camera per screen
@@ -84,7 +87,7 @@ baked in.
 - In Unity: **Brawl Circuit > UI Shots (Menu + Broadcast)** plays the game and saves pictures of the title, HOME with each
   button focused, and the bars on every network with two to four players, teams and training, to `Captures/UIShots`.
   From a command line: `-executeMethod BrawlCircuit.EditorTools.UIShots.Run`, plus `-homeOnly` for the menu alone or `-resultsOnly` for
-  the victory, placings and stats (two players, four, teams, and nobody winning), `-customOnly` for CUSTOMIZE, `-pagesOnly` for SETTINGS and STATS, `-modesOnly` for PLAY, ONLINE, GAME MODES and button mapping, `-pauseOnly` for the pause menu, or `-rulesOnly` for the rules. Also `-arcadeOnly`, `-homerunOnly`, `-storyOnly`, `-itemsOnly`, `-replaysOnly`, `-teamsOnly`, `-lessonOnly`, `-onlineOnly` (every online screen and real matches
+  the victory, placings and stats (two players, four, teams, and nobody winning), `-customOnly` for CUSTOMIZE, `-pagesOnly` for SETTINGS and STATS, `-modesOnly` for PLAY, ONLINE, GAME MODES and button mapping, `-pauseOnly` for the pause menu, `-trainOnly` for training's pause menu, or `-rulesOnly` for the rules. Also `-arcadeOnly`, `-homerunOnly`, `-storyOnly`, `-itemsOnly`, `-replaysOnly`, `-teamsOnly`, `-lessonOnly`, `-onlineOnly` (every online screen and real matches
   against pretend players).
 - **UI Check** does the same for the character select, the VS screen and a match; `-selectOnly` stops before the match, `-vsOnly` shows only the VS and loading screens.
 - Look at them at full size beside the reference: text inside its plate, nothing over the fighters, focus obvious at a glance.

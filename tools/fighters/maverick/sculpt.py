@@ -410,7 +410,7 @@ def parts():
     out += [soft('tongue', 'tongue', 500, 'tongue'), soft('throat', 'throat', 360, 'throat')]
     h = eyes().out()
     out.append(('eyes', 'eyes', *h, None, 'stiff'))
-    out += [soft('crest', 'crest', 1200, 'crest'), soft('chest', 'chest', 2000, 'chest'), soft('shirt', 'shirt', 240, 'trunk'), soft('legs', 'legs', 2900, 'legs')]
+    out += [soft('crest', 'crest', 1200, 'crest'), soft('chest', 'chest', 2000, 'trunk'), soft('shirt', 'shirt', 240, 'trunk'), soft('legs', 'legs', 2900, 'legs')]
     for s, m in (('.l', None), ('.r', MIRROR)):
         out.append(soft('hand' + s, 'hand', 2700, 'hand', 'hand', m))
     return out + outfit.parts()

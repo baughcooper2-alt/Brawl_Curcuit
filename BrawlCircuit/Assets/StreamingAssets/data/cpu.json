@@ -86,5 +86,13 @@
     "dspecial": { "min": 8, "max": 44, "at": 27, "per": 0.25, "dmg": 18, "kb": 73 },
     "super2": { "use": "setup" },
     "breaker": { "min": 8, "max": 160, "at": 30, "dmg": 40 }
+  },
+  "maverick": {
+    "nspecial": { "min": 8, "max": 44, "at": 17, "per": 0.72, "dmg": 11, "kb": 97, "air": 1 },
+    "sspecial": { "min": 8, "max": 60, "at": 13, "per": 0.38, "dmg": 23, "kb": 182 },
+    "uspecial": { "min": 8, "max": 12, "at": 8, "per": 0.25, "dmg": 6, "kb": 68 },
+    "dspecial": { "min": 8, "max": 28, "at": 17, "per": 0.25, "dmg": 13, "kb": 119 },
+    "super2": { "use": "setup" },
+    "breaker": { "min": 4, "max": 24, "at": 11, "dmg": 40 }
   }
 }

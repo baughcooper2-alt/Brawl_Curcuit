@@ -385,7 +385,7 @@ namespace BrawlCircuit.EditorTools
                 string At() => ui.GetType().GetField("navFocus", Any).GetValue(ui)?.ToString();
                 Rect MeterRect(int tier) // (as DrawTrainingMenu lays it out, with one dummy)
                 {
-                    const float tall = 356 + 160 + 20, gap = 14, bw = (1700 - 80 - 6 * gap) / 7;
+                    const float tall = 310 + 128 + 160 + 8, gap = 14, bw = (1700 - 80 - 5 * gap) / 6;
                     return new Rect(150 + (bw + gap) * (2 + tier), 520 - tall / 2 + 98 + 74 + 64, bw, 54);
                 }
                 void Check(bool ok, string what) { if (ok) Debug.Log("[UIShots] ok: " + what); else Debug.LogWarning("[UIShots] WRONG: " + what); }
@@ -411,6 +411,46 @@ namespace BrawlCircuit.EditorTools
                 yield return Shot("train_menu");
                 // SUPER METER: every tier picked with the controller, EMPTY last; then back up to RESUME
                 object home = ui.GetType().GetField("navFocus", Any).GetValue(ui);
+                // ADVANCED: opened under the focus, then the speed slider worked one step at a time to both its ends
+                var advanced = MeterRect(2); // (over TIER 2 and FULL)
+                advanced = new Rect(advanced.x, advanced.y - 64, advanced.width * 2 + 14, 54);
+                Set("navFocus", advanced);
+                yield return Wait(0.2f);
+                yield return Press(UnityEngine.InputSystem.LowLevel.GamepadButton.East, 0.3f);
+                Check((bool)ui.GetType().GetField("trainAdvanced", Any).GetValue(ui) && At() == ((Rect?)advanced).ToString(), "ADVANCED opens and keeps the focus");
+                yield return Shot("train_advanced");
+                Set("navFocus", MeterRect(0));
+                yield return Wait(0.2f);
+                yield return Press(UnityEngine.InputSystem.LowLevel.GamepadButton.DpadDown, 0.2f);
+                bool steps = game.devSpeed == 1;
+                for (int pct = 95; pct >= 5; pct -= 5)
+                {
+                    yield return Press(UnityEngine.InputSystem.LowLevel.GamepadButton.DpadLeft, 0.05f);
+                    steps &= Mathf.Abs(game.devSpeed - pct / 100f) < 0.0001f;
+                    if (pct == 35) yield return Shot("train_speed35");
+                }
+                Check(steps, "SPEED goes down through every 5% to " + game.devSpeed);
+                yield return Press(UnityEngine.InputSystem.LowLevel.GamepadButton.DpadLeft);
+                Check(Mathf.Abs(game.devSpeed - 0.05f) < 0.0001f, "SPEED stops at 5%");
+                game.paused = false;
+                int from = world.frame;
+                float began = Time.realtimeSinceStartup;
+                yield return Wait(4);
+                float pace = (world.frame - from) / 60f / (Time.realtimeSinceStartup - began);
+                Check(pace > 0.035f && pace < 0.065f, "the match runs at 5%: " + pace);
+                yield return Shot("train_play5");
+                game.paused = true;
+                yield return Wait(0.3f);
+                yield return Press(UnityEngine.InputSystem.LowLevel.GamepadButton.DpadDown, 0.2f);
+                yield return Press(UnityEngine.InputSystem.LowLevel.GamepadButton.DpadLeft, 0.2f); // (SPEED is over both FRAME STEP and HITBOXES)
+                yield return Press(UnityEngine.InputSystem.LowLevel.GamepadButton.East, 0.2f);
+                Check(game.stepMode, "down from SPEED, left: FRAME STEP");
+                yield return Press(UnityEngine.InputSystem.LowLevel.GamepadButton.East, 0.2f);
+                game.devSpeed = 1;
+                Set("navFocus", advanced);
+                yield return Wait(0.2f);
+                yield return Press(UnityEngine.InputSystem.LowLevel.GamepadButton.East, 0.3f);
+                Check(!(bool)ui.GetType().GetField("trainAdvanced", Any).GetValue(ui) && !game.stepMode, "ADVANCED closes");
                 world.surge = world.supers = true;
                 foreach (int bars in new[] { 1, 2, 3, 0 })
                 {
@@ -458,6 +498,19 @@ namespace BrawlCircuit.EditorTools
                 yield return Wait(0.6f);
                 yield return Shot("train_same");
                 game.lab.Dummy(1).behavior = does;
+                // the tallest it gets: three dummies with ADVANCED open
+                for (int i = 2; i < 4; i++) game.players.Add(new PlayerSetup { charId = "echo", control = "cpu", team = i, cpuLevel = 1 });
+                game.StartMatch();
+                for (float t = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t < 45 && (game.world == null || game.world.phase != "playing" || game.world.phaseFrame < 60);)
+                {
+                    if (game.InEntrance) game.GetType().GetMethod("SkipEntrances", Any).Invoke(game, null);
+                    yield return null;
+                }
+                Set("trainAdvanced", true);
+                game.paused = true;
+                yield return Wait(0.5f);
+                yield return Shot("train_three");
+                Set("trainAdvanced", false);
                 game.QuitToMenu();
                 yield return Wait(1);
             }
@@ -604,7 +657,7 @@ namespace BrawlCircuit.EditorTools
                     }
                 }
                 Debug.Log("[UIShots] controller " + hid.layout + " " + hid.GetType().Name + " key " + BrawlCircuit.GameInput.Controllers.DeviceKey(hid));
-                var who = new[] { "darwin", "duddud", "kaiser", "grudge", "echo", "kroakus", "briggs", "finn" };
+                var who = new[] { "darwin", "duddud", "kaiser", "grudge", "echo", "kroakus", "briggs", "finn", "cairn" };
                 int good = 0, bad = 0;
                 for (int n = 0; n <= who.Length; n++)
                 {
@@ -633,6 +686,7 @@ namespace BrawlCircuit.EditorTools
                             var f = game.world.fighters[p];
                             var def = GameData.Character(f.charId);
                             string want = level == 1 ? def.supers.super1 : level == 2 ? def.supers.super2 : def.breaker.move;
+                            if (want == null) continue; // (no super for one bar: Cairn)
                             if (keys && p == 1) continue;
                             var d = keys ? UnityEngine.InputSystem.Keyboard.current : p == 0 ? hid : (UnityEngine.InputSystem.InputDevice)pad;
                             for (float t = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t < 14 && !(f.grounded && f.state == FState.IDLE);) yield return null;
@@ -1195,7 +1249,7 @@ namespace BrawlCircuit.EditorTools
                 game.LeaveRun();
                 yield return Wait(2.2f);
                 yield return Shot("arc_ending");
-                foreach (var who in new[] { "darwin", "duddud", "grudge", "kaiser", "kroakus", "briggs", "finn" })
+                foreach (var who in new[] { "darwin", "duddud", "grudge", "kaiser", "kroakus", "briggs", "finn", "cairn" })
                 {
                     typeof(BrawlCircuit.Sim.ArcadeRun).GetField("you").SetValue(arc, who);
                     yield return Wait(0.2f);
@@ -1592,14 +1646,14 @@ namespace BrawlCircuit.EditorTools
                 Set("custTab", 0);
                 yield return On(null, "col0", 0.4f);
                 yield return Shot("cust_koko");
-                foreach (var id in new[] { "kaiser", "echo", "kroakus", "briggs", "finn" })
+                foreach (var id in new[] { "kaiser", "echo", "kroakus", "briggs", "finn", "cairn" })
                 {
                     yield return On(id, "col0", 1.6f);
                     yield return Shot("cust_room_" + id);
                 }
                 yield return On("darwin", "col0", 0.3f);
                 yield return Shot("cust_glide");
-                foreach (var id in new[] { "darwin", "duddud", "kaiser", "grudge", "echo", "kroakus", "briggs", "finn" })
+                foreach (var id in new[] { "darwin", "duddud", "kaiser", "grudge", "echo", "kroakus", "briggs", "finn", "cairn" })
                     for (int a = 1; a < 6; a += Array.IndexOf(Environment.GetCommandLineArgs(), "-looks") > 0 ? 1 : 4)
                     {
                         yield return On(id, "col" + a, a == 1 ? 1.4f : 0.5f);

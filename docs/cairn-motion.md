@@ -1,4 +1,6 @@
-# Cairn: motion brief
+# Tuga: motion brief
+
+Named Cairn until 2026-12-28. His id and file names are still `cairn`, as Koko's are `duddud`.
 
 His moves: `docs/cairn-moveset.md`. **dev** = the owner said it; **inf** = inferred here, open to correction.
 
@@ -44,7 +46,7 @@ His moves: `docs/cairn-moveset.md`. **dev** = the owner said it; **inf** = infer
 | Kroakus | Silent, toe first, level | Low glide | The legs snap out straight | Light, two frames |
 | Scourge | Lists to one side and drags | | Towed up by the anchor | Anchor first |
 | Finn | Rolls in little hops | | Belly first | On his belly, bounces |
-| **Cairn** | **Head goes, body catches up, foot comes down like a post** | **Shell rocking over his forearms, belly dropped on the floor each pull** | **Head ducks in, one shove, paddles like a lifted tortoise** | **Feet, then the shell, then the head comes out** |
+| **Tuga** | **Head goes, body catches up, foot comes down like a post** | **Shell rocking over his forearms, belly dropped on the floor each pull** | **Head ducks in, one shove, paddles like a lifted tortoise** | **Feet, then the shell, then the head comes out** |
 
 ## Clips (stage 1: movement)
 Speeds are for the game's numbers in the moveset. The walk plays by ground covered, so its feet cannot slide.
@@ -139,7 +141,13 @@ Clip by clip, in the game's own parts: `tools/fighters/cairn/faces.py`.
 ## Loose parts
 The two hanging ends of his waist strap (`cloth_strap_a`, `cloth_strap_b`) move by themselves in the game. The clips leave them alone.
 
+## The podium
+`tools/anim/podium.py` (run it again after every rebuilt model). Trophy: hauls it up one-handed from beside him, one curt thrust with a shout,
+then lets it drop to his shoulder and looks away. Clap, when he lost: slow, with one late clap at the end. Both inferred.
+
 ## Feedback
 - 2026-12-27, model: **approved**.
 - 2026-12-27, movement clips (idle, fidget, walks, crouch, crawl, jump set): **approved**. Next: the full moveset and the remaining movement. He stays out of the game until that is approved too.
 - 2026-12-27, full moveset and remaining movement: **approved**. He goes into the game as a playable character with the model as it is (no slimming down).
+- 2026-12-28, in the game (my own look, not the owner's): held foes shown on their knees; swipe trails kept thin on short blows and left off body
+  blows; Geode, Full Plating and the untouchable tint toned down so his shell keeps its colour; the ultimate's crystals grown by about 40%.

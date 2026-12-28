@@ -393,12 +393,12 @@ namespace BrawlCircuit.Sim
             bool moving = me.state == FState.DASH || me.state == FState.RUN;
             foreach (var n in SpecialMoves)
             {
-                if (!def.cpu.TryGetValue(n, out var u) || u.use != "hit" || (moving && n == "nspecial")) continue;
+                if (!def.cpu.TryGetValue(n, out var u) || u.use != "hit" || (moving && n == "nspecial") || !Wants(me, def, n)) continue;
                 var m = def.Move(Actions.Gear(me, n));
                 if (m == null) continue;
                 int t = Reaches(me, u, n == "sspecial" ? 0 : me.facing);
                 if (t < 0) continue;
-                options.Add(new Option { score = Worth(w, me, opp, s, foe, n, u.dmg, u.kb * (0.55 + s.percent / 133), 40, t, Math.Max(t + 12, m.total), me.facing, false, stuck) - (n == "uspecial" ? 5 : 0), name = n, lands = true });
+                options.Add(new Option { score = Worth(w, me, opp, s, foe, n, u.dmg, u.kb * (0.55 + s.percent / 133), 40, t, Math.Max(t + 12, m.total), me.facing, false, stuck) - (m.faceAway ? 9 : 0) - (n == "uspecial" ? 5 : 0), name = n, lands = true });
             }
         }
 
@@ -751,6 +751,8 @@ namespace BrawlCircuit.Sim
             if (w.stageItems.Count > 0 && ItemPlay(w, me, opp, def, foeOff, out var fetch)) return fetch;
             if (SuperTime(w, me, opp, seen, def, stuck)) { queue = Repeat(new F(), 6); return new F(0, 0, Btn.Super); }
 
+            if (def.maverick != null && Raid(w, me, opp, def, stuck, foeOff, out var bombs)) return bombs;
+
             var s = me.state;
             if (s == FState.SHIELD || CanAct(me) || s == FState.AIR || (s == FState.TUMBLE && me.hitstun <= 0) || s == FState.LANDING)
             {
@@ -812,7 +814,8 @@ namespace BrawlCircuit.Sim
             if (dy > 16) { goal = "under"; return false; }                             // in the air above: be where they come down
             if (dy < -14 && OnThin(w, me)) { f = new F(0, -1); queue = Repeat(new F(), 6); return true; } // down off the platform
             double c = rng.Next();
-            if (stuck > 0 || c < sk.press) goal = "in";
+            if (def.maverick != null && me.bombs == 0 && stuck == 0 && adx < 60 && c < 0.6) goal = "back"; // (room to load)
+            else if (stuck > 0 || c < sk.press) goal = "in";
             else if (adx < 34 && c < sk.press + 0.1) goal = "back";
             else goal = "hold";
             goalFor = goal == "in" ? 40 : rng.Int(6, 22);
@@ -844,6 +847,43 @@ namespace BrawlCircuit.Sim
             return false;
         }
 
+        // Maverick: up over them with his wings out, letting bombs go while they're under him; with none left, off to where he can load.
+        bool raid;
+        bool Raid(SimWorld w, Fighter me, Fighter opp, CharacterDef def, int stuck, bool foeOff, out F f)
+        {
+            f = new F();
+            double dx = foeX[12] - me.x;
+            int dir = dx >= 0 ? 1 : -1;
+            if (me.grounded)
+            {
+                raid = false;
+                if (foeOff || !CanAct(me) || stuck > 6 || me.bombs < 2 || Math.Abs(dx) > 100 || Math.Abs(dx) < 16 || !rng.Chance(0.02 + level * 0.004)) return false;
+                raid = true;
+                f = new F(dir, 0, Btn.Jump);
+                queue = Repeat(f, 14);
+                queue.Add(new F(dir, 0));
+                queue.AddRange(Repeat(f, 8)); // (the second jump)
+                return true;
+            }
+            Bounds(w, out double l, out double r, out double _);
+            bool dropping = me.state == FState.SPECIAL && me.move == def.maverick.dropMove;
+            if ((me.state != FState.AIR && !dropping) || me.x < l || me.x > r) return false;
+            bool over = w.NextBomb(me, def, out double bx, out double by) && by <= foeY[Ahead] + 14 && me.y > foeY[10] + 16
+                && Math.Abs(bx - foeX[Math.Min(Ahead, (int)Math.Sqrt(Math.Max(0, me.y - by) * 12))]) < 9;
+            if (dropping) { f = new F(Math.Abs(dx) < 4 ? 0 : dir * 0.8, 0, Btn.Jump | (over ? Btn.Special : 0)); return true; }
+            if (over && rng.Chance(raid ? 0.5 : 0.1 + level * 0.03)) { f = new F(0, 0, Btn.Special); return true; } // (the stick let go of: to the side it's the swoop)
+            double high = me.y - foeY[10];
+            if (!foeOff && dir == me.facing && high > 22 && high < 70 && Math.Abs(dx) > 6 && Math.Abs(dx) < 10 + high * 0.7 && rng.Chance(me.bombs == 0 ? 0.12 : 0.03)) // the dive
+            {
+                raid = false;
+                f = new F(0, -1, Btn.Special);
+                return true;
+            }
+            if (!raid || me.bombs == 0 || me.hoverUsed >= def.maverick.glideFrames) { raid = false; return false; }
+            f = new F(Math.Abs(dx) < 5 ? 0 : dir, 0, Btn.Jump);
+            return true;
+        }
+
         // Is there any point in it now?
         static bool Wants(Fighter me, CharacterDef def, string n)
         {
@@ -851,6 +891,7 @@ namespace BrawlCircuit.Sim
             if (def.honey != null && n == "nspecial") return me.percent > 30 && me.honey > def.honey.max * 0.5;
             if (def.recon != null && n == "dspecial") return !me.recon || me.overcharge > 0; // (Koko's cannon loaded: back to the arms to fire it)
             if (def.cairn != null && n == "nspecial") return me.crystal < def.cairn.bar.full * 0.7;
+            if (def.maverick != null && n == "nspecial") return me.bombs > 0;
             return true;
         }
 

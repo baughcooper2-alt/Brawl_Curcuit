@@ -441,6 +441,7 @@ namespace BrawlCircuit.Sim
             dmg *= StaleMult(a, src.staleKey);
             if (MoveCharges(a) && !src.projectile) dmg *= ChargeMult(a);
             if (!src.projectile && !src.throwing && a.port != v.port) dmg += w.CrystalBlow(a, adef, src.staleKey, src.hx, src.hy); // Cairn's crystals breaking on them
+            if (!src.projectile && a.port != v.port) dmg += SimWorld.DropBonus(a, adef, hb); // Maverick, from high up
             if (src.aerial && a.shortHopAerial) dmg *= Mech.SHORT_HOP_AERIAL_DAMAGE;
             if (w.PlayerCount == 2) dmg *= Mech.ONE_V_ONE_DAMAGE_MULT;
             if (a.teamBoost > 0) dmg *= SimWorld.TeamPower;
@@ -509,6 +510,7 @@ namespace BrawlCircuit.Sim
             w.HoneyBurst(v, vdef, a);
             if (a.port != v.port) v.unhit = 0; // (Scourge's healing starts its wait over)
             if (a.port != v.port) w.KnockCrystal(v, vdef, dmg); // (Cairn's bar)
+            if (a.port != v.port) SimWorld.KnockBomb(v, vdef); // (Maverick's reload)
             if (v.armorFrames > 0 && Actions.MoveOf(v) is MoveDef held && held.armorMax > 0 && dmg > held.armorMax) v.armorFrames = 0; // too much for this armour
             v.hypnoTimer = 0; // a hit snaps them out of Crazy Dave's hypnosis
             v.pinned = false; // (and out from under Mr. Monopoly's iron)
@@ -1199,10 +1201,13 @@ namespace BrawlCircuit.Sim
             if (a.reelLeft > 0) w.events.Add(new SimEvent { type = "reel", port = a.port, attacker = v.port, x = v.x, y = v.y, level = a.reelLeft });
             a.EnterStateDeferred(FState.GRAB_HOLD);
             v.EnterStateDeferred(FState.GRABBED);
-            v.grounded = a.grounded;
-            v.groundId = a.groundId;
             v.charging = false;
-            Actions.HoldVictim(w, a, v);
+            if (gm?.cmdGrab?.leave != true) // (else they're held where they were caught: Maverick's Warhead)
+            {
+                v.grounded = a.grounded;
+                v.groundId = a.groundId;
+                Actions.HoldVictim(w, a, v);
+            }
             a.vx = 0;
             w.events.Add(new SimEvent { type = "grab", port = v.port, attacker = a.port, x = v.x, y = v.y + adef.height * 0.5 });
         }

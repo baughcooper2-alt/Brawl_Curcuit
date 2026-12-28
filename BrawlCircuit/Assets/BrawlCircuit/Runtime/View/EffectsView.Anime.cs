@@ -64,6 +64,8 @@ namespace BrawlCircuit.View
             ["scourge"] = Look(Motif.Chunk, "#f06b05", "#ffb70a", "#fff3b8", "#2a1204", "#7a3a06", "#ffbd0d", "#fff0a0", "#ffed8c"),
             // Cairn: lumps of blue and turquoise crystal out of a sea-blue blast, green light through it
             ["cairn"] = Look(Motif.Chunk, "#0f74e0", "#38ddd4", "#f4fffd", "#062033", "#0f4f6b", "#17cfc4", "#d6fff4", "#5cffa0"),
+            // Maverick: white wind and white feathers, nothing else (what he blows up is EffectsView.Maverick.cs)
+            ["maverick"] = Look(Motif.Wind, "#c4d2ea", "#ffffff", "#ffffff", "#1d2432", "#4a566e", "#ffffff", "#ffffff", "#ffffff"),
             // the rest of the roster
             ["brik"] = Look(Motif.Chunk, "#d9591c", "#ffb347", "#fff4dc", "#3a1a0c", "#7a3a18", "#b5501f", "#ffc98a", "#ffe08a"),
             ["marrow"] = Look(Motif.Slash, "#3f7fe0", "#a9d0ff", "#ffffff", "#0e1a38", "#2a4a8c", "#5b9bff", "#ffffff", "#e8f3ff"),

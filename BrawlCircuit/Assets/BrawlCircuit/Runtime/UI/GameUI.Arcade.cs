@@ -375,6 +375,7 @@ namespace BrawlCircuit
             "kroakus" => "Master Kroakus bows to the crowd, bows to the belt and sets it down on a stone by the pond. Ten students ask what winning feels like. He pours the tea first. By the time they have finished it, they have stopped asking.",
             "briggs" => "Briggs melts nothing down and sells nothing off. He bolts the belt over the mine gate, where the whole crew can see it on the way in. Then he buys everyone lunch, and somehow a second lunch, and is back digging by two.",
             "finn" => "Finn wears the belt as a pool ring. The Circuit floods one arena for the party and nobody minds, because the whole city comes to swim. By sunset he is asleep on his back in the middle of it, one paw on the gold, blowing bubbles.",
+            "cairn" => "They hang the belt on Tuga and it slides straight off his shell. He looks at it for a long time. Then he goes home, shuts the door and pulls his head in. In the morning there is a small new crystal on his back, gold all the way through. He tells nobody.",
             _ => "The lights stay on all night. The Circuit has a new champion.",
         };
 

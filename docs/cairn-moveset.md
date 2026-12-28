@@ -1,16 +1,19 @@
-# Cairn: Specimen 09
+# Tuga: Specimen 09
+
+Named Cairn until 2026-12-28. His id and file names are still `cairn`, as Koko's are `duddud`.
 
 The moveset, 2026-12-27, being added to the game. The moves are the owner's; frames, damage and costs are my first balance, to
 tune in play.
 
-**Where it stands.** In: his model and clips, stats, every move and rule (`Sim/Engine/Cairn.cs`, tested by `CairnKitChecks.cs`), the
-computer player's data, crystals, faces, effects and sounds (written and compiling, not yet looked at in Unity). Still to do: the crystal
-bar on the HUD, portraits, icons and select-screen art, menu lists, arcade ending, trophy and clap clips (`tools/anim/podium.py`),
-colour skins, `ModelCheck` and `UIShots` with him, then fixing what looks wrong.
+**Where it stands.** In the game as a playable character: model and clips, stats, every move and rule (`Sim/Engine/Cairn.cs`, tested by
+`CairnKitChecks.cs`), the computer player's data, crystals, faces, effects, sounds, the crystal bar on the HUD, portraits, icons and
+select-screen art, menu lists, arcade rival (Darwin) and ending, trophy and clap clips, four colour skins and Champion. Looked at move by
+move in Unity. Not judged yet: how he feels in the hands, and how he sounds.
 
 **Settled while building.** The down smash, Bedrock Slam, shard and Booster spend crystal on use, hit or miss; the rest only when they
 land. The forward smash pays a quarter of its 25 uncharged, all of it after a second's charge. A new stock starts with half a bar. Geode
-also shortens the 3-second pause threefold. With an empty bar a shard still does 6. There is no one-bar super.
+also shortens the 3-second pause threefold. With an empty bar a shard still does 6. There is no one-bar super. Whoever he holds is
+shown on their knees in their own crouch.
 
 A failed experiment. Researchers tried to infuse a giant tortoise's shell and skin with diamond. It did not take: unstable
 crystals now grow out of him and his shell has split. He is very grumpy about it.
@@ -33,7 +36,7 @@ A bar of 0 to 100. The crystals on his shell, brow and braces grow and shrink wi
 
 Slowest of the roster in every ground speed and in the air.
 
-| | Cairn | Slowest today |
+| | Tuga | Slowest today |
 |---|---|---|
 | Walk | 0.44 | 0.52 (Briggs, Scourge) |
 | First dash | 1.32 | 1.45 (Darwin) |
@@ -88,7 +91,7 @@ what it adds.
 
 A shot is "small" under 16 of crystal; that is where it stops surviving its bounce.
 
-Two readings to confirm: forward throw "up and back" is taken as up and away from Cairn, and forward tilt spends nothing, so
+Two readings to confirm: forward throw "up and back" is taken as up and away from Tuga, and forward tilt spends nothing, so
 that he always has one free long poke.
 
 ## Meter

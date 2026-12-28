@@ -1128,6 +1128,126 @@
         1.0,
         0.0
       ],
+      "fullLanding": true,
+      "skins": [
+        {
+          "name": "Old Growth",
+          "swatch": [
+            0.498,
+            0.761,
+            0.29
+          ],
+          "table": "models/palettes/cairn-old-growth.png"
+        },
+        {
+          "name": "Amethyst",
+          "swatch": [
+            0.659,
+            0.424,
+            1.0
+          ],
+          "table": "models/palettes/cairn-amethyst.png"
+        },
+        {
+          "name": "Obsidian",
+          "swatch": [
+            0.294,
+            0.878,
+            1.0
+          ],
+          "table": "models/palettes/cairn-obsidian.png"
+        },
+        {
+          "name": "Citrine",
+          "swatch": [
+            1.0,
+            0.71,
+            0.18
+          ],
+          "table": "models/palettes/cairn-citrine.png"
+        },
+        {
+          "name": "Champion",
+          "swatch": [
+            1.0,
+            0.784,
+            0.227
+          ],
+          "table": "models/palettes/cairn-champion.png",
+          "gold": true
+        }
+      ],
+      "skinDefault": "Original"
+    },
+    "maverick": {
+      "file": "assets/models/maverick.glb",
+      "rig": "maverick",
+      "fit": 1,
+      "look": "painted",
+      "tintAmt": 0,
+      "rimAmt": 0.8,
+      "credit": "Original Brawl Circuit fighter (built from the owner's key art by tools/fighters/maverick)",
+      "strides": {
+        "walkSlow": 0.417,
+        "walk": 0.744,
+        "run": 1.562,
+        "dash": 1.562
+      },
+      "keepLunge": [
+        "bair",
+        "bairLeft",
+        "bombDry",
+        "bombDryAir",
+        "bombDryLeft",
+        "breaker",
+        "breakerLeft",
+        "breakerThrow",
+        "breakerThrowLeft",
+        "bthrow",
+        "dair",
+        "dairLand",
+        "dashAttack",
+        "dashGrab",
+        "diveHit",
+        "diveLand",
+        "dsmash",
+        "dsmashLeft",
+        "dspecial",
+        "dspecialAir",
+        "dthrow",
+        "dtilt",
+        "fair",
+        "fairLeft",
+        "fsmash",
+        "fsmashLeft",
+        "fthrow",
+        "ftilt",
+        "ftiltLeft",
+        "grab",
+        "jab1",
+        "jab2",
+        "nair",
+        "nairLeft",
+        "nspecial",
+        "nspecialAir",
+        "nspecialLeft",
+        "pivotGrab",
+        "pivotGrabLeft",
+        "pummel",
+        "rapidJab",
+        "rapidJabFinisher",
+        "sspecial",
+        "sspecialAir",
+        "sspecialAirLeft",
+        "sspecialLeft",
+        "super2",
+        "uair",
+        "usmash",
+        "uspecial",
+        "uthrow",
+        "uthrowLeft",
+        "utilt"
+      ],
       "fullLanding": true
     }
   },
@@ -4662,6 +4782,345 @@
         "tauntSideLeft": [
           "Cairn_TauntFlickLeft",
           0.4933
+        ]
+      }
+    },
+    "maverick": {
+      "anims": null,
+      "rootBone": "hips",
+      "states": {
+        "idle": "Maverick_Idle",
+        "idleFidget": "Maverick_IdleFidget",
+        "walkSlow": "Maverick_Walk",
+        "run": "Maverick_Run",
+        "jumpSquat": "Maverick_JumpSquat",
+        "air": "Maverick_Air",
+        "djump": "Maverick_DoubleJump",
+        "fall": "Maverick_Fall",
+        "land": "Maverick_Land",
+        "walk": "Maverick_Jog",
+        "dash": "Maverick_Run",
+        "initialDash": "Maverick_InitialDash",
+        "dashTurn": "Maverick_DashTurn",
+        "skid": "Maverick_Skid",
+        "runTurn": "Maverick_RunTurn",
+        "turn": "Maverick_Turn",
+        "crouchDown": "Maverick_CrouchDown",
+        "crouch": "Maverick_Crouch",
+        "crouchUp": "Maverick_CrouchUp",
+        "fastFall": "Maverick_FastFall",
+        "glide": "Maverick_Glide",
+        "landFallSpecial": "Maverick_LandHard",
+        "fallSpecial": "Maverick_FallSpecial",
+        "airDodge": "Maverick_AirDodge",
+        "shieldOn": "Maverick_ShieldOn",
+        "shield": "Maverick_Shield",
+        "shieldOff": "Maverick_ShieldOff",
+        "shieldHit": "Maverick_ShieldHit",
+        "shieldBreak": "Maverick_ShieldBreak",
+        "dizzy": "Maverick_Dizzy",
+        "parry": "Maverick_Parry",
+        "spotDodge": "Maverick_SpotDodge",
+        "roll": "Maverick_Roll",
+        "rollBack": "Maverick_RollBack",
+        "hit": "Maverick_Hit",
+        "hitHeavy": "Maverick_HitHeavy",
+        "hitFront": "Maverick_HitFront",
+        "hitBack": "Maverick_HitBack",
+        "hitAbove": "Maverick_HitAbove",
+        "hitBelow": "Maverick_HitBelow",
+        "hitAir": "Maverick_HitAir",
+        "hitStagger": "Maverick_HitStagger",
+        "launch": "Maverick_Launch",
+        "tumble": "Maverick_Tumble",
+        "thrown": "Maverick_Thrown",
+        "captured": "Maverick_Captured",
+        "capturedHit": "Maverick_CapturedHit",
+        "stuck": "Maverick_Stuck",
+        "lieDown": "Maverick_LieDown",
+        "lie": "Maverick_Lie",
+        "lieFaceDown": "Maverick_LieFaceDown",
+        "getUp": "Maverick_GetUp",
+        "getUpDown": "Maverick_GetUpDown",
+        "getUpTrip": "Maverick_GetUpTrip",
+        "tech": "Maverick_Tech",
+        "techRoll": "Maverick_TechRoll",
+        "techRollBack": "Maverick_TechRollBack",
+        "grabHold": "Maverick_GrabHold",
+        "hang": "Maverick_LedgeHang",
+        "ledgeWait": "Maverick_LedgeHang",
+        "ledgeCatch": "Maverick_LedgeCatch",
+        "ledgeGetup": "Maverick_LedgeGetup",
+        "ledgeRoll": "Maverick_LedgeRoll",
+        "ledgeJump": "Maverick_LedgeJump",
+        "ledgeTrumped": "Maverick_LedgeTrumped",
+        "respawn": "Maverick_Respawn",
+        "clap": "Maverick_Clap"
+      },
+      "moves": {
+        "fairLeft": [
+          "Maverick_StrafeLeft",
+          0.2381
+        ],
+        "fair": [
+          "Maverick_Strafe",
+          0.2381
+        ],
+        "nairLeft": [
+          "Maverick_BarrelRollLeft",
+          0.1429
+        ],
+        "nair": [
+          "Maverick_BarrelRoll",
+          0.1429
+        ],
+        "bairLeft": [
+          "Maverick_AirBrakeLeft",
+          0.2292
+        ],
+        "bair": [
+          "Maverick_AirBrake",
+          0.2292
+        ],
+        "uair": [
+          "Maverick_Backstroke",
+          0.25
+        ],
+        "dair": [
+          "Maverick_HeelDrop",
+          0.2586
+        ],
+        "dairLand": [
+          "Maverick_HeelDropLand",
+          0.0385
+        ],
+        "jab1": [
+          "Maverick_Jab1",
+          0.2222
+        ],
+        "jab2": [
+          "Maverick_Jab2",
+          0.2
+        ],
+        "rapidJab": [
+          "Maverick_RapidJab",
+          0.25
+        ],
+        "rapidJabFinisher": [
+          "Maverick_PropWash",
+          0.2727
+        ],
+        "ftiltLeft": [
+          "Maverick_BillSwingLeft",
+          0.2667
+        ],
+        "ftilt": [
+          "Maverick_BillSwing",
+          0.2667
+        ],
+        "fsmashLeft": [
+          "Maverick_ShortFuseLeft",
+          0.3393
+        ],
+        "fsmash": [
+          "Maverick_ShortFuse",
+          0.3393
+        ],
+        "utilt": [
+          "Maverick_Snap",
+          0.2647
+        ],
+        "dtilt": [
+          "Maverick_WebbedSlap",
+          0.2692
+        ],
+        "usmash": [
+          "Maverick_Flak",
+          0.2667
+        ],
+        "dsmashLeft": [
+          "Maverick_ClearTheDeckLeft",
+          0.2115
+        ],
+        "dsmash": [
+          "Maverick_ClearTheDeck",
+          0.2115
+        ],
+        "dashAttack": [
+          "Maverick_Runway",
+          0.2
+        ],
+        "grab": [
+          "Maverick_Grab",
+          0.2353
+        ],
+        "dashGrab": [
+          "Maverick_DashGrab",
+          0.2381
+        ],
+        "pivotGrabLeft": [
+          "Maverick_PivotGrabLeft",
+          0.25
+        ],
+        "pivotGrab": [
+          "Maverick_PivotGrab",
+          0.25
+        ],
+        "pummel": [
+          "Maverick_Pummel",
+          0.3333
+        ],
+        "fthrow": [
+          "Maverick_ForwardThrow",
+          0.275
+        ],
+        "bthrow": [
+          "Maverick_BackThrow",
+          0.4265
+        ],
+        "uthrowLeft": [
+          "Maverick_UpThrowLeft",
+          0.6486
+        ],
+        "uthrow": [
+          "Maverick_UpThrow",
+          0.6486
+        ],
+        "dthrow": [
+          "Maverick_DownThrow",
+          0.3056
+        ],
+        "getupAttack": [
+          "Maverick_GetUpAttack",
+          0.3261
+        ],
+        "getupAttackDownLeft": [
+          "Maverick_GetUpAttackDownLeft",
+          0.3043
+        ],
+        "getupAttackDown": [
+          "Maverick_GetUpAttackDown",
+          0.3043
+        ],
+        "getupAttackTrip": [
+          "Maverick_GetUpAttackTrip",
+          0.3409
+        ],
+        "ledgeAttack": [
+          "Maverick_LedgeAttack",
+          0.4464
+        ],
+        "tauntUpLeft": [
+          "Maverick_TestTheWindLeft",
+          0.44
+        ],
+        "tauntUp": [
+          "Maverick_TestTheWind",
+          0.44
+        ],
+        "tauntDownLeft": [
+          "Maverick_CockpitLeft",
+          0.1429
+        ],
+        "tauntDown": [
+          "Maverick_Cockpit",
+          0.1429
+        ],
+        "tauntSideLeft": [
+          "Maverick_SaluteLeft",
+          0.1286
+        ],
+        "tauntSide": [
+          "Maverick_Salute",
+          0.1286
+        ],
+        "tauntLeftLeft": [
+          "Maverick_MapLeft",
+          0.1053
+        ],
+        "tauntLeft": [
+          "Maverick_Map",
+          0.1053
+        ],
+        "nspecialLeft": [
+          "Maverick_BombTossLeft",
+          0.4091
+        ],
+        "nspecial": [
+          "Maverick_BombToss",
+          0.4091
+        ],
+        "nspecialAir": [
+          "Maverick_BombDrop",
+          0.3846
+        ],
+        "bombDryLeft": [
+          "Maverick_NoBombsLeft",
+          0.5217
+        ],
+        "bombDry": [
+          "Maverick_NoBombs",
+          0.5217
+        ],
+        "bombDryAir": [
+          "Maverick_NoBombsAir",
+          0.4
+        ],
+        "sspecialAirLeft": [
+          "Maverick_BankingRunLeft",
+          0.2353
+        ],
+        "sspecialAir": [
+          "Maverick_BankingRun",
+          0.2353
+        ],
+        "sspecialLeft": [
+          "Maverick_BackblastLeft",
+          0.1458
+        ],
+        "sspecial": [
+          "Maverick_Backblast",
+          0.1458
+        ],
+        "uspecial": [
+          "Maverick_Downdraft",
+          0.1731
+        ],
+        "dspecial": [
+          "Maverick_PelicanDive",
+          0.2
+        ],
+        "dspecialAir": [
+          "Maverick_PelicanDiveAir",
+          0.2
+        ],
+        "diveHit": [
+          "Maverick_DiveBounce",
+          0.1765
+        ],
+        "diveLand": [
+          "Maverick_DiveLand",
+          0.0167
+        ],
+        "super2": [
+          "Maverick_CarpetRollout",
+          0.0795
+        ],
+        "breakerLeft": [
+          "Maverick_WarheadLeft",
+          0.1935
+        ],
+        "breaker": [
+          "Maverick_Warhead",
+          0.1935
+        ],
+        "breakerThrowLeft": [
+          "Maverick_WarheadLaunchLeft",
+          0.1579
+        ],
+        "breakerThrow": [
+          "Maverick_WarheadLaunch",
+          0.1579
         ]
       }
     }

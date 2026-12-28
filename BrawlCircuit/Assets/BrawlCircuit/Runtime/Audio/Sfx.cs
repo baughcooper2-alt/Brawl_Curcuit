@@ -479,6 +479,12 @@ namespace BrawlCircuit.Audio
                     case "platingOff": Play(File("cairn/platingOff"), 0.6f); break;
                     case "barrage": Play(File("cairn/volley"), 0.7f, 0.95f + 0.1f * (float)Math.Abs(e.dx)); break;
                     case "bounce" when e.id == "shard": Play(File("cairn/bounce"), 0.75f); break;
+                    // Maverick: his bombs (his moves' own sounds are in maverick.json)
+                    case "explode" when e.id == "bombBurst" || e.id == "carpetBurst" || e.id == "diveBurst": Play(File("maverick/boom"), e.id == "carpetBurst" ? 0.8f : 0.65f, 0.94f + 0.12f * UnityEngine.Random.value); break;
+                    case "explode" when e.id == "warheadBurst": Play(File("maverick/nuke"), 0.9f, 1.15f); break;
+                    case "mavReload": Play(File("maverick/load"), 0.4f, 0.9f + 0.06f * (float)e.level); break;
+                    case "mavGlide": Play(File("maverick/glide"), 0.4f); break;
+                    case "landBurst" when e.id == "bomb" || e.id == "bombLob" || e.id == "carpetBomb": break;
                     case "crnChips": Play(Variant("cairn/chip"), 0.5f); break;
                     case "projectileHitWall" when e.port >= 0 && e.port < w.fighters.Count && w.fighters[e.port].charId == "cairn": Play(File("cairn/break"), 0.65f); break;
                     // Scourge: iron and chain, powder, ink, seawater, and the Kraken

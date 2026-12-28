@@ -9,12 +9,15 @@
 //      The HUD's panels cover the bottom of the screen (hudCover): the view sinks until everyone's feet are above them,
 //      and pulls out only when that would cut off the highest head.
 //   3. Zoom: the distance that fits the box in the view (both ways, by the field of view and the screen's aspect),
-//      clamped to minDistance..maxDistance (a stage can hold it further back: StageDef.minCamDist).
+//      clamped to minDistance..maxDistance (a stage can hold it further back: StageDef.minCamDist). It is at its closest
+//      only while they touch: every unit apart beyond closeGap takes it zoomPerGap further out, so any knockback opens
+//      the view. Somebody alone in play is framed from aloneDistance.
 //      One on one (duel), whoever is off the stage getting back, or waiting on the respawn pad, may sit close to the edge
 //      of the screen: less padding on their side and no lead, so the fight stays large (CameraSettings: Duel).
 //   4. Stage bounds: the visible view (at its distance) never goes past the stage's camera rectangle grown by
 //      stageBoundsMargin; a view wider / taller than it holds the rectangle's centre on that axis.
-//   5. Smoothing: SmoothDamp, panning on panSmoothTime, pulling out fast (zoomOutSmoothTime) and closing in slow
+//   5. Smoothing: SmoothDamp, panning on panSmoothTime, easing out slowly while everyone is well inside the frame
+//      (zoomOutEaseTime), fast as someone nears its edge (zoomOutSmoothTime), and closing in slow
 //      (zoomInSmoothTime); after a KO the zoom holds koZoomHoldDelay before it may close in. Whoever isn't flying off
 //      from a hard launch is kept on screen whatever the smoothing and the stage bounds leave (KeepInFrame, run last).
 //   6. Tilt: away from the stage's middle it turns and tips a few degrees back toward it, round the focus (the frame
@@ -72,7 +75,7 @@ namespace BrawlCircuit.View
         Vector2 shakeDir = Vector2.right; float lean; // the last hard hit's direction: the shake leans along it
         Vector2 jolt, joltVel;     // a kick along the hit that springs back
         Vector2 punchAt; float punchAmt, punchDur = 0.25f, punchT = 99;
-        Vector2 focusAt; float focusDist = 95, focusFor = -99, focusK; const float FocusSnap = 0.3f;
+        Vector2 focusAt; float focusDist = CloseUp, focusFor = -99, focusK; const float FocusSnap = 0.3f;
         Vector3 holdPose; float holdWeight;
 
         // Trauma 0..1 (it adds up, capped at 1): the shake is its square, so small knocks are faint and big ones violent.
@@ -126,8 +129,10 @@ namespace BrawlCircuit.View
             holdWeight = Mathf.Clamp01(weight);
         }
 
+        const float CloseUp = 55; // (well inside CameraSettings.minDistance, or a close-up from up close would pull back)
+
         // Zoom in on a point for a moment (the finishing blow).
-        public void Focus(Vector2 at, float seconds, float distance = 95)
+        public void Focus(Vector2 at, float seconds, float distance = CloseUp)
         {
             focusDist = distance;
             focusAt = at;
@@ -271,6 +276,7 @@ namespace BrawlCircuit.View
             float minX = float.MaxValue, maxX = float.MinValue, minY = float.MaxValue, maxY = float.MinValue;
             float keepL = float.MaxValue, keepR = float.MinValue, keepB = float.MaxValue, keepT = float.MinValue, keepShown = float.MaxValue;
             float feet = float.MaxValue, heads = float.MinValue; // (for the HUD: no lead through the floor)
+            float gapL = float.MaxValue, gapR = float.MinValue, gapB = float.MaxValue, gapT = float.MinValue; // (where they stand: how far apart they are)
             int n = 0, sides = 0;
             foreach (var f in w.fighters) if (f.state != FState.ELIMINATED) sides++;
             bool two = duel && sides == 2 && follow < 0;
@@ -313,6 +319,7 @@ namespace BrawlCircuit.View
                     if (fy <= minY) awayB = 0;
                     if (fy + h >= maxY) awayT = 0;
                 }
+                gapL = Mathf.Min(gapL, fx); gapR = Mathf.Max(gapR, fx); gapB = Mathf.Min(gapB, fy); gapT = Mathf.Max(gapT, fy);
                 minX = Mathf.Min(minX, fx, fx + lead.x);
                 maxX = Mathf.Max(maxX, fx, fx + lead.x);
                 minY = Mathf.Min(minY, fy, fy + lead.y);
@@ -358,6 +365,7 @@ namespace BrawlCircuit.View
             float distY = height * 0.5f / tanH;
             float distX = width * 0.5f / (tanH * aspect);
             float minD = Mathf.Max(set.minDistance, (float)st.minCamDist);
+            if (n < 2) minD = Mathf.Max(minD, set.aloneDistance);
             float targetD = Mathf.Clamp(Mathf.Max(distX, distY), minD, Mathf.Max(minD, set.maxDistance));
 
             // the focus: the box's centre lifted, inside a vertical deadzone
@@ -383,6 +391,14 @@ namespace BrawlCircuit.View
                 ty = Mathf.Min(ty, low + targetD * tanH * (1 - 2 * cover));
             }
 
+            // the further apart they are the further out, from the first step: a small knockback opens the view a little
+            float fitD = targetD; // (what it takes to hold them all)
+            if (n > 1)
+            {
+                float gap = new Vector2(gapR - gapL, gapT - gapB).magnitude;
+                targetD = Mathf.Min(Mathf.Max(targetD, minD + Mathf.Max(0, gap - set.closeGap) * set.zoomPerGap), Mathf.Max(minD, set.maxDistance));
+            }
+
             // an item lying up on a high platform: far enough out, and high enough, that it's under the clock and not behind it
             if (n > 0 && follow < 0)
             {
@@ -401,7 +417,7 @@ namespace BrawlCircuit.View
             // the finishing blow's close-up: swings in fast on the one hit, and back out as fast after
             focusFor -= dt;
             focusK = Mathf.MoveTowards(focusK, focusFor > 0 ? 1 : 0, dtFrames * (focusFor > 0 ? 0.25f : 0.14f));
-            float panTime = set.panSmoothTime, outTime = set.zoomOutSmoothTime, inTime = set.zoomInSmoothTime, zoomMax = set.maxZoomSpeed;
+            float panTime = set.panSmoothTime, outTime = Mathf.Lerp(set.zoomOutEaseTime, set.zoomOutSmoothTime, Mathf.InverseLerp(0.85f, 1.05f, fitD / pos.z)), inTime = set.zoomInSmoothTime, zoomMax = set.maxZoomSpeed;
             bool focusing = focusK > 0 || focusFor > -FocusSnap;
             if (focusing)
             {
@@ -471,6 +487,7 @@ namespace BrawlCircuit.View
                 jolt += joltVel * stp;
             }
             off += jolt;
+            off *= Mathf.Min(1, pos.z / set.aloneDistance); // (closer in, the same shake would look bigger)
             punchT += dt;
             float pk = punchT < punchDur ? PunchCurve() * punchAmt : 0;
             var focus = new Vector2(pos.x, pos.y);

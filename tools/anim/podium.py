@@ -112,6 +112,19 @@ SPEC = {
               (2.1, dict(hip=-.022, spine=(-6, -3, 6), chest=(-6, -5, 8), head=(-10, -6, -3), cup=(-.42, .93, .08), tip=(0, 0), on=0, off=((.36, .40, .12), (-.8, -.3, .5), (-.2, .4, .9)), elbow=(-1, -.35, 0)))],
         hold=dict(length=2.9, pump=2, up=.030, sway=5, look=10, breath=2.6, turn=12),
         clap=dict(length=2.70, at=(.22, .67, 1.12, 1.57, 2.02, 2.47), gap=.36, centre=(0, .47, .27), fingers=(70, 60), lean=(4, 2), nod=6, dip=.030, look=-6, tilt=6, sway=6, hit=1.0)),
+    # hauled up one-handed from beside him, like one more thing they want him to carry: one curt thrust at them, dropped to his shoulder, his face turned away from it; the
+    # other fist hangs. His clap is slow, and the last one is late
+    'cairn': dict(name='Cairn', feet=(.200, .0, 20), cup=.150, fist=None, grip='stem', hand='.r', fingers=V(-.55, .10, .85), beat=1.06, end=3.0, sit=.012,
+        keys=[(0, dict(hip=-.020, spine=(12, -8, 6), chest=(9, -8, 7), head=(18, -24, 0), cup=(-.47, .16, .24), tip=(4, 6), on=0, off=((.42, .33, .20), (0, -1, .25), (-.1, .2, 1)), elbow=(-1, -.4, -.3))),
+              (.52, dict(hip=-.056, spine=(16, -10, 9), chest=(12, -10, 9), head=(20, -28, 0), cup=(-.47, .09, .25), tip=(8, 8), on=0, off=((.42, .33, .20), (0, -1, .25), (-.1, .2, 1)), elbow=(-1, -.4, -.3))),
+              (.80, dict(hip=-.030, spine=(6, 6, 5), chest=(4, 9, 7), head=(8, -10, 0), cup=(-.50, .50, .30), tip=(-16, 9), on=0, off=((.45, .35, .16), (.1, -1, .2), (-.1, .2, 1)), elbow=(-1, -.5, -.2))),
+              (1.06, dict(hip=.0, spine=(-4, 9, 8), chest=(-4, 13, 10), head=(4, -6, -3), cup=(-.50, .835, .17), tip=(7, -7), on=0, off=((.47, .37, .13), (.2, -1, .15), (-.1, .2, 1)), elbow=(-1, -.3, 0))),
+              (1.38, dict(hip=-.004, spine=(-3, 8, 8), chest=(-3, 12, 10), head=(5, -4, -3), cup=(-.50, .82, .17), tip=(1, -2), on=0, off=((.47, .36, .13), (.2, -1, .15), (-.1, .2, 1)), elbow=(-1, -.3, 0))),
+              (1.66, dict(hip=-.034, spine=(6, 4, 4), chest=(5, 6, 5), head=(12, -2, 0), cup=(-.53, .60, .20), tip=(-6, 5), on=0, off=((.45, .33, .17), (.1, -1, .2), (-.1, .2, 1)), elbow=(-1, -.6, -.1))),
+              (2.00, dict(hip=-.016, spine=(3, 5, 5), chest=(3, 7, 6), head=(8, -20, -5), cup=(-.53, .645, .19), tip=(2, -1), on=0, off=((.45, .34, .16), (.1, -1, .2), (-.1, .2, 1)), elbow=(-1, -.5, -.1))),
+              (2.6, dict(hip=-.018, spine=(3, 5, 5), chest=(3, 7, 6), head=(9, 20, 5), cup=(-.53, .640, .19), tip=(0, 0), on=0, off=((.45, .34, .16), (.1, -1, .2), (-.1, .2, 1)), elbow=(-1, -.5, -.1)))],
+        hold=dict(length=4.4, pump=1, up=.014, sway=2.5, look=8, breath=3.0, turn=7),
+        clap=dict(length=4.2, at=(.50, 1.50, 2.50, 3.86), gap=.30, centre=(0, .37, .39), fingers=(58, 46), lean=(7, 4), nod=4, dip=.012, look=14, tilt=5, sway=1.5, hit=.7)),
 }
 
 

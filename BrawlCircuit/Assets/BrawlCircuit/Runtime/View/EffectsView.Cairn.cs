@@ -88,6 +88,11 @@ namespace BrawlCircuit.View
                     Flash(x, y, CrnTeal, 9 + 12 * k, 9, 0.6f);
                     return true;
 
+                case "armor" when FxFighter(e.port) is Fighter hit && GameData.Character(hit)?.cairn != null: // shrugged off: it chips his shell
+                    CrystalBits(x, y + 3, 4, Vector2.up, 1.3f, 1.5f, 1.5f, 20);
+                    StarBurst(x, y + 3, CrnPale, 6, 8);
+                    return true;
+
                 case "platingOn":
                     ShockRing(x, y, h * 1.3f, 16, CrnTeal, false);
                     Flash(x, y, CrnTeal, h * 1.1f, 14, 0.55f);
@@ -129,8 +134,8 @@ namespace BrawlCircuit.View
             if (e.id == "uspecial") // the split in his shell goes off under him
             {
                 Flash(back.x, back.y, CrnTeal, 16 + 12 * k, 10, 0.75f);
-                StarBurst(back.x, back.y, CrnPale, 12 + 10 * k, 9);
-                ShockRing(back.x, back.y, 14 + 12 * k, 12, CrnGreen, false);
+                StarBurst(back.x, back.y, CrnPale, 8 + 5 * k, 8);
+                ShockRing(back.x, back.y, 10 + 8 * k, 11, CrnTeal, false);
                 CrystalBits(back.x, back.y, 8 + (int)(18 * k), Vector2.down, 0.8f, 2.4f + 1.4f * k, 2.8f, 30);
                 shakeRequest = Mathf.Max(shakeRequest, 1.5f + 2 * k);
             }

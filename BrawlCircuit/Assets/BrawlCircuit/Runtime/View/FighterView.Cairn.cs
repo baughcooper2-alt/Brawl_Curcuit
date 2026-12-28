@@ -5,6 +5,7 @@
 //   * Full Plating: the ones on his front and arms stand far out of him, and he shines a little for as long as it holds.
 //   * His Circuit Breaker: the clip of his back turning is held at where it's turned to, each volley shaking him over it.
 //   * In his shell, a blow he shrugs off rattles it.
+//   * Whoever he has hold of is hauled down onto their knees.
 //   * His faces, move by move (as approved: tools/fighters/cairn/faces.py).
 // Presentation only.
 // =============================================================================
@@ -19,16 +20,21 @@ namespace BrawlCircuit.View
         // each cluster: from where to where of the bar it comes up, how big it is at nothing, on his front (Full Plating), in his Circuit Breaker
         static readonly (string bone, float from, float to, float least, float plated, float massive)[] CairnCrystals =
         {
-            ("crystal_main", 0, 0.85f, 0.16f, 1.15f, 2.3f), ("crystal_back", 0.10f, 0.90f, 0.10f, 1.15f, 2.4f), ("crystal_side", 0.25f, 1, 0.10f, 1.15f, 2.5f),
-            ("crystal_top", 0.35f, 1, 0.10f, 1.2f, 2.6f), ("crystal_low", 0.45f, 1, 0.10f, 1.15f, 2.5f), ("gems.l", 0, 0.7f, 0.45f, 1.7f, 1), ("gems.r", 0, 0.7f, 0.45f, 1.7f, 1),
+            ("crystal_main", 0, 0.85f, 0.16f, 1.15f, 3.2f), ("crystal_back", 0.10f, 0.90f, 0.10f, 1.15f, 3.4f), ("crystal_side", 0.25f, 1, 0.10f, 1.15f, 3.4f),
+            ("crystal_top", 0.35f, 1, 0.10f, 1.2f, 3.6f), ("crystal_low", 0.45f, 1, 0.10f, 1.15f, 3.4f), ("gems.l", 0, 0.7f, 0.45f, 1.7f, 1), ("gems.r", 0, 0.7f, 0.45f, 1.7f, 1),
             ("crystal_front_a", 0.2f, 0.8f, 0.4f, 2.4f, 1), ("crystal_front_b", 0.3f, 0.9f, 0.4f, 2.4f, 1), ("crystal_front_c", 0.4f, 1, 0.4f, 2.4f, 1), ("crystal_brow", 0, 0.6f, 0.7f, 1.7f, 1),
         };
         static readonly (int from, int to, float size)[] CairnHeaves = { (126, 134, 0.3f), (141, 149, 0.65f), (156, 164, 1) }; // it comes out of him in three goes (breaker)
         const int RattleFor = 16, ShotFor = 16;
-        static readonly Color CairnShine = new Color(0.03f, 0.20f, 0.19f);
+        static readonly Color CairnShine = new Color(0.015f, 0.11f, 0.105f);
 
         float cairnBar = 1, cairnPlate, cairnHurt = -1, cairnRattle = 99;
         readonly Dictionary<Transform, (Vector3 p, Quaternion r)> cairnPose = new Dictionary<Transform, (Vector3, Quaternion)>(), cairnFrom = new Dictionary<Transform, (Vector3, Quaternion)>();
+
+        // Hauled down by him: from the moment he has them till he throws them (whoever they are, in their own crouch).
+        bool onKnees;
+        static bool HauledDown(Fighter f, Fighter partner) => f.state == FState.GRABBED && partner != null && (partner.state == FState.GRAB_HOLD || partner.state == FState.PUMMEL)
+            && GameData.Character(partner)?.cairn != null;
 
         // The clips the game holds or swaps itself.
         bool CairnSel(Fighter f, float fr, out Sel sel)

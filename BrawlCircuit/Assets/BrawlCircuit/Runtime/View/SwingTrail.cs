@@ -32,6 +32,7 @@ namespace BrawlCircuit.View
         public float life = 9;          // frames a stretch of the trail lasts
         public Color color = Color.white;
         public float hot = 0.6f;        // how far the newest stretch is whitened
+        public float slim;              // the clean streak is never wider than this share of how far its stroke goes (0: as wide as it's told)
         public bool streak;             // a fist / foot's streak (centred on its path) rather than a blade's sweep
         public Color rim = Color.white; // a style's second colour (a two-tone edge, a heavy blade's hot inside, a flame's tips)
         int style;                      // Styles index (0: plain)
@@ -191,6 +192,7 @@ namespace BrawlCircuit.View
             mat.SetColor("_Rim", rim);
             if (style == Clean) Smooth();
             var line = style == Clean ? smooth : pts;
+            float across = slim > 0 && style == Clean ? slim * Reach(line) : float.MaxValue;
             for (int i = 0; i < line.Count; i++)
             {
                 var p = line[i];
@@ -204,6 +206,7 @@ namespace BrawlCircuit.View
                     // narrowing to a line behind the fist
                     var mid = (p.a + p.b) * 0.5f;
                     float w = style == Clean ? shape : p.ramp * (0.25f + 0.75f * k);
+                    if (across < float.MaxValue) w *= Mathf.Min(1, across / Mathf.Max(0.01f, (p.b - p.a).magnitude));
                     a = Vector3.Lerp(mid, p.a, w);
                     b = Vector3.Lerp(mid, p.b, w);
                     inner = alpha;
@@ -291,6 +294,18 @@ namespace BrawlCircuit.View
         {
             float f = along[i];
             return Mathf.Pow(Mathf.Clamp01(f / 0.82f), 0.8f) * Mathf.Sqrt(Mathf.Clamp01((1 - f) / 0.14f));
+        }
+
+        // How far off the end of the stroke its furthest point is (a fist shaking on the spot while a hit freezes goes nowhere).
+        static float Reach(List<Sample> line)
+        {
+            float far = 0;
+            for (int i = 0; i < line.Count; i++)
+            {
+                var d = (line[i].a + line[i].b - line[line.Count - 1].a - line[line.Count - 1].b) * 0.5f;
+                far = Mathf.Max(far, new Vector2(d.x, d.y).sqrMagnitude);
+            }
+            return Mathf.Sqrt(far);
         }
 
         // How far the stroke being drawn has gone across the picture (the clean trail only).

@@ -772,6 +772,7 @@
         "trailRim": "#38ff8f",
         "trailStyle": "twotone",
         "trailOwn": true,
+        "trailSlim": 0.45,
         "glint": "#a8fff0",
         "swing": "swing_heavy"
       },
@@ -797,12 +798,14 @@
           "layerVolume": 0.45
         },
         "jab5": {
+          "trail": "none",
           "preset": "Normal_Medium",
           "impact": "whack",
           "layer": "mat_rock",
           "layerVolume": 0.6
         },
         "dashAttack": {
+          "trail": "none",
           "preset": "Normal_Heavy",
           "impact": "kraack",
           "swing": "swing_heavy",
@@ -837,6 +840,7 @@
           "trailBoth": true
         },
         "dsmash": {
+          "trail": "none",
           "preset": "Normal_Heavy",
           "impact": "kraack",
           "swing": "swing_heavy",
@@ -844,6 +848,7 @@
           "layerVolume": 0.6
         },
         "nair": {
+          "trail": "none",
           "preset": "Normal_Medium",
           "trailScale": 1.3,
           "layer": "mat_rock",
@@ -858,6 +863,7 @@
           "layerVolume": 0.45
         },
         "bair": {
+          "trail": "none",
           "preset": "Normal_Heavy",
           "impact": "kraack",
           "swing": "swing_heavy",
@@ -872,11 +878,13 @@
           "layerVolume": 0.45
         },
         "dair": {
+          "trailBoth": true,
           "preset": "Normal_Heavy",
           "impact": "meteor",
           "swing": "swing_heavy"
         },
         "dairLand": {
+          "trail": "none",
           "preset": "Normal_Medium",
           "layer": "mat_rock",
           "layerVolume": 0.6
@@ -891,6 +899,7 @@
           "trailScale": 1.4
         },
         "bthrow": {
+          "trail": "none",
           "preset": "Normal_Heavy",
           "impact": "kraack",
           "swing": "swing_heavy",
@@ -913,21 +922,25 @@
           "trailBoth": true
         },
         "getupAttack": {
+          "trail": "none",
           "preset": "Normal_Medium",
           "layer": "mat_rock",
           "layerVolume": 0.6
         },
         "getupAttackDown": {
+          "trail": "none",
           "preset": "Normal_Medium",
           "layer": "mat_rock",
           "layerVolume": 0.6
         },
         "getupAttackTrip": {
+          "trail": "none",
           "preset": "Normal_Medium",
           "layer": "mat_rock",
           "layerVolume": 0.6
         },
         "uspecial": {
+          "trail": "none",
           "preset": "Normal_Medium",
           "layer": "mat_rock",
           "layerVolume": 0.6
@@ -947,6 +960,7 @@
           "trailBoth": true
         },
         "dspecialLand": {
+          "trail": "none",
           "preset": "Normal_Heavy",
           "impact": "meteor",
           "swing": "swing_heavy",

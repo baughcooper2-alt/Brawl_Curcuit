@@ -227,6 +227,7 @@ namespace BrawlCircuit.Sim
                 case "onearm": return f.armOut;
                 case "ninja": return f.ninjaTimer > 0; // Club Penguin with his black belt
                 case "air": return !f.grounded;
+                case "dry": return f.bombs <= 0; // Maverick with nothing left in his rack
                 case "away": return f.anchorOut; // Scourge without his anchor
                 case "recon": return f.recon; // Kaiser with his goggles down
                 case "gauntlet:1": return f.gauntletR > 0 != f.gauntletL > 0; // Darwin with one gauntlet on
@@ -895,6 +896,8 @@ namespace BrawlCircuit.Sim
                     case "crystal": w.SpendCrystal(f, def, m); break; // Cairn pays for this move now (Cairn.cs)
                     case "boost": w.Boost(f, m, e); break;            // ...up, as high as that buys
                     case "plating": w.PlateUp(f, def); break;
+                    case "bomb": w.DropBomb(f, def, e); break;        // Maverick lets one go (Maverick.cs)
+                    case "nuke": w.Nuke(f, def, e.id); break;         // ...and the big one, for whoever stands near
                     case "puddle": // Finn's water on the floor, v to each side of x ahead, for dur frames
                         w.FinnPuddle(f, def, e.x ?? 0, e.v, e.dur);
                         break;
@@ -1772,6 +1775,13 @@ namespace BrawlCircuit.Sim
                 JumpOff(w, f, def, m);
                 return;
             }
+            if (m.jumpFrom > 0 && f.stateFrame >= m.jumpFrom && f.Buffered(BI.Jump) && (f.grounded || f.jumpsUsed < 1 + def.doubleJumps)) // out of his dive with a jump (Maverick's Runway)
+            {
+                f.Consume(BI.Jump);
+                if (f.grounded) f.EnterState(FState.JUMP_SQUAT);
+                else DoubleJump(w, f, def);
+                return;
+            }
             RunMoveEvents(w, f, def, m);
             // a rapid jab (Lee's flurry of kicks): while Attack is held it keeps going round its loop, up to holdMax,
             // then carries on into its finisher
@@ -2084,6 +2094,7 @@ namespace BrawlCircuit.Sim
             if (w.FinnSpecial(f, def, m)) return; // his inhaling, his wave and his whirlpool (Finn.cs)
             if (w.ScourgeSpecial(f, def, m)) return; // Scourge reeling it in, or hauling himself to it (Scourge.cs)
             if (w.CairnSpecial(f, def, m)) return; // his Geode, and his Circuit Breaker's turret (Cairn.cs)
+            if (w.MaverickSpecial(f, def, m)) return; // his swoop, his gust and Carpet Rollout (Maverick.cs)
             if (w.GrudgeSpecial(f, def, m)) return; // Grudge's jar, lunge, climbing and Dash Barrage (Grudge.cs)
             RunMoveEvents(w, f, def, m);
             if (MoveOf(f) != m) return; // an event moved him on to his next move (Ralph letting go of his kart): it runs now

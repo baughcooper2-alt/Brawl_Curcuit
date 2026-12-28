@@ -2,9 +2,9 @@
 // GameUI.Training.cs - TRAINING's pause menu and HUD (the practice lab: Sim/Engine/TrainingLab.cs).
 //
 // Pausing in training opens this instead of the usual pause menu: resume / restart / switch fighter (every player's
-// fighter changed where they stand: DrawTrainingFighters) / leave for the fighter select, the game speed,
-// the hitboxes (the 2 key's combat view), the combo counter on / off, and where RESET puts everyone (spawns, the
-// ledge, offstage). SUPER METER puts every player's own meter (not the dummies') at a tier. Then one row per training dummy (every CPU): what it DOES (stand / walk / jump / shield / attack,
+// fighter changed where they stand: DrawTrainingFighters) / leave for the fighter select, where RESET puts everyone
+// (spawns, the ledge, offstage) and the combo counter on / off. ADVANCED adds the game speed (5% to 100%) and the Frame
+// Lab: frame step, the hitboxes (the 2 key's combat view), ghosts, the motion log. SUPER METER puts every player's own meter (not the dummies') at a tier. Then one row per training dummy (every CPU): what it DOES (stand / walk / jump / shield / attack,
 // or FIGHT at a LEVEL), its DAMAGE (LOCK keeps it there after every combo), its DI and what it does AFTER a HIT.
 // In play: the TRAINING tag at the top right, under it the last hit / last combo / best combo card, and the combo
 // being landed now, big on the left.
@@ -59,17 +59,19 @@ namespace BrawlCircuit
 
             var dummies = new System.Collections.Generic.List<Fighter>();
             foreach (var f in world.fighters) if (!f.duoSecond && lab.IsDummy(f.player)) dummies.Add(f);
-            const float rowH = 148;
-            float tall = 356 + Mathf.Max(1, dummies.Count) * (rowH + 12) + 20;
-            var p = new Rect(110, 520 - tall / 2, 1700, tall);
+            // (placed as if ADVANCED were open, so its switch stays put as the panel grows; a fourth dummy squeezes their rows)
+            const float advancedH = 128, headH = 310;
+            int rows = Mathf.Max(1, dummies.Count);
+            float rowH = Mathf.Min(148, (960 - headH - advancedH - 8) / rows - 12), dummiesH = rows * (rowH + 12) + 8;
+            var p = new Rect(110, 520 - (headH + advancedH + dummiesH) / 2, 1700, headH + (trainAdvanced ? advancedH : 0) + dummiesH);
             var m0 = PausePanel(p, "TRAINING");
             if (PauseButton("moves", new Rect(p.xMax - 40 - 456, p.y + 22, 220, 54), "MOVES")) OpenPausePage(PausePage.Moves);
             if (PauseButton("controls", new Rect(p.xMax - 40 - 220, p.y + 22, 220, 54), "CONTROLS")) OpenPausePage(PausePage.Controls);
 
-            // the match: resume, someone else to play, restart, speed, the hitboxes, the combo counter, back to the select
+            // the match: resume, someone else to play, restart, back to the select
             const float gap = 14;
-            float bx = p.x + 40, bw = (p.width - 80 - 6 * gap) / 7, by = p.y + 98;
-            Rect Top(int i) => new Rect(bx + (bw + gap) * i, by, bw, 60);
+            float bx = p.x + 40, inner = p.width - 80, qw = (inner - 3 * gap) / 4, by = p.y + 98;
+            Rect Top(int i) => new Rect(bx + (qw + gap) * i, by, qw, 60);
             var resume = Top(0);
             NavDefault(resume);
             if (PauseButton("resume", resume, "RESUME", true)) game.paused = false;
@@ -81,23 +83,17 @@ namespace BrawlCircuit
             }
             bool left = false;
             if (PauseButton("again", Top(2), "RESTART")) { game.StartMatch(); left = true; }
-            else if (PauseButton("leave", Top(6), "LEAVE")) { game.QuitToMenu(); left = true; }
+            else if (PauseButton("leave", Top(3), "LEAVE")) { game.QuitToMenu(); left = true; }
             if (left) { GUI.matrix = m0; return; }
-            int si = System.Array.IndexOf(DevSpeeds, game.devSpeed);
-            if (PauseButton("speed", Top(3), "SPEED ×" + game.devSpeed)) game.devSpeed = DevSpeeds[(si + 1 + DevSpeeds.Length) % DevSpeeds.Length];
-            if (PauseButton("boxes", Top(4), "HITBOXES", false, game.showDebug ? 1 : 0)) game.showDebug = !game.showDebug;
-            if (PauseButton("combos", Top(5), "COMBOS", false, lab.showCombo ? 1 : 0)) lab.showCombo = !lab.showCombo;
 
-            // where RESET puts everyone (and the 0 key), and the Frame Lab: frame step, onion-skin ghosts, the motion log
-            // (FighterView.FrameLab.cs)
-            float ry = by + 74, rw = bw * 2 + gap;
-            int spot = PauseStepper("spot", new Rect(bx, ry, rw, 54), "RESET TO", SpotName(lab.spot), 116);
+            // where RESET puts everyone (and the 0 key), the combo counter, and the rest of the lab
+            float ry = by + 74, bw = (inner - 5 * gap) / 6, rw = bw * 2 + gap;
+            Rect Low(int i, int cells = 1) => new Rect(bx + (bw + gap) * i, ry, bw * cells + gap * (cells - 1), 54);
+            int spot = PauseStepper("spot", Low(0, 2), "RESET TO", SpotName(lab.spot), 116);
             if (spot != 0) lab.spot = Cycle(TrainingLab.Spots, lab.spot, spot);
-            Rect Low(int i) => new Rect(bx + (bw + gap) * i, ry, bw, 54);
             if (PauseButton("reset", Low(2), "RESET NOW")) { game.TrainingReset(); game.paused = false; }
-            if (PauseButton("step", Low(3), "FRAME STEP", false, game.stepMode ? 1 : 0)) game.SetFrameStep(!game.stepMode);
-            if (PauseButton("ghosts", Low(4), "GHOSTS", false, game.ghosts ? 1 : 0)) game.ghosts = !game.ghosts;
-            if (PauseButton("log", Low(5), "MOTION LOG", false, game.motionLog ? 1 : 0)) game.motionLog = !game.motionLog;
+            if (PauseButton("combos", Low(3), "COMBOS", false, lab.showCombo ? 1 : 0)) lab.showCombo = !lab.showCombo;
+            if (PauseButton("advanced", Low(4, 2), "ADVANCED", false, trainAdvanced ? 1 : 0)) trainAdvanced = !trainAdvanced;
 
             // your meter (every player's, not the dummies'): empty, one super's worth, two, or the ultimate's
             float my = ry + 64;
@@ -115,15 +111,31 @@ namespace BrawlCircuit
                     foreach (var f in you) world.DevSetBars(f, bars);
             }
             GUI.enabled = true;
-            HBody(new Rect(bx, my + 60, p.width - 80, 34), "0 reset   ·   2 hitboxes   ·   3 slow motion   ·   4 frame step, 5 next frame   ·   7 ghosts   ·   8 motion log   ·   F7 record", 24, HSilver, TextAnchor.MiddleLeft);
+            if (trainAdvanced) DrawTrainingAdvanced(new Rect(bx, my + 64, inner, 118));
 
-            float y0 = p.y + 340;
+            float y0 = p.y + headH + (trainAdvanced ? advancedH : 0);
             if (dummies.Count == 0)
                 HText(new Rect(bx, y0, p.width - 80, rowH), "NO DUMMY: SET A PLAYER TO CPU ON THE FIGHTER SELECT", 36, HSilver);
             for (int i = 0; i < dummies.Count; i++)
                 TrainingDummyRow(new Rect(bx, y0 + i * (rowH + 12), p.width - 80, rowH), dummies[i]);
             PauseKeys(("A", "SELECT"), ("B", "RESUME"));
             GUI.matrix = m0;
+        }
+
+        bool trainAdvanced; // ADVANCED is open (kept from pause to pause)
+
+        // ADVANCED: the game speed, and the Frame Lab (FighterView.FrameLab.cs) with the keys that work it in play.
+        void DrawTrainingAdvanced(Rect r)
+        {
+            const float gap = 14, h = 54;
+            float half = (r.width - gap) / 2, bw = (r.width - 3 * gap) / 4;
+            PauseSlider("speed", new Rect(r.x, r.y, half, h), "SPEED", 160, game.devSpeed, v => game.devSpeed = Mathf.Max(0.05f, v), "%");
+            HBody(new Rect(r.x + half + gap + 20, r.y, half - 20, h), "0 reset   ·   3 slow motion   ·   5 next frame   ·   F7 record", 24, HSilver, TextAnchor.MiddleLeft);
+            Rect Tool(int i) => new Rect(r.x + (bw + gap) * i, r.y + 64, bw, h);
+            if (PauseButton("step", Tool(0), "FRAME STEP (4)", false, game.stepMode ? 1 : 0)) game.SetFrameStep(!game.stepMode);
+            if (PauseButton("boxes", Tool(1), "HITBOXES (2)", false, game.showDebug ? 1 : 0)) game.showDebug = !game.showDebug;
+            if (PauseButton("ghosts", Tool(2), "GHOSTS (7)", false, game.ghosts ? 1 : 0)) game.ghosts = !game.ghosts;
+            if (PauseButton("log", Tool(3), "MOTION LOG (8)", false, game.motionLog ? 1 : 0)) game.motionLog = !game.motionLog;
         }
 
         // SWITCH FIGHTER: a row for each player and dummy with everyone on the roster; picking one swaps them where they
@@ -194,8 +206,8 @@ namespace BrawlCircuit
             var pr = new Rect(r.x + 20, r.y + 10, r.height - 20, r.height - 20);
             HTex(pr, Tex(Color.white), Color.Lerp(Hex("#081A33"), pc, 0.35f));
             HTex(pr, HubPortrait(id), Color.white, ScaleMode.ScaleAndCrop);
-            float x = pr.xMax + 20, y1 = r.y + 14, y2 = r.y + 78;
             const float bh = 56, gap = 12;
+            float pad = (r.height - 2 * bh) / 3, x = pr.xMax + 20, y1 = r.y + pad, y2 = y1 + bh + pad;
             void Changed() => game.TrainingApply(port);
 
             // who, what it does, its damage
@@ -254,7 +266,7 @@ namespace BrawlCircuit
             var tag = new Rect(1500, 24, 384, 44);
             Slant(tag, CardLean, A(Hex("#081A33"), 0.9f));
             Slant(new Rect(tag.x, tag.y, 12, tag.height), CardLean, LAmber);
-            HText(new Rect(tag.x + 34, tag.y, 330, tag.height), "TRAINING" + (game.devSpeed < 1 ? "  ×" + game.devSpeed : ""), 32, Color.white, TextAnchor.MiddleLeft);
+            HText(new Rect(tag.x + 34, tag.y, 330, tag.height), "TRAINING" + (game.devSpeed < 1 ? "  " + Mathf.RoundToInt(game.devSpeed * 100) + "%" : ""), 32, Color.white, TextAnchor.MiddleLeft);
             var lab = game.lab;
             if (lab.showCombo)
             {

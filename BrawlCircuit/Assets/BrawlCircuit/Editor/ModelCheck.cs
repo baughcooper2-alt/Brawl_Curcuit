@@ -11,7 +11,7 @@ namespace BrawlCircuit.EditorTools
 {
     public static class ModelCheck
     {
-        static readonly string[] Fighters = { "darwin", "duddud", "kaiser", "grudge", "echo", "kroakus", "briggs", "finn", "scourge" };
+        static readonly string[] Fighters = { "darwin", "duddud", "kaiser", "grudge", "echo", "kroakus", "briggs", "finn", "scourge", "cairn" };
         static readonly string[] Needed =
         {
             "hips", "spine", "chest", "neck", "head",
@@ -22,6 +22,8 @@ namespace BrawlCircuit.EditorTools
         static readonly string[] FaceBones = { "jaw", "ball.l", "ball.r", "lidu.l", "lidu.r", "lidd.l", "lidd.r" };
         static readonly string[] FaceShapes = { "browDown", "browUp", "browSad", "smile", "frown", "lipUp", "lipDown", "shut", "cheek", "narrow", "iris", "browCock" };
         const int TriangleBudget = 62000; // (bodies kept at half: lower, their loose fur clumps cracked apart; Scourge, the heaviest at 60.6k, for his suckers, fringe and rope)
+
+        static int Budget(string id) => id == "cairn" ? 90000 : TriangleBudget; // (the owner, 2026-12-27: his model as it is, 88.6k)
 
         [MenuItem("Brawl Circuit/Check Fighter Models")]
         public static void Menu() => Check();
@@ -57,12 +59,12 @@ namespace BrawlCircuit.EditorTools
                     if (smr.sharedMesh.boneWeights.Length == 0) unskinned++;
                 }
                 foreach (var mf in go.GetComponentsInChildren<MeshFilter>(true)) unskinned++;
-                bool good = missing.Count == 0 && noFace.Count == 0 && tris <= TriangleBudget && unskinned == 0 && renderers > 0;
+                bool good = missing.Count == 0 && noFace.Count == 0 && tris <= Budget(id) && unskinned == 0 && renderers > 0;
                 string line = $"[ModelCheck] {id}: {tris} triangles, {renderers} renderers, {names.Count} nodes"
                               + (missing.Count > 0 ? ", missing bones: " + string.Join(", ", missing) : "")
                               + (noFace.Count > 0 ? ", no face (run tools/fighters/kit/face.py), missing: " + string.Join(", ", noFace) : "")
                               + (unskinned > 0 ? $", {unskinned} unskinned meshes" : "")
-                              + (tris > TriangleBudget ? $", over the {TriangleBudget} triangle budget" : "");
+                              + (tris > Budget(id) ? $", over the {Budget(id)} triangle budget" : "");
                 if (good) Debug.Log(line + " - OK"); else Debug.LogError(line);
                 ok &= good;
                 Object.DestroyImmediate(go);

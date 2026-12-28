@@ -249,6 +249,7 @@ namespace BrawlCircuit.View
         float turnRate = 0.2f;  // the share of a turn the body makes a frame (on the spot, dash-dancing, in the air)
         GlbClip curClip;
         string curKey;
+        public string ClipKey => curKey; // (what it plays now: the movement overlay and the foot slide report)
         float fadeLen = 6;
         readonly Dictionary<Transform, (Vector3, Quaternion, Vector3)> blendFrom = new Dictionary<Transform, (Vector3, Quaternion, Vector3)>();
         float curTime, fade = 1, subFrame, furAmt;
@@ -2762,7 +2763,6 @@ namespace BrawlCircuit.View
             CrateRestore();
             if (isModel) Animate(f, time, dtFrames);
             if (isSprite) AnimateSprite(f, time);
-            if (isModel) Footsteps(f);
             UpdateProps(f, time);
             if (isModel) HideBone(f);
             if (isModel) HideHat(f);

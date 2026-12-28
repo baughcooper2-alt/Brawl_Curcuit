@@ -137,7 +137,7 @@ namespace BrawlCircuit.View
             if (plantL == null || plantR == null) return;
             float floor = holder.position.y, H = (float)def.height * holder.lossyScale.y;
             if (H <= 0) return;
-            bool plant = f.grounded && PlantState(f.state) && sink == 0;
+            bool plant = !UpdateSteps(f, dtFrames) && f.grounded && PlantState(f.state) && sink == 0; // (moving about, braking and standing: FighterView.Steps.cs)
             // the standing ankle height: the lower foot standing still
             if (f.state == FState.IDLE && f.grounded)
             {
@@ -185,7 +185,7 @@ namespace BrawlCircuit.View
         // Moving about on the ground, a hand, claw or foot that would go through the floor is lifted to rest on it (the
         // forward tip of a run pushes the front paws of a body on all fours down). Never in a move, where the clip says
         // where a fist goes.
-        class FloorLimb { public Transform up, lo, end; public readonly List<(Transform bone, Vector3 at)> skin = new List<(Transform, Vector3)>(); }
+        internal class FloorLimb { public string name; public Transform up, lo, end; public readonly List<(Transform bone, Vector3 at)> skin = new List<(Transform, Vector3)>(); }
         List<FloorLimb> floorLimbs;
 
         static bool FloorState(FState s) => s == FState.IDLE || s == FState.WALK || s == FState.DASH || s == FState.RUN
@@ -200,7 +200,7 @@ namespace BrawlCircuit.View
             {
                 if (!bones.TryGetValue(Clean(u), out var up) || !bones.TryGetValue(Clean(l), out var lo) || !bones.TryGetValue(Clean(e), out var end)
                     || up == null || lo == null || end == null) continue;
-                var limb = new FloorLimb { up = up, lo = lo, end = end };
+                var limb = new FloorLimb { name = e, up = up, lo = lo, end = end };
                 foreach (var smr in holder.GetComponentsInChildren<SkinnedMeshRenderer>())
                 {
                     var mesh = smr.sharedMesh;

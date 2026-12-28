@@ -1,0 +1,202 @@
+// =============================================================================
+// FighterView.Steps.cs - every foot is either planted or in the air (docs/locomotion-2026-12-27.md). Presentation only.
+// The rules move the body; the clip says how the legs swing; this makes the two agree:
+//   * Planted: a foot that comes down is held where it touched the floor (two-bone IK) and the body travels over it, until
+//     the leg runs out behind or the clip swings it forward. It is never dragged along.
+//   * In the air: a foot swinging through is lifted clear of the floor (LocomotionSettings: step height), so it never skims.
+//   * Braking, turning and standing: the feet stay put while the body slows over them; a foot left too far behind takes a
+//     quick step of its own back under him.
+//   * Hands count too, where the clip puts them on the floor (Kaiser and Grudge running on all fours, Finn, Darwin's knuckles).
+// Driven by where the body really went on screen (never by the stick), and stepped by the time since the last frame, so it
+// holds at any frame rate. Attacks, grabs and shields keep FighterView.Layers.cs's own planted feet.
+// =============================================================================
+using System.Collections.Generic;
+using BrawlCircuit.Sim;
+using UnityEngine;
+
+namespace BrawlCircuit.View
+{
+    public partial class FighterView
+    {
+        public class StepLimb
+        {
+            public string name;
+            public bool foot, left, planted;
+            public Vector3 anchor;    // where it stands (world)
+            public Vector3 shown;     // where it was drawn last
+            public float slid;        // how far it has moved along the floor while on it (the overlay)
+            internal FloorLimb limb;
+            internal Vector3 last, off;   // the clip's own place for it last frame; how far it's drawn from it now
+            internal float rise, since, length;
+            internal int touch = -1;      // the point of its skin that carries it: the foot rolls over it, heel to toe
+            internal Vector3 touchAt;     // ...and where that is on the floor (world)
+            internal bool seen;
+        }
+
+        List<StepLimb> steps;
+        public IReadOnlyList<StepLimb> Steps => steps;
+        float stepX, stepVx;       // the body's place last frame and its real speed along the floor (a frame)
+        bool stepSeen, stepping;
+        public float ShownSpeed => stepVx;
+        LocomotionSettings.Fighter gait;
+        public LocomotionSettings.Fighter Gait => gait ??= LocomotionSettings.For(def.id);
+
+        // moving along under their own feet / slowing, turning or standing on them
+        static bool StrideState(FState s) => s == FState.WALK || s == FState.DASH || s == FState.RUN;
+        static bool StandState(FState s) => s == FState.IDLE || s == FState.SKID || s == FState.RUN_TURN || s == FState.TURN || s == FState.LANDING;
+
+        void FindSteps()
+        {
+            steps = new List<StepLimb>();
+            if (floorLimbs == null) FindFloorLimbs();
+            foreach (var l in floorLimbs)
+            {
+                string n = l.name;
+                steps.Add(new StepLimb { name = n, limb = l, foot = n.StartsWith("foot"), left = n.EndsWith("l"),
+                    length = (l.lo.position - l.up.position).magnitude + (l.end.position - l.lo.position).magnitude });
+            }
+        }
+
+        public static bool StepsOff; // (as it was before, to compare: the foot slide report's -nosteps)
+
+        // True: it has the feet this frame (the planted feet of FighterView.Layers.cs stand aside).
+        bool UpdateSteps(Fighter f, float dtFrames)
+        {
+            if (StepsOff) return false;
+            bool mine = f.grounded && sink == 0 && f.hitlag == 0 && (StrideState(f.state) || StandState(f.state));
+            float bodyX = root.transform.position.x;
+            if (dtFrames > 0.01f)
+            {
+                stepVx = stepSeen ? (bodyX - stepX) / dtFrames : 0;
+                stepX = bodyX;
+                stepSeen = true;
+            }
+            if (!mine && !stepping) return false;
+            if (steps == null) FindSteps();
+            if (steps.Count == 0) return false;
+            float floor = holder.position.y, H = (float)def.height * holder.lossyScale.y;
+            if (H <= 0) return false;
+            var g = Gait;
+            // put somewhere else (a respawn, a teleport): nothing stands where it did
+            if (Mathf.Abs(stepVx) * dtFrames > 0.8f * H + 4f * dtFrames) { ForgetSteps(); stepVx = 0; return false; }
+            float speed = Mathf.Abs(stepVx), way = speed > 0.02f ? Mathf.Sign(stepVx) : f.facing;
+            // running back out of a turn: still sliding the old way while they push off the new
+            bool against = StrideState(f.state) && f.vx * f.facing < -0.05;
+            bool stride = StrideState(f.state) && !against;
+            // the ground under them moves too (a platform that carries them): what the body went that its own speed doesn't account for
+            float carried = f.grounded ? (float)(f.x - f.prevX - f.vx) : 0;
+            if (Mathf.Abs(carried) > 0.06f * H || f.kbx != 0) carried = 0;
+            float swingUp = H * g.stepHeight * Mathf.Lerp(0.35f, 1f, Mathf.InverseLerp(0.01f, 0.08f, speed / H));
+            bool busy = false;
+            foreach (var s in steps)
+            {
+                var end = s.limb.end;
+                var at = end.position;
+                float low = float.MaxValue;
+                int lowest = 0;
+                Vector3 lowAt = at;
+                for (int i = 0; i < s.limb.skin.Count; i++)
+                {
+                    var p = s.limb.skin[i].bone.TransformPoint(s.limb.skin[i].at);
+                    if (p.y < low) { low = p.y; lowest = i; lowAt = p; }
+                }
+                low -= floor;
+                if (dtFrames > 0.01f)
+                {
+                    float rel = s.seen ? ((at.x - s.last.x) / dtFrames - stepVx) * way : 0; // the clip's swing about the body: + forward
+                    s.since += dtFrames;
+                    if (!mine) s.planted = false;
+                    else if (!s.foot && !s.planted && low > 0.05f * H) { } // (a hand up in the air)
+                    else if (s.planted)
+                    {
+                        s.touchAt.x += carried * dtFrames;
+                        // it rolls over the point it stood on last frame: that stays where it is, the ankle goes with it
+                        var pin = s.limb.skin[s.touch];
+                        var rel0 = pin.bone.TransformPoint(pin.at) - at;
+                        s.anchor = new Vector3(s.touchAt.x - rel0.x, 0, s.touchAt.z - rel0.z);
+                        s.touch = lowest;
+                        s.touchAt = s.anchor + (lowAt - at);
+                        var pull = s.anchor - at; pull.y = 0;
+                        float reach = new Vector3(s.anchor.x - s.limb.up.position.x, at.y - low - s.limb.up.position.y, s.anchor.z - s.limb.up.position.z).magnitude;
+                        bool behind = (s.anchor.x - s.limb.up.position.x) * way < 0;
+                        bool out_ = reach > 0.985f * s.length && (behind || pull.sqrMagnitude > 0.01f * H * H);
+                        if (stride)
+                        {
+                            bool swung = rel > 0.12f * speed && s.since > 1.5f && behind;
+                            if (swung || out_ || pull.magnitude > g.footLock * 0.34f * H || low > 0.1f * H) Lift(s);
+                        }
+                        else
+                        {
+                            float slack = (f.state == FState.RUN_TURN || against ? 0.34f : speed > 0.04f ? 0.2f : s.since > 12 ? 0.045f : 0.13f) * H;
+                            if (pull.magnitude > 0.5f * H || (pull.magnitude > slack || out_) && OthersDown(s)) Lift(s);
+                        }
+                    }
+                    else
+                    {
+                        bool ready = stride
+                            ? s.since > 2f && low < 0.1f * H && rel < 0.25f * speed && (at.x + s.off.x - s.limb.up.position.x) * way > -0.02f * H
+                            : s.since > (speed > 0.04f ? 3.5f : 4.5f) && (low < 0.13f * H);
+                        if (ready)
+                        {
+                            s.planted = true; s.since = 0;
+                            s.anchor = new Vector3(at.x + s.off.x, 0, at.z + s.off.z);
+                            s.touch = lowest;
+                            s.touchAt = s.anchor + (lowAt - at);
+                            if (s.foot && (stride || speed > 0.25f)) FootDown(f, s, H, speed);
+                        }
+                    }
+                    // where it's drawn: on its anchor, or easing back onto the clip as it swings
+                    if (s.planted) s.off = new Vector3(s.anchor.x - at.x, 0, s.anchor.z - at.z);
+                    else s.off *= Mathf.Pow(stride ? 0.62f : 0.68f, dtFrames);
+                    bool idleHand = !s.foot && !s.planted && low > 0.05f * H;
+                    // up while it swings through, coming down as it reaches the front of its step
+                    float air = stride ? Mathf.Clamp01(Mathf.Max(rel / Mathf.Max(0.01f, 0.6f * speed), s.since < 4 ? 1 : 0)) : 0.7f;
+                    float want = !mine || idleHand ? 0
+                        : s.planted ? -low
+                        : Mathf.Max(0, swingUp * air - low);
+                    s.rise = Mathf.Lerp(s.rise, want, 1 - Mathf.Pow(s.planted ? 0.12f : 0.5f, dtFrames));
+                    if (s.planted) s.rise = Mathf.Max(s.rise, -low);
+                    s.last = at;
+                    s.seen = true;
+                }
+                var to = at + s.off + Vector3.up * s.rise;
+                if ((to - at).sqrMagnitude > 1e-6f)
+                {
+                    busy = true;
+                    var turn = end.rotation; // (the foot keeps the clip's own angle)
+                    TwoBoneTo(s.limb.up, s.limb.lo, end, to);
+                    SaveBase(end);
+                    end.rotation = turn;
+                }
+                if (s.planted && s.since > 0) s.slid += new Vector2(end.position.x - s.shown.x, end.position.z - s.shown.z).magnitude;
+                s.shown = end.position;
+            }
+            stepping = mine || busy;
+            return mine;
+        }
+
+        static void Lift(StepLimb s) { s.planted = false; s.since = 0; }
+
+        // (standing, one foot steps at a time: the other holds him up)
+        bool OthersDown(StepLimb me)
+        {
+            foreach (var s in steps) if (s != me && s.foot && !s.planted) return false;
+            return true;
+        }
+
+        void ForgetSteps()
+        {
+            stepping = false;
+            if (steps == null) return;
+            foreach (var s in steps) { s.planted = s.seen = false; s.touch = -1; s.off = Vector3.zero; s.rise = 0; s.since = 9; }
+        }
+
+        // A foot touching down under them: its sound, its dust.
+        void FootDown(Fighter f, StepLimb s, float H, float speed)
+        {
+            bool run = f.state != FState.WALK;
+            Feel.CombatFeel.Instance?.combatAudio?.Step(f.port, f.charId, s.left, run);
+            StepPuff(s.limb.end, H, run);
+        }
+    }
+}

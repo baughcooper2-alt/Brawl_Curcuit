@@ -267,6 +267,7 @@ namespace BrawlCircuit
         }
         GameUI ui;
         float viewTime;
+        public float ViewTime => viewTime; // (the HUD's clock: a clip being saved runs on it too)
         // The fighters', shots' and effects' own clock: it runs at the game's pace (slow motion slows it, a frame step steps
         // it a tick at a time, a stopped frame step stops it), where viewTime runs on (the stage, the menus).
         float gameTime;
@@ -884,7 +885,7 @@ namespace BrawlCircuit
             if (world.breakerScene != "call" || e.port < 0 || e.port >= world.fighters.Count) return;
             var f = world.fighters[e.port];
             float tall = (float)GameData.Character(f).height;
-            // (a little under their middle: the name's band covers the bottom of the picture; room over them for a raised arm)
+            // (a little under their middle: the fighters' panels cover the bottom of the picture; room over them for a raised arm)
             cameraRig.Focus(new Vector2((float)f.x, (float)f.y + tall * 0.55f), world.breakerFrames / 60f, Mathf.Clamp(tall * 2.6f, 38, 70));
         }
 

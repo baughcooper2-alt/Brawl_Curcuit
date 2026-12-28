@@ -64,8 +64,10 @@ namespace BrawlCircuit.View
             ["scourge"] = Look(Motif.Chunk, "#f06b05", "#ffb70a", "#fff3b8", "#2a1204", "#7a3a06", "#ffbd0d", "#fff0a0", "#ffed8c"),
             // Cairn: lumps of blue and turquoise crystal out of a sea-blue blast, green light through it
             ["cairn"] = Look(Motif.Chunk, "#0f74e0", "#38ddd4", "#f4fffd", "#062033", "#0f4f6b", "#17cfc4", "#d6fff4", "#5cffa0"),
-            // Maverick: white wind and white feathers, nothing else (what he blows up is EffectsView.Maverick.cs)
+            // Maverick: white wind and white feathers, nothing else
             ["maverick"] = Look(Motif.Wind, "#c4d2ea", "#ffffff", "#ffffff", "#1d2432", "#4a566e", "#ffffff", "#ffffff", "#ffffff"),
+            // ... but his bombs and dynamite: fire over the purple-grey of their smoke, nothing white in it (the blast: EffectsView.Maverick.cs)
+            ["maverick:fire"] = Look(Motif.Flame, "#ff5a00", "#ffb51f", "#fff3a6", "#352a40", "#6e5f7c", "#ff6a00", "#ffe04d", "#ffd23d"),
             // the rest of the roster
             ["brik"] = Look(Motif.Chunk, "#d9591c", "#ffb347", "#fff4dc", "#3a1a0c", "#7a3a18", "#b5501f", "#ffc98a", "#ffe08a"),
             ["marrow"] = Look(Motif.Slash, "#3f7fe0", "#a9d0ff", "#ffffff", "#0e1a38", "#2a4a8c", "#5b9bff", "#ffffff", "#e8f3ff"),
@@ -410,6 +412,8 @@ namespace BrawlCircuit.View
             var by = FxFighter(e.attacker);
             var victim = FxFighter(e.port);
             var l = by != null && AnimeLooks.TryGetValue(by.charId, out var own) ? own : AnimePlain;
+            bool burns = info.fx?.spark == "fire" && by != null && AnimeLooks.ContainsKey(by.charId + ":fire"); // (a fighter whose fire doesn't look like their blows)
+            if (burns) l = AnimeLooks[by.charId + ":fire"];
             if (kill) l = KillLook(l);
             var dir = e.kb > 0 ? new Vector2(Mathf.Cos((float)e.angle * Mathf.Deg2Rad), Mathf.Sin((float)e.angle * Mathf.Deg2Rad)) : new Vector2(e.dir != 0 ? e.dir : 1, 0);
             var blow = by != null && !e.projectile ? new Vector2(x - (float)by.x, (y - ((float)by.y + HeightOf(by.port) * 0.5f)) * 0.7f) : dir;
@@ -431,7 +435,8 @@ namespace BrawlCircuit.View
             CelSparks(x, y, dir, jab ? 4 : strong ? 15 : medium ? 10 : 6, S * 1.5f, S * (strong ? 0.12f : 0.14f), l);
             if (!strong) return;
             float ringS = S * 1.25f;
-            Cel(Shape(Shp.Ring), l.rim, Color.white, Color.white, 0.3f, 0.6f, 4, 11, (tr, m, f, t) =>
+            Color ring = burns ? l.body : Color.white;
+            Cel(Shape(Shp.Ring), l.rim, ring, ring, 0.3f, 0.6f, 4, 11, (tr, m, f, t) =>
             {
                 float g = 1 - (1 - t) * (1 - t) * (1 - t);
                 Put(tr, x, y, BehindZ - 2.4f, bd + 60 * g, ringS * (0.45f + 0.75f * g), ringS * (0.45f + 0.75f * g));

@@ -154,6 +154,13 @@
       "fidget": "tauntSide",
       "ready": "tauntUp",
       "emote": "tauntDown"
+    },
+    "maverick": {
+      "environment": "circuit",
+      "entrance": "tauntSide",
+      "fidget": "tauntUp",
+      "ready": "tauntSide",
+      "emote": "tauntDown"
     }
   }
 }

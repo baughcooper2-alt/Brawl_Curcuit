@@ -80,7 +80,7 @@ namespace BrawlCircuit
 
         // The stripe beside a fighter's portrait and their stock dots, as on the owner's boards.
         static readonly Color CPink = Hex("#FF2E9A"), CCyan = Hex("#28E0F6"), CLime = Hex("#A8F03C"), CYellow = Hex("#FFC928"), CRed = Hex("#F0263A"),
-            CMagenta = Hex("#E044FF"), CHoney = Hex("#FFA61E"), CJade = Hex("#3FE08A"), CCrystal = Hex("#2FE6CC");
+            CMagenta = Hex("#E044FF"), CHoney = Hex("#FFA61E"), CJade = Hex("#3FE08A"), CCrystal = Hex("#2FE6CC"), CBomb = Hex("#FF4B33");
 
         static (Color stripe, Color dots) FighterMarks(string net, string id, Color port)
         {
@@ -95,6 +95,7 @@ namespace BrawlCircuit
                 "briggs" => (CHoney, CRed),
                 "finn" => (CCyan, CCyan),
                 "cairn" => (CCrystal, CCrystal),
+                "maverick" => (CBomb, CHoney),
                 _ => (port, port),
             };
             return (s, net == "cage" ? CRed : d);
@@ -108,6 +109,7 @@ namespace BrawlCircuit
         {
             foreach (var _ in WarmHudPieces()) { }
             foreach (var f in game.world.fighters) FighterPortrait(f);
+            WarmFloods(game.world);
         }
 
         // Its pictures, one a piece (GameLoop.Loading.cs spreads them over the loading).
@@ -118,7 +120,7 @@ namespace BrawlCircuit
                 foreach (var f in System.IO.Directory.GetFiles(dir, "*.png")) { V5(System.IO.Path.GetFileNameWithoutExtension(f)); yield return true; }
             Kit("fx/bar-filled.png");
             Kit("broadcast/tag-icon.png");
-            foreach (var n in new[] { "sudden-death", "circuit-breaker" }) { Kit("callouts/" + n + ".png"); yield return true; }
+            Kit("callouts/sudden-death.png");
         }
 
         // Every letter a match can write, read out of the fonts as the game opens: the first use of each looked its kerning up, 15..20 ms
@@ -177,6 +179,7 @@ namespace BrawlCircuit
             BoardClock(net, look, teams ? "DUOS" : who.Count > 2 ? "FREE FOR ALL" : who.Count == 2 ? "SOLO" : "", world);
 
             bool wide = who.Count <= 2;
+            TickFloods(world, wide);
             float w = wide ? world.surge ? WideW : WideOpenW : SlimW, h = HudPanelH(who.Count, world);
             float gap = wide ? world.surge ? 32 : 60 : 18, y = HH - h - HudPanelFoot;
             float x = (HW - who.Count * w - (who.Count - 1) * gap) / 2;
@@ -267,6 +270,11 @@ namespace BrawlCircuit
                 }
             }
             GUI.color = old;
+            if (world.surge && !gone)
+            {
+                DrawFlood(net, new Rect(x, y, WideW, WideH), WideLean, f, id, i, new Rect(x + 628, y + 18, 262, 46));
+                if (floods.ContainsKey(i)) PlayerTab(new Rect(x + 62, y - 26, 0, 27), i, world, WideLean); // (whose it is, over their picture)
+            }
             if (!gone && !HasKitState(id)) HudGauges(new Vector2(x + 150, y - 40), f, world);
         }
 
@@ -299,6 +307,11 @@ namespace BrawlCircuit
                 SurgeSegments(look, new Rect(tx - 14, y + 94, x + 420 - tx + 14, 30), owner, world.SurgeReady(f), supers ? SuperLabels(names) : null, Vector2.zero, supers ? SuperBuy(owner, world) : 0);
             }
             GUI.color = old;
+            if (world.surge && !gone)
+            {
+                DrawFlood(net, new Rect(x, y, SlimW, h), SlimLean, f, id, i, new Rect(tx - 14, y + 94, x + 420 - tx + 14, 30));
+                if (floods.ContainsKey(i)) PlayerTab(new Rect(x + 44, y - 26, 0, 27), i, world, SlimLean);
+            }
             if (!gone && !HasKitState(id)) HudGauges(new Vector2(x + 60, y - 40), f, world);
         }
 
@@ -464,7 +477,7 @@ namespace BrawlCircuit
 
         // --- the fighter's own gauges --------------------------------------------------------------------------------------
         // Read live from the fighter: lit in its colour while it's in play, grey while it isn't. `small`: no words.
-        static bool HasKitState(string id) => id is "grudge" or "kaiser" or "duddud" or "echo" or "darwin" or "kroakus" or "briggs" or "finn" or "cairn";
+        static bool HasKitState(string id) => id is "grudge" or "kaiser" or "duddud" or "echo" or "darwin" or "kroakus" or "briggs" or "finn" or "cairn" or "maverick";
         readonly float[] crystalWas = new float[8]; // where each one's crystal bar was a moment ago: what a move just took shows pale, then goes
         readonly float[] kitWide = new float[8]; // how wide each fighter's row came out last time: too wide for its place, it's drawn smaller
 
@@ -625,6 +638,28 @@ namespace BrawlCircuit
                     HTex(new Rect(b.x, b.center.y - ih / 2, ih, ih), V5("icon-crystal"), growing ? CCrystal : A(look.soft, 0.6f));
                     Track(new Rect(b.x + ih + 8, b.center.y - bh / 2, bw, bh), fill, full ? Color.Lerp(CCrystal, Color.white, 0.35f) : CCrystal, crystalWas[slot], 1 / 3f, 2 / 3f);
                     if (f.plating > 0) Icon("shield", 1, true, CCyan, small ? null : Mathf.CeilToInt(f.plating / 60f) + "s");
+                    break;
+                }
+                case "maverick":
+                {
+                    // his rack, bomb by bomb; on solid ground the next one fills from the bottom while it's on its way
+                    if (def.maverick == null) break;
+                    int full = def.maverick.bombs;
+                    float ih = r.height - (small ? look.boxed ? 16 : 12 : 10), step = ih * 0.86f;
+                    if (small) step *= Mathf.Min(1, 96 / (step * full));
+                    var b = Next(step * (full - 1) + ih, f.bombs > 0, CBomb);
+                    var icon = V5("icon-bomb");
+                    float next = world.Reloading(f, def.maverick) ? 1 - Mathf.Clamp01(f.bombWait / (float)def.maverick.reload) : 0;
+                    for (int i = 0; i < full; i++)
+                    {
+                        var at = new Rect(b.x + i * step, b.center.y - ih / 2, ih, ih);
+                        HTex(at, icon, i < f.bombs ? CBomb : A(look.soft, 0.34f));
+                        if (i != f.bombs || next <= 0) continue;
+                        var was = GUI.color;
+                        GUI.color = was * CHoney; // (the part of it that's there)
+                        GUI.DrawTextureWithTexCoords(new Rect(at.x, at.yMax - ih * next, ih, ih * next), icon, new Rect(0, 0, 1, next));
+                        GUI.color = was;
+                    }
                     break;
                 }
                 case "darwin":

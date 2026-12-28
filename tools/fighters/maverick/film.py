@@ -17,7 +17,8 @@ IN = 1.2                                    # he's under the clouds till here
 DROP = IN + 246 / 60                        # his clip lets it go on its frame 246
 FOLLOW, PAST, STAGE, SPACE, END = DROP + .55, DROP + 1.90, DROP + 2.65, DROP + 7.75, DROP + 11.35
 NEAR = PAST + .60                           # the camera is down with them
-FIT = 1.0                                   # his model's metres to his heights
+FIT = 1.0                                   # his model's metres to his heights, once he is drawn TALL as big: the game fits his crest into his height too
+TALL = 1 / .8828                            # (the jaw bone's scale in the game / 20)
 
 A = lambda *q: np.array(q, float)
 e01 = lambda t, a, b: min(1., max(0., (t - a) / (b - a)))
@@ -130,11 +131,11 @@ pieces = []
 put = lambda what, on, keys, size=(1, 1, 1), **k: pieces.append(dict(**(dict(model='maverick_' + what) if isinstance(what, str) else what), size=list(size), on=[round(on[0], 3), round(on[1], 3)], keys=keys, **k))
 put(dict(image='canopy_sky', uv=[0, .42, 1, 1]), (0, SPACE), [key(0, x=0, y=0, z=90)], (230, 130, 1), cam=0)
 for i in range(-2, 3):                                                    # the floor of cloud, going by under him
-    put('sky', (0, FOLLOW), [key(0, y=SKY - 1.05, z=18 * i - 6.5, ease='linear'), key(FOLLOW, z=18 * i - 6.5 + 3.4 * FOLLOW, ease='linear')])
+    put('sky', (0, FOLLOW), [key(0, y=SKY - 1.05, z=18 * i - 6.5, ease='linear'), key(FOLLOW, z=18 * i - 6.5 + 3.4 * FOLLOW, ease='linear')], plain=True)
 for i in range(-3, 1):                                                    # the clouds it falls past
     rel = lambda t: 6.5 * (t - FOLLOW) + 40 * max(0, t - PAST)
     keys = [key(t, y=bomb(t)[0][1] - 8 + 21 * i + rel(t), z=.4, sx=1 - .5 * e01(t, PAST, NEAR), sz=1 - .4 * e01(t, PAST, NEAR), ease='linear') for t in [*span(FOLLOW, PAST, 7), *span(PAST + .05, NEAR, 6)]]
-    put('tower', (FOLLOW, NEAR), keys)
+    put('tower', (FOLLOW, NEAR), keys, plain=True)
 
 
 def blow(on, start, step, every, along):
@@ -167,8 +168,8 @@ space('halo', [key(SPACE, y=SPACE_Y, z=1.2)], (5, 5, 5))
 space('stars', [key(SPACE, y=SPACE_Y, z=60)], (40, 24, 1))
 
 # --- who does what ----------------------------------------------------------------------------------------------------------------------------------
-clips = [dict(t=0, actor=M, clip='Maverick_WarheadSoar', once=True), dict(t=round(STAGE - .15, 3), actor=V, state='idle', loop=True)]
-path = [dict(actor=M, **key(t, x=him(t)[0], y=him(t)[1], z=him(t)[2], yaw=90, ease='linear')) for t in span(0, FOLLOW, 60)] + [dict(actor=M, **key(FOLLOW + .02, x=0, y=300, z=0, yaw=90, ease='linear'))]
+clips = [dict(t=IN, actor=M, clip='Maverick_WarheadSoar', once=True), dict(t=round(STAGE - .15, 3), actor=V, state='idle', loop=True)]
+path = [dict(actor=M, **key(t, x=him(t)[0], y=him(t)[1], z=him(t)[2], yaw=90, sx=TALL, sy=TALL, ease='linear')) for t in span(0, FOLLOW, 60)] + [dict(actor=M, **key(FOLLOW + .02, x=0, y=300, z=0, yaw=90, ease='linear'))]
 look = [(0, 0), (.25, 0), (.50, 52), (1.05, 52), (1.40, -52), (1.95, -52), (2.30, 52), (2.65, 52), (2.95, 0)]
 path += [dict(actor=V, **key(STAGE + t, lookYaw=v)) for t, v in look]
 path += [dict(actor=V, **key(STAGE + t, lookPitch=v)) for t, v in ((0, 0), (3.05, 0), (3.30, 64), (3.42, 58))]

@@ -1,7 +1,7 @@
 # Maverick, the Pelican Bomber: moveset
 
-BOMBING RUN (concept 2 of `maverick-concepts.md`) with the owner's changes of 2026-12-27. Not in the game yet: his model and rig come first,
-then sample animations, then the whole set, each approved by the owner before the next. The picture: `handoff/maverick/maverick-turnaround.webp`.
+BOMBING RUN (concept 2 of `maverick-concepts.md`) with the owner's changes of 2026-12-27. The owner approved model, sample animations and
+the whole set one after the other; since 2026-12-28 he is in the game (`characters/maverick.json`, `Sim/Engine/Maverick.cs`). The picture: `handoff/maverick/maverick-turnaround.webp`.
 
 **Owner** marks a move the owner described; the rest stands as it was in the concept. Damage and frames are first targets to tune in play (1v1
 matches add the game's x1.2). Hits (f) are the first active frame at 60 fps.
@@ -108,7 +108,7 @@ The two bomb throws always have a bomb; they spend one from the rack if there is
 
 | Tier | Move |
 |---|---|
-| Super (2 of the 3 bars) | **CARPET ROLLOUT.** He leaves the top of the screen and a line of target rings runs across the stage. He crosses it dropping eight bombs, **11.5% each** (**owner**: 8% more a bomb than the concept's 3.5%). The gaps between the rings are safe |
+| Super (2 of the 3 bars) | **CARPET ROLLOUT.** He leaves the top of the screen and a line of target rings runs across the stage. He crosses it dropping eight bombs, two at a time, **11.5% each** (**owner**: 8% more a bomb than the concept's 3.5%). The gaps between the rings are safe |
 | Final Smash (3 bars) | **WARHEAD**, below |
 
 ### Final Smash (owner)

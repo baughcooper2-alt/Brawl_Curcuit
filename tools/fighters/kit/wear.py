@@ -25,6 +25,7 @@ LOOKS = {
                  victory=dict(jaw=26, smile=1, browUp=.6, cheek=.5), defeat=dict(LOSE, browSad=1.3, frown=1.4)),
     'cairn': dict(full=dict(browDown=.3), head=dict(browDown=.45, frown=.2, lidu=6), vs=dict(jaw=24, browDown=1.1, lipDown=.4, cheek=.6),
                   victory=dict(jaw=26, browDown=1, lipDown=.4, cheek=.5), defeat=dict(browSad=.9, frown=.9, lidu=32, lidd=8, jaw=6)),
+    'maverick': dict(full=dict(), head=dict(), vs=dict(browDown=.8, cheek=.4), victory=dict(cheek=.5, browCock=.6), defeat=dict(browSad=1.1, lidu=24, lidd=6)),      # (his sculpted face, determined and half smiling, is the one the owner wants seen)
 }
 
 

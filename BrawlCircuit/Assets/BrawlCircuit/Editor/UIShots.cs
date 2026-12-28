@@ -5,6 +5,7 @@
 //   Unity -projectPath <project> -executeMethod BrawlCircuit.EditorTools.UIShots.Run     (a window, not -batchmode; quits when done; -homeOnly: no matches;
 //   -resultsOnly: just the victory, placements and stats after a match; -customOnly, -pagesOnly, -modesOnly: CUSTOMIZE; SETTINGS and STATS; PLAY, ONLINE, TRAINING and button mapping;
 //   -surgeOnly: the Surge bars on the nameplates and the right trigger + A;
+//   -ultOnly: every fighter's ultimate on their own panel (-fighters kaiser,echo: only theirs), reduced motion, four players;
 //   -pauseOnly: the pause menu with its MOVES and CONTROLS, worked with a made-up controller;
 //   -trainOnly: training's pause menu and SWITCH FIGHTER, worked with a made-up controller;
 //   -menuSpeed: no pictures, the menus' arena timed (how long it takes to build, each screen's frames), to the log;
@@ -657,7 +658,7 @@ namespace BrawlCircuit.EditorTools
                     }
                 }
                 Debug.Log("[UIShots] controller " + hid.layout + " " + hid.GetType().Name + " key " + BrawlCircuit.GameInput.Controllers.DeviceKey(hid));
-                var who = new[] { "darwin", "duddud", "kaiser", "grudge", "echo", "kroakus", "briggs", "finn", "cairn" };
+                var who = new[] { "darwin", "duddud", "kaiser", "grudge", "echo", "kroakus", "briggs", "finn", "cairn", "maverick" };
                 int good = 0, bad = 0;
                 for (int n = 0; n <= who.Length; n++)
                 {
@@ -805,38 +806,83 @@ namespace BrawlCircuit.EditorTools
                 yield return Wait(1);
             }
 
-            // The moment an ultimate starts, for every fighter: its call-out as it comes in and as it holds, and the first of the move.
+            // An ultimate on its fighter's own panel (GameUI.Flood.cs), for every fighter, the networks in turn: the bars bursting, the
+            // light crossing, the name landed, held, and on its way back. Then with reduced motion, and on the four-player panels.
+            // (-fighters kaiser,echo: only theirs.)
             IEnumerator Ultimates()
             {
-                foreach (var id in GameData.CharacterOrder)
+                var args = Environment.GetCommandLineArgs();
+                int some = Array.IndexOf(args, "-fighters");
+                var ids = some >= 0 ? new List<string>(args[some + 1].Split(',')) : new List<string>(GameData.CharacterOrder);
+                bool wasCalm = game.reducedMotion;
+                for (int n = 0; n < ids.Count; n++) yield return Ultimate("ult_" + ids[n], n, ids[n], ids[n] == "darwin" ? "echo" : "darwin");
+                game.reducedMotion = true;
+                yield return Ultimate("ult_calm", 0, ids[0], "finn");
+                game.reducedMotion = wasCalm;
+                yield return Ultimate("ult_four", 0, "echo", "kaiser", "duddud", "scourge");
+                yield return Ultimate("ult_four_round", 2, "maverick", "cairn", "briggs", "grudge");
+                yield return TeamUltimate();
+                yield return Cutscene(new[] { "finn", "darwin" }); // (its picture fills the screen: no black bars)
+            }
+
+            // A TEAM ULTIMATE: the call to join in, the two of them named, and both under way.
+            IEnumerator TeamUltimate()
+            {
+                game.players.Clear();
+                int n = 0;
+                foreach (var who in new[] { "kaiser", "echo", "grudge", "briggs" }) game.players.Add(new PlayerSetup { charId = who, control = "cpu", cpuLevel = 1, team = n++ / 2 });
+                game.teamBattle = true; game.training = false;
+                game.stageId = "arena_v2"; game.stageLayout = "";
+                game.StartMatch();
+                yield return Fighting(0.5f);
                 {
-                    game.players.Clear();
-                    game.players.Add(new PlayerSetup { charId = id, control = "kbA", team = 0 });
-                    game.players.Add(new PlayerSetup { charId = id == "darwin" ? "echo" : "darwin", control = "kbB", team = 1 });
-                    game.teamBattle = game.training = false;
-                    game.StartMatch();
-                    float t0 = Time.realtimeSinceStartup;
-                    while ((game.world == null || game.world.phase != "playing" || game.world.fighters[0].charId != id || game.world.phaseFrame < 90) && Time.realtimeSinceStartup - t0 < 45)
-                    {
-                        if (game.InEntrance) game.GetType().GetMethod("SkipEntrances", Any).Invoke(game, null);
-                        yield return null;
-                    }
-                    game.world.surge = game.world.supers = true;
-                    game.world.fighters[0].surge = 100;
-                    game.world.fighters[0].buf[BI.Super] = 6;
-                    int step = 0;
-                    var at = new[] { 5, 13, 30, 1000 };
-                    for (float t = Time.realtimeSinceStartup; step < at.Length && Time.realtimeSinceStartup - t < 12;)
-                    {
-                        bool now = step < 3 ? game.world.breakerBy >= 0 && game.world.breakerFrame >= at[step] : game.world.breakerBy < 0 && game.world.fighters[0].stateFrame >= 24;
-                        if (!now) { yield return null; continue; }
-                        Time.timeScale = 0;
-                        yield return Shot("ult_" + id + "_" + step++);
-                        Time.timeScale = 1;
-                    }
+                    var w = game.world;
+                    var (x1, x2, top) = w.SolidFloor();
+                    for (int k = 0; k < 4; k++) { var f = w.fighters[k]; f.x = (x1 + x2) / 2 + new[] { -30, -55, 25, 45 }[k]; f.y = top; f.vx = f.vy = 0; f.facing = k < 2 ? 1 : -1; f.surge = k < 2 ? 100 : 0; }
+                    w.TryBreaker(w.fighters[0]);
+                    for (float t = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t < 6 && w.breakerBy >= 0;) yield return null;
+                    yield return Wait(0.35f);
+                    yield return Shot("team_call");
+                    w.TryBreaker(w.fighters[1]);
+                    while (w.breakerBy >= 0 && w.breakerFrame < 24) yield return null;
+                    yield return Shot("team_ult");
+                    for (float t = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t < 6 && w.breakerBy >= 0;) yield return null;
+                    yield return Wait(0.6f);
+                    yield return Shot("team_after");
                     game.QuitToMenu();
+                    game.teamBattle = false;
                     yield return Wait(0.5f);
                 }
+            }
+
+            // The first of `who` plays their ultimate from the buttons, the others standing off; `n` picks the network and the first picture's moment.
+            IEnumerator Ultimate(string name, int n, params string[] who)
+            {
+                game.players.Clear();
+                for (int i = 0; i < who.Length; i++) game.players.Add(new PlayerSetup { charId = who[i], control = i == 0 ? "kbA" : i == 1 ? "kbB" : "cpu", cpuLevel = 1, team = i });
+                game.teamBattle = game.training = false;
+                game.StartMatch();
+                float t0 = Time.realtimeSinceStartup;
+                while ((game.world == null || game.world.phase != "playing" || game.world.fighters.Count != who.Length || game.world.fighters[0].charId != who[0] || game.world.phaseFrame < 90) && Time.realtimeSinceStartup - t0 < 45)
+                {
+                    if (game.InEntrance) game.GetType().GetMethod("SkipEntrances", Any).Invoke(game, null);
+                    yield return null;
+                }
+                Set("hudNetwork", n % 4);
+                var w = game.world;
+                w.surge = w.supers = true;
+                w.fighters[0].surge = 100;
+                w.fighters[0].buf[BI.Super] = 6;
+                for (float t = Time.realtimeSinceStartup; w.breakerBy < 0 && Time.realtimeSinceStartup - t < 5;) yield return null;
+                float began = game.ViewTime;
+                var at = new[] { 0.03f + 0.06f * (n % 4), 0.38f + 0.03f * (n % 4), 0.7f, 1.6f, 2.36f + 0.04f * (n % 4), 3f };
+                for (int step = 0; step < at.Length; step++)
+                {
+                    while (game.ViewTime - began < at[step]) yield return null;
+                    yield return Shot(name + "_" + step);
+                }
+                game.QuitToMenu();
+                yield return Wait(0.5f);
             }
 
             // Every stage in its own layout, and the arena in the ones no stage has: a heavy on the deck, a light on a platform.
@@ -1249,7 +1295,7 @@ namespace BrawlCircuit.EditorTools
                 game.LeaveRun();
                 yield return Wait(2.2f);
                 yield return Shot("arc_ending");
-                foreach (var who in new[] { "darwin", "duddud", "grudge", "kaiser", "kroakus", "briggs", "finn", "cairn" })
+                foreach (var who in new[] { "darwin", "duddud", "grudge", "kaiser", "kroakus", "briggs", "finn", "cairn", "maverick" })
                 {
                     typeof(BrawlCircuit.Sim.ArcadeRun).GetField("you").SetValue(arc, who);
                     yield return Wait(0.2f);
@@ -1366,31 +1412,7 @@ namespace BrawlCircuit.EditorTools
                     game.QuitToMenu();
                     yield return Wait(0.5f);
                 }
-                // a TEAM ULTIMATE: the call to join in, the two of them named, and both under way
-                game.players.Clear();
-                int n = 0;
-                foreach (var who in new[] { "kaiser", "echo", "grudge", "briggs" }) game.players.Add(new PlayerSetup { charId = who, control = "cpu", cpuLevel = 1, team = n++ / 2 });
-                game.teamBattle = true; game.training = false;
-                game.stageId = "arena_v2"; game.stageLayout = "";
-                game.StartMatch();
-                yield return Fighting(0.5f);
-                {
-                    var w = game.world;
-                    var (x1, x2, top) = w.SolidFloor();
-                    for (int k = 0; k < 4; k++) { var f = w.fighters[k]; f.x = (x1 + x2) / 2 + new[] { -30, -55, 25, 45 }[k]; f.y = top; f.vx = f.vy = 0; f.facing = k < 2 ? 1 : -1; f.surge = k < 2 ? 100 : 0; }
-                    w.TryBreaker(w.fighters[0]);
-                    for (float t = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t < 6 && w.breakerBy >= 0;) yield return null;
-                    yield return Wait(0.35f);
-                    yield return Shot("team_call");
-                    w.TryBreaker(w.fighters[1]);
-                    while (w.breakerBy >= 0 && w.breakerFrame < 24) yield return null;
-                    yield return Shot("team_ult");
-                    for (float t = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t < 6 && w.breakerBy >= 0;) yield return null;
-                    yield return Wait(0.6f);
-                    yield return Shot("team_after");
-                }
-                game.QuitToMenu();
-                game.teamBattle = false;
+                yield return TeamUltimate();
                 game.Rules.items = had;
                 game.Rules.hazards = danger;
                 game.SaveSetup();
@@ -1646,14 +1668,14 @@ namespace BrawlCircuit.EditorTools
                 Set("custTab", 0);
                 yield return On(null, "col0", 0.4f);
                 yield return Shot("cust_koko");
-                foreach (var id in new[] { "kaiser", "echo", "kroakus", "briggs", "finn", "cairn" })
+                foreach (var id in new[] { "kaiser", "echo", "kroakus", "briggs", "finn", "cairn", "maverick" })
                 {
                     yield return On(id, "col0", 1.6f);
                     yield return Shot("cust_room_" + id);
                 }
                 yield return On("darwin", "col0", 0.3f);
                 yield return Shot("cust_glide");
-                foreach (var id in new[] { "darwin", "duddud", "kaiser", "grudge", "echo", "kroakus", "briggs", "finn", "cairn" })
+                foreach (var id in new[] { "darwin", "duddud", "kaiser", "grudge", "echo", "kroakus", "briggs", "finn", "cairn", "maverick" })
                     for (int a = 1; a < 6; a += Array.IndexOf(Environment.GetCommandLineArgs(), "-looks") > 0 ? 1 : 4)
                     {
                         yield return On(id, "col" + a, a == 1 ? 1.4f : 0.5f);

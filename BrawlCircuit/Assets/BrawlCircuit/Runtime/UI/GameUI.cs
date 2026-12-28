@@ -2409,8 +2409,9 @@ namespace BrawlCircuit
             bool arena = game.arena != null; // (the VFX arena: its panels are left and bottom, so the damage cards go on top)
             if (arena) { var va = ViewArea(w, h); x0 = va.x + (va.width - total) / 2; }
             // a Circuit Breaker's cutscene has the whole screen: no HUD over it (GameUI.Breaker.cs)
-            if (world.breakerBy >= 0 && world.breakerScene != null && (world.breakerScene != "call" || world.breakerFrame < world.breakerFrames - 8))
+            if (world.breakerBy >= 0 && world.breakerScene != null && world.breakerScene != "call")
             {
+                floods.Clear();
                 DrawBreaker(world, w, h);
                 if (game.paused) DrawPause(w, h);
                 return;
@@ -2480,7 +2481,7 @@ namespace BrawlCircuit
             else if (game.run != null) { if (!game.paused && !game.resultsShown) DrawRunHud(world); } // (GameUI.Lesson.cs)
             else if (game.training && !game.paused && !game.resultsShown) DrawTrainingHud(world, w, h); // (GameUI.Training.cs)
             DrawKoCards(w, h);
-            if (world.breakerBy >= 0) DrawBreaker(world, w, h); // a Circuit Breaker: the whole screen (GameUI.Breaker.cs)
+            if (world.breakerBy >= 0 && world.breakerScene == null) DrawBreaker(world, w, h); // the placeholder Circuit Breaker: the whole screen (GameUI.Breaker.cs)
             BreakerAfterglow(world, w, h);                      // ...and its white-out fading off the game after it
             if (!game.paused && !game.resultsShown && Event.current.type == EventType.Repaint) overlayWas = false;
             if (game.paused) DrawPause(w, h);

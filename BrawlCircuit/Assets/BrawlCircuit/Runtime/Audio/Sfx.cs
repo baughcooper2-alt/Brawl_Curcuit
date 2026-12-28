@@ -546,7 +546,7 @@ namespace BrawlCircuit.Audio
                         else Announce("knockout");
                         break;
                     // the GAME RULES (sounds/rules: tools/sounds/make_rules_sounds.py): the Surge Meter full / lost, a Circuit
-                    // Breaker (its cinematic's sound, the announcer calling it), time's up, Sudden Death
+                    // Breaker (its cinematic's sound; the announcer doesn't call it), time's up, Sudden Death
                     case "surgeReady": Play(File("rules/surge_ready"), 0.7f); break;
                     case "surgeLost": Play(File("rules/surge_lost"), 0.55f); break;
                     // the Surge Meter's bars (Meter.cs): one more filled, an amplified special, a 2-bar break
@@ -555,7 +555,7 @@ namespace BrawlCircuit.Audio
                     case "amplify": Play(File("rules/breaker_call"), 0.55f, 1.3f); break;
                     case "meterBurst": Play(File("rules/breaker"), 0.6f, 1.4f); break;
                     // the placeholder's blast, or a fighter's own Circuit Breaker's call-out sting (its own sounds are its move's)
-                    case "breaker": Play(File(e.id != null ? "rules/breaker_call" : "rules/breaker"), 1f); Announce("circuit_breaker"); break;
+                    case "breaker": Play(File(e.id != null ? "rules/breaker_call" : "rules/breaker"), 1f); break;
                     case "slowmo": Play(File("rules/slowmo"), 0.9f); break;           // a cutscene's catch: the match slowing...
                     case "breakerScene": Play(File("rules/scene_cut"), 0.8f); break; // ...and the cut to its cutscene
                     case "timeUp": Play(File("rules/time_up"), 0.8f); break;

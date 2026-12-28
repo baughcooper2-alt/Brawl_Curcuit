@@ -4,6 +4,7 @@
 //   * His faces, clip by clip and frame by frame, as approved (data/faces.json, written by tools/fighters/maverick/publish.py). His
 //     sculpted face, determined and half smiling, is his calm one: a clip with nothing to say leaves it alone.
 //   * The map he reads, turns, turns again and eats.
+//   * The bomb of a throw once it's out of his hands: set down at their feet (up), let fall after them (down).
 // Presentation only.
 // =============================================================================
 using System.Collections.Generic;
@@ -20,7 +21,7 @@ namespace BrawlCircuit.View
         static Dictionary<string, List<FaceKey>> mavFaces;
         Vector2 mavGaze;
         float mavLeft = 1, mavLast = 1;
-        GameObject mavMap;
+        GameObject mavMap, mavLoose;
 
         static Dictionary<string, List<FaceKey>> LoadFaces(string id)
         {
@@ -59,7 +60,22 @@ namespace BrawlCircuit.View
             return 0.6f;
         }
 
-        // After the pose: what's left on his crate, and his map.
+        const float MetreUnits = 17.655f; // a metre of his model in the match (he is 20 tall)
+
+        // Where a throw's bomb is between his hands and the bang (ahead of him, and up from his feet).
+        public static bool LooseBomb(Fighter f, out float ahead, out float up)
+        {
+            ahead = up = 0;
+            if (f.state != FState.THROW) return false;
+            if (f.move == "uthrow" && f.stateFrame >= 34 && f.stateFrame < 48) { ahead = 6.6f; up = 2.1f; return true; }
+            if (f.move != "dthrow" || f.stateFrame < 25 || f.stateFrame >= 31) return false;
+            float t = (f.stateFrame - 25) / 6f;
+            ahead = Mathf.Lerp(3.5f, 1, t);
+            up = Mathf.Lerp(26, 17, t * t);
+            return true;
+        }
+
+        // After the pose: what's left on his crate, his map, and a bomb he has let go of in a throw.
         void MaverickLook(Fighter f, float dtFrames)
         {
             if (def.maverick == null || body == null) return;
@@ -73,6 +89,19 @@ namespace BrawlCircuit.View
             Shrink("bomb" + near, mavLast);
             Shrink("bomb" + far, mavLeft);
 
+            float ahead1 = 0, up1 = 0;
+            bool loose = match && LooseBomb(f, out ahead1, out up1);
+            if (mavLoose == null && loose) mavLoose = ModelLibrary.Get("assets/models/props/maverick_bomb.glb")?.Instantiate(root.transform.parent);
+            if (mavLoose != null)
+            {
+                if (mavLoose.activeSelf != loose) mavLoose.SetActive(loose);
+                if (loose)
+                {
+                    mavLoose.transform.localPosition = new Vector3((float)f.x + f.facing * ahead1, (float)f.y + up1, -5);
+                    mavLoose.transform.localScale = Vector3.one * MetreUnits;
+                }
+            }
+
             bool reads = f.move == "tauntLeft" && f.stateFrame >= 12 && f.stateFrame < 130;
             if (mavMap == null && reads) mavMap = ModelLibrary.Get("assets/models/props/maverick_map.glb")?.Instantiate(root.transform);
             if (mavMap == null) return;
@@ -85,7 +114,7 @@ namespace BrawlCircuit.View
             var face = Vector3.Cross(side, up * 0.83f + ahead * 0.55f); // (it leans away from him: this way out of the paper)
             across = Vector3.ProjectOnPlane(across, face);
             float unit = chest.lossyScale.x, wide = Mathf.Clamp(across.magnitude / unit + 0.05f, 0.05f, 0.44f);
-            var tall = Vector3.Cross(face, across).normalized;
+            var tall = Vector3.Cross(across, face).normalized; // (up out of his hands, and round with them as he turns it)
             mavMap.transform.position = (l.position + r.position) / 2 + tall * 0.05f * unit;
             mavMap.transform.rotation = Quaternion.LookRotation(-face, tall);
             mavMap.transform.localScale = new Vector3(wide, 0.40f, 0.40f) * unit / Mathf.Max(1e-4f, root.transform.lossyScale.x);

@@ -5,7 +5,8 @@ eyes, teeth and glow alone. A part is found by its colour, so one small table pe
     python tools/fighters/palettes/palettes.py [fighter ...]      writes everything (models.json "skins" too), or only theirs
     python tools/fighters/palettes/palettes.py --sheet out.jpg [fighter ...]    only a picture of every palette, to look at
 
-A palette is {part: (hue, saturation x, brightness x)}; the hue None keeps the part's own. FIGHTERS holds each fighter's parts:
+A palette is {part: (hue, saturation x, brightness x)}; the hue None keeps the part's own; a fourth number is how much of the new hue
+white gets, which has none of its own to turn (feathers). FIGHTERS holds each fighter's parts:
 (hue, half width in degrees, least saturation, most saturation, least value, most value).
 """
 import json, os, sys
@@ -90,6 +91,14 @@ FIGHTERS = {
             ('Obsidian',   '#4be0ff', dict(skin=(230, 1.2, .46), shell=(222, .55, .42), cloth=(222, .6, .6), crystal=(188, .62, 2.2))),
             ('Citrine',    '#ffb52e', dict(skin=(24, 2.0, .74), shell=(44, .55, 1.10), cloth=(210, 1.4, .9), crystal=(40, 1.05, 1.9))),
         ]),
+    'maverick': dict(kit='maverick', parts=dict(
+        feather=(260, 180, 0, .15, .54, 1), bill=(36, 13, .55, 1, .55, 1), leather=(18, 18, .28, .92, .05, .60), cloth=(72, 26, .25, .90, .08, .52), bomb=(2, 14, .66, 1, .30, 1)),
+        palettes=[
+            ('Night Raid', '#5468d8', dict(feather=(232, .6, .40, .30), bill=(42, .72, .86), leather=(226, .60, .60), cloth=(230, .55, .62), bomb=(268, .85, 1.05))),
+            ('Desert Ace', '#e0b060', dict(feather=(38, .5, .96, .17), bill=(17, 1.05, .94), leather=(34, .62, 1.7), cloth=(34, .70, 1.4), bomb=(186, .85, .90))),
+            ('Flamingo',   '#ff7fb4', dict(feather=(340, .5, 1.0, .34), bill=(24, .35, .42), leather=(196, .85, 1.0), cloth=(262, .45, .80), bomb=(48, 1.0, 1.15))),
+            ('Arctic',     '#8fd8f0', dict(feather=(200, .5, 1.0, .15), bill=(26, 1.0, 1.0), leather=(212, .40, 1.5), cloth=(204, .70, 1.15), bomb=(206, .95, 1.10))),
+        ]),
 }
 CHAMPION = ('Champion', '#ffc83a')  # the last look: a gold statue of the fighter, earned by mastery
 
@@ -122,11 +131,11 @@ def repaint(c, parts, pal):
         near = ramp(np.abs(dh), 0, wide, 8)
         if s0 == 0: near = np.maximum(near, np.clip(1.4 - s / .10, 0, 1))  # (a part that runs to grey: grey has no hue to judge by)
         w = near * ramp(s, s0, s1, .10) * ramp(v, v0, v1, .10)
-        to, ks, kv = pal[name]
+        to, ks, kv, *tint = pal[name]
         # brighter by a curve that keeps the paint's own light and shade, and never runs past white
         nv = 1 - (1 - v) ** kv if kv > 1 else v * kv
-        ns = np.clip(s * ks, 0, 1)
-        new = rgb((to if to is not None else ph) + dh * .5, ns, np.clip(nv, 0, 1))
+        ns = np.clip(s * ks + (tint[0] if tint else 0), 0, 1)
+        new = rgb((to if to is not None else ph) + (0 if tint else dh * .5), ns, np.clip(nv, 0, 1))
         out += w[..., None] * new; total += w
     k = np.maximum(total, 1)[..., None]
     return out / k + c * np.clip(1 - total, 0, 1)[..., None]

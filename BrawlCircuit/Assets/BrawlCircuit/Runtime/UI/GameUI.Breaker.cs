@@ -6,9 +6,8 @@
 //     SUDDEN DEATH there once it's begun, and over its 3-2-1;
 //   * a time battle's score: each fighter's KOs in place of their stocks;
 //   * the Circuit Breaker's cinematic (Sim/Engine/Surge.cs), over the whole screen while the match holds still. A fighter
-//     with their own (Sim/Engine/Breaker.cs) gets its call-out (portrait, name, the breaker's name) and, for a cutscene, the
-//     letterbox over its camera (BreakerScene) with the slow motion before it. Everyone else's is the placeholder: their
-//     call-out (CIRCUIT BREAKER!), then a cut to a nuclear blast over a city skyline (flash, fireball, shockwave, the mushroom
+//     with their own (Sim/Engine/Breaker.cs) is named on their own panel (GameUI.Flood.cs) and may have a cutscene
+//     (BreakerScene). Everyone else's is the placeholder: a cut to a nuclear blast over a city skyline (flash, fireball, shockwave, the mushroom
 //     cloud rising and cooling, debris), whiting out as the blast lands. Drawn from the sim's breakerFrame, so it holds with
 //     the pause and is the same every time.
 // =============================================================================
@@ -198,26 +197,15 @@ namespace BrawlCircuit
             if (Event.current.type != EventType.Repaint) return;
             int f = world.breakerFrame, total = (int)Mech.BREAKER_FRAMES;
             var who = world.fighters[world.breakerBy];
-            // a fighter's own: its call-out (the breaker's name), fading off as play goes on
-            if (world.breakerScene == "call")
-            {
-                var spec = GameData.Character(who).breaker;
-                var old = GUI.color;
-                GUI.color = new Color(1, 1, 1, Mathf.Clamp01((world.breakerFrames - f) / 6f));
-                DrawBreakerCall(who, f, w, h, world.breakerMate >= 0 ? "Team Ultimate" : spec?.name, world.breakerMate >= 0 ? world.fighters[world.breakerMate] : null);
-                GUI.color = old;
-                return;
-            }
-            // ...or its cutscene: its own camera has the screen (BreakerScene); over it the letterbox, a cut in from black, the
-            // scene's TV static, a white flash out as it ends
+            // a fighter's own cutscene: its own camera has the screen (BreakerScene); over it a cut in from black, the scene's TV
+            // static, a white flash out as it ends
             if (world.breakerScene != null)
             {
                 if (game.breakerScene?.def?.bodyCam != null) { DrawBodyCam(world, f, w, h); return; } // (Kaiser's: GameUI.BodyCam.cs)
-                Letterbox(w, h, 1);
                 if (f < 8) Fill(new Rect(0, 0, w, h), new Color(0, 0, 0, 1 - f / 8f), false);
                 float st = game.breakerScene?.Static(f / 60f) ?? 0;
                 if (st > 0) DrawStatic(w, h, st);
-                // the scene's banners: a line called out across the bottom bar ("Captain Jack Sparrow", "SKADOOSH!", Ralph's
+                // the scene's banners: a line called out low on the screen ("Captain Jack Sparrow", "SKADOOSH!", Ralph's
                 // GAME OVER), in its colour, punching in and fading
                 var seq = game.breakerScene?.Seq;
                 if (seq != null && seq.banners.Count > 0)
@@ -258,32 +246,16 @@ namespace BrawlCircuit
         }
 
         // After a Circuit Breaker's blast or cutscene (not a call-out): the white fading off the game (GameUI.DrawMatch calls this
-        // every frame). A catch's slow motion before its cutscene: the letterbox closing in.
+        // every frame).
         void BreakerAfterglow(SimWorld world, float w, float h)
         {
             bool on = world.breakerBy >= 0 && world.breakerScene != "call" && BreakerScenes.For(world.breakerScene)?.bodyCam == null; // (footage cuts straight back)
             if (breakerWas && !on) breakerFlashAt = Time.unscaledTime;
             breakerWas = on;
-            if (world.slowTicks > 0 && world.breakerBy < 0)
-            {
-                slowAt = slowAt < 0 ? Time.unscaledTime : slowAt;
-                Letterbox(w, h, Mathf.SmoothStep(0, 1, (Time.unscaledTime - slowAt) / 0.35f));
-            }
-            else slowAt = -1;
             if (on || breakerFlashAt < 0) return;
             float k = 1 - (Time.unscaledTime - breakerFlashAt) / 0.45f;
             if (k <= 0) { breakerFlashAt = -1; return; }
             WhiteOut(w, h, k * k);
-        }
-
-        float slowAt = -1; // (when the slow motion began: the letterbox eases in)
-
-        // Black bars top and bottom (k: how far in, 0-1): the slow motion into a cutscene, and the cutscene.
-        void Letterbox(float w, float h, float k)
-        {
-            float bar = h * 0.11f * k;
-            Fill(new Rect(0, 0, w, bar), Color.black, false);
-            Fill(new Rect(0, h - bar, w, bar), Color.black, false);
         }
 
         static Texture2D staticTex;
@@ -320,73 +292,6 @@ namespace BrawlCircuit
                 var sc = Rainbow(Hash(i, 4) + t);
                 Fill(new Rect(x, y, 160 + Hash(i, 5) * 280, 3 + Hash(i, 6) * 4), new Color(sc.r, sc.g, sc.b, 0.75f), false);
             }
-        }
-
-        // An ultimate's call-out (Mech.BREAKER_CALL_FRAMES: the match holds still, the camera rushes in on them, GameLoop.CloseUp):
-        // a flash, the picture's edges closing in, lines racing outward from the fighter, and the ultimate's name slamming onto
-        // a band in their colour, a head shot at its end. Reduced motion: the band and the name alone, without the lines or the slam.
-        Texture2D[] rays;
-
-        // Lines racing in from the edges toward a clear middle (white, their strength in the alpha).
-        static Texture2D RayTex(int seed)
-        {
-            const int n = 512;
-            var px = new Color32[n * n];
-            for (int y = 0; y < n; y++)
-                for (int x = 0; x < n; x++)
-                {
-                    float dx = (x + 0.5f) / n - 0.5f, dy = (y + 0.5f) / n - 0.5f, r = Mathf.Sqrt(dx * dx + dy * dy) * 2;
-                    float at = (Mathf.Atan2(dy, dx) / (Mathf.PI * 2) + 0.5f) * 150;
-                    int i = Mathf.FloorToInt(at) % 150;
-                    float across = Mathf.Abs(at - Mathf.Floor(at) - 0.5f) * 2, from = 0.52f + 0.4f * Hash(i, seed), wide = 0.25f + 0.65f * Hash(i, seed + 1);
-                    float a = Hash(i, seed + 2) < 0.45f ? 0 : Mathf.Clamp01((r - from) / 0.35f) * Mathf.Clamp01((wide * Mathf.Clamp01((r - from) * 2.4f) - across) * 5);
-                    px[y * n + x] = new Color32(255, 255, 255, (byte)(a * 255));
-                }
-            var t = new Texture2D(n, n, TextureFormat.RGBA32, false) { hideFlags = HideFlags.DontSave, wrapMode = TextureWrapMode.Clamp };
-            t.SetPixels32(px);
-            t.Apply(false, true);
-            return t;
-        }
-
-        void DrawBreakerCall(Fighter who, int f, float w, float h, string own = null, Fighter mate = null)
-        {
-            bool calm = game.reducedMotion;
-            var pc = game.world.teams ? TeamColor(who.team) : PortColor(who.player);
-            float left = Mathf.Clamp01((game.world.breakerFrames - f) / 6f), k = calm ? 1 : EaseOutCubic(Mathf.Clamp01(f / 7f));
-            // the edges close in
-            float bar = h * 0.09f * k * left;
-            var dark = new Color(0.01f, 0.03f, 0.08f, 0.94f);
-            Fill(new Rect(0, 0, w, bar), dark, false);
-            Fill(new Rect(0, h - bar, w, bar), dark, false);
-            if (!calm)
-            {
-                rays ??= new[] { RayTex(3), RayTex(31), RayTex(57) };
-                float wide = 1.22f * (1.15f - 0.15f * k), side = w * wide; // (as wide as the picture: its clear middle on the fighter)
-                var mid = new Rect((w - side) / 2, h * (0.44f - wide / 2), side, h * wide);
-                HTex(mid, rays[f / 3 % 3], new Color(0.01f, 0.03f, 0.08f, 0.75f * k * left));
-                HTex(Grow(mid, side * 0.04f), rays[(f / 3 + 1) % 3], Color.Lerp(pc, Color.white, 0.55f) * new Color(1, 1, 1, 0.55f * k * left));
-            }
-            // the band, and on it the name
-            float cy = h * 0.735f, bh = h * 0.135f, slide = (1 - k) * -w;
-            var band = new Rect(-w * 0.1f + slide, cy - bh / 2, w * 1.2f, bh);
-            Slant(new Rect(band.x, band.y - h * 0.011f, band.width, bh + h * 0.022f), CardLean, pc);
-            Slant(band, CardLean, HNavy);
-            var pic = InLook(who, who.baseChar ?? who.charId, HubPortrait(who.baseChar ?? who.charId)); // (in the colours they're wearing)
-            float ps = h * 0.27f, pk = calm ? 1 : EaseOutBack(Mathf.Clamp01((f - 3) / 9f));
-            if (pic != null) HTex(new Rect(Mathf.Lerp(-ps, w * 0.07f, pk), cy + bh / 2 - ps, ps, ps), pic, Color.white, ScaleMode.ScaleToFit);
-            // (a team's: the other of them at the far end, looking back in)
-            var other = mate != null ? InLook(mate, mate.baseChar ?? mate.charId, HubPortrait(mate.baseChar ?? mate.charId)) : null;
-            if (other != null) GUI.DrawTextureWithTexCoords(new Rect(Mathf.Lerp(w, w * 0.93f - ps, pk), cy + bh / 2 - ps, ps, ps), other, new Rect(1, 0, -1, 1));
-            float nk = calm ? 1 : Mathf.Clamp01((f - 6) / 6f);
-            if (nk <= 0) return;
-            float drift = calm ? 0 : (f - 12) * w * 0.0004f;
-            var name = new Rect(w * 0.07f + ps + w * 0.015f + drift, cy - bh * 0.46f, w * 0.88f - ps * (mate != null ? 2 : 1) - w * 0.07f, bh * 0.92f);
-            ScaledAbout(new Vector2(name.x + name.width * 0.35f, cy), Mathf.Lerp(2.1f, 1, nk * nk), () =>
-                FitText(name, (own ?? "CIRCUIT BREAKER").ToUpperInvariant(), bh * 0.92f, new Color(HGold.r, HGold.g, HGold.b, nk), mate != null ? TextAnchor.MiddleCenter : TextAnchor.MiddleLeft));
-            // it lands: a flash along the band
-            float hit = (f - 12) / 9f;
-            if (!calm && hit >= 0 && hit < 1) Slant(band, CardLean, new Color(1, 1, 1, 0.7f * (1 - hit) * (1 - hit)));
-            if (!calm && f < 5) WhiteOut(w, h, 0.35f * (1 - f / 5f));
         }
 
         // The blast, s seconds after the cut: the sky, a city skyline, the flash, the fireball rising into a mushroom cloud

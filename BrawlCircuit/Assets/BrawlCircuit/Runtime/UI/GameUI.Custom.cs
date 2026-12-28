@@ -61,7 +61,7 @@ namespace BrawlCircuit
             foreach (var tid in TauntIds) if (def?.Move(tid) != null) { tabs.Add(CustEmotes); break; }
             tabs.Add(CustProfile);
             if (!tabs.Contains(custTab)) custTab = tabs[0];
-            if (custYawFor != customId) { custYawFor = customId; custYaw = CustFaceYaw; custYawVel = 0; custPickAlt = -1; custPlay = null; }
+            if (custYawFor != customId) { custYawFor = customId; custYaw = CustFaceYaw(customId); custYawVel = 0; custPickAlt = -1; custPlay = null; }
             if (Event.current.type == EventType.Repaint && hubFocus == null && !hubMouse) hubFocus = "cf" + roster.IndexOf(customId);
 
             // the room, darker behind the roster and the right-hand column
@@ -289,8 +289,9 @@ namespace BrawlCircuit
 
         // CUSTOMIZE's turn: LB / RB or the right stick (Q / E on the keyboard) spin the fighter, a mouse drag over them
         // turns them by hand (nothing turns them on its own); the speed eases in and out.
-        // The turn that has a fighter face the customize camera when they come on (0 left them showing their back).
-        const float CustFaceYaw = -160;
+        // The turn that has a fighter face the customize camera when they come on. The rooms lie behind the arena, so in a room of
+        // their own it looks back the other way.
+        static float CustFaceYaw(string id) => string.IsNullOrEmpty(View.MenuEnvironments.For(id)?.room) ? 20 : -160;
 
         void TurnCustom(Rect stage)
         {

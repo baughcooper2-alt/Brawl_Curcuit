@@ -657,6 +657,79 @@
      ]
     }
    ]
+  },
+  "maverick": {
+   "title": "Champion",
+   "winsAt": 0.94,
+   "end": 3.0,
+   "enterUntil": 0,
+   "clips": [
+    {
+     "t": 0,
+     "clip": "Maverick_Trophy",
+     "fade": 1
+    },
+    {
+     "t": 2.35,
+     "clip": "Maverick_TrophyHold",
+     "loop": true,
+     "fade": 6
+    }
+   ],
+   "props": [
+    {
+     "id": "trophy",
+     "scale": 0.12,
+     "phases": [
+      {
+       "t": 0,
+       "bone": "hand.r",
+       "pos": [
+        -0.1101,
+        0.0333,
+        0.0853
+       ],
+       "rot": [
+        -61.92,
+        -36.51,
+        10.74
+       ]
+      }
+     ]
+    }
+   ],
+   "events": [
+    {
+     "t": 0.94,
+     "fx": "confetti",
+     "n": 34,
+     "at": [
+      -0.8,
+      0.45,
+      0
+     ]
+    },
+    {
+     "t": 0.94,
+     "fx": "confetti",
+     "n": 34,
+     "at": [
+      0.8,
+      0.45,
+      0
+     ]
+    },
+    {
+     "t": 0.94,
+     "fx": "sparkles",
+     "bone": "hand.r",
+     "at": [
+      0,
+      0.25,
+      0
+     ]
+    }
+   ]
   }
  }
 }

@@ -50,7 +50,7 @@ namespace BrawlCircuit.Feel
         public bool? trailLimb;      // its trail follows the fist / foot even with a prop on it (Donny's boxing gloves)
         public bool? trailBoth;      // a second trail on the other arm (or leg): a blow struck with both (Donny's down air)
         public bool? trailArms;      // its trail is on the arms, never the legs, however near a foot is (Freddy's down smash slam)
-        public string trailPart;     // its trail follows a part of its own instead of a fist or foot: "rig" (Koko's metal arms) or "tail"
+        public string trailPart;     // its trail follows a part of its own instead of a fist or foot: "rig" (Koko's metal arms), "tail", "wing" or "bill" (Maverick)
         public double volume = double.NaN, pitch = double.NaN; // multipliers on its impact sounds
         public bool? crit;           // every hit of it is a critical hit
         public List<int> critHitboxes; // ...or only hits from these hitbox ids (a sweetspot)

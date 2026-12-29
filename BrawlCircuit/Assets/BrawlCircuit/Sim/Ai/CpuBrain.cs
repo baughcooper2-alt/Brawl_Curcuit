@@ -1021,6 +1021,19 @@ namespace BrawlCircuit.Sim
             return true;
         }
 
+        bool KurenaiDash(SimWorld w, Fighter me, Fighter opp, out F press)
+        {
+            press = new F();
+            var s = GameData.Character(me).kurenai?.step;
+            if (s == null || me.state != FState.SPECIAL || (me.move != s.first && me.move != s.cut) || me.stepsUsed >= s.uses + (me.spiritLeft > 0 ? 1 : 0)) return false;
+            if (me.stateFrame < (me.move == s.cut ? s.again : s.from) + 2) return false;
+            double dx = foeX[4] - me.x, dy = opp.y - me.y, len = Math.Sqrt(dx * dx + dy * dy);
+            if (!me.grounded && IsOffstage(w, me)) { dx = -me.x; dy = Math.Abs(dx) * 0.8 + 20; len = Math.Sqrt(dx * dx + dy * dy); }
+            else if (len > 78 || !opp.IsActive || (opp.state == FState.SHIELD && level > 5) || (me.grounded && dy > 24)) return false;
+            press = new F(dx / Math.Max(1, len), dy / Math.Max(1, len), Btn.Special);
+            return true;
+        }
+
         // Is there any point in it now?
         static bool Wants(Fighter me, CharacterDef def, string n)
         {
@@ -1054,6 +1067,8 @@ namespace BrawlCircuit.Sim
                 return new F();
             }
             if (me.state == FState.ATTACK && me.move != null && me.move.StartsWith("rapid")) return new F(0, 0, Math.Abs(foeX[4] - me.x) < 26 ? Btn.Attack : 0);
+            // Kurenai, gone from where she was: the second dash, blade first, if they're anywhere it can reach (back to the stage, if she's off it)
+            if (KurenaiDash(w, me, opp, out var slash)) return slash;
             // Koko, a hit just landed: the Swap Blast, out of his hands far more often than into them
             var def = GameData.Character(me);
             if (def.recon?.swapMove != null && me.landedAt == w.frame - 1 && w.SwapReady(me, def) && rng.Chance(level * (me.recon ? 0.06 : 0.02)))

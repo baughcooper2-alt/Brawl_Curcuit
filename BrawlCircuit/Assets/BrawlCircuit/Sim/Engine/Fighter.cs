@@ -310,6 +310,13 @@ namespace BrawlCircuit.Sim
         public int floatUsed;            // frames of Umbrella Float since he last stood on something
         public bool floating, wasFloating, lidOut;
         public double backAngle;         // his Circuit Breaker: which way his back points, degrees from straight up (+: right)
+        // Kurenai (Engine/Kurenai.cs)
+        public int spiritLeft;           // Spirit Fire: frames left
+        public int stepsUsed;            // Phantom Step: dashes made since the first
+        public int clonesLeft, cloneWait, cloneDir; // Three Foxes still to come, frames till the next, the way they go
+        public double cloneX, cloneY;    // ...and from where
+        public int echoLeft, echoBy = -1; // a cut of hers about to come again on this fighter: frames, whose
+        public double echoDmg;
         // Maverick (Engine/Maverick.cs)
         public int bombs, bombWait;      // in his rack; frames till the next one's in
         public double dropFrom;          // the highest he's been on this fall
@@ -441,6 +448,8 @@ namespace BrawlCircuit.Sim
             crystalInst = -1;
             junk = junkHits = junkNext = reels = floatUsed = 0;
             junkInst = -1;
+            spiritLeft = stepsUsed = clonesLeft = echoLeft = 0;
+            echoBy = -1;
         }
 
         Fighter() { }

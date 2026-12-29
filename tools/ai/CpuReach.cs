@@ -13,7 +13,7 @@ static class Probe {
   static InputFrame I(double x=0,double y=0,int b=0)=>InputFrame.Make(x,y,0,0,b);
   static int Main(string[] a){
     GameData.LoadFromDirectory(a[0]);
-    string[] cs={"darwin","duddud","kaiser","grudge","echo","kroakus","briggs","finn","scourge","cairn","maverick"};
+    string[] cs={"darwin","duddud","kaiser","grudge","echo","kroakus","briggs","finn","scourge","cairn","maverick","jackpot","kurenai"};
     var ds=new int[62]; for(int i=0;i<62;i++) ds[i]=8+i*4; var sw=System.Diagnostics.Stopwatch.StartNew(); int ticks=0;
     var res=new Dictionary<string,string>[cs.Length];
     System.Threading.Tasks.Parallel.For(0,cs.Length,new System.Threading.Tasks.ParallelOptions{MaxDegreeOfParallelism=1},ci=>{ // (the sim has a static world)

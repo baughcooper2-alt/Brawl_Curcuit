@@ -18,6 +18,7 @@ namespace BrawlCircuit.Sim
         public double x, y, r, dmg, angle, bkb, kbg, fkb, hitlag = 1, sdi = 1, shieldDmg;
         public double? x2, y2;
         public bool isGrab;
+        public bool slash;          // a blade (its "type")
         public bool dirPos;
         public FreezeSpec freeze;   // freeze ray: slows; enough hits freeze the target solid
         public double disintegrate; // >0: instant KO when the target is at least this percent
@@ -124,7 +125,7 @@ namespace BrawlCircuit.Sim
                 shieldDmg = Json.Num(o, "shieldDmg"),
                 group = Json.Int(o, "group"),
                 rehit = Json.Int(o, "rehit"),
-                isGrab = Json.Str(o, "type") == "grab",
+                isGrab = Json.Str(o, "type") == "grab", slash = Json.Str(o, "type") == "slash",
                 dirPos = Json.Str(o, "dir") == "pos",
                 x2 = Json.NumOpt(o, "x2"),
                 y2 = Json.NumOpt(o, "y2"),
@@ -1739,6 +1740,32 @@ namespace BrawlCircuit.Sim
     public class PlatingSpec { public int frames; public double armor; }
     public class CairnTurret { public string aim, end, shot; public int frames, every, count; public double arc, turn, spread, outBy, up; }
 
+    // Kurenai's kit (Engine/Kurenai.cs says what each is for).
+    public class KurenaiSpec
+    {
+        public StepSpec step;
+        public FoxSpec fox;
+        public ClonesSpec clones;
+        public SpiritSpec spirit;
+        public static KurenaiSpec From(object o)
+        {
+            if (o == null) return null;
+            object s = Json.Obj(o, "step"), x = Json.Obj(o, "fox"), c = Json.Obj(o, "clones"), p = Json.Obj(o, "spirit");
+            return new KurenaiSpec
+            {
+                step = new StepSpec { first = Json.Str(s, "first"), cut = Json.Str(s, "cut"), from = Json.Int(s, "from"), again = Json.Int(s, "again"), to = Json.Int(s, "to"), uses = Json.Int(s, "uses", 1), copy = Json.Int(s, "copy"), speed = Json.Num(s, "speed") },
+                fox = new FoxSpec { move = Json.Str(x, "move"), reach = Json.Num(x, "reach") },
+                clones = new ClonesSpec { shots = Json.Arr(c, "shots").ConvertAll(q => (string)q), heights = Json.Arr(c, "heights").ConvertAll(q => System.Convert.ToDouble(q)), every = Json.Int(c, "every"), back = Json.Num(c, "back") },
+                spirit = new SpiritSpec { frames = Json.Int(p, "frames"), echo = Json.Int(p, "echo"), haste = Json.Num(p, "haste"), reach = Json.Num(p, "reach", 1), share = Json.Num(p, "share") },
+            };
+        }
+    }
+    // Special again from..to (from `again` in a later dash): `cut`, up to `uses` times. copy: frames the copy she leaves stands there (view).
+    public class StepSpec { public string first, cut; public int from, again, to, uses, copy; public double speed; }
+    public class FoxSpec { public string move; public double reach; }
+    public class ClonesSpec { public List<string> shots; public List<double> heights; public int every; public double back; }
+    public class SpiritSpec { public int frames, echo; public double haste, reach, share; }
+
     // Maverick's kit (Engine/Maverick.cs says what each is for).
     public class MaverickSpec
     {
@@ -1912,6 +1939,7 @@ namespace BrawlCircuit.Sim
         public BriggsSpec briggs;                            // Briggs's kit (Engine/Briggs.cs; null for everyone else)
         public JackpotSpec jackpot;                          // Jackpot's kit (Engine/Jackpot.cs; null for everyone else)
         public CairnSpec cairn;                              // Cairn's kit (Engine/Cairn.cs; null for everyone else)
+        public KurenaiSpec kurenai;                          // Kurenai's kit (Engine/Kurenai.cs)
         public MaverickSpec maverick;                        // Maverick's kit (Engine/Maverick.cs)
         public FinnSpec finn;                                // Finn's kit (Engine/Finn.cs; null for everyone else)
         public BarrageSpec barrage;
@@ -2230,6 +2258,7 @@ namespace BrawlCircuit.Sim
             c.briggs = BriggsSpec.From(Json.Obj(o, "briggs"));
             c.finn = FinnSpec.From(Json.Obj(o, "finn"));
             c.cairn = CairnSpec.From(Json.Obj(o, "cairn"));
+            c.kurenai = KurenaiSpec.From(Json.Obj(o, "kurenai"));
             c.maverick = MaverickSpec.From(Json.Obj(o, "maverick"));
             c.jackpot = JackpotSpec.From(Json.Obj(o, "jackpot"));
             c.lunge = LungeSpec.From(Json.Obj(o, "lunge"));

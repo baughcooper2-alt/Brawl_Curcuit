@@ -17,6 +17,8 @@
 //            cam: it rides on the camera, its keys in the camera's own space (x right, y up, z ahead): what the one filming holds
 //            in front of them (Kaiser's handler's pistol, his boot at the door). The number is how loosely it's carried: 0 fixed
 //            to the shot, 1 bobbing with each footfall and trailing the camera's turns
+//            or spirit (backdrops/<spirit>): a picture made of light, black is nothing, wavering like a flame, key "a" how bright; "": a sheet of
+//            its colour laid over everything behind it, key "a" how much (Kurenai's fox, the lights going out: SpiritPicture.shader)
 //            or shadow (a colour): a round patch of dark lying on the floor, soft at its edge, its key "a" how dark (0..1; Maverick's bomb)
 //            or water: "funnel" (a whirl, 1 high), "spout" (a jet along x, 1 long), "geyser" (the same, falling back over itself) or "top" (the surface, seen from below)
 //   bg       the colour behind everything; static [from, to]: TV static over the screen (GameUI); hud [from, to]: the one caught's
@@ -38,7 +40,7 @@ namespace BrawlCircuit.View
 {
     public class SetPieceDef
     {
-        public string model, shape, image, water; // (water: "funnel", "spout", "geyser" or "top", drawn by SeaWater.shader: EffectsView.Finn.cs)
+        public string model, shape, image, water, spirit; // (water: "funnel", "spout", "geyser" or "top", drawn by SeaWater.shader: EffectsView.Finn.cs)
         public Color color = Color.white;
         public Vector3 size = Vector3.one;
         public Vector4 uv = new Vector4(0, 0, 1, 1);
@@ -120,7 +122,7 @@ namespace BrawlCircuit.View
                 {
                     var sp = new SetPieceDef
                     {
-                        model = Json.Str(p, "model"), image = Json.Str(p, "image"), water = Json.Str(p, "water"), lit = Json.Bool(p, "lit"), plain = Json.Bool(p, "plain"), cam = (float)Json.Num(p, "cam", -1),
+                        model = Json.Str(p, "model"), image = Json.Str(p, "image"), water = Json.Str(p, "water"), spirit = Json.Str(p, "spirit"), lit = Json.Bool(p, "lit"), plain = Json.Bool(p, "plain"), cam = (float)Json.Num(p, "cam", -1),
                         clip = Json.Str(p, "clip"), clipAt = (float)Json.Num(p, "clipAt"), clipSpeed = (float)Json.Num(p, "clipSpeed", 1),
                         shape = Json.Has(p, "box") ? "box" : Json.Has(p, "cyl") ? "cyl" : Json.Has(p, "sphere") ? "sphere" : Json.Has(p, "shadow") ? "shadow" : null,
                     };
@@ -218,7 +220,7 @@ namespace BrawlCircuit.View
         // A set piece, under a holder of its own (the holder is what its keys move).
         Transform Build(SetPieceDef sp)
         {
-            var holder = new GameObject("Set " + (sp.model ?? sp.image ?? sp.water ?? sp.shape)).transform;
+            var holder = new GameObject("Set " + (sp.model ?? sp.image ?? sp.spirit ?? sp.water ?? sp.shape)).transform;
             holder.SetParent(sp.cam >= 0 ? cam.transform : root.transform, false);
             if (sp.water != null) { seas.Add(EffectsView.SeaPiece(holder, sp.water)); made.Add(seas[seas.Count - 1]); return holder; }
             if (sp.model != null)
@@ -256,6 +258,18 @@ namespace BrawlCircuit.View
                 mat.mainTextureOffset = new Vector2(sp.uv.x, sp.uv.y);
                 mat.mainTextureScale = new Vector2(sp.uv.z - sp.uv.x, sp.uv.w - sp.uv.y);
                 made.Add(mat);
+                Mats.Primitive(PrimitiveType.Quad, holder, mat);
+            }
+            else if (sp.spirit != null)
+            {
+                var sh = Resources.Load<Shader>("BrawlCircuit/SpiritPicture");
+                if (sh == null) return holder;
+                var mat = new Material(sh) { mainTexture = sp.spirit != "" ? LivingStage.LoadTex(sp.spirit, false, TextureWrapMode.Clamp) : null };
+                mat.SetFloat("_Cover", sp.spirit == "" ? 1 : 0);
+                mat.renderQueue = 3100 + set.Count; // (over the match's own effects, in the order the scene lists them)
+                made.Add(mat);
+                shades[holder] = mat;
+                seas.Add(mat);
                 Mats.Primitive(PrimitiveType.Quad, holder, mat);
             }
             else if (sp.shape == "shadow")

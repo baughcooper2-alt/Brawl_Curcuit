@@ -472,6 +472,12 @@ namespace BrawlCircuit.Audio
                     case "puddle" when e.id == SimWorld.Pool: Play(Variant("finn/wet"), 0.35f, 0.85f); break;
                     case "burst" when e.id != null && e.id.StartsWith("bubble"): Play(File("finn/burst"), 0.7f); break;
                     case "burst" when e.id == "wave" || e.id == "waveBreak" || e.id == "gulpShot": Play(File("finn/blast"), 0.55f, 1.1f); break;
+                    // Kurenai: her copies, the second cut, her fire going out (her moves' own sounds are in kurenai.json)
+                    case "kurPhantom": Play(File("kurenai/phantom"), 0.6f); break;
+                    case "kurPetals": case "kurFox": Play(File("kurenai/dissolve"), 0.75f); break;
+                    case "kurClone": Play(File("kurenai/dashCut"), 0.6f, 1.12f); break;
+                    case "kurEcho": Play(File("kurenai/echo"), 0.5f); break;
+                    case "kurSpiritOut": Play(File("kurenai/out"), 0.6f); break;
                     // Jackpot: his dice, his slot machine and what it pays (his moves' own sounds are in jackpot.json)
                     case "diceLand": Play(Variant("jackpot/dieLand"), 0.7f); Play(File(e.level <= 5 ? "jackpot/lose" : "jackpot/ding"), e.level <= 5 ? 0.4f : 0.5f, e.level >= 9 ? 1.25f : 1); break;
                     case "dicePop": Play(File("jackpot/dicePop"), 0.8f); break;

@@ -1450,6 +1450,110 @@
         }
       ],
       "skinDefault": "Original"
+    },
+    "kurenai": {
+      "file": "assets/models/kurenai.glb",
+      "rig": "kurenai",
+      "fit": 1,
+      "look": "painted",
+      "tintAmt": 0,
+      "rimAmt": 0.8,
+      "credit": "Original Brawl Circuit fighter (built from the owner's key art by tools/fighters/kurenai)",
+      "strides": {
+        "walkSlow": 0.407,
+        "walk": 0.811,
+        "run": 1.715,
+        "dash": 1.715
+      },
+      "keepLunge": [
+        "bair",
+        "breaker",
+        "breakerThrow",
+        "bthrow",
+        "dair",
+        "dashAttack",
+        "dashGrab",
+        "dsmash",
+        "dspecial",
+        "dthrow",
+        "dtilt",
+        "fair",
+        "foxBehind",
+        "fsmash",
+        "fthrow",
+        "ftilt",
+        "grab",
+        "jab1",
+        "jab2",
+        "jab3",
+        "nair",
+        "nspecial",
+        "phantomCut",
+        "pivotGrab",
+        "pummel",
+        "sspecial",
+        "super1",
+        "super2",
+        "uair",
+        "usmash",
+        "uspecial",
+        "uthrow",
+        "utilt"
+      ],
+      "ledgeShift": [
+        1.0,
+        0.0
+      ],
+      "goodSide": 1,
+      "skins": [
+        {
+          "name": "Black Lotus",
+          "swatch": [
+            0.227,
+            0.208,
+            0.314
+          ],
+          "table": "models/palettes/kurenai-black-lotus.png"
+        },
+        {
+          "name": "Blue Moon",
+          "swatch": [
+            0.247,
+            0.549,
+            1.0
+          ],
+          "table": "models/palettes/kurenai-blue-moon.png"
+        },
+        {
+          "name": "Autumn Fox",
+          "swatch": [
+            1.0,
+            0.541,
+            0.165
+          ],
+          "table": "models/palettes/kurenai-autumn-fox.png"
+        },
+        {
+          "name": "Jade Shrine",
+          "swatch": [
+            0.184,
+            0.749,
+            0.478
+          ],
+          "table": "models/palettes/kurenai-jade-shrine.png"
+        },
+        {
+          "name": "Champion",
+          "swatch": [
+            1.0,
+            0.784,
+            0.227
+          ],
+          "table": "models/palettes/kurenai-champion.png",
+          "gold": true
+        }
+      ],
+      "skinDefault": "Original"
     }
   },
   "rigs": {
@@ -5756,6 +5860,244 @@
         "breakerThrow": [
           "Maverick_WarheadLaunch",
           0.1579
+        ]
+      }
+    },
+    "kurenai": {
+      "anims": null,
+      "rootBone": "hips",
+      "states": {
+        "idle": "Kurenai_Idle",
+        "idleFidget": "Kurenai_IdleFidget",
+        "walkSlow": "Kurenai_Walk",
+        "walk": "Kurenai_Jog",
+        "run": "Kurenai_Run",
+        "dash": "Kurenai_Run",
+        "initialDash": "Kurenai_InitialDash",
+        "dashTurn": "Kurenai_DashTurn",
+        "skid": "Kurenai_Skid",
+        "runTurn": "Kurenai_RunTurn",
+        "turn": "Kurenai_Turn",
+        "crawl": "Kurenai_Crawl",
+        "crouchDown": "Kurenai_CrouchDown",
+        "crouch": "Kurenai_Crouch",
+        "crouchUp": "Kurenai_CrouchUp",
+        "jumpSquat": "Kurenai_JumpSquat",
+        "air": "Kurenai_Air",
+        "fall": "Kurenai_Fall",
+        "djump": "Kurenai_DoubleJump",
+        "land": "Kurenai_Land",
+        "landFallSpecial": "Kurenai_LandHard",
+        "fallSpecial": "Kurenai_FallSpecial",
+        "airDodge": "Kurenai_AirDodge",
+        "shieldOn": "Kurenai_ShieldOn",
+        "shield": "Kurenai_Shield",
+        "shieldOff": "Kurenai_ShieldOff",
+        "shieldHit": "Kurenai_ShieldHit",
+        "shieldBreak": "Kurenai_ShieldBreak",
+        "dizzy": "Kurenai_Dizzy",
+        "parry": "Kurenai_Parry",
+        "spotDodge": "Kurenai_SpotDodge",
+        "roll": "Kurenai_Roll",
+        "rollBack": "Kurenai_RollBack",
+        "hit": "Kurenai_Hit",
+        "hitHeavy": "Kurenai_HitHeavy",
+        "hitFront": "Kurenai_Hit",
+        "hitBack": "Kurenai_HitBack",
+        "hitAbove": "Kurenai_HitAbove",
+        "hitBelow": "Kurenai_HitBelow",
+        "hitAir": "Kurenai_HitAir",
+        "hitStagger": "Kurenai_HitStagger",
+        "launch": "Kurenai_Launch",
+        "tumble": "Kurenai_Tumble",
+        "thrown": "Kurenai_Thrown",
+        "captured": "Kurenai_Captured",
+        "capturedHit": "Kurenai_CapturedHit",
+        "stuck": "Kurenai_Stuck",
+        "lieDown": "Kurenai_LieDown",
+        "lie": "Kurenai_Lie",
+        "lieFaceDown": "Kurenai_LieFaceDown",
+        "getUp": "Kurenai_GetUp",
+        "getUpDown": "Kurenai_GetUpDown",
+        "getUpTrip": "Kurenai_GetUpTrip",
+        "tech": "Kurenai_Tech",
+        "techRoll": "Kurenai_TechRoll",
+        "techRollBack": "Kurenai_TechRollBack",
+        "grabHold": "Kurenai_GrabHold",
+        "hang": "Kurenai_LedgeHang",
+        "ledgeWait": "Kurenai_LedgeHang",
+        "ledgeCatch": "Kurenai_LedgeCatch",
+        "ledgeGetup": "Kurenai_LedgeGetup",
+        "ledgeRoll": "Kurenai_LedgeRoll",
+        "ledgeJump": "Kurenai_LedgeJump",
+        "ledgeTrumped": "Kurenai_LedgeTrumped",
+        "respawn": "Kurenai_Respawn",
+        "clap": "Kurenai_Clap"
+      },
+      "moves": {
+        "jab1": [
+          "Kurenai_Jab1",
+          0.2
+        ],
+        "jab2": [
+          "Kurenai_Jab2",
+          0.2273
+        ],
+        "jab3": [
+          "Kurenai_Jab3",
+          0.1522
+        ],
+        "dashAttack": [
+          "Kurenai_DashAttack",
+          0.2273
+        ],
+        "ftilt": [
+          "Kurenai_ForwardTilt",
+          0.2647
+        ],
+        "utilt": [
+          "Kurenai_UpTilt",
+          0.1875
+        ],
+        "dtilt": [
+          "Kurenai_DownTilt",
+          0.2692
+        ],
+        "fsmash": [
+          "Kurenai_ForwardSmash",
+          0.35
+        ],
+        "usmash": [
+          "Kurenai_UpSmash",
+          0.2222
+        ],
+        "dsmash": [
+          "Kurenai_DownSmash",
+          0.1923
+        ],
+        "nair": [
+          "Kurenai_NeutralAir",
+          0.1364
+        ],
+        "fair": [
+          "Kurenai_ForwardAir",
+          0.2683
+        ],
+        "bair": [
+          "Kurenai_BackAir",
+          0.2432
+        ],
+        "uair": [
+          "Kurenai_UpAir",
+          0.2
+        ],
+        "dair": [
+          "Kurenai_DownAir",
+          0.28
+        ],
+        "grab": [
+          "Kurenai_Grab",
+          0.2
+        ],
+        "dashGrab": [
+          "Kurenai_DashGrab",
+          0.2326
+        ],
+        "pivotGrab": [
+          "Kurenai_PivotGrab",
+          0.2368
+        ],
+        "pummel": [
+          "Kurenai_Pummel",
+          0.3333
+        ],
+        "fthrow": [
+          "Kurenai_ForwardThrow",
+          0.413
+        ],
+        "bthrow": [
+          "Kurenai_BackThrow",
+          0.5
+        ],
+        "uthrow": [
+          "Kurenai_UpThrow",
+          0.5
+        ],
+        "dthrow": [
+          "Kurenai_DownThrow",
+          0.4565
+        ],
+        "getupAttack": [
+          "Kurenai_GetUpAttack",
+          0.3095
+        ],
+        "getupAttackDown": [
+          "Kurenai_GetUpAttackDown",
+          0.3333
+        ],
+        "getupAttackTrip": [
+          "Kurenai_GetUpAttackTrip",
+          0.3421
+        ],
+        "ledgeAttack": [
+          "Kurenai_LedgeAttack",
+          0.4
+        ],
+        "nspecial": [
+          "Kurenai_SpiritCrescent",
+          0.3913
+        ],
+        "sspecial": [
+          "Kurenai_PhantomStep",
+          0.175
+        ],
+        "phantomCut": [
+          "Kurenai_PhantomCut",
+          0.15
+        ],
+        "uspecial": [
+          "Kurenai_CrimsonSpiral",
+          0.1481
+        ],
+        "dspecial": [
+          "Kurenai_FoxsPatience",
+          0.1111
+        ],
+        "foxBehind": [
+          "Kurenai_FoxBehind",
+          0.3409
+        ],
+        "super1": [
+          "Kurenai_ThreeFoxes",
+          0.3
+        ],
+        "super2": [
+          "Kurenai_SpiritFire",
+          0.3448
+        ],
+        "breaker": [
+          "Kurenai_NineMoons",
+          0.3553
+        ],
+        "breakerThrow": [
+          "Kurenai_NineMoonsEnd",
+          0.3229
+        ],
+        "tauntUp": [
+          "Kurenai_EmoteUp_Bow",
+          0.3898
+        ],
+        "tauntDown": [
+          "Kurenai_EmoteDown_Rest",
+          0.2429
+        ],
+        "tauntSide": [
+          "Kurenai_EmoteSide_Wipe",
+          0.303
+        ],
+        "tauntLeft": [
+          "Kurenai_EmoteLeft_Tails",
+          0.4167
         ]
       }
     }

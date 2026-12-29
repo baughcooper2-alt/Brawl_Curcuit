@@ -2933,11 +2933,12 @@ namespace BrawlCircuit.View
             // charging: one short gold flash as the charge starts, then the rim light carries it (UpdateChargeRim), not a
             // whole-body blink that hides the pose
             else if (f.charging && f.chargeFrames < 5) emission = new Color(0.35f, 0.27f, 0.05f) * (1 - f.chargeFrames / 5f);
-            else if (f.state == FState.SPECIAL && mv != null && mv.armorFrom.HasValue && f.stateFrame >= mv.armorFrom && f.stateFrame <= mv.armorTo) emission = def.cairn != null ? CairnShine * 0.6f : new Color(0.6f, 0.25f, 0.05f);
+            else if (f.state == FState.SPECIAL && mv != null && mv.armorFrom.HasValue && f.stateFrame >= mv.armorFrom && f.stateFrame <= mv.armorTo) emission = def.cairn != null ? CairnShine * 0.6f : def.kurenai != null ? new Color(0.5f, 0.02f, 0.05f) : new Color(0.6f, 0.25f, 0.05f);
             else if (f.hitlag > 0 && f.pendingLaunch != null) emission = Color.white * Mathf.Lerp(0.3f, 0, (struckFor - 2) / 3f); // (two frames, then gone: the freeze shows their face, not a white shape)
             else if (f.kneel) emission = EffectsView.GrudgePink * (0.18f + 0.18f * Mathf.Sin(time * 16));
             else if (f.shrug > 0 && f.armorHits > 0) emission = EffectsView.GrudgePink * (0.28f + 0.14f * Mathf.Sin(time * (f.shrug < 60 ? 24 : 7))); // Grudge shrugging it off (quicker as it wears off)
             else if (f.honeySlow > 0) emission = new Color(0.34f, 0.17f, 0.01f); // covered in her honey
+            else if (def.kurenai != null && f.spiritLeft > 0) emission = new Color(0.30f, 0.015f, 0.035f) * (0.75f + 0.25f * Mathf.Sin(time * (f.spiritLeft < 120 ? 24 : 5))); // Kurenai's spirit fire: a low red glow, flickering before it goes out
             else if (f.armorHits > 0) emission = new Color(0.3f, 0.2f, 0.5f) * (0.55f + 0.45f * Mathf.Sin(time * 6)); // Baymax's armour up: a purple glow until a hit uses it
             else if ((f.state == FState.SHIELD || f.state == FState.SHIELD_STUN) && f.shieldHP < Mech.SHIELD_MAX * 0.4)
             {
@@ -3308,6 +3309,7 @@ namespace BrawlCircuit.View
             ScourgeLook(f, time, dtFrames); // (his anchor's glow, his camouflage: FighterView.Scourge.cs)
             CairnLook(f, dtFrames); // (his crystals, as tall as his bar is full: FighterView.Cairn.cs)
             MaverickLook(f, dtFrames); // (the bombs left on his crate, his map: FighterView.Maverick.cs)
+            KurenaiLook(f, dtFrames); // (her copies, the trail of her fire: FighterView.Kurenai.cs)
             JackpotLook(f, sel.clip, dtFrames); // (what the slot machine paid, in his hand: FighterView.Jackpot.cs)
 
             if (limbs.Count > 0 && (curClip == null || sel.key.StartsWith("move")))
@@ -3670,8 +3672,9 @@ namespace BrawlCircuit.View
         // ...and what a move strikes with instead when hitfx.json names it (trailPart): Koko's metal arms, each from its wrist to
         // the end of what it holds, or the end of a tail.
         static readonly string[,] RigBones = { { "muzzle.l", "ServoWrist.L" }, { "muzzle.r", "ServoWrist.R" } }, TailBones = { { "tail.11", "tail.08" } },
+            FoxTails = { { "tail.05", "tail.02" }, { "cloth_tail_mid_l.05", "cloth_tail_mid_l.02" }, { "cloth_tail_mid_r.05", "cloth_tail_mid_r.02" }, { "cloth_tail_up_l.05", "cloth_tail_up_l.02" }, { "cloth_tail_up_r.05", "cloth_tail_up_r.02" } }, // (Kurenai's)
             WingBones = { { "one3.l", "hand.l" }, { "one3.r", "hand.r" } }, BillBones = { { "pouch_tip", "head" } }; // (Maverick's: the feather that leads, the end of his beak)
-        static string[,] StrikeBones(string part) => part == "rig" ? RigBones : part == "tail" ? TailBones : part == "wing" ? WingBones : part == "bill" ? BillBones : LimbBones;
+        static string[,] StrikeBones(string part) => part == "rig" ? RigBones : part == "tail" ? TailBones : part == "foxtails" ? FoxTails : part == "wing" ? WingBones : part == "bill" ? BillBones : LimbBones;
 
         // The bottom middle of the prop the current move shows (shown and drawn: a jetpack's nozzles), world space; null if none.
         public Vector3? MovePropBottom(Fighter f)
@@ -3694,6 +3697,7 @@ namespace BrawlCircuit.View
         GameObject WeaponFor(MoveDef mv, int frame = 0)
         {
             if (mv == null) return null;
+            if (def.kurenai != null) return FoxBlade(); // (her sword is a bone of her own: FighterView.Kurenai.cs)
             if (mv.prop != null) return props.TryGetValue(PropKey(mv.prop, mv.propBone), out var pg) ? pg : null;
             if (mv.freeHands || attached.Count == 0 || anchorGone) return null;
             if (stowSpec != null && mv.stow != null && frame >= mv.stow[0] - 2 && frame <= mv.stow[1]) return null; // (on his back)
@@ -4441,6 +4445,7 @@ namespace BrawlCircuit.View
             if (gravBeam != null) Object.Destroy(gravBeam.gameObject);
             DestroyKroGear();
             DestroyGhosts(); // (FighterView.FrameLab.cs)
+            DestroyFoxes(); // (FighterView.Kurenai.cs)
             Object.Destroy(root);
             if (psyHolder != null) { Object.Destroy(psyHolder.gameObject); PsyFeet.Remove(port); } // Darwin's motes (FighterView.Psychic.cs)
             ForgetHead();

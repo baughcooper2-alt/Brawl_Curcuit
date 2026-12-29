@@ -70,6 +70,8 @@ namespace BrawlCircuit.View
             ["maverick:fire"] = Look(Motif.Flame, "#ff5a00", "#ffb51f", "#fff3a6", "#352a40", "#6e5f7c", "#ff6a00", "#ffe04d", "#ffd23d"),
             // Jackpot: gold chips and coins out of a table-green blast, a wink of card red
             ["jackpot"] = Look(Motif.Chunk, "#0f8f4c", "#ffcf3a", "#fffbe6", "#0c1f16", "#14623a", "#ffbe2e", "#fff3c0", "#ff4a62"),
+            // Kurenai: thin red cuts with white down the middle, black ink behind them
+            ["kurenai"] = Look(Motif.Slash, "#e8152f", "#ff6a72", "#ffffff", "#1a0508", "#6a0d1c", "#ff2a40", "#fff0ec", "#ffffff"),
             // the rest of the roster
             ["brik"] = Look(Motif.Chunk, "#d9591c", "#ffb347", "#fff4dc", "#3a1a0c", "#7a3a18", "#b5501f", "#ffc98a", "#ffe08a"),
             ["marrow"] = Look(Motif.Slash, "#3f7fe0", "#a9d0ff", "#ffffff", "#0e1a38", "#2a4a8c", "#5b9bff", "#ffffff", "#e8f3ff"),

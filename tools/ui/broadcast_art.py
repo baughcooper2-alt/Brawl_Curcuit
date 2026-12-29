@@ -252,7 +252,7 @@ def bug(net):
 # ---------------------------------------------------------------- the fighters' busts, cut to the panel's slant
 
 # where the face is on ui/kit/portraits/<id>.png (fractions): the centre it's framed on, and how much of it shows
-FACE = {'darwin': (.50, .43, .74), 'koko': (.455, .51, .70), 'echo': (.56, .57, .88), 'kaiser': (.56, .47, .80), 'grudge': (.52, .47, .82), 'kroakus': (.50, .45, .84), 'briggs': (.50, .50, .88), 'finn': (.50, .50, .96), 'scourge': (.50, .50, .86), 'cairn': (.60, .56, .72), 'maverick': (.56, .46, .80), 'jackpot': (.50, .55, .84)}
+FACE = {'darwin': (.50, .43, .74), 'koko': (.455, .51, .70), 'echo': (.56, .57, .88), 'kaiser': (.56, .47, .80), 'grudge': (.52, .47, .82), 'kroakus': (.50, .45, .84), 'briggs': (.50, .50, .88), 'finn': (.50, .50, .96), 'scourge': (.50, .50, .86), 'cairn': (.60, .56, .72), 'maverick': (.56, .46, .80), 'jackpot': (.50, .55, .84), 'kurenai': (.50, .50, .84)}
 
 
 def busts():
@@ -291,6 +291,13 @@ def claws(P, O, L, A):
     for i in range(4):
         x = 5 + i * 14; t = (6, 0, 3, 9)[i]
         P((x + 14, 6 + t), (x + 11, 30), (x + 1, 58 - t / 2), (x + 3, 32))
+
+
+def foxfire(P, O, L, A):                                                  # a flame with a fox's face cut out of it
+    P((32, 1), (40, 14), (47, 8), (50, 22), (58, 24), (57, 42), (48, 56), (32, 62), (16, 56), (7, 42), (6, 24), (13, 26), (16, 12), (24, 18))
+    P((17, 26), (25, 33), (39, 33), (47, 26), (46, 42), (32, 56), (18, 42), f=0)
+    P((21, 39), (29, 43), (28, 47), (23, 44))
+    P((43, 39), (35, 43), (36, 47), (41, 44))
 
 
 def honey(P, O, L, A):
@@ -488,7 +495,7 @@ HPAD = 30                            # room round it for a ring's glow
 FRAME = 9                            # how wide the steel frame is; the fighter stays inside it
 # the face on ui/kit/portraits/<id>.png (fractions): its centre, and how much of the picture's width the hexagon shows
 HEX_CAST = {'darwin': (.46, .47, .66), 'koko': (.50, .52, .64), 'kaiser': (.56, .47, .72), 'grudge': (.52, .47, .64), 'echo': (.58, .60, .78), 'kroakus': (.56, .35, .54),
-            'briggs': (.57, .46, .60), 'finn': (.54, .43, .80), 'scourge': (.52, .47, .70), 'cairn': (.60, .60, .64), 'maverick': (.55, .58, .68), 'jackpot': (.62, .35, .72)}
+            'briggs': (.57, .46, .60), 'finn': (.54, .43, .80), 'scourge': (.52, .47, .70), 'cairn': (.60, .60, .64), 'maverick': (.55, .58, .68), 'jackpot': (.62, .35, .72), 'kurenai': (.52, .47, .66)}
 
 
 def hexagon(inset=0):
@@ -557,7 +564,7 @@ if __name__ == '__main__':
             if net != 'plain': bug(net)
         floods()
         busts()
-        for f, w in ((claws, 64), (honey, 64), (shield, 64), (waves, 96), (target, 64), (drone, 96), (blasters, 128), (arms, 128), (fist, 64), (brain, 64), (dot, 64), (crescent, 64), (kunai, 64), (crate, 64), (rock, 64), (drop, 64), (bubble, 64), (crystal, 64), (bomb, 64)): icon(f.__name__, f, w)
+        for f, w in ((claws, 64), (honey, 64), (shield, 64), (waves, 96), (target, 64), (drone, 96), (blasters, 128), (arms, 128), (fist, 64), (brain, 64), (dot, 64), (crescent, 64), (kunai, 64), (crate, 64), (rock, 64), (drop, 64), (bubble, 64), (crystal, 64), (bomb, 64), (foxfire, 64)): icon(f.__name__, f, w)
     if ONLY == 'flood': floods()
     if ONLY in ('', 'home'):
         for t in TILES: tile(t)

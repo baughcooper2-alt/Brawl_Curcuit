@@ -559,6 +559,55 @@
     "PAYOUT",
     "POKER TABLE"
    ]
+  },
+  {
+   "id": "kurenai",
+   "specials": [
+    {
+     "input": "n",
+     "name": "SPIRIT CRESCENT",
+     "note": "Hold it: the crescent grows and hits harder"
+    },
+    {
+     "input": "s",
+     "name": "PHANTOM STEP",
+     "note": "Leaves a copy. Press again for a dash slash, any way"
+    },
+    {
+     "input": "u",
+     "name": "CRIMSON SPIRAL",
+     "note": "A rising cut inside a spiral of petals"
+    },
+    {
+     "input": "d",
+     "name": "FOX'S PATIENCE",
+     "note": "Wait. If they hit you, you're behind them"
+    }
+   ],
+   "supers": [
+    "Three copies of her attack in turn",
+    "12 seconds: faster, longer reach, double cuts, a third dash",
+    "A draw cut into a courtyard under a red moon"
+   ],
+   "names": [
+    "DRAW CUTS",
+    "LOW DRAW",
+    "LONG CUT",
+    "RISING CUT",
+    "GROUND SWEEP",
+    "CRIMSON DRAW",
+    "TAIL ERUPTION",
+    "TWIN CRESCENTS",
+    "PETAL WHEEL",
+    "FALLING LEAF",
+    "TAIL LASH",
+    "MOON ARC",
+    "HEAVEN NAIL",
+    "PARTING CUT",
+    "TAIL TOSS",
+    "CHERRY LAUNCH",
+    "TAIL SLAM"
+   ]
   }
  ]
 }

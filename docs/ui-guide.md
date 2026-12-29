@@ -39,6 +39,7 @@ Gauges come from the live match (`KitStateRow`):
 - Kroakus: his crescent (READY, OUT, RETURNING) and his chain (READY, ATTACHED, RETRACTING).
 - Tuga (id `cairn`): his crystal bar, cut in thirds (a shard takes up to one), with what was just spent paling away; its icon greys while it has
   stopped growing. In Full Plating a shield and its seconds.
+- Kurenai: her spirit fire's seconds while it burns (Power 2).
 - Maverick: his rack, four bombs. A spent one is dark, and the next one coming back fills with honey from the bottom.
 
 A new fighter needs a stripe and dot colour (`FighterMarks`), a row in `KitStateRow` and `HasKitState`, and a face cut in
@@ -66,10 +67,10 @@ Check it with `UI Shots -ultOnly` (`-fighters kaiser,echo` for some of them).
 - Everything is drawn in code with Unity's IMGUI on a 1920 x 1080 canvas (`HubCanvas`). Stay with it; do not add a second UI system.
 - `HubItem(id, rect)` makes a box focusable by stick, keys and mouse at once and returns true when pressed. `LFocusAmt(id)` is its
   eased focus, `HubSquish(id)` its press. `Slant` and `Skewed` draw slanted shapes, `FitText` shrinks type to its box.
-- Character select: one honeycomb, cells sharing whole edges (columns of 2, 3, 2, 3, 2; `PickFlow.CellX/CellY`), a face filling each steel
+- Character select: one honeycomb, cells sharing whole edges (columns of 3, 2, 3, 2, 3; `PickFlow.CellX/CellY`), a face filling each steel
   frame. A hexagon lights in the colour of the player on it, rings nest when players share one, and the tag on its foot says who. CUSTOMIZE
   uses the same cells in three columns. A new fighter needs a line in `HEX_CAST` (`tools/ui/broadcast_art.py`: where the face is, how much
-  shows); without one their plain portrait is used. All twelve cells are taken: a thirteenth needs a bigger honeycomb.
+  shows); without one their plain portrait is used. All thirteen cells are taken: a fourteenth needs a bigger honeycomb (CUSTOMIZE has room for fifteen).
 - Rules (`GameUI.RulesPanel.cs`): on the character select, once everyone is ready, the stage card's RULES (RB / R) opens them;
   ONLINE > RULES has the same rows for `RulePresets.Online`, kept apart from the local sets: a room's owner plays by them. A new rule goes in
   `RuleRows` once and shows in both.

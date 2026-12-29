@@ -2005,8 +2005,139 @@ def maverick(st, M, k):
     finish(st, k, [soft])
 
 
+def kurenai(st, M, k):
+    """A dojo at night: black boards, a round window full of a red moon, a branch of blossom, swords on their rack."""
+    WD, RED, INK, GOLD_, PAP = K(60, 38, 44), K(176, 30, 46), K(30, 24, 34), K(226, 176, 84), K(240, 214, 200)
+    rng = np.random.default_rng(77)
+    shell(st, tiled(st, 'wall', 'plank', K(66, 42, 50), .30, 3), None, tiled(st, 'roof', 'plank', K(44, 28, 36), .3, 7), WD, RED * .9, k)
+
+    # dark polished boards with a red runner down the middle, gold at its edges
+    def ground(p):
+        x, y = p[:, 0] / m, p[:, 1] / m
+        g, w = fbm(np.stack([x * 34, y * 2.6, 0 * x], 1), 3, 3), fbm(np.stack([x, y, 0 * x], 1) * 1.7, 5, 4)
+        r = np.floor(x / .30)
+        e = .5 - np.abs(np.mod(x / .30, 1) - .5)
+        wood = K(86, 54, 56) * (.72 + .12 * np.sin(r * 12.9) + .45 * g + .2 * w)[:, None]
+        wood = mix(wood, wood * .3, smooth(.07, .03, e))
+        a = np.abs(x)
+        nap = fbm(np.stack([x, y, 0 * x], 1) * 46, 9, 3)
+        rug = K(150, 24, 42) * (.72 + .5 * nap)[:, None]
+        rug = mix(rug, K(218, 164, 78) * (.8 + .3 * nap)[:, None], smooth(.02, .01, np.abs(a - 1.36)))
+        # petals of a big flower woven round where she stands
+        q, t = np.hypot(x, y + .15), np.arctan2(y + .15, x)
+        pet = np.abs(q - .62 - .26 * np.abs(np.cos(2.5 * t))) < .022
+        rug = mix(rug, K(218, 164, 78) * (.8 + .3 * nap)[:, None], pet * 1.0)
+        on = smooth(1.50, 1.49, a)
+        return mix(wood, rug, on), .004 * on * nap - .0022 * smooth(.07, .03, e) * (1 - on), np.where(on > .5, .95, .34)
+    sheet(st, 'moonfloor', 'Floor', ground, -(W2 + .3) * m, (W2 + .3) * m, -7.6 * m, 3.0 * m, 0, n=2048, h=1.0, gx=8, gy=8)
+
+    # the round window and the moon in it
+    def night(u, v):
+        X, Y = (u - .5) * 2, (v - .5) * 2
+        f = fbm(np.stack([X * 2.2, Y * 7, 0 * X], 1), 3, 5)
+        c = mix(np.broadcast_to(K(38, 12, 34), (len(u), 3)), K(150, 30, 48), smooth(.9, -.7, Y))
+        d = np.hypot(X - .22, Y - .22)
+        c = mix(c, K(226, 60, 60), np.exp(-np.clip(d - .52, 0, 9) * 5) * .8)
+        mo = mix(np.broadcast_to(K(255, 138, 108), (len(u), 3)), K(232, 82, 72), smooth(.42, .68, fbm(np.stack([X * 3, Y * 3, 0 * X + 4], 1), 6, 4)))
+        c = mix(c, mo, smooth(.52, .505, d))
+        c = mix(c, K(96, 22, 42), smooth(.60, .74, f) * np.where(d < .52, .35, .8))
+        for b, h, s in ((-.42, .13, 1.0), (-.60, .10, 2.3)):
+            c = mix(c, K(70, 16, 34) if b > -.5 else K(40, 10, 26), smooth(.012, -.012, Y - b - h * np.sin(X * 3.1 * s + s) - .05 * np.sin(X * 9 * s)))
+        return c
+    c = (.15, 2.72, 2.00)
+    k.ring(c, 1.66, 1.92, .30, INK, WOOD, 56, UP)
+    k.ring((c[0], c[1] - .15, c[2]), 1.68, 1.76, .06, RED * 1.1, METAL, 56, UP)
+    disk(st, 'Moon', picture(st, 'glow_redmoon', night, 1024, 1024), (c[0], c[1] + .10, c[2]), 1.68, 60)
+    for dx in (-.62, .62):                                                  # its bars, thin
+        h = np.sqrt(1.68 ** 2 - dx ** 2)
+        k.beam((c[0] + dx, 2.66, c[2] - h), (c[0] + dx, 2.66, c[2] + h), .045, .05, INK, WOOD)
+    h = np.sqrt(1.68 ** 2 - .75 ** 2)
+    k.beam((c[0] - h, 2.66, c[2] - .75), (c[0] + h, 2.66, c[2] - .75), .045, .05, INK, WOOD)
+
+    # paper screens either side
+    def shoji(u, v):
+        gx, gy = np.mod(u * 3, 1), np.mod(v * 5, 1)
+        bar = (np.minimum(gx, 1 - gx) < .05) | (np.minimum(gy, 1 - gy) < .045)
+        f = fbm(np.stack([u * 14, v * 14, 0 * u], 1), 3, 4)
+        cc = mix(np.broadcast_to(K(236, 150, 132), (len(u), 3)), K(150, 58, 66), smooth(.75, .0, v)) * (.62 + .22 * f)[:, None]
+        for i in range(5):                                                  # a branch's shadow on it
+            q = .15 + .17 * i + .05 * np.sin(7 * v + i)
+            cc = mix(cc, cc * .66, smooth(.05, .02, np.hypot((u - q) * 1.0, (v - .72 + .05 * i) * 1.8) / (1 + .3 * np.sin(5 * np.arctan2(v - .72 + .05 * i, u - q)))) * .8)
+        return mix(cc, K(46, 28, 34), bar * 1.0)
+    paper = picture(st, 'glow_shoji', shoji, 512, 768)
+    for x, w in ((-2.95, 1.65), (-4.62, 1.35), (3.05, 1.65), (4.62, 1.35)):
+        quad(st, 'Paper', paper, (x, 2.93, 1.75), w - .1, 2.9)
+        for s in (-1, 1):
+            k.box((x + s * (w / 2 - .03), 2.90, 1.75), (.06, .08, 1.55), WD * .8, WOOD, 2)
+        for z in (.26, 3.24):
+            k.box((x, 2.90, z), (w / 2, .08, .06), WD * .8, WOOD, 0)
+
+    # a red gate standing just inside, over the runner
+    for s in (-1, 1):
+        k.tube((s * 2.35, 1.95, 0), (s * 2.25, 1.95, 3.30), .115, RED, WOOD, 16, .10)
+        k.tube((s * 2.35, 1.95, 0), (s * 2.35, 1.95, .26), .15, INK, WOOD, 16)
+    k.beam((-2.7, 1.95, 2.80), (2.7, 1.95, 2.80), .12, .16, RED, WOOD)
+    k.beam((-2.95, 1.95, 3.32), (2.95, 1.95, 3.32), .20, .20, RED, WOOD)
+    k.beam((-3.10, 1.95, 3.46), (3.10, 1.95, 3.46), .28, .09, INK, WOOD)
+    k.beam((0, 1.95, 2.86), (0, 1.95, 3.26), .14, .10, RED * .9, WOOD)
+
+    # the sword rack: three of them, one above another
+    x, y = -3.35, 1.35
+    k.box((x, y, .10), (.62, .20, .10), INK, WOOD, 0, .02)
+    for s in (-1, 1):
+        k.box((x + s * .46, y, .78), (.045, .07, .60), WD * 1.1, WOOD, 2)
+        for z in (.62, .92, 1.22):
+            k.box((x + s * .46, y - .11, z - .03), (.04, .07, .025), WD * 1.1, WOOD, 0)
+    for z, cc in ((.62, INK), (.92, RED), (1.22, PAP)):
+        for a, b in zip(np.linspace(-.80, .62, 9), np.linspace(-.80, .62, 9)[1:]):
+            q = lambda u: z + .045 * (u / .8) ** 2
+            k.tube((x + a, y - .14, q(a)), (x + b, y - .14, q(b)), .032, cc if b < .30 else INK * 1.2 if cc is not INK else RED, METAL, 8)
+        k.tube((x + .27, y - .14, z + .01), (x + .30, y - .14, z + .01), .062, GOLD_, METAL, 14)
+
+    # a branch of blossom in a tall black jar
+    jx, jy = 3.35, 1.30
+    k.tube((jx, jy, 0), (jx, jy, .55), .20, INK, METAL, 24, .30)
+    k.tube((jx, jy, .55), (jx, jy, .82), .30, INK, METAL, 24, .13)
+    k.tube((jx, jy, .82), (jx, jy, .90), .14, GOLD_, METAL, 24, .17)
+    P, W, N_ = [], [], []
+
+    def twig(a, d, ln, r, deep):
+        b = A(*a) + norm(A(*d)) * ln
+        k.tube(a, b, r, K(74, 46, 48), WOOD, 7, r * .6)
+        for t in np.linspace(.25, 1, 4 if deep else 7):
+            if deep < 2 and t > .3:
+                for _ in range(1):
+                    twig(A(*a) + (b - A(*a)) * t, A(*d) + rng.uniform(-.9, .9, 3) * (1, .5, .7) + (0, 0, .15), ln * rng.uniform(.38, .55), r * .5, deep + 1)
+            if deep:
+                for _ in range(4):
+                    P.append((A(*a) + (b - A(*a)) * t + rng.normal(0, .045, 3)) * m)
+                    W.append(norm(rng.normal(0, 1, 3) + (0, 0, .2)))
+                    N_.append(norm(A(rng.uniform(-.6, .6), -1, rng.uniform(-.2, .8))))
+    twig((jx, jy, .8), (-.25, 0, 1), 1.55, .042, 0)
+    twig((jx, jy, .8), (.45, .1, 1), 1.15, .034, 0)
+    lm = st.material('sway_leaf', maps=[leaf_sheet('broad', [K(255, 214, 220), K(248, 168, 184), K(232, 118, 142), K(255, 236, 236)])], cut=True)
+    # and what has fallen from it
+    for _ in range(90):
+        q = A(rng.uniform(-4.2, 4.6), rng.uniform(-2.0, 1.9), .015)
+        P.append(q * m); W.append(norm(A(rng.normal(), rng.normal(), 0))); N_.append(norm(A(rng.uniform(-.2, .2), rng.uniform(-.2, .2), 1)))
+    n = len(P)
+    leaves(st, 'Leaves', lm, np.array(P), np.array(W), np.array(N_), rng.uniform(.09, .15, n) * m, rng.uniform(.07, .11, n) * m, rng.random(n), 2)
+
+    # paper lanterns on the floor and hung from the gate
+    lan = picture(st, 'glow_lantern', lambda u, v: mix(np.broadcast_to(K(255, 178, 128), (len(u), 3)), K(206, 58, 54), smooth(.2, .5, np.abs(v - .5))) * (.80 + .2 * np.abs(np.sin(v * 25)))[:, None], 64, 128)
+    for x, y, z, r, h in ((-1.55, 1.92, 2.28, .20, .46), (1.55, 1.92, 2.28, .20, .46), (-2.35, .95, .30, .19, .44), (2.45, .95, .30, .19, .44), (-4.45, .75, .34, .22, .50), (4.45, .85, .34, .22, .50)):
+        drum(st, 'Lantern', lan, (x, y, z - h / 2), r, h, 20, r * .92)
+        for s in (-1, 1):
+            k.tube((x, y, z + s * h / 2), (x, y, z + s * (h / 2 + .045)), r * .80, INK, WOOD, 18)
+        if z > 1:
+            k.tube((x, y, z + h / 2), (x, y, 2.78), .010, INK, METAL, 5)
+        else:
+            k.tube((x, y, 0), (x, y, z - h / 2), r * .9, INK, WOOD, 18)
+    finish(st, k)
+
+
 ALL = dict(darwin=darwin, koko=koko, kaiser=kaiser, grudge=grudge, echo=echo, kroakus=kroakus, briggs=briggs, finn=finn, jackpot=jackpot,
-           scourge=scourge, cairn=cairn, maverick=maverick)
+           scourge=scourge, cairn=cairn, maverick=maverick, kurenai=kurenai)
 
 
 def build(who, st, M, pic, quick):

@@ -35,6 +35,7 @@ namespace BrawlCircuit.View
                 case "briggs": return new FaceKind { jaw = 13, lidU = 62, lidD = 30, look = 12, cocky = 0.7f, fierce = 0.1f, sour = 2.2f, pinch = 0.4f, worry = 1.4f };
                 case "finn": return new FaceKind { jaw = 30, lidU = 140, lidD = 48, look = 10, cocky = 0.4f, fierce = 0, sour = 2, pinch = 0.3f, worry = 1.4f };
                 case "jackpot": return new FaceKind { jaw = 24, lidU = 62, lidD = 30, look = 12, cocky = 0.9f, fierce = 0.3f, sour = 1.8f, pinch = 0.4f, worry = 1.2f };
+                case "kurenai": return new FaceKind { jaw = 26, lidU = 62, lidD = 26, look = 13, cocky = 0.7f, fierce = 0.5f, sour = 1.4f, pinch = 0.4f, worry = 1.2f };
                 case "cairn": return new FaceKind { jaw = 26, lidU = 62, lidD = 28, look = 10, cocky = 0, fierce = 0, sour = 1.2f, worry = 0.8f }; // (his sculpted scowl is his calm face)
                 case "maverick": return new FaceKind { jaw = 24, lidU = 72, lidD = 17, look = 13, cocky = 0.5f, fierce = 0.4f, sour = 1 }; // (his faces are a table: FighterView.Maverick.cs)
                 default: return new FaceKind { jaw = 22, lidU = 62, lidD = 28, look = 12, cocky = 0.3f, fierce = 0.3f, sour = 1 };
@@ -258,6 +259,7 @@ namespace BrawlCircuit.View
             if (def.briggs != null && BriggsFace(f, m, time) is float bri && bri > 0) return bri; // (FighterView.Briggs.cs)
             if (def.finn != null && FinnFace(f, m, time) is float fin && fin > 0) return fin; // (FighterView.Finn.cs)
             if (def.jackpot != null && JackpotFace(f, m) is float jac && jac > 0) return jac; // (FighterView.Jackpot.cs)
+            if (def.kurenai != null && KurenaiFace(f) is float kur && kur > 0) return kur; // (FighterView.Kurenai.cs)
             if (def.cairn != null && CairnFace(f) is float cai && cai > 0) return cai; // (FighterView.Cairn.cs)
             if (f.move.StartsWith("taunt")) { TauntFace(f, m, time); return 0.22f; }
             int next = int.MaxValue, last = -1;

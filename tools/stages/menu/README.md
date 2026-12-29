@@ -13,7 +13,7 @@ so it matches the maps and the fighters. It replaced the imported Meshy models o
 ## Building
 
 ```
-blender -b --python tools/stages/menu/build.py -- <arena|podium|hall|darwin|koko|kaiser|grudge|echo|kroakus|briggs|finn|jackpot|scourge|cairn|maverick> <out.glb> <art folder> [quick]
+blender -b --python tools/stages/menu/build.py -- <arena|podium|hall|darwin|koko|kaiser|grudge|echo|kroakus|briggs|finn|jackpot|scourge|cairn|maverick|kurenai> <out.glb> <art folder> [quick]
 python tools/stages/menu/pack.py <out.glb> <BrawlCircuit/Assets/StreamingAssets/models/menu/...glb>
 ```
 

@@ -98,6 +98,7 @@ namespace BrawlCircuit
                 "cairn" => (CCrystal, CCrystal),
                 "maverick" => (CBomb, CHoney),
                 "jackpot" => (CYellow, CLime),
+                "kurenai" => (CRed, CRed),
                 _ => (port, port),
             };
             return (s, net == "cage" ? CRed : d);
@@ -479,7 +480,7 @@ namespace BrawlCircuit
 
         // --- the fighter's own gauges --------------------------------------------------------------------------------------
         // Read live from the fighter: lit in its colour while it's in play, grey while it isn't. `small`: no words.
-        static bool HasKitState(string id) => id is "grudge" or "kaiser" or "duddud" or "echo" or "darwin" or "kroakus" or "briggs" or "finn" or "scourge" or "cairn" or "maverick" or "jackpot";
+        static bool HasKitState(string id) => id is "grudge" or "kaiser" or "duddud" or "echo" or "darwin" or "kroakus" or "briggs" or "finn" or "scourge" or "cairn" or "maverick" or "jackpot" or "kurenai";
         readonly float[] crystalWas = new float[8]; // where each one's crystal bar was a moment ago: what a move just took shows pale, then goes
         readonly float[] kitWide = new float[8]; // how wide each fighter's row came out last time: too wide for its place, it's drawn smaller
 
@@ -668,6 +669,9 @@ namespace BrawlCircuit
                     }
                     break;
                 }
+                case "kurenai": // her spirit fire, and how long it has left
+                    Icon("foxfire", 1, f.spiritLeft > 0, CRed, f.spiritLeft > 0 ? Mathf.CeilToInt(f.spiritLeft / 60f) + "s" : null);
+                    break;
                 case "jackpot":
                 {
                     // what the slot machine paid and how many hits it's good for; his dice, while they're out

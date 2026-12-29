@@ -75,6 +75,14 @@ FIGHTERS = {
             ('Star-Nose',  '#ff7aa8', dict(fur=(264, 1.7, 1.35), leather=(200, .8, 1.0), cloth=(172, .9, 1.15), brass=(330, .7, 1.05))),
             ('Snowdrift',  '#e4ecf4', dict(fur=(212, .35, 3.0), leather=(212, .75, .95), cloth=(204, .8, 1.3), brass=(204, .3, 1.1))),
         ]),
+    'kurenai': dict(kit='kurenai', parts=dict(
+        fur=(20, 180, 0, .26, .40, 1), red=(355, 18, .38, 1, .12, 1), cloth=(250, 180, 0, .34, .02, .30), gold=(40, 15, .45, 1, .30, 1)),
+        palettes=[
+            ('Black Lotus', '#3a3550', dict(fur=(250, .9, .34, .10), red=(278, .75, 1.05), gold=(215, .30, 1.05))),
+            ('Blue Moon',   '#3f8cff', dict(fur=(214, 1.0, .98, .05), red=(214, .95, 1.05), gold=(200, .35, 1.1))),
+            ('Autumn Fox',  '#ff8a2a', dict(fur=(26, 1.0, .96, .52), red=(14, .55, .42), gold=(44, .9, 1.0))),
+            ('Jade Shrine', '#2fbf7a', dict(fur=(60, .8, .99, .06), red=(154, .85, .80), gold=(46, 1.0, 1.0))),
+        ]),
     'jackpot': dict(kit='jackpot', parts=dict(
         coat=(150, 26, .45, 1, .05, 1), gold=(42, 14, .50, 1, .25, 1), lining=(342, 24, .45, 1, .10, .80)),
         palettes=[

@@ -5,6 +5,8 @@
 // back to; on top of it the strip has weight, trails behind the body, flutters in the wind of a run and settles.
 //   cloth_skirt_*  a panel of a skirt or coat: heavy and close to its pose, never pushed in to the legs
 //   cloth_chain*   a chain: hangs, swings like a pendulum, doesn't flutter
+//   cloth_tail*    a big furred tail: its root goes with the body at once, each joint after it later, so the tip sweeps
+//                  after a turn, sails past and floats back; it drifts slowly standing still and strikes when its clip does
 //   anything else  a ribbon (a headband's or a sash's tail): light, streams out behind, waves a little standing still
 // A strip hung on the hips can't swing in through the body; one hung elsewhere keeps its distance from what it hangs on.
 // How to build one: tools/fighters/README.md.
@@ -24,7 +26,7 @@ namespace BrawlCircuit.View
             public Vector3[] p, v, want, was;               // each joint: where it is, how fast it moves, where the clip has it now and had it
             public float[] len, keep;                       // each link's length; how near the core a joint may come (0: any)
             public float pull, drag, weight, flutter, most; // back to its pose, air, gravity, waving, degrees off its pose
-            public bool onHips, live;
+            public bool onHips, live, tail;
             public float phase;
         }
 
@@ -52,6 +54,7 @@ namespace BrawlCircuit.View
                 s.onHips = r.parent != null && r.parent.name == "hips";
                 if (r.name.StartsWith("cloth_skirt")) { s.pull = 0.16f; s.drag = 0.80f; s.weight = 0.0008f; s.flutter = 0.35f; s.most = 38; }
                 else if (r.name.StartsWith("cloth_chain")) { s.pull = 0.02f; s.drag = 0.95f; s.weight = 0.0045f; s.flutter = 0; s.most = 80; }
+                else if (r.name.StartsWith("cloth_tail")) { s.tail = true; s.pull = 0.20f; s.drag = 0.80f; s.weight = 0; s.flutter = 0.6f; s.most = 48; }
                 else { s.pull = 0.055f; s.drag = 0.88f; s.weight = 0.0009f; s.flutter = 1; s.most = 105; }
                 strips.Add(s);
             }
@@ -65,6 +68,7 @@ namespace BrawlCircuit.View
             if (H < 1e-4f) return;
             if (f.hitlag > 0) dtFrames *= 0.15f;            // (a hit's freeze holds the cloth nearly still too)
             int steps = Mathf.Clamp(Mathf.CeilToInt(dtFrames), 0, 4);
+            bool strikes = f.move != null && (f.state == FState.ATTACK || f.state == FState.AIR_ATTACK || f.state == FState.SPECIAL || f.state == FState.THROW) && f.stateFrame <= 0.6 * (def.Move(f.move)?.total ?? 0);
             float h = steps > 0 ? Mathf.Min(dtFrames / steps, 1.5f) : 0;
             foreach (var s in strips)
             {
@@ -87,7 +91,7 @@ namespace BrawlCircuit.View
                 var up = s.core.up; // (only to tell in from out round the hips)
                 var going = s.want[0] - s.was[0];
                 float wind = dtFrames > 0.01f ? Mathf.Min(0.08f, (s.want[0] - s.was[0]).magnitude / dtFrames / H) : 0;
-                float stream = s.flutter >= 1 && going.sqrMagnitude > 1e-8f ? 0.9f * Mathf.InverseLerp(0.015f, 0.06f, wind) : 0;
+                float stream = (s.flutter >= 1 || s.tail) && going.sqrMagnitude > 1e-8f ? (s.tail ? strikes ? 0.12f : 0.42f : 0.9f) * Mathf.InverseLerp(0.015f, 0.06f, wind) : 0;
                 var back = (-going.normalized + Vector3.up * 0.12f).normalized;
                 for (int k = 1; k <= steps; k++)
                 {
@@ -104,7 +108,9 @@ namespace BrawlCircuit.View
                         float a = s.flutter * tip * H;
                         float w1 = Mathf.Sin(now * 0.052f + s.phase - tip * 2.6f), w2 = Mathf.Sin(now * 0.41f + s.phase * 1.7f - tip * 3.4f);
                         var push = new Vector3(0, w1 * 0.00085f + w2 * wind * 0.055f, Mathf.Sin(now * 0.037f + s.phase * 2.3f - tip * 2) * 0.0007f + Mathf.Sin(now * 0.33f + s.phase) * wind * 0.045f) * a;
-                        s.v[i] += ((aim - s.p[i]) * (s.pull * (1.25f - 0.5f * tip)) + Vector3.down * (s.weight * H) + push) * h;
+                        // (a tail: firm at its root, slack at its tip; while a move swings it, it does what the clip says)
+                        float pull = s.tail ? Mathf.Lerp(0.42f, strikes ? 0.20f : 0.065f, tip) : s.pull * (1.25f - 0.5f * tip);
+                        s.v[i] += ((aim - s.p[i]) * pull + Vector3.down * (s.weight * H) + push) * h;
                         s.v[i] *= Mathf.Pow(s.drag, h);
                         s.p[i] += s.v[i] * h;
                     }

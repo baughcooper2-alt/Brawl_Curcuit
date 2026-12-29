@@ -1,0 +1,3370 @@
+{
+ "id": "kurenai",
+ "name": "Kurenai",
+ "description": "A seven-tailed fox and a very quiet sword. Long reach, quick feet, and copies of herself where she used to be.",
+ "weight": 84,
+ "walkSpeed": 0.8,
+ "walkAccel": 0.1,
+ "initialDash": 2.04,
+ "dashFrames": 11,
+ "runSpeed": 1.94,
+ "runAccel": 0.115,
+ "traction": 0.105,
+ "ground": {
+  "brake": 2.0,
+  "dashRise": 2,
+  "runTurn": 6
+ },
+ "airSpeed": 1.18,
+ "airAccelBase": 0.013,
+ "airAccelAdd": 0.06,
+ "airFriction": 0.012,
+ "gravity": 0.094,
+ "maxFall": 1.6,
+ "fastFall": 2.56,
+ "fullHop": 2.42,
+ "shortHop": 1.5,
+ "doubleJump": 2.34,
+ "doubleJumps": 1,
+ "jumpHSpeed": 0.96,
+ "jumpMomentum": 0.8,
+ "height": 21.0,
+ "ecb": {
+  "w": 7.0,
+  "h": 15.0
+ },
+ "hurtboxes": [
+  {
+   "x1": 0,
+   "y1": 3.4,
+   "x2": 0,
+   "y2": 9.6,
+   "r": 3.5
+  },
+  {
+   "x1": 0.4,
+   "y1": 11.0,
+   "x2": 0.8,
+   "y2": 15.4,
+   "r": 4.2
+  }
+ ],
+ "ledgeHang": {
+  "x": 5.2,
+  "y": 17.6
+ },
+ "shieldY": 9.4,
+ "shieldR": 12.4,
+ "crawlSpeed": 0.42,
+ "crawlLow": 0.62,
+ "model": {
+  "profile": "kurenai",
+  "color": 13115438,
+  "accent": 16761418,
+  "scale": 1
+ },
+ "kurenai": {
+  "step": {
+   "first": "sspecial",
+   "cut": "phantomCut",
+   "from": 11,
+   "to": 34,
+   "again": 14,
+   "uses": 1,
+   "speed": 5.4,
+   "copy": 34
+  },
+  "fox": {
+   "move": "foxBehind",
+   "reach": 70
+  },
+  "clones": {
+   "shots": [
+    "clone0",
+    "clone1",
+    "clone2"
+   ],
+   "every": 9,
+   "back": 12,
+   "heights": [
+    17.0,
+    9.0,
+    10.5
+   ]
+  },
+  "spirit": {
+   "frames": 720,
+   "haste": 0.15,
+   "reach": 1.2,
+   "echo": 7,
+   "share": 0.25
+  }
+ },
+ "breaker": {
+  "name": "NINE CRIMSON MOONS",
+  "pose": {
+   "move": "dspecial",
+   "from": 8,
+   "to": 30
+  },
+  "move": "breaker",
+  "reach": 62,
+  "scene": "kurenai_moon",
+  "sceneFrames": 630,
+  "sceneHits": [
+   {
+    "f": 232,
+    "dmg": 1
+   },
+   {
+    "f": 248,
+    "dmg": 1
+   },
+   {
+    "f": 263,
+    "dmg": 1
+   },
+   {
+    "f": 276,
+    "dmg": 1
+   },
+   {
+    "f": 288,
+    "dmg": 1
+   },
+   {
+    "f": 298,
+    "dmg": 1
+   },
+   {
+    "f": 306,
+    "dmg": 1
+   },
+   {
+    "f": 313,
+    "dmg": 1
+   },
+   {
+    "f": 326,
+    "dmg": 1
+   },
+   {
+    "f": 440,
+    "dmg": 8
+   }
+  ]
+ },
+ "supers": {
+  "super1": "super1",
+  "super2": "super2",
+  "names": [
+   "THREE FOXES",
+   "SPIRIT FIRE",
+   "NINE CRIMSON MOONS"
+  ]
+ },
+ "projectiles": {
+  "spiritCrescent": {
+   "life": 52,
+   "gravity": 0,
+   "color": 16722492,
+   "speed": 2.9,
+   "r": 4.0,
+   "grow": true,
+   "powerPerSec": 1.25,
+   "speedPerSec": 0.3,
+   "visual": "kurenai_crescent",
+   "hitbox": {
+    "id": 0,
+    "start": 0,
+    "end": 0,
+    "x": 0,
+    "y": 0,
+    "r": 4.4,
+    "dmg": 6.5,
+    "angle": 361,
+    "bkb": 38,
+    "kbg": 66,
+    "fkb": 0,
+    "hitlag": 0.9,
+    "sdi": 1,
+    "shieldDmg": 0,
+    "group": 0,
+    "rehit": 0,
+    "type": "slash"
+   }
+  },
+  "clone0": {
+   "life": 26,
+   "gravity": 0,
+   "color": 16722492,
+   "speed": 4.6,
+   "r": 5.0,
+   "visual": "kurenai_clone",
+   "pierce": true,
+   "reflect": false,
+   "hitbox": {
+    "id": 0,
+    "start": 0,
+    "end": 0,
+    "x": 0,
+    "y": 0,
+    "r": 6.4,
+    "dmg": 6,
+    "angle": 80,
+    "bkb": 0,
+    "kbg": 0,
+    "fkb": 22,
+    "hitlag": 0.9,
+    "sdi": 1,
+    "shieldDmg": 0,
+    "group": 0,
+    "rehit": 0,
+    "type": "slash"
+   },
+   "vy": -1.05
+  },
+  "clone1": {
+   "life": 26,
+   "gravity": 0,
+   "color": 16722492,
+   "speed": 4.6,
+   "r": 5.0,
+   "visual": "kurenai_clone",
+   "pierce": true,
+   "reflect": false,
+   "hitbox": {
+    "id": 0,
+    "start": 0,
+    "end": 0,
+    "x": 0,
+    "y": 0,
+    "r": 6.4,
+    "dmg": 6,
+    "angle": 75,
+    "bkb": 0,
+    "kbg": 0,
+    "fkb": 26,
+    "hitlag": 0.9,
+    "sdi": 1,
+    "shieldDmg": 0,
+    "group": 0,
+    "rehit": 0,
+    "type": "slash"
+   }
+  },
+  "clone2": {
+   "life": 26,
+   "gravity": 0,
+   "color": 16722492,
+   "speed": 4.6,
+   "r": 5.0,
+   "visual": "kurenai_clone",
+   "pierce": true,
+   "reflect": false,
+   "hitbox": {
+    "id": 0,
+    "start": 0,
+    "end": 0,
+    "x": 0,
+    "y": 0,
+    "r": 7.0,
+    "dmg": 9.5,
+    "angle": 44,
+    "bkb": 58,
+    "kbg": 84,
+    "fkb": 0,
+    "hitlag": 1.4,
+    "sdi": 1,
+    "shieldDmg": 0,
+    "group": 0,
+    "rehit": 0,
+    "type": "slash"
+   }
+  }
+ },
+ "moves": {
+  "jab1": {
+   "kind": "ground",
+   "total": 20,
+   "next": "jab2",
+   "window": [
+    6,
+    19
+   ],
+   "events": [
+    {
+     "f": 1,
+     "t": "sfx",
+     "id": "kurenai/draw"
+    },
+    {
+     "f": 3,
+     "t": "sfx",
+     "id": "kurenai/cut1"
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 4,
+     "end": 5,
+     "x": 14.8,
+     "y": 11.4,
+     "r": 3.2,
+     "dmg": 2.6,
+     "angle": 361,
+     "bkb": 14,
+     "kbg": 16,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 1,
+     "start": 4,
+     "end": 5,
+     "x": 7.4,
+     "y": 11.4,
+     "r": 3.6,
+     "dmg": 2.2,
+     "angle": 361,
+     "bkb": 14,
+     "kbg": 16,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    }
+   ],
+   "anim": "jab1"
+  },
+  "jab2": {
+   "kind": "ground",
+   "total": 22,
+   "next": "jab3",
+   "nextHold": "jab3",
+   "window": [
+    8,
+    21
+   ],
+   "events": [
+    {
+     "f": 4,
+     "t": "sfx",
+     "id": "kurenai/cut2"
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 5,
+     "end": 6,
+     "x": 14.0,
+     "y": 12.6,
+     "r": 3.6,
+     "dmg": 2.6,
+     "angle": 361,
+     "bkb": 14,
+     "kbg": 16,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 1,
+     "start": 5,
+     "end": 6,
+     "x": 7.4,
+     "y": 11.0,
+     "r": 3.6,
+     "dmg": 2.2,
+     "angle": 361,
+     "bkb": 14,
+     "kbg": 16,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    }
+   ],
+   "anim": "jab2"
+  },
+  "jab3": {
+   "kind": "ground",
+   "total": 46,
+   "events": [
+    {
+     "f": 5,
+     "t": "sfx",
+     "id": "kurenai/tails"
+    },
+    {
+     "f": 15,
+     "t": "sfx",
+     "id": "kurenai/cut3"
+    },
+    {
+     "f": 38,
+     "t": "sfx",
+     "id": "kurenai/click"
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 7,
+     "end": 9,
+     "x": 9.4,
+     "y": 10.4,
+     "r": 5.2,
+     "dmg": 2.0,
+     "angle": 361,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 16,
+     "hitlag": 0.5,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    },
+    {
+     "id": 1,
+     "start": 7,
+     "end": 9,
+     "x": 3.4,
+     "y": 10.0,
+     "r": 4.6,
+     "dmg": 2.0,
+     "angle": 361,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 20,
+     "hitlag": 0.5,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    },
+    {
+     "id": 2,
+     "start": 16,
+     "end": 18,
+     "x": 16.4,
+     "y": 10.4,
+     "r": 4.0,
+     "dmg": 6.2,
+     "angle": 42,
+     "bkb": 56,
+     "kbg": 74,
+     "fkb": 0,
+     "hitlag": 1.3,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 1,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 3,
+     "start": 16,
+     "end": 18,
+     "x": 8.6,
+     "y": 10.6,
+     "r": 4.4,
+     "dmg": 5.2,
+     "angle": 42,
+     "bkb": 54,
+     "kbg": 72,
+     "fkb": 0,
+     "hitlag": 1.2,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 1,
+     "rehit": 0,
+     "type": "slash"
+    }
+   ],
+   "anim": "jab3"
+  },
+  "dashAttack": {
+   "kind": "ground",
+   "total": 44,
+   "slide": true,
+   "traction": 0.13,
+   "events": [
+    {
+     "f": 8,
+     "t": "vel",
+     "x": 3.3
+    },
+    {
+     "f": 6,
+     "t": "sfx",
+     "id": "kurenai/draw"
+    },
+    {
+     "f": 9,
+     "t": "sfx",
+     "id": "kurenai/dashCut"
+    },
+    {
+     "f": 8,
+     "t": "fx",
+     "id": "kurDash",
+     "x": -4,
+     "y": 1,
+     "v": 1.0
+    },
+    {
+     "f": 17,
+     "t": "velMul",
+     "x": 0.45
+    },
+    {
+     "f": 37,
+     "t": "sfx",
+     "id": "kurenai/click"
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 10,
+     "end": 13,
+     "x": 13.4,
+     "y": 7.6,
+     "r": 4.0,
+     "dmg": 10,
+     "angle": 58,
+     "bkb": 62,
+     "kbg": 62,
+     "fkb": 0,
+     "hitlag": 1.3,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 1,
+     "start": 10,
+     "end": 15,
+     "x": 5.4,
+     "y": 7.6,
+     "r": 4.8,
+     "dmg": 9,
+     "angle": 62,
+     "bkb": 60,
+     "kbg": 60,
+     "fkb": 0,
+     "hitlag": 1.2,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 2,
+     "start": 14,
+     "end": 16,
+     "x": -7.6,
+     "y": 7.8,
+     "r": 4.4,
+     "dmg": 7,
+     "angle": 72,
+     "bkb": 52,
+     "kbg": 52,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    }
+   ],
+   "anim": "dashAttack"
+  },
+  "ftilt": {
+   "kind": "ground",
+   "total": 34,
+   "events": [
+    {
+     "f": 3,
+     "t": "sfx",
+     "id": "kurenai/draw"
+    },
+    {
+     "f": 8,
+     "t": "sfx",
+     "id": "kurenai/cutLong"
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 9,
+     "end": 11,
+     "x": 19.0,
+     "y": 10.4,
+     "r": 3.4,
+     "dmg": 11,
+     "angle": 361,
+     "bkb": 34,
+     "kbg": 86,
+     "fkb": 0,
+     "hitlag": 1.3,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 1,
+     "start": 9,
+     "end": 11,
+     "x": 10.8,
+     "y": 10.4,
+     "r": 3.6,
+     "dmg": 8.5,
+     "angle": 361,
+     "bkb": 30,
+     "kbg": 80,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    }
+   ],
+   "anim": "ftilt"
+  },
+  "utilt": {
+   "kind": "ground",
+   "total": 32,
+   "events": [
+    {
+     "f": 2,
+     "t": "sfx",
+     "id": "kurenai/draw"
+    },
+    {
+     "f": 5,
+     "t": "sfx",
+     "id": "kurenai/cutUp"
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 6,
+     "end": 7,
+     "x": 12.4,
+     "y": 4.6,
+     "r": 3.8,
+     "dmg": 6.5,
+     "angle": 86,
+     "bkb": 46,
+     "kbg": 62,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 1,
+     "start": 7,
+     "end": 8,
+     "x": 14.2,
+     "y": 13.0,
+     "r": 4.2,
+     "dmg": 7.5,
+     "angle": 88,
+     "bkb": 46,
+     "kbg": 66,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 2,
+     "start": 8,
+     "end": 11,
+     "x": 6.0,
+     "y": 24.6,
+     "r": 5.0,
+     "dmg": 8,
+     "angle": 90,
+     "bkb": 46,
+     "kbg": 68,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    }
+   ],
+   "anim": "utilt"
+  },
+  "dtilt": {
+   "kind": "ground",
+   "total": 26,
+   "crouch": true,
+   "events": [
+    {
+     "f": 5,
+     "t": "sfx",
+     "id": "kurenai/cutLow"
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 7,
+     "end": 9,
+     "x": 16.4,
+     "y": 2.0,
+     "r": 3.2,
+     "dmg": 6.5,
+     "angle": 78,
+     "bkb": 44,
+     "kbg": 32,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 1,
+     "start": 7,
+     "end": 9,
+     "x": 8.6,
+     "y": 2.4,
+     "r": 3.4,
+     "dmg": 5.5,
+     "angle": 82,
+     "bkb": 42,
+     "kbg": 28,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    }
+   ],
+   "anim": "dtilt"
+  },
+  "fsmash": {
+   "kind": "ground",
+   "total": 60,
+   "charge": {
+    "frame": 10,
+    "max": 60,
+    "dmg": 0.4
+   },
+   "events": [
+    {
+     "f": 3,
+     "t": "sfx",
+     "id": "kurenai/drawSlow"
+    },
+    {
+     "f": 20,
+     "t": "sfx",
+     "id": "kurenai/cutBig"
+    },
+    {
+     "f": 21,
+     "t": "fx",
+     "id": "kurCrescent",
+     "x": 15,
+     "y": 11,
+     "v": 1.0
+    },
+    {
+     "f": 52,
+     "t": "sfx",
+     "id": "kurenai/click"
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 21,
+     "end": 24,
+     "x": 21.0,
+     "y": 11.0,
+     "r": 6.6,
+     "dmg": 17,
+     "angle": 361,
+     "bkb": 34,
+     "kbg": 97,
+     "fkb": 0,
+     "hitlag": 1.7,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 1,
+     "start": 21,
+     "end": 24,
+     "x": 10.4,
+     "y": 10.8,
+     "r": 5.2,
+     "dmg": 14.5,
+     "angle": 361,
+     "bkb": 32,
+     "kbg": 92,
+     "fkb": 0,
+     "hitlag": 1.4,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    }
+   ],
+   "anim": "fsmash"
+  },
+  "usmash": {
+   "kind": "ground",
+   "total": 54,
+   "charge": {
+    "frame": 7,
+    "max": 60
+   },
+   "events": [
+    {
+     "f": 3,
+     "t": "sfx",
+     "id": "kurenai/draw"
+    },
+    {
+     "f": 11,
+     "t": "sfx",
+     "id": "kurenai/thrust"
+    },
+    {
+     "f": 12,
+     "t": "fx",
+     "id": "kurTailsUp",
+     "x": 0,
+     "y": 0.4,
+     "v": 1.0
+    },
+    {
+     "f": 14,
+     "t": "sfx",
+     "id": "kurenai/erupt"
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 12,
+     "end": 14,
+     "x": 2.0,
+     "y": 15.0,
+     "r": 6.0,
+     "dmg": 3,
+     "angle": 90,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 38,
+     "hitlag": 0.6,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 1,
+     "start": 12,
+     "end": 14,
+     "x": 1.0,
+     "y": 27.0,
+     "r": 4.8,
+     "dmg": 5,
+     "angle": 90,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 30,
+     "hitlag": 0.7,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 2,
+     "start": 17,
+     "end": 19,
+     "x": -8.0,
+     "y": 17.0,
+     "r": 6.2,
+     "dmg": 1.4,
+     "angle": 90,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 13,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 1,
+     "rehit": 0,
+     "type": "explosion"
+    },
+    {
+     "id": 3,
+     "start": 17,
+     "end": 19,
+     "x": 8.0,
+     "y": 17.0,
+     "r": 6.2,
+     "dmg": 1.4,
+     "angle": 90,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 13,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 1,
+     "rehit": 0,
+     "type": "explosion"
+    },
+    {
+     "id": 4,
+     "start": 17,
+     "end": 19,
+     "x": 0.0,
+     "y": 26.0,
+     "r": 6.2,
+     "dmg": 1.4,
+     "angle": 90,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 13,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 1,
+     "rehit": 0,
+     "type": "explosion"
+    },
+    {
+     "id": 5,
+     "start": 20,
+     "end": 22,
+     "x": -8.0,
+     "y": 17.0,
+     "r": 6.2,
+     "dmg": 1.4,
+     "angle": 90,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 13,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 2,
+     "rehit": 0,
+     "type": "explosion"
+    },
+    {
+     "id": 6,
+     "start": 20,
+     "end": 22,
+     "x": 8.0,
+     "y": 17.0,
+     "r": 6.2,
+     "dmg": 1.4,
+     "angle": 90,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 13,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 2,
+     "rehit": 0,
+     "type": "explosion"
+    },
+    {
+     "id": 7,
+     "start": 20,
+     "end": 22,
+     "x": 0.0,
+     "y": 26.0,
+     "r": 6.2,
+     "dmg": 1.4,
+     "angle": 90,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 13,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 2,
+     "rehit": 0,
+     "type": "explosion"
+    },
+    {
+     "id": 8,
+     "start": 23,
+     "end": 25,
+     "x": -8.0,
+     "y": 17.0,
+     "r": 6.2,
+     "dmg": 1.4,
+     "angle": 90,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 13,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 3,
+     "rehit": 0,
+     "type": "explosion"
+    },
+    {
+     "id": 9,
+     "start": 23,
+     "end": 25,
+     "x": 8.0,
+     "y": 17.0,
+     "r": 6.2,
+     "dmg": 1.4,
+     "angle": 90,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 13,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 3,
+     "rehit": 0,
+     "type": "explosion"
+    },
+    {
+     "id": 10,
+     "start": 23,
+     "end": 25,
+     "x": 0.0,
+     "y": 26.0,
+     "r": 6.2,
+     "dmg": 1.4,
+     "angle": 90,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 13,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 3,
+     "rehit": 0,
+     "type": "explosion"
+    },
+    {
+     "id": 20,
+     "start": 27,
+     "end": 30,
+     "x": 0,
+     "y": 25.0,
+     "r": 11.0,
+     "dmg": 8.5,
+     "angle": 90,
+     "bkb": 42,
+     "kbg": 102,
+     "fkb": 0,
+     "hitlag": 1.5,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 8,
+     "rehit": 0,
+     "type": "explosion"
+    }
+   ],
+   "anim": "usmash"
+  },
+  "dsmash": {
+   "kind": "ground",
+   "total": 52,
+   "charge": {
+    "frame": 6,
+    "max": 60
+   },
+   "events": [
+    {
+     "f": 3,
+     "t": "sfx",
+     "id": "kurenai/draw"
+    },
+    {
+     "f": 9,
+     "t": "sfx",
+     "id": "kurenai/cut3"
+    },
+    {
+     "f": 10,
+     "t": "fx",
+     "id": "kurCrescentLow",
+     "x": 11,
+     "y": 5.4,
+     "v": 0.8
+    },
+    {
+     "f": 17,
+     "t": "sfx",
+     "id": "kurenai/cut3"
+    },
+    {
+     "f": 18,
+     "t": "fx",
+     "id": "kurCrescentLow",
+     "x": -11,
+     "y": 5.4,
+     "v": 0.8
+    },
+    {
+     "f": 45,
+     "t": "sfx",
+     "id": "kurenai/click"
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 10,
+     "end": 12,
+     "x": 15.6,
+     "y": 5.4,
+     "r": 5.2,
+     "dmg": 13.5,
+     "angle": 32,
+     "bkb": 38,
+     "kbg": 90,
+     "fkb": 0,
+     "hitlag": 1.4,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 1,
+     "start": 10,
+     "end": 12,
+     "x": 7.6,
+     "y": 5.6,
+     "r": 4.4,
+     "dmg": 12,
+     "angle": 34,
+     "bkb": 36,
+     "kbg": 88,
+     "fkb": 0,
+     "hitlag": 1.3,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 2,
+     "start": 18,
+     "end": 20,
+     "x": -15.6,
+     "y": 5.4,
+     "r": 5.2,
+     "dmg": 14.5,
+     "angle": 148,
+     "bkb": 38,
+     "kbg": 92,
+     "fkb": 0,
+     "hitlag": 1.4,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 1,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 3,
+     "start": 18,
+     "end": 20,
+     "x": -7.6,
+     "y": 5.6,
+     "r": 4.4,
+     "dmg": 13,
+     "angle": 146,
+     "bkb": 36,
+     "kbg": 90,
+     "fkb": 0,
+     "hitlag": 1.3,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 1,
+     "rehit": 0,
+     "type": "slash"
+    }
+   ],
+   "anim": "dsmash"
+  },
+  "nair": {
+   "kind": "air",
+   "total": 44,
+   "landingLag": 9,
+   "autoCancel": [
+    1,
+    36
+   ],
+   "events": [
+    {
+     "f": 2,
+     "t": "sfx",
+     "id": "kurenai/draw"
+    },
+    {
+     "f": 5,
+     "t": "sfx",
+     "id": "kurenai/spin"
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 6,
+     "end": 9,
+     "x": 11.0,
+     "y": 9.8,
+     "r": 5.6,
+     "dmg": 8.5,
+     "angle": 361,
+     "bkb": 36,
+     "kbg": 82,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 1,
+     "start": 6,
+     "end": 9,
+     "x": -11.0,
+     "y": 9.8,
+     "r": 5.6,
+     "dmg": 8.5,
+     "angle": 361,
+     "bkb": 36,
+     "kbg": 82,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 2,
+     "start": 6,
+     "end": 9,
+     "x": 0,
+     "y": 9.6,
+     "r": 6.6,
+     "dmg": 8,
+     "angle": 361,
+     "bkb": 34,
+     "kbg": 80,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 3,
+     "start": 10,
+     "end": 24,
+     "x": 9.6,
+     "y": 9.8,
+     "r": 5.4,
+     "dmg": 5.5,
+     "angle": 361,
+     "bkb": 30,
+     "kbg": 66,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 4,
+     "start": 10,
+     "end": 24,
+     "x": -9.6,
+     "y": 9.8,
+     "r": 5.4,
+     "dmg": 5.5,
+     "angle": 361,
+     "bkb": 30,
+     "kbg": 66,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    }
+   ],
+   "anim": "nair"
+  },
+  "fair": {
+   "kind": "air",
+   "total": 41,
+   "landingLag": 13,
+   "autoCancel": [
+    1,
+    35
+   ],
+   "events": [
+    {
+     "f": 4,
+     "t": "sfx",
+     "id": "kurenai/draw"
+    },
+    {
+     "f": 10,
+     "t": "sfx",
+     "id": "kurenai/cutDown"
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 11,
+     "end": 12,
+     "x": 10.6,
+     "y": 20.0,
+     "r": 4.4,
+     "dmg": 10,
+     "angle": 361,
+     "bkb": 34,
+     "kbg": 88,
+     "fkb": 0,
+     "hitlag": 1.2,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 1,
+     "start": 12,
+     "end": 13,
+     "x": 17.4,
+     "y": 12.0,
+     "r": 4.0,
+     "dmg": 12,
+     "angle": 361,
+     "bkb": 36,
+     "kbg": 92,
+     "fkb": 0,
+     "hitlag": 1.4,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 2,
+     "start": 12,
+     "end": 13,
+     "x": 9.4,
+     "y": 12.0,
+     "r": 4.0,
+     "dmg": 10,
+     "angle": 361,
+     "bkb": 32,
+     "kbg": 88,
+     "fkb": 0,
+     "hitlag": 1.2,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 3,
+     "start": 14,
+     "end": 15,
+     "x": 12.6,
+     "y": 2.6,
+     "r": 4.2,
+     "dmg": 9.5,
+     "angle": 330,
+     "bkb": 28,
+     "kbg": 80,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    }
+   ],
+   "anim": "fair"
+  },
+  "bair": {
+   "kind": "air",
+   "total": 37,
+   "landingLag": 11,
+   "autoCancel": [
+    1,
+    30
+   ],
+   "events": [
+    {
+     "f": 6,
+     "t": "sfx",
+     "id": "kurenai/tails"
+    },
+    {
+     "f": 9,
+     "t": "fx",
+     "id": "kurTailBurst",
+     "x": -14,
+     "y": 10,
+     "v": 0.9
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 9,
+     "end": 11,
+     "x": -14.0,
+     "y": 10.0,
+     "r": 5.4,
+     "dmg": 12.5,
+     "angle": 142,
+     "bkb": 34,
+     "kbg": 96,
+     "fkb": 0,
+     "hitlag": 1.3,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    },
+    {
+     "id": 1,
+     "start": 9,
+     "end": 11,
+     "x": -6.6,
+     "y": 9.8,
+     "r": 4.6,
+     "dmg": 11,
+     "angle": 142,
+     "bkb": 32,
+     "kbg": 92,
+     "fkb": 0,
+     "hitlag": 1.2,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    },
+    {
+     "id": 2,
+     "start": 12,
+     "end": 16,
+     "x": -14.6,
+     "y": 10.4,
+     "r": 4.8,
+     "dmg": 7,
+     "angle": 142,
+     "bkb": 28,
+     "kbg": 64,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "explosion"
+    }
+   ],
+   "anim": "bair"
+  },
+  "uair": {
+   "kind": "air",
+   "total": 35,
+   "landingLag": 9,
+   "autoCancel": [
+    1,
+    28
+   ],
+   "events": [
+    {
+     "f": 2,
+     "t": "sfx",
+     "id": "kurenai/draw"
+    },
+    {
+     "f": 6,
+     "t": "sfx",
+     "id": "kurenai/cutUp"
+    },
+    {
+     "f": 8,
+     "t": "fx",
+     "id": "kurCrescentUp",
+     "x": 1,
+     "y": 23,
+     "v": 0.7
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 7,
+     "end": 8,
+     "x": 11.6,
+     "y": 17.0,
+     "r": 4.4,
+     "dmg": 9,
+     "angle": 76,
+     "bkb": 34,
+     "kbg": 80,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 1,
+     "start": 8,
+     "end": 10,
+     "x": 5.0,
+     "y": 26.6,
+     "r": 5.0,
+     "dmg": 10.5,
+     "angle": 86,
+     "bkb": 36,
+     "kbg": 86,
+     "fkb": 0,
+     "hitlag": 1.2,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 2,
+     "start": 10,
+     "end": 12,
+     "x": -8.6,
+     "y": 21.6,
+     "r": 4.6,
+     "dmg": 9,
+     "angle": 96,
+     "bkb": 34,
+     "kbg": 80,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    }
+   ],
+   "anim": "uair"
+  },
+  "dair": {
+   "kind": "air",
+   "total": 50,
+   "landingLag": 19,
+   "autoCancel": [
+    1,
+    44
+   ],
+   "events": [
+    {
+     "f": 2,
+     "t": "velMul",
+     "x": 0.7,
+     "y": 0.4
+    },
+    {
+     "f": 2,
+     "t": "gravity",
+     "v": 0.4
+    },
+    {
+     "f": 4,
+     "t": "sfx",
+     "id": "kurenai/draw"
+    },
+    {
+     "f": 13,
+     "t": "gravity",
+     "v": 1
+    },
+    {
+     "f": 13,
+     "t": "vel",
+     "y": -1.5
+    },
+    {
+     "f": 13,
+     "t": "sfx",
+     "id": "kurenai/thrust"
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 14,
+     "end": 16,
+     "x": 0.6,
+     "y": -6.4,
+     "r": 4.2,
+     "dmg": 14,
+     "angle": 270,
+     "bkb": 26,
+     "kbg": 86,
+     "fkb": 0,
+     "hitlag": 1.7,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 1,
+     "start": 14,
+     "end": 16,
+     "x": 0.6,
+     "y": 1.6,
+     "r": 4.4,
+     "dmg": 12,
+     "angle": 280,
+     "bkb": 26,
+     "kbg": 80,
+     "fkb": 0,
+     "hitlag": 1.4,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 2,
+     "start": 17,
+     "end": 26,
+     "x": 0.6,
+     "y": -5.4,
+     "r": 4.0,
+     "dmg": 10,
+     "angle": 290,
+     "bkb": 26,
+     "kbg": 74,
+     "fkb": 0,
+     "hitlag": 1.2,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    }
+   ],
+   "anim": "dair"
+  },
+  "grab": {
+   "kind": "grab",
+   "total": 35,
+   "events": [
+    {
+     "f": 5,
+     "t": "sfx",
+     "id": "kurenai/reach"
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 7,
+     "end": 9,
+     "x": 9.6,
+     "y": 10.8,
+     "r": 3.8,
+     "dmg": 0,
+     "angle": 0,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "grab"
+    },
+    {
+     "id": 1,
+     "start": 7,
+     "end": 9,
+     "x": 4.6,
+     "y": 10.4,
+     "r": 3.8,
+     "dmg": 0,
+     "angle": 0,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "grab"
+    }
+   ],
+   "anim": "grab"
+  },
+  "dashGrab": {
+   "kind": "grab",
+   "total": 43,
+   "slide": true,
+   "events": [
+    {
+     "f": 8,
+     "t": "sfx",
+     "id": "kurenai/reach"
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 10,
+     "end": 13,
+     "x": 11.4,
+     "y": 10.4,
+     "r": 4.0,
+     "dmg": 0,
+     "angle": 0,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "grab"
+    },
+    {
+     "id": 1,
+     "start": 10,
+     "end": 13,
+     "x": 5.6,
+     "y": 10.2,
+     "r": 4.0,
+     "dmg": 0,
+     "angle": 0,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "grab"
+    }
+   ],
+   "anim": "dashGrab"
+  },
+  "pivotGrab": {
+   "kind": "grab",
+   "total": 38,
+   "events": [
+    {
+     "f": 7,
+     "t": "sfx",
+     "id": "kurenai/reach"
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 9,
+     "end": 11,
+     "x": 11.2,
+     "y": 10.6,
+     "r": 4.2,
+     "dmg": 0,
+     "angle": 0,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "grab"
+    },
+    {
+     "id": 1,
+     "start": 9,
+     "end": 11,
+     "x": 5.4,
+     "y": 10.4,
+     "r": 4.0,
+     "dmg": 0,
+     "angle": 0,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "grab"
+    }
+   ],
+   "anim": "pivotGrab"
+  },
+  "pummel": {
+   "kind": "pummel",
+   "total": 15,
+   "pummel": {
+    "frame": 5,
+    "dmg": 1.3
+   },
+   "hitboxes": [],
+   "anim": "pummel"
+  },
+  "fthrow": {
+   "kind": "throw",
+   "total": 46,
+   "hold": [
+    {
+     "f": 1,
+     "x": 8.6,
+     "y": 10.6,
+     "vh": -0.5
+    },
+    {
+     "f": 6,
+     "x": 8.0,
+     "y": 10.6,
+     "vh": -0.5
+    },
+    {
+     "f": 10,
+     "x": 13.0,
+     "y": 11.4,
+     "vh": -0.5
+    },
+    {
+     "f": 20,
+     "x": 14.6,
+     "y": 11.0,
+     "vh": -0.5
+    }
+   ],
+   "throw": {
+    "frame": 20,
+    "dmg": 9,
+    "angle": 40,
+    "bkb": 62,
+    "kbg": 66,
+    "releaseX": 14.6,
+    "releaseY": 11.0
+   },
+   "animAt": 19,
+   "events": [
+    {
+     "f": 6,
+     "t": "sfx",
+     "id": "kurenai/shove"
+    },
+    {
+     "f": 12,
+     "t": "sfx",
+     "id": "kurenai/draw"
+    },
+    {
+     "f": 18,
+     "t": "sfx",
+     "id": "kurenai/cutLong"
+    },
+    {
+     "f": 40,
+     "t": "sfx",
+     "id": "kurenai/click"
+    }
+   ],
+   "hitboxes": [],
+   "anim": "fthrow"
+  },
+  "bthrow": {
+   "kind": "throw",
+   "total": 48,
+   "hold": [
+    {
+     "f": 1,
+     "x": 8.6,
+     "y": 10.6,
+     "vh": -0.5
+    },
+    {
+     "f": 8,
+     "x": 9.0,
+     "y": 12.0,
+     "vh": -0.5
+    },
+    {
+     "f": 13,
+     "x": 7.0,
+     "y": 16.0,
+     "vh": -0.5
+    },
+    {
+     "f": 18,
+     "x": 0.0,
+     "y": 22.0,
+     "vh": -0.5
+    },
+    {
+     "f": 24,
+     "x": -13.0,
+     "y": 12.0,
+     "vh": -0.5
+    }
+   ],
+   "throw": {
+    "frame": 24,
+    "dmg": 10,
+    "angle": 138,
+    "bkb": 62,
+    "kbg": 72,
+    "releaseX": -13.0,
+    "releaseY": 12.0
+   },
+   "animAt": 24,
+   "events": [
+    {
+     "f": 5,
+     "t": "sfx",
+     "id": "kurenai/wrap"
+    },
+    {
+     "f": 17,
+     "t": "sfx",
+     "id": "kurenai/tails"
+    },
+    {
+     "f": 24,
+     "t": "fx",
+     "id": "kurTailBurst",
+     "x": -13,
+     "y": 11,
+     "v": 0.8
+    }
+   ],
+   "hitboxes": [],
+   "anim": "bthrow"
+  },
+  "uthrow": {
+   "kind": "throw",
+   "total": 50,
+   "hold": [
+    {
+     "f": 1,
+     "x": 8.6,
+     "y": 10.6,
+     "vh": -0.5
+    },
+    {
+     "f": 7,
+     "x": 7.6,
+     "y": 9.0,
+     "vh": -0.5
+    },
+    {
+     "f": 13,
+     "x": 5.6,
+     "y": 22.0,
+     "vh": -0.5
+    },
+    {
+     "f": 20,
+     "x": 4.6,
+     "y": 27.0,
+     "vh": -0.5
+    },
+    {
+     "f": 26,
+     "x": 5.0,
+     "y": 25.0,
+     "vh": -0.5
+    }
+   ],
+   "throw": {
+    "frame": 26,
+    "dmg": 8.5,
+    "angle": 88,
+    "bkb": 70,
+    "kbg": 66,
+    "releaseX": 5.0,
+    "releaseY": 25.0
+   },
+   "animAt": 25,
+   "events": [
+    {
+     "f": 8,
+     "t": "sfx",
+     "id": "kurenai/tails"
+    },
+    {
+     "f": 17,
+     "t": "sfx",
+     "id": "kurenai/draw"
+    },
+    {
+     "f": 24,
+     "t": "sfx",
+     "id": "kurenai/cutUp"
+    },
+    {
+     "f": 26,
+     "t": "fx",
+     "id": "kurCrescentUp",
+     "x": 3,
+     "y": 23,
+     "v": 0.7
+    }
+   ],
+   "hitboxes": [],
+   "anim": "uthrow"
+  },
+  "dthrow": {
+   "kind": "throw",
+   "total": 46,
+   "hold": [
+    {
+     "f": 1,
+     "x": 8.6,
+     "y": 10.6,
+     "vh": -0.5
+    },
+    {
+     "f": 7,
+     "x": 7.0,
+     "y": 13.0,
+     "vh": -0.5
+    },
+    {
+     "f": 13,
+     "x": 6.0,
+     "y": 24.0,
+     "vh": -0.5
+    },
+    {
+     "f": 18,
+     "x": 9.0,
+     "y": 18.0,
+     "vh": 0
+    },
+    {
+     "f": 21,
+     "x": 11.0,
+     "y": 2.0,
+     "vh": 0
+    },
+    {
+     "f": 23,
+     "x": 11.0,
+     "y": 3.0,
+     "vh": 0
+    }
+   ],
+   "throw": {
+    "frame": 23,
+    "dmg": 7.5,
+    "angle": 74,
+    "bkb": 58,
+    "kbg": 34,
+    "releaseX": 11.0,
+    "releaseY": 3.0
+   },
+   "victimPose": "lieFaceDown",
+   "animAt": 21,
+   "events": [
+    {
+     "f": 5,
+     "t": "sfx",
+     "id": "kurenai/wrap"
+    },
+    {
+     "f": 18,
+     "t": "sfx",
+     "id": "kurenai/tails"
+    },
+    {
+     "f": 21,
+     "t": "sfx",
+     "id": "kurenai/slam"
+    },
+    {
+     "f": 21,
+     "t": "fx",
+     "id": "kurSlam",
+     "x": 11,
+     "y": 0.4,
+     "v": 1.0
+    }
+   ],
+   "hitboxes": [],
+   "anim": "dthrow"
+  },
+  "getupAttack": {
+   "kind": "ground",
+   "total": 42,
+   "intangible": [
+    1,
+    20
+   ],
+   "events": [
+    {
+     "f": 11,
+     "t": "sfx",
+     "id": "kurenai/tails"
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 13,
+     "end": 18,
+     "x": 9.6,
+     "y": 4.4,
+     "r": 5.6,
+     "dmg": 6.5,
+     "angle": 361,
+     "bkb": 52,
+     "kbg": 46,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    },
+    {
+     "id": 1,
+     "start": 13,
+     "end": 18,
+     "x": -9.6,
+     "y": 4.4,
+     "r": 5.6,
+     "dmg": 6.5,
+     "angle": 361,
+     "bkb": 52,
+     "kbg": 46,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "hit"
+    }
+   ],
+   "anim": "getupAttack"
+  },
+  "getupAttackDown": {
+   "kind": "ground",
+   "total": 42,
+   "intangible": [
+    1,
+    21
+   ],
+   "events": [
+    {
+     "f": 8,
+     "t": "sfx",
+     "id": "kurenai/draw"
+    },
+    {
+     "f": 13,
+     "t": "sfx",
+     "id": "kurenai/cutLow"
+    },
+    {
+     "f": 17,
+     "t": "sfx",
+     "id": "kurenai/cutLow"
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 14,
+     "end": 16,
+     "x": 12.4,
+     "y": 3.2,
+     "r": 4.8,
+     "dmg": 6.5,
+     "angle": 361,
+     "bkb": 52,
+     "kbg": 46,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 1,
+     "start": 18,
+     "end": 20,
+     "x": -12.4,
+     "y": 3.2,
+     "r": 4.8,
+     "dmg": 6.5,
+     "angle": 361,
+     "bkb": 52,
+     "kbg": 46,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    }
+   ],
+   "anim": "getupAttackDown"
+  },
+  "getupAttackTrip": {
+   "kind": "ground",
+   "total": 38,
+   "intangible": [
+    1,
+    18
+   ],
+   "events": [
+    {
+     "f": 12,
+     "t": "sfx",
+     "id": "kurenai/spin"
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 13,
+     "end": 17,
+     "x": 11.0,
+     "y": 2.8,
+     "r": 4.8,
+     "dmg": 5.5,
+     "angle": 361,
+     "bkb": 50,
+     "kbg": 42,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 1,
+     "start": 13,
+     "end": 17,
+     "x": -11.0,
+     "y": 2.8,
+     "r": 4.8,
+     "dmg": 5.5,
+     "angle": 361,
+     "bkb": 50,
+     "kbg": 42,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    }
+   ],
+   "anim": "getupAttackTrip"
+  },
+  "ledgeAttack": {
+   "kind": "ground",
+   "total": 50,
+   "intangible": [
+    1,
+    23
+   ],
+   "events": [
+    {
+     "f": 13,
+     "t": "sfx",
+     "id": "kurenai/draw"
+    },
+    {
+     "f": 19,
+     "t": "sfx",
+     "id": "kurenai/cutLow"
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 20,
+     "end": 23,
+     "x": 16.6,
+     "y": 4.4,
+     "r": 4.2,
+     "dmg": 9,
+     "angle": 45,
+     "bkb": 88,
+     "kbg": 22,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 1,
+     "start": 20,
+     "end": 23,
+     "x": 8.6,
+     "y": 4.4,
+     "r": 4.6,
+     "dmg": 8.5,
+     "angle": 45,
+     "bkb": 88,
+     "kbg": 22,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    }
+   ],
+   "anim": "ledgeAttack"
+  },
+  "nspecial": {
+   "kind": "special",
+   "total": 46,
+   "charge": {
+    "frame": 12,
+    "max": 60
+   },
+   "airDrift": 0.4,
+   "landingLag": 10,
+   "landKeep": true,
+   "animAt": 18,
+   "events": [
+    {
+     "f": 1,
+     "t": "fallCap",
+     "v": 0.7
+    },
+    {
+     "f": 2,
+     "t": "sfx",
+     "id": "kurenai/draw"
+    },
+    {
+     "f": 10,
+     "t": "sfx",
+     "id": "kurenai/gather"
+    },
+    {
+     "f": 18,
+     "t": "proj",
+     "id": "spiritCrescent",
+     "x": 11.0,
+     "y": 11.0
+    },
+    {
+     "f": 17,
+     "t": "sfx",
+     "id": "kurenai/release"
+    },
+    {
+     "f": 18,
+     "t": "fx",
+     "id": "kurRelease",
+     "x": 11,
+     "y": 11,
+     "v": 1.0
+    }
+   ],
+   "hitboxes": [],
+   "anim": "nspecial"
+  },
+  "sspecial": {
+   "kind": "special",
+   "total": 40,
+   "airDrift": 0.2,
+   "landingLag": 12,
+   "oncePerAir": true,
+   "landKeep": true,
+   "intangible": [
+    5,
+    12
+   ],
+   "animAt": 7,
+   "events": [
+    {
+     "f": 1,
+     "t": "vel",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "f": 1,
+     "t": "gravity",
+     "v": 0.1
+    },
+    {
+     "f": 2,
+     "t": "sfx",
+     "id": "kurenai/phantom"
+    },
+    {
+     "f": 6,
+     "t": "phantom"
+    },
+    {
+     "f": 6,
+     "t": "vel",
+     "x": 5.2,
+     "y": 0
+    },
+    {
+     "f": 6,
+     "t": "gravity",
+     "v": 0
+    },
+    {
+     "f": 13,
+     "t": "velMul",
+     "x": 0.22
+    },
+    {
+     "f": 15,
+     "t": "gravity",
+     "v": 0.7
+    },
+    {
+     "f": 26,
+     "t": "gravity",
+     "v": 1
+    }
+   ],
+   "hitboxes": [],
+   "anim": "sspecial"
+  },
+  "phantomCut": {
+   "kind": "special",
+   "total": 40,
+   "airDrift": 0.2,
+   "landingLag": 16,
+   "helpless": true,
+   "landKeep": true,
+   "animAt": 6,
+   "events": [
+    {
+     "f": 3,
+     "t": "sfx",
+     "id": "kurenai/dashCut"
+    },
+    {
+     "f": 4,
+     "t": "phantom"
+    },
+    {
+     "f": 5,
+     "t": "phantomDash"
+    },
+    {
+     "f": 13,
+     "t": "velMul",
+     "x": 0.25,
+     "y": 0.25
+    },
+    {
+     "f": 14,
+     "t": "gravity",
+     "v": 0.8
+    },
+    {
+     "f": 22,
+     "t": "gravity",
+     "v": 1
+    },
+    {
+     "f": 34,
+     "t": "sfx",
+     "id": "kurenai/click"
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 6,
+     "end": 12,
+     "x": 9.6,
+     "y": 9.4,
+     "r": 5.0,
+     "dmg": 9.5,
+     "angle": 48,
+     "bkb": 48,
+     "kbg": 74,
+     "fkb": 0,
+     "hitlag": 1.3,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 1,
+     "start": 6,
+     "end": 12,
+     "x": 2.0,
+     "y": 9.4,
+     "r": 5.0,
+     "dmg": 8.5,
+     "angle": 52,
+     "bkb": 46,
+     "kbg": 72,
+     "fkb": 0,
+     "hitlag": 1.2,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    }
+   ],
+   "anim": "phantomCut"
+  },
+  "uspecial": {
+   "kind": "special",
+   "total": 54,
+   "airDrift": 0.8,
+   "helpless": true,
+   "landingLag": 20,
+   "ledgeGrabFrom": 12,
+   "animAt": 8,
+   "events": [
+    {
+     "f": 1,
+     "t": "velMul",
+     "x": 0.3,
+     "y": 0
+    },
+    {
+     "f": 1,
+     "t": "gravity",
+     "v": 0.05
+    },
+    {
+     "f": 2,
+     "t": "sfx",
+     "id": "kurenai/gather"
+    },
+    {
+     "f": 8,
+     "t": "fx",
+     "id": "kurSpiral",
+     "x": 0,
+     "y": 0,
+     "v": 1.0
+    },
+    {
+     "f": 8,
+     "t": "sfx",
+     "id": "kurenai/rise"
+    },
+    {
+     "f": 8,
+     "t": "vel",
+     "x": 0.5,
+     "y": 3.95
+    },
+    {
+     "f": 8,
+     "t": "gravity",
+     "v": 1
+    },
+    {
+     "f": 24,
+     "t": "sfx",
+     "id": "kurenai/cutUp"
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 8,
+     "end": 9,
+     "x": 3.0,
+     "y": 6.0,
+     "r": 7.0,
+     "dmg": 3,
+     "angle": 88,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 62,
+     "hitlag": 0.6,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "explosion"
+    },
+    {
+     "id": 1,
+     "start": 12,
+     "end": 14,
+     "x": 0,
+     "y": 9.0,
+     "r": 7.4,
+     "dmg": 1.4,
+     "angle": 90,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 32,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 1,
+     "rehit": 0,
+     "type": "explosion"
+    },
+    {
+     "id": 2,
+     "start": 16,
+     "end": 18,
+     "x": 0,
+     "y": 9.0,
+     "r": 7.4,
+     "dmg": 1.4,
+     "angle": 90,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 32,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 2,
+     "rehit": 0,
+     "type": "explosion"
+    },
+    {
+     "id": 3,
+     "start": 20,
+     "end": 22,
+     "x": 0,
+     "y": 9.0,
+     "r": 7.4,
+     "dmg": 1.4,
+     "angle": 90,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 32,
+     "hitlag": 0.35,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 3,
+     "rehit": 0,
+     "type": "explosion"
+    },
+    {
+     "id": 6,
+     "start": 25,
+     "end": 28,
+     "x": 6.0,
+     "y": 20.0,
+     "r": 6.4,
+     "dmg": 5.5,
+     "angle": 78,
+     "bkb": 54,
+     "kbg": 84,
+     "fkb": 0,
+     "hitlag": 1.2,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 6,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 7,
+     "start": 25,
+     "end": 28,
+     "x": 0,
+     "y": 10.0,
+     "r": 6.4,
+     "dmg": 5,
+     "angle": 80,
+     "bkb": 52,
+     "kbg": 80,
+     "fkb": 0,
+     "hitlag": 1.0,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 6,
+     "rehit": 0,
+     "type": "slash"
+    }
+   ],
+   "anim": "uspecial"
+  },
+  "dspecial": {
+   "kind": "special",
+   "total": 54,
+   "counter": {
+    "from": 6,
+    "to": 32,
+    "move": "foxBehind",
+    "mult": 1.3,
+    "min": 10,
+    "protect": true
+   },
+   "airDrift": 0.2,
+   "landingLag": 12,
+   "landKeep": true,
+   "animAt": 6,
+   "events": [
+    {
+     "f": 1,
+     "t": "velMul",
+     "x": 0.4,
+     "y": 0.3
+    },
+    {
+     "f": 1,
+     "t": "fallCap",
+     "v": 0.4
+    },
+    {
+     "f": 2,
+     "t": "sfx",
+     "id": "kurenai/stance"
+    },
+    {
+     "f": 6,
+     "t": "fx",
+     "id": "kurStance",
+     "x": 0,
+     "y": 9,
+     "v": 1.0
+    }
+   ],
+   "hitboxes": [],
+   "anim": "dspecial"
+  },
+  "foxBehind": {
+   "kind": "special",
+   "total": 44,
+   "useCounterDamage": true,
+   "intangible": [
+    1,
+    19
+   ],
+   "hidden": [
+    2,
+    9
+   ],
+   "airDrift": 0.3,
+   "landingLag": 12,
+   "landKeep": true,
+   "animAt": 15,
+   "events": [
+    {
+     "f": 1,
+     "t": "vel",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "f": 1,
+     "t": "gravity",
+     "v": 0
+    },
+    {
+     "f": 1,
+     "t": "phantom",
+     "v": 1
+    },
+    {
+     "f": 1,
+     "t": "sfx",
+     "id": "kurenai/dissolve"
+    },
+    {
+     "f": 9,
+     "t": "foxStep",
+     "x": 8
+    },
+    {
+     "f": 9,
+     "t": "fx",
+     "id": "kurGather",
+     "x": 0,
+     "y": 9,
+     "v": 1.0
+    },
+    {
+     "f": 14,
+     "t": "sfx",
+     "id": "kurenai/cutBig"
+    },
+    {
+     "f": 20,
+     "t": "gravity",
+     "v": 1
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 15,
+     "end": 18,
+     "x": 14.0,
+     "y": 11.0,
+     "r": 5.0,
+     "dmg": 10,
+     "angle": 45,
+     "bkb": 58,
+     "kbg": 74,
+     "fkb": 0,
+     "hitlag": 1.7,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    },
+    {
+     "id": 1,
+     "start": 15,
+     "end": 18,
+     "x": 5.6,
+     "y": 10.6,
+     "r": 5.4,
+     "dmg": 10,
+     "angle": 45,
+     "bkb": 58,
+     "kbg": 74,
+     "fkb": 0,
+     "hitlag": 1.7,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "slash"
+    }
+   ],
+   "anim": "foxBehind"
+  },
+  "super1": {
+   "kind": "special",
+   "total": 30,
+   "intangible": [
+    1,
+    14
+   ],
+   "airDrift": 0.4,
+   "landKeep": true,
+   "landingLag": 8,
+   "animAt": 9,
+   "events": [
+    {
+     "f": 1,
+     "t": "vel",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "f": 1,
+     "t": "gravity",
+     "v": 0
+    },
+    {
+     "f": 2,
+     "t": "sfx",
+     "id": "kurenai/clones"
+    },
+    {
+     "f": 8,
+     "t": "fx",
+     "id": "kurSeal",
+     "x": 0,
+     "y": 0.4,
+     "v": 1.0
+    },
+    {
+     "f": 9,
+     "t": "clones"
+    },
+    {
+     "f": 18,
+     "t": "gravity",
+     "v": 1
+    }
+   ],
+   "hitboxes": [],
+   "anim": "super1"
+  },
+  "super2": {
+   "kind": "special",
+   "total": 58,
+   "intangible": [
+    1,
+    24
+   ],
+   "armor": {
+    "from": 25,
+    "to": 44
+   },
+   "airDrift": 0,
+   "landKeep": true,
+   "landingLag": 10,
+   "animAt": 20,
+   "events": [
+    {
+     "f": 1,
+     "t": "vel",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "f": 1,
+     "t": "gravity",
+     "v": 0
+    },
+    {
+     "f": 14,
+     "t": "sfx",
+     "id": "kurenai/plant"
+    },
+    {
+     "f": 20,
+     "t": "fx",
+     "id": "kurPlant",
+     "x": 5,
+     "y": 0.4,
+     "v": 1.0
+    },
+    {
+     "f": 34,
+     "t": "sfx",
+     "id": "kurenai/awaken"
+    },
+    {
+     "f": 38,
+     "t": "spirit"
+    },
+    {
+     "f": 38,
+     "t": "fx",
+     "id": "kurAwaken",
+     "x": 0,
+     "y": 9,
+     "v": 1.2
+    },
+    {
+     "f": 44,
+     "t": "gravity",
+     "v": 1
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 20,
+     "end": 23,
+     "x": 0,
+     "y": 6.0,
+     "r": 13.0,
+     "dmg": 4,
+     "angle": 60,
+     "bkb": 70,
+     "kbg": 30,
+     "fkb": 0,
+     "hitlag": 0.8,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "explosion"
+    }
+   ],
+   "anim": "super2"
+  },
+  "breaker": {
+   "kind": "special",
+   "total": 76,
+   "airDrift": 0,
+   "intangible": [
+    1,
+    34
+   ],
+   "commandGrab": {
+    "scare": "breakerThrow",
+    "pct": 0,
+    "air": true
+   },
+   "landKeep": true,
+   "landingLag": 16,
+   "animAt": 27,
+   "events": [
+    {
+     "f": 1,
+     "t": "vel",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "f": 1,
+     "t": "gravity",
+     "v": 0
+    },
+    {
+     "f": 3,
+     "t": "sfx",
+     "id": "kurenai/stance"
+    },
+    {
+     "f": 4,
+     "t": "fx",
+     "id": "kurAim",
+     "x": 0,
+     "y": 9,
+     "v": 1.0
+    },
+    {
+     "f": 25,
+     "t": "sfx",
+     "id": "kurenai/dashCut"
+    },
+    {
+     "f": 26,
+     "t": "phantom"
+    },
+    {
+     "f": 26,
+     "t": "vel",
+     "x": 9.0,
+     "y": 0
+    },
+    {
+     "f": 35,
+     "t": "velMul",
+     "x": 0.08
+    },
+    {
+     "f": 46,
+     "t": "gravity",
+     "v": 1
+    }
+   ],
+   "hitboxes": [
+    {
+     "id": 0,
+     "start": 27,
+     "end": 34,
+     "x": 4.0,
+     "y": 10.0,
+     "r": 6.4,
+     "dmg": 0,
+     "angle": 0,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 0,
+     "hitlag": 1,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "grab"
+    },
+    {
+     "id": 1,
+     "start": 28,
+     "end": 34,
+     "x": 9.0,
+     "y": 10.0,
+     "r": 6.4,
+     "dmg": 0,
+     "angle": 0,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 0,
+     "hitlag": 1,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "grab"
+    },
+    {
+     "id": 2,
+     "start": 29,
+     "end": 34,
+     "x": 14.0,
+     "y": 10.0,
+     "r": 6.4,
+     "dmg": 0,
+     "angle": 0,
+     "bkb": 0,
+     "kbg": 0,
+     "fkb": 0,
+     "hitlag": 1,
+     "sdi": 1,
+     "shieldDmg": 0,
+     "group": 0,
+     "rehit": 0,
+     "type": "grab"
+    }
+   ],
+   "anim": "breaker"
+  },
+  "breakerThrow": {
+   "kind": "throw",
+   "total": 96,
+   "hold": [
+    {
+     "f": 1,
+     "x": 14.0,
+     "y": 10.0,
+     "vh": -0.5
+    },
+    {
+     "f": 28,
+     "x": 14.0,
+     "y": 11.0,
+     "vh": -0.5
+    },
+    {
+     "f": 31,
+     "x": 14.0,
+     "y": 12.0,
+     "vh": -0.5
+    }
+   ],
+   "throw": {
+    "frame": 31,
+    "dmg": 17,
+    "angle": 44,
+    "bkb": 88,
+    "kbg": 92,
+    "releaseX": 14.0,
+    "releaseY": 12.0,
+    "killAt": 60
+   },
+   "animAt": 31,
+   "events": [
+    {
+     "f": 3,
+     "t": "slowmo"
+    },
+    {
+     "f": 29,
+     "t": "cutscene"
+    },
+    {
+     "f": 31,
+     "t": "slowmo",
+     "v": 0.6
+    },
+    {
+     "f": 31,
+     "t": "fx",
+     "id": "kurNine",
+     "x": 14,
+     "y": 10,
+     "v": 2.0
+    },
+    {
+     "f": 31,
+     "t": "sfx",
+     "id": "kurenai/nine"
+    },
+    {
+     "f": 31,
+     "t": "sfx",
+     "id": "kurenai/erupt"
+    }
+   ],
+   "hitboxes": [],
+   "anim": "breakerThrow"
+  },
+  "tauntUp": {
+   "kind": "ground",
+   "total": 118,
+   "events": [
+    {
+     "f": 20,
+     "t": "sfx",
+     "id": "kurenai/cloth"
+    }
+   ],
+   "hitboxes": [],
+   "anim": "tauntUp"
+  },
+  "tauntDown": {
+   "kind": "ground",
+   "total": 140,
+   "events": [
+    {
+     "f": 18,
+     "t": "sfx",
+     "id": "kurenai/tails"
+    },
+    {
+     "f": 40,
+     "t": "sfx",
+     "id": "kurenai/purr"
+    }
+   ],
+   "hitboxes": [],
+   "anim": "tauntDown"
+  },
+  "tauntSide": {
+   "kind": "ground",
+   "total": 132,
+   "events": [
+    {
+     "f": 8,
+     "t": "sfx",
+     "id": "kurenai/draw"
+    },
+    {
+     "f": 40,
+     "t": "sfx",
+     "id": "kurenai/wipe"
+    },
+    {
+     "f": 112,
+     "t": "sfx",
+     "id": "kurenai/click"
+    }
+   ],
+   "hitboxes": [],
+   "anim": "tauntSide"
+  },
+  "tauntLeft": {
+   "kind": "ground",
+   "total": 120,
+   "events": [
+    {
+     "f": 30,
+     "t": "sfx",
+     "id": "kurenai/tails"
+    },
+    {
+     "f": 64,
+     "t": "sfx",
+     "id": "kurenai/hum"
+    }
+   ],
+   "hitboxes": [],
+   "anim": "tauntLeft"
+  }
+ }
+}

@@ -906,6 +906,11 @@ namespace BrawlCircuit.Sim
                     case "dice": w.RollDice(f, def, e); break;       // Jackpot's (Jackpot.cs)
                     case "deal": w.DealCard(f, def, e); break;
                     case "junk": w.TakeJunk(f, def); break;
+                    case "phantom": w.Phantom(f, e); break;           // Kurenai's (Kurenai.cs)
+                    case "phantomDash": w.PhantomDash(f, def); break;
+                    case "foxStep": w.FoxStep(f, def, e.x ?? 0); break;
+                    case "clones": w.SendClones(f, def); break;
+                    case "spirit": w.LightSpirit(f, def); break;
                     case "puddle": // Finn's water on the floor, v to each side of x ahead, for dur frames
                         w.FinnPuddle(f, def, e.x ?? 0, e.v, e.dur);
                         break;
@@ -2103,6 +2108,7 @@ namespace BrawlCircuit.Sim
             if (w.FinnSpecial(f, def, m)) return; // his inhaling, his wave and his whirlpool (Finn.cs)
             if (w.ScourgeSpecial(f, def, m)) return; // Scourge reeling it in, or hauling himself to it (Scourge.cs)
             if (w.JackpotSpecial(f, def, m)) return; // his slot machine and his Powers (Jackpot.cs)
+            if (w.KurenaiSpecial(f, def, m)) return; // her Phantom Step pressed again (Kurenai.cs)
             if (w.CairnSpecial(f, def, m)) return; // his Geode, and his Circuit Breaker's turret (Cairn.cs)
             if (w.MaverickSpecial(f, def, m)) return; // his swoop, his gust and Carpet Rollout (Maverick.cs)
             if (w.GrudgeSpecial(f, def, m)) return; // Grudge's jar, lunge, climbing and Dash Barrage (Grudge.cs)

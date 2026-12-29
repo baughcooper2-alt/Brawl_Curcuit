@@ -1,0 +1,131 @@
+# Kurenai: moveset, in the owner's words
+
+Copied word for word from her card on the Production HQ board (2026-12-29). The card writes "he" and "Kitsune"; the owner calls her Kurenai
+and "she", and that is what the game says. What was not on the card is under "Filled in here" and is open to correction.
+
+Jab 1:
+Quickly draws his katana and performs a horizontal slash.
+
+Jab 2:
+Performs a reverse diagonal slash.
+
+Jab 3:
+Spins forward, striking with his tails before delivering a finishing sword slash.
+
+Dash Attack:
+Dashes forward in a low stance, drawing his katana as he passes through the opponent.
+
+Forward Tilt:
+Performs a precise, long-reaching horizontal sword slash.
+
+Up Tilt:
+Executes a rising slash from the ground to above his head.
+
+Down Tilt:
+Crouches and sweeps his katana across the ground.
+
+Forward Smash:
+Slowly draws his katana before unleashing a powerful slash that creates a large crimson energy crescent.
+
+Up Smash:
+Thrusts his katana upward as spectral fox tails erupt around him.
+
+Down Smash:
+Rapidly slashes in front of and behind himself, leaving two glowing crimson crescents.
+
+Neutral Air:
+Spins gracefully with his katana extended while his tails fan outward.
+
+Forward Air:
+Performs a powerful diagonal downward sword slash.
+
+Back Air:
+Turns his upper body and strikes backward with his energy-infused tails.
+
+Up Air:
+Performs a midair overhead sword slash, creating an upward crimson crescent.
+
+Down Air:
+Grips his katana with both hands and thrusts directly downward, spiking opponents.
+
+Neutral Special:
+Charges spirit energy into his katana before releasing a traveling crescent-shaped projectile. Holding the input increases its size and damage.
+
+Side Special:
+Rapidly dashes forward, leaving an illusionary copy behind. Pressing the input again during a short window causes him to perform a second directional dash slash.
+
+Up Special:
+Launches himself upward inside a spiraling burst of crimson energy, performing a rising sword slash. His tails spread outward during the ascent.
+
+Down Special:
+Enters a defensive sword stance. If struck, his body dissolves into crimson spirit particles, leaving behind an illusion while he reappears behind the opponent and performs a counterattack.
+
+Standing Grab:
+reaches out with his left hand and grabs the opponet.
+
+Dash Grab:
+reaches out and lunges to the opponet for the grab
+
+Pivot Grab:
+reaches out quickly on the grab
+
+Pummel:
+punch of right hand to opponet face
+
+Forward Throw:
+Releases the opponent and delivers a powerful horizontal slash.
+
+Back Throw:
+Uses his tails to swing and throw the opponent behind himself.
+
+Up Throw:
+Tosses the opponent upward with his tails before performing a rising slash.
+
+Down Throw:
+Slams the opponent into the ground using his tails and releases a burst of crimson energy.
+
+## Powers
+
+Power 1 (1 bar):
+Kitsune draws his katana and summons three crimson spirit clones of himself.
+
+Each clone rapidly dashes forward, performing a sword slash from a different angle before dissolving into glowing particles. Kitsune remains free to move and attack while the clones advance.
+- Excellent for extending combos and applying pressure.
+- Each clone attacks at a slightly different height.
+- Visual effects include spectral fox silhouettes and crimson slash trails.
+
+Power 2 (2 bars):
+Kitsune plants his katana into the ground, closes his eyes, and awakens the spiritual energy within his tails. His markings, eyes, tails, and sword begin glowing bright crimson.
+
+For 12 seconds:
+- Increased movement and attack speed.
+- Sword attacks produce extended spirit blades.
+- Successful sword strikes generate a secondary spirit slash for additional damage.
+- Phantom Step gains a third consecutive dash.
+- His tails leave glowing afterimages during movement.
+
+Ultimate (3 bars / full meter):
+Kitsune lowers himself into a sword-drawing stance before performing an incredibly fast forward dash slash. If it connects, a cinematic sequence begins:
+1. The opponent is transported into a moonlit Japanese-inspired courtyard surrounded by cherry blossom trees.
+2. Kitsune slowly approaches with his katana sheathed as enormous spectral fox tails emerge behind him.
+3. The courtyard darkens, leaving only his glowing crimson eyes visible.
+4. Nine spirit clones appear around the opponent, each performing a lightning-fast sword strike from a different direction.
+5. Kitsune leaps above the opponent as a colossal spectral fox forms behind him.
+6. He delivers a devastating downward katana slash alongside the spectral fox, splitting the ground with crimson energy.
+7. Kitsune lands, turns away, and sheathes his sword. As the blade clicks into place, all nine previous strikes erupt simultaneously.
+8. The opponent is launched back into the arena in a massive crimson explosion.
+Signature visuals: A blood-red moon, cherry blossom petals, spectral foxes, white and crimson energy, and a dramatic moment of silence before the final explosion.
+
+## Filled in here
+- **Body**: medium light (84), fast on the ground, long reach with thin blades of space near her body: her sword hits hardest near its tip.
+- **Get-ups and ledge**: get-up attack (face up): spins up with the tails swept round her. Face down: draws along the floor, ahead then behind.
+  After a trip: one low circle of the blade. Ledge attack: hauls up and cuts low ahead.
+- **Pummel**: "punch of right hand": she keeps the sword sheathed in every grab, so both hands are free.
+- **Spirit clones in Power 1** come from high, middle and low, 9 frames apart, and she can move from frame 26.
+- **Power 2** (12 seconds): everything she does 15% quicker, blades reach a fifth further, and every sword hit is followed 7 frames later by a
+  second cut worth a quarter of it. She can be hit out of planting the sword, not out of the power itself.
+- **Phantom Step** has one second dash (two in Power 2), aimed with the stick, once per time in the air.
+- **Down special** answers a blow with 1.3 times its damage (at least 10) from behind whoever struck. A shot is
+  dodged too, but she only comes out behind whoever fired it if they stand within reach (70 units).
+- **Emotes**: up, bows with a hand on the hilt; down, sits on her own tails; side, cleans the blade in the crook of her arm; left, a tail steals her tassel.
+- **Entrance**: petals blow in and gather into her. **Victories**: sheathes the sword and the click ends it; throws a petal up and cuts it; curls up in her tails.

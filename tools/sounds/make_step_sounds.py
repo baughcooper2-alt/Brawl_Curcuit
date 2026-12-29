@@ -84,6 +84,10 @@ def jackpot(t, r, k):  # hard leather heels: heel, then toe
     return 0.8 * thud(t, 205 - 20 * k, 98, 0.024 + 0.012 * k, 0.5) + 0.75 * tap + toe
 
 
+def kurenai(t, r, k):  # bare pads and a hint of claw: hardly there
+    return 0.7 * thud(t, 260 - 20 * k, 130, 0.018 + 0.008 * k, 0.35) + 0.30 * slap(r, t, 500, 2600, 0.006) + 0.16 * bandpass(nz(r, t), 2600, 6000) * bump(t, 0.010, 0.004)
+
+
 def own(name):  # a fighter who already has steps: those, lower and longer for a run, softer for a walk
     folder = os.path.join(ROOT, name)
     files = sorted(f for f in os.listdir(folder) if f.startswith("step_") and f.endswith(".wav") and f[5].isdigit())
@@ -103,7 +107,7 @@ def own(name):  # a fighter who already has steps: those, lower and longer for a
 WHO = {"darwin": (darwin, .36, .6), "briggs": (own("briggs"), .38, .62), "cairn": (own("cairn"), .38, .62), "scourge": (scourge, .32, .54),
        "finn": (own("finn"), .32, .54), "kaiser": (kaiser, .32, .54), "grudge": (grudge, .31, .52), "duddud": (duddud, .26, .42),
        "kroakus": (kroakus, .27, .42), "maverick": (maverick, .30, .48), "echo": (echo, .24, .38),
-       "jackpot": (jackpot, .28, .46)}
+       "jackpot": (jackpot, .28, .46), "kurenai": (kurenai, .22, .36)}
 
 
 # How far a walk is brought down in tone, and where its top is rolled off (the owner, 2026-12-28: "the sfx for walking should have a

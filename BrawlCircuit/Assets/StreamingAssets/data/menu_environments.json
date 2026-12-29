@@ -114,6 +114,14 @@
       "flood": "#FFE0C4",
       "rim": "#FF9A5A",
       "room": "maverick"
+    },
+    "kurenai_dojo": {
+      "name": "Kurenai's Moon Dojo",
+      "cyan": "#FF6A72",
+      "gold": "#FFC2B0",
+      "flood": "#FFE3DE",
+      "rim": "#FF3B4C",
+      "room": "kurenai"
     }
   },
   "fighters": {
@@ -194,6 +202,7 @@
       "ready": "tauntSide",
       "emote": "tauntDown"
     },
-    "jackpot": {"environment": "jackpot_casino", "entrance": "tauntUp", "fidget": "tauntSide", "ready": "tauntLeft", "emote": "tauntDown"}
+    "jackpot": {"environment": "jackpot_casino", "entrance": "tauntUp", "fidget": "tauntSide", "ready": "tauntLeft", "emote": "tauntDown"},
+    "kurenai": {"environment": "kurenai_dojo", "entrance": "tauntUp", "fidget": "tauntLeft", "ready": "tauntSide", "emote": "tauntDown"}
   }
 }

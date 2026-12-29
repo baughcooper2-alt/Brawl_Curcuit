@@ -14,7 +14,8 @@
     "scourge": "scourge_spawn",
     "cairn": "cairn_spawn",
     "maverick": "maverick_spawn",
-    "jackpot": "jackpot_spawn"
+    "jackpot": "jackpot_spawn",
+    "kurenai": "kurenai_spawn"
   },
   "victory": {
     "darwin": "darwin_victory",
@@ -28,7 +29,8 @@
     "scourge": "scourge_victory",
     "cairn": "cairn_victory",
     "maverick": "maverick_victory",
-    "jackpot": "jackpot_victory"
+    "jackpot": "jackpot_victory",
+    "kurenai": "kurenai_victory"
   },
   "counter": {
     "darwin": [

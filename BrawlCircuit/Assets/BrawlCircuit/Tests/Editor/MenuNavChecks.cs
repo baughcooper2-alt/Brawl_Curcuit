@@ -62,11 +62,11 @@ namespace BrawlCircuit.Tests
             }
             if (seen.Count != PickFlow.Slots) return "every fighter should be reachable, not " + seen.Count;
             // along the top line: across all five columns and back without slipping a line
-            int c = 2;
+            int c = 0;
             for (int i = 0; i < 4; i++) c = full.CellStep(c, 1, 0);
-            if (c != 4) return "right along the first line should end on its last cell";
+            if (c != 2) return "right along the first line should end on its last cell";
             for (int i = 0; i < 4; i++) c = full.CellStep(c, -1, 0);
-            if (c != 2) return "and left should come back";
+            if (c != 0) return "and left should come back";
             return null;
         }
 

@@ -1405,6 +1405,7 @@ namespace BrawlCircuit.Sim
             f.belly = 0;   // (what Finn had swallowed is gone with him)
             f.swift = 0;
             f.junk = f.junkHits = f.junkNext = 0; // (Jackpot's winnings, too)
+            f.spiritLeft = f.clonesLeft = f.echoLeft = 0; // (Kurenai's)
             f.element = 0; // the Card-Jitsu enchantment wears off with the stock
             f.belts = 0;   // ...and so do his belts and his ninja form
             f.ninjaTimer = 0;
@@ -1899,6 +1900,7 @@ namespace BrawlCircuit.Sim
             // Jake's Super Sneakers: quicker on his feet and in the air (not his attacks)
             if (def.sneakers != null && f.sneakers > 0 && (f.state == FState.WALK || f.state == FState.DASH || f.state == FState.RUN
                 || f.state == FState.RUN_TURN || f.state == FState.SKID || f.state == FState.AIR)) h += def.sneakers.haste;
+            if (def.kurenai != null && f.spiritLeft > 0) h += def.kurenai.spirit.haste;
             if (def.gates != null) h += f.gates * def.gates.haste;
             // the Knight's Quick Slash charm: his Nail moves come out faster
             var ch = def.Charm(f.charm);

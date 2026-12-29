@@ -225,6 +225,7 @@ namespace BrawlCircuit
                 // the one caught's damage card, climbing (the crewmate's: out in space)
                 if (game.breakerScene != null && game.breakerScene.HudOn(f / 60f) && world.breakerVictim >= 0 && world.breakerVictim < world.fighters.Count)
                     DrawFighterHud(new Rect((w - 282) / 2, h - 112 - h * 0.11f, 282, 100), world.breakerVictim, world.fighters[world.breakerVictim]);
+                if (game.breakerScene?.def?.cinema == true) { DrawCinema(world, f, w, h); return; } // (GameUI.Slice.cs)
                 // the end: a giant white flash (the last blow's), held white for its last few frames, then the match
                 int fl = world.breakerFrames - f;
                 if (fl < 18) WhiteOut(w, h, 1 - (fl - 4) / 14f);
@@ -250,8 +251,9 @@ namespace BrawlCircuit
         void BreakerAfterglow(SimWorld world, float w, float h)
         {
             bool on = world.breakerBy >= 0 && world.breakerScene != "call" && BreakerScenes.For(world.breakerScene)?.bodyCam == null; // (footage cuts straight back)
-            if (breakerWas && !on) breakerFlashAt = Time.unscaledTime;
+            if (breakerWas && !on && sliceStill == null) breakerFlashAt = Time.unscaledTime;
             breakerWas = on;
+            DrawSlice(w, h);
             if (on || breakerFlashAt < 0) return;
             float k = 1 - (Time.unscaledTime - breakerFlashAt) / 0.45f;
             if (k <= 0) { breakerFlashAt = -1; return; }

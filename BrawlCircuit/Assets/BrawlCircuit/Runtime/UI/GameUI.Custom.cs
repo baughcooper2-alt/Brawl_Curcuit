@@ -123,12 +123,12 @@ namespace BrawlCircuit
             return dx > 0 ? -1 : hubSpots.FindIndex(s => s.id == "cf" + HubRoster().IndexOf(customId));
         }
 
-        // The roster down the left, in the character select's honeycomb, three columns of four: gold round the one in the room,
+        // The roster down the left, in the character select's honeycomb, three columns of up to five: gold round the one in the room,
         // white round the focus. Those two are drawn last, over their neighbours.
-        const int CustPerColumn = 4;
+        const int CustPerColumn = 5;
         void CustRoster(List<string> roster)
         {
-            const float w = 172, h = w * 166f / 192, u = w / 192;
+            const float w = 148, h = w * 166f / 192, u = w / 192;
             Rect At(int i) => new Rect(48 + i / CustPerColumn * w * 0.75f, 190 + (i % CustPerColumn + i / CustPerColumn % 2 * 0.5f) * h, w, h);
             for (int i = 0; i < roster.Count; i++)
             {

@@ -138,6 +138,7 @@ namespace BrawlCircuit.Sim
                 if (fr < hb.start || fr > hb.end) continue;
                 if ((hb.full && !full) || (hb.notFull && full)) continue; // a finisher for a full charge only, or the ordinary one
                 if (hb.crystal > 0 && !SimWorld.PaidFor(f, hb)) continue; // (Cairn hadn't the crystal for it)
+                if (f.spiritLeft > 0) { reach = SimWorld.SpiritReach(f, hb); shoulder = GameData.Character(f).height * 0.45; } // (Kurenai's fire)
                 Offset(f, def, hb, reach, shoulder, charm, out double ox, out double oy, out double r);
                 if (hb.spell && charm != null) r *= charm.spellSize;
                 double x = f.x + ox;
@@ -533,6 +534,7 @@ namespace BrawlCircuit.Sim
             }
             if (a.port != v.port) a.landedAt = w.frame;
             if (a.port != v.port && !src.throwing) w.JunkBlow(a, adef, src.staleKey, src.instance); // (Jackpot's umbrella, lid or bag)
+            if (a.port != v.port) SimWorld.SpiritCut(a, adef, v, hb, !src.projectile && !src.throwing, dmg); // (Kurenai's second cut)
             if (src.projectile && a.port != v.port) w.LoadCannon(a, adef, src.staleKey.Substring(5)); // ("proj:id")
             w.CheckEndo(v);
             // the crewmate keeps the last ability that hit him (attack, projectile, throw, counter...) to replay with his side special

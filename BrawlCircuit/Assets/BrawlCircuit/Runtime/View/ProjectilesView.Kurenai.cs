@@ -15,7 +15,7 @@ namespace BrawlCircuit.View
         static bool KurenaiShot(string visual) => visual != null && visual.StartsWith("kurenai_");
 
         // A crescent one unit in radius, opening backward: white along its middle, red to its edges, gone at the points.
-        static Mesh KrMoon()
+        internal static Mesh KrMoon()
         {
             if (krMoon != null) return krMoon;
             const int n = 28;
@@ -43,12 +43,36 @@ namespace BrawlCircuit.View
             return krMoon;
         }
 
+        // The same moon as a plain solid shape, fatter: the sign over her head. Six indices for each step from its lower point up.
+        internal const int MoonSegs = 24;
+        static Mesh moonShape;
+        internal static Mesh MoonShape()
+        {
+            if (moonShape != null) return moonShape;
+            var v = new Vector3[(MoonSegs + 1) * 2];
+            var t = new int[MoonSegs * 6];
+            for (int i = 0; i <= MoonSegs; i++)
+            {
+                float u = i / (float)MoonSegs, a = Mathf.Lerp(-112, 112, u) * Mathf.Deg2Rad, w = 0.62f * Mathf.Pow(Mathf.Max(0, Mathf.Sin(Mathf.PI * u)), 0.75f);
+                var d = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0);
+                v[i * 2] = d; v[i * 2 + 1] = d * (1 - w);
+                if (i == MoonSegs) break;
+                int o = i * 6, p = i * 2;
+                t[o] = p; t[o + 1] = p + 1; t[o + 2] = p + 2; t[o + 3] = p + 2; t[o + 4] = p + 1; t[o + 5] = p + 3;
+            }
+            moonShape = new Mesh { name = "kurenai moon", vertices = v, triangles = t };
+            moonShape.RecalculateNormals();
+            moonShape.RecalculateBounds();
+            return moonShape;
+        }
+
         void CreateKurenai(Entry e)
         {
             e.model = new GameObject("model").transform;
             e.model.SetParent(e.go.transform, false);
-            if (e.visual != "kurenai_crescent") return;
-            for (int i = 0; i < 2; i++) // the blade of it, and a fainter one behind
+            bool whole = e.visual == "kurenai_fullmoon"; // (all the sword could hold)
+            if (e.visual != "kurenai_crescent" && !whole) return;
+            for (int i = 0; i < (whole ? 4 : 2); i++) // the blade of it, and fainter ones behind
             {
                 var g = new GameObject("crescent");
                 g.transform.SetParent(e.model, false);
@@ -56,10 +80,10 @@ namespace BrawlCircuit.View
                 g.transform.localScale = Vector3.one * (1 - 0.18f * i);
                 g.AddComponent<MeshFilter>().sharedMesh = KrMoon();
                 var r = g.AddComponent<MeshRenderer>();
-                r.sharedMaterial = Shared(Mat.GlowAlpha, i == 0 ? Color.white : new Color(1, 1, 1, 0.35f));
+                r.sharedMaterial = Shared(Mat.GlowAlpha, i == 0 ? Color.white : new Color(1, 1, 1, i == 1 && whole ? 0.6f : 0.35f / Mathf.Max(1, i - 1)));
                 r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             }
-            AddTrail(e.go, KrTrail, A(KrTrail, 0), 0.16f, e.r * 1.7f, 0, true);
+            AddTrail(e.go, KrTrail, A(KrTrail, 0), whole ? 0.13f : 0.16f, e.r * (whole ? 1.0f : 1.7f), 0, true);
         }
 
         // True: this shot is one of hers, placed.
@@ -76,7 +100,9 @@ namespace BrawlCircuit.View
             float a = vel.sqrMagnitude > 1e-4f ? Mathf.Atan2(vel.y, vel.x) * Mathf.Rad2Deg : p.facing > 0 ? 0 : 180;
             e.model.localRotation = Quaternion.Euler(0, 0, a);
             float grow = Mathf.Clamp01((age + 1) / 4f), end = Mathf.Clamp01(((float)pd.life - age) / 6f);
-            e.model.localScale = new Vector3(1, 1, 1) * e.r * 1.55f * grow * (0.35f + 0.65f * end) * (1 + 0.05f * Mathf.Sin(age * 0.9f));
+            if (e.visual == "kurenai_fullmoon" && p.age != e.krAge && p.age % 2 == 0) effects.KrWake(x, y, e.r, p.facing);
+            e.krAge = p.age;
+            e.model.localScale = new Vector3(1, 1, 1) * e.r * (0.55f + (float)p.power) * grow * (0.35f + 0.65f * end) * (1 + 0.05f * Mathf.Sin(age * 0.9f));
             return true;
         }
     }

@@ -116,6 +116,28 @@ Kitsune lowers himself into a sword-drawing stance before performing an incredib
 8. The opponent is launched back into the arena in a massive crimson explosion.
 Signature visuals: A blood-red moon, cherry blossom petals, spectral foxes, white and crimson energy, and a dramatic moment of silence before the final explosion.
 
+## Changed by the owner, 2026-12-29 (this wins over the card above)
+> For her ult: it should be her last swing of the sword where she falls to ground striking on that strike should be where it ends, her specials:
+> side: make it to where that strike damages him he opponent on dash, neutral: she charges up his sword with crescant power and if charged at all
+> (have an indicator above his head to show) and you hold neutral special to charge it up and hit neutral special to swing the sword which then
+> releases a fast launching a crescant moon burst from his sword that travels forward quickly then dissapates. Make her down attack his parry. I
+> also want to add a ghost of kunerai passive: where when you click down special a ghost of kurenai comes out and you can control both: kurunai
+> with B and A and the ghost with x and y but they are regular attacks. The ghost only lasts as long as she had powered up his sword ability. (If
+> that sword ability powers up all the way he can unleash a super powerful crescent moon burst that darts across the map."
+
+How that was read, and what was filled in:
+- **Neutral special**: held, it fills the sword (about a second and a half to full) and the power stays there. Tapped with anything in the sword, it
+  swings and lets all of it go. Held again, it adds more. Shield stops a charge. A crescent grows faster, bigger and stronger with the power in
+  it, and fades after a short flight. A full one goes through everybody and crosses the stage. The moon over her head shows how much there is.
+- **Side special**: the dash itself cuts what she goes through. The second dash is as it was.
+- **Down attack** (on the ground) is the parry that used to be the down special. Miss with it and she is open for a moment. Her old ground sweep
+  is now one of the ghost's attacks.
+- **Down special**: her ghost, if there is power in the sword. It uses that power up, ten seconds from full. Down special again calls it back and
+  keeps the rest. Letting the crescent go ends it. It can't be hit, and does 60% of what she would.
+- **The ghost's buttons**: X quick attacks, Y strong ones, whichever way the stick points, in the air too. While it's out X and Y don't jump
+  (flick the stick up). On a keyboard: N and M for player one, [ and ] for player two.
+- **Ultimate**: it ends on the falling strike; the turn away and the sheathing in step 7 are gone.
+
 ## Filled in here
 - **Body**: medium light (84), fast on the ground, long reach with thin blades of space near her body: her sword hits hardest near its tip.
 - **Get-ups and ledge**: get-up attack (face up): spins up with the tails swept round her. Face down: draws along the floor, ahead then behind.
@@ -125,7 +147,7 @@ Signature visuals: A blood-red moon, cherry blossom petals, spectral foxes, whit
 - **Power 2** (12 seconds): everything she does 15% quicker, blades reach a fifth further, and every sword hit is followed 7 frames later by a
   second cut worth a quarter of it. She can be hit out of planting the sword, not out of the power itself.
 - **Phantom Step** has one second dash (two in Power 2), aimed with the stick, once per time in the air.
-- **Down special** answers a blow with 1.3 times its damage (at least 10) from behind whoever struck. A shot is
+- **The parry** answers a blow with 1.3 times its damage (at least 10) from behind whoever struck. A shot is
   dodged too, but she only comes out behind whoever fired it if they stand within reach (70 units).
 - **Emotes**: up, bows with a hand on the hilt; down, sits on her own tails; side, cleans the blade in the crook of her arm; left, a tail steals her tassel.
 - **Entrance**: petals blow in and gather into her. **Victories**: sheathes the sword and the click ends it; throws a petal up and cuts it; curls up in her tails.

@@ -1,9 +1,13 @@
 // =============================================================================
 // Kurenai.cs - Kurenai's kit (opt-in by data: CharacterDef.kurenai, KurenaiSpec; the owner's list is docs/kurenai-moveset.md).
 //
-//   * Phantom Step (side special): she's gone and a copy of her stands where she was. Special again in the window: a second dash, blade
-//     first, the way the stick points (StepSpec.uses of them; one more while the spirit fire burns). In the air the dash is her last act.
-//   * Fox's Patience (down special): an ordinary counter (MoveDef.counter) whose answer starts behind whoever struck, if they're
+//   * Phantom Step (side special): she's gone and a copy of her stands where she was; whoever she goes through is cut. Special again in
+//     the window: a second dash, the way the stick points (StepSpec.uses of them; one more while the spirit fire burns). In the air the dash is her last act.
+//   * The charged sword (neutral special): held, power gathers in the blade, and it stays there when she lets go. A tap then swings it, and
+//     what's in it leaves as a crescent; a full one crosses the whole stage (MoonSpec).
+//   * Her ghost (down special): it's out for as long as there's power in the sword, which it uses up. Btn.GhostQuick and GhostStrong are its
+//     attacks: her own tilts, smashes and aerials, the way the stick points, while she does whatever she's doing (GhostSpec). It can't be hit.
+//   * Fox's Patience (down and attack): an ordinary counter (MoveDef.counter) whose answer starts behind whoever struck, if they're
 //     near enough to reach (FoxSpec.reach); a shot from further off is only dodged. "foxStep" move event.
 //   * Three Foxes (first Power): three of her, one after another from high, middle and low behind where she stood, while she fights on.
 //   * Spirit Fire (second Power): for `frames`, everything she does is quicker (SimWorld.Haste), her blade reaches further, and each
@@ -21,6 +25,7 @@ namespace BrawlCircuit.Sim
             var s = def.kurenai;
             if (s == null) return;
             if (f.state != FState.SPECIAL || (f.move != s.step.first && f.move != s.step.cut)) f.stepsUsed = 0;
+            TickGhost(f, def);
             if (f.spiritLeft > 0 && phase == "playing" && --f.spiritLeft == 0)
                 events.Add(new SimEvent { type = "kurSpiritOut", port = f.port, x = f.x, y = f.y + def.height * 0.5 });
             if (f.clonesLeft > 0 && --f.cloneWait <= 0)
@@ -59,12 +64,129 @@ namespace BrawlCircuit.Sim
         public bool KurenaiSpecial(Fighter f, CharacterDef def, MoveDef m)
         {
             var s = def.kurenai?.step;
+            if (s != null && f.move == def.kurenai.moon.hold) return GatherMoon(f, def, def.kurenai.moon);
             if (s == null || (f.move != s.first && f.move != s.cut)) return false;
             int from = f.move == s.cut ? s.again : s.from;
             if (f.stateFrame < from || f.stateFrame > s.to || f.stepsUsed >= s.uses + (f.spiritLeft > 0 ? 1 : 0) || !f.Consume(BI.Special)) return false;
             f.stepsUsed++;
             f.EnterState(FState.SPECIAL, Actions.Rel(f.move, s.cut), true);
             return true;
+        }
+
+        // A tick of the hold, before its events run. subState 1: there was power in the sword when she took it up. True: nothing else this tick.
+        bool GatherMoon(Fighter f, CharacterDef def, MoonSpec s)
+        {
+            if (f.charging) f.stateFrame = s.at;
+            if (f.stateFrame == 1) f.subState = f.moon > 0 ? 1 : 0;
+            bool held = f.Held(Btn.Special);
+            if (f.subState == 1 && ((f.moon >= s.full && f.stateFrame <= s.at) || (f.stateFrame == s.at && !held && !f.charging)))
+            {
+                f.EnterState(FState.SPECIAL, Actions.Rel(f.move, s.cut), true);
+                return true;
+            }
+            if (f.stateFrame < (f.subState == 1 ? s.at : s.from) || f.stateFrame > s.at) return false;
+            if (f.moon < s.full)
+            {
+                f.moon = Math.Min(s.full, f.moon + s.gain);
+                if (f.moon == s.full) events.Add(new SimEvent { type = "kurMoonFull", port = f.port, x = f.x, y = f.y + def.height });
+            }
+            f.charging = f.stateFrame == s.at && held && f.moon < s.full;
+            if (!f.charging) return false;
+            if ((f.input.buttons & ~f.prevInput.buttons & Btn.Shield) != 0) { f.charging = false; Actions.ToIdleOrAir(f); return true; }
+            f.chargeFrames++;
+            return true;
+        }
+
+        // "moon": what's in the sword leaves it, all of it (and her ghost with it).
+        public void MoonShot(Fighter f, CharacterDef def, MoveEvent e)
+        {
+            var s = def.kurenai.moon;
+            if (f.moon <= 0) return;
+            double k = Math.Min(1, f.moon / (double)s.full);
+            bool whole = f.moon >= s.full;
+            double x = f.x + (e.x ?? 0) * f.facing, y = f.y + (e.y ?? 0);
+            Projectiles.SpawnAt(this, f.port, def.id, whole ? s.whole : s.shot, x, y, f.facing, root: f.CopyId);
+            var p = projectiles[projectiles.Count - 1];
+            if (!whole) { p.power = s.least + (1 - s.least) * k; p.vx *= s.slow + (1 - s.slow) * k; }
+            f.moon = 0;
+            events.Add(new SimEvent { type = "kurMoon", port = f.port, x = x, y = y, dir = f.facing, r = k, level = whole ? 1 : 0 });
+        }
+
+        // "ghost": out it comes, if there's power for it to live on. Out already, it's called back and the rest is kept.
+        public void CallGhost(Fighter f, CharacterDef def)
+        {
+            if (f.ghostOn) { GhostGoes(f, def, 1); return; }
+            if (f.moon <= 0) { events.Add(new SimEvent { type = "kurNoGhost", port = f.port, x = f.x, y = f.y + def.height }); return; }
+            f.ghostOn = true;
+            f.ghostMove = null;
+            f.ghostHit.Clear();
+            f.ghostX = f.ghostPX = f.x;
+            f.ghostY = f.ghostPY = f.y;
+            f.ghostFace = f.facing;
+            events.Add(new SimEvent { type = "kurGhost", port = f.port, x = f.x, y = f.y, dir = f.facing });
+        }
+
+        void GhostGoes(Fighter f, CharacterDef def, int called)
+        {
+            f.ghostOn = false;
+            f.ghostMove = null;
+            events.Add(new SimEvent { type = "kurGhostOut", port = f.port, x = f.ghostX, y = f.ghostY, dir = f.ghostFace, level = called });
+        }
+
+        void TickGhost(Fighter f, CharacterDef def)
+        {
+            if (!f.ghostOn) return;
+            var s = def.kurenai.ghost;
+            f.ghostPX = f.ghostX;
+            f.ghostPY = f.ghostY;
+            if (phase == "playing") f.moon = Math.Max(0, f.moon - 1);
+            if (f.moon <= 0 || !f.IsActive || f.state == FState.RESPAWN) { GhostGoes(f, def, 0); return; }
+            var m = f.ghostMove != null ? def.Move(f.ghostMove) : null;
+            if (m != null && ++f.ghostFrame > m.total) { f.ghostMove = null; m = null; }
+            bool struck = f.state == FState.HITSTUN || f.state == FState.TUMBLE || f.state == FState.GRABBED || f.state == FState.THROWN || f.state == FState.DIZZY || f.state == FState.FROZEN || f.state == FState.SHIELD_BREAK || f.state == FState.BURIED;
+            if (!struck && phase == "playing")
+            {
+                bool chain = m != null && m.next != null && m.window != null && f.ghostFrame >= m.window[0] && f.ghostFrame <= m.window[1];
+                bool free = m == null || f.ghostFrame > m.total * s.rest;
+                if (chain && f.Buffered(BI.GhostQuick)) { f.Consume(BI.GhostQuick); GhostStrikes(f, def, m.next, f.ghostFace, false); m = def.Move(f.ghostMove); }
+                else if (free && (f.Buffered(BI.GhostStrong) || f.Buffered(BI.GhostQuick)))
+                {
+                    bool strong = f.Consume(BI.GhostStrong);
+                    if (!strong) f.Consume(BI.GhostQuick);
+                    string way = f.StickDir(f.input.lx, f.input.ly);
+                    // (the stick flicked up with the button: the ghost's, not a jump of hers)
+                    if (way == "up" && f.state == FState.JUMP_SQUAT && !f.Held(Btn.Jump)) Actions.ToIdleOrAir(f);
+                    int face = way == "back" ? -f.facing : f.facing;
+                    string id = strong ? way == "up" ? "usmash" : way == "down" ? "dsmash" : "fsmash"
+                        : f.grounded ? way == "up" ? "utilt" : way == "down" ? "lowCut" : way == "forward" || way == "back" ? "ftilt" : "jab1"
+                        : way == "up" ? "uair" : way == "down" ? "dair" : way == "forward" ? "fair" : way == "back" ? "bair" : "nair";
+                    if (id == "bair") face = f.facing;
+                    GhostStrikes(f, def, id, face, way != "up" && way != "down");
+                    m = def.Move(f.ghostMove);
+                }
+            }
+            double tx = f.x - s.back * f.facing, ty = f.y + s.up, k = 0.16;
+            if (m != null) { tx = f.ghostToX; ty = f.ghostToY; k = 0.5; } // (there before its blow lands, and it stays there)
+            else f.ghostFace = f.facing;
+            f.ghostX += (tx - f.ghostX) * k;
+            f.ghostY += (ty - f.ghostY) * k;
+        }
+
+        void GhostStrikes(Fighter f, CharacterDef def, string id, int face, bool out1)
+        {
+            if (def.Move(id) == null) return;
+            bool more = f.ghostMove != null && def.Move(f.ghostMove).next == id; // (the next of its string: from where it stands)
+            f.ghostMove = id;
+            f.ghostFrame = 1;
+            f.ghostInst = (f.ghostInst + 1) % 900000;
+            f.ghostHit.Clear();
+            f.ghostFace = face;
+            if (!more)
+            {
+                f.ghostToX = f.x + (out1 ? def.kurenai.ghost.reach * (id == "bair" ? -face : face) : 0);
+                f.ghostToY = f.y;
+            }
+            events.Add(new SimEvent { type = "kurGhostCut", port = f.port, x = f.ghostX, y = f.ghostY, dir = face, id = id });
         }
 
         // "phantom": a copy of her stays where she is (view only). v 1: she comes apart into it.

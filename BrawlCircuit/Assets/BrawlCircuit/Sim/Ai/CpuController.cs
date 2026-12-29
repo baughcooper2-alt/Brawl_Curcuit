@@ -143,7 +143,7 @@ namespace BrawlCircuit.Sim
             if (w.krakenBy == me.port) return Slap(w, me);
             if (w.outageBy == me.port && Seek(w, me, out var seek)) return seek; // Freddy's Power Outage: off to find them
             var o = me.possessing >= 0 ? PossessDrive(w, me) : Decide(w, me);
-            return InputFrame.Make(o.lx, o.ly, o.cx, o.cy, o.b);
+            return InputFrame.Make(o.lx, o.ly, o.cx, o.cy, o.b | GhostPress(w, me));
         }
 
         // The Surge Meter's bars (Meter.cs): all of them to break out of a combo it's caught in (decided as it's hit), 1 to amplify a

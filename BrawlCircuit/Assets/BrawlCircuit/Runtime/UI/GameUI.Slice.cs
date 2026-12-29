@@ -1,6 +1,6 @@
 // =============================================================================
 // GameUI.Slice.cs - a cutscene shot like a film (BreakerSceneDef.cinema: Kurenai's courtyard): wide black bars, a flash on its biggest blows,
-// and its end. As the sword clicks home a line of light crosses the picture; on the next frame the match is back, its last blow landing, with
+// and its end. As the last strike lands a line of light crosses the picture along it; on the next frame the match is back, its last blow landing, with
 // the courtyard's last picture flying off it in two halves. Reduced motion: no halves, the plain fade every other cutscene ends with
 // (GameUI.Breaker.cs). Reduced flashes: no flash, a dimmer line.
 // =============================================================================
@@ -11,7 +11,7 @@ namespace BrawlCircuit
 {
     public partial class GameUI
     {
-        const float SliceTime = 0.40f, SliceDeg = -21, CinemaBar = 0.105f; // (degrees: rising to the right)
+        const float SliceTime = 0.40f, SliceDeg = 62, CinemaBar = 0.105f; // (degrees, down the screen: her sword's fall, from the upper left)
         const int SliceLine = 7;                                          // the frames the line takes to cross
         RenderTexture sliceStill;
         float sliceAt;
@@ -75,7 +75,7 @@ namespace BrawlCircuit
             float W = UnityEngine.Screen.width, H = UnityEngine.Screen.height, s = H / h;
             var d = SliceDir;
             var n = new Vector2(-d.y, d.x);                      // (down the screen from the line)
-            float go = (0.3f + 0.7f * u) * u, apart = go * H * 0.95f, along = go * W * 0.16f;
+            float go = (0.3f + 0.7f * u) * u, apart = go * 0.62f * (Mathf.Abs(n.x) * W + Mathf.Abs(n.y) * H), along = go * W * 0.10f;
             sliceMat.mainTexture = sliceStill;
             GL.PushMatrix();
             GL.LoadPixelMatrix(0, W, H, 0);

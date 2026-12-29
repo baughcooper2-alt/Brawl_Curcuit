@@ -1486,6 +1486,8 @@
         "jab1",
         "jab2",
         "jab3",
+        "lowCut",
+        "moonCut",
         "nair",
         "nspecial",
         "phantomCut",
@@ -5959,7 +5961,7 @@
           "Kurenai_UpTilt",
           0.1875
         ],
-        "dtilt": [
+        "lowCut": [
           "Kurenai_DownTilt",
           0.2692
         ],
@@ -6044,12 +6046,16 @@
           0.4
         ],
         "nspecial": [
+          "Kurenai_GatherMoon",
+          0.3333
+        ],
+        "moonCut": [
           "Kurenai_SpiritCrescent",
-          0.3913
+          0.2353
         ],
         "sspecial": [
           "Kurenai_PhantomStep",
-          0.175
+          0.15
         ],
         "phantomCut": [
           "Kurenai_PhantomCut",
@@ -6059,9 +6065,13 @@
           "Kurenai_CrimsonSpiral",
           0.1481
         ],
-        "dspecial": [
+        "dtilt": [
           "Kurenai_FoxsPatience",
-          0.1111
+          0.087
+        ],
+        "dspecial": [
+          "Kurenai_CallGhost",
+          0.3462
         ],
         "foxBehind": [
           "Kurenai_FoxBehind",

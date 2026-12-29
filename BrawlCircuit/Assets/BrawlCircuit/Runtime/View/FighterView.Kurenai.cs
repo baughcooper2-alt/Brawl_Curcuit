@@ -2,6 +2,8 @@
 // FighterView.Kurenai.cs - Kurenai's own touches on her model (CharacterDef.kurenai; Sim/Engine/Kurenai.cs):
 //   * The copies she leaves: her body frozen as it was (a snapshot of the mesh, FoxCopy.shader), standing a while, then coming apart.
 //     Phantom Step, the fox behind you, the three clones, and the red trail of herself while her spirit fire burns.
+//   * Her ghost (Fighter.ghostOn): the same body posed a second time each frame, see-through and red, doing its own move where the rules
+//     have it. And over her head the moon in her sword: how much is in it, or how long the ghost has left.
 //   * The sword as what she strikes with, so the swing trails and glints follow the blade, longer while the fire burns.
 //   * Her faces, move by move (docs/kurenai-motion.md): calm, then sharp for as long as the cut lasts, then calm again.
 // Presentation only.
@@ -99,6 +101,127 @@ namespace BrawlCircuit.View
             return clonePoses[(shot, i, facing)] = p;
         }
 
+        // --- Her ghost ---------------------------------------------------------------------------------------------------------
+        FoxPose ghostPose;
+        Vector2 moonGhostAt;
+        float ghostAge, ghostGone;
+        readonly List<(Transform t, Vector3 p, Quaternion r, Vector3 sc)> ghostKeep = new List<(Transform, Vector3, Quaternion, Vector3)>();
+        static readonly Color GhostTint = new Color(1f, 0.50f, 0.55f);
+
+        void DrawGhost(Fighter f, float dtFrames)
+        {
+            if (f.ghostOn)
+            {
+                var to = new Vector2((float)f.ghostX, (float)f.ghostY);
+                bool fresh = ghostAge <= 0;
+                moonGhostAt = fresh || (to - moonGhostAt).sqrMagnitude > 900 ? to : Vector2.Lerp(moonGhostAt, to, 1 - Mathf.Pow(0.35f, dtFrames));
+                ghostAge += dtFrames;
+                ghostGone = 0;
+                PoseGhost(f);
+            }
+            else if (ghostAge > 0) { ghostGone += dtFrames / 16f; if (ghostGone >= 1) ghostAge = 0; } // (it comes apart where it was)
+            if (ghostAge <= 0 || ghostPose == null) return;
+            // (it gutters before the sword runs out)
+            float dying = f.ghostOn && f.moon < 90 ? 0.72f + 0.28f * Mathf.Sin(ghostAge * 0.7f) : 1, bob = f.ghostMove == null ? 0.7f * Mathf.Sin(ghostAge * 0.07f) + 0.5f : 0;
+            DrawFox(ghostPose, new Vector3(moonGhostAt.x, moonGhostAt.y + bob, 0) - ghostPose.from, 0.74f * dying * Mathf.Clamp01(ghostAge / 9f), 0.38f, GhostTint, ghostGone, moonGhostAt.y);
+        }
+
+        // Her own bones, put in the ghost's pose, its shape taken, and put back.
+        void PoseGhost(Fighter f)
+        {
+            if (animSource == null) return;
+            var mv = f.ghostMove != null ? def.Move(f.ghostMove) : null;
+            string key = "idle", name = null;
+            float at = 0;
+            bool loop = mv == null;
+            if (mv != null) { var sel = MoveSel(f.ghostMove, mv, f.ghostFace, f.ghostFrame); key = sel.key; name = sel.clip; at = sel.value; }
+            var clip = name != null ? ClipOf(name) : null;
+            if (clip == null) { loop = true; key = "idle"; clip = ClipOf("Kurenai_Idle"); }
+            if (clip == null) return;
+            ghostKeep.Clear();
+            foreach (var kv in rest) ghostKeep.Add((kv.Value.t, kv.Value.t.localPosition, kv.Value.t.localRotation, kv.Value.t.localScale));
+            var keptShift = rootShift;
+            var keptParent = rootParent != null ? rootParent.localPosition : Vector3.zero;
+            Quaternion turn = root.transform.localRotation, lean = pivot.localRotation;
+            float d = Mathf.Max(0.0001f, clip.duration);
+            if (rootParent != null) rootParent.localPosition = rootParentRest;
+            clip.Apply(bones, loop ? Mathf.Repeat(ghostAge / 60f, d) : Mathf.Clamp01(at) * d * 0.999f);
+            RootRule(true, key);
+            root.transform.localRotation = Quaternion.Euler(0, (f.ghostFace > 0 ? 25 : 155) - (mv != null ? MoveYaw * f.ghostFace : 0), 0);
+            pivot.localRotation = Quaternion.identity;
+            if (ghostPose != null) foxSpare.Push(ghostPose.mesh);
+            ghostPose = Snapshot();
+            foreach (var sv in ghostKeep) { sv.t.localPosition = sv.p; sv.t.localRotation = sv.r; sv.t.localScale = sv.sc; }
+            root.transform.localRotation = turn;
+            pivot.localRotation = lean;
+            if (rootParent != null) rootParent.localPosition = keptParent;
+            rootShift = keptShift;
+        }
+
+        // --- The moon over her head: it fills as the sword does, from its lower point to its upper one ----------------------------
+        GameObject moonSign;
+        Mesh moonFill;
+        MeshRenderer moonLight, moonGlow;
+        float moonShown, moonPop, moonSide;
+        int moonWas;
+
+        void MoonSign(Fighter f, float dtFrames)
+        {
+            var s = def.kurenai.moon;
+            if (moonSign == null)
+            {
+                if (f.moon <= 0) return;
+                moonSign = new GameObject("kurenai moon");
+                moonSign.transform.SetParent(root.transform.parent, false);
+                MeshRenderer Part(string n, Mesh m, Material mat, float size, float z)
+                {
+                    var g = new GameObject(n);
+                    g.transform.SetParent(moonSign.transform, false);
+                    g.transform.localPosition = new Vector3(0, 0, z);
+                    g.transform.localScale = Vector3.one * size;
+                    g.AddComponent<MeshFilter>().sharedMesh = m;
+                    var r = g.AddComponent<MeshRenderer>();
+                    r.sharedMaterial = mat;
+                    r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    r.receiveShadows = false;
+                    return r;
+                }
+                var solid = ProjectilesView.MoonShape();
+                moonFill = Object.Instantiate(solid);
+                Part("edge", solid, Mats.Unlit(new Color(0.10f, 0.01f, 0.03f)), 1.16f, 0.2f);
+                Part("empty", solid, Mats.Unlit(new Color(0.42f, 0.10f, 0.15f)), 1f, 0.1f);
+                moonLight = Part("full", moonFill, Mats.Unlit(Color.white), 1f, 0);
+                moonGlow = Part("glow", ProjectilesView.KrMoon(), Mats.Glow(Color.white, false), 1.35f, 0.3f);
+            }
+            bool on = f.moon > 0 && f.IsActive && root.activeInHierarchy;
+            moonShown = Mathf.MoveTowards(moonShown, on ? 1 : 0, dtFrames / 7f);
+            if (f.moon >= s.full && moonWas < s.full) moonPop = 1;
+            moonWas = f.moon;
+            moonPop = Mathf.MoveTowards(moonPop, 0, dtFrames / 14f);
+            bool see = moonShown > 0.01f;
+            if (moonSign.activeSelf != see) moonSign.SetActive(see);
+            if (!see) return;
+            float k = Mathf.Clamp01(f.moon / (float)s.full), beat = 0.5f + 0.5f * Mathf.Sin(Time.time * (f.ghostOn && k < 0.15f ? 22 : 9));
+            bool full = f.moon >= s.full;
+            var p = root.transform.localPosition;
+            bool tagged = tag != null && tag.gameObject.activeSelf;
+            var spot = new Vector3(p.x, p.y + (float)def.height + 6.5f, 0);
+            if (tagged)
+            {
+                // over the tag; beside it when there's no room up there (the top of the screen, the clock)
+                var t = tag.transform.localPosition;
+                moonSide = Mathf.MoveTowards(moonSide, TagDrop(t.x, t.y + TagTall) > 0 ? 1 : 0, dtFrames / 8f);
+                spot = t + Vector3.Lerp(new Vector3(0, TagTall + 3.6f, 0), new Vector3(-7.5f, TagTall * 0.5f, 0), Mathf.SmoothStep(0, 1, moonSide));
+            }
+            moonSign.transform.localPosition = new Vector3(spot.x - 0.9f, spot.y, -4);
+            moonSign.transform.localScale = Vector3.one * 3.5f * Mathf.SmoothStep(0, 1, moonShown) * (1 + 0.45f * moonPop + (full ? 0.05f * beat : 0));
+            int segs = ProjectilesView.MoonSegs, n = Mathf.Clamp(Mathf.CeilToInt(k * segs), 1, segs) * 6;
+            if (moonFill.GetSubMesh(0).indexCount != n) moonFill.SetSubMesh(0, new UnityEngine.Rendering.SubMeshDescriptor(0, n));
+            var c = full ? Color.Lerp(new Color(1f, 0.90f, 0.86f), Color.white, beat) : f.ghostOn ? Color.Lerp(new Color(1f, 0.50f, 0.56f), new Color(1f, 0.72f, 0.74f), beat) : new Color(1f, 0.20f, 0.28f);
+            moonLight.sharedMaterial.color = c;
+            moonGlow.enabled = full || moonPop > 0;
+        }
+
         void DrawFox(FoxPose p, Vector3 move, float alpha, float flat, Color tint, float gone, float feet)
         {
             if (gone >= 1 || alpha <= 0.01f) return;
@@ -168,6 +291,8 @@ namespace BrawlCircuit.View
             bool quick = f.spiritLeft > 0 && f.IsActive && f.hitlag <= 0 && (Mathf.Abs((float)f.vx) + Mathf.Abs((float)f.vy) > 1.1f || Swinging(f.state));
             foxTrail = quick ? foxTrail + dtFrames : 0;
             if (foxTrail >= 4) { foxTrail = 0; LeaveCopy(0, 11, 0.42f, 0.75f, FoxRed); }
+            DrawGhost(f, dtFrames);
+            MoonSign(f, dtFrames);
             for (int i = foxCopies.Count - 1; i >= 0; i--)
             {
                 var c = foxCopies[i];
@@ -193,6 +318,9 @@ namespace BrawlCircuit.View
         void DestroyFoxes()
         {
             foreach (var c in foxCopies) foxSpare.Push(c.pose.mesh);
+            if (ghostPose != null) { foxSpare.Push(ghostPose.mesh); ghostPose = null; }
+            if (moonSign != null) { foreach (var r in moonSign.GetComponentsInChildren<MeshRenderer>(true)) Object.Destroy(r.sharedMaterial); Object.Destroy(moonSign); }
+            if (moonFill != null) Object.Destroy(moonFill);
             foreach (var p in clonePoses.Values) foxSpare.Push(p.mesh);
             foreach (var ms in foxSpare) foreach (var m in ms) if (m != null) Object.Destroy(m);
             foreach (var s in foxSlots) if (s.go != null) Object.Destroy(s.go);
@@ -207,17 +335,17 @@ namespace BrawlCircuit.View
         {
             ["jab1"] = new[] { (0, "Narrow") }, ["jab2"] = new[] { (0, "Narrow") }, ["jab3"] = new[] { (0, "Narrow"), (8, "Cut"), (22, "Calm") },
             ["dashAttack"] = new[] { (0, "Narrow"), (8, "Cut"), (24, "Calm") },
-            ["ftilt"] = new[] { (0, "Narrow"), (6, "Cut"), (18, "Calm") }, ["utilt"] = new[] { (0, "Narrow"), (5, "Cut"), (18, "Calm") }, ["dtilt"] = new[] { (0, "Narrow"), (5, "Cut"), (16, "Calm") },
+            ["ftilt"] = new[] { (0, "Narrow"), (6, "Cut"), (18, "Calm") }, ["utilt"] = new[] { (0, "Narrow"), (5, "Cut"), (18, "Calm") }, ["lowCut"] = new[] { (0, "Narrow"), (5, "Cut"), (16, "Calm") },
             ["fsmash"] = new[] { (0, "Shut"), (13, "Kiai"), (26, "Cut"), (36, "Calm") }, ["usmash"] = new[] { (0, "Narrow"), (9, "Kiai"), (24, "Calm") }, ["dsmash"] = new[] { (0, "Shut"), (8, "Kiai"), (26, "Calm") },
             ["nair"] = new[] { (0, "Cut") }, ["fair"] = new[] { (0, "Narrow"), (7, "Cut") }, ["bair"] = new[] { (0, "Side"), (7, "Cut") }, ["uair"] = new[] { (0, "Cut") }, ["dair"] = new[] { (0, "Narrow"), (11, "Kiai"), (22, "Cut") },
             ["grab"] = new[] { (0, "Narrow") }, ["dashGrab"] = new[] { (0, "Narrow") }, ["pivotGrab"] = new[] { (0, "Side") }, ["pummel"] = new[] { (0, "Sly") },
             ["fthrow"] = new[] { (0, "Cut"), (22, "Sly") }, ["bthrow"] = new[] { (0, "Side"), (12, "Cut"), (28, "Sly") }, ["uthrow"] = new[] { (0, "Narrow"), (10, "Cut"), (28, "Calm") }, ["dthrow"] = new[] { (0, "Narrow"), (12, "Kiai"), (28, "Sly") },
-            ["nspecial"] = new[] { (0, "Shut"), (12, "Narrow"), (16, "Kiai"), (30, "Calm") },
-            ["sspecial"] = new[] { (0, "Narrow"), (12, "Sly") }, ["phantomCut"] = new[] { (0, "Cut"), (16, "Calm"), (30, "Shut") },
+            ["nspecial"] = new[] { (0, "Narrow"), (12, "Calm") }, ["moonCut"] = new[] { (0, "Narrow"), (7, "Kiai"), (20, "Calm") },
+            ["sspecial"] = new[] { (0, "Narrow"), (5, "Cut"), (18, "Sly") }, ["phantomCut"] = new[] { (0, "Cut"), (16, "Calm"), (30, "Shut") },
             ["uspecial"] = new[] { (0, "Narrow"), (7, "Kiai"), (30, "Calm") },
-            ["dspecial"] = new[] { (0, "Shut"), (33, "Oops") }, ["foxBehind"] = new[] { (0, "Sly"), (6, "Cut"), (20, "Smug") },
+            ["dtilt"] = new[] { (0, "Shut"), (28, "Oops") }, ["dspecial"] = new[] { (0, "Shut"), (8, "Sly"), (20, "Smug") }, ["foxBehind"] = new[] { (0, "Sly"), (6, "Cut"), (20, "Smug") },
             ["super1"] = new[] { (0, "Shut"), (9, "Sly") }, ["super2"] = new[] { (0, "Shut"), (18, "Cut"), (34, "Fury"), (50, "Cut") },
-            ["breaker"] = new[] { (0, "Shut"), (22, "Fury"), (44, "Calm") }, ["breakerThrow"] = new[] { (0, "Shut"), (36, "Smug") },
+            ["breaker"] = new[] { (0, "Shut"), (22, "Fury"), (44, "Calm") }, ["breakerThrow"] = new[] { (0, "Fury"), (44, "Shut"), (72, "Smug") },
             ["getupAttack"] = new[] { (0, "Cut") }, ["getupAttackDown"] = new[] { (0, "Cut") }, ["getupAttackTrip"] = new[] { (0, "Cut") }, ["ledgeAttack"] = new[] { (0, "Narrow"), (14, "Cut"), (32, "Calm") },
             ["tauntUp"] = new[] { (0, "Calm"), (30, "Shut"), (92, "Smug") }, ["tauntDown"] = new[] { (0, "Calm"), (30, "Bored"), (76, "Side"), (104, "Smug") },
             ["tauntSide"] = new[] { (0, "Calm"), (24, "Narrow"), (74, "Smug") }, ["tauntLeft"] = new[] { (0, "Smug"), (34, "Shut"), (84, "Sly") },

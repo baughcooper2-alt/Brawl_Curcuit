@@ -477,6 +477,12 @@ namespace BrawlCircuit.Audio
                     case "kurPetals": case "kurFox": Play(File("kurenai/dissolve"), 0.75f); break;
                     case "kurClone": Play(File("kurenai/dashCut"), 0.6f, 1.12f); break;
                     case "kurEcho": Play(File("kurenai/echo"), 0.5f); break;
+                    case "kurMoonFull": Play(File("kurenai/moonFull"), 0.8f); break;
+                    case "kurMoon": Play(File(e.level >= 1 ? "kurenai/moonWhole" : "kurenai/release"), e.level >= 1 ? 0.95f : 0.55f + 0.3f * (float)e.r, e.level >= 1 ? 1 : 1.18f - 0.22f * (float)e.r); break;
+                    case "kurGhost": Play(File("kurenai/ghostOut"), 0.8f); break;
+                    case "kurGhostOut": Play(File("kurenai/ghostIn"), 0.6f); break;
+                    case "kurNoGhost": Play(File("kurenai/ghostNone"), 0.5f); break;
+                    case "kurGhostCut": Play(File(e.id != null && e.id.EndsWith("smash") ? "kurenai/ghostBig" : "kurenai/ghostCut"), 0.55f, 0.95f + 0.1f * UnityEngine.Random.value); break;
                     case "kurSpiritOut": Play(File("kurenai/out"), 0.6f); break;
                     // Jackpot: his dice, his slot machine and what it pays (his moves' own sounds are in jackpot.json)
                     case "diceLand": Play(Variant("jackpot/dieLand"), 0.7f); Play(File(e.level <= 5 ? "jackpot/lose" : "jackpot/ding"), e.level <= 5 ? 0.4f : 0.5f, e.level >= 9 ? 1.25f : 1); break;

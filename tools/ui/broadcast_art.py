@@ -300,6 +300,11 @@ def foxfire(P, O, L, A):                                                  # a fl
     P((43, 39), (35, 43), (36, 47), (41, 44))
 
 
+def moon(P, O, L, A):                                                     # a crescent, opening left, with a cut of light beside it
+    O(33, 32, 29); O(21, 27, 25, 0)
+    P((4, 40), (30, 26), (12, 46))
+
+
 def honey(P, O, L, A):
     P((14, 6), (50, 6), (53, 10), (53, 15), (50, 19), (14, 19), (11, 15), (11, 10))
     P((15, 22), (49, 22), (56, 32), (56, 50), (50, 59), (14, 59), (8, 50), (8, 32))
@@ -564,7 +569,7 @@ if __name__ == '__main__':
             if net != 'plain': bug(net)
         floods()
         busts()
-        for f, w in ((claws, 64), (honey, 64), (shield, 64), (waves, 96), (target, 64), (drone, 96), (blasters, 128), (arms, 128), (fist, 64), (brain, 64), (dot, 64), (crescent, 64), (kunai, 64), (crate, 64), (rock, 64), (drop, 64), (bubble, 64), (crystal, 64), (bomb, 64), (foxfire, 64)): icon(f.__name__, f, w)
+        for f, w in ((claws, 64), (honey, 64), (shield, 64), (waves, 96), (target, 64), (drone, 96), (blasters, 128), (arms, 128), (fist, 64), (brain, 64), (dot, 64), (crescent, 64), (kunai, 64), (crate, 64), (rock, 64), (drop, 64), (bubble, 64), (crystal, 64), (bomb, 64), (foxfire, 64), (moon, 64)): icon(f.__name__, f, w)
     if ONLY == 'flood': floods()
     if ONLY in ('', 'home'):
         for t in TILES: tile(t)

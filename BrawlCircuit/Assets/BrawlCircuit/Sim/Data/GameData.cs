@@ -1747,12 +1747,16 @@ namespace BrawlCircuit.Sim
         public FoxSpec fox;
         public ClonesSpec clones;
         public SpiritSpec spirit;
+        public MoonSpec moon;
+        public GhostSpec ghost;
         public static KurenaiSpec From(object o)
         {
             if (o == null) return null;
-            object s = Json.Obj(o, "step"), x = Json.Obj(o, "fox"), c = Json.Obj(o, "clones"), p = Json.Obj(o, "spirit");
+            object s = Json.Obj(o, "step"), x = Json.Obj(o, "fox"), c = Json.Obj(o, "clones"), p = Json.Obj(o, "spirit"), m = Json.Obj(o, "moon"), g = Json.Obj(o, "ghost");
             return new KurenaiSpec
             {
+                moon = new MoonSpec { hold = Json.Str(m, "hold"), cut = Json.Str(m, "cut"), shot = Json.Str(m, "shot"), whole = Json.Str(m, "whole"), full = Json.Int(m, "full", 1), gain = Json.Int(m, "gain", 1), from = Json.Int(m, "from"), at = Json.Int(m, "at"), least = Json.Num(m, "least", 1), slow = Json.Num(m, "slow", 1) },
+                ghost = new GhostSpec { back = Json.Num(g, "back"), up = Json.Num(g, "up"), reach = Json.Num(g, "reach"), share = Json.Num(g, "share", 1), rest = Json.Num(g, "rest", 1) },
                 step = new StepSpec { first = Json.Str(s, "first"), cut = Json.Str(s, "cut"), from = Json.Int(s, "from"), again = Json.Int(s, "again"), to = Json.Int(s, "to"), uses = Json.Int(s, "uses", 1), copy = Json.Int(s, "copy"), speed = Json.Num(s, "speed") },
                 fox = new FoxSpec { move = Json.Str(x, "move"), reach = Json.Num(x, "reach") },
                 clones = new ClonesSpec { shots = Json.Arr(c, "shots").ConvertAll(q => (string)q), heights = Json.Arr(c, "heights").ConvertAll(q => System.Convert.ToDouble(q)), every = Json.Int(c, "every"), back = Json.Num(c, "back") },
@@ -1764,6 +1768,11 @@ namespace BrawlCircuit.Sim
     public class StepSpec { public string first, cut; public int from, again, to, uses, copy; public double speed; }
     public class FoxSpec { public string move; public double reach; }
     public class ClonesSpec { public List<string> shots; public List<double> heights; public int every; public double back; }
+    // Her sword's charge: `hold` gathers `gain` a frame, first at frame `from`, and at `at` it's either held on or let go: let go with power
+    // from before in it, she's into `cut`, which sends `shot` (from `least` of its power and `slow` of its speed up), or `whole` when it's `full`.
+    public class MoonSpec { public string hold, cut, shot, whole; public int full, gain, from, at; public double least, slow; }
+    // Her ghost: `back` behind her and `up`; it steps `reach` in front of her to strike, worth `share`; free again `rest` of the way through a move.
+    public class GhostSpec { public double back, up, reach, share, rest; }
     public class SpiritSpec { public int frames, echo; public double haste, reach, share; }
 
     // Maverick's kit (Engine/Maverick.cs says what each is for).

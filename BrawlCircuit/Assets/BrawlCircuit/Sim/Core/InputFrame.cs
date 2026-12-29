@@ -17,7 +17,10 @@ namespace BrawlCircuit.Sim
         // The right trigger and A together: the best super the Surge Meter has filled (Engine/Meter.cs). Unlike Amp it never
         // breaks a combo or amplifies a special, so mashing out of a hit can't spend the bars.
         public const int Super = 1024;
-        public static readonly int[] List = { Attack, Special, Jump, Shield, Grab, Taunt, Amp, Super };
+        // While a ghost of the fighter is out (Kurenai's, Engine/Kurenai.cs): its quick attack and its strong one. A pad sends them
+        // for X and Y, which don't jump meanwhile (Runtime/Input/Controllers.cs).
+        public const int GhostQuick = 2048, GhostStrong = 4096;
+        public static readonly int[] List = { Attack, Special, Jump, Shield, Grab, Taunt, Amp, Super, GhostQuick, GhostStrong };
     }
 
     public struct InputFrame

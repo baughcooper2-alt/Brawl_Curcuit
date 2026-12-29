@@ -1,6 +1,6 @@
 """Kurenai's movelist: writes data/characters/kurenai.json, and gives the clips (acts.py) the frames they must land on.
 Distances are in game units (she's 21 to the tips of her ears), times in frames at 60 a second. What each move is: docs/kurenai-moveset.md.
-The rules of her own (Phantom Step's second press, the counter, the clones, the twelve seconds of spirit fire): Engine/Kurenai.cs.
+The rules of her own (Phantom Step's second press, the charged sword and its crescents, her ghost, the counter, the clones, the twelve seconds of spirit fire): Engine/Kurenai.cs.
 A blade is two circles: the far one, near its tip, hits harder than the near one.  python moves.py"""
 import json
 import os
@@ -62,7 +62,8 @@ M['dashAttack'] = mv('ground', 44, [hb(0, 10, 13, 13.4, 7.6, 4.0, 10, 58, 62, 62
                      [ev(8, 'vel', x=3.3), sfx(6, 'draw'), sfx(9, 'dashCut'), fx(8, 'kurDash', -4, 1, 1.0), ev(17, 'velMul', x=0.45), sfx(37, 'click')], slide=True, traction=0.13)
 M['ftilt'] = mv('ground', 34, [hb(0, 9, 11, 19.0, 10.4, 3.4, 11, 361, 34, 86, hitlag=1.3), hb(1, 9, 11, 10.8, 10.4, 3.6, 8.5, 361, 30, 80)], [sfx(3, 'draw'), sfx(8, 'cutLong')])
 M['utilt'] = mv('ground', 32, [hb(0, 6, 7, 12.4, 4.6, 3.8, 6.5, 86, 46, 62), hb(1, 7, 8, 14.2, 13.0, 4.2, 7.5, 88, 46, 66), hb(2, 8, 11, 6.0, 24.6, 5.0, 8, 90, 46, 68)], [sfx(2, 'draw'), sfx(5, 'cutUp')])
-M['dtilt'] = mv('ground', 26, [hb(0, 7, 9, 16.4, 2.0, 3.2, 6.5, 78, 44, 32), hb(1, 7, 9, 8.6, 2.4, 3.4, 5.5, 82, 42, 28)], [sfx(5, 'cutLow')], crouch=True)
+# down and attack is her parry (Fox's Patience, by the specials); the low cut that used to be there is her ghost's
+M['lowCut'] = mv('ground', 26, [hb(0, 7, 9, 16.4, 2.0, 3.2, 6.5, 78, 44, 32), hb(1, 7, 9, 8.6, 2.4, 3.4, 5.5, 82, 42, 28)], [sfx(5, 'cutLow')])
 
 # --- smashes --------------------------------------------------------------------------------------------------------------------------
 M['fsmash'] = mv('ground', 60, [hb(0, 21, 24, 21.0, 11.0, 6.6, 17, 361, 34, 97, hitlag=1.7), hb(1, 21, 24, 10.4, 10.8, 5.2, 14.5, 361, 32, 92, hitlag=1.4)],
@@ -107,18 +108,22 @@ M['getupAttackDown'] = mv('ground', 42, [hb(0, 14, 16, 12.4, 3.2, 4.8, 6.5, 361,
 M['getupAttackTrip'] = mv('ground', 38, [hb(0, 13, 17, 11.0, 2.8, 4.8, 5.5, 361, 50, 42), hb(1, 13, 17, -11.0, 2.8, 4.8, 5.5, 361, 50, 42)], [sfx(12, 'spin')], intangible=[1, 18])
 M['ledgeAttack'] = mv('ground', 50, [hb(0, 20, 23, 16.6, 4.4, 4.2, 9, 45, 88, 22), hb(1, 20, 23, 8.6, 4.4, 4.6, 8.5, 45, 88, 22)], [sfx(13, 'draw'), sfx(19, 'cutLow')], intangible=[1, 23])
 
-# --- neutral special: spirit gathers down the blade; let go, and it leaves as a crescent ---------------------------------------------------
-M['nspecial'] = mv('special', 46, [], [ev(1, 'fallCap', v=0.7), sfx(2, 'draw'), sfx(10, 'gather'), proj(18, 'spiritCrescent', 11.0, 11.0), sfx(17, 'release'), fx(18, 'kurRelease', 11, 11)], charge={'frame': 12, 'max': 60}, airDrift=0.4, landingLag=10, landKeep=True, animAt=18)
-# --- side special, Phantom Step: gone, and a copy of her stands where she was; press again and she comes back out of it blade first ---------
-M['sspecial'] = mv('special', 40, [], [ev(1, 'vel', x=0, y=0), ev(1, 'gravity', v=0.1), sfx(2, 'phantom'), ev(6, 'phantom'), ev(6, 'vel', x=5.2, y=0), ev(6, 'gravity', v=0), ev(13, 'velMul', x=0.22), ev(15, 'gravity', v=0.7), ev(26, 'gravity', v=1)],
-                   airDrift=0.2, landingLag=12, oncePerAir=True, landKeep=True, intangible=[5, 12], animAt=7)
+# --- neutral special: held, spirit gathers in the blade and stays there; tapped, she swings it, and what's in it leaves as a crescent (Kurenai.cs) ---
+M['nspecial'] = mv('special', 24, [], [ev(1, 'fallCap', v=0.7), sfx(2, 'draw'), sfx(5, 'gather')], airDrift=0.4, landingLag=6, landKeep=True, animAt=8)
+M['moonCut'] = mv('special', 34, [], [ev(1, 'fallCap', v=0.6), sfx(5, 'cutLong'), ev(8, 'moon', x=12.0, y=11.0)], airDrift=0.3, landingLag=10, landKeep=True, animAt=8)
+# --- side special, Phantom Step: gone, and a copy of her stands where she was; who she goes through is cut, and pressed again she comes back through them ---
+M['sspecial'] = mv('special', 40, [hb(0, 6, 13, 8.6, 9.4, 4.8, 7, 74, 52, 26, hitlag=0.8), hb(1, 6, 13, 0.0, 9.4, 5.2, 7, 78, 52, 26, hitlag=0.8)],
+                   [ev(1, 'vel', x=0, y=0), ev(1, 'gravity', v=0.1), sfx(2, 'phantom'), sfx(5, 'dashCut'), ev(6, 'phantom'), fx(6, 'kurStepCut', 0, 9.4), ev(6, 'vel', x=5.2, y=0), ev(6, 'gravity', v=0), ev(13, 'velMul', x=0.22), ev(15, 'gravity', v=0.7), ev(26, 'gravity', v=1)],
+                   airDrift=0.2, landingLag=12, oncePerAir=True, landKeep=True, intangible=[5, 9], animAt=6)
 M['phantomCut'] = mv('special', 40, [hb(0, 6, 12, 9.6, 9.4, 5.0, 9.5, 48, 48, 74, hitlag=1.3), hb(1, 6, 12, 2.0, 9.4, 5.0, 8.5, 52, 46, 72, hitlag=1.2)], [sfx(3, 'dashCut'), ev(4, 'phantom'), ev(5, 'phantomDash'), ev(13, 'velMul', x=0.25, y=0.25), ev(14, 'gravity', v=0.8), ev(22, 'gravity', v=1), sfx(34, 'click')],
                      airDrift=0.2, landingLag=16, helpless=True, landKeep=True, animAt=6)
 # --- up special: a twist of crimson, up through it, and the blade at the top -----------------------------------------------------------------
 M['uspecial'] = mv('special', 54, [hb(0, 8, 9, 3.0, 6.0, 7.0, 3, 88, 0, 0, fkb=62, hitlag=0.6, **FIRE), *loops(1, (12, 16, 20), 1, [(0, 9.0)], 7.4, 1.4, fkb=32, angle=90, **FIRE), hb(6, 25, 28, 6.0, 20.0, 6.4, 5.5, 78, 54, 84, hitlag=1.2, group=6), hb(7, 25, 28, 0, 10.0, 6.4, 5, 80, 52, 80, group=6)],
                    [ev(1, 'velMul', x=0.3, y=0), ev(1, 'gravity', v=0.05), sfx(2, 'gather'), fx(8, 'kurSpiral', 0, 0, 1.0), sfx(8, 'rise'), ev(8, 'vel', x=0.5, y=3.95), ev(8, 'gravity', v=1), sfx(24, 'cutUp')], airDrift=0.8, helpless=True, landingLag=20, ledgeGrabFrom=12, animAt=8)
-# --- down special: waits. Struck, she comes apart into petals of fire and is behind them -------------------------------------------------------
-M['dspecial'] = mv('special', 54, [], [ev(1, 'velMul', x=0.4, y=0.3), ev(1, 'fallCap', v=0.4), sfx(2, 'stance'), fx(6, 'kurStance', 0, 9)], counter={'from': 6, 'to': 32, 'move': 'foxBehind', 'mult': 1.3, 'min': 10, 'protect': True}, airDrift=0.2, landingLag=12, landKeep=True, animAt=6)
+# --- down and attack: waits. Struck, she comes apart into petals of fire and is behind them ------------------------------------------------------
+M['dtilt'] = mv('special', 46, [], [sfx(2, 'stance'), fx(4, 'kurStance', 0, 9)], counter={'from': 4, 'to': 26, 'move': 'foxBehind', 'mult': 1.3, 'min': 10, 'protect': True}, airDrift=0.2, landingLag=12, landKeep=True, animAt=4)
+# --- down special: her ghost, for as long as there's power in the sword --------------------------------------------------------------------------
+M['dspecial'] = mv('special', 26, [], [ev(1, 'fallCap', v=0.6), sfx(3, 'purr'), ev(9, 'ghost')], airDrift=0.5, landingLag=8, landKeep=True, animAt=9)
 M['foxBehind'] = mv('special', 44, [hb(0, 15, 18, 14.0, 11.0, 5.0, 10, 45, 58, 74, hitlag=1.7), hb(1, 15, 18, 5.6, 10.6, 5.4, 10, 45, 58, 74, hitlag=1.7)], [*STILL, ev(1, 'phantom', v=1), sfx(1, 'dissolve'), ev(9, 'foxStep', x=8), fx(9, 'kurGather', 0, 9), sfx(14, 'cutBig'), ev(20, 'gravity', v=1)],
                     useCounterDamage=True, intangible=[1, 19], hidden=[2, 9], airDrift=0.3, landingLag=12, landKeep=True, animAt=15)
 
@@ -142,7 +147,9 @@ RED = 0xFF2A3C
 shot = lambda **k: dict(dict(life=60, gravity=0, color=RED), **k)
 clone = lambda dmg, angle, bkb, kbg, **k: dict(shot(speed=4.6, life=26, r=5.0, visual='kurenai_clone', pierce=True, reflect=False, hitbox=pb(6.0, dmg=dmg, angle=angle, bkb=bkb, kbg=kbg, hitlag=0.9)), **k)
 P = {
-    'spiritCrescent': shot(speed=2.9, life=52, r=4.0, grow=True, powerPerSec=1.25, speedPerSec=0.30, visual='kurenai_crescent', hitbox=pb(4.4, dmg=6.5, angle=361, bkb=38, kbg=66, hitlag=0.9)),
+    # as strong as what was in the sword (MoonSpec.least of it up); all of it goes the length of any stage, through everybody
+    'spiritCrescent': shot(speed=5.0, life=26, r=5.6, grow=True, visual='kurenai_crescent', hitbox=pb(6.0, dmg=13, angle=361, bkb=40, kbg=74, hitlag=0.9)),
+    'fullMoon': shot(speed=9.0, life=64, r=11.0, pierce=True, visual='kurenai_fullmoon', hitbox=pb(11.5, dmg=22, angle=40, bkb=46, kbg=84, hitlag=1.9)),
     'clone0': clone(6, 100, 0, 0, vy=-1.05) | dict(hitbox=pb(6.4, dmg=6, angle=80, fkb=22, hitlag=0.9)),
     'clone1': clone(6, 80, 0, 0) | dict(hitbox=pb(6.4, dmg=6, angle=75, fkb=26, hitlag=0.9)),
     'clone2': clone(9.5, 44, 58, 84) | dict(hitbox=pb(7.0, dmg=9.5, angle=44, bkb=58, kbg=84, hitlag=1.4)),
@@ -160,8 +167,10 @@ kurenai = dict(
         step=dict(first='sspecial', cut='phantomCut', **{'from': 11, 'to': 34}, again=14, uses=1, speed=5.4, copy=34),
         fox=dict(move='foxBehind', reach=70),
         clones=dict(shots=['clone0', 'clone1', 'clone2'], every=9, back=12, heights=[17.0, 9.0, 10.5]),
-        spirit=dict(frames=720, haste=0.15, reach=1.2, echo=7, share=0.25)),
-    breaker=dict(name='NINE CRIMSON MOONS', pose={'move': 'dspecial', 'from': 8, 'to': 30}, move='breaker', reach=62, scene='kurenai_moon', sceneFrames=630, sceneHits=[dict(f=f, dmg=1) for f in (232, 248, 263, 276, 288, 298, 306, 313, 326)] + [dict(f=440, dmg=8)]),
+        spirit=dict(frames=720, haste=0.15, reach=1.2, echo=7, share=0.25),
+        moon=dict(hold='nspecial', cut='moonCut', shot='spiritCrescent', whole='fullMoon', full=600, gain=7, **{'from': 4}, at=8, least=0.45, slow=0.7),
+        ghost=dict(back=13, up=2.0, reach=9, share=0.6, rest=0.78)),
+    breaker=dict(name='NINE CRIMSON MOONS', pose={'move': 'dtilt', 'from': 6, 'to': 25}, move='breaker', reach=62, scene='kurenai_moon', sceneFrames=446, sceneHits=[dict(f=f, dmg=1) for f in (232, 248, 263, 276, 288, 298, 306, 313, 326)] + [dict(f=440, dmg=8)]),
     supers=dict(super1='super1', super2='super2', names=['THREE FOXES', 'SPIRIT FIRE', 'NINE CRIMSON MOONS']),
     projectiles=P, moves=M)
 

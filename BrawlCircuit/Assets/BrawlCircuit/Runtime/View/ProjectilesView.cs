@@ -38,6 +38,7 @@ namespace BrawlCircuit.View
             public GameObject go;
             public Material core, halo;
             public Transform model;
+            public int krAge = -1;                  // Kurenai's full moon: the frame it last left petals on
             public bool portalOwn;                  // Darwin's portal: his own model (not the singularity stand-in)
             public Vector3 baseScale = Vector3.one; // the prop model's own drawn scale
             public Transform spikes;                // a spike trap's spikes (shrunk into its plate until it springs)

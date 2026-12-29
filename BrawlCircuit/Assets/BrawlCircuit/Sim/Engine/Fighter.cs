@@ -25,7 +25,7 @@ namespace BrawlCircuit.Sim
 
     public static class BI
     {
-        public const int Attack = 0, Special = 1, Jump = 2, Shield = 3, Grab = 4, Taunt = 5, Amp = 6, Super = 7;
+        public const int Attack = 0, Special = 1, Jump = 2, Shield = 3, Grab = 4, Taunt = 5, Amp = 6, Super = 7, GhostQuick = 8, GhostStrong = 9;
     }
 
     public class PendingLaunch
@@ -317,6 +317,13 @@ namespace BrawlCircuit.Sim
         public double cloneX, cloneY;    // ...and from where
         public int echoLeft, echoBy = -1; // a cut of hers about to come again on this fighter: frames, whose
         public double echoDmg;
+        public int moon;                 // the power in her sword (MoonSpec.full: all of it); her ghost lives on it, a point a frame
+        public bool ghostOn;             // her ghost is out...
+        public double ghostX, ghostY, ghostPX, ghostPY; // ...where, and where it was last tick
+        public int ghostFace = 1, ghostFrame, ghostInst; // the way it looks; how far into its attack, and which one that is
+        public string ghostMove;         // ...the attack (null: it follows her)
+        public double ghostToX, ghostToY; // ...and where it does it
+        public List<int> ghostHit = new List<int>(); // who that attack has hit
         // Maverick (Engine/Maverick.cs)
         public int bombs, bombWait;      // in his rack; frames till the next one's in
         public double dropFrom;          // the highest he's been on this fall
@@ -384,8 +391,8 @@ namespace BrawlCircuit.Sim
         public bool tapJump;
         public bool cStickTilt;          // the right stick does tilts on the ground (Smash's "Right Stick: Tilt Attack")
         public InputFrame input, prevInput;
-        public int[] buf = { NEVER, NEVER, NEVER, NEVER, NEVER, NEVER, NEVER, NEVER };
-        public int[] bufSmashX = new int[8], bufSmashY = new int[8];
+        public int[] buf = { NEVER, NEVER, NEVER, NEVER, NEVER, NEVER, NEVER, NEVER, NEVER, NEVER };
+        public int[] bufSmashX = new int[10], bufSmashY = new int[10];
         public int xSinceNeutral, ySinceNeutral, smashXAge = NEVER, smashXDir, smashYAge = NEVER, smashYDir, downCrossAge = NEVER,
             cAge = NEVER, cDirX, cDirY, shieldPressAge = NEVER;
         public bool techEligible = true;
@@ -448,7 +455,9 @@ namespace BrawlCircuit.Sim
             crystalInst = -1;
             junk = junkHits = junkNext = reels = floatUsed = 0;
             junkInst = -1;
-            spiritLeft = stepsUsed = clonesLeft = echoLeft = 0;
+            spiritLeft = stepsUsed = clonesLeft = echoLeft = moon = 0;
+            ghostOn = false;
+            ghostMove = null;
             echoBy = -1;
         }
 
@@ -463,6 +472,7 @@ namespace BrawlCircuit.Sim
         {
             var f = (Fighter)MemberwiseClone();
             f.hitVictims = new List<int>(hitVictims);
+            f.ghostHit = new List<int>(ghostHit);
             f.usedAir = new List<string>(usedAir);
             f.staleQueue = new List<string>(staleQueue);
             f.pendingLaunch = pendingLaunch?.Clone();
@@ -533,7 +543,7 @@ namespace BrawlCircuit.Sim
                 }
                 else if (buf[i] < NEVER && !hold) buf[i]++;
             }
-            if (tapJump && inp.ly >= Mech.TAPJUMP_Y && prev.ly < Mech.TAPJUMP_Y && smashYAge == 0) buf[BI.Jump] = 0;
+            if ((tapJump || ghostOn) && inp.ly >= Mech.TAPJUMP_Y && prev.ly < Mech.TAPJUMP_Y && smashYAge == 0) buf[BI.Jump] = 0;
 
             if ((pressed & Btn.Shield) != 0)
             {
@@ -556,7 +566,7 @@ namespace BrawlCircuit.Sim
         }
 
         public bool Held(int btn) => (input.buttons & btn) != 0;
-        public bool JumpHeld() => Held(Btn.Jump) || (tapJump && input.ly >= Mech.TAPJUMP_Y);
+        public bool JumpHeld() => Held(Btn.Jump) || ((tapJump || ghostOn) && input.ly >= Mech.TAPJUMP_Y);
         public bool CanTech() => techEligible && shieldPressAge <= Mech.TECH_WINDOW;
 
         // keepRoot: a follow-up that's part of the same ability (see rootMove); otherwise a move starts a new one.

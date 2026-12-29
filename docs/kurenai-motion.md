@@ -83,3 +83,13 @@ fly off the match, where all nine cuts land in slow motion. What the first take 
 - the stage's own light tinted the courtyard (salmon on Canopy), so the scene now carries its own light (`light` in `breakers.json`);
 - the blow was drawn on the wind-up: time its clip so the blade is through them when the picture stops;
 - the rocks from the split ground hid both fighters, and the halves stayed over the last hit too long.
+
+2026-12-29, new specials, the ghost and the ultimate's end (the owner's words are in `kurenai-moveset.md`). Clips made or remade:
+- `GatherMoon` (neutral, held): the blade is drawn and stood up before her face, two hands near it, tails spread. A still picture, so the charge
+  can be held as long as the player likes; the light in the sword does the moving.
+- `SpiritCrescent` (neutral, let go): hips turn first, then the blade comes up from the floor.
+- `PhantomStep` (side): the blade is out ahead of her from the first frame of the dash and drawn past them as she stops.
+- `FoxsPatience` is now the parry on down attack, set in 4 frames.
+- `CallGhost` (down): a breath in, everything small; then a hand opens behind her and somebody steps out of it. She doesn't turn to look.
+- `NineMoonsEnd`: the match comes back on the falling strike itself. She lands on one knee with the blade through them and stays there.
+Fixed after the first look: the tails hid her in the ghost's call, and in the kneel her leg came through the coat and her tails covered her face.

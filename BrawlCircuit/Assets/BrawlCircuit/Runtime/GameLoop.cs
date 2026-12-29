@@ -779,15 +779,16 @@ namespace BrawlCircuit
             if (arena != null && arena.Scripted(port, out var scripted)) return scripted; // (the VFX arena's real tests)
             if (arena != null && arena.typing && kind.StartsWith("kb")) return InputFrame.Neutral; // (typing in one of its boxes)
             if (cpus[port] != null) return cpus[port].Think(world);
-            if (kind == "kbA+c") return Controllers.PollKeyboard(Controllers.LayoutA, true, firstTick);
-            if (kind == "kbA") return Controllers.PollKeyboard(Controllers.LayoutA, false, firstTick);
-            if (kind == "kbB") return Controllers.PollKeyboard(Controllers.LayoutB, false, firstTick);
+            bool ghost = world != null && world.fighters.Exists(f => f.player == port && f.ghostOn);
+            if (kind == "kbA+c") return Controllers.PollKeyboard(Controllers.LayoutA, true, firstTick, ghost);
+            if (kind == "kbA") return Controllers.PollKeyboard(Controllers.LayoutA, false, firstTick, ghost);
+            if (kind == "kbB") return Controllers.PollKeyboard(Controllers.LayoutB, false, firstTick, ghost);
             if (Controllers.IsJoyConPair(kind))
             {
                 var (l, r) = Controllers.JoyConsOf(kind);
-                return Controllers.PollJoyConPair(l, r, firstTick, presets[port] != null && presets[port].CStick);
+                return Controllers.PollJoyConPair(l, r, firstTick, presets[port] != null && presets[port].CStick, ghost);
             }
-            return Controllers.PollPad(devices[port], firstTick, presets[port]);
+            return Controllers.PollPad(devices[port], firstTick, presets[port], ghost);
         }
 
         // Rumble a player's controller (unless their preset turned rumble off).

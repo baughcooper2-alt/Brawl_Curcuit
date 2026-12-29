@@ -152,7 +152,13 @@ namespace BrawlCircuit.Sim
             return alt;
         }
 
-        static void StartGroundAttack(Fighter f, string id, bool keepRoot = false) => f.EnterState(FState.ATTACK, Souled(f, WithItem(f, Cooled(f, Gear(f, Reloaded(f, id))))) ?? id, keepRoot);
+        static void StartGroundAttack(Fighter f, string id, bool keepRoot = false)
+        {
+            // (a low attack that is a counter, Kurenai's: only a special can catch a blow)
+            if (id == "dtilt" && GameData.Character(f).Move(id)?.counter != null) { f.EnterState(FState.SPECIAL, id, keepRoot); return; }
+            Strike(f, id, keepRoot);
+        }
+        static void Strike(Fighter f, string id, bool keepRoot) => f.EnterState(FState.ATTACK, Souled(f, WithItem(f, Cooled(f, Gear(f, Reloaded(f, id))))) ?? id, keepRoot);
 
         // Master Chief's rifle jab with an empty magazine: the reload instead (CharacterDef.rifle)
         static string Reloaded(Fighter f, string id)
@@ -911,6 +917,8 @@ namespace BrawlCircuit.Sim
                     case "foxStep": w.FoxStep(f, def, e.x ?? 0); break;
                     case "clones": w.SendClones(f, def); break;
                     case "spirit": w.LightSpirit(f, def); break;
+                    case "moon": w.MoonShot(f, def, e); break;
+                    case "ghost": w.CallGhost(f, def); break;
                     case "puddle": // Finn's water on the floor, v to each side of x ahead, for dur frames
                         w.FinnPuddle(f, def, e.x ?? 0, e.v, e.dur);
                         break;

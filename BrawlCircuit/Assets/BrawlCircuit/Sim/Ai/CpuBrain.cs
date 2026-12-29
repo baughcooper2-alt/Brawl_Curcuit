@@ -285,11 +285,12 @@ namespace BrawlCircuit.Sim
                 var c = def.Move(Actions.Gear(me, n))?.counter;
                 if (c != null) { slot = n; return c; }
             }
+            if (me.grounded && def.Move("dtilt")?.counter is CounterSpec low) { slot = "dtilt"; return low; } // (Kurenai's parry)
             slot = null;
             return null;
         }
         static F SpecialWay(Fighter me, string slot) =>
-            slot == "dspecial" ? new F(0, -1, Btn.Special) : slot == "uspecial" ? new F(0, 1, Btn.Special) : slot == "sspecial" ? new F(me.facing, 0, Btn.Special) : new F(0, 0, Btn.Special);
+            slot == "dtilt" ? new F(0, -0.6, Btn.Attack) : slot == "dspecial" ? new F(0, -1, Btn.Special) : slot == "uspecial" ? new F(0, 1, Btn.Special) : slot == "sspecial" ? new F(me.facing, 0, Btn.Special) : new F(0, 0, Btn.Special);
 
         // The whole string a jab starts: each one after it is worth a little less (they may get away).
         static double JabString(CharacterDef def, MoveDef m)
@@ -888,6 +889,7 @@ namespace BrawlCircuit.Sim
             if (w.stageItems.Count > 0 && ItemPlay(w, me, opp, def, foeOff, out var fetch)) return fetch;
             if (SuperTime(w, me, opp, seen, def, stuck)) { queue = Repeat(new F(), 6); return new F(0, 0, Btn.Super); }
 
+            if (def.kurenai != null && Moonlight(w, me, opp, def, stuck, foeOff, out var moon)) return moon;
             if (def.maverick != null && Raid(w, me, opp, def, stuck, foeOff, out var bombs)) return bombs;
 
             var s = me.state;
@@ -1021,6 +1023,32 @@ namespace BrawlCircuit.Sim
             return true;
         }
 
+        // Kurenai: with room to, power into the sword; with some in it and them near enough to fight, her ghost.
+        bool Moonlight(SimWorld w, Fighter me, Fighter opp, CharacterDef def, int stuck, bool foeOff, out F f)
+        {
+            f = new F();
+            var s = def.kurenai.moon;
+            if (!me.grounded || !CanAct(me)) return false;
+            double adx = Math.Abs(foeX[4] - me.x);
+            bool gone = foeOff || !opp.IsActive || opp.state == FState.RESPAWN || opp.state == FState.TUMBLE;
+            if (!me.ghostOn && me.moon >= s.full * 0.35 && !gone && adx < 100 && (adx > 28 || stuck > 20) && rng.Chance(0.02 + level * 0.008)) { f = new F(0, -1, Btn.Special); return true; }
+            if (me.moon >= s.full || (adx < 50 && !gone && stuck < 30) || !rng.Chance(0.02 + level * 0.014)) return false;
+            queue = Repeat(new F(0, 0, Btn.Special), rng.Int(20, 70));
+            f = new F(0, 0, Btn.Special);
+            return true;
+        }
+
+        // Her ghost's buttons, on top of whatever she's doing: when somebody is where it would strike.
+        int GhostPress(SimWorld w, Fighter me)
+        {
+            if (!me.ghostOn || me.ghostMove != null || !rng.Chance(0.02 + level * 0.014)) return 0;
+            var opp = PickOpponent(w, me);
+            if (opp == null || !opp.IsActive || opp.intangible > 0) return 0;
+            double dx = (opp.x - me.x) * me.facing, dy = opp.y - me.y;
+            if (dx < -2 || dx > 33 || Math.Abs(dy) > 15) return 0;
+            return dx > 25 || rng.Chance(0.35) ? Btn.GhostStrong : Btn.GhostQuick;
+        }
+
         bool KurenaiDash(SimWorld w, Fighter me, Fighter opp, out F press)
         {
             press = new F();
@@ -1043,6 +1071,7 @@ namespace BrawlCircuit.Sim
             if (def.jackpot != null && n == "dspecial") return me.junk == 0; // (something in his hands already: use that)
             if (def.cairn != null && n == "nspecial") return me.crystal < def.cairn.bar.full * 0.7;
             if (def.maverick != null && n == "nspecial") return me.bombs > 0;
+            if (def.kurenai != null && n == "nspecial") return me.moon >= def.kurenai.moon.full * (me.ghostOn ? 0.95 : 0.3); // (there has to be a crescent in the sword)
             return true;
         }
 

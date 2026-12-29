@@ -565,13 +565,13 @@
    "specials": [
     {
      "input": "n",
-     "name": "SPIRIT CRESCENT",
-     "note": "Hold it: the crescent grows and hits harder"
+     "name": "CRIMSON MOON",
+     "note": "Hold to charge the sword. Tap to let it go"
     },
     {
      "input": "s",
      "name": "PHANTOM STEP",
-     "note": "Leaves a copy. Press again for a dash slash, any way"
+     "note": "Cuts through them. Press again for a dash slash, any way"
     },
     {
      "input": "u",
@@ -580,8 +580,13 @@
     },
     {
      "input": "d",
-     "name": "FOX'S PATIENCE",
-     "note": "Wait. If they hit you, you're behind them"
+     "name": "MOON GHOST",
+     "note": "A second you, for as long as the sword is charged"
+    },
+    {
+     "input": "g",
+     "name": "THE GHOST STRIKES",
+     "note": "Quick and strong attacks, the way you point"
     }
    ],
    "supers": [
@@ -594,7 +599,7 @@
     "LOW DRAW",
     "LONG CUT",
     "RISING CUT",
-    "GROUND SWEEP",
+    "FOX'S PATIENCE (PARRY)",
     "CRIMSON DRAW",
     "TAIL ERUPTION",
     "TWIN CRESCENTS",

@@ -180,20 +180,19 @@ namespace BrawlCircuit.View
                     foreach (var b in new[] { "ball.l", "ball.r" }) if (bonePos?.Invoke(e.port, b) is Vector3 eye) EyeGlint(eye.x, eye.y, KrRed, 6);
                     SoulMotes(x, y + h * 0.4f, 14, 22, KrRed, true, 22);
                     return true;
-                case "kurNine": // the nine cuts, all at once: they show, they hold, and then they go off
+                case "kurNine": // the falling strike lands: her cut from over their head to the ground, and everything goes up from under it
                     Flash(fx, fy, KrRed, 50, 16, 0.6f);
-                    for (int i = 0; i < 9; i++)
                     {
-                        // (each right through them, passing behind but for three thin ones: who it hits stays in sight)
-                        float a = i * 20 + (i % 2 == 0 ? 6 : -5), off = (i - 4) * 0.7f, len = 70 + 9 * (i % 3);
-                        Vector2 d = new Vector2(Mathf.Cos(a * Mathf.Deg2Rad), Mathf.Sin(a * Mathf.Deg2Rad)) * len * 0.55f;
-                        LightStreak(fx + off - d.x, fy - off * 0.6f - d.y, a, len, 2.4f, 12, 20, KrRed, BehindZ);
-                        if (i % 3 == 1) LightStreak(fx + off - d.x, fy - off * 0.6f - d.y, a, len, 0.8f, 14, 22, KrPale, -3.1f);
+                        float deg = way > 0 ? -66 : -114; // (forward and down, the line the picture was cut along)
+                        Vector2 d = new Vector2(Mathf.Cos(deg * Mathf.Deg2Rad), Mathf.Sin(deg * Mathf.Deg2Rad));
+                        LightStreak(fx - d.x * 62, fy - d.y * 62, deg, 92, 4.2f, 12, 20, KrRed, BehindZ);
+                        LightStreak(fx - d.x * 58, fy - d.y * 58, deg, 84, 1.3f, 14, 22, KrPale, -3.1f);
+                        KrArc(fx - way * 6, fy + 4, way > 0 ? -20 : 200, 84, 24, 34, 16, 6, 0, way * -80);
                     }
                     KrRing(fx, fy, 70, 16);
                     Petals(fx, fy, 18, Vector2.up, Mathf.PI, 3.4f, 2.2f, 60, 4);
                     shakeRequest = Mathf.Max(shakeRequest, 5);
-                    Later(4, () => // (as they're sent flying)
+                    Later(1, () => // (as they're sent flying)
                     {
                         Flash(fx, fy, KrRose, 74, 14, 0.8f);
                         KrRing(fx, fy, 110, 18);
@@ -235,16 +234,86 @@ namespace BrawlCircuit.View
                     KrArc(x, y, e.dir > 0 ? 20 : 160, 58, 9, 13, 11, 2, 0, (float)e.dir * -60);
                     StarBurst(x, y, KrRed, 8, 8);
                     return true;
+                case "kurStepCut": // she goes through them behind the edge
+                    LightStreak(x - way * 6, y + h * 0.42f, ahead, 44, 2.4f, 10, 13, KrRed, -2.9f);
+                    LightStreak(x - way * 3, y + h * 0.42f, ahead, 38, 0.9f, 12, 15, KrPale, -3.0f);
+                    Later(3, () => KrArc(x + way * 22, y + h * 0.42f, ahead, 62, 10, 15, 12, 7, 0, way * -60));
+                    Petals(x + way * 8, y + h * 0.4f, 6, new Vector2(way, 0.1f).normalized, 0.4f, 3.4f, 1.9f, 36);
+                    return true;
+                case "kurMoonFull": // the sword can't hold any more
+                {
+                    if (bonePos?.Invoke(e.port, "sword") is Vector3 grip) { Twinkle(grip.x, grip.y + 7, 13, KrPale, 16); KrRing(grip.x, grip.y + 5, 34, 14); }
+                    Flash(x, y - h * 0.5f, KrRed, h * 1.5f, 12, 0.6f);
+                    if (floor) ShockRing(x, y - h + 0.4f, 46, 16, KrRed, true);
+                    Petals(x, y - h * 0.5f, 12, Vector2.up, Mathf.PI, 2.4f, 2.0f, 46, 4);
+                    return true;
+                }
+                case "kurMoon": // it leaves the sword
+                {
+                    bool whole = e.level >= 1;
+                    float k = (float)e.r, dw = (float)e.dir, big = 0.7f + 0.6f * k + (whole ? 0.6f : 0);
+                    KrArc(x - dw * 6, y, dw > 0 ? 0 : 180, 76, 10 * big, 16 * big, 13, 8, 0, dw * -80);
+                    Flash(x, y, whole ? KrRose : KrRed, 18 * big, 9, 0.7f);
+                    Petals(x, y, 4 + (int)(8 * k), new Vector2(dw, 0.1f).normalized, 0.8f, 2.6f, 2.0f, 38);
+                    if (whole)
+                    {
+                        KrRing(x, y, 60, 14);
+                        StarBurst(x + dw * 8, y, KrPale, 11, 7);
+                        if (floor) { ShockRing((float)(FxFighter(e.port)?.x ?? x), (float)(FxFighter(e.port)?.y ?? y) + 0.4f, 70, 18, KrRed, true); DirDust(x - dw * 14, (float)(FxFighter(e.port)?.y ?? y) + 0.5f, -(int)dw, 9, 3.2f, 1.1f); }
+                    }
+                    shakeRequest = Mathf.Max(shakeRequest, whole ? 5 : 0.8f + 1.4f * k);
+                    return true;
+                }
+                case "kurNoGhost": Smoke(x, y - 4, 3); return true; // (nothing in the sword for it to live on)
+                case "kurGhost": KrPuff(x - (float)e.dir * 8, y + h * 0.45f, h, 9); SoulMotes(x - (float)e.dir * 8, y + h * 0.4f, 12, 16, KrRed, true, 20); return true;
+                case "kurGhostOut": KrPuff(x, y + h * 0.45f, h * 0.8f, e.level >= 1 ? 6 : 12); return true;
+                case "kurGhostCut": GhostSwing(w, e); return true;
                 case "kurSpirit": Petals(x, y, 12, Vector2.up, Mathf.PI, 2.4f, 2.2f, 56, 5); return true;
                 case "kurSpiritOut": Smoke(x, y, 5); Petals(x, y, 8, Vector2.up, Mathf.PI, 1.0f, 2.0f, 50, 6); return true;
             }
             return false;
         }
 
+        // The ghost's swing, drawn as its blow lands, wherever it has got to by then.
+        void GhostSwing(SimWorld w, SimEvent e)
+        {
+            var mv = GameData.Character(FxFighter(e.port))?.Move(e.id);
+            if (mv == null) return;
+            string id = e.id;
+            int port = e.port;
+            float dir = (float)e.dir, first = mv.hitboxes != null && mv.hitboxes.Count > 0 ? mv.hitboxes[0].start : 6;
+            Later(Mathf.Max(0, first - 2), () =>
+            {
+                var f = FxFighter(port);
+                if (f == null || !f.ghostOn || f.ghostMove != id) return;
+                float x = (float)f.ghostX, y = (float)f.ghostY + 8.5f, deg = dir > 0 ? 0 : 180;
+                bool strong = id.EndsWith("smash");
+                float size = strong ? 17 : 12;
+                switch (id)
+                {
+                    case "utilt": case "usmash": case "uair": KrArc(x, y + 2, 90, 72, size * 0.75f, size, 12, 3, 0, dir * 60); break;
+                    case "dsmash": KrArc(x, y - 6, 0, 80, size * 0.7f, size, 12, 4, 0, 60, true); KrArc(x, y - 6, 180, 80, size * 0.7f, size, 12, 4, 0, 60, true); break;
+                    case "lowCut": KrArc(x, y - 7, deg, 78, size * 0.7f, size, 12, 4, 0, dir * -60, true); break;
+                    case "bair": KrArc(x, y, 180 - deg, 66, size * 0.7f, size, 12, 4, 0, dir * 50); break;
+                    case "dair": KrArc(x, y - 4, 270, 66, size * 0.7f, size, 12, 4, 0, dir * 50); break;
+                    default: KrArc(x + dir * 2, y, deg, 66, size * 0.75f, size, 12, 5, 0, dir * -55); break;
+                }
+                Petals(x + dir * 8, y, strong ? 6 : 3, new Vector2(dir, 0.2f).normalized, 0.8f, 1.8f, 1.8f, 34);
+            });
+        }
+
+        // Behind the whole moon as it goes: petals dropped, and a lick of fire at each point.
+        public void KrWake(float x, float y, float r, int facing)
+        {
+            Petals(x - facing * r * 0.4f, y + Random.Range(-r, r), 1, new Vector2(-facing, 0.1f).normalized, 0.6f, 1.2f, 2.1f, 34);
+            float side = Random.value < 0.5f ? 1 : -1;
+            KrFlame(x - facing * r * 0.2f, y + side * r * 1.35f, facing > 0 ? 180 : 0, r * 0.8f, 9, 0, 3);
+        }
+
         // A shot of hers ending where it is.
         public void KrSpent(float x, float y, float r, string visual)
         {
-            if (visual != "kurenai_crescent") return;
+            if (visual != "kurenai_crescent" && visual != "kurenai_fullmoon") return;
             StarBurst(x, y, KrRed, r * 2.4f, 9);
             Petals(x, y, 6, Vector2.up, Mathf.PI, 1.6f, 1.9f, 36);
         }
@@ -257,7 +326,7 @@ namespace BrawlCircuit.View
                 if (GameData.Character(f)?.kurenai == null || !f.IsActive || f.state == FState.RESPAWN || f.hitlag > 0) continue;
                 if (f.charging && f.move == "nspecial" && w.frame % 3 == 0)
                 {
-                    float k = Mathf.Clamp01(f.chargeFrames / 60f);
+                    float k = Mathf.Clamp01(f.moon / (float)GameData.Character(f).kurenai.moon.full);
                     if (bonePos?.Invoke(f.port, "sword") is Vector3 at)
                     {
                         SoulMotes(at.x, at.y, 2 + (int)(3 * k), 9 + 7 * k, KrRed, true, 13);

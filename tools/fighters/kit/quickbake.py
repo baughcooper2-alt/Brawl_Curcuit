@@ -80,7 +80,11 @@ def main():
                 Q[k].append(-q if Q[k] and Q[k][-1] @ q < 0 else q)
                 T[k].append(lo[:3, 3])
                 S[k].append(sc.get(k, (1, 1, 1)))
-        anim = next(a for a in j['animations'] if a['name'] == name)
+        anim = next((a for a in j['animations'] if a['name'] == name), None)
+        if anim is None:                                                             # a new clip: it keys what the first one does, and no face
+            like = next(a for a in j['animations'] if a['name'] in clips)
+            anim = dict(name=name, samplers=like['samplers'], channels=[c for c in like['channels'] if j['nodes'][c['target']['node']].get('name') in par and c['target']['path'] != 'weights'])
+            j['animations'].append(anim)
         if compare:
             far = {}
             for c in anim['channels']:

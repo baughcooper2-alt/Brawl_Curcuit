@@ -535,7 +535,7 @@ namespace BrawlCircuit.Sim
             if (a.port != v.port) a.landedAt = w.frame;
             if (a.port != v.port && !src.throwing) w.JunkBlow(a, adef, src.staleKey, src.instance); // (Jackpot's umbrella, lid or bag)
             if (a.port != v.port) SimWorld.SpiritCut(a, adef, v, hb, !src.projectile && !src.throwing, dmg); // (Kurenai's second cut)
-            if (src.projectile && a.port != v.port) w.LoadCannon(a, adef, src.staleKey.Substring(5)); // ("proj:id")
+            if (src.projectile && a.port != v.port) w.LoadCannon(a, adef, src.staleKey.StartsWith("proj:") ? src.staleKey.Substring(5) : null); // ("proj:id"; her ghost's go by the move)
             w.CheckEndo(v);
             // the crewmate keeps the last ability that hit him (attack, projectile, throw, counter...) to replay with his side special
             if (vdef.copiesHits && src.copy != null && a.port != v.port)
@@ -1491,6 +1491,36 @@ namespace BrawlCircuit.Sim
                     if (pdef.hatBreaks) p.hitPorts.Add(v.port); // (Darwin's banana gun: it hit someone, so it breaks: SimWorld.DropItem)
                     Projectiles.Burst(w, p, pdef, null, v.port, pdef.stickBurst);
                     break;
+                }
+            }
+
+            // Kurenai's ghost: her own attacks again, from where it stands, worth a share of them. Nothing of it can be hit, and a blow
+            // of its freezes only whoever takes it.
+            foreach (var a in fighters)
+            {
+                if (!a.ghostOn || a.ghostMove == null || !a.IsActive) continue;
+                var gm = GameData.Character(a).Move(a.ghostMove);
+                if (gm == null) continue;
+                foreach (var v in fighters)
+                {
+                    if (v.port == a.port || v.team == a.team || !v.IsActive || v.state == FState.RESPAWN || IsIntangible(v)) continue;
+                    var hurt = GetHurtboxes(v, GameData.Character(v));
+                    foreach (var hb in gm.hitboxes)
+                    {
+                        if (hb.isGrab || hb.full || a.ghostFrame < hb.start || a.ghostFrame > hb.end || (hb.airOnly && v.grounded)) continue;
+                        int key = VictimKey(hb, a.ghostFrame, v.port);
+                        if (a.ghostHit.Contains(key)) continue;
+                        double ox = hb.x * a.ghostFace;
+                        var cap = new Capsule { hb = hb, ax = a.ghostX + ox, ay = a.ghostY + hb.y, bx = (a.ghostFrame > hb.start ? a.ghostPX : a.ghostX) + ox, by = (a.ghostFrame > hb.start ? a.ghostPY : a.ghostY) + hb.y, r = hb.r };
+                        if (!(IsShielding(v) && Overlap(cap, ShieldCapsule(v))) && !AnyOverlap(cap, hurt)) continue;
+                        a.ghostHit.Add(key);
+                        hits.Add(new HitSrc
+                        {
+                            attacker = a, victim = v, hb = hb, key = key, dirSign = a.ghostFace, staleKey = a.ghostMove, instance = -3000000 - a.ghostInst, projectile = true,
+                            hx = cap.ax, hy = cap.ay, dmgOverride = hb.dmg * GameData.Character(a).kurenai.ghost.share, copy = a.Qualified(a.ghostMove),
+                        });
+                        break;
+                    }
                 }
             }
 

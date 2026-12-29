@@ -669,9 +669,13 @@ namespace BrawlCircuit
                     }
                     break;
                 }
-                case "kurenai": // her spirit fire, and how long it has left
+                case "kurenai": // the moon in her sword (or how long her ghost has left), her spirit fire
+                {
+                    var moon = def.kurenai.moon;
+                    Icon("moon", 1, f.moon > 0, f.moon >= moon.full ? CYellow : CPink, f.ghostOn ? Mathf.CeilToInt(f.moon / 60f) + "s" : f.moon > 0 ? Mathf.FloorToInt(f.moon * 100f / moon.full) + "%" : null);
                     Icon("foxfire", 1, f.spiritLeft > 0, CRed, f.spiritLeft > 0 ? Mathf.CeilToInt(f.spiritLeft / 60f) + "s" : null);
                     break;
+                }
                 case "jackpot":
                 {
                     // what the slot machine paid and how many hits it's good for; his dice, while they're out

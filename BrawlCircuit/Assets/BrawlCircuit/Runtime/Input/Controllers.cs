@@ -454,7 +454,8 @@ namespace BrawlCircuit.GameInput
         // preset: a player's named control preset (ControlPresets), used instead of the
         // controller's own mapping. Its right-stick option can turn the second stick
         // back into a C-stick (smash or tilt attacks on the ground, aerials in the air).
-        public static InputFrame PollPad(InputDevice d, bool firstTickOfFrame, ControlPreset preset = null)
+        // ghost: a ghost of this player's fighter is out (Kurenai's), so the pad's X and Y are its attacks and don't jump.
+        public static InputFrame PollPad(InputDevice d, bool firstTickOfFrame, ControlPreset preset = null, bool ghost = false)
         {
             if (d == null || !d.added) return InputFrame.Neutral;
             // A preset's button layout is laid out for gamepads (other controllers keep their
@@ -488,13 +489,39 @@ namespace BrawlCircuit.GameInput
             }
             if (Pressed(d, map.buttons[(int)ActionId.Attack], firstTickOfFrame)) b |= Btn.Attack;
             if (Pressed(d, map.buttons[(int)ActionId.Special], firstTickOfFrame)) b |= Btn.Special;
-            if (Pressed(d, map.buttons[(int)ActionId.Jump], firstTickOfFrame)) b |= Btn.Jump;
+            var (quick, strong) = ghost ? GhostButtons(d, map) : (null, null);
+            foreach (var p in map.buttons[(int)ActionId.Jump] ?? new string[0])
+                if (p != quick && p != strong && Ctl(d, p) is ButtonControl j && (j.isPressed || (firstTickOfFrame && j.wasPressedThisFrame))) b |= Btn.Jump;
+            if (quick != null && Pressed(d, new[] { quick }, firstTickOfFrame)) b |= Btn.GhostQuick;
+            if (strong != null && Pressed(d, new[] { strong }, firstTickOfFrame)) b |= Btn.GhostStrong;
             if (Pressed(d, map.buttons[(int)ActionId.Shield], firstTickOfFrame)) b |= Btn.Shield;
             if (Pressed(d, map.buttons[(int)ActionId.Grab], firstTickOfFrame)) b |= Btn.Grab;
             if (BumpersHeld(d, map)) b |= Btn.Amp;
             if (SuperHeld(d, map)) b |= Btn.Super;
             return InputFrame.Make(s.x, s.y, c.x, c.y, b);
         }
+
+        // The buttons a ghost's two attacks are on: the ones marked X and Y (Square and Triangle on a PlayStation pad). One of them that the
+        // player has attacks or specials on stays theirs, and the ghost takes another face button; on a pad with no markings, the two that jump.
+        public static (string quick, string strong) GhostButtons(InputDevice d, PadMap map)
+        {
+            var taken = new List<string>();
+            foreach (var a in new[] { ActionId.Attack, ActionId.Special }) if (map.buttons[(int)a] != null) taken.AddRange(map.buttons[(int)a]);
+            string Marked(string id)
+            {
+                foreach (var p in new[] { "buttonWest", "buttonNorth", "buttonSouth", "buttonEast", "trigger", "button2", "button3", "button4", "button5" })
+                    if (ButtonId(d, p) == id && Ctl(d, p) is ButtonControl && !taken.Contains(p)) return p;
+                return null;
+            }
+            string x = Marked("x"), y = Marked("y");
+            var spare = new List<string>(map.buttons[(int)ActionId.Jump] ?? new string[0]);
+            foreach (var id in new[] { "a", "b" }) if (Marked(id) is string p) spare.Add(p);
+            spare.RemoveAll(p => p == x || p == y || taken.Contains(p));
+            if (x == null && spare.Count > 0) { x = spare[0]; spare.RemoveAt(0); }
+            if (y == null && spare.Count > 0) y = spare[0];
+            return (x, y);
+        }
+        public static (string quick, string strong) GhostButtons(InputDevice d) => GhostButtons(d, MapFor(d));
 
         // The right trigger and A held (Btn.Super): the button marked A, on the right on a Nintendo pad, at the bottom (Cross) on a
         // PlayStation one. Any other pad may be either kind underneath (an 8BitDo says it's an Xbox pad with its A on the
@@ -630,7 +657,7 @@ namespace BrawlCircuit.GameInput
 
         // cstick: the right Joy-Con's stick does smash attacks (a preset's right-stick setting)
         // instead of moving.
-        public static InputFrame PollJoyConPair(InputDevice l, InputDevice r, bool firstTickOfFrame, bool cstick = false)
+        public static InputFrame PollJoyConPair(InputDevice l, InputDevice r, bool firstTickOfFrame, bool cstick = false, bool ghost = false)
         {
             if (l == null || r == null || !l.added || !r.added) return InputFrame.Neutral;
             var lm = MapFor(l);
@@ -646,7 +673,12 @@ namespace BrawlCircuit.GameInput
             bool t = firstTickOfFrame;
             if (Pressed(r, new[] { "trigger" }, t)) b |= Btn.Attack;
             if (Pressed(r, new[] { "button3" }, t)) b |= Btn.Special;
-            if (Pressed(r, new[] { "button2", "button4" }, t)) b |= Btn.Jump;
+            if (ghost) // (its X and Y: PollPad)
+            {
+                if (Pressed(r, new[] { "button2" }, t)) b |= Btn.GhostQuick;
+                if (Pressed(r, new[] { "button4" }, t)) b |= Btn.GhostStrong;
+            }
+            else if (Pressed(r, new[] { "button2", "button4" }, t)) b |= Btn.Jump;
             if (Pressed(r, new[] { "button16" }, t) || Pressed(l, new[] { "button16" }, t)) b |= Btn.Shield;
             if (Pressed(r, new[] { "button15" }, t) || Pressed(l, new[] { "button15" }, t)) b |= Btn.Grab;
             if (IsHeld(r, "button15") && IsHeld(l, "button15")) b |= Btn.Amp; // (L + R: the Surge Meter)
@@ -686,6 +718,7 @@ namespace BrawlCircuit.GameInput
         {
             public Key[] left, right, up, down, attack, special, jump, shield, grab, walk, cLeft, cRight, cUp, cDown;
             public Key[] amp = new Key[0]; // the Surge Meter (a pad's both bumpers)
+            public Key[] ghostQuick = new Key[0], ghostStrong = new Key[0]; // a ghost's attacks (a pad's X and Y, Btn.GhostQuick)
         }
 
         public static readonly KeyLayout LayoutA = new KeyLayout
@@ -693,6 +726,7 @@ namespace BrawlCircuit.GameInput
             left = new[] { Key.A }, right = new[] { Key.D }, up = new[] { Key.W }, down = new[] { Key.S },
             attack = new[] { Key.J }, special = new[] { Key.K }, jump = new[] { Key.Space, Key.I }, shield = new[] { Key.L },
             grab = new[] { Key.U }, walk = new[] { Key.LeftShift }, amp = new[] { Key.O },
+            ghostQuick = new[] { Key.N }, ghostStrong = new[] { Key.M },
             cLeft = new[] { Key.LeftArrow }, cRight = new[] { Key.RightArrow }, cUp = new[] { Key.UpArrow }, cDown = new[] { Key.DownArrow },
         };
 
@@ -701,7 +735,7 @@ namespace BrawlCircuit.GameInput
             left = new[] { Key.LeftArrow }, right = new[] { Key.RightArrow }, up = new[] { Key.UpArrow }, down = new[] { Key.DownArrow },
             attack = new[] { Key.Comma, Key.Numpad1 }, special = new[] { Key.Period, Key.Numpad2 }, jump = new[] { Key.Slash, Key.Numpad0 },
             shield = new[] { Key.Quote, Key.Numpad3 }, grab = new[] { Key.Semicolon, Key.Numpad5 }, walk = new[] { Key.RightShift },
-            amp = new[] { Key.Backslash, Key.Numpad6 },
+            amp = new[] { Key.Backslash, Key.Numpad6 }, ghostQuick = new[] { Key.LeftBracket, Key.Numpad7 }, ghostStrong = new[] { Key.RightBracket, Key.Numpad8 },
             cLeft = new Key[0], cRight = new Key[0], cUp = new Key[0], cDown = new Key[0],
         };
 
@@ -744,7 +778,7 @@ namespace BrawlCircuit.GameInput
             return 0;
         }
 
-        public static InputFrame PollKeyboard(KeyLayout L, bool cstick, bool firstTickOfFrame)
+        public static InputFrame PollKeyboard(KeyLayout L, bool cstick, bool firstTickOfFrame, bool ghost = false)
         {
             var kb = Keyboard.current;
             if (kb == null) return InputFrame.Neutral;
@@ -772,6 +806,8 @@ namespace BrawlCircuit.GameInput
             if (KeyDown(kb, L.jump, tap)) b |= Btn.Jump;
             if (KeyDown(kb, L.shield, tap)) b |= Btn.Shield;
             if (KeyDown(kb, L.grab, tap)) b |= Btn.Grab;
+            if (ghost && KeyDown(kb, L.ghostQuick, tap)) b |= Btn.GhostQuick;
+            if (ghost && KeyDown(kb, L.ghostStrong, tap)) b |= Btn.GhostStrong;
             if (KeyDown(kb, L.amp, tap)) b |= Btn.Amp | Btn.Super | Btn.Grab; // (as both bumpers and the trigger + A: a grab too, unless the meter takes it)
             return InputFrame.Make(x, y, cx, cy, b);
         }

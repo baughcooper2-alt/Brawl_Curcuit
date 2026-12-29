@@ -122,6 +122,14 @@ namespace BrawlCircuit
             into.Add(new KeyArt { tex = Glyph("a", fam), text = Marking("a", fam) });
         }
 
+        // The two buttons her ghost attacks with.
+        object[] GhostKeys(Buttons b)
+        {
+            if (b.pad == null) return new object[] { new KeyArt { text = KeyName(b.keys.ghostQuick[0]) }, new KeyArt { text = KeyName(b.keys.ghostStrong[0]) } };
+            var (x, y) = Controllers.GhostButtons(b.pad);
+            return new object[] { PadKey(b.pad, x), PadKey(b.pad, y) };
+        }
+
         KeyArt DirKey(Buttons b, char dir)
         {
             if (b.pad != null) return new KeyArt { text = "dir" + dir };
@@ -287,8 +295,12 @@ namespace BrawlCircuit
             foreach (var s in sheet.specials)
             {
                 keys.Clear();
-                if (s.input != "n") keys.Add(DirKey(b, s.input[0]));
-                keys.Add(ActionKey(b, ActionId.Special));
+                if (s.input == "g") keys.AddRange(GhostKeys(b)); // (Kurenai's ghost)
+                else
+                {
+                    if (s.input != "n") keys.Add(DirKey(b, s.input[0]));
+                    keys.Add(ActionKey(b, ActionId.Special));
+                }
                 Big(s.name, s.note, 0);
             }
             if (game.world.surge && def.supers?.names != null)

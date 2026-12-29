@@ -14,9 +14,9 @@ namespace BrawlCircuit.Tests
     {
         static readonly string[] Moves =
         {
-            "jab1", "jab2", "jab3", "dashAttack", "ftilt", "utilt", "dtilt", "fsmash", "usmash", "dsmash", "nair", "fair", "bair", "uair", "dair",
+            "jab1", "jab2", "jab3", "dashAttack", "ftilt", "utilt", "dtilt", "lowCut", "fsmash", "usmash", "dsmash", "nair", "fair", "bair", "uair", "dair",
             "grab", "dashGrab", "pivotGrab", "pummel", "fthrow", "bthrow", "uthrow", "dthrow", "getupAttack", "getupAttackDown", "getupAttackTrip", "ledgeAttack",
-            "nspecial", "sspecial", "phantomCut", "uspecial", "dspecial", "foxBehind", "super1", "super2", "breaker", "breakerThrow", "tauntUp", "tauntDown", "tauntSide", "tauntLeft",
+            "nspecial", "moonCut", "sspecial", "phantomCut", "uspecial", "dspecial", "foxBehind", "super1", "super2", "breaker", "breakerThrow", "tauntUp", "tauntDown", "tauntSide", "tauntLeft",
         };
 
         static SimWorld World(double gap = 30, string foe = "darwin", bool supers = false, string stage = "finalline")
@@ -94,9 +94,9 @@ namespace BrawlCircuit.Tests
             });
             if (string.Join(",", seen.Take(3)) != "jab1,jab2,jab3") return "the jab goes " + string.Join(",", seen);
             if (hits < 4) return "the whole string hits " + hits + " times";
-            foreach (var (move, gap, up, off) in new[] { ("dashAttack", 26.0, 0.0, 0.0), ("ftilt", 21.0, 0, 0), ("utilt", 8.0, 0, 0), ("dtilt", 18.0, 0, 0), ("fsmash", 24.0, 0, 0), ("usmash", 3.0, 0, 0), ("dsmash", 17.0, 0, 0), ("dsmash", -17.0, 0, 0),
+            foreach (var (move, gap, up, off) in new[] { ("dashAttack", 26.0, 0.0, 0.0), ("ftilt", 21.0, 0, 0), ("utilt", 8.0, 0, 0), ("lowCut", 18.0, 0, 0), ("fsmash", 24.0, 0, 0), ("usmash", 3.0, 0, 0), ("dsmash", 17.0, 0, 0), ("dsmash", -17.0, 0, 0),
                 ("nair", 12.0, 60, 0), ("nair", -12.0, 60, 0), ("fair", 16.0, 60, 0), ("bair", -15.0, 60, 0), ("uair", 2.0, 60, 20), ("dair", 0.0, 60, -18), ("ledgeAttack", 17.0, 0, 0), ("getupAttack", 11.0, 0, 0), ("getupAttack", -11.0, 0, 0),
-                ("getupAttackDown", -13.0, 0, 0), ("getupAttackTrip", 12.0, 0, 0), ("nspecial", 60.0, 0, 0), ("uspecial", 5.0, 0, 0) })
+                ("getupAttackDown", -13.0, 0, 0), ("getupAttackTrip", 12.0, 0, 0), ("sspecial", 20.0, 0, 0), ("sspecial", 40.0, 0, 0), ("phantomCut", 30.0, 0, 0), ("uspecial", 5.0, 0, 0) })
             {
                 w = Doing(move, gap, up, off);
                 Run(w, 90);
@@ -105,17 +105,89 @@ namespace BrawlCircuit.Tests
             return null;
         }
 
-        static double Crescent(int held)
+        // Special held for `held` frames, let go, and tapped again: what it does to somebody `gap` away, and the power there was in the sword.
+        static (double dmg, int stored) Crescent(int held, double gap = 60)
         {
-            var w = World(60);
-            Drive(w, 180, k => I(0, 0, k < held ? Btn.Special : 0));
-            return w.fighters[1].percent;
+            var w = World(gap - 75);
+            w.fighters[1].x = w.fighters[1].prevX = gap - 75;
+            w.fighters[0].x = w.fighters[0].prevX = -75;
+            int stored = 0;
+            Drive(w, held + 160, k => I(0, 0, k < held || (k > held + 40 && k < held + 43) ? Btn.Special : 0), () => stored = Math.Max(stored, w.fighters[0].moon));
+            return (w.fighters[1].percent, w.fighters[0].moon > 0 ? -1 : stored);
         }
 
         public static string Charge()
         {
-            double tap = Crescent(2), full = Crescent(90);
-            return tap <= 0 ? "a tapped crescent misses" : full < tap * 1.5 ? $"held it does {full:0.0}, tapped {tap:0.0}" : null;
+            int all = GameData.Character("kurenai").kurenai.moon.full;
+            var (tap, little) = Crescent(12);
+            var (half, some) = Crescent(50);
+            var (full, most) = Crescent(110);
+            if (little <= 0 || little > all / 4) return "a short hold leaves " + little + " in the sword";
+            if (some <= little || some >= all || most != all) return $"held on it's {some}, then {most} of {all}";
+            if (tap <= 0) return "a small crescent misses";
+            if (half < tap * 1.15 || full < half * 1.4) return $"small {tap:0.0}, half {half:0.0}, full {full:0.0}";
+            if (Crescent(50, 155).dmg > 0) return "half a charge crosses the stage";
+            if (Crescent(110, 155).dmg <= 0) return "all of it doesn't cross the stage";
+            // held, nothing leaves the sword; and with something in it, holding on gathers more instead of swinging
+            var w = World(60);
+            bool shot = false;
+            Drive(w, 140, k => I(0, 0, k < 30 || (k > 70 && k < 100) ? Btn.Special : 0), () => shot |= w.projectiles.Count > 0);
+            return shot ? "holding it lets a crescent go" : w.fighters[0].moon < 250 ? "a second hold adds nothing: " + w.fighters[0].moon : null;
+        }
+
+        public static string Ghost()
+        {
+            var none = World(100);
+            Drive(none, 40, k => I(0, k < 3 ? -1 : 0, k == 1 ? Btn.Special : 0));
+            if (none.fighters[0].ghostOn) return "a ghost comes out with nothing in the sword";
+            var w = World(100);
+            var a = w.fighters[0];
+            a.moon = 300;
+            int life = 0, jumps = 0;
+            Drive(w, 420, k => I(0, k < 3 ? -1 : 0, k == 1 ? Btn.Special : 0), () => { if (a.ghostOn) life++; });
+            if (life < 280 || life > 310 || a.ghostOn || a.moon != 0) return $"300 of power keeps it out {life} frames, {a.moon} left";
+            foreach (var (what, lx, ly, bit, up, gap, foeUp) in new[] { ("jab", 0.0, 0.0, Btn.GhostQuick, 0.0, 20.0, 0.0), ("forward", 0.6, 0, Btn.GhostQuick, 0, 26, 0), ("up", 0, 0.6, Btn.GhostQuick, 0, 3, 14), ("low", 0, -0.6, Btn.GhostQuick, 0, 14, 0), ("behind", -0.6, 0, Btn.GhostQuick, 0, -26, 0),
+                ("smash", 0, 0, Btn.GhostStrong, 0, 28, 0), ("up smash", 0, 1, Btn.GhostStrong, 0, 2, 18), ("down smash", 0, -0.6, Btn.GhostStrong, 0, -16, 0), ("in the air", 0, 0, Btn.GhostQuick, 60, 18, 0), ("back air", -0.6, 0, Btn.GhostQuick, 60, -22, 0) })
+            {
+                w = World(gap);
+                a = w.fighters[0];
+                a.moon = 600; a.ghostOn = true; a.ghostX = a.x - 13; a.ghostY = a.y;
+                if (up > 0) Lift(a, up);
+                if (up + foeUp > 0) Lift(w.fighters[1], up + foeUp);
+                double plain = 0;
+                Drive(w, 70, k => I(k < 6 ? lx : 0, k < 6 ? ly : 0, k == 1 ? bit : 0), () => { if (a.hitlag > 0) plain++; if (a.state == FState.JUMP_SQUAT || (up == 0 && !a.grounded)) jumps++; });
+                if (w.fighters[1].percent <= 0) return $"the ghost's {what} misses somebody {gap} away";
+                if (plain > 0) return $"the ghost's {what} stops her too";
+                if (jumps > 3) return $"she jumps as the ghost does its {what}";
+            }
+            // both at once: she swings, and so does it
+            w = World(20);
+            a = w.fighters[0];
+            a.moon = 600; a.ghostOn = true;
+            var by = new HashSet<bool>();
+            Drive(w, 60, k => I(0.6, 0, k == 1 ? Btn.Attack | Btn.GhostStrong : 0), () => { foreach (var e in w.events) if (e.type == "hit" && e.port == 1) by.Add(e.projectile); });
+            if (by.Count != 2) return "she and the ghost can't strike together";
+            // it's hers to call back, and firing the sword ends it
+            w = World(100);
+            a = w.fighters[0];
+            a.moon = 500; a.ghostOn = true;
+            Drive(w, 60, k => I(0, k < 3 ? -1 : 0, k == 1 ? Btn.Special : 0));
+            if (a.ghostOn || a.moon < 400) return "called back, it takes the power with it: " + a.moon;
+            a.ghostOn = true;
+            Drive(w, 60, k => I(0, 0, k == 1 ? Btn.Special : 0));
+            return a.ghostOn || a.moon > 0 ? "the ghost outlives the crescent" : null;
+        }
+
+        // Down and attack catches a blow (dtilt), pressed as a player would.
+        public static string Parry()
+        {
+            var w = World(14);
+            var a = w.fighters[0];
+            var b = w.fighters[1];
+            b.EnterState(FState.ATTACK, "ftilt");
+            bool caught = false;
+            Drive(w, 80, k => I(0, k < 4 ? -0.6 : 0, k == 1 ? Btn.Attack : 0), () => { foreach (var e in w.events) caught |= e.type == "kurFox"; });
+            return !caught ? "down and attack doesn't catch a blow (" + a.move + ")" : a.percent > 0 ? "it lands on her as well" : null;
         }
 
         // How far she has gone with special pressed `presses` times in all, stick (lx, ly); and how she ends up.
@@ -162,7 +234,7 @@ namespace BrawlCircuit.Tests
                 var w = World(12 * side);
                 var a = w.fighters[0];
                 var b = w.fighters[1];
-                a.EnterState(FState.SPECIAL, "dspecial");
+                a.EnterState(FState.SPECIAL, "dtilt");
                 Run(w, 3);
                 b.facing = -side;
                 b.EnterState(FState.ATTACK, "ftilt");
@@ -184,17 +256,17 @@ namespace BrawlCircuit.Tests
             var (x1, x2, _) = Floor(g);
             g.fighters[1].x = g.fighters[1].prevX = x2 - 2;
             g.fighters[0].x = g.fighters[0].prevX = x2 - 14;
-            g.fighters[0].EnterState(FState.SPECIAL, "dspecial");
+            g.fighters[0].EnterState(FState.SPECIAL, "dtilt");
             Run(g, 3);
             g.fighters[1].EnterState(FState.ATTACK, "ftilt");
             Run(g, 80);
             if (g.fighters[0].stocks < 3 || g.fighters[0].x > x2 + 1) return "answering at the edge drops her off it";
             // missed: she pays for it
             var m = World(100);
-            m.fighters[0].EnterState(FState.SPECIAL, "dspecial");
+            m.fighters[0].EnterState(FState.SPECIAL, "dtilt");
             int busy = 0;
             Run(m, 80, () => { if (m.fighters[0].state == FState.SPECIAL) busy++; });
-            return busy < 45 ? "nobody hits her and she's free after " + busy : null;
+            return busy < 38 ? "nobody hits her and she's free after " + busy : null;
         }
 
         static (double x1, double x2, double top) Floor(SimWorld w)
@@ -312,7 +384,7 @@ namespace BrawlCircuit.Tests
         public static string CpusPlay()
         {
             var used = new HashSet<string>();
-            int answers = 0, clones = 0;
+            int answers = 0, clones = 0, ghostHits = 0;
             foreach (var (foe, seed) in new[] { ("darwin", 3u), ("echo", 4u) })
             {
                 var cfg = new WorldConfig { stageId = "circuit", seed = seed, stocks = 3, skipCountdown = true, surge = true, supers = true };
@@ -328,12 +400,12 @@ namespace BrawlCircuit.Tests
                     foreach (var f in w.fighters) if (double.IsNaN(f.x) || double.IsNaN(f.y)) return $"vs {foe}, frame {t}: {f.charId} left the numbers in {f.move}";
                     var m = w.fighters[0];
                     if (m.move != null) used.Add(m.move);
-                    foreach (var e in w.events) { if (e.type == "kurFox") answers++; if (e.type == "kurClone") clones++; }
+                    foreach (var e in w.events) { if (e.type == "kurFox") answers++; if (e.type == "kurClone") clones++; if (e.type == "hit" && e.attacker == 0 && e.projectile && !e.move.StartsWith("proj:")) ghostHits++; }
                 }
                 if (w.fighters[1].stats.damageTaken < 60) return $"a computer Kurenai hardly hurts {foe}: {w.fighters[1].stats.damageTaken:0}";
             }
-            foreach (var id in new[] { "nspecial", "sspecial", "phantomCut", "uspecial" }) if (!used.Contains(id)) return "a computer Kurenai never uses " + id + ": " + string.Join(",", used);
-            return null;
+            foreach (var id in new[] { "nspecial", "moonCut", "sspecial", "phantomCut", "uspecial", "dspecial" }) if (!used.Contains(id)) return "a computer Kurenai never uses " + id + ": " + string.Join(",", used);
+            return ghostHits == 0 ? "a computer Kurenai's ghost never hits anybody" : null;
         }
 
         public static string CpuReturns()
@@ -366,7 +438,9 @@ namespace BrawlCircuit.Tests
         public static IEnumerable<(string, Func<string>)> All()
         {
             yield return ("kurenai: every move on the list, and it lands", EveryMove);
-            yield return ("kurenai: a held crescent hits harder", Charge);
+            yield return ("kurenai: the charged sword and its crescents", Charge);
+            yield return ("kurenai: her ghost", Ghost);
+            yield return ("kurenai: down and attack is a parry", Parry);
             yield return ("kurenai: Phantom Step", PhantomStep);
             yield return ("kurenai: Fox's Patience", Fox);
             yield return ("kurenai: throws", Throws);

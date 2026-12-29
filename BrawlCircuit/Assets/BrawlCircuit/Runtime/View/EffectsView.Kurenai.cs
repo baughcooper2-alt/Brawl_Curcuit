@@ -180,7 +180,33 @@ namespace BrawlCircuit.View
                     foreach (var b in new[] { "ball.l", "ball.r" }) if (bonePos?.Invoke(e.port, b) is Vector3 eye) EyeGlint(eye.x, eye.y, KrRed, 6);
                     SoulMotes(x, y + h * 0.4f, 14, 22, KrRed, true, 22);
                     return true;
-                case "kurNine": return true;
+                case "kurNine": // the nine cuts, all at once: they show, they hold, and then they go off
+                    Flash(fx, fy, KrRed, 50, 16, 0.6f);
+                    for (int i = 0; i < 9; i++)
+                    {
+                        // (each right through them, passing behind but for three thin ones: who it hits stays in sight)
+                        float a = i * 20 + (i % 2 == 0 ? 6 : -5), off = (i - 4) * 0.7f, len = 70 + 9 * (i % 3);
+                        Vector2 d = new Vector2(Mathf.Cos(a * Mathf.Deg2Rad), Mathf.Sin(a * Mathf.Deg2Rad)) * len * 0.55f;
+                        LightStreak(fx + off - d.x, fy - off * 0.6f - d.y, a, len, 2.4f, 12, 20, KrRed, BehindZ);
+                        if (i % 3 == 1) LightStreak(fx + off - d.x, fy - off * 0.6f - d.y, a, len, 0.8f, 14, 22, KrPale, -3.1f);
+                    }
+                    KrRing(fx, fy, 70, 16);
+                    Petals(fx, fy, 18, Vector2.up, Mathf.PI, 3.4f, 2.2f, 60, 4);
+                    shakeRequest = Mathf.Max(shakeRequest, 5);
+                    Later(4, () => // (as they're sent flying)
+                    {
+                        Flash(fx, fy, KrRose, 74, 14, 0.8f);
+                        KrRing(fx, fy, 110, 18);
+                        for (int i = 0; i < 9; i++) KrFlame(fx, fy, i * 40 + 10, 24, 20, 8, 20, -2.6f);
+                        for (int i = 0; i < 5; i++) Column(fx + (i - 2) * 6, y, 44 - 8 * Mathf.Abs(i - 2), 3.2f, i % 2 == 0 ? KrRed : KrPale, 18, (i - 2) * 9);
+                        if (floor) ShockRing(fx, y + 0.4f, 90, 22, KrRed, true);
+                        if (floor) FloorCrack(fx, y, 15);
+                        if (floor) Debris(fx, y, 12, 1.2f, 2.0f);
+                        if (floor) Dust(fx, y, 12, 14);
+                        Petals(fx, fy, 34, Vector2.up, Mathf.PI, 4.6f, 2.5f, 80, 6);
+                        shakeRequest = Mathf.Max(shakeRequest, 7);
+                    });
+                    return true;
 
                 // --- the sim's (Engine/Kurenai.cs) ---
                 case "kurPhantom": // she's gone; a copy of her still stands there

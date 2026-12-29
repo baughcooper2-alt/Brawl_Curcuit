@@ -75,3 +75,11 @@ game: they stream straight back in a run, swing past her on a stop, whip round o
 - her copies were drawn at a twentieth of their size and without their material;
 - fire on her tails pointed anywhere (an angle in the wrong unit), and floor rings showed in mid-air;
 - in the ultimate she walked above the ground, the sky stopped short, and the tails of light opened beside her.
+
+2026-12-29, the ultimate: "make it more cinematic and make it flash back to the match on the final hit". The courtyard is now shot like a film: wide black
+bars, a new shot every two cuts, a close-up of her hand at the sword, her leap framed on the moon before the fox forms, a flat red picture for the blow,
+and her face with the nine cuts burning on them behind her as the sword clicks home. A line of light crosses the picture on the click, and its two halves
+fly off the match, where all nine cuts land in slow motion. What the first take got wrong, and is worth checking in any cutscene:
+- the stage's own light tinted the courtyard (salmon on Canopy), so the scene now carries its own light (`light` in `breakers.json`);
+- the blow was drawn on the wind-up: time its clip so the blade is through them when the picture stops;
+- the rocks from the split ground hid both fighters, and the halves stayed over the last hit too long.

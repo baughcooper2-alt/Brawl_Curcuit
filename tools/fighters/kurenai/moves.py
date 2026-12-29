@@ -127,7 +127,7 @@ M['super1'] = mv('special', 30, [], [*STILL, sfx(2, 'clones'), fx(8, 'kurSeal', 
 M['super2'] = mv('special', 58, [hb(0, 20, 23, 0, 6.0, 13.0, 4, 60, 70, 30, hitlag=0.8, **FIRE)], [*STILL, sfx(14, 'plant'), fx(20, 'kurPlant', 5, 0.4), sfx(34, 'awaken'), ev(38, 'spirit'), fx(38, 'kurAwaken', 0, 9, 1.2), ev(44, 'gravity', v=1)], intangible=[1, 24], armor={'from': 25, 'to': 44}, airDrift=0, landKeep=True, landingLag=10, animAt=20)
 M['breaker'] = mv('special', 76, [hb(i, 27 + i, 34, 4.0 + 5.0 * i, 10.0, 6.4, hitlag=1, **G) for i in range(3)], [*STILL, sfx(3, 'stance'), fx(4, 'kurAim', 0, 9), sfx(25, 'dashCut'), ev(26, 'phantom'), ev(26, 'vel', x=9.0, y=0), ev(35, 'velMul', x=0.08), ev(46, 'gravity', v=1)],
                   airDrift=0, intangible=[1, 34], commandGrab=dict(scare='breakerThrow', pct=0, air=True), landKeep=True, landingLag=16, animAt=27)
-M['breakerThrow'] = throw(96, 31, 17, 44, 88, 92, [(1, 14.0, 10.0), (28, 14.0, 11.0), (31, 14.0, 12.0)], [ev(3, 'slowmo'), ev(26, 'cutscene'), fx(31, 'kurNine', 14, 10, 2.0), sfx(31, 'nine')], extra=dict(killAt=60), animAt=31)
+M['breakerThrow'] = throw(96, 31, 17, 44, 88, 92, [(1, 14.0, 10.0), (28, 14.0, 11.0), (31, 14.0, 12.0)], [ev(3, 'slowmo'), ev(29, 'cutscene'), ev(31, 'slowmo', v=0.6), fx(31, 'kurNine', 14, 10, 2.0), sfx(31, 'nine'), sfx(31, 'erupt')], extra=dict(killAt=60), animAt=31)
 
 # --- emotes -----------------------------------------------------------------------------------------------------------------------------
 M['tauntUp'] = mv('ground', 118, [], [sfx(20, 'cloth')])
@@ -161,7 +161,7 @@ kurenai = dict(
         fox=dict(move='foxBehind', reach=70),
         clones=dict(shots=['clone0', 'clone1', 'clone2'], every=9, back=12, heights=[17.0, 9.0, 10.5]),
         spirit=dict(frames=720, haste=0.15, reach=1.2, echo=7, share=0.25)),
-    breaker=dict(name='NINE CRIMSON MOONS', pose={'move': 'dspecial', 'from': 8, 'to': 30}, move='breaker', reach=62, scene='kurenai_moon', sceneFrames=560, sceneHits=[dict(f=f, dmg=1) for f in (226, 236, 246, 256, 266, 276, 286, 296, 306)] + [dict(f=392, dmg=8)]),
+    breaker=dict(name='NINE CRIMSON MOONS', pose={'move': 'dspecial', 'from': 8, 'to': 30}, move='breaker', reach=62, scene='kurenai_moon', sceneFrames=630, sceneHits=[dict(f=f, dmg=1) for f in (232, 248, 263, 276, 288, 298, 306, 313, 326)] + [dict(f=440, dmg=8)]),
     supers=dict(super1='super1', super2='super2', names=['THREE FOXES', 'SPIRIT FIRE', 'NINE CRIMSON MOONS']),
     projectiles=P, moves=M)
 

@@ -276,7 +276,7 @@ mvs('breaker', 'NineMoons', [(0, N(**SINK, **HILT)), (7, AIM, 'out'), (22, key(A
 # back from under the moon: she has her back to them. It clicks. She doesn't look
 BACKTURN = lambda k, **o: key(k, turn=(0, 180, 0), **o)
 BTa = BACKTURN(drawn(N(hip=(0.010, 0.030, -0.060), lean=(6, 34, -2), sp=(4, 2, 0), hd=(16, -14, 6), nk=(6, -10, 0), tail=(0, 0), fan=0.8), 0.10))
-mvs('breakerThrow', 'NineMoonsEnd', [(0, BRe), (24, key(BRe, hip=(0, -0.040, -0.215))), (26, BTa, 'lin'), (30, key(BTa, Rout=0.07)), (31, key(BTa, Rout=0.0, hip=(0.010, 0.030, -0.070)), 'in'), (36, key(BTa, Rout=0.0, tail=(-40, 0), fan=1.7, ear=(24, 4), hip=(0.010, 0.022, -0.066)), 'out'), (62, key(BTa, Rout=0.0, tail=(-8, 0), fan=1.2)), (84, BACKTURN(N(hd=(4, -20, 4), headw=0.0))), (96, T(N(headw=0, hd=(4, -20, 4)), 360))])
+mvs('breakerThrow', 'NineMoonsEnd', [(0, BRe), (28, key(BRe, hip=(0, -0.040, -0.215))), (29.4, BTa, 'lin'), (30, key(BTa, Rout=0.07)), (31, key(BTa, Rout=0.0, hip=(0.010, 0.030, -0.070)), 'in'), (36, key(BTa, Rout=0.0, tail=(-40, 0), fan=1.7, ear=(24, 4), hip=(0.010, 0.022, -0.066)), 'out'), (62, key(BTa, Rout=0.0, tail=(-8, 0), fan=1.2)), (84, BACKTURN(N(hd=(4, -20, 4), headw=0.0))), (96, T(N(headw=0, hd=(4, -20, 4)), 360))])
 
 # =====================================================================================================================
 # Emotes, coming on, winning, losing

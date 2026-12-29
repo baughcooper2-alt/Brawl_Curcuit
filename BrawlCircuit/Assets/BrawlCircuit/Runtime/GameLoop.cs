@@ -847,7 +847,13 @@ namespace BrawlCircuit
             foreach (var e in world.events)
             {
                 // a Circuit Breaker's catch: the camera closes in on it for its slow motion (game time: SLOWMO_RATE of it)
-                if (e.type == "slowmo" && e.port >= 0 && e.port < world.fighters.Count)
+                if (e.type == "breakerEnd" && e.port >= 0 && e.port < world.fighters.Count && BreakerScenes.For(e.id)?.cinema == true) // (its last blow lands here: close on the two of them)
+                {
+                    var a = world.fighters[e.port];
+                    var v = a.grabPartner >= 0 ? world.fighters[a.grabPartner] : a;
+                    cameraRig.Focus(new Vector2((float)(a.x + v.x) / 2, (float)a.y + (float)GameData.Character(a).height * 0.6f), 1.1f, 74);
+                }
+                if (e.type == "slowmo" && e.port >= 0 && e.port < world.fighters.Count && (world.fighters[e.port].grabPartner >= 0 || BreakerScenes.For(GameData.Character(world.fighters[e.port]).breaker?.scene)?.cinema != true)) // (not her second, after the scene: already framed)
                 {
                     var a = world.fighters[e.port];
                     var v = a.grabPartner >= 0 ? world.fighters[a.grabPartner] : a;
@@ -909,6 +915,7 @@ namespace BrawlCircuit
 
         void EndBreakerScene()
         {
+            if (breakerScene?.def != null && breakerScene.def.cinema && !reducedMotion && world != null && world.breakerBy < 0) ui.StartSlice(breakerScene.Still());
             breakerScene?.Destroy();
             breakerScene = null;
             if (cameraRig != null) cameraRig.cam.enabled = true;

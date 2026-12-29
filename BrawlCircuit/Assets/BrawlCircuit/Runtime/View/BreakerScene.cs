@@ -9,7 +9,7 @@
 //            straight above, from the floor looking up); a cut is two keys a hair apart
 //   set      the set: [{model (assets/models/props) | box | cyl | sphere (a colour) | image (a quad of backdrops/<image>, uv
 //            [u0, v0, u1, v1] of it), size [x, y, z] (heights; a model: scale; its "hull_" parts drawn as its outline,
-//            "glow_" ones as light), plain (a model without the ink line: clouds), lit (an image lit like the set, not drawn as
+//            "glow_" ones as light), plain (a model without the ink line: clouds), flash (left out with Reduce Flashes), lit (an image lit like the set, not drawn as
 //            painted light), on [from, to], keys [{t, x, y, z, yaw, pitch, roll, sx, sy, sz, ease}]}]: still, or moving along
 //            its keys (Mr. Monopoly's board and the giant boot hopping over it, Perry's rooftop and Danville behind it); a
 //            model's own animation: clip (its name in the .glb), clipAt (the scene time it starts), clipSpeed (Iron Man's
@@ -26,6 +26,10 @@
 //   bodyCam  a caption ("K9 UNIT 07"): the shot is footage off somebody's chest (GameUI.Breaker draws its recording overlay, the
 //            banners as captions, and cuts out on static instead of a white flash). The camera keys can then have "hand" (how
 //            unsteadily it's carried: sway and jitter) and "step" (the jolt of each running footfall), 0 up
+//   cinema   true: a film's wide black bars, its white flashes drawn, and at its end the picture cut in two by a sword, the halves flying
+//            apart off the match as the last blow lands there (GameUI.Slice.cs; Kurenai's)
+//   light    {sun, power, pitch, yaw, sky, mid, ground, rim, rimAmt}: its own light in place of the stage's, so it looks the same on
+//            every stage (SceneLight.cs)
 //   white    [[t, seconds]...]: the screen washed out white, clearing over that long (a flashbang through a lens)
 // The clock is the sim's (breakerFrame), so the cutscene holds with the pause and plays the same every time. Everything it made
 // goes when it's over (Destroy).
@@ -44,7 +48,8 @@ namespace BrawlCircuit.View
         public Color color = Color.white;
         public Vector3 size = Vector3.one;
         public Vector4 uv = new Vector4(0, 0, 1, 1);
-        public bool lit, plain;          // (plain: a model with no ink line round it: clouds)
+        public bool lit, plain, flash;   // (flash: a burst of colour, left out with Reduce Flashes)
+                                                  // (plain: a model with no ink line round it: clouds)
         public float cam = -1; // (0 up: held in front of the camera, this loosely)
         public float on0, on1 = -1;
         public string clip;              // the model's own animation, played from clipAt (scene seconds), clipSpeed x
@@ -59,6 +64,8 @@ namespace BrawlCircuit.View
         public List<SetPieceDef> set = new List<SetPieceDef>();
         public Color bg = Color.black;
         public string bodyCam;
+        public bool cinema;
+        public object light;
         public List<(float t, float dur)> white = new List<(float, float)>();
         public float static0 = -1, static1 = -1;
         public float hud0 = -1, hud1 = -1, silent0 = -1, silent1 = -1;
@@ -112,6 +119,8 @@ namespace BrawlCircuit.View
                 var st = Json.Arr(o, "static");
                 if (st != null && st.Count >= 2) { d.static0 = (float)(double)st[0]; d.static1 = (float)(double)st[1]; }
                 d.bodyCam = Json.Str(o, "bodyCam");
+                d.cinema = Json.Bool(o, "cinema");
+                d.light = Json.Obj(o, "light");
                 foreach (var wh in Json.Arr(o, "white") ?? new List<object>())
                     if (wh is List<object> wl) d.white.Add((N(wl, 0, 0), N(wl, 1, 0.5f)));
                 var hud = Json.Arr(o, "hud");
@@ -122,7 +131,7 @@ namespace BrawlCircuit.View
                 {
                     var sp = new SetPieceDef
                     {
-                        model = Json.Str(p, "model"), image = Json.Str(p, "image"), water = Json.Str(p, "water"), spirit = Json.Str(p, "spirit"), lit = Json.Bool(p, "lit"), plain = Json.Bool(p, "plain"), cam = (float)Json.Num(p, "cam", -1),
+                        model = Json.Str(p, "model"), image = Json.Str(p, "image"), water = Json.Str(p, "water"), spirit = Json.Str(p, "spirit"), lit = Json.Bool(p, "lit"), plain = Json.Bool(p, "plain"), flash = Json.Bool(p, "flash"), cam = (float)Json.Num(p, "cam", -1),
                         clip = Json.Str(p, "clip"), clipAt = (float)Json.Num(p, "clipAt"), clipSpeed = (float)Json.Num(p, "clipSpeed", 1),
                         shape = Json.Has(p, "box") ? "box" : Json.Has(p, "cyl") ? "cyl" : Json.Has(p, "sphere") ? "sphere" : Json.Has(p, "shadow") ? "shadow" : null,
                     };
@@ -203,6 +212,7 @@ namespace BrawlCircuit.View
             cam.nearClipPlane = Mathf.Max(0.3f, H * 0.02f);
             cam.farClipPlane = H * 400;
             cam.fieldOfView = 40;
+            if (def?.light != null) go.AddComponent<SceneLight>().Set(def.light);
             if (def != null) foreach (var sp in def.set) set.Add((sp, Build(sp)));
         }
 
@@ -332,7 +342,7 @@ namespace BrawlCircuit.View
             foreach (var m in seas) m.SetFloat("_T", s);
             foreach (var (sp, t) in set)
             {
-                bool on = s >= sp.on0 && (sp.on1 < 0 || s < sp.on1);
+                bool on = s >= sp.on0 && (sp.on1 < 0 || s < sp.on1) && !(sp.flash && BrawlCircuit.Render.PostFx.reducedFlashes);
                 if (t.gameObject.activeSelf != on) t.gameObject.SetActive(on);
                 if (!on) continue;
                 float K(string k, float fb) => VictoryData.Eval(sp.keys, k, s, fb);
@@ -433,6 +443,16 @@ namespace BrawlCircuit.View
         // the one caught's damage card over the scene (GameUI.Breaker), the music silenced (GameLoop): its "hud" / "silent" windows
         public bool HudOn(float s) => def != null && def.hud0 >= 0 && s >= def.hud0 && s < def.hud1;
         public bool Silent(float s) => def != null && def.silent0 >= 0 && s >= def.silent0 && s < def.silent1;
+
+        // Its last picture, kept (the caller's to release).
+        public RenderTexture Still()
+        {
+            var rt = new RenderTexture(Screen.width, Screen.height, 24) { antiAliasing = 4, name = "cutscene's last picture" };
+            cam.targetTexture = rt;
+            cam.Render();
+            cam.targetTexture = null;
+            return rt;
+        }
 
         public void Destroy()
         {

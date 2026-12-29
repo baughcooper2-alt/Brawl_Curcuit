@@ -39,7 +39,7 @@ namespace BrawlCircuit.View
             { "shield-break-shards", "fx60:shared/shield-break" }, { "shield-hit", "fx60t:shared/shield-hit" },
             { "shield-bubble", "fx60t:shared/shield-bubble-loop" }, { "respawn-pad", "fx60t:shared/respawn-platform-loop" },
             { "respawn-beam", "fx60t:shared/respawn-arrival" }, { "dizzy-stars", "fx60:shared/dizzy-stars" },
-            { "final-ready-aura", "fx60t:shared/meter-ready-loop" }, { "charge-swirl", "fx60:shared/smash-charge-loop" },
+            { "charge-swirl", "fx60:shared/smash-charge-loop" },
             { "smash-charge-glint", "" },
         };
 

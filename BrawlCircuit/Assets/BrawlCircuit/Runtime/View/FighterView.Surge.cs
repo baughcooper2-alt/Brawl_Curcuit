@@ -1,8 +1,9 @@
 // A full Surge Meter (Sim/Engine/Surge.cs; FighterView's part): until they unleash their Circuit Breaker or lose it, the
 // fighter pulses and glows through the colours: their rim light and a glow over the body cycle the rainbow, and a light
-// in the same colour plays over the stage round them. The beat quickens in its last 3 seconds. (The HUD's ring round
-// their badge does the same: GameUI.Breaker.cs.) A fighter whose models.json profile has a breakerGlow shines that colour in
-// the same way all through their own Circuit Breaker (Aang's Avatar State). Presentation only.
+// in the same colour plays over the stage round them, and thin lightning runs over their skin (SkinCurrent.cs). The beat
+// quickens in its last 3 seconds. (The HUD's ring round their badge does the same: GameUI.Breaker.cs.) A fighter whose
+// models.json profile has a breakerGlow shines that colour in the same way all through their own Circuit Breaker (Aang's
+// Avatar State). Presentation only.
 using BrawlCircuit.Sim;
 using UnityEngine;
 
@@ -10,7 +11,12 @@ namespace BrawlCircuit.View
 {
     public partial class FighterView
     {
+        public const float SurgeBeat = 6; // how fast it pulses (radians a second)
+        // The colour it's glowing at `time`, `off` round the wheel from it.
+        public static Color SurgeColor(float time, float off = 0, float saturation = 0.85f) => Color.HSVToRGB(Mathf.Repeat(time * 0.45f + off, 1), saturation, 1);
+
         Light surgeLight;
+        SkinCurrent skinCurrent;
         Color[] rimWas; // each material's own rim light, put back when the glow ends (null: not glowing)
 
         Color? breakerGlow; // (the models.json profile's: glowing through their own Circuit Breaker)
@@ -19,11 +25,20 @@ namespace BrawlCircuit.View
         bool InBreaker(Fighter f) => breakerGlow.HasValue && f.IsActive && def.breaker != null && f.move == def.breaker.move
                                      && (f.state == FState.SPECIAL || f.state == FState.THROW);
 
+        // Their lightning made ready, before the meter first fills (GameLoop, as a match loads).
+        public void ReadySurge()
+        {
+            if (skinCurrent == null) skinCurrent = SkinCurrent.Make(root.transform);
+            skinCurrent.Ready(Model, (float)def.height);
+        }
+
         // The glow to add to this frame's emission (black: none).
         Color SurgeGlow(Fighter f, float time)
         {
-            bool breaker = InBreaker(f);
-            if ((f.surge < 100 - 1e-6 && !breaker) || !f.IsActive)
+            bool breaker = InBreaker(f), full = f.surge >= 100 - 1e-6 && f.IsActive;
+            if (full) (skinCurrent != null ? skinCurrent : skinCurrent = SkinCurrent.Make(root.transform)).Keep(Model, (float)def.height, time);
+            else if (skinCurrent != null) skinCurrent.Off();
+            if (!full && !breaker)
             {
                 if (rimWas != null)
                 {
@@ -38,9 +53,9 @@ namespace BrawlCircuit.View
                 rimWas = new Color[mats.Count];
                 for (int i = 0; i < mats.Count; i++) rimWas[i] = mats[i] != null && mats[i].HasProperty("_Rim") ? mats[i].GetColor("_Rim") : Color.black;
             }
-            float beat = breaker ? 4 : 6;
+            float beat = breaker ? 4 : SurgeBeat;
             float p = 0.5f + 0.5f * Mathf.Sin(time * beat);
-            var c = breaker ? breakerGlow.Value : Color.HSVToRGB(Mathf.Repeat(time * 0.45f, 1), 0.85f, 1);
+            var c = breaker ? breakerGlow.Value : SurgeColor(time);
             foreach (var m in mats) if (m != null) m.SetColor("_Rim", c * (1.1f + 0.9f * p));
             if (surgeLight == null)
             {

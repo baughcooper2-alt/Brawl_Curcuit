@@ -1,6 +1,9 @@
 """Scourge's menu art, rendered off his model, anchor in hand (stand-ins for painted key art; swap any file for one of the same name):
   blender -b --python art.py -- <glb> <anchor glb> <work dir>     the poses, cut out
-  python3 art.py <work dir>                          cropped and sized into ui/kit (portraits, icons, characters, the pack's)"""
+  python3 art.py <work dir>                          cropped and sized into ui/kit (portraits, icons, characters, the pack's)
+And the little heads of his other looks (skins.py), after palettes.py has made its own from the portrait:
+  blender -b --python art.py -- <glb> <anchor glb> <work dir>/<look> <look>     each look's
+  python3 art.py <work dir> --looks                  all of them, into ui/kit/icons"""
 import os
 import sys
 
@@ -16,7 +19,18 @@ SHOTS = {
 }
 
 
-def render(glb, anchor, out):
+def wear(glb, look):
+    """Put another look's paint on the model just loaded."""
+    import bpy
+    for n in ('scourge', 'scourge_extra'):
+        new = bpy.data.images.load(os.path.join(os.path.dirname(os.path.abspath(glb)), 'skins', f'{n}-{look}.jpg'))
+        for m in bpy.data.materials:
+            for t in m.node_tree.nodes if m.node_tree else ():
+                if t.type == 'TEX_IMAGE' and t.image and t.image.name.split('.')[0] == n + '_basecolor':
+                    t.image = new
+
+
+def render(glb, anchor, out, look=None):
     import json
     import struct
     import bpy
@@ -26,6 +40,8 @@ def render(glb, anchor, out):
     sc = bpy.context.scene
     sc.render.fps = 60
     bpy.ops.import_scene.gltf(filepath=glb)
+    if look:
+        wear(glb, look)
     arm = next(o for o in bpy.data.objects if o.type == 'ARMATURE')
     # the anchor hangs straight from handslot.r in the game: the same here, by where that bone was bound in the file
     raw = open(glb, 'rb').read()
@@ -80,6 +96,31 @@ def render(glb, anchor, out):
             o.rotation_euler = (-(q @ Vector(a))).to_track_quat('-Z', 'Y').to_euler()
         sc.render.filepath = os.path.join(out, 'art_' + name + '.png')
         bpy.ops.render.render(write_still=True)
+
+
+def heads(work):
+    """The looks' heads, cut as his own is (palettes.py). Aurora's runs through its three colours from left to right."""
+    import numpy as np
+    from PIL import Image
+    sys.path.insert(0, os.path.join(HERE, '../palettes'))
+    from palettes import FLOW, apply, repaint, table
+
+    def head(look):
+        i = Image.open(os.path.join(work, look, 'art_head.png')).convert('RGBA')
+        i = i.crop(i.getchannel('A').point(lambda v: 255 if v > 12 else 0).getbbox())
+        k = min(1194 / i.width, 1244 / i.height)
+        i = i.resize((round(i.width * k), round(i.height * k)), Image.LANCZOS)
+        c = Image.new('RGBA', (1254, 1254))
+        c.alpha_composite(i, (round(30 + (1194 - i.width) * .5), 1254 - i.height))
+        return c.resize((160, 160), Image.LANCZOS)
+    for look in ('albino', 'blue-ring', 'admiral', 'aurora'):
+        i = head(look)
+        if look == 'aurora':
+            f = FLOW['scourge', look]
+            a = [np.asarray(q).astype(float) for q in (i, *(apply(table(lambda c, k=k: repaint(c, f['parts'], k)), i) for _, k in f['stops']))]
+            x = np.clip((np.arange(160)[None, :] + .35 * np.arange(160)[:, None] - 28) / 160, 0, 1)[..., None] * 2
+            i = Image.fromarray((a[0] * np.clip(1 - x, 0, 1) + a[1] * (1 - np.abs(x - 1)) + a[2] * np.clip(x - 1, 0, 1)).round().astype(np.uint8), 'RGBA')
+        i.save(os.path.join(KIT, 'icons', f'stock-scourge-{look}.png'))
 
 
 def compose(work):
@@ -145,4 +186,10 @@ def compose(work):
 
 
 if __name__ == '__main__':
-    render(*sys.argv[sys.argv.index('--') + 1:][:3]) if '--' in sys.argv else compose(sys.argv[1])
+    if '--' in sys.argv:
+        args = sys.argv[sys.argv.index('--') + 1:]
+        if len(args) > 3:
+            SHOTS = {'head': SHOTS['head']}
+        render(*args[:4])
+    else:
+        (heads if '--looks' in sys.argv else compose)(sys.argv[1])

@@ -37,7 +37,9 @@ Shader "BrawlCircuit/Toon"
         _TintAmt ("Tint Amount", Float) = 0
         _Hue ("Hue Shift (turns)", Float) = 0
         [NoScaleOffset] _Skin ("Palette table (what each of its colours becomes)", 3D) = "" {}
-        _SkinOn ("Palette table on", Float) = 0
+        _SkinOn ("Palette table on (0..1: how much of it)", Float) = 0
+        [NoScaleOffset] _SkinTo ("Palette table it fades on to", 3D) = "" {}
+        _SkinMix ("How far on to it (0..1)", Float) = 0
         _Dim ("Dim", Float) = 1
         _Posterize ("Posterize Levels", Float) = 7
         _Emission ("Emission", Color) = (0,0,0,0)
@@ -171,8 +173,8 @@ Shader "BrawlCircuit/Toon"
             sampler2D _MainTex;
             float4 _MainTex_ST;
             fixed4 _Color, _Rim, _Tint, _Emission;
-            sampler3D _Skin;
-            float _SkinOn;
+            sampler3D _Skin, _SkinTo;
+            float _SkinOn, _SkinMix;
             float _RimKeep, _TintAmt, _Hue, _Dim, _Posterize, _FurUV, _Cutoff, _TrueColour;
             float _ShadeSoft, _Band2, _Spec, _Gloss, _Metal, _BC_Reflect;
             sampler2D _BumpMap, _OrmMap;
@@ -291,7 +293,12 @@ Shader "BrawlCircuit/Toon"
                 float edge = 1;
                 if (_Dissolve > 0) { edge = DissolveEdge(i.wp); clip(edge); }
                 float3 c = t.rgb * _Color.rgb;
-                if (_SkinOn > 0) c = tex3Dlod(_Skin, float4(saturate(c) * (31.0 / 32) + 0.5 / 32, 0)).rgb;
+                if (_SkinOn > 0)
+                {
+                    float4 at = float4(saturate(c) * (31.0 / 32) + 0.5 / 32, 0);
+                    c = lerp(c, tex3Dlod(_Skin, at).rgb, _SkinOn);
+                    if (_SkinMix > 0) c = lerp(c, tex3Dlod(_SkinTo, at).rgb, _SkinMix);
+                }
                 c = hueShift(c, _Hue);
                 float l = dot(c, float3(0.299, 0.587, 0.114));
                 c = lerp(float3(l, l, l), c, _Sat);

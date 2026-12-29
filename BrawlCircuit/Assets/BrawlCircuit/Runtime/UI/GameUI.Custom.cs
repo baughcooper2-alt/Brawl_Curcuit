@@ -1,5 +1,5 @@
 // =============================================================================
-// GameUI.Custom.cs - CUSTOMIZE: the roster as hexagons down the left, the fighter in their own room (LB / RB, Q / E or a
+// GameUI.Custom.cs - CUSTOMIZE: the roster as hexagons down the left, the fighter in their own room (the right stick, Q / E or a
 // mouse drag turn them) over their name, and what can be changed on the right. Only what the game has gets a tab:
 //   SKINS    the fighter's look.
 //   COLORS   a model's palette skins (models.json "skins"; no tab while a fighter has none). One previews when focused and is
@@ -68,7 +68,7 @@ namespace BrawlCircuit
             HTex(new Rect(0, 112, 420, 870), Grad(A(LNavy, 0.85f), A(LNavy, 0)), Color.white);
             HTex(new Rect(1020, 112, 900, 970), Grad(A(LNavy, 0), A(LNavy, 0.92f)), Color.white);
 
-            // the fighter, turned by LB / RB (Q / E) or a drag, eased; never on its own
+            // the fighter, turned by the right stick (Q / E) or a drag, eased; never on its own
             var stage = new Rect(430, 170, 740, 690);
             if (Event.current.type == EventType.Repaint) TurnCustom(stage);
             int applied = CustomAlt(customId), shownAlt = custPickAlt >= 0 ? custPickAlt : custHoverAlt >= 0 ? custHoverAlt : applied;
@@ -299,7 +299,7 @@ namespace BrawlCircuit
             return press;
         }
 
-        // CUSTOMIZE's turn: LB / RB or the right stick (Q / E on the keyboard) spin the fighter, a mouse drag over them
+        // CUSTOMIZE's turn: the right stick (Q / E on the keyboard) spins the fighter, a mouse drag over them
         // turns them by hand (nothing turns them on its own); the speed eases in and out.
         // The turn that has a fighter face the customize camera when they come on (0 left them showing their back).
         // The fighters' own rooms open the other way from the arena: whoever has none stands in the arena, half a turn round.
@@ -310,10 +310,7 @@ namespace BrawlCircuit
             float dt = Mathf.Min(0.05f, Time.unscaledDeltaTime), want = 0;
             foreach (var d in Controllers.Pads())
             {
-                // LB / RB (any controller: Controllers.ShoulderHeld), the right stick
-                if (Controllers.ShoulderHeld(d, -1)) want -= 1;
-                if (Controllers.ShoulderHeld(d, 1)) want += 1;
-                float rx = Controllers.StickValue(d, "rightStick").x;
+                float rx = Controllers.StickValue(d, d is Gamepad ? "rightStick" : Controllers.RightStickPath(d, Controllers.MapFor(d))).x;
                 if (Mathf.Abs(rx) > 0.2f) want += rx;
             }
             var kb = Keyboard.current;

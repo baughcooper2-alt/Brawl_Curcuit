@@ -140,12 +140,17 @@ namespace BrawlCircuit.View
         public string parts; // a skin of some pieces only (Iron Man's suits "costume_", his Tonys "endo_"): its meshes replace those
         public float fit;
         public Color? swatch;
-        // A palette skin (the looks pack's alt colours): the same model with another base-colour map, texture (under
-        // StreamingAssets, "textures/darwin/cobalt.jpg") put on the materials whose names start with material
-        public string texture, material;
-        // ...or with a table that repaints its own colours (SkinTable: "models/palettes/darwin-frostbite.png"); gold: shining like metal
+        // A painted skin: the same model with other base-colour maps on the same UVs (Scourge's: tools/fighters/scourge/skins.py),
+        // the start of a material's name -> its picture under StreamingAssets ("models/skins/scourge-albino.jpg")
+        public Dictionary<string, string> paint = new Dictionary<string, string>();
+        // ...or one with a table that repaints its own colours (SkinTable: "models/palettes/darwin-frostbite.png"); gold: shining like metal
+        // (a painted skin has one as well: for pictures of the fighter, and for whatever it brings no paint for)
         public string table;
         public bool gold;
+        // A skin that keeps changing colour: tables laid over its own colours, which it fades to one after the other, and back the
+        // same way; flowSeconds: all the way there and back (Scourge's AURORA: purple, blue, green)
+        public string[] flow;
+        public float flowSeconds;
     }
 
     // A model's "stow": its always-held item (attach) put on its back for the moves that say so (MoveDef.stow). On `bone` (the
@@ -330,7 +335,13 @@ namespace BrawlCircuit.View
                 foreach (var sk in Json.Arr(kv.Value, "skins") ?? new List<object>())
                 {
                     var skin = new SkinProfile { name = Json.Str(sk, "name"), file = Json.Str(sk, "file"), call = Json.Str(sk, "call"), parts = Json.Str(sk, "parts"), fit = (float)Json.Num(sk, "fit", 0),
-                                              texture = Json.Str(sk, "texture"), material = Json.Str(sk, "material"), table = Json.Str(sk, "table"), gold = Json.Bool(sk, "gold") };
+                                              table = Json.Str(sk, "table"), gold = Json.Bool(sk, "gold") };
+                    foreach (var c in Json.Obj(sk, "paint") ?? new Dictionary<string, object>()) skin.paint[c.Key] = (string)c.Value;
+                    if (Json.Obj(sk, "flow") is Dictionary<string, object> flow)
+                    {
+                        skin.flow = Json.Arr(flow, "tables").ConvertAll(o => (string)o).ToArray();
+                        skin.flowSeconds = Mathf.Max(1, (float)Json.Num(flow, "seconds", 15));
+                    }
                     var sw = Json.Arr(sk, "swatch");
                     if (sw != null) skin.swatch = new Color((float)(double)sw[0], (float)(double)sw[1], (float)(double)sw[2], 1);
                     foreach (var c in Json.Obj(sk, "colors") ?? new Dictionary<string, object>())

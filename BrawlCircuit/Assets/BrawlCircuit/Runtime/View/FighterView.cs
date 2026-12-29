@@ -736,14 +736,17 @@ namespace BrawlCircuit.View
                     if (skin != null)
                         foreach (var sc in skin.colors)
                             if (m.name.StartsWith(sc.Key)) m.SetColor("_Color", sc.Value);
-                    if (skin?.texture != null && skin.material != null && m.name.StartsWith(skin.material) && SkinTexture(skin.texture) is Texture2D st)
-                        m.SetTexture("_MainTex", st); // (a palette skin: its own base colour on the same UVs)
+                    bool painted = false; // (a painted skin: its own base colour on the same UVs)
+                    if (skin != null)
+                        foreach (var pt in skin.paint)
+                            if (m.name.StartsWith(pt.Key) && SkinTexture(pt.Value) is Texture2D st) { m.SetTexture("_MainTex", st); painted = true; }
                     m.SetFloat("_Posterize", posterize);
                     // no ink outline around cut-out decals (it would trace the whole card)
                     m.SetFloat("_Outline", m.HasProperty("_Cutoff") && m.GetFloat("_Cutoff") > 0 ? 0 : 0.0035f);
                     BrawlCircuit.Render.Looks.Apply(m, profile?.look ?? "cartoon"); // how the light sits on it (Runtime/Render/Looks.cs)
                     if (profile?.look == "painted") { m.SetFloat("_KeepColour", 1); m.SetFloat("_Sat", 1.14f); } // the lights keep its paint's colours (Toon.shader), a little richer
-                    if (table != null && m.HasProperty("_SkinOn"))
+                    if (painted && skin.flow != null) FlowOn(m, skin, sig);
+                    else if (table != null && !painted && m.HasProperty("_SkinOn"))
                     {
                         m.SetTexture("_Skin", table.texture);
                         m.SetFloat("_SkinOn", 1);
@@ -756,7 +759,7 @@ namespace BrawlCircuit.View
             }
         }
 
-        // A palette skin's base-colour map (StreamingAssets/<file>), loaded once and shared (sRGB, as GlbLoader's colour maps).
+        // A painted skin's base-colour map (StreamingAssets/<file>), loaded once and shared (sRGB, as GlbLoader's colour maps).
         static readonly Dictionary<string, Texture2D> skinTextures = new Dictionary<string, Texture2D>();
         static Texture2D SkinTexture(string file)
         {
@@ -765,8 +768,8 @@ namespace BrawlCircuit.View
             string path = System.IO.Path.Combine(Application.streamingAssetsPath, file);
             if (System.IO.File.Exists(path))
             {
-                t = new Texture2D(2, 2, TextureFormat.RGBA32, true) { name = "skin " + file, wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Bilinear };
-                if (!t.LoadImage(System.IO.File.ReadAllBytes(path))) { Object.Destroy(t); t = null; }
+                t = new Texture2D(2, 2, TextureFormat.RGBA32, true) { name = "skin " + file, wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Bilinear, anisoLevel = 4 };
+                if (!t.LoadImage(System.IO.File.ReadAllBytes(path), true)) { Object.Destroy(t); t = null; }
             }
             else Debug.LogWarning("[BrawlCircuit] Skin texture missing: " + path);
             skinTextures[file] = t;
@@ -2982,6 +2985,7 @@ namespace BrawlCircuit.View
                 float n = Mathf.PerlinNoise(time * 11, port * 3.7f), cut = Mathf.PerlinNoise(time * 2.3f, port * 9.1f + 40);
                 emission += new Color(0.36f, 0.16f, 0.62f) * (0.10f + 0.30f * n * n) + (cut > 0.74f ? new Color(0.30f, 0.55f, 0.75f) * (0.6f * Mathf.Repeat(time * 17, 1)) : Color.black);
             }
+            UpdateFlow(); // a look that keeps changing colour, before the glows that borrow the rim light (FighterView.Flow.cs)
             UpdateFinnGlow(f, time, dtFrames); // Finn's gills and spots (FighterView.Finn.cs)
             emission += CairnGlow(f, time); // Full Plating (FighterView.Cairn.cs)
             emission += SurgeGlow(f, time); // a full Surge Meter: the colours (FighterView.Surge.cs)

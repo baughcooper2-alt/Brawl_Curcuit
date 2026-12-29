@@ -8,17 +8,19 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, '../kit')]
-from props import HELD_SIZE, MODEL, Glb, held  # noqa: E402
+from props import HELD_BY, HELD_SIZE, MODEL, Glb, held  # noqa: E402
 
 DATA = os.path.join(HERE, '../../../BrawlCircuit/Assets/StreamingAssets/data/breakers.json')
 M, V = 0, 1
 SKY, SPACE_Y = 60.0, -200.0
 IN = 1.2                                    # he's under the clouds till here
-DROP = IN + 246 / 60                        # his clip lets it go on its frame 246
-FOLLOW, PAST, STAGE, SPACE, END = DROP + .55, DROP + 1.90, DROP + 2.65, DROP + 7.75, DROP + 11.35
+LOOSE = 242                                 # the frame of his clip on which it comes off his back: he is nearly over
+DROP = IN + LOOSE / 60
+OVER = IN + 246 / 60
+FOLLOW, PAST, STAGE, SPACE, END = OVER + .55, OVER + 1.90, OVER + 2.65, OVER + 7.75, OVER + 11.35
 NEAR = PAST + .60                           # the camera is down with them
 FIT = 1.0                                   # his model's metres to his heights, once he is drawn TALL as big: the game fits his crest into his height too
-TALL = 1 / .8828                            # (the jaw bone's scale in the game / 20)
+TALL = 1 / .8828                            # (any bone's scale in the game / 20)
 
 A = lambda *q: np.array(q, float)
 e01 = lambda t, a, b: min(1., max(0., (t - a) / (b - a)))
@@ -35,13 +37,13 @@ high = lambda t: sm(t, IN, IN + 1.5)
 him = lambda t: A(.10 * np.sin(t * 1.1), SKY + mix(-2.1, -.42, high(t)) + .05 * np.sin(t * 2.1), mix(2.6, 0, near(t)))
 
 
-def dropped():
-    """Where the warhead is, and how it's turned, on the frame he lets go of it (the scene's own space: x right, y up, z away from us)."""
+def dropped(f=LOOSE):
+    """Where the warhead is, and how it's turned, on frame f of his clip (the scene's own space: x right, y up, z away from us)."""
     m = Glb(MODEL)
     names, inv = m.joints()
-    X = m.pose('Maverick_WarheadSoar', 246 / 60)['jaw'] @ inv[names.index('jaw')] @ held()
+    X = m.pose('Maverick_WarheadSoar', f / 60)[HELD_BY] @ inv[names.index(HELD_BY)] @ held()
     S, Y = np.diag([-1., 1, 1]), np.diag([-1., 1, -1])                    # the game mirrors a model across x; then it is turned to face us
-    return him(DROP) + Y @ S @ X[:3, 3] * FIT, Y @ (S @ (X[:3, :3] / HELD_SIZE) @ S)
+    return him(IN + f / 60) + Y @ S @ X[:3, 3] * FIT, Y @ (S @ (X[:3, :3] / HELD_SIZE) @ S)
 
 
 def quat(R):
@@ -67,6 +69,7 @@ def slerp(a, b, u):
 
 
 B0, R0 = dropped()
+FLUNG, CARRY = (B0 - dropped(LOOSE - 1)[0]) * 60, .11      # his roll throws it a little: how fast it is going, and how long the air lets it
 
 
 def bomb(t):
@@ -75,7 +78,7 @@ def bomb(t):
     fall = 2.6 * s * s if s < .55 else 2.6 * .3025 + 2.86 * (s - .55)
     a = (.5 + s * .9) / 2
     q = slerp(quat(R0), A(np.cos(a), 0, np.sin(a), 0), sm(s, .05, .75))
-    return B0 + A(0, -fall, -.10 * min(s, 1)), turned(q)
+    return B0 + A(0, -fall, -.10 * min(s, 1)) + FLUNG * CARRY * (1 - np.exp(-s / CARRY)), turned(q)
 
 
 def euler(Rs):
@@ -96,8 +99,8 @@ shake = lambda t, k: A(np.sin(t * 5.1) + .6 * np.sin(t * 8.7 + 1), np.sin(t * 6.
 def shot(t):
     """(where it is, what it looks at, field of view)"""
     if t < FOLLOW:
-        n = near(t)
-        c = A(mix(-.6, -.80, n), SKY + mix(.30, 1.30, n), -2.75) + shake(t, .012)
+        n, d = near(t), sm(t, OVER - .30, FOLLOW - .05)                    # over his back while he has it there, then down to see it go
+        c = A(mix(mix(-.6, -1.75, n), -1.35, d), SKY + mix(mix(.30, 1.75, n), .20, d), mix(mix(-2.75, -2.10, n), -2.75, d)) + shake(t, .012)
         at = A(0, SKY + mix(.10, 0, high(t)), mix(1.5, -.05, n))
         return c, at + (bomb(t)[0] - at) * sm(t, DROP, FOLLOW) if t >= DROP else at, FOV[35]
     if t < PAST:                                                          # beside it, all the way down
@@ -185,7 +188,7 @@ events = [
 
 scene = dict(title='Warhead', end=round(END, 3), bg='#03030a', white=[[round(PAST + .47, 3), .55]], silent=[0, round(END, 3)], actors=[dict(char='victim')], status=dict(sounds='placeholder: made in sounds.py'),
              clips=clips, path=sorted(path, key=lambda c: c['t']), camera=filmed(), events=sorted(events, key=lambda c: c['t']), set=pieces,
-             props=[dict(id='maverick_warhead_held', actor=M, phases=[dict(t=0, bone='jaw'), dict(t=round(DROP, 3), bone='jaw', hide=True)])])
+             props=[dict(id='maverick_warhead_held', actor=M, phases=[dict(t=0, bone=HELD_BY), dict(t=round(DROP, 3), bone=HELD_BY, hide=True)])])
 
 if __name__ == '__main__':
     raw = open(DATA, encoding='utf8', newline='').read()

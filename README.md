@@ -90,7 +90,7 @@ In a match, a strip at the top lists the test keys:
 
 **Keyboard controls**
 
-- Player 1: WASD to move, J attack, K special, Space jump, L shield, U grab, and the arrow keys for smash attacks.
+- Player 1: WASD to move, J attack, K special, Space jump, L shield, U grab, the arrow keys for smash attacks, and Z, X, C, V for the up, side, down and left taunts.
 - Player 2: the arrow keys to move, `,` attack, `.` special, `/` jump, `'` shield, `;` grab.
 - Controllers take over when they are plugged in.
 

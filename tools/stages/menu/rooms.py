@@ -2,7 +2,7 @@
 the fighter's podium at 0, 0. The camera stands 6 m in front of it, half a metre to the right, 1.2 m up; the list of fighters covers
 the left edge of the picture and the skin card its right third, so what tells the story stands behind the podium and to its left."""
 from arena import *  # noqa: F401,F403
-from sdf import cone, ell
+from sdf import box, cone, ell, frame
 
 m = MET
 W2, YB_, YF_, HT = 5.3, 3.0, -3.3, 4.3                                      # half the width, back wall, front frame, height
@@ -1146,6 +1146,865 @@ def jackpot(st, M, k):
     finish(st, k)
 
 
+# --- Shared by the three below ---------------------------------------------------------------------------------------------------------------------
+def ball(st, node, mat, c, r, squash=1.0, rows=14, cols=22, a=0.0):
+    """A smooth ball wearing a picture once round; the picture's middle faces the camera, turned by a."""
+    t, f = np.meshgrid(np.linspace(0, 2 * np.pi, cols + 1), np.linspace(0, np.pi, rows + 1), indexing='ij')
+    h = t - np.pi / 2 - np.pi + np.radians(a)
+    D = np.stack([np.sin(f) * np.cos(h), np.sin(f) * np.sin(h), np.cos(f)], 2).reshape(-1, 3)
+    F = [q for i in range(cols) for j in range(rows) for b in (i * (rows + 1) + j,) for q in ((b, b + 1, b + rows + 2), (b, b + rows + 2, b + rows + 1))]
+    st.add(node, mat, (A(*c) + D * r * A(1, 1, squash)) * m, D, np.stack([t.ravel() / (2 * np.pi), 1 - f.ravel() / np.pi], 1), F)
+
+
+def outward(V, N, F):
+    """The faces, each wound to look the way its first corner's normal points."""
+    return [(a, b, c) if np.cross(V[b] - V[a], V[c] - V[a]) @ N[a] >= 0 else (a, c, b) for a, b, c in F]
+
+
+def skull(X, Y):
+    """How much of a round, toothy skull covers a place (0..1); about 1 wide, its middle at 0, 0. Its eyes and nose are left open."""
+    on = np.maximum(smooth(1.02, .98, np.hypot(X / .44, (Y - .10) / .38)), (np.abs(X) < .23) * smooth(-.47, -.44, Y) * (Y < .05))
+    eyes = np.hypot((np.abs(X) - .17) / .115, (Y - .04) / .125) < 1
+    nose = (np.abs(X) < .05 * (Y + .06 + .14) / .10) & (Y > -.20) & (Y < -.09)
+    teeth = (Y < -.29) & (np.abs(np.mod(X / .115 + .5, 1) - .5) < .10)
+    return on * ~(eyes | nose | teeth)
+
+
+def gems(st, mat, o, way, n, size, rng, spread=.8, node='Crystals'):
+    """A burst of cut crystals out of o, the tallest in the middle; each face takes its own strip of the picture, foot to tip."""
+    way = norm(A(*way))
+    for i in range(n):
+        d = norm(way + rng.normal(size=3) * spread * (0 if i == 0 else .55))
+        L = size * (1 if i == 0 else rng.uniform(.32, .72))
+        r = L * rng.uniform(.13, .17)
+        u = norm(np.cross(d, A(.3, .2, 1)))
+        w = np.cross(u, d)
+        o_ = A(*o) + (u * rng.normal() + w * rng.normal()) * size * (0 if i == 0 else .14)
+        rim = lambda k, q: [o_ + d * L * k + (u * np.cos(t) + w * np.sin(t)) * r * q for t in np.arange(6) * np.pi / 3]
+        V = [q * m for q in rim(-.12, .72) + rim(.70, 1.0) + [o_ + d * L]]
+        s = [(rng.integers(8) + .5) / 8 for _ in range(12)]
+        st.plain(node, mat, V, [(j, 6 + j, 6 + (j + 1) % 6, (j + 1) % 6) for j in range(6)] + [(6 + j, 12, 6 + (j + 1) % 6) for j in range(6)],
+                 [[(s[j], .02), (s[j], .70), (s[j], .70), (s[j], .02)] for j in range(6)] + [[(s[6 + j], .70), (s[6 + j], .98), (s[6 + j], .70)] for j in range(6)])
+
+
+def planking(P_, x, y, wide, long, col, seed):
+    """Deck boards running away from us: colour and height."""
+    r = np.floor(x / wide)
+    e, g = .5 - np.abs(np.mod(x / wide, 1) - .5), fbm(np.stack([x * 30, y * 2.2, 0 * x], 1), seed, 3)
+    end = np.abs(np.mod(y + 1.9 * np.sin(r * 5.3), long) - long / 2) * 1.0
+    gap = np.maximum(smooth(.075, .03, e), smooth(long / 2 - .024, long / 2 - .010, end))
+    peg = smooth(.034, .024, np.hypot((e - .22) * wide, end - long / 2 + .09))
+    c = col * (.66 + .16 * np.sin(r * 12.9) + .44 * g + .22 * fbm(P_ * 1.5, seed + 1, 4))[:, None]
+    return mix(mix(c, c * .34, gap), K(46, 34, 34), peg * .8), -.0026 * gap + .0010 * (g - .5)
+
+
+# --- Scourge: the captain's cabin ------------------------------------------------------------------------------------------------------------------
+def scourge(st, M, k):
+    OAK, RED, GILT, IRON, ROPE = K(112, 66, 48), K(150, 34, 44), K(226, 164, 64), STEEL * .95, K(196, 158, 104)
+    rng = np.random.default_rng(61)
+    shell(st, tiled(st, 'wall', 'plank', K(98, 58, 50), .30, 3), None, tiled(st, 'roof', 'plank', K(66, 40, 40), .3, 7), OAK * .82, GILT * .8, k)
+
+    # the deck, wet by the door; a worn round carpet with a compass on it
+    def deck(p):
+        x, y = p[:, 0] / m, p[:, 1] / m
+        P_ = np.stack([x, y, 0 * x], 1)
+        c, h = planking(P_, x, y, .30, 2.6, K(142, 92, 64), 3)
+        r, a = np.hypot(x, y + .1), np.arctan2(y + .1, x)
+        q = np.abs(np.mod(a / (np.pi / 4) + .5, 1) - .5)
+        star = r < 1.62 * np.maximum(.30, np.where(np.floor(a / (np.pi / 4) + .5) % 2 == 0, 1, .74) * (1 - 2.5 * q))
+        rug = mix(np.broadcast_to(K(122, 28, 42), P_.shape), K(34, 44, 84), ((r > 1.78) & (r < 2.02)).astype(float))
+        rug = mix(rug, K(220, 166, 78), np.maximum(star, (np.abs(r - 1.78) < .03) | (np.abs(r - 2.02) < .03) | (r > 2.14)))
+        rug = rug * (.70 + .50 * fbm(P_ * 30, 9, 3))[:, None]
+        on = smooth(2.26, 2.23, r + .05 * (fbm(P_ * 6, 8, 3) - .5))
+        wet = smooth(.50, .62, fbm(P_ * .8, 14, 3)) * (1 - on)
+        return mix(c * (1 - .35 * wet)[:, None], rug, on), h * (1 - on) + .004 * on, .68 - .50 * wet + .24 * on
+    sheet(st, 'cabindeck', 'Floor', deck, -(W2 + .3) * m, (W2 + .3) * m, -7.6 * m, 3.0 * m, 0, n=2048, h=1.0, gx=8, gy=8)
+
+    # the stern windows: the moon, its road across the water, and what follows his ship
+    CX, W_, Z0, Z1 = .15, 2.35, .98, 3.62
+    top = lambda x: Z1 - .40 * ((x - CX) / W_) ** 2
+
+    def night(u, v):
+        X, Y = (u - .5) * 2 * W_, Z0 + v * (Z1 - Z0)
+        P_ = np.stack([X, Y, 0 * X], 1)
+        sea = 1.72
+        c = mix(np.broadcast_to(K(84, 110, 190), (len(u), 3)), K(22, 26, 78), smooth(sea, 3.5, Y))
+        s = np.random.default_rng(3).uniform(size=(70, 2)) * A(2 * W_, 1.7) + A(-W_, 1.95)
+        c = c + (np.min(np.hypot(X[:, None] - s[:, 0], Y[:, None] - s[:, 1]), axis=1) < .011)[:, None] * .7
+        mx, mz = -1.12, 2.78
+        d = np.hypot(X - mx, Y - mz)
+        c = c + (np.exp(-d * 1.7) * .62)[:, None] * A(.80, .90, 1)
+        c = mix(c, K(255, 246, 214) * (.86 + .22 * fbm(P_ * 5, 5, 3))[:, None], smooth(.43, .41, d))
+        cl = smooth(.52, .70, fbm(P_ * A(.9, 3.2, 1), 6, 4)) * smooth(1.75, 2.2, Y) * smooth(3.5, 2.7, Y)
+        c = mix(c, K(150, 164, 224), cl * .55)
+        w = fbm(np.stack([X * 2.2, (sea - Y + .08) ** .6 * 16, 0 * X], 1), 7, 3)
+        water = mix(np.broadcast_to(K(24, 42, 104), (len(u), 3)), K(54, 92, 160), smooth(.45, .72, w))
+        road = np.exp(-((X - mx) / (.16 + .55 * np.maximum(sea - Y, 0))) ** 2) * smooth(.47, .60, w)
+        c = np.where((Y < sea)[:, None], mix(water, K(255, 240, 200), road * .95), c)
+        ink = K(30, 14, 56)
+        body = np.hypot((X - .98) / .74, (Y - 1.62) / .62) < 1                  # its head just out of the water
+        c = mix(c, ink, body * (Y > sea - .06) * 1.0)
+        for x0, h, r0, sw, ph in ((-.30, 1.02, .13, .30, .4), (.22, .66, .10, -.22, 1.6), (1.86, 1.30, .15, -.34, .2), (2.16, .72, .10, .20, 2.2), (-1.72, .54, .085, .20, 1.2)):
+            t = np.clip((Y - sea + .05) / h, 0, 1)                             # arms, curling at the top, suckers down one side
+            cx = x0 + sw * np.sin(t * 3.6 + ph) - sw * np.sin(ph)
+            r = r0 * (1 - .74 * t)
+            ex, ey = x0 + sw * np.sin(3.6 + ph) - sw * np.sin(ph) - np.sign(sw) * .13, sea - .05 + h
+            curl = np.abs(np.hypot(X - ex, Y - ey) - .13) < r0 * .27
+            arm = (np.abs(X - cx) < r) & (Y > sea - .05) & (Y < sea - .05 + h)
+            c = mix(c, ink, (arm | (curl & (Y > ey - .02))) * 1.0)
+            cup = (np.abs(X - cx + np.sign(sw) * r * .55) < r * .26) & (np.abs(np.mod((Y - sea) / .105, 1) - .5) < .30) & arm
+            c = mix(c, K(120, 70, 150), cup * .9)
+        for s_ in (-1, 1):                                                     # two eyes that catch the lamp
+            ex, ey = X - .98 - s_ * .30, Y - 1.98
+            c = mix(c, K(255, 196, 70), ((np.hypot(ex / .125, (ey + s_ * ex * .55) / .058) < 1) & (np.abs(ex) > .018)) * 1.0)
+        foam = smooth(.034, .010, np.abs(Y - sea - .05 * (fbm(P_ * 6, 31, 3) - .5))) * smooth(.40, .55, fbm(P_ * A(5, 1, 1), 33, 3)) * smooth(1.35, 1.0, np.abs(X - .98) / .95)
+        return mix(c, K(170, 206, 246), foam * .8)
+    quad(st, 'Window', picture(st, 'glow_night', night, 1400, 800), (CX, 2.96, (Z0 + Z1) / 2), 2 * W_, Z1 - Z0)
+    for a, b in zip(np.linspace(-W_, W_, 13), np.linspace(-W_, W_, 13)[1:]):    # the arched head, and the wall over it
+        k.beam((CX + a, 2.80, top(CX + a) + .06), (CX + b, 2.80, top(CX + b) + .06), .34, .26, OAK, WOOD)
+        k.beam((CX + a, 2.62, top(CX + a) - .04), (CX + b, 2.62, top(CX + b) - .04), .07, .09, GILT, METAL)
+        k.box((CX + (a + b) / 2, 2.90, 3.85), (W_ / 12 + .01, .05, .40), OAK * .8, WOOD)
+    for i in range(6):                                                         # posts between the lights, turned like a balustrade
+        x = CX - W_ + i * W_ * 2 / 5
+        big = i in (0, 5)
+        k.box((x, 2.80, (Z0 + top(x)) / 2), (.15 if big else .075, .14, (top(x) - Z0) / 2), OAK * (1 if big else 1.12), WOOD, 2)
+        for z, r in ((Z0 + .12, .13), (Z0 + .34, .10), (2.35, .11), (top(x) - .16, .12)):
+            k.ring((x, 2.70, z), .02, r * (1.5 if big else 1), .06, GILT, METAL, 16)
+    for z in (1.62, 2.28, 2.94):
+        k.box((CX, 2.84, z), (W_, .035, .026), GILT * .75, METAL, 0, .004)
+    for i in range(5):
+        x = CX - W_ + (i + .5) * W_ * 2 / 5
+        k.box((x, 2.84, (Z0 + 3.4) / 2), (.022, .03, (3.4 - Z0) / 2), GILT * .75, METAL, 2, .004)
+    # the bench under them, red cushions along it
+    k.box((CX, 2.52, .42), (W_ + .22, .40, .42), OAK * .9, WOOD, 0, .012)
+    k.box((CX, 2.40, .88), (W_ + .30, .55, .055), OAK * 1.15, WOOD, 0, .01)
+    for i in range(5):
+        x = CX - W_ + (i + .5) * W_ * 2 / 5
+        k.box((x, 2.10, .42), (.38, .03, .27), OAK * 1.12, WOOD, 0, .012)
+        k.ring((x, 2.06, .42), .09, .13, .035, GILT, METAL, 20, UP)
+        k.box((x, 2.40, .985), (W_ / 5 - .02, .47, .075), RED * rng.uniform(.88, 1.1), CLOTH, 0, .05)
+
+    # curtains, tied back; his colours over the left-hand wall: a skull with arms for a beard
+    def flag(u, v):
+        X, Y = (u - .5) * 1.72, (v - .56) * 1.72
+        P_ = np.stack([X, Y, 0 * X], 1)
+        c = K(42, 34, 60) * (.68 + .34 * np.sin(u * 26 + v * 3) * .5 + .45 * fbm(P_ * 5, 3, 4))[:, None]
+        bone = K(240, 226, 196)
+        c = mix(c, bone, smooth(1.02, .97, np.hypot(X / .40, (Y - .14) / .36)))
+        c = mix(c, K(42, 34, 60), (np.hypot((np.abs(X) - .16) / .105, (Y - .10 + .25 * np.abs(X)) / .10) < 1) * 1.0)
+        for i in range(6):
+            x0 = (i - 2.5) * .125
+            t = np.clip((-.10 - Y) / (.62 - .07 * abs(i - 2.5)), 0, 1)
+            cx = x0 * (1 + 1.1 * t) + .06 * np.sin(t * 7 + i * 1.7)
+            c = mix(c, bone, ((np.abs(X - cx) < .062 * (1 - .75 * t)) & (Y < -.06) & (t < .985)) * 1.0)
+        for s_ in (-1, 1):                                                     # two cutlasses behind it
+            q = (X * s_ + Y * .86 + .02) / 1.32
+            on = (np.abs(q + .10 * (X * s_ - Y) ** 2) < .035) & (np.abs(X * s_ - Y) < 1.0) & (np.hypot(X / .52, (Y - .02) / .60) > 1)
+            c = mix(c, K(224, 164, 66), on * 1.0)
+        return mix(c, K(150, 34, 44), ((np.abs(u - .5) > .468) | (np.abs(v - .5) > .468)) * 1.0)
+    for s_ in (-1, 1):
+        for i in range(7):
+            x = CX + s_ * (W_ + .10 + i * .085)
+            a, b, c = (x, 2.62 - .05 * (i % 2), 3.72), (CX + s_ * (W_ + .36 + i * .030), 2.60 - .05 * (i % 2), 1.72), (CX + s_ * (W_ + .20 + i * .070), 2.60 - .05 * (i % 2), .30)
+            k.tube(a, b, .085, RED * (.80 + .16 * (i % 2)), CLOTH, 8, .055)
+            k.tube(b, c, .055, RED * (.80 + .16 * (i % 2)), CLOTH, 8, .085)
+        k.ring((CX + s_ * (W_ + .45), 2.60, 1.72), .10, .27, .09, GILT, CLOTH, 16)
+    k.tube((-W2, 2.60, 3.78), (W2, 2.60, 3.78), .045, GILT, METAL, 12)
+    quad(st, 'Flag', picture(st, 'flag', flag, 640, 640), (-3.98, 2.70, 2.50), 1.62, 1.62, 6)
+    k.tube((-4.86, 2.64, 3.34), (-3.10, 2.66, 3.34), .035, OAK * 1.2, WOOD, 10)
+
+    # the wheel off the last ship he sank
+    c = A(-2.30, 1.86, 1.30)
+    k.at(tuple(c), 14)
+    for r0, r1, h, col in ((.66, .80, .11, OAK * 1.25), (.71, .75, .13, GILT), (.0, .19, .17, OAK * 1.1), (.0, .09, .22, GILT)):
+        k.ring((0, 0, 0), max(r0, .004), r1, h, col, METAL if col is GILT else WOOD, 40, UP)
+    for i in range(8):
+        d = A(np.sin(i * np.pi / 4), 0, np.cos(i * np.pi / 4))
+        k.tube(d * .16, d * .70, .032, OAK * 1.2, WOOD, 10, .040)
+        k.tube(d * .78, d * .88, .024, OAK * 1.2, WOOD, 10)
+        k.tube(d * .88, d * 1.06, .046, OAK * 1.35, WOOD, 10, .034)
+    for s_ in (-1, 1):
+        k.beam((s_ * .34, .26, -1.30), (0, .16, .02), .13, .10, OAK * .85, WOOD)
+    k.tube((0, .24, 0), (0, .04, 0), .07, IRON, METAL, 14)
+    k.at()
+
+    # his chest, too full to shut
+    k.at((1.42, 1.42, 0), 14)
+    k.box((0, 0, .27), (.50, .32, .25), OAK * 1.1, WOOD, 0, .01)
+    for x in (-.42, 0, .42):
+        k.box((x, -.005, .27), (.045, .335, .265), GILT, METAL, 2, .005)
+    k.box((0, 0, .50), (.52, .34, .035), GILT * .9, METAL, 0, .005)
+    k.box((0, -.345, .43), (.085, .025, .10), IRON, METAL, 0, .008)
+    lid = lambda a, r=.31: A(0, .30 + r * .92 * np.cos(a) - .02, .60 + r * np.sin(a) + .10)
+    for a, b in zip(np.linspace(-.9, 1.9, 8), np.linspace(-.9, 1.9, 8)[1:]):   # the lid, thrown back
+        p, q = lid(a), lid(b)
+        k.beam(p, q, 1.02, .05, OAK * 1.05, WOOD, up=(0, np.cos((a + b) / 2), np.sin((a + b) / 2)))
+        for x in (-.42, 0, .42):
+            k.beam(p * 1.02 + A(x, 0, 0), q * 1.02 + A(x, 0, 0), .09, .075, GILT, METAL, up=(0, np.cos((a + b) / 2), np.sin((a + b) / 2)))
+    k.at()
+    gold = []
+    for i in range(150):                                                       # coins: in it, over its edge, on the floor
+        q = rng.normal(size=2) * A(.21, .13)
+        z = .52 + max(.24 - 1.0 * abs(q[0]) * .55 - .8 * abs(q[1]), 0) * rng.uniform(.6, 1)
+        if i > 108:
+            q, z = A(rng.normal() * .55 + .05, -.52 - abs(rng.normal()) * .22), .015
+        gold.append(A(1.42 + q[0], 1.42 + q[1], z))
+        d = norm(A(rng.normal() * .35, rng.normal() * .35 - .25, 1)) if i <= 108 else A(0, 0, 1)
+        k.tube(gold[-1], gold[-1] + d * .016, .047, K(255, 196, 74) * rng.uniform(.85, 1.1), METAL, 10)
+    ruby = st.material('glow_ruby', (1.0, .16, .24))
+    for (x, y, z), mat, r in (((1.32, 1.24, .74), ruby, .062), ((1.60, 1.22, .70), M['cyan'], .055), ((1.94, .78, .06), ruby, .05), ((1.10, .80, .06), M['cyan'], .055)):
+        V = [A(x + r * np.cos(t), y + r * np.sin(t), z) * m for t in np.arange(6) * np.pi / 3] + [A(x, y, z + r * .9) * m, A(x, y, z - r) * m]
+        st.plain('Jewels', mat, V, [(j, (j + 1) % 6, 6) for j in range(6)] + [((j + 1) % 6, j, 7) for j in range(6)])
+
+    # the chart table: where he is going, a knife in it, candles down to their stubs
+    def chart(u, v):
+        P_ = np.stack([u * 4, v * 3, 0 * u], 1)
+        c = K(234, 206, 152) * (.80 + .30 * fbm(P_ * 2, 3, 4))[:, None]
+        land = fbm(P_ * .9, 17, 4)
+        c = mix(c, K(178, 138, 88), smooth(.555, .57, land))
+        c = mix(c, K(96, 62, 44), smooth(.012, .006, np.abs(land - .56)))
+        c = mix(c, c * .82, (np.minimum(np.mod(u * 8, 1), np.mod(v * 6, 1)) < .03) * 1.0)
+        way = np.abs(v - .30 - .30 * u - .10 * np.sin(u * 8)) < .010
+        c = mix(c, K(188, 36, 40), (way & (np.mod(u * 14, 1) < .6) & (u > .12) & (u < .80)) * 1.0)
+        X, Y = u - .82, v - .30 - .30 * .82 - .10 * np.sin(.82 * 8)
+        c = mix(c, K(188, 36, 40), ((np.abs(np.abs(X) - np.abs(Y) * .75) < .012) & (np.abs(X) < .045)) * 1.0)
+        return mix(c, c * .55, smooth(.44, .50, np.maximum(np.abs(u - .5), np.abs(v - .5))) * .8)
+    k.at((3.05, 1.55, 0), -14)
+    k.box((0, 0, .86), (.92, .52, .05), OAK * 1.2, WOOD, 0, .012)
+    k.box((0, 0, .76), (.82, .43, .07), OAK * .95, WOOD, 0, .008)
+    for x in (-.72, .72):
+        for y in (-.34, .34):
+            for z0, z1, r0, r1 in ((0, .10, .05, .08), (.10, .34, .085, .05), (.34, .52, .05, .09), (.52, .70, .09, .06)):
+                k.tube((x, y, z0), (x, y, z1), r0, OAK * 1.1, WOOD, 12, r1)
+    R = rotz(np.radians(-14))
+    pt = lambda x, y, z: (A(3.05, 1.55, 0) + R @ A(x, y, z)) * m
+    st.plain('Chart', picture(st, 'chart', chart, 768, 512), [pt(-.72, -.42, .915), pt(.62, -.42, .915), pt(.62, .40, .915), pt(-.72, .40, .915)], [(0, 1, 2, 3)], [[(0, 0), (1, 0), (1, 1), (0, 1)]])
+    k.tube((-.74, -.42, .945), (-.74, .40, .945), .035, K(222, 190, 136), CLOTH, 10)
+    k.tube((.22, .02, .915), (.29, .05, 1.10), .010, STEEL * 2.2, METAL, 8, .026)
+    k.tube((.29, .05, 1.10), (.34, .07, 1.23), .026, RED, WOOD, 10)
+    flames = []
+    wax = picture(st, 'glow_wax', lambda u, v: mix(np.broadcast_to(K(176, 128, 96), (len(u), 3)), K(255, 226, 164), smooth(.1, 1, v)), 32, 64)
+    for x, y, h in ((.74, .18, .20), (.80, -.10, .12), (.66, .34, .28)):
+        k.tube((x, y, .91), (x, y, .93), .085, GILT, METAL, 14)
+        q = A(3.05, 1.55, 0) + R @ A(x, y, .93)
+        drum(st, 'Candles', wax, tuple(q), .038, h, 14)
+        drum(st, 'Candles', wax, tuple(q + A(0, 0, h - .001)), .038, .001, 14, .001)
+        flames.append(q + A(0, 0, h + .03))
+    k.at()
+    globe = picture(st, 'globe', lambda u, v: mix(np.broadcast_to(K(70, 120, 134), (len(u), 3)), K(214, 172, 104), smooth(.50, .53, fbm(np.stack([np.cos(u * 6.283) * 1.4, np.sin(u * 6.283) * 1.4, v * 2.6], 1), 5, 4)))
+                    * (.80 + .3 * (np.abs(np.mod(u * 12, 1) - .5) < .47))[:, None], 512, 256)
+    ball(st, 'Globe', globe, (4.35, 1.05, 1.02), .36, rows=16, cols=28)
+    k.ring((4.35, 1.05, 1.02), .40, .46, .05, GILT, METAL, 36)
+    for i in range(3):
+        d = A(np.cos(i * 2.094 + .5), np.sin(i * 2.094 + .5), 0) * .40
+        k.tube(A(4.35, 1.05, 0) + d * .75, A(4.35, 1.05, 1.0) + d, .040, OAK * 1.1, WOOD, 10)
+
+    # a gun run out at the back, shot stacked by it; barrels and a net in the other corner
+    k.at((4.25, 2.35, 0), 24)
+    for y0, y1, r0, r1 in ((.42, .10, .20, .21), (.10, -.55, .185, .145), (-.55, -.66, .18, .18)):
+        k.tube((0, y0, .62), (0, y1, .62), r0, IRON * .8, METAL, 20, r1)
+    k.tube((0, -.655, .62), (0, -.665, .62), .10, DARK * .5, METAL, 16)
+    k.box((0, .02, .36), (.24, .44, .13), OAK, WOOD, 1, .01)
+    for x in (-.29, .29):
+        for y in (-.26, .32):
+            k.tube((x * .85, y, .17), (x * 1.15, y, .17), .17, OAK * .75, WOOD, 16)
+    k.at()
+
+    def barrel(x, y, r, h, z=0.0):
+        for a, b, r0, r1 in ((0, .5, .84, 1), (.5, 1, 1, .84)):
+            k.tube((x, y, z + h * a), (x, y, z + h * b), r * r0, OAK * 1.12, WOOD, 18, r * r1)
+        for a, q in ((.10, .89), (.32, .975), (.68, .975), (.90, .89)):
+            k.ring((x, y, z + h * a), r * .8, r * q + .02, .06, IRON, METAL, 22)
+        k.tube((x, y, z + h), (x, y, z + h + .012), r * .78, OAK * .8, WOOD, 18)
+    barrel(-4.42, 1.95, .42, 1.02); barrel(-3.62, 2.28, .36, .90); barrel(-4.10, 2.36, .34, .80, 1.02)
+    for i in range(5):                                                         # a coil of rope on the near one
+        k.ring((-3.62, 2.28, .94 + i * .055), .17, .27 - .004 * i, .055, ROPE * rng.uniform(.9, 1.1), CLOTH, 20)
+    twine = st.material('twine', tuple(ROPE * .8))
+    net = lambda u, v: A(-5.12 + .30 * np.sin(np.pi * v) + .10 * np.sin(u * 5), 2.35 - 3.0 * u, 3.55 - (1.15 + .55 * np.sin(np.pi * u)) * v) * m
+    for i in range(12):
+        cord(st, 'Net', twine, [net(min(max((i + j * .5) / 11, 0), 1), j / 8) for j in range(9)], .010 * m)
+        cord(st, 'Net', twine, [net(min(max((i - j * .5) / 11, 0), 1), j / 8) for j in range(9)], .010 * m)
+
+    # lamps swinging from the beams, not quite together
+    hang = [A(-1.75, 1.15, 3.18), A(-3.55, 1.05, 3.12), A(1.95, 1.05, 3.22), A(3.75, 1.15, 3.12)]
+    for i, q in enumerate(hang):
+        t = A(q[0] - .10 * (-1) ** i, q[1], HT)
+        k.tube(q + A(0, 0, .30), t, .016, IRON, METAL, 6)
+        k.tube(q + A(0, 0, .17), q + A(0, 0, .30), .17, GILT, METAL, 6, .04)
+        k.tube(q - A(0, 0, .21), q - A(0, 0, .16), .16, GILT, METAL, 6)
+        for j in range(6):
+            a = j * np.pi / 3
+            k.tube(q + A(.145 * np.cos(a), .145 * np.sin(a), -.17), q + A(.145 * np.cos(a), .145 * np.sin(a), .18), .014, GILT, METAL, 5)
+        drum(st, 'Lamps', M['bulb'], tuple(q - A(0, 0, .15)), .105, .31, 12)
+    for q in flames:
+        drum(st, 'Lamps', M['bulb'], tuple(q - A(0, 0, .03)), .012, .045, 8, .026)
+        drum(st, 'Lamps', M['bulb'], tuple(q + A(0, 0, .015)), .026, .075, 8, .001)
+
+    # the sea has had this ship before: arms of a dead thing round the posts, barnacles, starfish
+    F = Field(A(-5.3, 1.5, -.05) * m, A(5.3, 2.75, 4.2) * m, .0090 if kit.QUICK else .0050, far=.02)
+    warts = []
+    for s_, hi, r0, ph in ((-1, 3.9, .15, .3), (1, 3.9, .15, 1.9)):
+        P = [A(CX + s_ * (W_ - .02) + .30 * np.cos(t * 9.5 + ph), 2.52 + .20 * np.sin(t * 9.5 + ph), .02 + hi * t) for t in np.linspace(0, 1, 34)]
+        for i, (a, b) in enumerate(zip(P, P[1:])):
+            t = i / 33
+            F.add(cone(a * m, b * m, r0 * (1 - .78 * t) * m, r0 * (1 - .78 * (t + .03)) * m), .008)
+            if i % 2 == 0 and i < 28:
+                n_ = norm(A(np.cos(t * 9.5 + ph) * .3, -1, 0))
+                q = a + n_ * r0 * (1 - .78 * t) * .92
+                F.add(ell(q * m, A(1, 1, 1) * r0 * .36 * (1 - .7 * t) * m), .004)
+                warts.append(q)
+    for x, y, z, n in ((-4.95, 2.55, .10, 14), (5.0, 2.55, .10, 14), (-2.55, 2.25, .05, 10), (2.8, 2.25, .05, 10)):
+        for _ in range(n):
+            q = A(x + rng.normal() * .20, y - rng.uniform(0, .12), z + abs(rng.normal()) * .38)
+            r = rng.uniform(.035, .085)
+            F.add(cone(q * m, (q + A(0, -r * .9, r * .3)) * m, r * m, r * .55 * m), .002)
+            F.cut(ell((q + A(0, -r * 1.5, r * .5)) * m, A(1, 1, 1) * r * .42 * m), .002)
+    W_a = np.array(warts)
+
+    def skin(p, n):
+        q = p / m
+        c = mix(np.broadcast_to(K(116, 48, 108), p.shape), K(70, 28, 84), smooth(.40, .66, fbm(q * 3, 21, 4)))
+        near = np.min(np.linalg.norm(q[:, None] - W_a[None], axis=2), axis=1)
+        c = mix(c, K(236, 160, 172), smooth(.062, .040, near))
+        far = np.minimum(np.abs(np.abs(q[:, 0] - CX) - W_), 9) > .55
+        return np.where((far | ((q[:, 2] < .7) & (np.abs(np.abs(q[:, 0] - CX) - W_) > .36)))[:, None], K(206, 200, 178) * (.7 + .5 * fbm(q * 9, 8, 3))[:, None], c)
+    finish(st, k, [sculpted('Growth', F, 9000, skin, e=.007, seed=8, grain=.8, crease=.6, wet=.35)])
+
+
+# --- Tuga: Containment 09, after he had finished with it -------------------------------------------------------------------------------------------
+def cairn(st, M, k):
+    WALL, TILE, IRON, WARN, CREAM = K(84, 98, 122), K(120, 130, 146), STEEL * 1.15, K(244, 178, 46), K(226, 218, 196)
+    rng = np.random.default_rng(9)
+    shell(st, tiled(st, 'wall', 'panel', WALL, .30, 3), None, tiled(st, 'roof', 'panel', K(56, 64, 86), .3, 7), IRON, K(96, 78, 60), k)
+    y, x = np.mgrid[:256, :256] / 256.
+    f = np.floor(x * 8)                                                        # eight cut faces, deep blue at the root, green at the tip
+    g = mix(mix(np.broadcast_to(K(22, 62, 178), (65536, 3)), K(30, 190, 226), smooth(.0, .55, 1 - y).ravel()), K(128, 255, 190), smooth(.45, 1.0, 1 - y).ravel())
+    g = g * (.52 + .48 * np.abs(np.sin(f * 2.3 + .7)) + .22 * smooth(.10, .02, np.abs(np.mod(x * 8, 1) - .12))).ravel()[:, None]
+    gem = st.material('glow_gem', maps=[jpeg(np.clip(g, 0, 1).reshape(256, 256, 3), 92)])
+
+    # hard tiles, a painted keep-out ring he has walked through, cracks where the stuff came up
+    def ground(p):
+        x, y = p[:, 0] / m, p[:, 1] / m
+        P_ = np.stack([x, y, 0 * x], 1)
+        a, b, g = fbm(P_ * .8, 5, 4), fbm(P_ * 5, 6, 4), fbm(P_ * 24, 7, 3)
+        ix, iy = np.floor(x / .62), np.floor(y / .62)
+        e = np.minimum(.5 - np.abs(np.mod(x / .62, 1) - .5), .5 - np.abs(np.mod(y / .62, 1) - .5))
+        c = TILE * (.62 + .10 * np.sin(ix * 12.9 + iy * 78.2) + .30 * b + .20 * g)[:, None]
+        r, t = np.hypot(x, y + .05), np.arctan2(y + .05, x)
+        ring = (np.abs(r - 1.98) < .17) & (g + .5 * b < .86)
+        c = mix(c, np.where((np.mod(t * 7.0 + r * 3.2, 1) < .5)[:, None], WARN, K(44, 42, 52)) * (.72 + .4 * g)[:, None], ring * .92)
+        gap = smooth(.034, .016, e)
+        c = mix(c, c * .36, gap)
+        cr = np.abs(fbm(P_ * .85 + .12 * b[:, None], 27, 4) - .5)
+        near = smooth(1.5, .4, np.hypot((x + .0) / 1.9, (y - 2.2) / 1.3)) + smooth(1.2, .3, np.hypot(x + 3.7, y - .9)) + smooth(1.2, .3, np.hypot(x - 3.6, y + .2))
+        vein = smooth(.016, .005, cr) * np.clip(near, 0, 1)
+        c = mix(c, c * .40, smooth(.034, .012, cr) * np.clip(near, 0, 1))
+        c = mix(c, K(70, 244, 236), vein)
+        wet = smooth(.56, .64, a) * smooth(.4, -.6, y)
+        return c * (1 - .28 * wet)[:, None], -.004 * gap - .008 * vein + .002 * b, .74 - .52 * wet
+    sheet(st, 'labfloor', 'Floor', ground, -(W2 + .3) * m, (W2 + .3) * m, -7.6 * m, 3.0 * m, 0, n=2048, h=1.0, gx=8, gy=8)
+
+    # his number on the wall, stencilled, and every day of it scratched up beside
+    def stencil(X, Y, nine):
+        """0 or 9, .62 wide and 1 high about the middle."""
+        def pill(X, Y, h): return np.hypot(X / 1.0, np.maximum(np.abs(Y) - h, 0)) if h else np.hypot(X, Y)
+        if not nine:
+            d = pill(X, Y, .20)
+            return (d < .30) & (d > .155) & (np.abs(X) > .035)
+        d = np.hypot(X, Y - .20)
+        tail = np.hypot(X, Y + .20)
+        return (((d < .30) & (d > .150)) | ((X > .150) & (X < .30) & (Y < .20) & (Y > -.20)) | ((tail < .30) & (tail > .150) & (Y < -.20))) & (np.abs(X + .02) > .032)
+
+    def sign(u, v):
+        X, Y = (u - .5) * 2.4, (v - .5) * 1.8
+        P_ = np.stack([X, Y, 0 * X], 1)
+        n = fbm(P_ * 7, 4, 4)
+        c = K(206, 200, 184) * (.62 + .42 * n)[:, None]
+        num = stencil((X + .42) / 1.25, (Y - .12) / 1.25, False) | stencil((X - .42) / 1.25, (Y - .12) / 1.25, True)
+        c = mix(c, K(58, 48, 50), num * (n > .34) * .95)
+        bar = np.abs(Y + .76) < .10
+        c = np.where(bar[:, None], np.where((np.mod((X + Y) * 4.2, 1) < .5)[:, None], WARN, K(44, 42, 52)) * (.7 + .4 * n)[:, None], c)
+        for i in range(4):                                                     # four claws, straight through it
+            q = X * .86 - Y * .55 - .22 + i * .15
+            w = .030 * np.clip(1 - np.abs((Y + .02) / .82) ** 3, 0, 1) + .012 * (n - .5)
+            c = mix(c, K(50, 52, 66), (np.abs(q) < w) * 1.0)
+            c = mix(c, K(240, 236, 224), ((q > w) & (q < w + .012) & (w > .012)) * .7)
+        return c
+    quad(st, 'Sign', picture(st, 'sign09', sign, 960, 720), (2.72, 2.86, 2.62), 2.0, 1.5)
+    k.box((2.72, 2.95, 2.62), (1.06, .05, .81), IRON * .8, METAL, 0, .01)
+
+    # the watching window: nobody is behind it now but one, and he is hiding
+    def office(u, v):
+        X, Y = (u - .5) * 2.7, v * 1.45
+        P_ = np.stack([X, Y, 0 * X], 1)
+        c = mix(np.broadcast_to(K(40, 74, 92), (len(u), 3)), K(92, 150, 158), smooth(.2, 1.45, Y))
+        c = c + (np.exp(-np.hypot((X + .1) / .9, (Y - 1.45) / .35) ** 2) * .6)[:, None] * A(1, .95, .80)
+        for i, (x, w, z, h) in enumerate(((-1.0, .46, .52, .36), (-.42, .40, .52, .30), (.40, .40, .52, .44))):
+            s = (np.abs(X - x) < w / 2) & (Y > z) & (Y < z + h)
+            lines = np.mod((Y - z) * 22, 1) < .5
+            c = mix(c, K(16, 30, 44), ((np.abs(X - x) < w / 2 + .03) & (Y > z - .03) & (Y < z + h + .03)) * 1.0)
+            c = mix(c, np.where((lines & (np.mod(X * 9 + np.floor((Y - z) * 22) * 2.7, 1) < .7))[:, None], K(140, 255, 214), K(24, 96, 92)), s * 1.0)
+        c = mix(c, K(20, 34, 48), (Y < .46) * 1.0)
+        c = mix(c, K(52, 78, 92), (np.abs(Y - .46) < .022) * 1.0)
+        d = X - .94                                                            # hair, spectacles, eight fingers
+        c = mix(c, K(232, 186, 150), (np.hypot(d / .155, (Y - .50) / .20) < 1) * (Y > .46))
+        c = mix(c, K(64, 44, 48), (np.hypot(d / .185, (Y - .62) / .115 + .5 * np.abs(np.sin(d * 34)) * .4) < 1) * (Y > .575))
+        for s in (-1, 1):
+            q = np.hypot(d - s * .068, Y - .535)
+            c = mix(c, K(250, 252, 255), (q < .054) * 1.0)
+            c = mix(c, K(24, 26, 34), ((np.abs(q - .056) < .011) | (np.hypot(d - s * .068 + .012, Y - .53) < .017)) * (Y > .46))
+            for j in range(4):
+                c = mix(c, K(232, 186, 150), (np.hypot((d - s * (.245 + j * .038)) / .017, (Y - .455) / .038) < 1) * 1.0)
+        a, r = np.arctan2(Y - .98, X + .62), np.hypot(X + .62, Y - .98)         # where his fist met the glass
+        spoke = np.abs(np.mod(a / 6.283 * 13 + .22 * np.sin(r * 9), 1) - .5) < .020 / np.maximum(r, .05)
+        web = np.abs(np.mod(r * 4.6 + .35 * np.sin(a * 13), 1) - .5) < .035
+        c = mix(c, K(222, 250, 255), ((spoke & (r < 1.25)) | (web & (r < .72) & (np.sin(a * 6.5 + np.floor(r * 4.6) * 2) > -.2))) * .85)
+        c = mix(c, K(240, 255, 255), smooth(.13, .03, r) * .9)
+        return c + (smooth(.05, .0, np.abs(np.mod(X * .6 - Y * .5, 1) - .3)) * .06)[:, None]
+    WX, WZ = -2.62, 2.42
+    quad(st, 'Window', picture(st, 'glow_office', office, 1100, 600), (WX, 2.90, WZ), 2.7, 1.45)
+    for s in (-1, 1):
+        k.box((WX, 2.86, WZ + s * .80), (1.52, .13, .09), IRON, METAL, 0, .01)
+        k.box((WX + s * 1.43, 2.86, WZ), (.09, .13, .80), IRON, METAL, 2, .01)
+        for x in np.linspace(-1.3, 1.3, 7):
+            k.tube((WX + x, 2.74, WZ + s * .80), (WX + x, 2.71, WZ + s * .80), .030, IRON * 1.5, METAL, 8)
+
+    # the tank they kept him in: its foot, its cap, and what is left of the glass between
+    TX, TY, R0 = .15, 2.02, .98
+    for z, h, r, col in ((0, .16, 1.22, IRON * .8), (.16, .20, 1.10, WALL * .9), (.36, .07, 1.16, IRON * 1.1)):
+        k.tube((TX, TY, z), (TX, TY, z + h), r, col, METAL, 44)
+    for i in range(22):
+        a = np.pi + i * np.pi / 21
+        k.box((TX + 1.105 * np.cos(a), TY + 1.105 * np.sin(a), .26), (.055, .012, .07), WARN if i % 2 else DARK, METAL, 0, .004, R=rotz(a + np.pi / 2))
+    for z, h, r, col in ((3.36, .16, 1.16, IRON * 1.1), (3.52, .34, 1.08, WALL * .9), (3.86, .46, .84, IRON * .8)):
+        k.tube((TX, TY, z), (TX, TY, z + h), r, col, METAL, 44)
+    for x, y in ((-1.02, .62), (1.02, .62)):                                   # two posts still hold the cap up; one has buckled
+        k.beam((TX + x, TY + y, .4), (TX + x * 1.10, TY + y, 1.9), .13, .13, IRON, METAL)
+        k.beam((TX + x * 1.10, TY + y, 1.9), (TX + x, TY + y, 3.4), .13, .13, IRON, METAL)
+    glass = st.material('glass_tank', (.62, .96, 1.0), alpha=.22)
+    rim = st.material('glow_edge', (.70, 1.0, .98))
+    t = np.linspace(0, 2 * np.pi, 65)
+    low = .43 + np.where(np.sin(t) < .25, .30, 1.5) * (.55 + .75 * np.abs(np.sin(t * 5.5 + 1)) * (.4 + .6 * np.abs(np.sin(t * 13 + 2))))
+    high = 3.36 - np.where(np.sin(t) < .25, .16, .65) * (.35 + .9 * np.abs(np.sin(t * 6.5)) * (.4 + .6 * np.abs(np.sin(t * 11))))
+    C_ = lambda i, z: A(TX + R0 * np.cos(t[i]), TY + R0 * np.sin(t[i]), z) * m
+    for za, zb in ((0 * t + .43, low), (high, 0 * t + 3.36)):
+        V = [C_(i, z[i]) for z in (za, zb) for i in range(65)]
+        st.plain('Glass', glass, V, [q for i in range(64) for q in ((i, i + 1, i + 66, i + 65), (i + 1, i, i + 65, i + 66))])
+    for z in (low, high):                                                      # light along the break
+        cord(st, 'Break', rim, [C_(i, z[i]) for i in range(65)], .008 * m)
+    drum(st, 'Lamps', M['cyan'], (TX, TY, .43), .93, .035, 40)
+    disk_ = [A(TX + .92 * np.cos(a), TY + .92 * np.sin(a), 3.355) * m for a in np.arange(32) * np.pi / 16]
+    st.plain('Lamps', M['cyan'], disk_, [tuple(range(32))[::-1]])
+    for i in range(3):                                                         # feeds, torn out and hanging
+        a0 = A(TX - .55 + i * .5, TY - .3 - .1 * i, 3.40)
+        q, w = a0, A(.10 * (-1) ** i, -.16, -1)
+        for j in range(7):
+            e = q + norm(w + A(.35 * np.sin(j * 1.2 + i * 2), .12 * np.cos(j * 1.7), 0)) * (.15 - .02 * i)
+            k.tube(q, e, .040, K(48, 46, 60), CLOTH, 10)
+            q = e
+        k.tube(q, q + A(.02, -.02, -.10), .052, BRASS, METAL, 10)
+    # it did not stop growing when he left
+    for o, w, n, s in (((TX - .42, TY + .10, .42), (-.25, -.30, 1), 9, 1.55), ((TX + .52, TY + .16, .42), (.35, -.25, 1), 8, 1.20), ((TX + 1.22, TY - .25, .0), (.6, -.45, 1), 6, .62), ((TX - 1.38, TY - .32, .0), (-.5, -.55, 1), 6, .72),
+                       ((-4.95, 1.55, .0), (.45, -.35, 1), 9, 1.70), ((5.02, .75, .0), (-.55, -.3, 1), 8, 1.35), ((-5.1, 2.3, 4.15), (.7, -.4, -1), 7, 1.0), ((1.85, 2.75, 4.2), (.2, -.6, -1), 7, .95), ((4.9, 2.6, 2.2), (-.8, -.5, .4), 6, .75)):
+        gems(st, gem, o, w, n, s, rng)
+
+    # the machine that did it, now switched off for good: a hopper of diamonds, an arm with needles, a gauge gone past red
+    k.at((3.55, 1.72, 0), -16)
+    k.box((0, .10, .55), (.72, .46, .55), WALL * 1.1, METAL, 0, .02)
+    k.box((0, .10, 1.13), (.78, .52, .05), IRON, METAL, 0, .01)
+    k.box((0, .10, .05), (.80, .54, .06), IRON * .8, METAL, 0, .01)
+    for x in (-.46, .46):
+        k.box((x, -.37, .32), (.17, .03, .17), IRON * .9, METAL, 0, .01)
+        for z in (.24, .32, .40):
+            k.box((x, -.41, z), (.13, .01, .014), DARK, METAL, 0)
+    k.tube((.32, .12, 1.18), (.32, .12, 1.62), .13, IRON, METAL, 20, .34)
+    k.ring((.32, .12, 1.63), .29, .37, .05, WARN, METAL, 28)
+    for a, b, r in (((-.42, .10, 1.15), (-.42, .10, 1.86), .10), ((-.42, .10, 1.86), (-.86, -.16, 2.20), .080), ((-.86, -.16, 2.20), (-1.24, -.40, 1.80), .065)):
+        k.tube(a, b, r, WARN * .95, METAL, 14)
+        k.tube(A(*b) + A(0, .13, 0), A(*b) - A(0, .13, 0), r * 1.45, IRON, METAL, 16)
+    k.tube((-1.24, -.40, 1.80), (-1.28, -.43, 1.64), .13, IRON, METAL, 16, .17)
+    for i in range(5):
+        d = A(np.cos(i * 1.257), np.sin(i * 1.257), 0) * (0 if i == 4 else .10)
+        k.tube(A(-1.285, -.435, 1.64) + d, A(-1.30, -.445, 1.38) + d * 1.1, .016, STEEL * 2.2, METAL, 7, .004)
+    k.tube((-.02, -.36, .82), (-.02, -.41, .82), .20, BRASS, METAL, 28)
+    k.at()
+    R = rotz(np.radians(-16))
+    dial = picture(st, 'glow_dial', lambda u, v: (lambda r, a: mix(mix(np.broadcast_to(K(244, 236, 206), (len(u), 3)), np.where((a < .7)[:, None], K(232, 52, 44), K(92, 200, 150)), ((r > .66) & (r < .90) & (v > .34)) * 1.0), K(34, 30, 40),
+                                                              ((np.abs((u - .5) * .42 - (v - .5) * -.90) < .022) & (r < .84) & (u > .46)) | (r < .10)))(2 * np.hypot(u - .5, v - .5), np.arctan2(v - .5, u - .5)), 192, 192)
+    disk(st, 'Dial', dial, tuple(A(3.55, 1.72, 0) + R @ A(-.02, -.415, .82)), .165, 32, -16)
+    for o, s in (((.24, .02, 1.60), .26), ((.42, .14, 1.62), .22), ((.30, .24, 1.62), .20)):
+        gems(st, gem, tuple(A(3.55, 1.72, 0) + R @ A(*o)), (0, -.2, 1), 3, s, rng)
+
+    # his corner: the one chair that takes his weight, a heat lamp he pulled down to it, and dinner
+    k.at((-2.12, 1.30, 0), 20)
+    FAB = K(150, 84, 62)
+    k.box((0, .06, .24), (.66, .56, .16), FAB * .75, CLOTH, 0, .06)
+    k.box((0, -.02, .43), (.50, .50, .11), FAB * 1.12, CLOTH, 0, .08)
+    k.beam((0, .50, .30), (0, .72, 1.36), 1.16, .26, FAB, CLOTH, .07, up=(0, -1, .2))
+    for s in (-1, 1):
+        k.box((s * .62, .02, .46), (.15, .54, .30), FAB * .92, CLOTH, 1, .08)
+        k.tube((s * .62, -.50, .74), (s * .62, .50, .76), .165, FAB * 1.02, CLOTH, 16)
+        k.tube((s * .62, -.51, .74), (s * .62, -.525, .74), .10, FAB * .7, CLOTH, 14)
+        k.tube((s * .52, -.42, .0), (s * .52, -.42, .10), .05, DARK, WOOD, 10)
+    k.box((.22, -.53, .22), (.17, .015, .12), K(86, 122, 132), CLOTH, 0, .01)   # a patch, and stuffing coming out
+    k.box((-.24, .52, .98), (.15, .13, .14), K(196, 158, 78), CLOTH, 0, .01, R=np.array([[1, 0, 0], [0, .98, -.20], [0, .20, .98]]))
+    for q in ((.30, .545, 1.18), (.36, .54, 1.12), (.25, .55, 1.12)):
+        k.tube(A(*q), A(*q) + A(.02, -.10, .02), .055, CREAM, CLOTH, 8, .03)
+    k.at()
+    pole = A(-3.32, 1.94, 0)
+    k.tube(pole, pole + A(0, 0, .05), .26, IRON, METAL, 24)
+    k.tube(pole, pole + A(0, 0, 2.16), .032, IRON * 1.2, METAL, 10)
+    head = A(-2.64, 1.40, 2.12)
+    k.tube(pole + A(0, 0, 2.16), head + A(-.04, .04, .24), .028, IRON * 1.2, METAL, 10)
+    dn = norm(A(.35, -.05, -1))
+    k.tube(head + dn * .10, head - dn * .22, .30, K(188, 60, 44), METAL, 24, .09)
+    u_ = norm(np.cross(dn, A(0, 1, 0))); w_ = np.cross(dn, u_)
+    heat = st.material('glow_heat', (1.0, .46, .16))
+    st.plain('Lamps', heat, [(head + dn * .105 + (u_ * np.cos(a) + w_ * np.sin(a)) * .255) * m for a in np.arange(20) * np.pi / 10], [tuple(range(20))])
+    st.plain('Lamps', heat, [(head + dn * .105 + (u_ * np.cos(a) + w_ * np.sin(a)) * .255) * m for a in np.arange(20) * np.pi / 10], [tuple(range(20))[::-1]])
+    crate(k, (1.62, 1.12, 0), .50, K(168, 122, 80), -14)
+    L = Field(A(.95, .3, -.02) * m, A(2.15, 1.55, .95) * m, .0060 if kit.QUICK else .0034, far=.02)
+    for x, y, z, r in ((1.50, 1.08, .56, .17), (1.77, 1.14, .55, .16), (1.64, 1.26, .62, .15), (1.24, .62, .12, .14)):
+        for i in range(16):                                                    # lettuces, leaf over leaf; one bitten and dropped
+            a, l = i * 2.4, i / 15
+            d = norm(A(np.cos(a) * (1.15 - .9 * l), np.sin(a) * (1.15 - .9 * l), .25 + .9 * l))
+            n_ = frame(d)
+            L.add(rough(ell((A(x, y, z) + d * r * .62) * m, A(r * .60, r * .58, r * .11) * m, n_), .0026, 20, i), .0015)
+    green = lambda p, n: mix(mix(np.broadcast_to(K(96, 168, 66), p.shape), K(196, 226, 120), smooth(.40, .62, fbm(p * 26, 5, 3))), K(48, 110, 52), smooth(.30, -.35, n[:, 2]))
+    lettuce = sculpted('Lettuce', L, 6000, green, e=.005, seed=5, grain=1.0, crease=.9, wet=.35)
+
+    # rubble where he came out, a door he did not bother to open
+    B = Field(A(-5.2, -1.4, -.05) * m, A(5.2, 2.9, .75) * m, .0080 if kit.QUICK else .0046, far=.02)
+    for i in range(44):
+        a = rng.uniform(np.pi, 2 * np.pi) if i < 26 else rng.uniform(0, 6.28)
+        x, y = (TX + rng.uniform(1.15, 1.75) * np.cos(a), TY + rng.uniform(1.15, 1.7) * np.sin(a) * .7) if i < 26 else ((-1) ** i * rng.uniform(3.4, 4.9), rng.uniform(-.9, 2.6))
+        r = rng.uniform(.05, .17)
+        N_ = [norm(rng.normal(size=3)) for _ in range(9)]
+        q = A(x, y, r * .45) * m
+        B.add(Shape(lambda p, q=q, r=r * m, N_=N_: np.maximum(np.max([(p - q) @ n for n in N_], axis=0) - r * .72, np.linalg.norm(p - q, axis=1) - r * 1.15).astype(np.float32), q - r * 1.2 * m, q + r * 1.2 * m), .0015)
+    rubble = sculpted('Rubble', B, 6000, lambda p, n: mix(np.broadcast_to(TILE * .92, p.shape), WALL * .8, smooth(.45, .6, fbm(p * 9, 5, 3))), e=.008, seed=7, grain=1.2)
+    for s, a in ((-1, 9), (1, -13)):                                           # pipes along the ceiling, one spitting sparks
+        k.tube((s * 1.4, 2.70, 3.98), (s * 5.2, 2.70, 3.98), .10, K(150, 84, 62), METAL, 14)
+        k.tube((s * 1.4, 2.50, 3.72), (s * 5.2, 2.50, 3.72), .065, IRON, METAL, 12)
+        for x in (2.0, 3.4, 4.8):
+            k.ring((s * x, 2.70, 3.98), .04, .14, .07, IRON * 1.2, METAL, 18, np.array([[0, 0, 1], [0, 1, 0], [-1, 0, 0.]]))
+    for x, y, z, a, on in ((-2.35, .75, 3.62, -7, True), (2.35, .75, 3.66, 13, True)):   # strip lights, hanging by what is left of them
+        c, s = np.cos(np.radians(a)), np.sin(np.radians(a))
+        for q in (-.62, .62):
+            k.tube((x + q * c, y, z + q * s + .05), (x + q * .9, y, HT), .012, DARK, METAL, 5)
+        k.box((x, y, z + .05), (.80, .13, .05), IRON, METAL, 0, .01, R=np.array([[c, 0, -s], [0, 1, 0], [s, 0, c]]))
+        w = [A(x + q * c - e * s, y + v * .10, z + q * s + e * c) * m for e in (0, -.035) for q, v in ((-.74, -1), (.74, -1), (.74, 1), (-.74, 1))]
+        st.plain('Lamps', M['warm'], w, [(3, 2, 1, 0)[::-1], (4, 7, 6, 5), (0, 1, 5, 4)[::-1], (0, 4, 5, 1)[::-1]])
+    finish(st, k, [lettuce, rubble])
+
+
+# --- Maverick: his hangar, doors open on the evening's runway ---------------------------------------------------------------------------------------
+def maverick(st, M, k):
+    TIN, RED, WARN, IRON, OLIVE, HIDE, CREAM = K(116, 104, 124), K(198, 38, 42), K(250, 178, 38), STEEL * 1.05, K(104, 112, 62), K(112, 62, 46), K(242, 230, 206)
+    rng = np.random.default_rng(77)
+    INKY = K(40, 34, 48)
+    shell(st, tiled(st, 'wall', 'panel', TIN, .28, 3), None, tiled(st, 'roof', 'panel', K(74, 66, 88), .3, 7), K(120, 60, 52), K(70, 62, 84), k)
+
+    # his floor: concrete, oil, a painted star worn by his feet, the yellow line that goes out of the doors
+    def ground(p):
+        x, y = p[:, 0] / m, p[:, 1] / m
+        P_ = np.stack([x, y, 0 * x], 1)
+        a, b, g = fbm(P_ * .8, 5, 4), fbm(P_ * 5, 6, 4), fbm(P_ * 24, 7, 3)
+        c = K(150, 138, 146) * (.62 + .16 * a + .30 * b + .16 * g)[:, None]
+        gap = smooth(.020, .008, np.minimum(np.abs(np.mod(x + 1.3, 2.6) - 1.3), np.abs(np.mod(y + 1.0, 2.6) - 1.3)))
+        worn = g + .6 * b < .92
+        r, t = np.hypot(x, y + .05), np.arctan2(x, y + .05)
+        q = np.abs(np.mod(t / (2 * np.pi / 5) + .5, 1) - .5) * 2 * np.pi / 5
+        star = r * np.cos(q) + r * np.sin(q) * 1.376 < 1.62 * .53 * 1.90
+        c = mix(c, K(86, 48, 96) * (.8 + .4 * b)[:, None], ((r < 2.16) & worn) * .85)
+        c = mix(c, WARN * (.72 + .4 * b)[:, None], (((np.abs(r - 2.10) < .075) | (star & (r < 1.95))) & worn) * .95)
+        line = (np.abs(np.abs(x - .15) - .10) < .045) & (y > 2.2) & worn
+        c = mix(c, WARN * .9, line * .9)
+        ha = (np.abs(y - 2.62) < .16) & (np.abs(x - .15) < 2.6)
+        c = mix(c, np.where((np.mod((x + y) * 2.4, 1) < .5)[:, None], WARN, INKY) * (.75 + .4 * g)[:, None], (ha & worn) * .95)
+        oil = np.max([smooth(1.05, .8, np.hypot((x - u) / w, (y - v) / h) + (b - .5) * .7) for u, v, w, h in ((-2.9, -.6, .8, .5), (2.6, -.9, .9, .5), (-1.1, -2.6, .9, .4), (3.9, .9, .5, .4))], axis=0)
+        c = mix(c, c * .42, np.maximum(gap * .8, oil * .85))
+        return c, -.004 * gap + .0015 * b, .80 - .55 * oil
+    sheet(st, 'hangarfloor', 'Floor', ground, -(W2 + .3) * m, (W2 + .3) * m, -7.6 * m, 3.0 * m, 0, n=2048, h=1.0, gx=8, gy=8)
+
+    # through the doors: the sun going down at the end of his runway, smoke still up from the last run
+    CX, W_, H_ = .15, 2.55, 3.45
+
+    def evening(u, v):
+        X, Y = (u - .5) * 2 * W_, v * H_
+        P_ = np.stack([X, Y, 0 * X], 1)
+        hz = 1.42
+        c = mix(np.broadcast_to(K(255, 206, 110), (len(u), 3)), K(255, 128, 72), smooth(hz, 2.05, Y))
+        c = mix(mix(c, K(204, 74, 118), smooth(1.95, 2.75, Y)), K(86, 48, 136), smooth(2.6, 3.5, Y))
+        sx, sz = -.92, 1.78
+        d = np.hypot(X - sx, Y - sz)
+        c = c + (np.exp(-d * 1.8) * .40)[:, None] * A(1, .78, .36)
+        c = mix(c, K(255, 250, 214), smooth(.40, .385, d))
+        n = fbm(P_ * A(.8, 3.4, 1), 6, 4)
+        cl = smooth(.50, .62, n) * smooth(1.6, 2.0, Y)
+        c = mix(c, mix(np.broadcast_to(K(255, 186, 120), (len(u), 3)), K(156, 74, 150), smooth(2.0, 3.0, Y)), cl * .75)
+        h1, h2 = hz + .10 + .34 * fbm(np.stack([X * .9, 0 * X, 0 * X], 1), 4, 4), hz + .02 + .20 * fbm(np.stack([X * 1.6, 0 * X + 4, 0 * X], 1), 8, 4)
+        c = mix(c, K(178, 74, 112), smooth(h1 + .012, h1 - .012, Y))
+        c = mix(c, K(106, 48, 96), smooth(h2 + .012, h2 - .012, Y))
+        for bx, s in ((1.62, 1.0), (2.05, .7)):                                # smoke standing up over the hills
+            for i in range(9):
+                q = np.hypot(X - bx - .10 * np.sin(i * 1.9) * s - .02 * i, Y - 1.60 - i * .115 * s) / ((.10 + .024 * i) * s)
+                c = mix(c, mix(np.broadcast_to(K(98, 54, 98), (len(u), 3)), K(255, 152, 86), smooth(.9, -.2, q) * smooth(3, 0, i)), smooth(1, .86, q) * .92)
+        t = np.clip((hz - Y) / hz, 0, 1)                                       # grass, then the strip coming to us
+        gr = mix(np.broadcast_to(K(150, 98, 72), (len(u), 3)), K(84, 74, 62), t) * (.78 + .44 * fbm(np.stack([X / (t + .06), 1 / (t + .06), 0 * X], 1), 3, 4))[:, None]
+        half = .14 + 1.75 * t
+        strip = mix(np.broadcast_to(K(150, 96, 108), (len(u), 3)), K(92, 82, 104), t)
+        ground_ = np.where((np.abs(X) < half)[:, None], strip, gr)
+        z = 1 / (t + .07)
+        ground_ = mix(ground_, CREAM, ((np.abs(X) < .045 * half + .004) & (np.mod(z * 1.5, 1) < .55) & (t > .02)) * .95)
+        ground_ = mix(ground_, CREAM, (np.abs(np.abs(X) - half * .93) < .018 * half + .002) * .8)
+        glow = np.exp(-((X - sx * (1 - t)) / (.10 + .5 * t)) ** 2) * smooth(1, .1, t)
+        ground_ = ground_ + (glow * .32)[:, None] * A(1, .72, .34)
+        c = np.where((Y < hz)[:, None], ground_, c)
+        for i in range(9):                                                     # lamps down both sides
+            t_ = 1 / (1.5 + i * 1.15) ** 1.15
+            for s in (-1, 1):
+                q = np.hypot(X - s * (.14 + 1.75 * t_) * 1.06, Y - hz * (1 - t_) - .03 * t_)
+                c = mix(c, K(255, 244, 190), smooth(.012 + .040 * t_, .004, q))
+                c = c + (np.exp(-q / (.03 + .08 * t_)) * .5)[:, None] * A(1, .6, .2)
+        ink = K(66, 32, 74)                                                    # the tower, a sock, two friends coming home
+        tw = ((np.abs(X - 1.10) < .075) & (Y > hz) & (Y < 2.02)) | ((np.abs(X - 1.10) < .20 - .10 * np.abs(Y - 2.12)) & (Y > 2.00) & (Y < 2.24)) | ((np.abs(X - 1.10) < .012) & (Y < 2.46) & (Y > 2.2))
+        c = mix(c, ink, tw * 1.0)
+        c = mix(c, K(255, 226, 130), ((np.abs(X - 1.10) < .15) & (np.abs(Y - 2.13) < .045) & (np.mod(X * 14, 1) > .16)) * 1.0)
+        c = mix(c, ink, ((np.abs(X + 1.92) < .013) & (Y > hz - .3) & (Y < 2.02)) * 1.0)
+        l = (X + 1.92) / .50
+        c = mix(c, np.where((np.mod(l * 5, 2) < 1)[:, None], RED, CREAM), ((l > 0) & (l < 1) & (np.abs(Y - 1.96 + .06 * l ** 2 * 2 + .02 * np.sin(l * 9)) < .075 * (1 - .5 * l))) * 1.0)
+        for bx, by, s in ((-.10, 2.72, .26), (.42, 2.92, .18), (-1.65, 2.90, .15)):
+            dx, dy = (X - bx) / s, (Y - by) / s
+            wing = (np.abs(dy - .34 * np.sin(np.minimum(np.abs(dx), 1) * 3.0) + .08) < .10 * (1.05 - np.abs(dx))) & (np.abs(dx) < 1)
+            c = mix(c, ink, (wing | (np.hypot(dx / .16, dy / .13) < 1) | (np.hypot((dx + .22) / .20, (dy - .02) / .05) < 1)) * 1.0)
+        return c
+    quad(st, 'Outside', picture(st, 'glow_evening', evening, 1500, 1000), (CX, 2.96, H_ / 2), 2 * W_, H_)
+    # the doors themselves, run back on their rail
+    door = tiled(st, 'door', 'plank', K(150, 66, 56), .22, 9)
+    for s in (-1, 1):
+        x = CX + s * (W_ + .62)
+        for i in range(9):
+            q = x - .68 + (i + .5) * 1.36 / 9
+            k.box((q, 2.72 - .035 * (i % 2), H_ / 2), (1.36 / 18 + .004, .05, H_ / 2), K(156, 66, 54) * (1 - .12 * (i % 2)), METAL, 2, .006)
+        for z in (.16, H_ - .16):
+            k.box((x, 2.64, z), (.70, .05, .10), IRON, METAL, 0, .008)
+        k.beam((x - s * .62, 2.63, .26), (x + s * .62, 2.63, H_ - .26), .14, .05, IRON, METAL, up=(0, 1, 0))
+        for i in range(9):                                                     # the edge you must not walk into
+            k.box((CX + s * (W_ - .04), 2.66, .20 + i * .385), (.075, .09, .1925), WARN if i % 2 else INKY, METAL, 2, .004)
+        k.tube((x - .4, 2.60, H_ + .12), (x - .4, 2.72, H_ + .12), .10, IRON * 1.2, METAL, 16)
+        k.tube((x + .4, 2.60, H_ + .12), (x + .4, 2.72, H_ + .12), .10, IRON * 1.2, METAL, 16)
+    k.beam((CX, 2.10, -.03), (CX, 2.86, .27), 2 * W_, .05, K(150, 138, 146) * .8, METAL)       # a ramp up to the strip
+    k.box((0, 2.72, H_ + .14), (W2, .10, .07), IRON, METAL, 0, .008)
+    k.box((0, 2.84, H_ + .52), (W2, .10, .34), K(128, 58, 52), METAL, 0, .01)
+
+    # over the doors, his badge: a gold star with wings, as on his jacket
+    c0 = A(CX, 2.70, H_ + .46)
+    for i in range(5):
+        a0 = np.pi / 2 + i * 2 * np.pi / 5
+        o, l, r = (c0 + A(q * np.cos(t), 0, q * np.sin(t)) for q, t in ((.33, a0), (.135, a0 + .628), (.135, a0 - .628)))
+        up_ = c0 - A(0, .10, 0)
+        st.plain('Badge', M['gold'], [q * m for q in (o, l, r, up_, c0 + A(0, .04, 0))], [(0, 1, 3), (0, 3, 2)])
+    for s in (-1, 1):
+        for i in range(5):
+            z = .15 - i * .085
+            k.beam(c0 + A(s * .26, -.01, z * .7), c0 + A(s * (1.30 - i * .17), -.02, z + .02), .075, .05, K(236, 176, 66) * (1 - .05 * i), METAL, up=(0, -1, 0))
+
+    # bombs. Red, a skull, a fuse: he paints each one himself
+    def face(u, v):
+        X, Y = (u - .5) * 6.0, (v - .47) * 3.0
+        c = K(206, 36, 40) * (.86 + .22 * fbm(np.stack([X, Y, 0 * X], 1) * 2, 3, 3) + .16 * smooth(.55, .95, v))[:, None]
+        c = mix(c, K(118, 18, 30), (np.abs(v - .20) < .018) * .8)
+        for x0 in (0, -2.9, 2.9):
+            c = mix(c, CREAM, skull((X - x0) / 1.02, Y / 1.02))
+        return c
+    paint = picture(st, 'bombface', face, 1024, 512)
+    spark = st.material('glow_spark', (1.0, .78, .30))
+
+    def bomb(x, y, z, r, a=0.0, lit=False):
+        ball(st, 'Bombs', paint, (x, y, z), r, a=a)
+        k.tube((x, y, z + r * .90), (x, y, z + r * 1.20), r * .32, INKY, METAL, 16)
+        k.ring((x, y, z + r * 1.02), r * .2, r * .37, r * .08, INKY * 1.5, METAL, 16)
+        q = A(x, y, z + r * 1.18)
+        for j in range(5):
+            e = q + norm(A(.55 * j * .35, -.1, 1 - .32 * j)) * r * .20
+            k.tube(q, e, r * .085, K(226, 150, 62) * (1 if j % 2 else .8), CLOTH, 8)
+            q = e
+        if lit:
+            for j in range(7):
+                d = norm(A(np.cos(j * .9), -.2, np.sin(j * .9))) * r * .34
+                w = norm(np.cross(d, A(0, 1, 0))) * r * .05
+                st.plain('Lamps', spark, [q * m, (q + d * .4 + w) * m, (q + d) * m, (q + d * .4 - w) * m], [(0, 1, 2, 3), (3, 2, 1, 0)])
+    # the rack, three shelves of them; one gap where today's went
+    k.at((-3.30, 2.02, 0), 14)
+    R = rotz(np.radians(14))
+    for x in (-.92, .92):
+        for y in (-.24, .24):
+            k.box((x, y, 1.18), (.045, .045, 1.18), IRON * 1.1, METAL, 2, .005)
+        k.beam((x, -.24, .30), (x, .24, 1.0), .05, .03, IRON, METAL)
+    for i, z in enumerate((.22, .98, 1.74)):
+        k.box((0, 0, z), (.95, .30, .035), IRON, METAL, 0, .006)
+        for j in range(10):
+            k.box((-.855 + j * .19, -.31, z), (.095, .02, .06), WARN if j % 2 else INKY, METAL, 0, .003)
+    k.at()
+    for i, z in enumerate((.255, 1.015, 1.775)):
+        for j in range(3):
+            if (i, j) != (1, 2):
+                q = A(-3.30, 2.02, 0) + R @ A(-.58 + j * .58, -.03, z + .26)
+                bomb(*q, .26, a=14 + rng.uniform(-22, 22))
+    bomb(-1.08, 1.75, .24, .24, a=-8)
+
+    # the big one, on its trolley: he is saving it
+    k.at((-2.28, .95, 0), 16)
+    for y in (-.20, .20):
+        k.box((0, y, .24), (.86, .05, .05), OLIVE, METAL, 0, .008)
+    for x in (-.55, .60):
+        k.box((x, 0, .30), (.07, .30, .06), OLIVE * .9, METAL, 1, .008)
+        for y in (-.29, .29):
+            k.tube((x, y - .035, .13), (x, y + .035, .13), .13, DARK, CLOTH, 18)
+            k.tube((x, y - .04, .13), (x, y + .04, .13), .055, WARN, METAL, 12)
+        k.box((x, -.24, .42), (.06, .05, .12), OLIVE, METAL, 2, .008)
+    k.tube((-.86, 0, .26), (-1.28, 0, .60), .028, IRON * 1.2, METAL, 10)
+    k.tube((-1.28, -.14, .60), (-1.28, .14, .60), .030, RED, METAL, 10)
+    for i in range(4):
+        d = A(0, np.cos(np.pi / 4 + i * np.pi / 2), np.sin(np.pi / 4 + i * np.pi / 2))
+        k.beam(A(-.50, 0, .70) + d * .27, A(-.86, 0, .70) + d * .27, .24, .025, IRON * 1.1, METAL, up=np.cross(d, A(1, 0, 0)))
+    k.ring((-.78, 0, .70), .355, .385, .20, RED, METAL, 32, np.array([[0, 0, 1], [0, 1, 0], [-1, 0, 0.]]))
+    k.at()
+    prof = np.array([(-.72, .16), (-.66, .175), (-.50, .235), (-.30, .30), (-.05, .345), (.30, .355), (.52, .345), (.68, .30), (.80, .22), (.875, .13), (.90, .02)])
+
+    def shellpaint(u, v):                                                      # u once round it, the skull facing us; v tail to nose
+        X = -.72 + 1.62 * v
+        P_ = np.stack([np.cos(u * 6.283), np.sin(u * 6.283), X * 3], 1)
+        c = RED * (.84 + .30 * fbm(P_ * 2, 3, 4))[:, None]
+        c = mix(c, K(118, 18, 30), np.maximum(smooth(.012, .006, np.abs(X - .56)), smooth(.012, .006, np.abs(X + .40))))
+        c = np.where((np.abs(X + .16) < .10)[:, None], np.where((np.mod(u * 12 + X * 3.2, 1) < .5)[:, None], WARN, INKY), c)
+        c = np.where((X > .795)[:, None], BRASS * 1.3, c)
+        return mix(c, CREAM, skull((X - .26) / .46, (u - .5) * 2.23 / .46))
+    n, R = 40, rotz(np.radians(16))
+    a = np.linspace(0, 2 * np.pi, n + 1)
+    way = np.stack([0 * a, np.cos(a), -np.sin(a)], 1)
+    sl = -np.gradient(prof[:, 1], prof[:, 0])
+    V = np.array([A(-2.28, .95, .70) + R @ (A(x, 0, 0) + w * r) for x, r in prof for w in way]) * m
+    N_ = np.array([R @ norm(w + A(q, 0, 0)) for q in np.clip(sl, -4, 4) for w in way])
+    U = [(q / (2 * np.pi), (x + .72) / 1.62) for x, _ in prof for q in a]
+    st.add('Warhead', picture(st, 'warhead', shellpaint, 1024, 512), V, N_, U, outward(V, N_, [q for i in range(len(prof) - 1) for j in range(n) for b in (i * (n + 1) + j,) for q in ((b, b + 1, b + n + 2), (b, b + n + 2, b + n + 1))]))
+
+    # the board: the route in string, a cross where it ends
+    def plan(u, v):
+        X, Y = u * 1.9, v * 1.3
+        P_ = np.stack([X, Y, 0 * X], 1)
+        c = K(176, 126, 80) * (.72 + .45 * fbm(P_ * 14, 3, 3))[:, None]
+        on = (np.abs(X - .92) < .78) & (np.abs(Y - .66) < .52)
+        land = fbm(P_ * 1.9, 12, 4)
+        mp = mix(np.broadcast_to(K(150, 190, 188), P_.shape), mix(np.broadcast_to(K(222, 206, 150), P_.shape), K(162, 172, 104), smooth(.54, .62, land)), smooth(.47, .48, land))
+        mp = mix(mp, K(110, 90, 72), smooth(.008, .003, np.abs(np.mod(land * 9, 1) / 9 - .055)) * .5)
+        mp = mix(mp, mp * .82, (np.minimum(np.mod(X * 5, 1), np.mod(Y * 5, 1)) < .035) * 1.0)
+        c = mix(c, mp * (.86 + .2 * fbm(P_ * 5, 6, 3))[:, None], on * 1.0)
+        tx, ty = 1.30, .84
+        r = np.hypot(X - tx, Y - ty)
+        c = mix(c, RED, (((np.abs(r - .15) < .015) | (np.abs(r - .07) < .013) | ((np.minimum(np.abs(X - tx), np.abs(Y - ty)) < .008) & (r < .22)))) * 1.0)
+        for (ax, ay), (bx, by) in (((.28, .34), (.66, .52)), ((.66, .52), (.88, .98)), ((.88, .98), (1.30, .84))):
+            l = np.hypot(bx - ax, by - ay)
+            t = np.clip(((X - ax) * (bx - ax) + (Y - ay) * (by - ay)) / l ** 2, 0, 1)
+            c = mix(c, K(212, 40, 44), (np.hypot(X - ax - t * (bx - ax), Y - ay - t * (by - ay)) < .009) * 1.0)
+        for ax, ay in ((.28, .34), (.66, .52), (.88, .98)):
+            c = mix(c, WARN, (np.hypot(X - ax, Y - ay) < .026) * 1.0)
+        for x, y, w, h, a in ((1.68, 1.02, .13, .17, .1), (1.70, .52, .12, .15, -.12), (.20, 1.04, .11, .14, .08)):     # photographs of the target, before and after
+            dx, dy = (X - x) + a * (Y - y), (Y - y) - a * (X - x)
+            c = mix(c, CREAM, ((np.abs(dx) < w) & (np.abs(dy) < h)) * 1.0)
+            c = mix(c, np.where((np.hypot(dx / .06, (dy + .02) / .05) < 1)[:, None], K(255, 170, 70), K(92, 84, 96)), ((np.abs(dx) < w - .02) & (np.abs(dy - .02) < h - .04)) * 1.0)
+        return c
+    k.at((3.05, 2.18, 0), -12)
+    R = rotz(np.radians(-12))
+    for x in (-.86, .86):
+        k.beam((x, .22, 0), (x, .02, 2.50), .08, .06, HIDE * 1.2, WOOD)
+    k.box((0, .05, 1.72), (1.04, .035, .74), HIDE * 1.35, WOOD, 0, .01)
+    k.at()
+    quad(st, 'Plan', picture(st, 'plan', plan, 1140, 780), tuple(A(3.05, 2.18, 0) + R @ A(0, -.01, 1.72)), 1.9, 1.3, -12)
+
+    # his bench: goggles, a paint tin, a brush, a half-painted bomb
+    k.at((3.72, 1.18, 0), -20)
+    k.box((0, 0, .84), (.86, .40, .045), HIDE * 1.5, WOOD, 0, .01)
+    for x in (-.74, .74):
+        for y in (-.30, .30):
+            k.box((x, y, .40), (.05, .05, .40), HIDE * 1.2, WOOD, 2, .006)
+    k.box((0, .02, .26), (.76, .32, .03), HIDE * 1.2, WOOD, 0, .006)
+    k.tube((.34, -.10, .885), (.34, -.10, 1.07), .095, CREAM * .9, METAL, 18)
+    k.tube((.34, -.10, 1.06), (.34, -.10, 1.075), .085, RED, METAL, 18)
+    k.tube((.52, -.22, .91), (.80, -.05, .91), .014, HIDE * 1.7, WOOD, 8)
+    for s in (-1, 1):
+        k.ring((-.62 + s * .10, -.22, .93), .055, .092, .06, HIDE * 1.1, CLOTH, 18, np.array([[1, 0, 0], [0, .5, .866], [0, -.866, .5]]))
+        k.tube((.05 + s * .16, .10, .30), (.05 + s * .16, .10, .56), .075, RED * .95, CLOTH, 14)
+        k.tube((.05 + s * .16, .10, .56), (.06 + s * .16, .09, .66), .012, CREAM, CLOTH, 6)
+    k.at()
+    R = rotz(np.radians(-20))
+    for s in (-1, 1):
+        lens = st.material('glow_lens', (1.0, .62, .16)) if s < 0 else lens
+        q = A(3.72, 1.18, 0) + R @ A(-.62 + s * .10, -.245, .948)
+        d = R @ A(0, -.866, .5)
+        u_ = R @ A(1, 0, 0); w_ = np.cross(d, u_)
+        st.plain('Lamps', lens, [(q + (u_ * np.cos(a) + w_ * np.sin(a)) * .062) * m for a in np.arange(14) * np.pi / 7], [tuple(range(14)), tuple(range(14))[::-1]])
+    bomb(*(A(3.72, 1.18, 0) + R @ A(-.12, .06, 1.115)), .23, a=-26)
+
+    # a propeller off something that did not make it, and his parachute hung up to dry
+    k.at((-4.95, .55, 2.45), 90)
+    for a in (28, 208):
+        d = A(np.cos(np.radians(a)), 0, np.sin(np.radians(a)))
+        for t0, t1, w in ((.08, .36, .16), (.36, .70, .22), (.70, .96, .19), (.96, 1.12, .12)):
+            k.beam(d * t0, d * t1, w, .05, HIDE * 1.7 if t1 < 1.0 else WARN, WOOD, .02, up=(0, 1, .25))
+    k.tube((0, .06, 0), (0, -.13, 0), .13, BRASS, METAL, 22, .07)
+    k.at()
+    gore = [picture(st, f'silk_{i}', lambda u, v, c=c: c * (.70 + .30 * np.sin(np.pi * u) + .22 * v)[:, None], 64, 128) for i, c in enumerate((CREAM, K(236, 116, 48)))]
+    top, n = A(2.1, .15, 4.20), 12
+    for i in range(n):
+        ring = lambda j, a: top + A(1.72 * np.sin(j / 6 * 1.45) * np.cos(a), 1.35 * np.sin(j / 6 * 1.45) * np.sin(a), -.95 * (1 - np.cos(j / 6 * 1.45)) + .06 * (1 - np.cos(a * n)) * j / 6 * 0)
+        a0, a1 = i * 2 * np.pi / n, (i + 1) * 2 * np.pi / n
+        V = [ring(j, a) * m for j in range(7) for a in (a0, a1)]
+        st.plain('Silk', gore[i % 2], V, [q for j in range(6) for q in ((2 * j, 2 * j + 1, 2 * j + 3, 2 * j + 2), (2 * j + 2, 2 * j + 3, 2 * j + 1, 2 * j))],
+                 [q for j in range(6) for q in ([(0, 1 - j / 6), (1, 1 - j / 6), (1, 1 - (j + 1) / 6), (0, 1 - (j + 1) / 6)], [(0, 1 - (j + 1) / 6), (1, 1 - (j + 1) / 6), (1, 1 - j / 6), (0, 1 - j / 6)])])
+
+    # sandbags by the door, a barrel of herring: he never flies hungry
+    S = Field(A(1.45, -.5, -.02) * m, A(5.1, 2.8, 1.5) * m, .0068 if kit.QUICK else .0038, far=.02)
+    for row, (n, z) in enumerate(((3, .12), (2, .33), (1, .54))):
+        for i in range(n):
+            q = A(1.78 + row * .20 + i * .42 + rng.uniform(-.03, .03), 2.36 + rng.uniform(-.04, .04), z)
+            S.add(rough(box(q * m, A(.225, .16, .105) * m, .085 * m), .0022, 14, row * 5 + i), .0015)
+    HX, HY = 4.62, .10
+    fish = []
+    for i in range(9):
+        a = i * 2.4
+        o = A(HX + .17 * np.cos(a) * (i > 0), HY + .17 * np.sin(a) * (i > 0), .72)
+        d = norm(A(.42 * np.cos(a), .30 * np.sin(a) - .22, 1))
+        L = rng.uniform(.38, .50)
+        w = norm(np.cross(d, A(0, 1, 0)))
+        N_ = np.stack([w, np.cross(d, w), d], 1)
+        S.add(ell((o + d * L * .50) * m, A(.085, .050, L * .52) * m, N_), .002)
+        for s in (-1, 1):                                                      # tail up
+            S.add(cone((o + d * L * .98) * m, (o + d * (L + .15) + w * s * .10) * m, .016 * m, .026 * m), .006)
+        fish.append((o, d, L))
+    O_, D_, = np.array([q[0] for q in fish]), np.array([q[1] for q in fish])
+
+    def dye(p, n):
+        q = p / m
+        side = np.min(np.abs(np.einsum('ijk,jk->ij', q[:, None] - O_[None], np.cross(D_, A(0, 1, 0)))), axis=1)
+        silver = mix(np.broadcast_to(K(196, 214, 226), p.shape), K(70, 112, 150), smooth(.02, .07, side))
+        return np.where((q[:, 0] > 3.9)[:, None], silver, K(196, 164, 112) * (.80 + .3 * fbm(p * 60, 4, 2))[:, None])
+    soft = sculpted('Stores', S, 7000, dye, e=.006, seed=3, grain=.7, wet=.45)
+    for a, b, r0, r1 in ((0, .5, .30, .36), (.5, 1, .36, .30)):
+        k.tube((HX, HY, .80 * a), (HX, HY, .80 * b), r0, HIDE * 1.5, WOOD, 20, r1)
+    for a, r in ((.10, .33), (.34, .365), (.66, .365), (.92, .33)):
+        k.ring((HX, HY, .80 * a), .26, r + .012, .05, IRON, METAL, 24)
+    crate(k, (-4.55, .95, 0), .62, OLIVE * 1.1, 12, IRON)
+    crate(k, (2.15, 1.55, 0), .55, OLIVE * 1.15, -18, IRON)
+    bomb(2.15, 1.55, .55 + .20, .20, a=10)
+
+    # tin shades along the ridge
+    for x, y in ((-1.95, .85), (-3.85, .55), (3.9, .85)):
+        lampshade(st, k, M, x, y, 3.30, OLIVE * .95, .36)
+    finish(st, k, [soft])
+
+
 def kurenai(st, M, k):
     """A dojo at night: black boards, a round window full of a red moon, a branch of blossom, swords on their rack."""
     WD, RED, INK, GOLD_, PAP = K(60, 38, 44), K(176, 30, 46), K(30, 24, 34), K(226, 176, 84), K(240, 214, 200)
@@ -1277,7 +2136,8 @@ def kurenai(st, M, k):
     finish(st, k)
 
 
-ALL = dict(kurenai=kurenai, darwin=darwin, koko=koko, kaiser=kaiser, grudge=grudge, echo=echo, kroakus=kroakus, briggs=briggs, finn=finn, jackpot=jackpot)
+ALL = dict(darwin=darwin, koko=koko, kaiser=kaiser, grudge=grudge, echo=echo, kroakus=kroakus, briggs=briggs, finn=finn, jackpot=jackpot,
+           scourge=scourge, cairn=cairn, maverick=maverick, kurenai=kurenai)
 
 
 def build(who, st, M, pic, quick):

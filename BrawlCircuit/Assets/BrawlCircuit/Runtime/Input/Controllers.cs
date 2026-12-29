@@ -559,19 +559,19 @@ namespace BrawlCircuit.GameInput
             return l != null && r != null && l != r && IsHeld(d, l) && IsHeld(d, r);
         }
 
-        // One bumper held (side -1: left, +1: right): a gamepad's shoulder; another controller's grab / shield buttons as
-        // BumpersHeld pairs them. (CUSTOMIZE's turn.)
-        public static bool ShoulderHeld(InputDevice d, int side)
+        // One bumper pressed this frame (side -1: left, +1: right): a gamepad's shoulder; another controller's grab / shield
+        // buttons as BumpersHeld pairs them. (The menus' pages.)
+        public static bool ShoulderTapped(InputDevice d, int side)
         {
             if (d == null) return false;
-            if (d is Gamepad) return IsHeld(d, side < 0 ? "leftShoulder" : "rightShoulder");
+            if (d is Gamepad) return TappedRaw(d, side < 0 ? "leftShoulder" : "rightShoulder");
             var map = MapFor(d);
             var gr = map.buttons[(int)ActionId.Grab];
             var sh = map.buttons[(int)ActionId.Shield];
             string l = gr != null && gr.Length > 1 ? gr[0] : sh != null && sh.Length > 0 ? sh[0] : null;
             string r = gr != null && gr.Length > 1 ? gr[1] : gr != null && gr.Length > 0 ? gr[0] : null;
             string b = side < 0 ? l : r;
-            return b != null && IsHeld(d, b);
+            return b != null && TappedRaw(d, b);
         }
 
         // --- Joy-Con pair (L + R held together, vertically) ------------------------------------
@@ -719,6 +719,7 @@ namespace BrawlCircuit.GameInput
             public Key[] left, right, up, down, attack, special, jump, shield, grab, walk, cLeft, cRight, cUp, cDown;
             public Key[] amp = new Key[0]; // the Surge Meter (a pad's both bumpers)
             public Key[] ghostQuick = new Key[0], ghostStrong = new Key[0]; // a ghost's attacks (a pad's X and Y, Btn.GhostQuick)
+            public Key[] taunt = new Key[0]; // up, side, down, left (a pad's d-pad), or none
         }
 
         public static readonly KeyLayout LayoutA = new KeyLayout
@@ -727,6 +728,7 @@ namespace BrawlCircuit.GameInput
             attack = new[] { Key.J }, special = new[] { Key.K }, jump = new[] { Key.Space, Key.I }, shield = new[] { Key.L },
             grab = new[] { Key.U }, walk = new[] { Key.LeftShift }, amp = new[] { Key.O },
             ghostQuick = new[] { Key.N }, ghostStrong = new[] { Key.M },
+            taunt = new[] { Key.Z, Key.X, Key.C, Key.V },
             cLeft = new[] { Key.LeftArrow }, cRight = new[] { Key.RightArrow }, cUp = new[] { Key.UpArrow }, cDown = new[] { Key.DownArrow },
         };
 
@@ -809,8 +811,11 @@ namespace BrawlCircuit.GameInput
             if (ghost && KeyDown(kb, L.ghostQuick, tap)) b |= Btn.GhostQuick;
             if (ghost && KeyDown(kb, L.ghostStrong, tap)) b |= Btn.GhostStrong;
             if (KeyDown(kb, L.amp, tap)) b |= Btn.Amp | Btn.Super | Btn.Grab; // (as both bumpers and the trigger + A: a grab too, unless the meter takes it)
+            for (int i = 0; i < L.taunt.Length; i++)
+                if (kb[L.taunt[i]].isPressed || (tap && kb[L.taunt[i]].wasPressedThisFrame)) { b |= Taunts[i]; break; }
             return InputFrame.Make(x, y, cx, cy, b);
         }
+        static readonly int[] Taunts = { Btn.Taunt, Btn.TauntSide, Btn.TauntDown, Btn.TauntLeft }; // (KeyLayout.taunt's order)
 
         // --- Rumble ------------------------------------------------------------------------------
         // Each pad's buzz: full strength for the first part, then fading out (a thump, not a buzzer cutting off).

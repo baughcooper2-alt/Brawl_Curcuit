@@ -218,6 +218,13 @@ namespace BrawlCircuit.EditorTools
                     finally { UnityEngine.InputSystem.InputSystem.RemoveDevice(pad); }
                     yield break;
                 }
+                int scene = Array.IndexOf(Environment.GetCommandLineArgs(), "-sceneOnly"); // -sceneOnly maverick,darwin 96,240,384: only the first one's cutscene, at these frames
+                if (scene > 0)
+                {
+                    var args = Environment.GetCommandLineArgs();
+                    yield return Cutscene(args[scene + 1].Split(','), Array.ConvertAll(args[scene + 2].Split(','), int.Parse));
+                    yield break;
+                }
                 int with = Array.IndexOf(Environment.GetCommandLineArgs(), "-with"); // -with finn,briggs: the first one through every screen, against the second
                 if (with > 0)
                 {
@@ -1418,8 +1425,8 @@ namespace BrawlCircuit.EditorTools
                 game.SaveSetup();
             }
 
-            // The first one's ultimate with a cutscene of its own: the one caught, their damage card climbing.
-            IEnumerator Cutscene(string[] two)
+            // The first one's ultimate with a cutscene of its own: the one caught, their damage card climbing. frames: when to shoot it, instead of just after each hit.
+            IEnumerator Cutscene(string[] two, int[] frames = null)
             {
                 var spec = GameData.Character(two[0]).breaker;
                 if (spec == null || spec.scene == null) yield break;
@@ -1430,11 +1437,12 @@ namespace BrawlCircuit.EditorTools
                 yield return Fighting(0.5f);
                 var w = game.world;
                 w.StartScene(w.fighters[0], w.fighters[1]);
-                for (int k = 0; k < spec.sceneHits.Count; k += 2)
+                for (int k = 0; k < (frames != null ? frames.Length : spec.sceneHits.Count); k += frames != null ? 1 : 2)
                 {
-                    while (w.breakerBy >= 0 && w.breakerFrame < spec.sceneHits[k].f + 4) yield return null;
+                    int at = frames != null ? frames[k] : spec.sceneHits[k].f + 4;
+                    while (w.breakerBy >= 0 && w.breakerFrame < at) yield return null;
                     Time.timeScale = 0;
-                    yield return Shot("with_scene_" + k);
+                    yield return Shot(frames != null ? $"scene_{two[0]}_{at:0000}" : "with_scene_" + k);
                     Time.timeScale = 1;
                 }
                 game.QuitToMenu();
@@ -1641,6 +1649,28 @@ namespace BrawlCircuit.EditorTools
             IEnumerator Customize()
             {
                 Set("hubTitle", false);
+                var args = Environment.GetCommandLineArgs();
+                int some = Array.IndexOf(args, "-fighters"); // -customOnly -fighters scourge,maverick: their room and every look, and one that changes colour all the way round
+                if (some >= 0)
+                {
+                    GameUI.allLooks = true;
+                    foreach (var id in args[some + 1].Split(','))
+                    {
+                        Set("customId", id);
+                        ui.GetType().GetMethod("HubGo", Any).Invoke(ui, new[] { ScreenOf("HubCustom"), 1 });
+                        yield return Wait(3);
+                        yield return Shot("cust_room_" + id);
+                        var skins = BrawlCircuit.View.ModelLibrary.Profiles[id].skins;
+                        for (int a = 1; a <= skins.Count; a++)
+                            for (int n = 0; n < (skins[a - 1].flow != null ? 6 : 1); n++)
+                            {
+                                float wait = n == 0 ? 1.2f : 2.25f; // (and the quarter of a second a picture takes)
+                                for (float t = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t < wait;) { Set("hubMouse", false); Set("hubFocus", "col" + a); yield return null; }
+                                yield return Shot("cust_look_" + id + "_" + a + (n > 0 ? "_" + n : ""));
+                            }
+                    }
+                    yield break;
+                }
                 Set("customId", "darwin");
                 ui.GetType().GetMethod("HubGo", Any).Invoke(ui, new[] { ScreenOf("HubCustom"), 1 });
                 yield return Wait(2);

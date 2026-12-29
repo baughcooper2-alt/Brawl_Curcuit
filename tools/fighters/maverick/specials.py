@@ -125,24 +125,27 @@ SLAPPED = N(turn=(0, QUARTER, 0), hip=(0, .012, -.140), lean=(30, 0, 0), sp=(8, 
 mvs('breaker', 'Warhead', [(0, key(mix(G, LOOM, .5), still=0, turn=(0, QUARTER * .5, 0), hip=(0, .012, -.060))), (3.5, key(LOOM, hip=(0, .010, -.090), lean=(14, 0, 0), ch=(4, 0, 0), la=(.156, -.020, .080), lf=(0, 10, 0), lt=0, ra=(.150, .040, .080), rf=(0, 16, 0), rt=0, **wings(46, 6, 56, 8, 8, .10)), 'out'), (8, LOOM, 'out'), (9.4, key(LOOM, **wings(80, 0, 98, -2, 12, 0, 14))), (12, SLAPPED, 'in'), (15, key(SLAPPED, hip=(0, .014, -.152), lean=(34, 0, 0)), 'out'), (24, SLAPPED), (32, key(SLAPPED, hip=(0, .012, -.110), lean=(20, 0, 0), **wings(-30, 2, -36, 4, 0, .1, 6))),
     (44, key(hands(S(hip=(-.004, .012, -.050), lean=(10, -4, -2), nk=(-8, 0, 0), hd=(6, 0, 0))), turn=(0, QUARTER * .5, 0))), (54, S(hip=(-.010, -.002, -.008), ch=(-6, -2, 1.5), nk=(5, 2, 0))), (62, G)], sides=True)
 mvs('breakerThrow', 'WarheadLaunch', [(0, SLAPPED), (5, key(BIG, turn=(0, 20, 0), hip=(0, .012, -.110), lw=0, rw=0, la=(.170, -.040, .080), lf=(0, 16, 0), ra=(.166, .020, .080), rf=(0, 20, 0), grip=0, **wings(70, 6, 82, 8, 10, .1)), 'io'), (9, key(BIG, hip=(0, .010, -.120), lw=0, rw=0, la=(.160, -.040, .080), lf=(0, 12, 0), ra=(.156, .030, .080), rf=(0, 16, 0), grip=0, **wings(88, 2, 100, 0, 14, 0, -6))), (12, STROKE, 'in'), (15.5, key(STROKE, hip=(0, -.020, .056), **wings(-66, -22, -78, -20, -14, 0, 18)), 'out'), (22, ARROW), (70, ARROW)], air=True, sides=True, floor=(0, 9))
-# the scene: up out of the cloud with it in his pouch, a slow roll one way and the other, and upside down to let it go
-LADEN = key(LEVEL, lean=(64, 0, 0), sp=(-7, 0, 0), ch=(-13, 0, 0), nk=(-22, 0, 0), hd=(-2, 0, 0), reach=.012, gog=1, jaw=36, puff=1.5, **wings(14, 4, 6, 6, -24, 0, 6))
+# the scene: up out of the cloud with it on his back, where his own bombs were, a slow roll one way and the other; and when he turns right over, it falls off
+LADEN = key(LEVEL, lean=(75, 0, 0), sp=(-7, 0, 0), ch=(-13, 0, 0), nk=(-34, 0, 0), hd=(-4, 0, 0), reach=.020, gog=1, Lbz=0, Rbz=0, **wings(14, 4, 6, 6, -24, 0, 6))
 
 
 def heavy(f, k):
     """It is too much for him and he will not have it noticed: every beat is hard work, and between them he sinks."""
-    a = 1 - ease(f, 214, 226)
+    a, on = 1 - ease(f, 214, 226), 1 - ease(f, 238, 241)
     c = TAU * f / 58
     k['turn'] = k['turn'] + A(0, 0, 15 * sin(TAU * f / 132)) * a
     for U in 'LR':
         k[U + 'wa'] = k[U + 'wa'] + A(17 * sin(c), 3 * cos(c), 23 * sin(c - .6), 4 * cos(c - .5), 7 * cos(c), .06 * max(0, cos(c))) * a
     k['off'] = k['off'] + A(0, 0, -.030 * sin(c - 1.1)) * a
-    k['pouch'] = k['pouch'] + A(4 * sin(c - 1.4), 7 * sin(TAU * f / 132 - .7)) * a
+    k['crate'] = k['crate'] + A(3.0 * sin(c - 1.9), 0, 6 * sin(TAU * f / 132 - .9)) * a                       # it slides after him, late, each way
+    k['hip'] = k['hip'] + A(0, 0, -.012 * sin(c - 1.7)) * a
+    if f >= 222:                                                                                              # over he goes, and it leans out of the crate before it leaves; then he is light
+        k['crate'] = k['crate'] + A(16 * ease(f, 228, 242), 0, 0) * on + A(-13 * np.exp(-(f - 241) / 7) * cos(TAU * (f - 241) / 15), 0, 0) * (1 - on)
 
 
 def scene_clip():
     up = key(LADEN, turn=(-26, 0, 0))
-    add('WarheadSoar', 300, [(0, up), (70, key(LADEN, turn=(-8, 0, 0))), (120, LADEN), (212, LADEN), (222, key(LADEN, turn=(0, 0, -20), **wings(30, 10, 34, 20, 8, .1))), (246, key(LADEN, turn=(0, 0, 182), jaw=44, **wings(16, 4, 14, 10, 4, 0)), 'io'), (252, key(LADEN, turn=(0, 0, 180), jaw=46, puff=.2, hd=(-10, 0, 0), **wings(10, 4, 6, 10, 4, 0)), 'out'), (268, key(LADEN, turn=(0, 0, 180), jaw=4, puff=-.2, **wings(12, 4, 8, 10, 4, 0))), (300, key(LADEN, turn=(0, 0, 180), jaw=0, puff=-.2, off=(0, 0, .06), **wings(20, 8, 20, 16, 4, 0)))], air=True, live=heavy)
+    add('WarheadSoar', 300, [(0, up), (70, key(LADEN, turn=(-8, 0, 0))), (120, LADEN), (212, LADEN), (222, key(LADEN, turn=(0, 0, -24), **wings(30, 10, 34, 20, 8, .1))), (246, key(LADEN, turn=(0, 0, 184), **wings(16, 4, 14, 10, 4, 0)), 'io'), (254, key(LADEN, turn=(0, 0, 180), off=(0, 0, .11), hd=(12, 0, 0), **wings(-16, 4, -24, 12, 4, 0)), 'out'), (270, key(LADEN, turn=(0, 0, 180), off=(0, 0, .05), hd=(16, 0, 0), **wings(14, 4, 10, 10, 4, 0))), (300, key(LADEN, turn=(0, 0, 180), off=(0, 0, .08), hd=(10, 0, 0), **wings(20, 8, 20, 16, 4, 0)))], air=True, live=heavy)
 
 
 scene_clip()

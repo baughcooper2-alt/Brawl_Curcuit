@@ -133,7 +133,6 @@ namespace BrawlCircuit.View
 
         // The polished pack's loops and trails for one fighter this tick (EffectsView.Moves.cs's UpdateMoveLoops):
         //  * charging a smash: the swirl drawing in round them and a twinkle at the front (Darwin: his violet orb in his palm);
-        //  * a full Surge Meter: the ready aura rising round them;
         //  * Darwin's Psychic Barrier (neutral air): the violet hex dome while it's out;
         //  * launched hard: puffs of smoke left behind them every few frames, fire once the launch is a fast one.
         void PolishedLoops(SimWorld w, Fighter f, CharacterDef def, MoveDef m, bool inMove, float h, float x, float y)
@@ -147,7 +146,6 @@ namespace BrawlCircuit.View
                 else KeepLoop("swirl:" + f.port, "charge-swirl", x, y + h * 0.45f, h * 0.95f, new Color(1, 1, 1, 0.35f), false, -3.5f); // (small and faint: the rim light carries the charge, FighterView.Surge.cs)
                 KeepLoop("glint:" + f.port, "smash-charge-glint", x + f.facing * h * 0.35f, y + h * 0.8f, h * 0.55f, Color.white, false, -3.77f);
             }
-            if (f.surge >= 100 - 1e-6) KeepLoop("aura:" + f.port, "final-ready-aura", x, y, h * 1.7f, new Color(1, 1, 1, 0.75f), false, -3.3f);
             if (darwin && inMove && f.move == "nair" && m.hitboxes.Count > 0)
             {
                 int from = int.MaxValue;

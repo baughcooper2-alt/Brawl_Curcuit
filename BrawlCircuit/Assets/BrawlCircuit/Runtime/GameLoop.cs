@@ -652,6 +652,7 @@ namespace BrawlCircuit
                 alts[f.port] = alt;
                 var fdef = GameData.Character(f);
                 fighterViews.Add(new FighterView(viewRoot, f, fdef, alt) { morphPuff = MorphPuff });
+                fighterViews[fighterViews.Count - 1].ReadySurge();
                 // team battle: the ring under them in their team's colour
                 if (world.teams) fighterViews[fighterViews.Count - 1].SetTeam(f.team);
                 // every fighter (player or CPU, any character) gets hit reactions: their views join CombatFeel

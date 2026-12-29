@@ -119,9 +119,10 @@ high off the top of the screen and the scene begins. In the air there is a gust 
 **The scene.**
 
 1. A windy sky above the clouds. The camera shakes softly and lightly.
-2. Maverick comes up through the clouds, wings spread, goggles down over his eyes. He rises and comes forward, closer to the camera. In his pouch, in
-   place of the small bombs, is the warhead of a giant atomic bomb. As he soars he tilts slowly from side to side.
-3. After a few seconds he flips upside down, and the bomb drops out beneath him.
+2. Maverick comes up through the clouds, wings spread, goggles down over his eyes. He rises and comes forward, closer to the camera. On his back, in
+   place of the small bombs, he carries the warhead of a giant atomic bomb (owner, 2026-12-28: it used to be in his pouch). As he soars he tilts
+   slowly from side to side, and it slides a little after him each way.
+3. After a few seconds he rolls over, and as he turns the bomb falls off his back.
 4. The camera follows the bomb down through the clouds, then speeds up past it to the stage, close enough to see the opponents well.
 5. They look from side to side for him. A small shadow appears where they stand. A light, high whistle starts and grows louder and lower.
 6. The shadow slowly gets larger and larger until they look straight up. They see it, and they look surprised.
@@ -146,7 +147,7 @@ high off the top of the screen and the scene begins. In the air there is a gust 
 | Moves | What he needs |
 |---|---|
 | Up tilt, up air, laugh | A jaw that opens very wide on a deep pouch, with a tongue; a neck that bends straight up |
-| Final Smash | The pouch stretched round a warhead |
+| Final Smash | A crate that can carry a warhead, its two small bombs put away |
 | Glide, flaps, up and back air, Final Smash | Wings that open from hands to a full fan and close again, both wings able to meet above and in front of him |
 | Pecks | Two neck bones, so the head can shoot out |
 | Grabs, throws, down air | Toes that grip, and legs that reach in front of him |

@@ -112,7 +112,7 @@ Frames: the hit, then the whole move. "Shape": what is seen at the hit from the 
 | Ledge attack | Up over them, both heels in | | 25 / 56 | concept |
 | Carpet Rollout | His up special's stroke, off the top, one level pass, eight bombs | small, level, high | 14 / 172 | concept, damage: **dev** |
 | Warhead (**both**) | Both wings slapped down, one on either side; if it catches them, gone upward | the down smash's W, turned a quarter to us | 12 / 62 | **dev** |
-| Warhead, the scene | Laden flight: every beat is hard work and between them he sinks. Tilts left, right, left; rolls over and lets it go | | 300 | **dev** |
+| Warhead, the scene | Laden flight: every beat is hard work and between them he sinks. The warhead lies on his crate and slides after him, late, as he tilts left, right, left; he rolls over, it comes off on frame 242, and he bobs up, light and pleased | | 300 | **dev** |
 
 ### Everything else
 | Clips | What is his about them |
@@ -160,3 +160,5 @@ the neck (`rig.py`, rule `head`; `sculpt.py`, part `chest`). Shape, colours, tex
 - 2026-12-27, model and rig: **approved**.
 - 2026-12-27, sample animations (idle, idle fidget, walk, run, jump, second jump, fall, land): **approved** 2026-12-28 ("leave the sleeves as they are": the dark undersides of his sleeves stay). The jog and the rest of the movement come with the moveset.
 - 2026-12-28, the whole moveset with the Final Smash scene and the rig correction: **approved** ("I approve, add him"). He is in the game since then (code, data, menus, HUD, sounds, colours); how he plays waits for the owner's word.
+- 2026-12-28, the Final Smash scene: "Instead, he should carry it on his back and when he turns around, it falls off." Done: his beak stays shut, the warhead rides on the crate, bigger than before,
+  and the camera looks down over his back while he has it and drops below him as it falls. Waits for the owner's yes.

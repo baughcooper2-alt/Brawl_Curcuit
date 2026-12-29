@@ -1,7 +1,7 @@
 """What leaves Maverick's hands and what his Final Smash is filmed with, as GLBs in models/props:   python3 props.py [name ...]
 bomb       one off his crate, cut out of his own model with its paint (so it is the same bomb), its middle at the origin, fuse up
 map        what he reads in his left emote
-warhead    warhead.py, nose down, its middle at the origin, 1 long; warhead_held is the same one where the pouch of his beak has it, in that bone's own space
+warhead    warhead.py, nose down, its middle at the origin, 1 long; warhead_held is the same one where the crate on his back has it, in that bone's own space
 sky, tower a square of cloud floor that repeats every 18 along z, and a shaft of clouds that repeats every 21 up
 earth, halo, stars, deck
 wind       thin streaks along y, repeating every 6: moved along its length it is wind going past"""
@@ -21,7 +21,7 @@ from PIL import Image, ImageDraw  # noqa: E402
 
 A = lambda *q: np.array(q, float)
 MODEL = os.path.join(HERE, '../../../BrawlCircuit/Assets/StreamingAssets/models/maverick.glb')
-HELD_AT, HELD_TIP, HELD_SIZE = A(0, -.252, .672), -102, .36               # the warhead in his pouch, in his rest pose (metres, z up, he faces -y)
+HELD_BY, HELD_AT, HELD_TIP, HELD_SIZE = 'crate', A(0, .455, .560), 180, .62      # the warhead on his back, nose to his head, in his rest pose (metres, z up, he faces -y)
 hexed = lambda c: ''.join('%02x' % round(255 * (12.92 * v if v < .0031308 else 1.055 * v ** (1 / 2.4) - .055)) for v in c)
 upright = lambda P: np.stack([P[:, 0], P[:, 2], -P[:, 1]], 1)             # z up -> y up
 
@@ -83,7 +83,7 @@ class Glb:
 
 
 def held():
-    """The warhead's own space (y up, nose down) -> where his pouch has it in his rest pose (y up, he faces +z)."""
+    """The warhead's own space (y up, nose down) -> where it lies on his back in his rest pose (y up, he faces +z)."""
     a = np.radians(HELD_TIP)
     R = A((1, 0, 0), (0, np.cos(a), -np.sin(a)), (0, np.sin(a), np.cos(a))) @ A((0, -1, 0), (1, 0, 0), (0, 0, 1))      # (about x, after a quarter turn about its own length)
     S = A((1, 0, 0), (0, 0, 1), (0, -1, 0))                                                                                # z up -> y up
@@ -232,7 +232,7 @@ def bombs_away():
     parts = shell()
     propkit.write('maverick_warhead', [(n, c, (p, q), propkit.O) for n, c, p, q in parts])
     names, inv = Glb(MODEL).joints()
-    M = inv[names.index('jaw')] @ held()
+    M = inv[names.index(HELD_BY)] @ held()
     R = M[:3, :3] / HELD_SIZE
     propkit.write('maverick_warhead_held', [(n, c, (p @ M[:3, :3].T + M[:3, 3], q @ R.T), propkit.O) for n, c, p, q in parts])
 

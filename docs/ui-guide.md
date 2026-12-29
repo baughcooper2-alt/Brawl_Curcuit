@@ -57,7 +57,7 @@ Check it with `UI Shots -ultOnly` (`-fighters kaiser,echo` for some of them).
 
 - `GameUI.Hub.cs`: screens, focus, input, screen changes, footer. `GameUI.Lobby.cs`: the title.
   `GameUI.Custom.cs`: CUSTOMIZE.
-  `GameUI.Home.cs`: HOME and the strip of pages along the top. `GameUI.HubPages.cs`: PLAY, ONLINE, GAME MODES. `GameUI.PausePages.cs`: the pause menu's MOVES and CONTROLS.
+  `GameUI.Home.cs`: HOME and the strip of pages along the top. LB / RB go through its pages (`NavBumpers`, `GameUI.Lobby.cs`), passing over FIGHTERS, which opens the character select. `GameUI.HubPages.cs`: PLAY, ONLINE, GAME MODES. `GameUI.PausePages.cs`: the pause menu's MOVES and CONTROLS.
   `GameUI.Pause.cs`: the pause menu and its parts (buttons, steppers, 5% sliders). `GameUI.Training.cs`: training's; game speed and the testing tools are under its ADVANCED.
   `GameUI.Prompts.cs`: button prompts. Always ask it (`RoleKey`, `KeyLine`) for the button that does a thing, never write "A" or "B".
   `GameUI.Settings.cs`: SETTINGS, and the tab strip and rows other pages share. `GameUI.StatsPage.cs`: STATS. `GameUI.Controls.cs`: button mapping.

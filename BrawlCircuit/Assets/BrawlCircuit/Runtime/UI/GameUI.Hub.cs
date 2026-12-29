@@ -210,7 +210,7 @@ namespace BrawlCircuit
             foreach (var d in Controllers.Pads())
             {
                 var m = Controllers.PollMenu(d);
-                if (m.confirm || m.back || m.start || m.stick.sqrMagnitude > 0.4f) { hubLastInput = 1; hintPad = d; }
+                if (m.confirm || m.back || m.start || m.stagePrev || m.stageNext || m.stick.sqrMagnitude > 0.4f) { hubLastInput = 1; hintPad = d; }
             }
         }
         static bool IsNavId(string id) => id != null && id.StartsWith("nav");
@@ -311,6 +311,7 @@ namespace BrawlCircuit
                 if (mouse.rightButton.wasPressedThisFrame) back = true;
             }
             if (back) { HubBack(); return false; }
+            if (NavBumpers()) return false; // (GameUI.Lobby.cs)
             // nothing focused yet (a fresh screen): the first press of a direction or ENTER lands on the screen's first box
             // (not a nav tab) instead of doing nothing, or pressing something unseen
             if (hubFocus == null && (dir != Vector2Int.zero || confirm))
@@ -536,7 +537,7 @@ namespace BrawlCircuit
             if (screen == Screen.HubCustom)
             {
                 HTex(new Rect(x + 24, y + 2, 3, 52), Tex(Color.white), HMuted);
-                HText(new Rect(x + 44, y, 340, 56), pads ? RoleKey("lb").text + " / " + RoleKey("rb").text + "  ROTATE" : "Q / E  ROTATE", 38, Color.white, TextAnchor.MiddleLeft);
+                HText(new Rect(x + 44, y, 340, 56), pads ? "R STICK  ROTATE" : "Q / E  ROTATE", 38, Color.white, TextAnchor.MiddleLeft);
             }
             if (onPick || pickRules || screen == Screen.HubSettings || (screen == Screen.HubOnline && onlineTab == OnlineRulesTab && !OnlineRoom) || (ReplayTab && repFiles != null && repFiles.Count > RepRows))
             {

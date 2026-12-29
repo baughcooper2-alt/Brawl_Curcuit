@@ -241,6 +241,24 @@ namespace BrawlCircuit
             }
         }
 
+        // LB / RB on a controller: the page to the left / right in the strip, round past the ends. FIGHTERS is passed over: it
+        // opens the character select, which has no strip and where the bumpers change a fighter's colours. Only while the strip
+        // is up and can be used (no card over the page, no list of jobs open).
+        bool NavBumpers()
+        {
+            int step = 0;
+            foreach (var d in Controllers.Pads()) step += (Controllers.ShoulderTapped(d, 1) ? 1 : 0) - (Controllers.ShoulderTapped(d, -1) ? 1 : 0);
+            if (step == 0 || hubTitle && screen == Screen.HubMain || hubModal || popupPath != null || remapDevice != null || !hubSpots.Exists(s => IsNavId(s.id))) return false;
+            step = System.Math.Sign(step);
+            int n = NavTabs.Length, to = (NavCurrent() + step + n) % n;
+            if (to == 1) to += step;
+            hubMouse = false;
+            HubSfx("tab", 0.75f);
+            NavGo(to);
+            hubGoDir = step; // (the new page slides in from the side it lies on)
+            return true;
+        }
+
         // ---------------------------------------------------------------- TITLE
 
         bool hubTitle = true; // the title screen is up (once, when the game starts)

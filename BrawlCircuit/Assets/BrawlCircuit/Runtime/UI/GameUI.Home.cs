@@ -149,8 +149,13 @@ namespace BrawlCircuit
         void LNavStrip()
         {
             if (Time.unscaledTime - logoFlightT >= LCameraBlend) HTex(NavLogoRect, LogoTex(false), Color.white, ScaleMode.ScaleToFit);
-            var bar = new Rect(316, 40, 1090, 70);
+            var bar = new Rect(362, 40, 1006, 70);
             const float lean = 0.3f;
+            if (UsePadGlyphs) // (NavBumpers: the button on each side goes that way)
+            {
+                DrawKey(new Rect(bar.x - 58, bar.center.y - 23, 46, 46), RoleKey("lb"));
+                DrawKey(new Rect(bar.xMax + 12, bar.center.y - 23, 46, 46), RoleKey("rb"));
+            }
             Slant(Grow(bar, 2), lean, A(LCyan, 0.85f));
             Slant(bar, lean, Hex("#081A33"));
             // (each tab as wide as its word asks, the room left over shared out)

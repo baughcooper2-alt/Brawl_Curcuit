@@ -90,6 +90,30 @@
       "flood": "#FFE6C2",
       "rim": "#FF8A5C",
       "room": "jackpot"
+    },
+    "scourge_cabin": {
+      "name": "Scourge's Cabin",
+      "cyan": "#5ED8FF",
+      "gold": "#FFB84A",
+      "flood": "#FFDDB4",
+      "rim": "#8FA8FF",
+      "room": "scourge"
+    },
+    "tuga_containment": {
+      "name": "Containment 09",
+      "cyan": "#3CF2E0",
+      "gold": "#FFB03A",
+      "flood": "#E2F0FF",
+      "rim": "#4FE8FF",
+      "room": "cairn"
+    },
+    "maverick_hangar": {
+      "name": "Maverick's Hangar",
+      "cyan": "#FF8A3C",
+      "gold": "#FFC23A",
+      "flood": "#FFE0C4",
+      "rim": "#FF9A5A",
+      "room": "maverick"
     }
   },
   "fighters": {
@@ -150,21 +174,21 @@
       "emote": "tauntDown"
     },
     "scourge": {
-      "environment": "circuit",
+      "environment": "scourge_cabin",
       "entrance": "tauntUp",
       "fidget": "tauntSide",
       "ready": "tauntUp",
       "emote": "tauntDown"
     },
     "cairn": {
-      "environment": "circuit",
+      "environment": "tuga_containment",
       "entrance": "tauntUp",
       "fidget": "tauntSide",
       "ready": "tauntUp",
       "emote": "tauntDown"
     },
     "maverick": {
-      "environment": "circuit",
+      "environment": "maverick_hangar",
       "entrance": "tauntSide",
       "fidget": "tauntUp",
       "ready": "tauntSide",

@@ -373,7 +373,8 @@ namespace BrawlCircuit
             if (pad && cstick) Row("SMASH ATTACK", Raw("rs", "R STICK"));
             else if (cstick) Row("SMASH ATTACK", new KeyArt { text = KeyName(b.keys.cUp[0]) }, new KeyArt { text = KeyName(b.keys.cLeft[0]) }, new KeyArt { text = KeyName(b.keys.cDown[0]) }, new KeyArt { text = KeyName(b.keys.cRight[0]) });
             if (pad) Row("TAUNT", Raw("dpad-up", "D-PAD"));
-            else Row("WALK", "HOLD", new KeyArt { text = KeyName(b.keys.walk[0]) });
+            else if (b.keys.taunt.Length > 0) Row("TAUNT", System.Array.ConvertAll(b.keys.taunt, k => (object)new KeyArt { text = KeyName(k) }));
+            if (!pad) Row("WALK", "HOLD", new KeyArt { text = KeyName(b.keys.walk[0]) });
             Row("PAUSE", pad ? PadKey(b.pad, Controllers.PathOf(b.pad, ActionId.Pause)) : new KeyArt { text = "ESC" });
 
             x = 890; w = 960; y = 180;

@@ -107,7 +107,20 @@ FIGHTERS = {
             ('Flamingo',   '#ff7fb4', dict(feather=(340, .5, 1.0, .34), bill=(24, .35, .42), leather=(196, .85, 1.0), cloth=(262, .45, .80), bomb=(48, 1.0, 1.15))),
             ('Arctic',     '#8fd8f0', dict(feather=(200, .5, 1.0, .15), bill=(26, 1.0, 1.0), leather=(212, .40, 1.5), cloth=(204, .70, 1.15), bomb=(206, .95, 1.10))),
         ]),
+    # His looks are painted, not only recoloured (../scourge/skins.py): these tables are for his pictures and whatever wears no paint of its own.
+    'scourge': dict(kit='scourge', parts=dict(
+        skin=(352, 15, .46, 1, .08, 1), cloth=(284, 46, .04, .50, .03, .62), gold=(33, 14, .44, 1, .30, 1), pale=(12, 20, .08, .42, .62, 1), eye=(53, 8, .55, 1, .60, 1)),
+        painted=True, palettes=[
+            ('Albino',    '#f2dede', dict(skin=(352, .10, 2.6), cloth=(330, .55, .85), gold=(222, .16, 1.05), pale=(352, 2.0, .92), eye=(350, 1.0, 1.0))),
+            ('Blue Ring', '#2a86ff', dict(skin=(38, .98, 1.25), cloth=(270, .35, .80), pale=(212, 2.2, 1.0), eye=(190, .6, 1.0))),
+            ('Admiral',   '#ff8a3a', dict(skin=(22, 1.05, 1.15), cloth=(226, 2.2, 1.15), pale=(40, .15, 1.08))),
+            ('Aurora',    '#9a5cff', dict(skin=(268, .92, 1.08), cloth=(250, .22, .72), gold=(225, .14, 1.05), pale=(268, 1.7, 1.0), eye=(210, .10, 1.0))),
+        ]),
 }
+# A look that keeps changing: from its own colours to the first of these, on to the second, and back, for ever. Each is a table laid over
+# the look's own colours. seconds: the whole way round.
+FLOW = {('scourge', 'aurora'): dict(seconds=15, parts=dict(veil=(268, 30, .24, 1, .02, 1)), stops=[
+    ('blue', dict(veil=(215, 1.06, 1.04))), ('green', dict(veil=(146, 1.02, .90)))])}
 CHAMPION = ('Champion', '#ffc83a')  # the last look: a gold statue of the fighter, earned by mastery
 
 
@@ -193,6 +206,11 @@ def sheet(path, whom):
     S.save(path, quality=90)
 
 
+def save(t, path):
+    strip = np.concatenate(list(t), axis=1)  # N squares side by side: blue along the strip, red across, green down
+    Image.fromarray((np.clip(strip, 0, 1) * 255 + .5).astype(np.uint8), 'RGB').save(path)
+
+
 def write(whom):
     mp = os.path.join(ROOT, 'data', 'models.json')
     raw = open(mp, encoding='utf-8-sig', newline='').read(); nl = '\r\n' if '\r\n' in raw else '\n'
@@ -205,11 +223,17 @@ def write(whom):
         full.save(os.path.join(KIT, 'icons', 'stock-%s-original.png' % f['kit']))
         skins = []
         for name, sw, t in looks(who):
-            strip = np.concatenate(list(t), axis=1)  # N squares side by side: blue along the strip, red across, green down
-            Image.fromarray((np.clip(strip, 0, 1) * 255 + .5).astype(np.uint8), 'RGB').save(os.path.join(out, '%s-%s.png' % (who, slug(name))))
+            save(t, os.path.join(out, '%s-%s.png' % (who, slug(name))))
             apply(t, full).save(os.path.join(KIT, 'icons', 'stock-%s-%s.png' % (f['kit'], slug(name))))
             c = [round(int(sw[i:i + 2], 16) / 255, 3) for i in (1, 3, 5)]
             skins.append(dict(name=name, swatch=c, table='models/palettes/%s-%s.png' % (who, slug(name))))
+            if f.get('painted') and name != CHAMPION[0]:
+                cap = who.capitalize()
+                skins[-1]['paint'] = {cap + '_Body': 'models/skins/%s-%s.jpg' % (who, slug(name)), cap + '_Extra_Body': 'models/skins/%s_extra-%s.jpg' % (who, slug(name))}
+            flow = FLOW.get((who, slug(name)))
+            if flow:
+                for stop, pal in flow['stops']: save(table(lambda c: repaint(c, flow['parts'], pal)), os.path.join(out, '%s-%s-%s.png' % (who, slug(name), stop)))
+                skins[-1]['flow'] = dict(seconds=flow['seconds'], tables=['models/palettes/%s-%s-%s.png' % (who, slug(name), stop) for stop, _ in flow['stops']])
         skins[-1]['gold'] = True
         if who == 'grudge':
             for k in skins: k['colors'] = {'glow_claw': k['swatch']}  # (her claws' glow)

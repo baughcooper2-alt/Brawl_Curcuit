@@ -29,3 +29,13 @@ stand in the installed `scourge.glb`: a fresh bake of them comes out slightly di
 
 For the game (moves, damage and notes: `docs/scourge-moveset.md`): `moves.py` writes `data/characters/scourge.json`, `publish.py` his `models.json` entry
 (run it after `moves.py`), `props.py` (Blender) makes his flintlock, boot and what falls out of it, `sounds.py` his sounds, `art.py` his portraits and icons.
+
+His looks (CUSTOMIZE): a colour table cannot tell his skin from his red coat, so four of them are painted again, texture by texture.
+
+    blender -b --python surface_map.py -- <map folder>             # what each point of his texture is (skin, coat, gold ...) and how it lies; about 50 s
+    blender -b --python skins.py -- <map folder> [look ...]        # albino, blue-ring, admiral, aurora -> models/skins/scourge-<look>.jpg and scourge_extra-<look>.jpg
+    python3 ../palettes/palettes.py scourge                        # their tables, swatches and entries in models.json
+    python3 art.py <work folder> --looks                           # their heads for the menus (art.py's header says how to render them first)
+
+AURORA is painted purple, and the game fades it to blue, green and back with two colour tables: `FLOW` in `palettes.py` holds the colours and the
+length of the cycle (15 seconds), `View/FighterView.Flow.cs` the fade.

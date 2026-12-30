@@ -8,7 +8,7 @@
 //   * Loops with phases: a looping sheet ending "-loop" plays its "-start" once as it appears and its "-end" once as it
 //     goes (KeepLoop, UpdateMoveLoops).
 //   * Koko's and Darwin's own: flashes on their move frames (Cue: a frame, a sheet, where it goes, how big), loops held
-//     over a stretch of a move, loops held on a state (Koko overcharged, Darwin's Eureka stacks, a gauntlet on, a rival
+//     over a stretch of a move, loops held on a state (a gauntlet on, a rival
 //     floated), sheets on their shots, and one-shots on sim events (Fx60Event).
 // Presentation only.
 // =============================================================================
@@ -131,9 +131,6 @@ namespace BrawlCircuit.View
 KitBurst("core", (float)f.x, (float)f.y + h * 0.55f, h * 0.9f, f.facing, false); KitBurst("ring", (float)f.x, (float)f.y + h * 0.55f, h, f.facing, false);
                     }
                     break;
-                case "eurekaSpend":
-                    if (f != null) Sheet("fx60:darwin/eureka-spend", (float)f.x, (float)f.y + HeightOf(e.port) * 1.15f, HeightOf(e.port) * 1.1f, Color.white);
-                    break;
                 case "cortexHit":
                 {
                     var head = bonePos?.Invoke(e.port, "head");
@@ -147,7 +144,7 @@ KitBurst("core", (float)f.x, (float)f.y + h * 0.55f, h * 0.9f, f.facing, false);
                 {
                     if (f == null) break;
                     float h = HeightOf(e.port);
-                    var hand = bonePos?.Invoke(e.port, e.id == "left" ? "hand.l" : "hand.r");
+                    var hand = bonePos?.Invoke(e.port, e.id == "left" ? "hand.l" : e.id == "bootRight" ? "foot.r" : e.id == "bootLeft" ? "foot.l" : "hand.r");
                     Vector2 p = hand.HasValue ? (Vector2)hand.Value : new Vector2((float)f.x + f.facing * h * 0.3f, (float)f.y + h * 0.5f);
                     if (e.type == "gauntletOn") Sheet("fx60:darwin/gauntlet-on", p.x, p.y, h * 0.9f, Color.white);
                     else Sheet("fx60:darwin/gauntlet-fifth-shatter", p.x, p.y, h * 1.2f, Color.white, false);
@@ -219,22 +216,9 @@ KitBurst("core", (float)f.x, (float)f.y + h * 0.55f, h * 0.9f, f.facing, false);
                     }
                 }
                 cueLast[f.port] = inMove ? (f.move, f.stateFrame) : (null, 0);
-                // Koko overcharged: flame licking off both forearms and round him
-                if (f.charId == K && f.overcharge > 0)
-                {
-                    foreach (var g in new[] { "muzzle.l", "muzzle.r" })
-                    {
-                        var gp = bonePos?.Invoke(f.port, g);
-                        if (gp.HasValue) KeepFancy("ocg:" + f.port + g, VJet, new Vector4(0.22f, 0, 0, 0), DkOrange, new Vector3(gp.Value.x, gp.Value.y - h * 0.04f, -2.9f), 90 + (flip ? -1 : 1) * 14, new Vector2(0.42f, 0.34f) * h);
-                    }
-                    KeepFancy("oc:" + f.port, VGlow, Vector4.zero, new Color(DkOrange.r, DkOrange.g, DkOrange.b, 0.4f), new Vector3(x, y + h * 0.5f, 6), 0, Vector2.one * h * 0.95f);
-                }
-                // Darwin: his Eureka stacks over his head, a gauntlet's glow on each hand that wears one, the build's sparks
+                // Darwin: a gauntlet's glow on each hand that wears one, the build's sparks
                 if (f.charId == D)
                 {
-                    if (f.eureka > 0)
-                        KeepLoop("eu:" + f.port + ":" + f.eureka, f.eureka >= 3 ? "fx60:darwin/eureka-three" : f.eureka == 2 ? "fx60:darwin/eureka-two" : "fx60:darwin/eureka-one",
-                            x, y + h * 1.18f, h * 0.9f, Color.white, false, -3.72f);
                     if (f.gauntletR > 0) GauntletGlow(f, "hand.r", h);
                     if (f.gauntletL > 0) GauntletGlow(f, "hand.l", h);
                     var bm = inMove ? def.Move(f.move) : null;

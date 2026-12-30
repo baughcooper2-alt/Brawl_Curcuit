@@ -91,6 +91,11 @@ namespace BrawlCircuit.View
             bool floor = FxFighter(e.port)?.grounded ?? true; // (rings, cracks and dust need a floor under her)
             switch (e.type)
             {
+                case "kurPhaseOut":
+                    Flash((float)e.x, (float)e.y, KrPale, 26, 8, 0.8f);
+                    KrRing((float)e.x, (float)e.y, 34, 13);
+                    Petals((float)e.x, (float)e.y, 16, Vector2.up, 3.1f, 1.9f, 1.8f);
+                    return true;
                 // --- her moves' own (tools/fighters/kurenai/moves.py) ---
                 case "kurDash":
                     if (floor) DirDust(x, y + 0.5f, -way, 6, 2.6f, 0.9f);
@@ -346,8 +351,20 @@ namespace BrawlCircuit.View
         readonly Dictionary<int, int> tailsLit = new Dictionary<int, int>();
 
         // What goes on as long as it goes on.
+        // Whoever her whole moon caught: hung in a red phase, two crescents closing round them over and over, petals drawn in.
+        void RedPhase(SimWorld w, Fighter v)
+        {
+            if (v.psyHold <= 0 || v.psyHoldBy < 0 || !v.IsActive || v.state != FState.DIZZY || GameData.Character(FxFighter(v.psyHoldBy))?.kurenai == null) return;
+            float h = HeightOf(v.port), x = (float)v.x, y = (float)v.y + h * 0.5f, beat = 0.5f + 0.5f * Mathf.Sin(w.frame * 0.35f);
+            KeepFancy("krphase:" + v.port, VGlow, Vector4.zero, new Color(KrRed.r, KrRed.g, KrRed.b, 0.55f + 0.25f * beat), new Vector3(x, y, -2.8f), 0, Vector2.one * h * (1.5f + 0.12f * beat));
+            KeepFancy("krphaseb:" + v.port, VGlow, Vector4.zero, new Color(KrDeep.r, KrDeep.g, KrDeep.b, 0.9f), new Vector3(x, y, 5), 0, Vector2.one * h * 2.4f);
+            if (w.frame % 8 == 0) { float a = w.frame * 11 % 360; KrArc(x, y, a, 70, h * 0.62f, h * 0.80f, 16, 0, 0, 40, false, 0.1f); KrArc(x, y, a + 180, 70, h * 0.62f, h * 0.80f, 16, 0, 0, 40, false, 0.1f); }
+            if (w.frame % 3 == 0) SoulMotes(x, y, 3, h * 0.9f, KrRed, true, 15);
+        }
+
         void KurenaiLoops(SimWorld w)
         {
+            foreach (var f in w.fighters) RedPhase(w, f);
             foreach (var f in w.fighters)
             {
                 if (GameData.Character(f)?.kurenai == null || !f.IsActive || f.state == FState.RESPAWN || f.hitlag > 0) continue;

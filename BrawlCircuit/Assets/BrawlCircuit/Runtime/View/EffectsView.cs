@@ -1621,6 +1621,7 @@ namespace BrawlCircuit.View
             if (CairnEvent(w, e)) return; // his crystal (EffectsView.Cairn.cs)
             if (MaverickEvent(w, e)) return; // his bombs and his wind (EffectsView.Maverick.cs)
             if (JackpotEvent(w, e)) return; // his cards, chips and coins (EffectsView.Jackpot.cs)
+            if (DarwinEvent(w, e)) return; // his banana shield, his boots (EffectsView.Darwin.cs)
             if (KurenaiEvent(w, e)) return; // her crescents, petals and copies (EffectsView.Kurenai.cs)
             if (EchoFx(e)) return; // Echo's (EffectsView.Echo.cs)
             if (KitFx(e)) return; // Darwin's and Koko's colours (EffectsView.DarwinKoko.cs)
@@ -3018,6 +3019,7 @@ namespace BrawlCircuit.View
             CairnLoops(w); // his weight, crystal coming off him in the air (EffectsView.Cairn.cs)
             MaverickLoops(w); // where his bombs land, his fuse, the wind he makes (EffectsView.Maverick.cs)
             JackpotLoops(w); // his reels, his joker, his wheel (EffectsView.Jackpot.cs)
+            DarwinLoops(w); // his banana shield, his boots (EffectsView.Darwin.cs)
             KurenaiLoops(w); // the fire on her tails, a crescent gathering (EffectsView.Kurenai.cs)
             UpdatePuddles(w);
             UpdateAfflictions(w);

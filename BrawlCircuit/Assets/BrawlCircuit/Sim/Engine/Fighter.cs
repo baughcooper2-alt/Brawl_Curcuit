@@ -125,6 +125,14 @@ namespace BrawlCircuit.Sim
         public int landedAt = -9999;     // the frame (SimWorld.frame) this fighter last landed a hit on someone
         public int gauntletR, gauntletL; // Darwin's gauntlets: punches left on each (0: none on that hand; GauntletSpec)
         public int forgeR, forgeL;       // ...how far a build called off or knocked out of him had got (move frames), kept for the next try
+        public int forgeBR, forgeBL;     // ...the same for his boots
+        public bool bootR, bootL;        // Darwin's anti-gravity boots (BootsSpec): built, his until he's KO'd
+        public bool bootsOn;             // ...turned on: he falls up
+        public int bootsLeft;            // ...frames of it left since he last stood on the ground
+        public double bootsWalk;         // ...how far he's walked on this wall or underside
+        public int wardOn, wardAge, wardCool, wardFace = 1; // Darwin's banana shield (WardSpec): 0 none, 1 tumbling to the ground, 2 up
+        public double wardX, wardY, wardVX, wardVY, wardHp;
+        public List<int> wardHit = new List<int>(); // ...the attacks that have hit it (move instance * 8 + port)
         public bool gauntletDone;        // ...this build's gauntlet is on (past the point its shield cancel works)
         public int eureka;               // Darwin's Eureka stacks (EurekaSpec)
         public int eurekaLive, eurekaInst = -1; // ...stacks a physical strike is spending, and its move instance
@@ -475,6 +483,7 @@ namespace BrawlCircuit.Sim
             var f = (Fighter)MemberwiseClone();
             f.hitVictims = new List<int>(hitVictims);
             f.ghostHit = new List<int>(ghostHit);
+            f.wardHit = new List<int>(wardHit);
             f.usedAir = new List<string>(usedAir);
             f.staleQueue = new List<string>(staleQueue);
             f.pendingLaunch = pendingLaunch?.Clone();

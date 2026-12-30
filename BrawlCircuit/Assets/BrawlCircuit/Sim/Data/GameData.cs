@@ -1208,6 +1208,32 @@ namespace BrawlCircuit.Sim
     // punch wears the hand it's on down by one, breaking it after hits.
     public class GauntletSpec { public int hits = 5; public double mult = 1.5, breakMult = 1.5; public string leftMove; } // (breakMult: the blow that breaks it)
 
+    // Darwin's banana shield and anti-gravity boots (Engine/Darwin.cs).
+    public class WardSpec
+    {
+        public string none;                 // the move he does without one to throw
+        public double hp, h, w, toss, speed; // its health, height, half thickness; how fast it leaves his hand; a shot sent back: x its speed
+        public int cool, rise;               // frames without one once it's gone; frames till it's up
+        public static WardSpec From(object o) => o == null ? null : new WardSpec
+        {
+            none = Json.Str(o, "none"), hp = Json.Num(o, "hp", 20), h = Json.Num(o, "h", 26), w = Json.Num(o, "w", 1.4), toss = Json.Num(o, "toss", 0.7), speed = Json.Num(o, "speed", 1.15),
+            cool = Json.Int(o, "cool", 240), rise = Json.Int(o, "rise", 8),
+        };
+    }
+    public class BootsSpec
+    {
+        public string buildR, buildL, fly, roof, wall; // the moves
+        public int frames, from;                       // on for that long; how far into the flip they can take hold
+        public double rise, pull, speed, jumpX, jumpY, loop; // how fast he falls up, and gets there; walking; kicking off; how far one round of the walk goes
+        public bool Is(string m) => m != null && (m == fly || m == roof || m == wall);
+        public static BootsSpec From(object o) => o == null ? null : new BootsSpec
+        {
+            buildR = Json.Str(o, "buildR"), buildL = Json.Str(o, "buildL"), fly = Json.Str(o, "fly"), roof = Json.Str(o, "roof"), wall = Json.Str(o, "wall"),
+            frames = Json.Int(o, "frames", 360), from = Json.Int(o, "from", 6), rise = Json.Num(o, "rise", 1.35), pull = Json.Num(o, "pull", 0.11), speed = Json.Num(o, "speed", 0.6),
+            jumpX = Json.Num(o, "jumpX", 1.3), jumpY = Json.Num(o, "jumpY", 2.0), loop = Json.Num(o, "loop", 16),
+        };
+    }
+
     // Koko's Ammo Swap / Overcharge (his down special, "overcharge" event): his next `shots` projectiles are bigger (x size) and
     // hit harder (x mult: damage, so knockback too). Used within `window` frames of landing a hit (mid-combo) his down special
     // is `tapMove` instead: a quick shockwave, no reload.
@@ -1932,6 +1958,8 @@ namespace BrawlCircuit.Sim
         public SupersSpec supers;                            // the meter's SUPERS mode moves (null: CLASSIC even in SUPERS mode; Meter.cs)
         public GauntletSpec gauntlets;                       // Darwin's gauntlets (null for everyone else)
         public OverchargeSpec overcharge;                    // Koko's overcharged shots (null for everyone else)
+        public WardSpec ward;                                // Darwin's banana shield...
+        public BootsSpec boots;                              // ...and his anti-gravity boots
         public EurekaSpec eureka;                            // Darwin's Eureka stacks (null for everyone else)
         public CortexSpec cortex;                            // Darwin's Exposed Cortex weak spot (null for everyone else)
         public double crawlLow = 0.62;                       // his height while crawling, as a share of standing (Kaiser: flat on his belly, 0.42)
@@ -2242,6 +2270,8 @@ namespace BrawlCircuit.Sim
             }
             var gau = Json.Obj(o, "gauntlets");
             if (gau != null) c.gauntlets = new GauntletSpec { hits = Json.Int(gau, "hits", 5), mult = Json.Num(gau, "mult", 1.5), leftMove = Json.Str(gau, "leftMove"), breakMult = Json.Num(gau, "breakMult", Json.Num(gau, "mult", 1.5)) };
+            c.ward = WardSpec.From(Json.Obj(o, "ward"));
+            c.boots = BootsSpec.From(Json.Obj(o, "boots"));
             var ovc = Json.Obj(o, "overcharge");
             c.overcharge = OverchargeSpec.From(ovc);
             var eu = Json.Obj(o, "eureka");

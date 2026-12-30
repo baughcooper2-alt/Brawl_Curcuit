@@ -1443,6 +1443,8 @@ namespace BrawlCircuit.Sim
             f.studs = 0;
             f.armOut = false;    // ...and comes back with both arms (TickItems clears the lying one)
             f.hatOut = false;    // ...and his hat on (Pops: TickItems clears the lying one)
+            f.bootR = f.bootL = f.bootsOn = false; // (Darwin's boots go with him)
+            f.forgeBR = f.forgeBL = 0;
             f.heldItem = f.carry = -1;
             f.rush = 0;
             f.brickCD = 0;
@@ -1886,6 +1888,7 @@ namespace BrawlCircuit.Sim
                     if (li >= 0) Actions.GrabLedge(this, f, def, li);
                 }
                 if (def.climb != null) GrudgeMoved(f, def, stage, res);
+                if (def.boots != null) BootsMoved(f, def, res);
                 if (def.kroakus != null) KroakusMoved(f, def, res);
                 if (def.briggs != null) BriggsMoved(f, def, res);
                 if (def.finn != null) FinnMoved(f, def, res);

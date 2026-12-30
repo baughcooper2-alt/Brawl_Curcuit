@@ -387,6 +387,7 @@ namespace BrawlCircuit.View
                 foreach (var mv in def.moves.Values) AddMoveProps(mv, model.transform);
                 // Darwin's gauntlets (CharacterDef.gauntlets), worn while they last: skinned round his own hands (tools/fighters/darwin/gauntlets.py)
                 if (def.gauntlets != null) { AddWorn("gauntlet_worn_r", model.transform); AddWorn("gauntlet_worn_l", model.transform); }
+                if (def.boots != null) { AddWorn("boot_worn_r", model.transform); AddWorn("boot_worn_l", model.transform); }
                 // the crewmate can end up doing anyone's moves (his copy): everyone's props are ready on him
                 if (def.copiesHits)
                     foreach (var other in GameData.Characters.Values)
@@ -1518,6 +1519,8 @@ namespace BrawlCircuit.View
             {
                 if (f.gauntletR > 0) (gear ??= new HashSet<string>()).Add(PropKey("gauntlet_worn_r", null));
                 if (f.gauntletL > 0) (gear ??= new HashSet<string>()).Add(PropKey("gauntlet_worn_l", null));
+                if (f.bootR) (gear ??= new HashSet<string>()).Add(PropKey("boot_worn_r", null));
+                if (f.bootL) (gear ??= new HashSet<string>()).Add(PropKey("boot_worn_l", null));
             }
             foreach (var kv in props)
             {
@@ -2802,8 +2805,10 @@ namespace BrawlCircuit.View
             if (!float.IsNaN(entranceYaw)) root.transform.localRotation = Quaternion.Euler(0, entranceYaw, 0) * Quaternion.Euler(0, 0, -entrancePitch);
             else if (isModel) root.transform.localRotation = Quaternion.AngleAxis(MotionLean(f, dtFrames), Vector3.forward) * root.transform.localRotation;
             if (isModel) ApplyPivot(turnBlend < 1, dtFrames);
+            if (isModel) BootsTurn(f, dtFrames);
             if (f.state == FState.WALK || f.state == FState.DASH || f.state == FState.RUN || f.state == FState.THROW) walkPhase += StepPace(f) * dtFrames;
             if (isModel) UpdateWalkCycle(f, dtFrames);
+            if (isModel) StepPush(f, dtFrames);
 
             float sf = f.hitlag > 0 ? 0 : Mathf.Clamp01(alpha);
             // A tick the fighter sat out (slowed, Po tired, Baymax's flat battery) leaves its frame where it was:

@@ -178,46 +178,84 @@ namespace BrawlCircuit.Tests
             return null;
         }
 
-        // Side special throws the banana gun: no laser or throw until he walks back over it; broken on someone, it drops back on
-        // the stage 3 seconds later.
-        public static string BananaGun()
+        // Side special puts a banana shield on the ground: shots bounce back off it his, blows wear it down, 4 seconds without one, and
+        // a shrug if he asks for it too soon.
+        public static string BananaShield()
         {
             var w = World();
             var a = w.fighters[0];
             var r = w.fighters[1];
+            var s = GameData.Character(a).ward;
             Run(w, 30);
-            Place(r, a.x - a.facing * 60); // (out of the way: behind him)
+            Place(r, a.x + a.facing * 70);
+            r.facing = -a.facing;
             Drive(w, 1, k => I(a.facing, 0, Btn.Special));
             if (a.move != "sspecial") return "side special didn't start (" + a.move + ")";
-            Run(w, 20);
-            if (!a.hatOut) return "the gun wasn't thrown";
-            Run(w, 60);
-            Drive(w, 1, k => I(0, 0, Btn.Special));
-            if (a.state == FState.SPECIAL) return "the laser came out without the gun (" + a.move + ")";
-            Run(w, 60);
-            var it = w.items.Find(i => i.owner == a.port && i.kind == "banana_gun");
-            if (it == null) return "the thrown gun isn't lying on the stage";
-            if (!it.grounded) Run(w, 60);
-            Place(a, it.x);
-            Run(w, 2);
-            if (a.hatOut) return "walking over it didn't pick the gun up";
-            if (a.move != "hatPickup") return "no pick-up (" + a.state + " " + a.move + ")";
-            Run(w, 40);
-
-            // thrown into the rival: it breaks, and comes back 3 seconds later
-            Place(r, a.x + a.facing * 30);
-            r.EnterState(FState.IDLE);
-            double p0 = r.percent;
+            Run(w, 90);
+            if (a.wardOn != 2) return "the shield isn't up (" + a.wardOn + ")";
+            Projectiles.SpawnAt(w, r.port, "darwin", "teslaBanana", a.wardX + a.facing * 20, a.wardY + 10, -a.facing);
+            var p = w.projectiles[w.projectiles.Count - 1];
+            p.vx = -a.facing * 3;
+            p.vy = 0;
+            double hp = a.wardHp;
+            Run(w, 12);
+            if (p.owner != a.port || p.vx * a.facing <= 0) return $"a shot isn't sent back (owner {p.owner}, vx {p.vx:0.0})";
+            if (a.wardHp >= hp) return "the shot didn't hurt it";
             Drive(w, 1, k => I(a.facing, 0, Btn.Special));
-            bool broke = false;
-            for (int k = 0; k < 60 && !broke; k++) { Run(w, 1); foreach (var e in w.events) if (e.type == "itemBreak" && e.port == a.port) broke = true; }
-            if (r.percent <= p0) return "the thrown gun didn't hurt the rival";
-            if (!broke) return "the gun didn't break on the rival";
-            var gone = w.items.Find(i => i.owner == a.port && i.kind == "banana_gun");
-            if (gone == null || gone.gone <= 0) return "the broken gun isn't waiting to come back";
-            if (gone.gone > GameData.Character("darwin").hatRespawn) return "respawn wait " + gone.gone;
-            if (!Saw(w, GameData.Character("darwin").hatRespawn + 2, "itemRespawn", a.port)) return "the gun never came back";
-            return null;
+            if (a.move != "sspecialNo") return "asked for another with one out: " + a.move;
+            Run(w, 60);
+            for (int n = 0; n < 5 && a.wardOn != 0; n++)
+            {
+                Place(r, a.wardX + a.facing * 12);
+                r.facing = -a.facing;
+                r.EnterState(FState.ATTACK, "fsmash");
+                Run(w, 90);
+            }
+            if (a.wardOn != 0) return $"five smashes don't break it ({a.wardHp:0.0} left)";
+            a.wardCool = s.cool;
+            a.EnterState(FState.IDLE);
+            Place(r, a.x + a.facing * 90);
+            Run(w, 200);
+            Drive(w, 1, k => I(a.facing, 0, Btn.Special));
+            if (a.move != "sspecialNo") return "thrown again after 200 frames (" + a.move + ")";
+            Run(w, 60);
+            Drive(w, 1, k => I(a.facing, 0, Btn.Special));
+            return a.move == "sspecial" ? null : "no new one after 4 seconds (" + a.move + ")";
+        }
+
+        // The boots: built after both gauntlets, his till he's KO'd; down special in the air falls him up, onto the underside of things.
+        public static string Boots()
+        {
+            var w = World(c => c.stageId = "arena");
+            var a = w.fighters[0];
+            var def = GameData.Character(a);
+            Place(w.fighters[1], a.x - a.facing * 60);
+            Run(w, 30);
+            foreach (var want in new[] { "dspecial", "dspecialLeft", "bootRight", "bootLeft" })
+            {
+                Drive(w, 1, k => I(0, -1, Btn.Special));
+                if (a.move != want) return $"down special is {a.move}, not {want}";
+                Run(w, 75);
+            }
+            if (!SimWorld.AllFour(a)) return "four builds don't leave all four on";
+            var under = w.Stage.platforms[0];
+            Place(a, (under.x1 + under.x2) / 2);
+            a.grounded = false;
+            a.y = a.prevY = 3;
+            a.vy = 0;
+            a.EnterState(FState.AIR);
+            Drive(w, 1, k => I(0, -1, Btn.Special));
+            if (a.move != "bootsFly" || !a.bootsOn) return "down special in the air isn't the boots (" + a.state + " " + a.move + ")";
+            for (int i = 0; i < 80 && a.move != "bootsRoof"; i++) Run(w, 1);
+            if (a.move != "bootsRoof") return $"he doesn't take hold under a platform (y {a.y:0.0}, {a.state} {a.move})";
+            double x0 = a.x;
+            Drive(w, 20, k => I(1, 0, 0));
+            if (a.x < x0 + 6 || a.move != "bootsRoof") return "he doesn't walk along under it";
+            int on = 0;
+            while (a.bootsOn && on < 500) { Run(w, 1); on++; }
+            if (on < 200 || on > 360) return "they stay on " + on + " more frames";
+            Run(w, 100);
+            return a.bootsLeft == def.boots.frames && a.bootR ? null : "back on the ground they aren't ready again";
         }
 
         // Down special: 1 second's build, then the right gauntlet's on (the next one the left); a punch with one hits harder
@@ -532,7 +570,8 @@ namespace BrawlCircuit.Tests
             yield return ("darwin: every bare-hand gadget move lands, every throw lets go, the weight cracks the floor", GadgetMoves);
             yield return ("darwin: the laser flies ahead; in the air up special vaults him up", LaserAndLevitation);
             yield return ("darwin: the rock volley pops a rock about two heights up, breaking where it lands", RockVolley);
-            yield return ("darwin: the thrown banana gun is picked back up, or broken and back 3 s later", BananaGun);
+            yield return ("darwin: the banana shield sends shots back, breaks, is 4 s away and shrugged for", BananaShield);
+            yield return ("darwin: anti-gravity boots, built third and fourth, fall him up and hold him under a platform", Boots);
             yield return ("darwin: gauntlets build in 1 s (kept if stopped), hit harder, break on the fifth blow, shield cancels", Gauntlets);
             yield return ("darwin: his own moves with one gauntlet on, others with two, one hit worn a blow", GauntletSets);
             yield return ("darwin: Brainstorm's cloud strikes three times and can be walked out of; Mind Slam", Supers);

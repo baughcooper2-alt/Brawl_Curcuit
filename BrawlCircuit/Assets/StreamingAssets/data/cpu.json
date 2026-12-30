@@ -2,7 +2,7 @@
   "_about": "Where each fighter's specials and supers reach a standing rival, for the CPU (Sim/Ai/CpuBrain.cs). Made by tools/ai: run it again after changing a special or a super. use: hit, setup (helps him, hits nobody by itself) or trap.",
   "darwin": {
     "nspecial": { "min": 12, "max": 100, "at": 31, "per": 0.27, "dmg": 9, "kb": 71 },
-    "sspecial": { "min": 8, "max": 84, "at": 16, "per": 0.33, "dmg": 10, "kb": 92 },
+    "sspecial": { "use": "setup" },
     "uspecial": { "min": 8, "max": 28, "at": 12, "per": 2.05, "dmg": 13, "kb": 101, "air": 1 },
     "dspecial": { "use": "setup" },
     "super1": { "min": 8, "max": 110, "at": 60, "dmg": 21, "kb": 130 },

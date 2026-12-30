@@ -2065,10 +2065,7 @@
           "Darwin_Throw_D",
           0.3333
         ],
-        "sspecial": [
-          "Darwin_Banana_Toss",
-          0.4857
-        ],
+        "sspecial": ["Darwin_Ward_Toss", 0.7812],
         "uspecial": [
           "Darwin_Rock_Vault",
           0.2708
@@ -2145,14 +2142,7 @@
           "Darwin_Super_Mind_Slam",
           0.75
         ],
-        "hatPickup": [
-          "Darwin_Gun_Pickup",
-          0.2727
-        ],
-        "uspecialAir": [
-          "Darwin_Rock_Vault_Air",
-          0.2955
-        ],
+        "uspecialAir": ["Darwin_Fist_Down", 0.2955],
         "dspecialEquip": [
           "Darwin_Forge_R_On",
           0.3333
@@ -2304,7 +2294,7 @@
         "weightLand": [
           "Darwin_Gad_Weight_Land",
           0.0312
-        ]
+        ], "sspecialNo": ["Darwin_Ward_None", 0.3333], "bootRight": ["Darwin_Boot_R", 0.8525], "bootLeft": ["Darwin_Boot_L", 0.8525], "bootsFly": ["Darwin_Boots_Fly", 0.2167], "bootsRoof": ["Darwin_Boots_Walk", 0.1538], "bootsWall": ["Darwin_Boots_Walk", 0.1538]
       }
     },
     "duddud": {

@@ -169,7 +169,7 @@ kurenai = dict(
         clones=dict(shots=['clone0', 'clone1', 'clone2'], every=9, back=12, heights=[17.0, 9.0, 10.5]),
         spirit=dict(frames=720, haste=0.15, reach=1.2, echo=7, share=0.25),
         moon=dict(hold='nspecial', cut='moonCut', shot='spiritCrescent', whole='fullMoon', full=600, gain=7, **{'from': 4}, at=8, least=0.45, slow=0.7),
-        ghost=dict(back=13, up=2.0, reach=9, share=0.6, rest=0.78)),
+        ghost=dict(back=13, up=2.0, reach=9, share=0.6, rest=0.78, call='dspecial', tap=4, hold=14, after=17, stay=80, cost=60)),
     breaker=dict(name='NINE CRIMSON MOONS', pose={'move': 'dtilt', 'from': 6, 'to': 25}, move='breaker', reach=62, scene='kurenai_moon', sceneFrames=446, sceneHits=[dict(f=f, dmg=1) for f in (232, 248, 263, 276, 288, 298, 306, 313, 326)] + [dict(f=440, dmg=8)]),
     supers=dict(super1='super1', super2='super2', names=['THREE FOXES', 'SPIRIT FIRE', 'NINE CRIMSON MOONS']),
     projectiles=P, moves=M)

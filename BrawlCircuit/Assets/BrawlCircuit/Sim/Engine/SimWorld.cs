@@ -1406,7 +1406,8 @@ namespace BrawlCircuit.Sim
             f.swift = 0;
             f.junk = f.junkHits = f.junkNext = 0; // (Jackpot's winnings, too)
             f.spiritLeft = f.clonesLeft = f.echoLeft = f.moon = 0; // (Kurenai's)
-            f.ghostOn = false;
+            f.ghostOn = f.ghostSwapped = false;
+            f.ghostStay = 0;
             f.ghostMove = null;
             f.element = 0; // the Card-Jitsu enchantment wears off with the stock
             f.belts = 0;   // ...and so do his belts and his ninja form

@@ -889,6 +889,7 @@ namespace BrawlCircuit.Sim
             if (w.stageItems.Count > 0 && ItemPlay(w, me, opp, def, foeOff, out var fetch)) return fetch;
             if (SuperTime(w, me, opp, seen, def, stuck)) { queue = Repeat(new F(), 6); return new F(0, 0, Btn.Super); }
 
+            if (def.kurenai != null && Trade(w, me, opp, def, out var trade)) return trade;
             if (def.kurenai != null && Moonlight(w, me, opp, def, stuck, foeOff, out var moon)) return moon;
             if (def.maverick != null && Raid(w, me, opp, def, stuck, foeOff, out var bombs)) return bombs;
 
@@ -1038,6 +1039,29 @@ namespace BrawlCircuit.Sim
             return true;
         }
 
+        // Changing places with it: home when she's off the stage, out of a blow, or in behind somebody.
+        bool Trade(SimWorld w, Fighter me, Fighter opp, CharacterDef def, out F f)
+        {
+            f = new F(0, -1, Btn.Special);
+            var g = def.kurenai?.ghost;
+            if (g == null || !me.ghostOn || me.ghostSwapped || me.moon < g.cost + 20 || !(CanAct(me) || (me.state == FState.AIR && !me.grounded))) return false;
+            var (x1, x2, top) = w.SolidFloor();
+            bool safe = me.ghostX > x1 + 3 && me.ghostX < x2 - 3 && me.ghostY > top - 1;
+            if (!safe) return false;
+            bool go;
+            if (IsOffstage(w, me)) go = Math.Abs(me.ghostX - me.x) > 14 && rng.Chance(0.05 + level * 0.05);
+            else
+            {
+                double dx = foeX[4] - me.x, gx = foeX[4] - me.ghostX;
+                bool swinging = opp.IsActive && (opp.state == FState.ATTACK || opp.state == FState.AIR_ATTACK || opp.state == FState.SPECIAL) && Math.Abs(dx) < 26 && Math.Abs(gx) > 20;
+                bool behind = opp.IsActive && dx * gx < 0 && Math.Abs(gx) > 8 && Math.Abs(gx) < 24 && Math.Abs(foeY[4] - me.ghostY) < 16;
+                go = (swinging && rng.Chance(level * 0.02)) || (behind && rng.Chance(level * 0.01));
+            }
+            if (!go) return false;
+            queue = Repeat(new F(0, -1, Btn.Special), 2);
+            return true;
+        }
+
         // Her ghost's buttons, on top of whatever she's doing: when somebody is where it would strike.
         int GhostPress(SimWorld w, Fighter me)
         {
@@ -1057,7 +1081,7 @@ namespace BrawlCircuit.Sim
             if (me.stateFrame < (me.move == s.cut ? s.again : s.from) + 2) return false;
             double dx = foeX[4] - me.x, dy = opp.y - me.y, len = Math.Sqrt(dx * dx + dy * dy);
             if (!me.grounded && IsOffstage(w, me)) { dx = -me.x; dy = Math.Abs(dx) * 0.8 + 20; len = Math.Sqrt(dx * dx + dy * dy); }
-            else if (len > 78 || !opp.IsActive || (opp.state == FState.SHIELD && level > 5) || (me.grounded && dy > 24)) return false;
+            else if (len > 78 || (me.grounded && IsOffstage(w, opp)) || !opp.IsActive || (opp.state == FState.SHIELD && level > 5) || (me.grounded && dy > 24)) return false;
             press = new F(dx / Math.Max(1, len), dy / Math.Max(1, len), Btn.Special);
             return true;
         }
@@ -1071,6 +1095,7 @@ namespace BrawlCircuit.Sim
             if (def.jackpot != null && n == "dspecial") return me.junk == 0; // (something in his hands already: use that)
             if (def.cairn != null && n == "nspecial") return me.crystal < def.cairn.bar.full * 0.7;
             if (def.maverick != null && n == "nspecial") return me.bombs > 0;
+            if (def.kurenai != null && n == "dspecial") return !me.ghostOn && me.moon > 0; // (with it out: Trade)
             if (def.kurenai != null && n == "nspecial") return me.moon >= def.kurenai.moon.full * (me.ghostOn ? 0.95 : 0.3); // (there has to be a crescent in the sword)
             return true;
         }

@@ -2121,6 +2121,7 @@ namespace BrawlCircuit.Sim
             if (w.MaverickSpecial(f, def, m)) return; // his swoop, his gust and Carpet Rollout (Maverick.cs)
             if (w.GrudgeSpecial(f, def, m)) return; // Grudge's jar, lunge, climbing and Dash Barrage (Grudge.cs)
             RunMoveEvents(w, f, def, m);
+            w.StopAtEdge(f, def); // (Kurenai's dashes)
             if (MoveOf(f) != m) return; // an event moved him on to his next move (Ralph letting go of his kart): it runs now
             // Jonesy's chug jug: every frame of the drink window heals him and empties the jug a little; empty, he stops
             if (m.drinkFrom >= 0 && def.jug != null && f.stateFrame >= m.drinkFrom && f.stateFrame <= m.drinkTo)

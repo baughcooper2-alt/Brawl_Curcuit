@@ -323,6 +323,8 @@ namespace BrawlCircuit.Sim
         public int ghostFace = 1, ghostFrame, ghostInst; // the way it looks; how far into its attack, and which one that is
         public string ghostMove;         // ...the attack (null: it follows her)
         public double ghostToX, ghostToY; // ...and where it does it
+        public int ghostStay;            // ...and how long it still stands there
+        public bool ghostSwapped;        // she has changed places with it since she last stood on something
         public List<int> ghostHit = new List<int>(); // who that attack has hit
         // Maverick (Engine/Maverick.cs)
         public int bombs, bombWait;      // in his rack; frames till the next one's in

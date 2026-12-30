@@ -3,10 +3,12 @@
 //
 //   * Phantom Step (side special): she's gone and a copy of her stands where she was; whoever she goes through is cut. Special again in
 //     the window: a second dash, the way the stick points (StepSpec.uses of them; one more while the spirit fire burns). In the air the dash is her last act.
+//     Along the ground neither dash takes her over an edge.
 //   * The charged sword (neutral special): held, power gathers in the blade, and it stays there when she lets go. A tap then swings it, and
 //     what's in it leaves as a crescent; a full one crosses the whole stage (MoonSpec).
 //   * Her ghost (down special): it's out for as long as there's power in the sword, which it uses up. Btn.GhostQuick and GhostStrong are its
-//     attacks: her own tilts, smashes and aerials, the way the stick points, while she does whatever she's doing (GhostSpec). It can't be hit.
+//     attacks: her own tilts, smashes and aerials, the way the stick points, while she does whatever she's doing (GhostSpec). It can't be hit. After a blow it
+//     stands where it struck a while. Down special tapped while it's out: she and it change places (once in the air). Held: it goes back.
 //   * Fox's Patience (down and attack): an ordinary counter (MoveDef.counter) whose answer starts behind whoever struck, if they're
 //     near enough to reach (FoxSpec.reach); a shot from further off is only dodged. "foxStep" move event.
 //   * Three Foxes (first Power): three of her, one after another from high, middle and low behind where she stood, while she fights on.
@@ -25,6 +27,7 @@ namespace BrawlCircuit.Sim
             var s = def.kurenai;
             if (s == null) return;
             if (f.state != FState.SPECIAL || (f.move != s.step.first && f.move != s.step.cut)) f.stepsUsed = 0;
+            if (f.grounded || f.ledgeId >= 0) f.ghostSwapped = false;
             TickGhost(f, def);
             if (f.spiritLeft > 0 && phase == "playing" && --f.spiritLeft == 0)
                 events.Add(new SimEvent { type = "kurSpiritOut", port = f.port, x = f.x, y = f.y + def.height * 0.5 });
@@ -65,11 +68,67 @@ namespace BrawlCircuit.Sim
         {
             var s = def.kurenai?.step;
             if (s != null && f.move == def.kurenai.moon.hold) return GatherMoon(f, def, def.kurenai.moon);
+            if (s != null && f.move == def.kurenai.ghost.call) return GhostAgain(f, def, def.kurenai.ghost);
             if (s == null || (f.move != s.first && f.move != s.cut)) return false;
             int from = f.move == s.cut ? s.again : s.from;
             if (f.stateFrame < from || f.stateFrame > s.to || f.stepsUsed >= s.uses + (f.spiritLeft > 0 ? 1 : 0) || !f.Consume(BI.Special)) return false;
             f.stepsUsed++;
             f.EnterState(FState.SPECIAL, Actions.Rel(f.move, s.cut), true);
+            return true;
+        }
+
+        // Along the ground, a dash of hers ends at the edge (once its events have run).
+        public void StopAtEdge(Fighter f, CharacterDef def)
+        {
+            var s = def.kurenai?.step;
+            if (s == null || (f.move != s.first && f.move != s.cut) || !f.grounded || f.groundId < 0 || f.groundId >= Stage.surfaces.Count) return;
+            var g = Stage.surfaces[f.groundId];
+            if (f.vx > 0) f.vx = Math.Min(f.vx, Math.Max(0, g.x2 - 2 - f.x));
+            else if (f.vx < 0) f.vx = Math.Max(f.vx, Math.Min(0, g.x1 + 2 - f.x));
+        }
+
+        // Down special with her ghost already out (subState 1), before its events run. True: nothing else this tick.
+        bool GhostAgain(Fighter f, CharacterDef def, GhostSpec s)
+        {
+            if (f.stateFrame == 1) f.subState = f.ghostOn ? 1 : 0;
+            if (f.subState != 1 || !f.ghostOn || f.stateFrame < s.tap || f.stateFrame > s.hold) return false;
+            if (!f.Held(Btn.Special)) { f.subState = 2; return TradePlaces(f, def, s); }
+            if (f.stateFrame == s.hold) { f.subState = 2; GhostGoes(f, def, 1); }
+            return false;
+        }
+
+        // She's where her ghost was, and it's where she was, still at whatever it was doing.
+        bool TradePlaces(Fighter f, CharacterDef def, GhostSpec s)
+        {
+            double nx = f.ghostX, ny = f.ghostY, ox = f.x, oy = f.y;
+            bool wall = f.ghostSwapped;
+            foreach (var b in Stage.solids) wall |= nx > b.x1 && nx < b.x2 && ny + 1 > b.y1 && ny + 1 < b.y2 - 3;
+            if (wall) { events.Add(new SimEvent { type = "kurNoGhost", port = f.port, x = f.x, y = f.y + def.height }); return false; }
+            int ground = -1;
+            for (int i = 0; i < Stage.surfaces.Count && ground < 0; i++)
+            {
+                var g = Stage.surfaces[i];
+                if (nx >= g.x1 && nx <= g.x2 && Math.Abs(g.YAt(nx) - ny) <= 3.2) { ground = i; ny = g.YAt(nx); }
+            }
+            if (ground < 0 && f.grounded) f.jumpsUsed = Math.Max(f.jumpsUsed, 1);
+            f.x = f.prevX = nx;
+            f.y = f.prevY = ny;
+            f.vx = f.vy = 0;
+            f.fastFalling = false;
+            f.grounded = ground >= 0;
+            f.groundId = ground;
+            f.ghostSwapped = ground < 0;
+            f.intangible = Math.Max(f.intangible, 7);
+            f.stateFrame = Math.Max(f.stateFrame, s.after);
+            Fighter near = null;
+            foreach (var o in fighters)
+                if (o.port != f.port && o.team != f.team && o.IsActive && o.state != FState.RESPAWN && (near == null || Math.Abs(o.x - nx) < Math.Abs(near.x - nx))) near = o;
+            if (near != null && near.x != nx) f.facing = near.x > nx ? 1 : -1;
+            f.ghostX = f.ghostPX = f.ghostToX = ox;
+            f.ghostY = f.ghostPY = f.ghostToY = oy;
+            f.ghostStay = s.stay;
+            f.moon = Math.Max(1, f.moon - s.cost);
+            events.Add(new SimEvent { type = "kurSwap", port = f.port, x = nx, y = ny, dx = ox - nx, dy = oy - ny, dir = f.facing });
             return true;
         }
 
@@ -112,13 +171,14 @@ namespace BrawlCircuit.Sim
             events.Add(new SimEvent { type = "kurMoon", port = f.port, x = x, y = y, dir = f.facing, r = k, level = whole ? 1 : 0 });
         }
 
-        // "ghost": out it comes, if there's power for it to live on. Out already, it's called back and the rest is kept.
+        // "ghost": out it comes, if there's power for it to live on.
         public void CallGhost(Fighter f, CharacterDef def)
         {
-            if (f.ghostOn) { GhostGoes(f, def, 1); return; }
+            if (f.ghostOn || f.subState != 0) return; // (out already: GhostAgain)
             if (f.moon <= 0) { events.Add(new SimEvent { type = "kurNoGhost", port = f.port, x = f.x, y = f.y + def.height }); return; }
             f.ghostOn = true;
             f.ghostMove = null;
+            f.ghostStay = 0;
             f.ghostHit.Clear();
             f.ghostX = f.ghostPX = f.x;
             f.ghostY = f.ghostPY = f.y;
@@ -166,7 +226,8 @@ namespace BrawlCircuit.Sim
                 }
             }
             double tx = f.x - s.back * f.facing, ty = f.y + s.up, k = 0.16;
-            if (m != null) { tx = f.ghostToX; ty = f.ghostToY; k = 0.5; } // (there before its blow lands, and it stays there)
+            if (m != null) { tx = f.ghostToX; ty = f.ghostToY; k = 0.5; f.ghostStay = Math.Max(f.ghostStay, s.stay); } // (there before its blow lands, and it stays there)
+            else if (f.ghostStay > 0) { f.ghostStay--; tx = f.ghostToX; ty = f.ghostToY; k = 0.5; }
             else f.ghostFace = f.facing;
             f.ghostX += (tx - f.ghostX) * k;
             f.ghostY += (ty - f.ghostY) * k;

@@ -27,4 +27,4 @@ Seven tails, floating behind her in a loose fan. The clips give them their shape
 5. `kit/verify.py`, `tools/anim/audit.py`, then the rule checks (`Tests/Editor/KurenaiKitChecks.cs`).
 
 In the game: `Sim/Engine/Kurenai.cs` holds the rules of her specials and supers; `EffectsView.Kurenai.cs`, `ProjectilesView.Kurenai.cs` and
-`FighterView.Kurenai.cs` draw them. Her room in CUSTOMIZE is `kurenai` in `tools/stages/menu/rooms.py`.
+`FighterView.Kurenai.cs` draw them, and `FighterView.Tails.cs` her tails lighting as the sword charges. Her room in CUSTOMIZE is `kurenai` in `tools/stages/menu/rooms.py`.

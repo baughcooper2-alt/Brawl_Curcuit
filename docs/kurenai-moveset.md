@@ -138,6 +138,18 @@ How that was read, and what was filled in:
   (flick the stick up). On a keyboard: N and M for player one, [ and ] for player two.
 - **Ultimate**: it ends on the falling strike; the turn away and the sheathing in step 7 are gone.
 
+### Added 2026-12-30 (the owner said yes to these three)
+- **Side special stops at the edge**: along the ground neither dash carries her off the stage. In the air it is as it was.
+- **Changing places with the ghost**: down special tapped while it's out. She is where it was, facing whoever is nearest, untouchable for a
+  moment, and it is where she was, carrying on with its blow. It costs a second of the sword's power and works once in the air until she lands or
+  takes the ledge. Held for a quarter of a second instead, down special calls the ghost back and keeps the rest of the power. After a blow the
+  ghost now stands where it struck for a little over a second before it comes back to her.
+- **The tails show the charge**: they catch fire one at a time, the low ones first. With the sword full, two spirit tails rise: nine. They go out
+  again as the ghost uses the power up.
+Numbers: `kurenai.ghost` in `tools/fighters/kurenai/moves.py`. Computer matches (level 8, about 240 a fighter): she won 46% before and 74%
+after, nearly all of it from no longer falling off the stage. Trying a weaker down smash (launch growth x0.8), ghost blows at 40% and dash cuts at
+50 to 60% together gave 58% over 240 matches. None of that is in the game.
+
 ## Filled in here
 - **Body**: medium light (84), fast on the ground, long reach with thin blades of space near her body: her sword hits hardest near its tip.
 - **Get-ups and ledge**: get-up attack (face up): spins up with the tails swept round her. Face down: draws along the floor, ahead then behind.

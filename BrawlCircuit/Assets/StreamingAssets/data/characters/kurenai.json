@@ -116,7 +116,13 @@
    "up": 2.0,
    "reach": 9,
    "share": 0.6,
-   "rest": 0.78
+   "rest": 0.78,
+   "call": "dspecial",
+   "tap": 4,
+   "hold": 14,
+   "after": 17,
+   "stay": 80,
+   "cost": 60
   }
  },
  "breaker": {

@@ -481,6 +481,7 @@ namespace BrawlCircuit.Audio
                     case "kurMoon": Play(File(e.level >= 1 ? "kurenai/moonWhole" : "kurenai/release"), e.level >= 1 ? 0.95f : 0.55f + 0.3f * (float)e.r, e.level >= 1 ? 1 : 1.18f - 0.22f * (float)e.r); break;
                     case "kurGhost": Play(File("kurenai/ghostOut"), 0.8f); break;
                     case "kurGhostOut": Play(File("kurenai/ghostIn"), 0.6f); break;
+                    case "kurSwap": Play(File("kurenai/ghostSwap"), 0.75f); break;
                     case "kurNoGhost": Play(File("kurenai/ghostNone"), 0.5f); break;
                     case "kurGhostCut": Play(File(e.id != null && e.id.EndsWith("smash") ? "kurenai/ghostBig" : "kurenai/ghostCut"), 0.55f, 0.95f + 0.1f * UnityEngine.Random.value); break;
                     case "kurSpiritOut": Play(File("kurenai/out"), 0.6f); break;

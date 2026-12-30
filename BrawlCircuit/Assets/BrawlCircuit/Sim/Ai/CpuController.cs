@@ -495,6 +495,7 @@ namespace BrawlCircuit.Sim
                 }
             }
 
+            if (def.kurenai != null && IsOffstage(w, me) && opp != null && Trade(w, me, opp, def, out var home)) return home; // (to where her ghost stands)
             if (IsOffstage(w, me) && !me.grounded && !StayOut(w, me, opp, def)) return Recover(w, me, def);
             if (opp == null) return new F();
             return Fight(w, me, opp, def); // (CpuBrain.cs)

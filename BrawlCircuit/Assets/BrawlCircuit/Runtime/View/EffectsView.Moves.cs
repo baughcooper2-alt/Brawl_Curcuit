@@ -139,7 +139,7 @@ namespace BrawlCircuit.View
         {
             if (!f.IsActive) return;
             bool darwin = DarwinPsyFx && f.charId == "darwin";
-            if (f.charging && (f.state == FState.ATTACK || f.state == FState.SPECIAL || f.state == FState.AIR_ATTACK))
+            if (f.charging && !(def.kurenai != null && f.move == def.kurenai.moon.hold) && (f.state == FState.ATTACK || f.state == FState.SPECIAL || f.state == FState.AIR_ATTACK)) // (Kurenai's sword charges in her tails: EffectsView.Kurenai.cs)
             {
                 var hand = darwin && !FighterView.DarwinNewMove(f.move) ? bonePos?.Invoke(f.port, "hand.r") : null;
                 if (hand.HasValue) KeepLoop("sphere:" + f.port, "psy-sphere-charge", hand.Value.x, hand.Value.y, h * 0.6f, Color.white, false, -3.75f);

@@ -5,6 +5,7 @@
 //   * the spirit fire: small red flames at the ends of her tails, a glow down the blade, the second cut a moment after the first
 // Presentation only.
 // =============================================================================
+using System.Collections.Generic;
 using BrawlCircuit.Sim;
 using UnityEngine;
 
@@ -264,6 +265,23 @@ namespace BrawlCircuit.View
                     shakeRequest = Mathf.Max(shakeRequest, whole ? 5 : 0.8f + 1.4f * k);
                     return true;
                 }
+                case "kurSwap": // each of them goes in a line of light to where the other was; (dx, dy): from here back to where she was
+                {
+                    float ox = x + (float)e.dx, oy = y + (float)e.dy, mid = h * 0.45f, len = Mathf.Sqrt((float)(e.dx * e.dx + e.dy * e.dy));
+                    FighterView.Fox(e.port)?.LeaveCopy(2, 12, 0.6f, 0.6f, KrRed);
+                    FighterView.Fox(e.port)?.GhostJump(ox, oy);
+                    float deg = Mathf.Atan2(-(float)e.dy, -(float)e.dx) * Mathf.Rad2Deg;
+                    LightStreak(ox, oy + mid + 1.6f, deg, len, 1.7f, 7, 13, KrRed, -2.9f);
+                    LightStreak(x, y + mid - 1.6f, deg + 180, len, 0.9f, 7, 13, KrPale, -3.0f);
+                    KrRing(ox, oy + mid, h * 1.1f, 10);
+                    Later(2, () =>
+                    {
+                        KrPuff(x, y + mid, h, 10);
+                        KrArc(x, y + mid, way > 0 ? 20 : 160, 70, h * 0.45f, h * 0.7f, 12, 2, 0, way * -70);
+                        foreach (var b in new[] { "ball.l", "ball.r" }) if (bonePos?.Invoke(e.port, b) is Vector3 eye) EyeGlint(eye.x, eye.y, KrRed, 5);
+                    });
+                    return true;
+                }
                 case "kurNoGhost": Smoke(x, y - 4, 3); return true; // (nothing in the sword for it to live on)
                 case "kurGhost": KrPuff(x - (float)e.dir * 8, y + h * 0.45f, h, 9); SoulMotes(x - (float)e.dir * 8, y + h * 0.4f, 12, 16, KrRed, true, 20); return true;
                 case "kurGhostOut": KrPuff(x, y + h * 0.45f, h * 0.8f, e.level >= 1 ? 6 : 12); return true;
@@ -318,12 +336,26 @@ namespace BrawlCircuit.View
             Petals(x, y, 6, Vector2.up, Mathf.PI, 1.6f, 1.9f, 36);
         }
 
+        // One of her tails catches fire (FighterView.Tails.cs), its tip first seen.
+        void TailCatches(int port, int tail)
+        {
+            if (!(bonePos?.Invoke(port, FighterView.ChargeTails[tail] + ".05") is Vector3 tip)) return;
+            KrFlame(tip.x, tip.y, 90, 8, 13, 0, 2.4f, -2.2f);
+            Twinkle(tip.x, tip.y, 6, KrPale, 9);
+        }
+        readonly Dictionary<int, int> tailsLit = new Dictionary<int, int>();
+
         // What goes on as long as it goes on.
         void KurenaiLoops(SimWorld w)
         {
             foreach (var f in w.fighters)
             {
                 if (GameData.Character(f)?.kurenai == null || !f.IsActive || f.state == FState.RESPAWN || f.hitlag > 0) continue;
+                int lit = Mathf.FloorToInt(7f * f.moon / GameData.Character(f).kurenai.moon.full);
+                tailsLit.TryGetValue(f.port, out int was);
+                if (f.charging && lit > was) TailCatches(f.port, Mathf.Clamp(lit - 1, 0, 6));
+                tailsLit[f.port] = lit;
+                if (lit >= 7 && w.frame % 5 == 0 && bonePos?.Invoke(f.port, FighterView.ChargeTails[w.frame / 5 % 7] + ".05") is Vector3 lick) KrFlame(lick.x, lick.y, 90 + Random.Range(-20f, 20f), Random.Range(3.4f, 4.8f), 11, 0, 1.6f); // (full: all of them burn)
                 if (f.charging && f.move == "nspecial" && w.frame % 3 == 0)
                 {
                     float k = Mathf.Clamp01(f.moon / (float)GameData.Character(f).kurenai.moon.full);

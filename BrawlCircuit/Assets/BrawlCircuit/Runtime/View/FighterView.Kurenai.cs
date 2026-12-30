@@ -108,6 +108,9 @@ namespace BrawlCircuit.View
         readonly List<(Transform t, Vector3 p, Quaternion r, Vector3 sc)> ghostKeep = new List<(Transform, Vector3, Quaternion, Vector3)>();
         static readonly Color GhostTint = new Color(1f, 0.50f, 0.55f);
 
+        // They've changed places: it's where she was at once, not on its way there.
+        public void GhostJump(float x, float y) { moonGhostAt = new Vector2(x, y); if (ghostAge > 0) ghostAge = Mathf.Max(ghostAge, 9); }
+
         void DrawGhost(Fighter f, float dtFrames)
         {
             if (f.ghostOn)
@@ -292,6 +295,7 @@ namespace BrawlCircuit.View
             foxTrail = quick ? foxTrail + dtFrames : 0;
             if (foxTrail >= 4) { foxTrail = 0; LeaveCopy(0, 11, 0.42f, 0.75f, FoxRed); }
             DrawGhost(f, dtFrames);
+            TailFire(f, dtFrames); // (FighterView.Tails.cs)
             MoonSign(f, dtFrames);
             for (int i = foxCopies.Count - 1; i >= 0; i--)
             {
@@ -317,6 +321,7 @@ namespace BrawlCircuit.View
 
         void DestroyFoxes()
         {
+            DestroyTails();
             foreach (var c in foxCopies) foxSpare.Push(c.pose.mesh);
             if (ghostPose != null) { foxSpare.Push(ghostPose.mesh); ghostPose = null; }
             if (moonSign != null) { foreach (var r in moonSign.GetComponentsInChildren<MeshRenderer>(true)) Object.Destroy(r.sharedMaterial); Object.Destroy(moonSign); }

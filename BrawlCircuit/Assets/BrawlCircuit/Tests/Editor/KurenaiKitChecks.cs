@@ -167,15 +167,75 @@ namespace BrawlCircuit.Tests
             var by = new HashSet<bool>();
             Drive(w, 60, k => I(0.6, 0, k == 1 ? Btn.Attack | Btn.GhostStrong : 0), () => { foreach (var e in w.events) if (e.type == "hit" && e.port == 1) by.Add(e.projectile); });
             if (by.Count != 2) return "she and the ghost can't strike together";
-            // it's hers to call back, and firing the sword ends it
+            // held, down special calls it back; and firing the sword ends it
             w = World(100);
             a = w.fighters[0];
             a.moon = 500; a.ghostOn = true;
-            Drive(w, 60, k => I(0, k < 3 ? -1 : 0, k == 1 ? Btn.Special : 0));
+            Drive(w, 60, k => I(0, k < 3 ? -1 : 0, k > 0 && k < 24 ? Btn.Special : 0));
             if (a.ghostOn || a.moon < 400) return "called back, it takes the power with it: " + a.moon;
             a.ghostOn = true;
             Drive(w, 60, k => I(0, 0, k == 1 ? Btn.Special : 0));
             return a.ghostOn || a.moon > 0 ? "the ghost outlives the crescent" : null;
+        }
+
+        // Down special tapped with it out: they change places.
+        public static string Trade()
+        {
+            int cost = GameData.Character("kurenai").kurenai.ghost.cost;
+            SimWorld Out(double gap, double ghost, double up = 0, double ghostUp = 0)
+            {
+                var q = World(gap);
+                var f = q.fighters[0];
+                if (up > 0) Lift(f, up);
+                f.moon = 600; f.ghostOn = true; f.ghostX = f.ghostPX = f.ghostToX = ghost; f.ghostY = f.ghostPY = f.ghostToY = ghostUp; f.ghostStay = 60;
+                return q;
+            }
+            InputFrame Tap(int k) => I(0, k < 3 ? -1 : 0, k == 1 || k == 2 ? Btn.Special : 0);
+            var w = Out(20, 45);
+            var a = w.fighters[0];
+            int swaps = 0, free = -1, t = 0;
+            double off = 9;
+            Drive(w, 40, Tap, () => { t++; foreach (var e in w.events) if (e.type == "kurSwap") { swaps++; off = Math.Abs(a.x - 45) + Math.Abs(a.ghostX) + (a.grounded ? 0 : 50) + (a.facing == -1 ? 0 : 50); } if (swaps > 0 && free < 0 && a.state == FState.IDLE) free = t; });
+            if (swaps != 1 || off > 1.5) return $"{swaps} swaps, {off:0.0} out of place";
+            if (!a.ghostOn || a.moon > 600 - cost || a.moon < 600 - cost - 45) return "it's left with " + a.moon;
+            if (free < 0 || free > 22) return "she's free after " + free;
+            // it goes on with its blow from where she was
+            w = Out(12, 60);
+            a = w.fighters[0];
+            double at = 0;
+            string blow = null;
+            Drive(w, 60, k => { var i = Tap(k); if (k == 1) i.buttons |= Btn.GhostQuick; return i; }, () => { foreach (var e in w.events) if (e.type == "kurSwap") { at = a.ghostX; blow = a.ghostMove; } });
+            if (blow == null || Math.Abs(at) > 1.5) return $"its blow doesn't carry on from her place ({blow}, {at:0.0})";
+            // off the stage and back to where it stands; and only once in the air
+            w = Out(-60, 0);
+            a = w.fighters[0];
+            var (_, x2, top) = Floor(w);
+            a.x = a.prevX = x2 + 30; a.y = a.prevY = top - 10; a.vx = a.vy = 0; a.grounded = false; a.groundId = -1; a.EnterState(FState.AIR);
+            a.ghostX = a.ghostToX = a.ghostPX = x2 - 20; a.ghostY = a.ghostToY = a.ghostPY = top;
+            Drive(w, 30, Tap);
+            if (!a.grounded || a.x > x2) return "from off the stage it doesn't bring her home";
+            w = Out(-60, 40, 90, 90);
+            a = w.fighters[0];
+            swaps = 0;
+            Drive(w, 60, k => I(0, k % 26 < 3 ? -1 : 0, k % 26 == 1 ? Btn.Special : 0), () => { foreach (var e in w.events) if (e.type == "kurSwap") swaps++; });
+            return swaps != 1 ? $"in the air they change places {swaps} times" : null;
+        }
+
+        // From any distance to it, neither dash carries her over the edge along the ground.
+        public static string Edge()
+        {
+            foreach (int side in new[] { 1, -1 })
+                for (double from = 0; from < 90; from += 1.7)
+                {
+                    var w = World(0);
+                    var (x1, x2, _) = Floor(w);
+                    var a = w.fighters[0];
+                    a.x = a.prevX = side > 0 ? x2 - 1 - from : x1 + 1 + from;
+                    a.facing = side;
+                    Drive(w, 90, k => I(k < 2 || (k > 14 && k < 19) ? 0.9 * side : 0, 0, k == 0 || k == 16 ? Btn.Special : 0));
+                    if (a.stocks < 3 || a.move != null && a.state == FState.FALL_SPECIAL || a.x > x2 + 1 || a.x < x1 - 1) return $"{from:0.0} from the edge her dashes take her off it";
+                }
+            return null;
         }
 
         // Down and attack catches a blow (dtilt), pressed as a player would.
@@ -440,6 +500,8 @@ namespace BrawlCircuit.Tests
             yield return ("kurenai: every move on the list, and it lands", EveryMove);
             yield return ("kurenai: the charged sword and its crescents", Charge);
             yield return ("kurenai: her ghost", Ghost);
+            yield return ("kurenai: she and her ghost change places", Trade);
+            yield return ("kurenai: her dashes stop at the edge", Edge);
             yield return ("kurenai: down and attack is a parry", Parry);
             yield return ("kurenai: Phantom Step", PhantomStep);
             yield return ("kurenai: Fox's Patience", Fox);

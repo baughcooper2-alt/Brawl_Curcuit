@@ -93,3 +93,8 @@ fly off the match, where all nine cuts land in slow motion. What the first take 
 - `CallGhost` (down): a breath in, everything small; then a hand opens behind her and somebody steps out of it. She doesn't turn to look.
 - `NineMoonsEnd`: the match comes back on the falling strike itself. She lands on one knee with the blade through them and stays there.
 Fixed after the first look: the tails hid her in the ghost's call, and in the kneel her leg came through the coat and her tails covered her face.
+
+2026-12-30, the tails as the charge (`FighterView.Tails.cs`, `FoxTail.shader`), and changing places with the ghost. No new clips.
+Fixed after looking: the fire washed the tails out to pink on white fur, so it is deep red with only the edges hot; the gold charging glow every
+fighter has hid the tails, so her sword's charge no longer has it; the two spirit tails hid in the fan, so each is aimed (33 and 6 degrees back from
+upright) and keeps the sway of the tail it is copied from.

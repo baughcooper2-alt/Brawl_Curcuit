@@ -34,6 +34,8 @@
 //            every stage (SceneLight.cs)
 //   dim      [[t, light, rim]...]: how much of that light, and of its rim, there is, from one to the next (Finn's: all of it going out but
 //            the spots on him; the background goes with it)
+//   glow     {color, reach (heights), power}: the attacker's own light on what is near them, as bright as the path's "lamp" says, in the dark
+//   wash     true: water over the whole screen into it and out of it, in place of the cuts (GameUI.Wash.cs)
 //   white    [[t, seconds]...]: the screen washed out white, clearing over that long (a flashbang through a lens)
 // The clock is the sim's (breakerFrame), so the cutscene holds with the pause and plays the same every time. Everything it made
 // goes when it's over (Destroy).
@@ -72,6 +74,9 @@ namespace BrawlCircuit.View
         public string bodyCam;
         public bool cinema;
         public object light;
+        public bool wash;
+        public Color glow;
+        public float glowReach, glowPower;
         public List<VicKey> dim = new List<VicKey>();
         public List<(float t, float dur)> white = new List<(float, float)>();
         public float static0 = -1, static1 = -1;
@@ -128,6 +133,8 @@ namespace BrawlCircuit.View
                 d.bodyCam = Json.Str(o, "bodyCam");
                 d.cinema = Json.Bool(o, "cinema");
                 d.light = Json.Obj(o, "light");
+                d.wash = Json.Bool(o, "wash");
+                if (Json.Obj(o, "glow") is object gw) { d.glow = VictoryData.Col(Json.Str(gw, "color"), Color.white); d.glowReach = (float)Json.Num(gw, "reach", 3); d.glowPower = (float)Json.Num(gw, "power", 1); }
                 foreach (var dm in Json.Arr(o, "dim") ?? new List<object>())
                     if (dm is List<object> dl) { var dk = new VicKey { t = N(dl, 0, 0), ease = "smooth" }; dk.v["k"] = N(dl, 1, 1); dk.v["r"] = N(dl, 2, 1); d.dim.Add(dk); }
                 foreach (var wh in Json.Arr(o, "white") ?? new List<object>())
@@ -399,9 +406,17 @@ namespace BrawlCircuit.View
             {
                 light.lit = VictoryData.Eval(def.dim, "k", s, 1);
                 light.edge = VictoryData.Eval(def.dim, "r", s, 1);
-                var bg = def.bg * Mathf.Lerp(0.12f, 1, light.lit);
+                var bg = def.bg * light.lit;
                 bg.a = 1;
                 cam.backgroundColor = bg;
+                float lamp = Mathf.Max(0, VictoryData.Eval(def.seq.path, "lamp", s, 0, 0));
+                if (def.glowReach > 0 && lamp > 0)
+                {
+                    var at = aView.root.transform.TransformPoint(new Vector3(0, H * 0.4f, 0));
+                    light.glowAt = new Vector4(at.x, at.y, at.z, def.glowReach * H);
+                    light.glow = def.glow * (def.glowPower * lamp);
+                }
+                else light.glowAt = Vector4.zero;
             }
             foreach (var (sp, t) in set)
             {

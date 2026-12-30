@@ -1647,6 +1647,8 @@ namespace BrawlCircuit.Sim
                 }
             }
 
+            foreach (var a in fighters) // Finn's tide takes whoever it reaches (Finn.cs)
+                if (a.tide > 0 && w.TideCatch(a) is Fighter met) grabs.Add(new HitSrc { attacker = a, victim = met, key = met.port });
             // Grabs (a fighter hit this tick can neither grab nor be grabbed).
             foreach (var g in grabs)
             {

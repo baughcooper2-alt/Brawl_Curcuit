@@ -7,6 +7,8 @@
 //     likes; the next neutral special spits it back, harder than it came. With nothing swallowed, letting go is a weak squirt.
 //   * The wave (side special): it lifts him and carries him off. Jump, special, a wall or the end of the ride, and he hops off it while
 //     it goes on by itself.
+//   * The tide (his ultimate): he yells, and a wave as high as a platform comes in from behind him, picks him up and crosses the stage.
+//     Whoever it meets goes under with him (the cutscene). If it meets nobody it runs off the end of the stage, and he hops off before.
 //   * The whirlpool (his second Power): it drags in everyone near it, and leaves a big puddle.
 // =============================================================================
 using System;
@@ -21,6 +23,7 @@ namespace BrawlCircuit.Sim
         {
             var s = def.finn;
             if (s == null) return;
+            if (f.tide > 0) TickTide(f);
             if (InPool(f))
             {
                 if (f.swift == 0) events.Add(new SimEvent { type = "finWet", port = f.port, x = f.x, y = f.y, dir = f.facing });
@@ -105,6 +108,15 @@ namespace BrawlCircuit.Sim
             }
             if (f.move == s.wave.move) return WaveRide(f, def, s.wave);
             if (f.move == s.whirl.move) Whirlpool(f, s.whirl);
+            if (f.move == TideCall && f.stateFrame == TideAt) CallTide(f);
+            if (f.move == TideCall && f.tide > 0 && (f.tideX - f.x) * f.tideDir > -3)
+            {
+                f.EnterState(FState.SPECIAL, TideRide, true);
+                f.grounded = false;
+                f.groundId = -1;
+                return true;
+            }
+            if (f.move == TideRide) return RideTide(f, s);
             return false;
         }
 
@@ -190,6 +202,102 @@ namespace BrawlCircuit.Sim
             if (f.state != FState.SPECIAL || f.move != s.move || res.wall != -f.facing) return;
             events.Add(new SimEvent { type = "finBreak", port = f.port, x = f.x + f.facing * 6, y = f.y + 5, dir = f.facing });
             WaveAlone(f, def, s, true);
+        }
+
+        // --- The tide ---------------------------------------------------------------------------------------------------------------
+        const string TideCall = "breaker", TideRide = "breakerRide", TideTook = "breakerThrow";
+        const int TideAt = 20;                       // the frame of his yell it starts on
+        const double TideSpeed = 2.6, TideFrom = 36; // how fast; how far behind him it starts
+        public const int TideGone = 66;              // ticks to go down in
+
+        void CallTide(Fighter f)
+        {
+            f.tide = 1;
+            f.tideOut = 0;
+            f.tideWith = 0;
+            f.tideDir = f.facing;
+            f.tideX = f.x - f.facing * TideFrom;
+            double wide = 0;
+            f.tideY = f.y - 9;
+            f.tideEdge = f.x + f.facing * 80; // (over nothing: this far)
+            foreach (var g in Stage.surfaces) // the widest floor under him: the stage's own, not the platform he may be on
+            {
+                if (f.x < g.x1 || f.x > g.x2 || g.x2 - g.x1 <= wide) continue;
+                double y = g.YAt(f.x);
+                if (y > f.y + 1 || y < f.y - 70) continue;
+                wide = g.x2 - g.x1;
+                f.tideY = y;
+                f.tideEdge = f.facing > 0 ? g.x2 : g.x1;
+            }
+            events.Add(new SimEvent { type = "finTide", port = f.port, x = f.tideX, y = f.tideY, dir = f.facing });
+        }
+
+        static bool TideLive(Fighter f) => f.tide > 0 && f.tideOut == 0 && f.state == FState.SPECIAL && (f.move == TideCall || f.move == TideRide);
+
+        void TickTide(Fighter f)
+        {
+            f.tide++;
+            bool his = TideLive(f) || (f.state == FState.THROW && f.move == TideTook);
+            f.tideX += f.tideDir * TideSpeed * (f.tideOut > 0 ? 1 - 0.75 * f.tideOut / TideGone : 1);
+            if (f.tideOut == 0 && (!his && f.tideOut == 0 && f.move != Finn(f)?.wave.outMove || (f.tideX - f.tideEdge) * f.tideDir > 0)) f.tideOut = 1;
+            else if (f.tideOut > 0 && ++f.tideOut > TideGone) { f.tide = 0; return; }
+            if (his) foreach (var v in fighters) if (InTide(f, v)) f.tideWith |= 1 << v.port;
+        }
+
+        static FinnSpec Finn(Fighter f) => GameData.Character(f).finn;
+
+        bool InTide(Fighter f, Fighter v) =>
+            v.team != f.team && v.player != f.player && v.IsActive && !Combat.IsIntangible(v)
+            && (v.x - f.tideX) * f.tideDir is > -17 and < 11 && v.y - f.tideY is > -9 and < 36;
+
+        // Whoever it has reached this tick, nearest its front first, for Combat to settle with the other grabs.
+        public Fighter TideCatch(Fighter f)
+        {
+            if (!TideLive(f)) return null;
+            Fighter best = null;
+            foreach (var v in fighters) if (InTide(f, v) && (best == null || (v.x - best.x) * f.tideDir > 0)) best = v;
+            return best;
+        }
+
+        // On it, up near its top, as far as the end of the floor; there he hops off, and it goes over without him.
+        bool RideTide(Fighter f, FinnSpec s)
+        {
+            f.driftMult = 0;
+            f.noFriction = true;
+            if (f.stateFrame >= 40) f.stateFrame = 1;
+            if (f.tide == 0 || f.tideOut > 0 || (f.tideEdge - f.x) * f.tideDir < 11)
+            {
+                f.EnterState(FState.SPECIAL, s.wave.outMove, true);
+                f.vx = 0;
+                f.vy = s.wave.jump * 0.7;
+                events.Add(new SimEvent { type = "finHop", port = f.port, x = f.x, y = f.y, dir = f.facing });
+                return true;
+            }
+            f.grounded = false;
+            f.groundId = -1;
+            f.vx = SimMath.Approach(f.vx, f.tideDir * TideSpeed, 0.5);
+            f.vy = Math.Max(-1.6, Math.Min(1.8, (f.tideY + 13 - f.y) * 0.22));
+            return false;
+        }
+
+        // The cutscene begins: the wave is over them all. Back from it he is on the floor it ran over.
+        void TideOver(Fighter f)
+        {
+            if (f.tide == 0) return;
+            f.tide = 0;
+            f.x = f.tideDir > 0 ? Math.Min(f.x, f.tideEdge - 11) : Math.Max(f.x, f.tideEdge + 11);
+            f.y = f.prevY = f.tideY;
+            f.prevX = f.x;
+            f.vx = f.vy = 0;
+        }
+
+        // The geyser: everyone else it took goes up with the one he holds.
+        public void TideThrow(Fighter f, int held)
+        {
+            foreach (var v in fighters)
+                if ((f.tideWith & (1 << v.port)) != 0 && v.port != held && v.IsActive && v.grabPartner < 0)
+                    pendingThrows.Add(new PendingThrow { attacker = f.port, victim = v.port, move = f.move, assisted = false });
+            f.tideWith = 0;
         }
 
         // --- The whirlpool ----------------------------------------------------------------------------------------------------------

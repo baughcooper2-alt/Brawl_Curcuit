@@ -170,6 +170,12 @@ namespace BrawlCircuit.View
             }
             else if (m != null && f.move.StartsWith("super")) want = 0.9f;
             else if (m != null && (f.charging || f.move == "nspecial" || f.move == "uspecial")) want = 0.6f;
+            if (m != null && (f.move == "breaker" || f.move == "breakerRide")) // calling the sea: all of him alight, blue
+            {
+                float k = f.move == "breaker" ? Mathf.Clamp01(f.stateFrame / 12f) : 1;
+                want = 1.3f * k + 0.25f * Mathf.Sin(time * 14) * k;
+                c = Color.Lerp(Color.white, new Color(0.10f, 0.55f, 1), k);
+            }
             if (f.belly != 0) want = Mathf.Max(want, 0.35f + 0.2f * Mathf.Sin(time * 8));
             if (f.state == FState.HITSTUN || f.state == FState.DOWN_WAIT) want = -0.35f; // (knocked out of him)
             gillGlow = Mathf.MoveTowards(gillGlow, want, dtFrames * 0.08f);

@@ -135,9 +135,11 @@ M['super2'] = mv('special', 150, [hb(i, 20 + 9 * i, 22 + 9 * i, 0, 7.0, 13.0 + 0
                  [*STILL, sfx(4, 'giggle'), fx(14, 'finWhirl', 0, 0.4, 1.0), sfx(14, 'whirl'), ev(100, 'gravity', v=1), ev(100, 'vel', x=0, y=3.1), sfx(100, 'jump'), ev(116, 'proj', id='whirlBlast', x=0, y=0), sfx(116, 'erupt'), ev(116, 'velMul', y=0.4)],
                  airDrift=0.3, landingLag=14, intangible=[1, 118], landKeep=True, animAt=14)
 # Deep Sea Rampage: a tidal wave takes them out to sea with him (the cutscene: data/breakers.json, finn_sea) and the geyser throws them back
-M['breaker'] = mv('special', 70, [hb(0, 16, 26, 10.0, 10.0, 10.0, hitlag=1, **G), hb(1, 20, 32, 24.0, 12.0, 12.0, hitlag=1, **G), hb(2, 26, 38, 40.0, 12.0, 12.0, hitlag=1, **G), hb(3, 32, 44, 55.0, 11.0, 11.0, hitlag=1, **G)],
-                  [ev(1, 'vel', x=0, y=0), ev(1, 'gravity', v=0.3), sfx(2, 'fill'), ev(14, 'vel', x=1.2), fx(15, 'finSurge', 8, 0.4, 1.0), sfx(15, 'tide'), ev(32, 'velMul', x=0.3), ev(32, 'gravity', v=1)],
-                  airDrift=0.2, slide=True, traction=0.3, intangible=[1, 15], commandGrab=dict(scare='breakerThrow', pct=0, air=True), landKeep=True)
+# (the wave itself, how it runs and whom it takes: Sim/Engine/Finn.cs, "The tide")
+M['breaker'] = mv('special', 60, [],
+                  [ev(1, 'vel', x=0, y=0), ev(1, 'gravity', v=0.3), sfx(2, 'fill'), sfx(11, 'howl'), fx(12, 'finCall', 4, 14, 1.0), sfx(20, 'tide')],
+                  airDrift=0, traction=0.3, intangible=[1, 20], commandGrab=dict(scare='breakerThrow', pct=0, air=True), landKeep=True)
+M['breakerRide'] = mv('special', 40, [], [], airDrift=0, landKeep=True, landingLag=0, animAt=2, anim='waveRide', commandGrab=dict(scare='breakerThrow', pct=0, air=True))
 M['breakerThrow'] = throw(96, 32, 16, 80, 84, 90, [(1, 12.0, 8.0), (10, 8.0, 9.0), (20, 4.0, 6.0), (28, 0, 2.0), (32, 3.0, 18.0)], [ev(3, 'slowmo'), sfx(6, 'tide'), ev(26, 'cutscene'), fx(31, 'finGeyser', 0, 0.4, 3.0), sfx(32, 'geyser'), sfx(32, 'erupt'), fx(58, 'finSplash', 0, 0.4, 1.6), sfx(58, 'slam'), sfx(66, 'giggle')],
                           extra=dict(killAt=60), hidden=[20, 32], animAt=14)
 
@@ -188,7 +190,7 @@ FINN = dict(
         wave=dict(ready=14, move='waveRide', out='waveOut', shot='wave', frames=74, min=8, air=10, speed=2.35, accel=0.10, jump=2.30, puddle=9),
         # the whirlpool draws everyone near toward it
         whirl=dict(move='super2', to=112, reach=62, high=34, pull=0.92, lift=0.05, puddle=26, life=600, at=116, **{'from': 16})),
-    breaker=dict(name='DEEP SEA RAMPAGE', pose={'move': 'tauntSide', 'from': 46, 'to': 74}, move='breaker', reach=70, scene='finn_sea', sceneFrames=564, sceneHits=[dict(f=f, dmg=d) for f, d in ((257, 2), (294, 1), (309, 1), (324, 2), (353, 3), (399, 3), (463, 5), (507, 3))]),
+    breaker=dict(name='DEEP SEA RAMPAGE', pose={'move': 'tauntSide', 'from': 46, 'to': 74}, move='breaker', reach=125, scene='finn_sea', sceneFrames=672, sceneHits=[dict(f=f, dmg=d) for f, d in ((270, 3), (333, 3), (396, 3), (459, 4), (561, 4), (609, 3))]),
     supers=dict(super1='super1', super2='super2', names=['BUBBLE BLITZ', 'WHIRLPOOL', 'THE BIG DEEP']),
     projectiles=P, moves=M)
 

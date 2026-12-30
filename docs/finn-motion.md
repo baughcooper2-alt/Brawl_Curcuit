@@ -99,3 +99,5 @@ Ledge climbs (2026-12-28): he floated high above the stage in the climb, the rol
 ## Deep Sea Rampage (2026-12-30)
 
 `Finn_BigDeepThrow`: once he is down on his belly the tail goes from side to side, six swings, while he laughs (`tools/anim/repose/finn.py`).
+
+Owner, 2026-12-30: the ultimate felt like quick cuts; he should yell up and glow as it starts. `Finn_BigDeep` is now the howl of his win, quicker (head back by frame 13), and he rides the wave in `Finn_WaveRide`.

@@ -304,6 +304,8 @@ namespace BrawlCircuit.Sim
         public int swift;                // frames of puddle speed left...
         public double swiftBy = 1, swiftAccel = 1; // ...how much faster, and how much sooner
         public bool surfing;             // on his wave
+        public int tide, tideOut, tideDir, tideWith; // the wave of his ultimate: ticks it has run (0: none), ticks since it began to go down, its way, who it has met (a bit each)
+        public double tideX, tideY, tideEdge; // ...where it is, the floor it runs over, and where that floor ends
         // Cairn (Engine/Cairn.cs)
         public double crystal;           // his bar (CrystalBar.full: full)
         public int crystalWait;          // ...frames before it grows again after a blow

@@ -199,6 +199,7 @@ Shader "BrawlCircuit/Toon"
             // rimOut a rim on the edges turned toward them
             float4 _BC_SpotPos[6], _BC_SpotDir[6], _BC_SpotCol[6];
             float _BC_SpotN, _BC_Dark;
+            float4 _BC_GlowAt, _BC_GlowCol; // a light carried through the dark: where, how far it reaches; its colour
             float3 StageSpots(float3 wp, float3 n, float3 v, float toon, float wrap, out float3 rimOut)
             {
                 float3 d = 0;
@@ -390,7 +391,13 @@ Shader "BrawlCircuit/Toon"
                 float face = saturate(dot(n, _BC_StageRimDir.xyz) * 0.7 + 0.3) * _RimKeep;
                 // (a painted fighter's: a thin line, half as strong, mixed with the paint under it)
                 float3 rimCol = lerp(float3(1, 1, 1), 0.3 + 0.7 * c, _KeepColour) * lerp(1, 0.75, _KeepColour);
-                lit *= 1 - _BC_Dark; // (a cutscene with the lights out: SceneLight.cs; rims, lamps and glowing parts are left)
+                if (_BC_GlowAt.w > 0)
+                {
+                    float3 gd = _BC_GlowAt.xyz - i.wp;
+                    float gl = length(gd), ga = saturate(1 - gl / _BC_GlowAt.w);
+                    lit = lit * (1 - _BC_Dark) + c * _BC_GlowCol.rgb * _BC_Dark * ga * sqrt(ga) * saturate(dot(n, gd / max(gl, 0.001)) * 0.6 + 0.4) * (_LampAmt > 0 ? 0.10 : 1); // (whoever carries it stays dark but for it)
+                }
+                else lit *= 1 - _BC_Dark; // (a cutscene with the lights out: SceneLight.cs; rims, lamps and glowing parts are left)
                 float3 before = lit;
                 lit += _BC_StageRim.rgb * _BC_StageRim.a * pow(fres, 2.0 + 2.0 * _KeepColour) * face * (1 + 0.8 * _BC_Fill) * atten * 0.5
                      + _BC_StageRim.rgb * _BC_StageRim.a * pow(fres, 3.0 + 1.5 * _KeepColour) * face * 0.35;

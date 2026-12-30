@@ -134,3 +134,17 @@ across a sunset with Finn beside her. The scene is made by `tools/fighters/finn/
 
 9.4 seconds, 20 damage in the scene, as before. The match engine catches one opponent, not several. The scene is made by
 `tools/fighters/finn/deep.py`, the animals by `tools/fighters/finn/props.py`. The section above this one describes a version no longer in the game.
+
+## Deep Sea Rampage, second version (2026-12-30, at the owner's word; this replaces the first where they differ)
+
+- **Start:** he throws his head back and yells at the sky, all of him glowing blue. A wave as high as a platform rises about 36 units behind
+  him, picks him up and crosses the whole stage at 2.6 units a tick (`Sim/Engine/Finn.cs`, "The tide").
+- **It takes everyone it meets**, not only the first: each takes the same damage and goes up with the geyser. The cutscene shows one of them.
+- **If it meets nobody**, he hops off before the edge, and the wave runs over the end of the stage, sinks and thins away in 66 ticks.
+- **No cuts:** water rises over the screen into the cutscene and runs off it afterwards (`GameUI.Wash.cs`, the scene's `wash`). The camera is one
+  unbroken line from the wave to the geyser. The scene is 11.2 s.
+- **Pitch black:** nothing of the place shows. The only light is his own (`glow` in the scene, `_BC_GlowAt` in Toon.shader), so the opponent and the
+  animals are seen only when he is near them.
+- **The animals, one at a time, no biting:** jellyfish bump, swordfish ram, octopus slap, hammerhead ram. Each comes in with the turning water, hits and
+  is carried off before the next; the whirlpool grows with every hit. The anglerfish is gone.
+- Damage of the scene is still 20 in all, and the geyser's launch is the same.

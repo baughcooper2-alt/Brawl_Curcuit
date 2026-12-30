@@ -222,9 +222,41 @@ namespace BrawlCircuit.Tests
             return a.state == FState.SPECIAL ? first + " never ends" : null;
         }
 
+        // His ultimate's wave: over nobody it runs off the end, he stays on the stage and it is gone; and it takes everyone it meets.
+        static string Tide()
+        {
+            var w = World(50, "kaiser", true);
+            var a = w.fighters[0];
+            a.EnterState(FState.SPECIAL, "breaker");
+            int seen = 0;
+            for (int i = 0; i < 260; i++)
+            {
+                var v = w.fighters[1];
+                v.y = v.prevY = 95; v.vy = 0; v.grounded = false; // (well over it)
+                Run(w, 1);
+                if (a.tide > 0) seen++;
+                if (w.breakerBy >= 0) return "the tide takes someone far above it";
+                if (a.state == FState.KO || a.state == FState.RESPAWN) return "the tide takes him off the stage";
+            }
+            if (seen < 60) return "the tide runs only " + seen;
+            if (a.tide > 0) return "the tide never goes";
+            if (!a.grounded || a.state == FState.SPECIAL) return "he is not back on the stage after the tide: " + a.state;
+            var cfg = new WorldConfig { stageId = "thecircuit", seed = 5, stocks = 3, skipCountdown = true, surge = true, supers = true };
+            foreach (var id in new[] { "finn", "kaiser", "darwin" }) cfg.players.Add(new PlayerConfig { charId = id });
+            w = SimWorld.Create(cfg);
+            Run(w, 60);
+            a = w.fighters[0];
+            a.x = a.prevX = -30; a.facing = 1;
+            for (int i = 1; i < 3; i++) { w.fighters[i].x = w.fighters[i].prevX = -12 + i * 3; w.fighters[i].y = w.fighters[i].prevY = a.y; }
+            a.EnterState(FState.SPECIAL, "breaker");
+            Run(w, 900);
+            for (int i = 1; i < 3; i++) if (w.fighters[i].stats.damageTaken < 32) return $"the tide does {w.fighters[i].stats.damageTaken:0.0} to number {i}";
+            return null;
+        }
+
         public static string Powers()
         {
-            string bad = Power("super1", 13, 40, 260) ?? Power("super2", 24, 40, 220) ?? Power("breaker", 32, 22, 800);
+            string bad = Power("super1", 13, 40, 260) ?? Power("super2", 24, 40, 220) ?? Power("breaker", 32, 22, 900) ?? Power("breaker", 32, 60, 900) ?? Tide();
             if (bad != null) return bad;
             var w = World(50, "kaiser", true); // the whirlpool draws them in
             w.fighters[0].EnterState(FState.SPECIAL, "super2");

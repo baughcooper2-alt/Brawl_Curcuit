@@ -16,5 +16,7 @@ PLAN['Finn_DownTilt'] = dict(keys=[(3, {'at': (-1.8, .2, 0), 'hips': (-6, 0, 0),
 PLAN['Finn_GetUpAttack'] = dict(keys=[(10, {'tail.00': (0, 0, 0), 'tail.02': (0, 0, 0)}), (15, {'tail.00': (30, 0, 6), 'tail.02': (26, 0, 6)}), (17, {'tail.00': (4, 0, 30), 'tail.02': (0, 0, 26)}, 'lin'), (20, {'tail.00': (-30, 0, 0), 'tail.02': (-26, 0, 0)}, 'lin'), (22, {'tail.00': (-12, 0, -26), 'tail.02': (-10, 0, -22)}, 'lin'), (30, {'tail.00': (0, 0, 0), 'tail.02': (0, 0, 0)})])
 # tail whip: he steps into it, the tail keeps its own line through the hit area
 PLAN['Finn_ForwardTilt'] = dict(keys=[(6, {'at': (-1.4, -.3, 0)}), (11, {'at': (1.6, 0, 0)}, 'in'), (16, {'at': (1.6, 0, 0)}), (28, {'at': (0, 0, 0)})])
+# his ultimate's start: head back and a great yell up at the sky (the howl of his win, quicker)
+PLAN['Finn_BigDeep'] = dict(base='Finn_Victory_Howl', frames=60, retime=[(0, 0), (5, 14), (9, 24), (13, 33), (60, 84)], keys=[(0, {}), (13, {'head': (-6, 0, 0)}), (60, {'head': (-6, 0, 0)})], hold=True)
 # his ultimate's end: flat on his belly, laughing, the tail going from side to side
 PLAN['Finn_BigDeepThrow'] = dict(keys=[(58, {'tail.00': (0, 0, 0), 'tail.02': (0, 0, 0)})] + [(62 + 5 * i, {'tail.00': (0, 34 * (-1) ** i, 0), 'tail.02': (0, 40 * (-1) ** i, 0)}) for i in range(6)] + [(95, {'tail.00': (0, 0, 0), 'tail.02': (0, 0, 0)})])

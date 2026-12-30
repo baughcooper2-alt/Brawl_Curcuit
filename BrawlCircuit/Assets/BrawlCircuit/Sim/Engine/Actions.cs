@@ -3105,7 +3105,10 @@ namespace BrawlCircuit.Sim
                 if (m.mash && m.loopMax > 0 && f.buf[BI.Attack] == 0) f.loops = Math.Min(m.loopMax, f.loops + 1);
             }
             if (v != null && f.stateFrame == release)
+            {
                 w.pendingThrows.Add(new PendingThrow { attacker = f.port, victim = v.port, move = f.move, assisted = false });
+                if (f.tideWith != 0) w.TideThrow(f, v.port);
+            }
             if (f.stateFrame >= m.total)
             {
                 if (v != null && m.throwData == null)

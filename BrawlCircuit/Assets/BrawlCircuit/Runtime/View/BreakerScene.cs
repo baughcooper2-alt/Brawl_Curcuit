@@ -231,6 +231,7 @@ namespace BrawlCircuit.View
             cam.depth = main.depth + 2;
             cam.nearClipPlane = Mathf.Max(0.3f, H * 0.02f);
             cam.farClipPlane = H * 400;
+            if (def != null && def.glowReach > 0) { var bleed = go.AddComponent<BrawlCircuit.Render.PostFx>(); bleed.grade = false; } // (his light spilling over: the match's bloom)
             cam.fieldOfView = 40;
             if (def?.light != null) { light = go.AddComponent<SceneLight>(); light.Set(def.light); }
             if (def != null) foreach (var sp in def.set) set.Add((sp, Build(sp)));
@@ -414,7 +415,7 @@ namespace BrawlCircuit.View
                 {
                     var at = aView.root.transform.TransformPoint(new Vector3(0, H * 0.4f, 0));
                     light.glowAt = new Vector4(at.x, at.y, at.z, def.glowReach * H * Mathf.Clamp(lamp / 4, 1, 2.4f));
-                    light.glow = def.glow * (def.glowPower * (lamp < 5 ? Mathf.Min(lamp, 4) : lamp < 7 ? Mathf.Lerp(4, 1.4f, (lamp - 5) / 2) : Mathf.Lerp(1.4f, 5, (lamp - 7) / 10))); // (past that he shows it himself)
+                    light.glow = def.glow * (def.glowPower * (lamp < 5 ? Mathf.Min(lamp, 4) : lamp < 7 ? Mathf.Lerp(4, 0.45f, (lamp - 5) / 2) : Mathf.Lerp(0.45f, 1.5f, (lamp - 7) / 10))); // (past that he shows it himself)
                 }
                 else light.glowAt = Vector4.zero;
             }

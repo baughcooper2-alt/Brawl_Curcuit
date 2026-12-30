@@ -160,3 +160,5 @@ across a sunset with Finn beside her. The scene is made by `tools/fighters/finn/
   opponent is launched there out of a white blast in place of the geyser. With Reduce Flashes on, the screen goes dark in place of white.
 - 10.7 s. Damage of the scene is still 20 in all: 1, 1, 1, 2, 2, 2, then 3 out of the sea, then 8 for the bite.
 - He still lands on his belly, laughing and wagging his tail.
+
+Touched up the same day, at the owner's word: no star of light round him. His own spots blaze instead, brighter and brighter, their light spilling over (the match's bloom on this scene). Coming out of the sea throws up real water: a jagged wall with foam tips, a jet, drops, and foam rings left on the surface (`crown`, `ripple` in `props.py`). His spots show under the water before he leaps.

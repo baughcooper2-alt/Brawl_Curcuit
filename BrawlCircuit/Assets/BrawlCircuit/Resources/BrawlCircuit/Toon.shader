@@ -406,7 +406,12 @@ Shader "BrawlCircuit/Toon"
                 if (_KeepColour > 0) lit = before + (lit - before) * rimCol;
                 lit += _Emission.rgb + tex2D(_GlowMap, i.uv).rgb * _GlowAmt * (1 - _Paint.a);
                 if (lamp > 0) lit = lerp(lit, lerp(c, dot(c, float3(0.3, 0.55, 0.15)) * 1.25 * _LampTint.rgb, saturate(3 * (1 - min(_LampTint.r, min(_LampTint.g, _LampTint.b))))) * (1.45 + 0.2 * sin(_Time.y * 3.1) + _LampAmt) + 0.06, lamp); // (breathing slowly)
-                if (_LampAmt > 1.7) lit += (c * 0.6 + 0.4) * _LampTint.rgb * (saturate((_LampAmt - 1.7) * 4) * 0.55 + (_LampAmt - 1.7) * 0.38); // (past that not only the spots: all of it, brighter and brighter)
+                if (_LampAmt > 1.7) // (past that the spots blaze, white in the middle, with their light lying on the skin round them; the rest of it stays its own colour)
+                {
+                    float hot = saturate((_LampAmt - 1.7) * 0.4);
+                    lit += c * _LampTint.rgb * (0.30 + 0.25 * hot) * (1 - lamp) + float3(0.05, 0.35, 1.0) * pow(fres, 1.6) * (0.35 + 0.9 * hot);
+                    lit = lerp(lit, lerp(float3(0.35, 0.85, 1.0), float3(1, 1, 1), hot) * (4 + 14 * hot), saturate(lamp * 4.0));
+                }
                 // far out: a little more contrast round the middle tones
                 if (_BC_Fill > 0) lit = lerp(lit, saturate((lit - 0.42) * 1.16 + 0.42), _BC_Fill * 0.6);
                 if (_Dissolve > 0) lit += _DissolveGlow.rgb * (1 - saturate(edge / 0.05)) * 1.5; // the glowing edge

@@ -242,18 +242,73 @@ def sea(wide=44.0, n=66):
     Y = 0.20 * np.sin(1.1 * X + 0.6 * np.sin(0.7 * Z)) + 0.14 * np.sin(1.7 * Z + 0.9 * np.sin(0.9 * X)) + 0.07 * np.sin(2.9 * X + 2.3 * Z)
     P, N = grid(np.stack([X, Y, Z], 2))
     P, N = P.reshape(-1, 3, 3)[:, ::-1].reshape(-1, 3), -N.reshape(-1, 3, 3)[:, ::-1].reshape(-1, 3)
-    return [('water', '3f86e8', (P, N), O)]
+    r = np.random.default_rng(3)
+    foam = []
+    for _ in range(260):                                                    # broken white along the tops
+        x0, z0, l = r.uniform(-wide / 2, wide / 2), r.uniform(-wide / 2, wide / 2), r.uniform(0.25, 0.9)
+        zz = np.linspace(z0, z0 + l, 7)
+        xx = x0 + 0.10 * np.sin(zz * 5)
+        yy = lambda X, Z: 0.03 + 0.20 * np.sin(1.1 * X + 0.6 * np.sin(0.7 * Z)) + 0.14 * np.sin(1.7 * Z + 0.9 * np.sin(0.9 * X)) + 0.07 * np.sin(2.9 * X + 2.3 * Z)
+        if yy(xx, zz).mean() < 0.12: continue
+        foam.append(rope(np.stack([xx, yy(xx, zz), zz], 1), 0.022 * np.sin(np.linspace(0.1, np.pi - 0.1, 7)), 4))
+    return [('water', '3f86e8', (P, N), O), ('glow_foam', '2a5c80', add(*foam), O)]
 
 
-def halo(points=14, seed=6):
-    """Light bursting out of something, flat on the ground plane: long and short rays, 1 long at most, to be laid behind it and turned."""
+def crown(n=17, seed=4):
+    """Water thrown up all round by something coming out of it: 1 high, a jagged wall leaning out, its tips foam, drops off them; a jet in the middle."""
+    r = np.random.default_rng(seed)
+    m, k = n * 6, 12
+    a = np.linspace(0, TAU, m + 1)
+    tall = np.array([r.uniform(0.62, 1.0) for _ in range(n)])
+    w = (a / TAU * n) % 1
+    h = tall[(a / TAU * n).astype(int) % n] * (0.42 + 0.58 * np.sin(np.pi * w) ** 0.75)
+    h[-1] = h[0]
+    u = np.linspace(0, 1, k)
+    def wall(u0, u1, off):
+        U = u0 + (u1 - u0) * u[None, :]
+        R = 0.50 + 0.10 * U + 0.42 * U ** 2.4 * h[:, None] + off
+        return grid(np.stack([R * np.cos(a)[:, None], U * h[:, None], R * np.sin(a)[:, None]], 2))
+    def both(q):
+        P, N = q
+        return add(q, (P.reshape(-1, 3, 3)[:, ::-1].reshape(-1, 3), -N.reshape(-1, 3, 3)[:, ::-1].reshape(-1, 3)))
+    drops, jet = [], []
+    for i in range(n * 3):
+        b, R = r.uniform(0, TAU), r.uniform(0.75, 1.35)
+        drops.append(ball((R * np.cos(b), r.uniform(0.55, 1.35), R * np.sin(b)), r.uniform(0.018, 0.055), 6, 8))
+    for i in range(7):
+        b, l = i * TAU / 7, r.uniform(0.7, 1.25)
+        jet.append(rope([A(0.16 * np.cos(b) * (1 + q), l * q, 0.16 * np.sin(b) * (1 + q)) for q in np.linspace(0, 1, 7)], [0.17, 0.15, 0.13, 0.12, 0.11, 0.10, 0.04], 8))
+    return [('glow_deep', '04205e', both(wall(0, 0.55, 0)), O), ('glow_mid', '0a3c8c', both(wall(0.50, 0.84, 0.004)), O), ('glow_foam', '6aa6c8', add(both(wall(0.80, 1.0, 0.008)), *drops), O), ('glow_jet', '14529c', add(*jet), O)]
+
+
+def ripple(seed=2):
+    """Foam rings running out over the sea, broken here and there: 1 across to the last."""
     r = np.random.default_rng(seed)
     out = []
-    for i in range(points):
-        a, l, w = i * TAU / points + r.uniform(-0.1, 0.1), (1.0 if i % 2 else 0.62) * r.uniform(0.82, 1.0), r.uniform(0.06, 0.11)
-        d, q = A(np.cos(a), 0, np.sin(a)), A(-np.sin(a), 0, np.cos(a))
-        out.append(fin(tuple(-q * w), tuple(d * l), tuple(q * w)))
-    return add(*out, ball((0, 0, 0), A(0.30, 0.02, 0.30), 6, 24))
+    for R, w in ((0.62, 0.030), (1.0, 0.018)):
+        for i in range(9):
+            a0 = i * TAU / 9 + r.uniform(0, 0.2)
+            a = np.linspace(a0, a0 + r.uniform(0.40, 0.66), 14)
+            t = w * np.sin(np.linspace(0, np.pi, 14)) ** 0.6
+            q = R + 0.018 * np.sin(a * 11)
+            out.append(grid(np.stack([np.stack([(q + s * t) * np.cos(a), 0 * a, (q + s * t) * np.sin(a)], 1) for s in (1, -1)], 1)))
+    P, N = add(*out)
+    P = np.concatenate([P, P.reshape(-1, 3, 3)[:, ::-1].reshape(-1, 3)])
+    return [('glow_foam', '3f78a4', (P, np.tile(A(0, 1, 0), (len(P), 1))), O)]
+
+
+def spots(seed=8):
+    """His spots alone, seen through the water: a scatter the shape of him, 1 long."""
+    r = np.random.default_rng(seed)
+    q = [ball((x, 0, z), r.uniform(0.016, 0.034), 6, 10) for x, z in ((r.uniform(-0.5, 0.5), r.uniform(-0.2, 0.2)) for _ in range(46)) if (x / 0.5) ** 2 + (z / 0.2) ** 2 < 1]
+    return [('glow_spots', '3aa8ff', add(*q), O)]
+
+
+def blast():
+    """A ball of light and the ring running out from it."""
+    a = np.linspace(0, TAU, 49)
+    ring = rope([A(1.45 * np.cos(b), 0, 1.45 * np.sin(b)) for b in a], np.full(49, 0.05), 6)
+    return [('glow_core', 'f4fcff', ball((0, 0, 0), 1.0, 18, 36), O), ('glow_ring', '9fdcff', ring, O)]
 
 
 def unlit(parts):
@@ -291,7 +346,7 @@ def ruins():
 
 
 ALL = dict(dash=lambda: ahead(dash()), ruins=ruins,
-           sea=sea, halo=lambda: [('glow_halo', '1458ff', halo(), O)], halo2=lambda: [('glow_halo', '9fe0ff', halo(10, 9), O)],
+           sea=sea, crown=crown, ripple=ripple, spots=spots, blast=blast,
            seabed_dark=lambda: unlit(seabed()), kelp_dark=lambda: unlit(kelp()),
            seabed=seabed, kelp=kelp, fan=fan, brain=brain, arch=arch, shoal=shoal, rays=rays,
            coral=lambda: (lambda b, t: [('coral', 'ff4f9a', b, O), ('glow_tips', 'ffd0f0', t, O)])(*branches(1, 1.15, 0.085)),

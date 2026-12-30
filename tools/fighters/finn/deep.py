@@ -149,22 +149,20 @@ put('dash', [key(UP - 0.18, x=0, y=VY - 5, z=0, roll=90, sx=0.3, sy=0.4, sz=0.4,
 
 # the top of the sea, from above; what they, and then he, throw up coming through it
 put('sea', [key(SURF - 0.3 + 0.5 * k, x=0.25 * sin(k), y=TOP - 0.25 + 0.06 * sin(1.7 * k), z=0.2 * cos(k)) for k in range(9)], [SURF - 0.02, END + 0.5])
-for x, a, b, w in ((0.0, SURF, SURF + 0.75, 1.5), (-6.0, LEAP, LEAP + 0.75, 1.9)):
-    put(None, [key(a - 0.02, x=x, y=TOP - 0.6, z=0, roll=90, sx=0.05, sy=0.5, sz=0.5, ease='out'), key(a + 0.26, sx=1.0, sy=1.0, sz=1.0), key(b, sx=0.05, sy=1.5, sz=1.5, ease='in')], [a - 0.02, b], (4.2, w, w), water='geyser', color='#2a6fe0')
+for x, a, w in ((0.0, SURF, 1.7), (-6.0, LEAP, 2.1)):
+    up = lambda q: max(0.02, 1 - ((q - 0.30) / 0.52) ** 2) if q > 0.30 else 1 - (1 - q / 0.30) ** 3      # (up fast, and falling back)
+    for turned, wide, high, late in ((0, 1.0, 1.0, 0.0), (47, 0.62, 1.5, 0.05)):
+        ks = []
+        for q in ticks(0, 0.80, 0.04):
+            h = max(0.02, up(q))
+            ks.append(key(a + late + q, x=x, y=TOP - 0.25 - 0.5 * soft((q - 0.55) / 0.25), z=0, yaw=turned, sx=wide * w * (0.35 + 0.95 * (q / 0.8) ** 0.6), sy=high * 2.6 * h, sz=wide * w * (0.35 + 0.95 * (q / 0.8) ** 0.6), ease='linear'))
+        put('crown', ks, [a + late, a + late + 0.80])
+    for late, big in ((0.10, 4.6), (0.42, 3.6), (0.80, 2.6)):               # and the rings it leaves
+        put('ripple', [key(a + late, x=x, y=TOP + 0.16, z=0, yaw=70 * late * 5, sx=0.4, sz=0.4, ease='out'), key(a + late + 1.5, sx=big, sz=big)], [a + late, a + late + 1.5])
 
-# his light: on the water over him before he comes; behind him, growing, as he goes up; and going off
-turn = lambda t, r: round(t * r % 360 if False else t * r, 1)
-def light(model, t0, t1, where, big, rate):
-    ks = [key(t, yaw=turn(t, rate), sx=big(t), sy=1.0, sz=big(t), ease='linear', **dict(zip('xyz', where(t)))) for t in ticks(t0, t1, 0.05)]
-    put(model, ks, [t0, t1])
-light('halo', LEAP - 0.60, LEAP + 0.25, lambda t: (-6.0, TOP + 0.30, 0.0), lambda t: 0.1 + 2.2 * soft((t - LEAP + 0.60) / 0.6) * (1 - 0.95 * soft((t - LEAP) / 0.25)), 60)
-throb = lambda t: 1 + 0.10 * sin(2 * pi * 2.5 * (t - LEAP))                 # (slowly: it is not to flicker)
-behind = lambda t: (lambda p: (p[0], p[1] - 0.75, p[2]))(him(t))
-grow = lambda t: soft((t - LEAP) / (BITE - LEAP)) ** 1.4
-light('halo', LEAP, BITE, behind, lambda t: (0.7 + 2.9 * grow(t)) * throb(t), 70)
-light('halo2', LEAP + 0.25, BITE, lambda t: (lambda p: (p[0], p[1] + 0.06, p[2]))(behind(t)), lambda t: (0.2 + 1.9 * grow(t)) * throb(t), -95)
-light('halo', BITE, END + 0.5, lambda t: (-0.5, HANG - 1.0, 0.0), lambda t: 6 + 16 * soft((t - BITE) / 0.7), 40)
-light('halo2', BITE, END + 0.5, lambda t: (-0.5, HANG - 0.9, 0.0), lambda t: 4.5 + 13 * soft((t - BITE) / 0.6), -60)
+# his spots, coming up under the water before he does; and the bite going off: a ball of light
+put('spots', [key(t, x=-7.0 + 1.0 * soft((t - LEAP + 0.75) / 0.75), y=TOP + 0.30, z=0, yaw=8 * sin(t * 9), sx=0.5 + 1.0 * soft((t - LEAP + 0.75) / 0.75), sy=0.3, sz=0.5 + 1.0 * soft((t - LEAP + 0.75) / 0.75), ease='linear') for t in ticks(LEAP - 0.75, LEAP + 0.04, 0.05)], [LEAP - 0.75, LEAP + 0.04])
+put('blast', [key(BITE, x=-0.45, y=HANG, z=0, sx=0.1, sy=0.1, sz=0.1, ease='out'), key(BITE + 0.30, sx=2.6, sy=0.6, sz=2.6, ease='linear'), key(END, sx=9.0, sy=1.0, sz=9.0)], [BITE, END + 0.5])
 
 # --- the camera: one line, from the wave to the bite; at the end from over their heads ------------------------------------------------------------------
 #                 t     from: x     y         z     at: x    y         z    fov   roll
@@ -201,7 +199,7 @@ events += [sfx(UP - 0.40, 'charge', 0.9), sfx(UP, 'slam', 1.0, pitch=0.75), sfx(
 for t, x in ((SURF, 0.0), (LEAP, -6.0)):
     events += [fx(t + 0.05 * i, F if x else V, 'spray', ((0.6, -0.7, 0.2)[i % 3], -0.3, (0.5, -0.2, -0.6)[i % 3]), size=1.8) for i in range(4)]
 
-dim = [[0, 1, 0.6], [0.9, 0.85, 0.6], [DARK, 0.0, 0.0], [SURF, 0.0, 0.0], [SURF + 0.35, 0.20, 0.25], [LEAP, 0.12, 0.2], [END, 0.12, 0.2]]
+dim = [[0, 1, 0.6], [0.9, 0.85, 0.6], [DARK, 0.0, 0.0], [SURF, 0.0, 0.0], [SURF + 0.30, 0.42, 0.5], [LEAP, 0.34, 0.4], [BITE, 0.16, 0.3], [END, 0.16, 0.3]]
 white = [[BITE, 0.40], [BITE + 0.40, 0.40], [BITE + 0.80, 1.4]]
 
 USED = {os.path.splitext(q)[0] for q in os.listdir(os.path.join(os.path.dirname(DATA), '../sounds/finn'))}

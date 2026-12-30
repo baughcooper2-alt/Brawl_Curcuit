@@ -148,3 +148,15 @@ across a sunset with Finn beside her. The scene is made by `tools/fighters/finn/
 - **The animals, one at a time, no biting:** jellyfish bump, swordfish ram, octopus slap, hammerhead ram. Each comes in with the turning water, hits and
   is carried off before the next; the whirlpool grows with every hit. The anglerfish is gone.
 - Damage of the scene is still 20 in all, and the geyser's launch is the same.
+
+## Deep Sea Rampage, third version (2026-12-30, at the owner's word; this replaces the second where they differ)
+
+- The start (yell, glow, the wave across the stage) and the pitch black sea stay. **No other animals and no whirlpool: only Finn.**
+- **In the dark** he is a streak of blue: six times through the opponent, each from another side and sooner than the last (`ZIPS` in `deep.py`). The seventh
+  blow comes from straight below and drives them out of the sea.
+- **From above:** the cutscene goes on. The camera rises with them and looks down on the night sea. A light grows under the water, and he bursts
+  out of it, brighter and brighter, white at the end, mouth open.
+- **The last strike is the bite.** It goes off like a bomb: three white flashes, never more than three in a second, and the match is behind the last one. The
+  opponent is launched there out of a white blast in place of the geyser. With Reduce Flashes on, the screen goes dark in place of white.
+- 10.7 s. Damage of the scene is still 20 in all: 1, 1, 1, 2, 2, 2, then 3 out of the sea, then 8 for the bite.
+- He still lands on his belly, laughing and wagging his tail.

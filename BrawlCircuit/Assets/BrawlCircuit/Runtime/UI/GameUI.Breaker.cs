@@ -253,7 +253,7 @@ namespace BrawlCircuit
         void BreakerAfterglow(SimWorld world, float w, float h)
         {
             DrawWashMatch(world, w, h);
-            bool on = world.breakerBy >= 0 && world.breakerScene != "call" && BreakerScenes.For(world.breakerScene)?.bodyCam == null && BreakerScenes.For(world.breakerScene)?.wash != true; // (footage cuts straight back)
+            bool on = world.breakerBy >= 0 && world.breakerScene != "call" && BreakerScenes.For(world.breakerScene)?.bodyCam == null && !(BreakerScenes.For(world.breakerScene) is BreakerSceneDef wd && wd.wash && !Blasts(wd)); // (footage cuts straight back)
             if (breakerWas && !on && sliceStill == null) breakerFlashAt = Time.unscaledTime;
             breakerWas = on;
             DrawSlice(w, h);

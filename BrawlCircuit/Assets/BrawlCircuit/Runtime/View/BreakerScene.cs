@@ -35,7 +35,7 @@
 //   dim      [[t, light, rim]...]: how much of that light, and of its rim, there is, from one to the next (Finn's: all of it going out but
 //            the spots on him; the background goes with it)
 //   glow     {color, reach (heights), power}: the attacker's own light on what is near them, as bright as the path's "lamp" says, in the dark
-//   wash     true: water over the whole screen into it and out of it, in place of the cuts (GameUI.Wash.cs)
+//   wash     true: water over the whole screen into it and out of it, in place of the cuts (GameUI.Wash.cs); with "white" flashes too, it goes out in those and not in water
 //   white    [[t, seconds]...]: the screen washed out white, clearing over that long (a flashbang through a lens)
 // The clock is the sim's (breakerFrame), so the cutscene holds with the pause and plays the same every time. Everything it made
 // goes when it's over (Destroy).
@@ -413,8 +413,8 @@ namespace BrawlCircuit.View
                 if (def.glowReach > 0 && lamp > 0)
                 {
                     var at = aView.root.transform.TransformPoint(new Vector3(0, H * 0.4f, 0));
-                    light.glowAt = new Vector4(at.x, at.y, at.z, def.glowReach * H);
-                    light.glow = def.glow * (def.glowPower * lamp);
+                    light.glowAt = new Vector4(at.x, at.y, at.z, def.glowReach * H * Mathf.Clamp(lamp / 4, 1, 2.4f));
+                    light.glow = def.glow * (def.glowPower * (lamp < 5 ? Mathf.Min(lamp, 4) : lamp < 7 ? Mathf.Lerp(4, 1.4f, (lamp - 5) / 2) : Mathf.Lerp(1.4f, 5, (lamp - 7) / 10))); // (past that he shows it himself)
                 }
                 else light.glowAt = Vector4.zero;
             }

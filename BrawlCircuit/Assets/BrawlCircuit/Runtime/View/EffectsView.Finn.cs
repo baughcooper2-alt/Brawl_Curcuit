@@ -337,6 +337,11 @@ namespace BrawlCircuit.View
                     Droplets(fx, fy - 8, SeaPale, lowFx ? 6 : 16, Vector2.up, 1.4f, 1.6f, 1.5f, 34);
                     shakeRequest = Mathf.Max(shakeRequest, 2.4f);
                     return true;
+                case "finBite": // the last bite of his ultimate going off: light in every direction, and the sea that came with it
+                    for (int i = 0; i < 4; i++) { float s = 26 + i * 16; Later(i * 4, () => Ring(fx, fy, i % 2 == 0 ? Color.white : Sea, s * v, 18)); }
+                    Droplets(fx, fy, SeaPale, lowFx ? 10 : 30, Vector2.up, 3.1f, 3.4f, 2.0f, 44);
+                    shakeRequest = Mathf.Max(shakeRequest, 6);
+                    return true;
                 case "finGeyser": SeaGeyser(fx, fy, 38 * v, 9 * v, 40); return true;
                 case "finGulp": Ring(x, y, SeaPale, 8, 10); SeaBubbles(x, y, 6, 4, 1.6f); return true;
                 case "finHop": SeaSplash(x, y, 0.9f); return true;

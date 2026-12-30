@@ -12,7 +12,7 @@ namespace BrawlCircuit
     {
         static Texture2D washTex;
         float washOutAt = -1;
-        bool washWas;
+        bool washWas, washBlast;
         const int WashFrom = 9, WashFull = 25; // (frames of the throw before its cutscene)
 
         // A sheet of water: foam along an uneven top edge, bands of blue under it.
@@ -60,14 +60,18 @@ namespace BrawlCircuit
         void DrawWashScene(int f, int total, float w, float h)
         {
             if (f < 34) DrawWash(w, h, 1, 1 - Mathf.SmoothStep(0, 1, (f - 4) / 30f));
-            DrawWash(w, h, Mathf.SmoothStep(0, 1, 1 - (total - f - 3) / 30f), 1);
+            if (Blasts(game.breakerScene?.def)) WhiteOut(w, h, Mathf.Max(game.breakerScene.White(f / 60f), 1 - (total - f - 4) / 14f)); // (it ends in an explosion)
+            else DrawWash(w, h, Mathf.SmoothStep(0, 1, 1 - (total - f - 3) / 30f), 1);
         }
+
+        static bool Blasts(BreakerSceneDef d) => d != null && d.white.Count > 0;
 
         // Over the match, before it and after it.
         void DrawWashMatch(SimWorld world, float w, float h)
         {
             bool on = world.breakerBy >= 0 && world.breakerScene != null && BreakerScenes.For(world.breakerScene)?.wash == true;
-            if (washWas && !on) washOutAt = Time.unscaledTime;
+            if (on) washBlast = Blasts(BreakerScenes.For(world.breakerScene));
+            if (washWas && !on && !washBlast) washOutAt = Time.unscaledTime;
             washWas = on;
             if (on) { washOutAt = -1; return; }
             if (washOutAt >= 0)

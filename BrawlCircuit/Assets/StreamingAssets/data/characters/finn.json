@@ -130,31 +130,39 @@
     "move": "breaker",
     "reach": 125,
     "scene": "finn_sea",
-    "sceneFrames": 672,
+    "sceneFrames": 642,
     "sceneHits": [
       {
-        "f": 270,
+        "f": 207,
+        "dmg": 1
+      },
+      {
+        "f": 249,
+        "dmg": 1
+      },
+      {
+        "f": 285,
+        "dmg": 1
+      },
+      {
+        "f": 315,
+        "dmg": 2
+      },
+      {
+        "f": 342,
+        "dmg": 2
+      },
+      {
+        "f": 366,
+        "dmg": 2
+      },
+      {
+        "f": 411,
         "dmg": 3
       },
       {
-        "f": 333,
-        "dmg": 3
-      },
-      {
-        "f": 396,
-        "dmg": 3
-      },
-      {
-        "f": 459,
-        "dmg": 4
-      },
-      {
-        "f": 561,
-        "dmg": 4
-      },
-      {
-        "f": 609,
-        "dmg": 3
+        "f": 573,
+        "dmg": 8
       }
     ]
   },
@@ -3433,20 +3441,20 @@
         {
           "f": 31,
           "t": "fx",
-          "id": "finGeyser",
-          "x": 0,
-          "y": 0.4,
-          "v": 3.0
+          "id": "finBite",
+          "x": 3,
+          "y": 12,
+          "v": 1.0
         },
         {
           "f": 32,
           "t": "sfx",
-          "id": "finn/geyser"
+          "id": "finn/burst"
         },
         {
           "f": 32,
           "t": "sfx",
-          "id": "finn/erupt"
+          "id": "finn/blast"
         },
         {
           "f": 58,

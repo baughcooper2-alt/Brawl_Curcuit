@@ -14,4 +14,5 @@ PLAN['Finn_DownTilt'] = dict(keys=[(3, {'at': (-1.8, .2, 0), 'hips': (-6, 0, 0),
     (24, {'at': (0, 0, 0), 'hips': (0, 0, 0), 'neck': (0, 0, 0), 'head': (0, 0, 0), 'tail.00': (0, 0, 0), 'tail.02': (0, 0, 0), 'tail.04': (0, 0, 0)})])
 # get-up attack: the tail goes round at the height it hits
 PLAN['Finn_GetUpAttack'] = dict(keys=[(10, {'tail.00': (0, 0, 0), 'tail.02': (0, 0, 0)}), (15, {'tail.00': (30, 0, 6), 'tail.02': (26, 0, 6)}), (17, {'tail.00': (4, 0, 30), 'tail.02': (0, 0, 26)}, 'lin'), (20, {'tail.00': (-30, 0, 0), 'tail.02': (-26, 0, 0)}, 'lin'), (22, {'tail.00': (-12, 0, -26), 'tail.02': (-10, 0, -22)}, 'lin'), (30, {'tail.00': (0, 0, 0), 'tail.02': (0, 0, 0)})])
-PLAN['Finn_ForwardTilt'] = dict(keys=[(6, {'at': (-2, .3, 0), 'hips': (-6, 0, 0), 'tail.00': (12, 0, 0)}), (11, {'at': (3.4, 0, 0), 'hips': (5, 0, 0), 'tail.00': (-24, 0, 0), 'tail.02': (-22, 0, 0)}, 'in'), (16, {'at': (3.4, -.2, 0), 'hips': (5, 0, 0), 'tail.00': (-28, 0, 0), 'tail.02': (-26, 0, 0)}), (28, {'at': (0, 0, 0), 'hips': (0, 0, 0), 'tail.00': (0, 0, 0), 'tail.02': (0, 0, 0)})])
+# tail whip: he steps into it, the tail keeps its own line through the hit area
+PLAN['Finn_ForwardTilt'] = dict(keys=[(6, {'at': (-1.4, -.3, 0)}), (11, {'at': (1.6, 0, 0)}, 'in'), (16, {'at': (1.6, 0, 0)}), (28, {'at': (0, 0, 0)})])

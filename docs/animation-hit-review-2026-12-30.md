@@ -108,3 +108,18 @@ About 6,000 computer matches, 480 per fighter at each level. Echo won 56% at the
 4. Hits that don't match the picture: Kurenai down air and up tilt, Jackpot back air and items, Briggs down smash.
 5. Poses for Koko forward smash, Kroakus up air and jab 3, Finn's water moves, and Kurenai's jabs.
 6. The small ones.
+
+## What was built (2026-12-30)
+
+The owner asked for the whole list. Damage, speed and hit areas are unchanged. How the poses are made: `tools/anim/repose/README.md`.
+
+- **Echo:** sound waves that fly the way the hit goes, purple again; an arc on jabs 1 and 2; wings 1.45 times as big and ears 0.66 times; new poses
+  led by the wings and head; held, thrown, dizzy and shield break no longer look like standing.
+- **Getting hit:** Darwin, Koko and Echo have new clips for front, back, above, below, in the air, stagger and launch. All eight stay in the hurt pose
+  for as long as they are stunned in the air, and fall straight onto their face when that is how they land. Everyone pushes out of a grab.
+- **Moves:** the hits that did not match the picture now do (Kurenai down air, Jackpot back air, lid and bag, Briggs down smash, Kroakus up air, Darwin
+  neutral air); bigger wind-ups for Koko, Finn and Briggs.
+- **Left:** tails still dip through the floor during rolls (Koko up to 5.6 units, Jackpot up to 3.8); Kurenai's tails still cover her get-up attack;
+  Darwin's two-gauntlet neutral air still shows his back, because it is a full spin. Kroakus' trails are wider but stay white, as the owner
+  asked for all fighters on an earlier day.
+- Checked in drawings and in a hidden copy of the game. Not play-tested by the owner yet.

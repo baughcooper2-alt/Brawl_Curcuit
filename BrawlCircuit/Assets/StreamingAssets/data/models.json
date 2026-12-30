@@ -134,7 +134,7 @@
         "grab",
         "dashGrab",
         "pivotGrab",
-        "dashAttack"
+        "dashAttack", "jab1", "jab2", "jab3"
       ],
       "ledgeShift": [
         3.8,
@@ -227,7 +227,7 @@
         "jab2",
         "jab3",
         "ftilt",
-        "fsmash"
+        "fsmash", "sspecial"
       ],
       "ledgeShift": [
         4.4,
@@ -556,12 +556,12 @@
     "echo": {
       "file": "assets/models/echo.glb",
       "rig": "echo",
-      "fit": 1,
+      "fit": 0.8803,
       "keepLunge": [
         "grab",
         "dashGrab",
         "pivotGrab",
-        "dashAttack"
+        "dashAttack", "jab1", "jab2", "ftilt", "utilt", "fsmash", "sspecial"
       ],
       "ledgeShift": [
         0.4,
@@ -1938,7 +1938,7 @@
         "thrownUp": "Darwin_Thrown_Up",
         "lieFaceDown": "Darwin_Lie_Front",
         "g1:idle": "Darwin_G1_Idle",
-        "g2:idle": "Darwin_G2_Idle"
+        "g2:idle": "Darwin_G2_Idle", "hitFront": "Darwin_Hit_Front", "hitBack": "Darwin_Hit_Back", "hitAbove": "Darwin_Hit_Above", "hitBelow": "Darwin_Hit_Below", "hitAir": "Darwin_Hit_Air", "hitStagger": "Darwin_Hit_Stagger", "launch": "Darwin_Launch", "captureCut": "Darwin_Capture_Cut", "catchCut": "Darwin_Catch_Cut", "lieDownFace": "Darwin_Lie_Fall_Front"
       },
       "moves": {
         "jab1": [
@@ -2431,7 +2431,7 @@
         "hands:ledgeJump": "Koko_H_LedgeJump",
         "hands:idleFidget": "Koko_H_IdleFidget",
         "hands:fallSpecial": "Koko_H_Fall_Helpless",
-        "hands:thrownUp": "Koko_H_Thrown_Up"
+        "hands:thrownUp": "Koko_H_Thrown_Up", "hitFront": "Koko_Hit_Front", "hitBack": "Koko_Hit_Back", "hitAbove": "Koko_Hit_Above", "hitBelow": "Koko_Hit_Below", "hitAir": "Koko_Hit_Air", "hitStagger": "Koko_Hit_Stagger", "launch": "Koko_Launch", "captureCut": "Koko_Capture_Cut", "catchCut": "Koko_Catch_Cut", "lieDownFace": "Koko_Lie_Fall_Front"
       },
       "moves": {
         "counterHit": [
@@ -3424,7 +3424,7 @@
         "ledgeJump": "Echo_LedgeJump",
         "idleFidget": "Echo_IdleFidget",
         "initialDash": "Echo_Dash_Start",
-        "dashTurn": "Echo_Dash_Turn"
+        "dashTurn": "Echo_Dash_Turn", "hitFront": "Echo_Hit_Front", "hitBack": "Echo_Hit_Back", "hitAbove": "Echo_Hit_Above", "hitBelow": "Echo_Hit_Below", "hitAir": "Echo_Hit_Air", "hitStagger": "Echo_Hit_Stagger", "launch": "Echo_Launch", "captureCut": "Echo_Capture_Cut", "catchCut": "Echo_Catch_Cut", "lieDownFace": "Echo_Lie_Fall_Front"
       },
       "moves": {
         "jab1": [
@@ -3670,7 +3670,7 @@
         "ledgeJump": "Kroakus_LedgeJump",
         "ledgeTrumped": "Kroakus_LedgeTrumped",
         "respawn": "Kroakus_Respawn",
-        "clap": "Kroakus_Clap"
+        "clap": "Kroakus_Clap", "captureCut": "Kroakus_Capture_Cut", "catchCut": "Kroakus_Catch_Cut", "lieDownFace": "Kroakus_Lie_Fall_Front"
       },
       "moves": {
         "jab1": [
@@ -3963,7 +3963,7 @@
         "carry": "Briggs_Carry",
         "carryWalk": "Briggs_CarryWalk",
         "carryAir": "Briggs_CarryAir",
-        "clap": "Briggs_Clap"
+        "clap": "Briggs_Clap", "lieDownFace": "Briggs_Lie_Fall_Front"
       },
       "moves": {
         "jab1": [
@@ -4262,7 +4262,7 @@
         "carry": "Finn_Carry",
         "carryWalk": "Finn_CarryWalk",
         "carryAir": "Finn_CarryAir",
-        "clap": "Finn_Clap"
+        "clap": "Finn_Clap", "lieDownFace": "Finn_Lie_Fall_Front"
       },
       "moves": {
         "jab1": [
@@ -5237,7 +5237,7 @@
         "junkIdle2": "Jackpot_IdleLid",
         "junkIdle3": "Jackpot_IdleBag",
         "brollyFloat": "Jackpot_Umbrella_Float",
-        "clap": "Jackpot_Clap"
+        "clap": "Jackpot_Clap", "captureCut": "Jackpot_Capture_Cut", "catchCut": "Jackpot_Catch_Cut", "lieDownFace": "Jackpot_Lie_Fall_Front"
       },
       "moves": {
         "jab1": [
@@ -6006,7 +6006,7 @@
         "ledgeJump": "Kurenai_LedgeJump",
         "ledgeTrumped": "Kurenai_LedgeTrumped",
         "respawn": "Kurenai_Respawn",
-        "clap": "Kurenai_Clap"
+        "clap": "Kurenai_Clap", "captureCut": "Kurenai_Capture_Cut", "catchCut": "Kurenai_Catch_Cut", "lieDownFace": "Kurenai_Lie_Fall_Front"
       },
       "moves": {
         "jab1": [

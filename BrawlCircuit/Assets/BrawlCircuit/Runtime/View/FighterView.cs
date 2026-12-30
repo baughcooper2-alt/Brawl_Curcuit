@@ -657,7 +657,20 @@ namespace BrawlCircuit.View
             return builtinFont;
         }
 
-        void FitToHeight(Transform model, float height)
+// How far through its hit clip a stunned fighter is: into the worst of it at the clip's own speed, then the way back spread over
+        // the stun that is left, so they never stand calmly while they still can't move. In the air there's no way back until they
+        // land or can act: they hang in the worst of it.
+        const float Worst = 0.3f;
+        static float Reeling(Fighter f, float fr, float length)
+        {
+            float v = (fr + 2) / length;
+            if (v <= Worst) return v;
+            if (!f.grounded) return Worst;
+            float peak = Worst * length - 2, end = Mathf.Max(length - 2, fr + (float)f.hitstun);
+            return Mathf.Min(1, Worst + (1 - Worst) * (fr - peak) / Mathf.Max(1, end - peak));
+        }
+
+                void FitToHeight(Transform model, float height)
         {
             // Bounds of the body meshes (weapons in hand slots and hidden move props excluded:
             // a parachute over the head would otherwise shrink the whole fighter).
@@ -2472,7 +2485,7 @@ namespace BrawlCircuit.View
                     string hk = react.HitClip(f, rig.states, out bool held);
                     if (held) return State(hk, false, 0.3f);
                     if (hk == "launch") return State(hk, true, time);
-                    return State(hk, false, Mathf.Min(1, (fr + 2) / (22f + 12f * react.Power)));
+                    return State(hk, false, Reeling(f, fr, 22f + 12f * react.Power));
                 }
                 // held: its own held stance (struggling), flinching while it's pummelled; a move's own held pose comes first
                 case FState.GRABBED when onKnees && HasState("crouch"): return State("crouch", false, Mathf.Min(1, fr / 12f) * (crouchPlay ? 1 : 0.3f)); // (Cairn hauls them down: FighterView.Cairn.cs)
@@ -2500,6 +2513,7 @@ namespace BrawlCircuit.View
                 case FState.CHUTE: return rig.states.ContainsKey("chute") ? State("chute", true, time) : State("air", true, time);
                 case FState.BURIED when f.pinned: return State("lie", true, time); // flat under Mr. Monopoly's iron
                 case FState.BURIED: return rig.states.ContainsKey("stuck") ? State("stuck", true, time) : State("idle", true, time);
+                case FState.KNOCKDOWN when (f.stateFrame < 1 ? f.vx * f.facing > 0.05 : f.downFaceDown) && HasState("lieDownFace"): return State("lieDownFace", false, Mathf.Min(1, fr / 26f)); // (flat on their front, not onto the back and over)
                 case FState.KNOCKDOWN: return State("lieDown", false, Mathf.Min(1, fr / 26f));
                 case FState.DOWN_WAIT when f.downFaceDown && HasState("lieFaceDown"): return State("lieFaceDown", true, time);
                 case FState.DOWN_WAIT: return State("lie", true, time);

@@ -219,6 +219,7 @@ namespace BrawlCircuit.View
                 a.view.lookPitch = VictoryData.Eval(def.path, "lookPitch", s, 0, i);
                 a.view.shock = VictoryData.Eval(def.path, "shock", s, 0, i);
                 a.view.sit = VictoryData.Eval(def.path, "sit", s, 0, i); // (sat in a chair, shocked in it: FighterView.SceneSit.cs)
+                a.view.sceneLamp = VictoryData.Eval(def.path, "lamp", s, 0, i); // (Finn's spots, brighter or put out: FighterView.Finn.cs)
                 a.view.zap = VictoryData.Eval(def.path, "zap", s, 0, i) * (reducedMotion ? 0.35f : 1);
                 if (a.view.zap > 0.4f && !BrawlCircuit.Render.PostFx.reducedFlashes && Mathf.FloorToInt(s * 11) != Mathf.FloorToInt(lastS * 11)) a.view.Blink(new Color(0.30f, 0.62f, 0.80f), 1, 3);
                 a.view.Update(a.fake, 1, time, dtFrames);

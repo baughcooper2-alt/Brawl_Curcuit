@@ -224,6 +224,14 @@ namespace BrawlCircuit.View
             shakeRequest = Mathf.Max(shakeRequest, wide * 0.22f);
         }
 
+        // ...in a colour of its own, faint enough to see through (the currents in the dark of his ultimate).
+        public static void TintSea(Material m, Color c)
+        {
+            m.SetColor("_Deep", new Color(c.r * 0.10f, c.g * 0.12f, c.b * 0.30f, 0.07f));
+            m.SetColor("_Mid", new Color(c.r * 0.30f, c.g * 0.35f, c.b * 0.55f, 0.12f));
+            m.SetColor("_Foam", new Color(c.r, c.g, c.b, 0.55f));
+        }
+
         // Moving water for a cutscene's set (BreakerScene.cs): 1 high (or long), sized by its piece.
         public static Material SeaPiece(Transform holder, string kind)
         {
@@ -324,10 +332,20 @@ namespace BrawlCircuit.View
                 case "finSpit": SeaJet(fx - dir * 3, fy, new Vector2(dir, 0.04f), 12 * v, 3.2f * v, 13); return true;
                 case "finSlam": SeaSplash(fx, fy, 1.5f * v); SeaFlat(fx, fy, 22 * v, 20); shakeRequest = Mathf.Max(shakeRequest, 3.6f * v); return true;
                 case "finWhirl": Whirl(w, e.port); return true;
-                case "finSurge":
+                case "finSurge": // his ultimate: a wave three times his height, running out ahead of him
+                {
+                    var wave = SeaMat(6, 5, 2.4f, 0, 0.88f, 0.6f);
+                    SeaFx(WaveMesh(), wave, 44, (q, t) =>
+                    {
+                        float up = Mathf.Sin(Mathf.Clamp01(t * 3.2f) * Mathf.PI * 0.5f), gone = Mathf.Clamp01((t - 0.72f) / 0.28f);
+                        PoseWave(q.go.transform, fx + dir * (4 + 60 * t), fy, dir, Mathf.Max(0.1f, 27 * v * up * (1 - 0.75f * gone * gone)), (int)(t * 44));
+                        wave.SetFloat(SeaFrom, gone * 1.1f - 0.12f);
+                    });
+                    for (int i = 0; i < 9; i++) { float at = i * 4; Later(at, () => { SeaSpray(fx + dir * (14 + at * 1.36f), fy + 22, 9, new Vector2(dir, 0.6f)); SeaSpray(fx + dir * (10 + at * 1.36f), fy + 1, 7, new Vector2(-dir, 0.5f)); }); }
+                }
                     Droplets(fx, fy + 2, SeaPale, 14, new Vector2(dir, 0.5f), 0.6f, 2.6f, 1.6f, 26);
                     SeaSplash(fx, fy, 1.3f * v);
-                    shakeRequest = Mathf.Max(shakeRequest, 3);
+                    shakeRequest = Mathf.Max(shakeRequest, 5);
                     return true;
                 case "finGeyser": SeaGeyser(fx, fy, 38 * v, 9 * v, 40); return true;
                 case "finGulp": Ring(x, y, SeaPale, 8, 10); SeaBubbles(x, y, 6, 4, 1.6f); return true;

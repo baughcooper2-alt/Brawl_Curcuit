@@ -32,6 +32,8 @@
 //            apart off the match as the last blow lands there (GameUI.Slice.cs; Kurenai's)
 //   light    {sun, power, pitch, yaw, sky, mid, ground, rim, rimAmt}: its own light in place of the stage's, so it looks the same on
 //            every stage (SceneLight.cs)
+//   dim      [[t, light, rim]...]: how much of that light, and of its rim, there is, from one to the next (Finn's: all of it going out but
+//            the spots on him; the background goes with it)
 //   white    [[t, seconds]...]: the screen washed out white, clearing over that long (a flashbang through a lens)
 // The clock is the sim's (breakerFrame), so the cutscene holds with the pause and plays the same every time. Everything it made
 // goes when it's over (Destroy).
@@ -70,6 +72,7 @@ namespace BrawlCircuit.View
         public string bodyCam;
         public bool cinema;
         public object light;
+        public List<VicKey> dim = new List<VicKey>();
         public List<(float t, float dur)> white = new List<(float, float)>();
         public float static0 = -1, static1 = -1;
         public float hud0 = -1, hud1 = -1, silent0 = -1, silent1 = -1;
@@ -125,6 +128,8 @@ namespace BrawlCircuit.View
                 d.bodyCam = Json.Str(o, "bodyCam");
                 d.cinema = Json.Bool(o, "cinema");
                 d.light = Json.Obj(o, "light");
+                foreach (var dm in Json.Arr(o, "dim") ?? new List<object>())
+                    if (dm is List<object> dl) { var dk = new VicKey { t = N(dl, 0, 0), ease = "smooth" }; dk.v["k"] = N(dl, 1, 1); dk.v["r"] = N(dl, 2, 1); d.dim.Add(dk); }
                 foreach (var wh in Json.Arr(o, "white") ?? new List<object>())
                     if (wh is List<object> wl) d.white.Add((N(wl, 0, 0), N(wl, 1, 0.5f)));
                 var hud = Json.Arr(o, "hud");
@@ -184,6 +189,7 @@ namespace BrawlCircuit.View
             new Dictionary<Transform, (GlbClip, Dictionary<string, Transform>)>();
         readonly List<UnityEngine.Object> made = new List<UnityEngine.Object>();
         readonly bool reducedMotion;
+        readonly SceneLight light;
         float lastT = -1;
 
         public BreakerScene(Transform parent, SimWorld w, Camera main, int[] alts, Func<string, AudioClip> clip, float volume, bool lowFx, bool reducedMotion)
@@ -219,7 +225,7 @@ namespace BrawlCircuit.View
             cam.nearClipPlane = Mathf.Max(0.3f, H * 0.02f);
             cam.farClipPlane = H * 400;
             cam.fieldOfView = 40;
-            if (def?.light != null) go.AddComponent<SceneLight>().Set(def.light);
+            if (def?.light != null) { light = go.AddComponent<SceneLight>(); light.Set(def.light); }
             if (def != null) foreach (var sp in def.set) set.Add((sp, Build(sp)));
         }
 
@@ -239,7 +245,7 @@ namespace BrawlCircuit.View
         {
             var holder = new GameObject("Set " + (sp.model ?? sp.image ?? sp.spirit ?? sp.water ?? sp.shape)).transform;
             holder.SetParent(sp.cam >= 0 ? cam.transform : root.transform, false);
-            if (sp.water != null) { seas.Add(EffectsView.SeaPiece(holder, sp.water)); made.Add(seas[seas.Count - 1]); return holder; }
+            if (sp.water != null) { seas.Add(EffectsView.SeaPiece(holder, sp.water)); made.Add(seas[seas.Count - 1]); if (sp.color != Color.white) EffectsView.TintSea(seas[seas.Count - 1], sp.color); return holder; }
             if (sp.model != null)
             {
                 // a prop (assets/models/props), or "models/<name>": a whole model (Iron Man's suits flying in, his own model)
@@ -389,6 +395,14 @@ namespace BrawlCircuit.View
         void PlaceSet(float s)
         {
             foreach (var m in seas) m.SetFloat("_T", s);
+            if (light != null && def.dim.Count > 0)
+            {
+                light.lit = VictoryData.Eval(def.dim, "k", s, 1);
+                light.edge = VictoryData.Eval(def.dim, "r", s, 1);
+                var bg = def.bg * Mathf.Lerp(0.12f, 1, light.lit);
+                bg.a = 1;
+                cam.backgroundColor = bg;
+            }
             foreach (var (sp, t) in set)
             {
                 bool on = s >= sp.on0 && (sp.on1 < 0 || s < sp.on1) && !(sp.flash && BrawlCircuit.Render.PostFx.reducedFlashes);

@@ -152,6 +152,7 @@ namespace BrawlCircuit.View
         static readonly int LampTint = Shader.PropertyToID("_LampTint"), LampAmt = Shader.PropertyToID("_LampAmt");
         float gillGlow;
         bool gillLit;
+        public float sceneLamp; // a cutscene's say over them: brighter by, or below 0 darker (-1.45: out)
 
         // His spots and gills are lamps in his paint (Toon.shader): how bright, and in his neutral emote what colour.
         void UpdateFinnGlow(Fighter f, float time, float dtFrames)
@@ -172,6 +173,7 @@ namespace BrawlCircuit.View
             if (f.belly != 0) want = Mathf.Max(want, 0.35f + 0.2f * Mathf.Sin(time * 8));
             if (f.state == FState.HITSTUN || f.state == FState.DOWN_WAIT) want = -0.35f; // (knocked out of him)
             gillGlow = Mathf.MoveTowards(gillGlow, want, dtFrames * 0.08f);
+            if (sceneLamp != 0) { gillGlow = sceneLamp > 0 ? sceneLamp * 0.25f : sceneLamp; if (sceneLamp > 0) c = new Color(0.05f, 0.42f, 1); } // (blue, and not so bright that it turns white)
             bool on = Mathf.Abs(gillGlow) > 0.004f || c != Color.white;
             if (!on && !gillLit) return;
             gillLit = on;

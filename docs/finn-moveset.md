@@ -123,3 +123,14 @@ Given 2026-12-25, word for word. The picture that came with it: `handoff/finn/fi
 9.8 seconds (it was 8), the same damage in all. The reef and the whirl are as before. Then the light goes out, and a giant whale shark (our idea: his
 mother; the same model, seven times the size) comes up out of the black under the rival, takes them on her nose through the surface, and leaps
 across a sunset with Finn beside her. The scene is made by `tools/fighters/finn/deep.py`; the sky is `backdrops/finn_sunset.png`.
+
+## Deep Sea Rampage (2026-12-30, the owner's idea, in place of The Big Deep)
+
+1. A tidal wave three times his height runs out ahead of him. It catches up to about 66 units away (it was 35).
+2. The one caught sinks past drowned columns, and the light goes out. Only the blue spots on him can be seen.
+3. He races round them and the currents build. Jellyfish shock them, three swordfish run them through, an octopus wraps round them, an anglerfish bites.
+4. Stillness; then he charges straight through them.
+5. A geyser throws them back into the match. He lands on his belly, laughing, his tail wagging.
+
+9.4 seconds, 20 damage in the scene, as before. The match engine catches one opponent, not several. The scene is made by
+`tools/fighters/finn/deep.py`, the animals by `tools/fighters/finn/props.py`. The section above this one describes a version no longer in the game.

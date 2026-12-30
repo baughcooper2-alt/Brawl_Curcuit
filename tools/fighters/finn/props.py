@@ -218,7 +218,131 @@ def rays():
     return [('glow_rays', '0a2c4a', add(*q), O)]
 
 
-ALL = dict(seabed=seabed, kelp=kelp, fan=fan, brain=brain, arch=arch, shoal=shoal, rays=rays,
+def fin(*pts):
+    """A flat fin through its corners, seen from both sides."""
+    P = [A(*q) for q in pts]
+    out = []
+    for i in range(1, len(P) - 1):
+        for w in ([P[0], P[i], P[i + 1]], [P[0], P[i + 1], P[i]]):
+            n = np.cross(w[1] - w[0], w[2] - w[0])
+            out.append((A(*w), np.repeat((n / max(1e-9, np.linalg.norm(n)))[None], 3, 0)))
+    return add(*out)
+
+
+# what lives down there, in his ultimate (deep.py). All face +x; each carries its own light
+def ahead(parts):
+    """Turned round: the game shows a model's +x to the left."""
+    return [(n, c, (m[0] * A(-1, 1, -1), m[1] * A(-1, 1, -1)), o) for n, c, m, o in parts]
+
+
+def jelly():
+    r = np.random.default_rng(4)
+    bell = [ball((0, 0.10, 0), A(0.44, 0.34, 0.44), 14, 20)]
+    rim = [ball((0.42 * np.cos(a), 0.02, 0.42 * np.sin(a)), 0.05, 6, 8) for a in np.linspace(0, TAU, 14, endpoint=False)]
+    arms = []
+    for i in range(9):
+        a, k = TAU * i / 9, 0.30 if i % 2 else 0.16
+        q = [A(k * np.cos(a) + 0.07 * np.sin(j * 1.1 + i), -0.05 - 0.17 * j, k * np.sin(a) + 0.07 * np.cos(j * 0.9 + i)) for j in range(9 if i % 2 else 7)]
+        arms.append(rope(q, np.linspace(0.028, 0.008, len(q)), 6))
+    spots = [ball((0.43 * np.sin(t) * np.cos(a), 0.10 + 0.335 * np.cos(t), 0.43 * np.sin(t) * np.sin(a)), 0.035, 6, 7) for t, a in zip(r.uniform(0.3, 1.3, 16), r.uniform(0, TAU, 16))]
+    return [('bell', '8a3cff', add(*bell), O), ('glow_rim', 'ff38d8', add(*rim, *spots), O), ('glow_arms', '9a28ff', add(*arms), O)]
+
+
+def swordfish():
+    x = np.linspace(-1.15, 0.85, 16)
+    k = np.interp(x, [-1.15, -0.8, -0.1, 0.4, 0.85], [0.035, 0.09, 0.24, 0.22, 0.06])
+    body = rope([A(q, 0.02 * np.cos(q * 2), 0) for q in x], k, 14)
+    bill = rope([A(0.80, 0.02, 0), A(1.2, 0.035, 0), A(1.95, 0.05, 0)], [0.06, 0.035, 0.006], 8)
+    fins = add(fin((0.35, 0.18, 0), (0.05, 0.72, 0), (-0.10, 0.52, 0), (-0.35, 0.17, 0)), fin((-1.10, 0, 0), (-1.50, 0.62, 0), (-1.28, 0, 0), (-1.50, -0.58, 0)),
+               fin((0.30, -0.14, 0.10), (-0.12, -0.42, 0.42), (0.05, -0.16, 0.12)), fin((0.30, -0.14, -0.10), (-0.12, -0.42, -0.42), (0.05, -0.16, -0.12)))
+    line = [rope([A(q, 0.03, s * (np.interp(q, x, k) + 0.004)) for q in np.linspace(-0.95, 0.6, 12)], [0.016] * 12, 6) for s in (1, -1)]
+    eyes = [ball((0.62, 0.06, s * 0.135), 0.045, 7, 8) for s in (1, -1)]
+    return [('body', '24509c', body, O), ('fins', '16326e', fins, O), ('glow_bill', '58a8e0', bill, O), ('glow_line', '0ce0a8', add(*line, *eyes), O)]
+
+
+def octopus(shut=False):
+    head = [ball((-0.75, 0.42, 0), A(0.72, 0.60, 0.58), 14, 18), ball((-0.18, 0.10, 0), A(0.40, 0.36, 0.42), 10, 14)]
+    eyes, arms, cups = [], [], []
+    for s in (1, -1):
+        eyes.append(ball((0.02, 0.32, s * 0.30), 0.12, 8, 10))
+    for i in range(8):
+        a = TAU * (i + 0.5) / 8
+        o = A(0, np.cos(a), np.sin(a))
+        q = []
+        for j in range(13):
+            u = j / 12
+            if shut:                                       # wrapped round what is in front of it
+                q.append(A(0.05 + 1.0 * np.sin(u * 2.6), 0, 0) + o * (0.18 + 0.66 * np.sin(u * 2.9)) + A(0, np.cos(a + 1.57), np.sin(a + 1.57)) * 0.55 * u * u)
+            else:                                          # thrown open, the ends curling
+                q.append(A(0.05 + 1.35 * u - 0.55 * u ** 4, 0, 0) + o * (0.18 + 1.25 * u ** 1.3) + A(0, np.cos(a + 1.57), np.sin(a + 1.57)) * 0.30 * np.sin(u * 5))
+        th = np.linspace(0.15, 0.028, 13)
+        arms.append(rope(q, th, 9))
+        for j in range(2, 12):
+            cups.append(ball(q[j] - o * th[j] * 0.75 + A(th[j] * 0.35, 0, 0), th[j] * 0.45, 6, 7))
+    return [('skin', 'b0265e', add(*head, *arms), O), ('glow_cups', 'ff8418', add(*cups), O), ('glow_eyes', 'ffc810', add(*eyes), O)]
+
+
+def angler(jaw=False):
+    """Its hinge is at the origin: the jaw is a model of its own, so that it can open."""
+    teeth = []
+    n = 13
+    for i in range(n):
+        a = -1.25 + 2.5 * i / (n - 1)
+        b = A(1.02 * np.cos(a), 0, 0.80 * np.sin(a))
+        h = (0.40 if i % 2 else 0.24) * (0.7 + 0.3 * np.cos(a))
+        teeth.append(rope([b, b + A(0.02, h * 0.6, 0) * (1 if jaw else -1), b + A(-0.03, h, 0) * (1 if jaw else -1)], [0.055, 0.032, 0.004], 6))
+    if jaw:
+        return [('skin', '2a1f4e', ball((0.28, -0.20, 0), A(0.82, 0.24, 0.80), 10, 18, 0.05, 2), O), ('mouth', '7a1436', ball((0.30, -0.10, 0), A(0.74, 0.16, 0.70), 8, 14), O), ('glow_teeth', '5c9484', add(*teeth), O)]
+    body = [ball((-0.45, 0.42, 0), A(1.10, 0.80, 0.82), 16, 22, 0.05, 1), ball((0.35, 0.30, 0), A(0.70, 0.36, 0.76), 10, 16, 0.05, 3)]
+    fins = add(fin((-1.45, 0.45, 0), (-2.15, 1.05, 0), (-1.95, 0.42, 0), (-2.15, -0.25, 0)), fin((-0.4, 1.15, 0), (-1.0, 1.65, 0), (-1.2, 0.95, 0)), fin((-0.4, 0.25, 0.78), (-1.0, 0.0, 1.35), (-0.8, 0.45, 0.80)), fin((-0.4, 0.25, -0.78), (-1.0, 0.0, -1.35), (-0.8, 0.45, -0.80)))
+    stalk = rope([A(0.15, 1.05, 0), A(0.45, 1.62, 0), A(1.05, 1.85, 0), A(1.55, 1.60, 0)], [0.05, 0.04, 0.03, 0.024], 7)
+    eyes = [ball((0.42, 0.62, s * 0.58), 0.13, 8, 10) for s in (1, -1)]
+    return [('skin', '2a1f4e', add(*body, stalk), O), ('fins', '45307a', fins, O), ('mouth', '7a1436', ball((0.30, 0.10, 0), A(0.70, 0.16, 0.66), 8, 14), O), ('glow_teeth', '5c9484', add(*teeth), O),
+            ('glow_lamp', 'd08a14', ball((1.60, 1.52, 0), 0.20, 10, 12), O), ('glow_eyes', 'd01810', add(*eyes), O)]
+
+
+def currents(seed=0, n=5):
+    """Streaks of water going round (radius 1, height 0 to 1), bright at the front and thin behind."""
+    r = np.random.default_rng(seed)
+    a, b = [], []
+    for i in range(n):
+        s, h, l, k = r.uniform(0, TAU), (i + 0.5) / n + r.uniform(-0.06, 0.06), r.uniform(1.3, 2.6), r.uniform(0.92, 1.08)
+        q = [A(k * np.cos(s + l * u), h + 0.10 * u, k * np.sin(s + l * u)) for u in np.linspace(0, 1, 22)]
+        (a if i % 2 else b).append(rope(q, 0.016 * np.sin(np.linspace(0.05, 2.6, 22)) + 0.002, 6))
+    return [('glow_a', '0a50ff', add(*a), O), ('glow_b', '22a4ff', add(*b), O)]
+
+
+def dash():
+    """Streaks along x, behind something going very fast."""
+    r = np.random.default_rng(5)
+    a, b = [], []
+    for i in range(18):
+        t, k, x, l = r.uniform(0, TAU), r.uniform(0.35, 1.0), r.uniform(-1.2, 0.4), r.uniform(1.4, 3.6)
+        q = [A(x - l * u, k * np.cos(t), k * np.sin(t)) for u in np.linspace(0, 1, 6)]
+        (a if i % 2 else b).append(rope(q, [0.012, 0.022, 0.018, 0.012, 0.007, 0.002], 5))
+    return [('glow_a', '0a50ff', add(*a), O), ('glow_b', '48c0ff', add(*b), O)]
+
+
+def ruins():
+    """What is left of a hall nobody remembers: columns, some broken off, and a lintel between two."""
+    r = np.random.default_rng(12)
+    stone, weed = [], []
+    def column(x, z, h, lean=0.0):
+        q = [A(x + lean * u * h, h * u, z) for u in np.linspace(0, 1, 9)]
+        stone.append(rope(q, [0.50, 0.36, 0.33, 0.33, 0.32, 0.32, 0.31, 0.32, 0.42], 10))
+        for j in range(3):
+            a, u = r.uniform(0, TAU), r.uniform(0.2, 0.9)
+            c = A(x + lean * u * h + 0.34 * np.cos(a), h * u, z + 0.34 * np.sin(a))
+            weed.append(rope([c + A(0.05 * np.sin(k), -0.2 * k, 0.05 * np.cos(k)) for k in range(5)], np.linspace(0.06, 0.01, 5), 6))
+    for x, z, h, l in ((-6.5, 3.0, 5.2, 0.02), (-3.4, 3.4, 5.2, -0.01), (0.8, 5.0, 3.0, 0.10), (3.6, 3.6, 6.0, -0.05), (7.0, 4.4, 2.2, 0.16), (9.0, 2.6, 4.6, -0.12)):
+        column(x, z, h, l)
+    stone.append(rope([A(-7.2, 5.45, 3.0), A(-5.0, 5.5, 3.2), A(-2.6, 5.4, 3.4)], [0.38, 0.40, 0.38], 5))
+    stone.append(rope([A(-0.8, 0.25, 1.6), A(2.0, 0.35, 2.2)], [0.36, 0.33], 10))
+    return [('stone', '3a5a86', add(*stone), O), ('weed', '1f7a5a', add(*weed), O)]
+
+
+ALL = dict(jelly=jelly, swordfish=lambda: ahead(swordfish()), octopus=lambda: ahead(octopus()), octopus_shut=lambda: ahead(octopus(True)), angler=lambda: ahead(angler()), angler_jaw=lambda: ahead(angler(True)), currents=currents, currents2=lambda: currents(7, 7), dash=lambda: ahead(dash()), ruins=ruins,
+           seabed=seabed, kelp=kelp, fan=fan, brain=brain, arch=arch, shoal=shoal, rays=rays,
            coral=lambda: (lambda b, t: [('coral', 'ff4f9a', b, O), ('glow_tips', 'ffd0f0', t, O)])(*branches(1, 1.15, 0.085)),
            coral2=lambda: (lambda b, t: [('coral', '12b6c8', b, O), ('glow_tips', 'b8ffff', t, O)])(*branches(5, 0.85, 0.070, 3, 1.0)))
 if __name__ == '__main__':

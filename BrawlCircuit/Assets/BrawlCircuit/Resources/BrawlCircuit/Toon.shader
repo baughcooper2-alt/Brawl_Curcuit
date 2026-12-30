@@ -198,7 +198,7 @@ Shader "BrawlCircuit/Toon"
             // a stage's moving spotlights (StageSpots): diffuse light by the surface's facing (toon: stepped; wrap: half-lambert), and through
             // rimOut a rim on the edges turned toward them
             float4 _BC_SpotPos[6], _BC_SpotDir[6], _BC_SpotCol[6];
-            float _BC_SpotN;
+            float _BC_SpotN, _BC_Dark;
             float3 StageSpots(float3 wp, float3 n, float3 v, float toon, float wrap, out float3 rimOut)
             {
                 float3 d = 0;
@@ -390,10 +390,11 @@ Shader "BrawlCircuit/Toon"
                 float face = saturate(dot(n, _BC_StageRimDir.xyz) * 0.7 + 0.3) * _RimKeep;
                 // (a painted fighter's: a thin line, half as strong, mixed with the paint under it)
                 float3 rimCol = lerp(float3(1, 1, 1), 0.3 + 0.7 * c, _KeepColour) * lerp(1, 0.75, _KeepColour);
+                lit *= 1 - _BC_Dark; // (a cutscene with the lights out: SceneLight.cs; rims, lamps and glowing parts are left)
                 float3 before = lit;
                 lit += _BC_StageRim.rgb * _BC_StageRim.a * pow(fres, 2.0 + 2.0 * _KeepColour) * face * (1 + 0.8 * _BC_Fill) * atten * 0.5
                      + _BC_StageRim.rgb * _BC_StageRim.a * pow(fres, 3.0 + 1.5 * _KeepColour) * face * 0.35;
-                lit += _Rim.rgb * pow(rim, 1 + 0.7 * _KeepColour) * _RimKeep * 1.1 * (1 + 0.5 * _BC_Fill);
+                lit += _Rim.rgb * pow(rim, 1 + 0.7 * _KeepColour) * _RimKeep * 1.1 * (1 + 0.5 * _BC_Fill) * (1 - _BC_Dark);
                 lit += spotRim * 0.7 * _RimKeep; // (a spotlight on a fighter: its edges catch it)
                 if (_KeepColour > 0) lit = before + (lit - before) * rimCol;
                 lit += _Emission.rgb + tex2D(_GlowMap, i.uv).rgb * _GlowAmt * (1 - _Paint.a);

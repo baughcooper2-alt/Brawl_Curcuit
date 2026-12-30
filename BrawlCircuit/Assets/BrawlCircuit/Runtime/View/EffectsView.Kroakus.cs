@@ -25,6 +25,7 @@ namespace BrawlCircuit.View
         bool KroakusEvent(SimWorld w, SimEvent e)
         {
             float x = (float)e.x, y = (float)e.y, dx = (float)e.dx, dy = (float)e.dy, h = HeightOf(e.port);
+            if (JadeEvent(e, x, y, h)) return true; // (EffectsView.JadeFall.cs)
             switch (e.type)
             {
                 case "kroSmoke": Bomb(x + dx, y + dy, h * 0.95f * Mathf.Max(0.5f, (float)e.r)); return true;
@@ -165,7 +166,7 @@ namespace BrawlCircuit.View
         {
             Fighter by = null;
             foreach (var f in w.fighters)
-                if (f.IsActive && f.state == FState.SPECIAL && f.stateFrame < 119 && GameData.Character(f)?.kroakus is KroakusSpec k && f.move == k.cutsMove) by = f;
+                if (f.IsActive && f.state == FState.SPECIAL && GameData.Character(f)?.kroakus is KroakusSpec k && f.stateFrame < k.fallBurst && f.move == k.cutsMove) by = f;
             cutsDark = Mathf.MoveTowards(cutsDark, by != null ? 0.86f : 0, by != null ? 0.09f : 0.07f);
             if (cutsDark <= 0) { if (cutsNight != null && cutsNight.activeSelf) cutsNight.SetActive(false); return; }
             if (cutsNight == null)
@@ -186,6 +187,7 @@ namespace BrawlCircuit.View
         void KroakusLoops(SimWorld w)
         {
             CutsNight(w);
+            JadeFalls(w);
             foreach (var f in w.fighters)
             {
                 var def = GameData.Character(f);
@@ -244,6 +246,7 @@ namespace BrawlCircuit.View
         {
             if (cutsNight != null) Object.Destroy(cutsNight);
             cutsNight = null; cutsDark = 0;
+            ClearJadeFalls();
             foreach (var a in kroAims.Values) foreach (var l in new[] { a.glow, a.core, a.head }) if (l != null) Object.Destroy(l.gameObject);
             kroAims.Clear();
         }

@@ -89,3 +89,28 @@ write('kroakusKunai', [('steel', STEEL, flat(np.array(q)[:, ::-1]), O), ('guard'
 # --- the fly he catches; the bomb he throws down ----------------------------------------------------------------------------------
 write('kroakusFly', [('body', '23262b', tube([(-0.5, 0.05), (-0.25, 0.26), (0.10, 0.28), (0.36, 0.16), (0.45, 0.05)], 0, n=10), O), ('eyes', 'b0352a', tube([(0.30, 0.12), (0.42, 0.22), (0.52, 0.10)], 0, n=10), O),
                      ('wingL', 'dfe9ee', box((0, 0, 0), (0.42, 0.03, 0.62)), (-0.10, 0.24, 0.36)), ('wingR', 'dfe9ee', box((0, 0, 0), (0.42, 0.03, 0.62)), (-0.10, 0.24, -0.36))])
+
+# --- the Jade Fall: the giant kunai his hand signs call down, a unit long, its point at the origin, its ring up +Y (the game sizes it) -------
+JADE, JADE_HI, JADE_LO = '35c77a', '8df5b4', '137a4c'
+
+
+def diamond(rows):
+    """rows of (height, half width, half depth): a blade with a ridge down the middle of each face"""
+    P = np.array([[[a, y, 0], [0, y, b], [-a, y, 0], [0, y, -b]] for y, a, b in rows], float)
+    T = [t for i in range(len(rows) - 1) for j in range(4) for t in ([P[i, j], P[i + 1, (j + 1) % 4], P[i, (j + 1) % 4]], [P[i, j], P[i + 1, j], P[i + 1, (j + 1) % 4]])]
+    T = np.array([t for t in T if np.linalg.norm(np.cross(t[1] - t[0], t[2] - t[0])) > 1e-9])
+    n, m = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]), T.mean(1)
+    bad = n[:, 0] * m[:, 0] + n[:, 2] * m[:, 2] < 0
+    T[bad] = T[bad][:, ::-1]
+    return flat(T)
+
+
+up_y = lambda pts, n: (lambda M: (M[0][:, [1, 0, 2]] * [1, 1, -1], M[1][:, [1, 0, 2]] * [1, 1, -1]))(tube(pts, 0, n=n))   # (a tube along x stood up)
+BLADE = [(0, 0.001, 0.001), (0.16, 0.055, 0.022), (0.36, 0.105, 0.036), (0.50, 0.128, 0.042), (0.56, 0.095, 0.040), (0.62, 0.036, 0.034)]
+vein = lambda x, y, a: box((0, 0, 0), (0.010, a, 0.008))
+write('kroakusJadeKunai', [('blade', JADE, diamond(BLADE), O), ('edge', JADE_HI, diamond([(y - 0.004, a + 0.010, b * 0.35) for y, a, b in BLADE]), O),
+                           ('collar', JADE_LO, up_y([(0.600, 0.030), (0.606, 0.056), (0.634, 0.056), (0.640, 0.030)], 12), O),
+                           ('grip', JADE_LO, up_y([(0.63, 0.030), (0.72, 0.036), (0.86, 0.030)], 12), O)]
+      + [('wrap%d' % i, JADE_HI, up_y([(y, 0.030), (y + 0.004, 0.042), (y + 0.018, 0.042), (y + 0.022, 0.030)], 12), O) for i, y in enumerate((0.66, 0.71, 0.76, 0.81))]
+      + [('ring', JADE, loop((0, 0.93, 0), 0.058, 0.016, n=22, k=8), O)]
+      + [('glow_v%d%s' % (i, 'fb'[z < 0]), 'c8ffdb', vein(0, y, a), (0, y, z * d)) for i, (y, a, d) in enumerate(((0.27, 0.10, 0.032), (0.40, 0.09, 0.041), (0.50, 0.04, 0.045))) for z in (1, -1)])

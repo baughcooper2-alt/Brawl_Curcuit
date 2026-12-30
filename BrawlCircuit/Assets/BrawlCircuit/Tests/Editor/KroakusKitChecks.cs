@@ -265,7 +265,45 @@ namespace BrawlCircuit.Tests
             return a.state == FState.SPECIAL ? first + " never ends" : null;
         }
 
-        public static string Powers() => Power("super1", "serpentCombo", 25, 70, 200) ?? Power("super2", null, 24, 14, 200) ?? Power("breaker", "thousandCuts", 38, 80, 320);
+        public static string Powers() => Power("super1", "serpentCombo", 25, 70, 200) ?? Power("super2", null, 24, 14, 200) ?? Power("breaker", "thousandCuts", 38, 80, 480);
+
+        // Thousand Cuts' end: over their head for the signs, the kunai takes them down to the floor (or, over nothing, down through the air),
+        // bursts, and sends them flying; nobody is left hanging, and he is let go of too.
+        public static string JadeFall()
+        {
+            foreach (var (x, y) in new[] { (0.0, 0.0), (0.0, 70.0), (4000.0, 40.0) })
+            {
+                var w = World(14, "kaiser", true);
+                Fighter a = w.fighters[0], v = w.fighters[1];
+                var k = GameData.Character(a).kroakus;
+                bool off = x > 1000;
+                if (off) { double right = 0; foreach (var s in w.Stage.surfaces) if (s.x2 < w.Stage.blast.right) right = System.Math.Max(right, s.x2); v.x = v.prevX = right + 30; Lift(a, right + 14, y); Lift(v, v.x, y); }
+                if (y > 0) { v.y = v.prevY = y; v.grounded = false; }
+                v.EnterState(FState.HITSTUN); v.hitstun = 20;
+                a.EnterState(FState.SPECIAL, k.cutsMove); a.pullTarget = 1;
+                double floor = double.NaN, struck = double.NaN; bool over = false, burst = false, flew = false; int signs = 0;
+                for (int i = 0; i < 460; i++)
+                {
+                    Run(w, 1);
+                    if (a.state == FState.SPECIAL && a.stateFrame == k.fallSummon) { over = a.y > v.y + 8; floor = a.aimY; }
+                    foreach (var e in w.events)
+                    {
+                        if (e.type == "kroSign") signs++;
+                        if (e.type == "kroStrike") struck = v.y;
+                        if (e.type == "kroBurst") burst = true;
+                    }
+                    if (burst && System.Math.Abs(v.kbx) + System.Math.Abs(v.kby) > 1.5) flew = true;
+                }
+                string at = off ? "over nothing: " : $"from {y}: ";
+                if (!over) return at + $"he is not over them ({a.state} {a.move} {a.stateFrame}, {a.x:0}, {a.y:0}; they are {v.state}, {v.x:0}, {v.y:0})";
+                if (signs != k.fallSigns.Length) return at + $"{signs} hand signs";
+                if (double.IsNaN(struck) || System.Math.Abs(struck - floor) > 2) return at + $"struck at {struck:0.0}, the floor is {floor:0.0}";
+                if (!burst || !flew) return at + (burst ? "the burst sends them nowhere" : "no burst");
+                if (v.IsActive && v.gravityMult == 0) return at + "they are left hanging";
+                if (a.IsActive && (a.state == FState.SPECIAL || a.gravityMult == 0)) return at + "he is left hanging";
+            }
+            return null;
+        }
 
         public static string Throws()
         {
@@ -318,6 +356,7 @@ namespace BrawlCircuit.Tests
             yield return ("kroakus: the smoke dodge comes out where it's steered; the counter strikes back", Smoke);
             yield return ("kroakus: clings to walls for a while and leaps off", Walls);
             yield return ("kroakus: Serpent Chain, Jade Execution, Thousand Cuts", Powers);
+            yield return ("kroakus: the Jade Fall that ends Thousand Cuts, on the floor, in the air and over nothing", JadeFall);
             yield return ("kroakus: the four throws and the tongue", Throws);
             yield return ("kroakus: CPUs play him", CpusPlay);
         }

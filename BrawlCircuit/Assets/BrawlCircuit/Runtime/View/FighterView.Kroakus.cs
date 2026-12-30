@@ -14,6 +14,9 @@ namespace BrawlCircuit.View
 {
     public partial class FighterView
     {
+        // The end of Thousand Cuts: he is up there at his signs (EffectsView.JadeFall.cs draws the rest).
+        bool Falling(Fighter f) => def.kroakus != null && f.state == FState.SPECIAL && f.move == def.kroakus.cutsMove && f.stateFrame >= def.kroakus.fallAbove && f.stateFrame <= def.kroakus.fallBurst;
+
         class KroGear
         {
             public GameObject holder, kunai, crescent, fly;
@@ -345,6 +348,14 @@ namespace BrawlCircuit.View
                     return 0.4f;
                 case "breaker": case "thousandCuts":
                     if (t < 12) { Lids(0.75f); return 0.3f; } // eyes nearly closed, then wide open and cold
+                    if (f.move == "thousandCuts" && t >= 90)
+                    {
+                        if (t < 176) { Lids(0.62f); F(BrowDown, 0.6f); return 0.4f; } // the signs: all in his hands
+                        if (t < 220) { F(BrowDown, 0.7f); Lids(-0.15f); return 0.5f; } // up at what he has called
+                        if (t < 246) { F(Jaw, 0.9f); F(BrowDown, 1.2f); F(LipUp, 0.4f); Lids(-0.1f); return 0.8f; } // down with it, a shout
+                        F(BrowDown, 0.5f); Lids(t < 270 ? 0.7f : 0.2f);
+                        return 0.4f;
+                    }
                     if (f.hitVictims.Count == 0 && t < 48) { F(BrowDown, 1.1f); F(LipDown, 0.3f); Lids(0.1f); return 0.5f; }
                     return 0;
                 case "tauntUp": // the crescent on one finger: he watches it, brow up, and is quite pleased

@@ -127,8 +127,7 @@ for h in M['super2']['hitboxes']:
     h.pop('pull', None)
 # Thousand Cuts: the crescent out, the chain after it; caught, he's gone in smoke and the cuts come from everywhere, then the crescent comes home
 M['breaker'] = mv('special', 70, [], [*STILL, ev(12, 'proj', id='cutsCrescent', x=9, y=11), ev(12, 'sfx', id='kroakus/crescent_throw'), ev(24, 'proj', id='cutsChain', x=8, y=10.5), ev(24, 'sfx', id='kroakus/chain_throw'), ev(48, 'gravity', v=1)], airDrift=0, intangible=[1, 40], landKeep=True, landingLag=16, animAt=24)
-M['thousandCuts'] = mv('special', 150, [hb(0, 118, 121, 8.0, 10.0, 15.0, 18, 40, 72, 92, hitlag=2.2)], [*STILL, smoke(6, 0, 8, 1.4), ev(100, 'fx', id='kroCatch', x=0, y=16), ev(124, 'gravity', v=1)],
-                       airDrift=0, intangible=[1, 124], hidden=[8, 90], landKeep=True, landingLag=14, animAt=118)
+M['thousandCuts'] = mv('special', 320, [], [*STILL, smoke(6, 0, 8, 1.4)], airDrift=0, intangible=[1, 300], hidden=[8, 90], landingLag=16, animAt=226, viewFace={'from': 92, 'to': 172})   # (its last blow is the shot jadeBurst)
 
 # --- emotes -----------------------------------------------------------------------------------------------------------------------------
 M['tauntUp'] = mv('ground', 128)
@@ -145,6 +144,7 @@ P = {
     'kunaiDown': dict(speed=0.01, vy=-6.0, life=10, gravity=0, r=3.4, visual='none', color=0xC9D2D8, rope=True, pullMove='dairSlam', reflect=False, hitbox=pb(3.4, dmg=4, angle=90, fkb=4, hitlag=0.8)),
     'serpent': dict(speed=9.0, life=15, gravity=0, r=5.0, visual='none', color=0x7CF08A, rope=True, pullMove='serpentCombo', reflect=False, hitbox=pb(5.0, dmg=5, angle=80, fkb=8, hitlag=1.2)),
     'cutsCrescent': dict(speed=6.4, life=26, gravity=0, r=7.0, visual='kroakusCrescent', color=0xBFFFC8, pierce=True, reflect=False, hitbox=pb(7.0, dmg=4, angle=80, fkb=14, hitlag=0.6)),
+    'jadeBurst': dict(speed=0, life=3, gravity=0, r=16.0, visual='none', color=0x7CF08A, pierce=True, reflect=False, hitbox=pb(16.0, dmg=18, angle=40, bkb=72, kbg=92, hitlag=2.2, type='explosion')),
     'cutsChain': dict(speed=10.0, life=16, gravity=0, r=7.0, visual='none', color=0x7CF08A, rope=True, pullMove='thousandCuts', reflect=False, hitbox=pb(7.0, dmg=4, angle=80, fkb=8, hitlag=1.4)),
 }
 arc = lambda a, b, d0, d1, r, plane='up', tip='kunai', grow=4: {'from': a, 'to': b, 'a0': d0, 'a1': d1, 'r': r, 'plane': plane, 'tip': tip, 'grow': grow}
@@ -167,7 +167,7 @@ KROAKUS = dict(
         drop=dict(at=9, proj='kunaiDown', float='dairFloat', slam='dairSlam'),
         smoke=dict(frames=60, speed=2.3, reach=72, out=16),
         wall=dict(move='wallCling', frames=75, slide=0.10, jumpX=1.75, jumpY=2.35),
-        serpent='serpentCombo', cuts=dict(move='thousandCuts', first=14, last=88, every=6, dmg=1.6),
+        serpent='serpentCombo', cuts=dict(move='thousandCuts', first=14, last=88, every=6, dmg=1.4, fall=dict(above=90, signs=[104, 116, 128, 140, 152, 164], summon=176, drop=222, strike=230, burst=262, up=36, back=17, dmg=2.6, proj='jadeBurst')),
         recall='recall', crescentMoves=['ftilt', 'usmash', 'dthrow', 'super2', 'breaker'],
         arcs=dict(utilt=arc(4, 11, -40, 215, 12.5), dsmash=arc(7, 17, -70, 380, 15.5, 'flat'), super2=arc(10, 82, -60, 2250, 23, 'flat', 'crescent', 10))),
     breaker=dict(name='THOUSAND CUTS', move='breaker', reach=170),

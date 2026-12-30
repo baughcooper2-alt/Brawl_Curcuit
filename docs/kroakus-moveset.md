@@ -85,3 +85,12 @@ Given 2026-12-24, word for word (it spells him Kroakus and Croakus; his name in 
 
 The stage goes dark and the camera closes in. Every cut is a line right across the picture, leaves a burning mark on the rival until the last blow, and
 throws them the other way, crying out. Timing and damage are unchanged. (`EffectsView.Kroakus.cs`, `CombatFeel.cs` "kroCut")
+
+## Thousand Cuts, the Jade Fall (2026-12-30, at the owner's request)
+
+After the cuts he comes out of the smoke over their head and makes six hand signs to the camera; a seal behind him lights a mark with each.
+At the last, a giant kunai of glowing jade comes down out of a circle, drives them to the floor under them, stands there cracking with light,
+and bursts. That burst is the last blow, in place of the crescent coming home. Over nothing, it takes them down through the air and bursts there.
+5.3 seconds from the first cut to the end (it was 2.5). Damage in all and the last blow's strength are as they were.
+Frames and numbers: `kroakus.json`, `cuts.fall`; the burst is the shot `jadeBurst`. Rules: `Sim/Engine/Kroakus.cs`. Drawing: `EffectsView.JadeFall.cs`.
+Clip: `tools/anim/repose/kroakus.py`. Model and sounds: `tools/fighters/kroakus/props.py`, `sounds.py`.

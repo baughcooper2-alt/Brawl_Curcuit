@@ -1623,6 +1623,10 @@ namespace BrawlCircuit.Sim
     public class KroakusSpec
     {
         public int bladeReady, bladeTap, bladeHold, chainReady, chainHold, dropAt, smokeFrames, smokeOut, wallFrames, cutsFirst, cutsLast, cutsEvery;
+        public int fallAbove, fallSummon, fallDrop, fallStrike, fallBurst; // Thousand Cuts' end, the Jade Fall: he is above them, the kunai comes, it falls, it has them on the floor, it bursts
+        public int[] fallSigns;                                          // (and the frames of his hand signs)
+        public double fallUp, fallBack, fallDmg;                         // how far above and behind them he hangs; the strike's own damage (the burst is a shot of his: fallShot)
+        public string fallShot;
         public double bladeNear, bladeFar, bladeSpeed, gap, size, ledge, zipSpeed, smokeSpeed, smokeReach, wallSlide, wallJumpX, wallJumpY, cutsDmg;
         public string dash, dashEnd, flurry, throwMove, kick, reel, zip, dropShot, dropFloat, dropSlam, wallMove, serpent, cutsMove, recall;
         public List<string> crescentMoves;
@@ -1630,7 +1634,7 @@ namespace BrawlCircuit.Sim
         public static KroakusSpec From(object o)
         {
             if (o == null) return null;
-            object b = Json.Obj(o, "blade"), c = Json.Obj(o, "chain"), d = Json.Obj(o, "drop"), s = Json.Obj(o, "smoke"), w = Json.Obj(o, "wall"), t = Json.Obj(o, "cuts");
+            object b = Json.Obj(o, "blade"), c = Json.Obj(o, "chain"), d = Json.Obj(o, "drop"), s = Json.Obj(o, "smoke"), w = Json.Obj(o, "wall"), t = Json.Obj(o, "cuts"), j = Json.Obj(Json.Obj(o, "cuts"), "fall");
             var k = new KroakusSpec
             {
                 bladeReady = Json.Int(b, "ready"), bladeTap = Json.Int(b, "tap"), bladeHold = Json.Int(b, "hold"), bladeNear = Json.Num(b, "near"), bladeFar = Json.Num(b, "far"),
@@ -1641,6 +1645,8 @@ namespace BrawlCircuit.Sim
                 smokeFrames = Json.Int(s, "frames"), smokeSpeed = Json.Num(s, "speed"), smokeReach = Json.Num(s, "reach"), smokeOut = Json.Int(s, "out"),
                 wallMove = Json.Str(w, "move"), wallFrames = Json.Int(w, "frames"), wallSlide = Json.Num(w, "slide"), wallJumpX = Json.Num(w, "jumpX"), wallJumpY = Json.Num(w, "jumpY"),
                 serpent = Json.Str(o, "serpent"), cutsMove = Json.Str(t, "move"), cutsFirst = Json.Int(t, "first"), cutsLast = Json.Int(t, "last"), cutsEvery = Math.Max(1, Json.Int(t, "every")), cutsDmg = Json.Num(t, "dmg"),
+                fallAbove = Json.Int(j, "above"), fallSummon = Json.Int(j, "summon"), fallDrop = Json.Int(j, "drop"), fallStrike = Json.Int(j, "strike"), fallBurst = Json.Int(j, "burst"),
+                fallSigns = (Json.Arr(j, "signs") ?? new List<object>()).ConvertAll(x => Convert.ToInt32(x)).ToArray(), fallUp = Json.Num(j, "up"), fallBack = Json.Num(j, "back"), fallDmg = Json.Num(j, "dmg"), fallShot = Json.Str(j, "proj"),
                 recall = Json.Str(o, "recall"), crescentMoves = (Json.Arr(o, "crescentMoves") ?? new List<object>()).ConvertAll(x => (string)x),
             };
             if (Json.Obj(o, "arcs") is Dictionary<string, object> a)

@@ -86,3 +86,8 @@ An old master: calm, narrow-eyed, amused. He goes quiet before he strikes instea
 
 ## Feedback
 (none yet)
+
+## Feedback
+
+- 2026-12-30, owner: the ultimate should end with him over the rival, a run of hand signs, and a giant glowing jade kunai called down by them, like
+  a jutsu. He faces the camera for the signs, since from the side one hand hides the other.

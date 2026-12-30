@@ -448,6 +448,11 @@ namespace BrawlCircuit.Audio
                     case "bladeRecall": Play(File("kroakus/crescent_back"), 0.35f, 0.8f); break;
                     case "bladeSnap": case "kroCatch": Play(File("kroakus/crescent_back"), 0.7f); break;
                     case "kroCut": Play(Variant("kroakus/cut"), 0.7f, 0.95f + 0.02f * (float)e.level); break;
+                    case "kroSign": Play(File("kroakus/sign_" + (1 + (int)e.level % 3)), 0.75f, 0.9f + 0.05f * (float)e.level); break;
+                    case "kroSummon": Play(File("kroakus/jade_rise"), 0.8f); break;
+                    case "kroDrop": Play(File("kroakus/jade_fall"), 0.9f); break;
+                    case "kroStrike": Play(File("kroakus/jade_strike"), 1); break;
+                    case "kroBurst": Play(File("kroakus/jade_burst"), 1); break;
                     case "kroCrash": Play(File("kroakus/crash"), 0.9f); break;
                     case "wallCling": case "wallLeap": Play(File("kroakus/wall"), 0.6f, e.type == "wallLeap" ? 1.2f : 1); break;
                     case "hook" when e.port >= 0 && e.port < w.fighters.Count && w.fighters[e.port].charId == "kroakus": Play(File("kroakus/chain_bite"), 0.8f); break;

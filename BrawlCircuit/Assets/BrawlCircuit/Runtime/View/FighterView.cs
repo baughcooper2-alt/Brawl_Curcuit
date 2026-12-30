@@ -2686,7 +2686,7 @@ namespace BrawlCircuit.View
             if (InHisMouth(f, partner)) inPortal = true; // (Finn has them: FighterView.Finn.cs)
             if (SimWorld.Vanished(f)) inPortal = true; // (Kroakus's smoke dodge: gone till he comes out of it)
             root.SetActive(!hidden && !inPortal && !forceHidden);
-            tag.gameObject.SetActive(!hidden && !tagHidden && !NoTags);
+            tag.gameObject.SetActive(!hidden && !tagHidden && !NoTags && !Falling(f)); // (Falling: Kroakus at his hand signs, nothing over his face)
             if (hidden)
             {
                 shield.SetActive(false);
@@ -2949,7 +2949,7 @@ namespace BrawlCircuit.View
             bool blink = Mathf.FloorToInt(time * 20) % 2 == 0;
             struckFor = f.hitlag > 0 && f.pendingLaunch != null ? struckFor + dtFrames : 0;
             var mv = f.move != null ? def.Move(f.move) : null;
-            if (Calling >= 0) emission = Color.black; // (their moment: in their own colours)
+            if (Calling >= 0 || def.kroakus != null && f.state == FState.SPECIAL && f.move == def.kroakus.cutsMove) emission = Color.black; // (their moment: in their own colours)
             else if (f.mateLock) emission = new Color(0.35f, 0.2f, 0.6f) * (0.7f + 0.3f * Mathf.Sin(Time.unscaledTime * 5)); // Checkmate: a violet hold
             else if (f.invincible > 0 && blink) emission = new Color(0.5f, 0.5f, 0.5f);
             else if (f.intangible > 0 || f.iframe) emission = new Color(0.22f, 0.28f, 0.34f) * (def.cairn != null ? 0.3f : 1); // a cool tint: still reads as safe, but the pose shows through

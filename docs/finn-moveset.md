@@ -117,3 +117,9 @@ Given 2026-12-25, word for word. The picture that came with it: `handoff/finn/fi
 - There are two rolls for the "dodge roll": forward is the somersault with a barrel twist through it, backward is thrown by his tail.
 - The neutral special with nothing to swallow lets out a weak squirt, so the button is never dead.
 - "Bioluminescent markings in a colorful pattern": his spots change colour on the right emote.
+
+## The Big Deep, more cinematic (2026-12-30, at the owner's request)
+
+9.8 seconds (it was 8), the same damage in all. The reef and the whirl are as before. Then the light goes out, and a giant whale shark (our idea: his
+mother; the same model, seven times the size) comes up out of the black under the rival, takes them on her nose through the surface, and leaps
+across a sunset with Finn beside her. The scene is made by `tools/fighters/finn/deep.py`; the sky is `backdrops/finn_sunset.png`.

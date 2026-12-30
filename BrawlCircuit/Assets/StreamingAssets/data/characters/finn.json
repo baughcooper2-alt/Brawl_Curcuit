@@ -126,7 +126,7 @@
     "move": "breaker",
     "reach": 50,
     "scene": "finn_sea",
-    "sceneFrames": 480,
+    "sceneFrames": 588,
     "sceneHits": [
       {
         "f": 110,
@@ -153,8 +153,11 @@
         "dmg": 1
       },
       {
-        "f": 392,
-        "dmg": 7
+        "f": 402,
+        "dmg": 3
+      }, {
+        "f": 432,
+        "dmg": 4
       }
     ]
   },

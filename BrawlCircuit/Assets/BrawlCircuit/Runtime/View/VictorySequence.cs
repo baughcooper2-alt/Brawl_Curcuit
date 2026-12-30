@@ -218,6 +218,9 @@ namespace BrawlCircuit.View
                 a.view.lookYaw = VictoryData.Eval(def.path, "lookYaw", s, 0, i); // (looking about, and up, and taking fright: FighterView.SceneLook.cs)
                 a.view.lookPitch = VictoryData.Eval(def.path, "lookPitch", s, 0, i);
                 a.view.shock = VictoryData.Eval(def.path, "shock", s, 0, i);
+                a.view.sit = VictoryData.Eval(def.path, "sit", s, 0, i); // (sat in a chair, shocked in it: FighterView.SceneSit.cs)
+                a.view.zap = VictoryData.Eval(def.path, "zap", s, 0, i) * (reducedMotion ? 0.35f : 1);
+                if (a.view.zap > 0.4f && !BrawlCircuit.Render.PostFx.reducedFlashes && Mathf.FloorToInt(s * 11) != Mathf.FloorToInt(lastS * 11)) a.view.Blink(new Color(0.30f, 0.62f, 0.80f), 1, 3);
                 a.view.Update(a.fake, 1, time, dtFrames);
                 var rt = a.view.root.transform;
                 // turned to its yaw, then tipped: tilt (degrees) pitches it forward about its feet (90: flat, head first, the way it
@@ -235,6 +238,15 @@ namespace BrawlCircuit.View
                         }
                 // squash and stretch (Cuphead's bounces): across and up, about the feet
                 rt.localScale = new Vector3(VictoryData.Eval(def.path, "sx", s, 1, i), VictoryData.Eval(def.path, "sy", s, 1, i), VictoryData.Eval(def.path, "sx", s, 1, i));
+            }
+            foreach (var a in actors) // sat down: their hips on the seat (everyone drawn to the chair's size, big or small)
+            {
+                if (a == null || a.view.sit <= 0) continue;
+                var rt = a.view.root.transform;
+                float tall = (float)a.def.height, k = Mathf.Clamp(H * 1.22f / tall, 0.4f, 1.6f);
+                rt.localScale *= Mathf.Lerp(1, k, a.view.sit);
+                var hips = a.view.Bone("hips");
+                if (hips != null) rt.position += (rt.position + stage.up * tall * k * 0.10f - hips.position) * a.view.sit;
             }
             foreach (var ps in props) PlaceProp(ps, s);
             // emitters: kept going while their window's open (half as many with Reduced Motion)
@@ -272,7 +284,7 @@ namespace BrawlCircuit.View
             {
                 // (on the body, however it's turned: `at` is where they stand)
                 string on = e.bone ?? (a.view.Bone("chest") != null ? "chest" : a.view.Bone("spine") != null ? "spine" : null);
-                fx.SceneBlow(At(a, e.actor, on, on != null ? new Vector3(0, 0, e.at.z) : e.at, s), e.dir, (float)a.def.height, e.hit);
+                if (a.view.zap <= 0) fx.SceneBlow(At(a, e.actor, on, on != null ? new Vector3(0, 0, e.at.z) : e.at, s), e.dir, (float)a.def.height, e.hit);
                 a.view.Ouch(e.hit);
             }
             if (e.sfx != null && audio != null)

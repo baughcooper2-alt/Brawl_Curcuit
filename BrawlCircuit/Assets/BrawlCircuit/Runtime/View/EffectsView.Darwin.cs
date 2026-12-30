@@ -61,6 +61,12 @@ namespace BrawlCircuit.View
             wardEdge = Lines("banana shield lines", l, 0.24f);
         }
 
+        void ClearDarwin()
+        {
+            foreach (var d in wards.Values) if (d.go != null) Object.Destroy(d.go);
+            wards.Clear();
+        }
+
         void DarwinLoops(SimWorld w)
         {
             foreach (var kv in wards) // (nobody's any more: he's been swapped for someone else)

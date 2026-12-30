@@ -21,6 +21,8 @@
 //            its colour laid over everything behind it, key "a" how much (Kurenai's fox, the lights going out: SpiritPicture.shader)
 //            or shadow (a colour): a round patch of dark lying on the floor, soft at its edge, its key "a" how dark (0..1; Maverick's bomb)
 //            or water: "funnel" (a whirl, 1 high), "spout" (a jet along x, 1 long), "geyser" (the same, falling back over itself) or "top" (the surface, seen from below)
+//            or bolt (a colour): lightning from its keys' place to `to` [x, y, z], or along `bones` of the one caught, thrown afresh many times a
+//            second; size [how thick, how jagged]
 //   bg       the colour behind everything; static [from, to]: TV static over the screen (GameUI); hud [from, to]: the one caught's
 //            damage card shown over it (the crewmate's: their % climbing out in space); silent [from, to]: the music off; then
 //   bodyCam  a caption ("K9 UNIT 07"): the shot is footage off somebody's chest (GameUI.Breaker draws its recording overlay, the
@@ -55,6 +57,8 @@ namespace BrawlCircuit.View
         public string clip;              // the model's own animation, played from clipAt (scene seconds), clipSpeed x
         public float clipAt, clipSpeed = 1;
         public List<VicKey> keys = new List<VicKey>();
+        public Vector3 to;               // a bolt's far end
+        public List<string> bones;       // ...or the bones of the one caught that it runs along
     }
 
     public class BreakerSceneDef
@@ -133,11 +137,14 @@ namespace BrawlCircuit.View
                     {
                         model = Json.Str(p, "model"), image = Json.Str(p, "image"), water = Json.Str(p, "water"), spirit = Json.Str(p, "spirit"), lit = Json.Bool(p, "lit"), plain = Json.Bool(p, "plain"), flash = Json.Bool(p, "flash"), cam = (float)Json.Num(p, "cam", -1),
                         clip = Json.Str(p, "clip"), clipAt = (float)Json.Num(p, "clipAt"), clipSpeed = (float)Json.Num(p, "clipSpeed", 1),
-                        shape = Json.Has(p, "box") ? "box" : Json.Has(p, "cyl") ? "cyl" : Json.Has(p, "sphere") ? "sphere" : Json.Has(p, "shadow") ? "shadow" : null,
+                        shape = Json.Has(p, "box") ? "box" : Json.Has(p, "cyl") ? "cyl" : Json.Has(p, "sphere") ? "sphere" : Json.Has(p, "shadow") ? "shadow" : Json.Has(p, "bolt") ? "bolt" : null,
                     };
-                    sp.color = VictoryData.Col(Json.Str(p, "box") ?? Json.Str(p, "cyl") ?? Json.Str(p, "sphere") ?? Json.Str(p, "shadow") ?? Json.Str(p, "color"), Color.white);
+                    sp.color = VictoryData.Col(Json.Str(p, "box") ?? Json.Str(p, "cyl") ?? Json.Str(p, "sphere") ?? Json.Str(p, "shadow") ?? Json.Str(p, "bolt") ?? Json.Str(p, "color"), Color.white);
                     var sz = Json.Arr(p, "size");
                     if (sz != null) sp.size = new Vector3(N(sz, 0, 1), N(sz, 1, 1), N(sz, 2, 1));
+                    var to = Json.Arr(p, "to");
+                    if (to != null) sp.to = new Vector3(N(to, 0, 0), N(to, 1, 0), N(to, 2, 0));
+                    foreach (var bn in Json.Arr(p, "bones") ?? new List<object>()) (sp.bones ??= new List<string>()).Add(bn as string);
                     var uv = Json.Arr(p, "uv");
                     if (uv != null) sp.uv = new Vector4(N(uv, 0, 0), N(uv, 1, 0), N(uv, 2, 1), N(uv, 3, 1));
                     var on = Json.Arr(p, "on");
@@ -282,6 +289,25 @@ namespace BrawlCircuit.View
                 seas.Add(mat);
                 Mats.Primitive(PrimitiveType.Quad, holder, mat);
             }
+            else if (sp.shape == "bolt")
+            {
+                LineRenderer Line(Color c, float w)
+                {
+                    var g = new GameObject("bolt");
+                    g.transform.SetParent(holder, false);
+                    var l = g.AddComponent<LineRenderer>();
+                    var mat = Mats.Unlit(c, true);
+                    made.Add(mat);
+                    l.sharedMaterial = mat;
+                    l.useWorldSpace = true;
+                    l.widthMultiplier = w * H;
+                    l.numCornerVertices = 1;
+                    l.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    return l;
+                }
+                float wd = 0.03f * sp.size.x;
+                bolts[holder] = new[] { Line(new Color(sp.color.r, sp.color.g, sp.color.b, 0.35f), wd * 3.2f), Line(Color.Lerp(sp.color, Color.white, 0.75f), wd) };
+            }
             else if (sp.shape == "shadow")
             {
                 var mat = Mats.Glow(sp.color, false);
@@ -303,6 +329,29 @@ namespace BrawlCircuit.View
                 if (type == PrimitiveType.Cylinder) p.transform.localScale = new Vector3(1, 0.5f, 1);
             }
             return holder;
+        }
+
+        readonly Dictionary<Transform, LineRenderer[]> bolts = new Dictionary<Transform, LineRenderer[]>(); // its lightning
+        readonly List<Vector3> boltAt = new List<Vector3>();
+
+        // Lightning between two places, or along a body: the same crooked line for a few frames, then another.
+        void PlaceBolt(SetPieceDef sp, LineRenderer[] lines, float s)
+        {
+            boltAt.Clear();
+            var ends = new List<Vector3>();
+            if (sp.bones != null) { foreach (var b in sp.bones) if (vView.Bone(b) is Transform t && t != null) ends.Add(t.position + (cam.transform.position - t.position).normalized * H * 0.26f); }
+            else { ends.Add(root.transform.TransformPoint(new Vector3(VictoryData.Eval(sp.keys, "x", s, 0), VictoryData.Eval(sp.keys, "y", s, 0), VictoryData.Eval(sp.keys, "z", s, 0)) * H)); ends.Add(root.transform.TransformPoint(sp.to * H)); }
+            float beat = Mathf.Floor(s * 24) + set.FindIndex(x => x.spec == sp) * 17;
+            float N(float k) => Mathf.Repeat(Mathf.Sin((beat * 7.13f + k) * 12.9898f) * 43758.5453f, 1) - 0.5f;
+            int n = sp.bones != null ? 3 : 11, q = 0;
+            for (int i = 0; i + 1 < ends.Count; i++)
+                for (int j = 0; j < n; j++, q += 3)
+                {
+                    float u = j / (float)n, off = (j == 0 && i == 0 ? 0 : 1) * (sp.bones != null ? 0.09f : 0.26f * Mathf.Sin(u * Mathf.PI) + 0.05f) * sp.size.y * H;
+                    boltAt.Add(Vector3.Lerp(ends[i], ends[i + 1], u) + new Vector3(N(q), N(q + 1), N(q + 2)) * off);
+                }
+            if (ends.Count > 0) boltAt.Add(ends[ends.Count - 1]);
+            foreach (var l in lines) { l.positionCount = boltAt.Count; for (int i = 0; i < boltAt.Count; i++) l.SetPosition(i, boltAt[i]); }
         }
 
         readonly List<Material> seas = new List<Material>(); // the set's moving water
@@ -345,6 +394,7 @@ namespace BrawlCircuit.View
                 bool on = s >= sp.on0 && (sp.on1 < 0 || s < sp.on1) && !(sp.flash && BrawlCircuit.Render.PostFx.reducedFlashes);
                 if (t.gameObject.activeSelf != on) t.gameObject.SetActive(on);
                 if (!on) continue;
+                if (bolts.TryGetValue(t, out var bl)) { PlaceBolt(sp, bl, s); continue; }
                 float K(string k, float fb) => VictoryData.Eval(sp.keys, k, s, fb);
                 t.localPosition = new Vector3(K("x", 0), K("y", 0), K("z", 0)) * H;
                 t.localRotation = Quaternion.Euler(K("pitch", 0), K("yaw", 0), K("roll", 0));

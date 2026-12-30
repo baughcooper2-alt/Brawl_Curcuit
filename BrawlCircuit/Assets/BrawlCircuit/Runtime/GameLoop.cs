@@ -862,6 +862,12 @@ namespace BrawlCircuit
                     float h = (float)GameData.Character(v).height;
                     cameraRig.Focus(new Vector2((float)(a.x + v.x) / 2, (float)(a.y + v.y) / 2 + h * 0.5f), (float)e.level / 60f);
                 }
+                if (e.type == "kroCut" && e.port >= 0 && e.port < world.fighters.Count) // Thousand Cuts: close on the one being cut, closer with every one
+                {
+                    var v = world.fighters[e.port];
+                    float h = (float)GameData.Character(v).height;
+                    cameraRig.Focus(new Vector2((float)v.x, (float)v.y + h * 0.5f), 0.75f, Mathf.Max(h * 2.3f, h * 3.6f - (float)e.level * h * 0.1f));
+                }
                 // a shield hit ripples over the bubble from where it struck
                 if (e.type == "shieldHit" && e.port >= 0 && e.port < fighterViews.Count) fighterViews[e.port].ShieldHit((float)e.x, (float)e.y, Mathf.Clamp01((float)e.dmg / 14f));
                 // a parry or a counter catching a blow flashes that body white twice; a grab flashes whoever's caught yellow twice

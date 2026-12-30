@@ -114,13 +114,78 @@ namespace BrawlCircuit.View
                 Streak(x + off.x, y + off.y, d * way, h * 1.15f * k, 2.2f * k, Jade, 11);
                 Streak(x + off.x, y + off.y, d * way, h * 1.05f * k, 1.0f * k, Color.white, 9);
             }
+            // the blade's own line, right across the picture, black at its heart; and the mark it leaves on them, there till the last one lands
+            var mid = new Vector2(x + off.x, y + off.y);
+            CutLine(mid, d, h * 5.2f, h * 0.20f, 12, Jade, false);
+            CutLine(mid, d, h * 5.0f, h * 0.085f, 10, Color.white, false);
+            var skin = new Vector2(x + h * 0.13f * Mathf.Sin((float)n * 5.1f), y + h * 0.26f * Mathf.Cos((float)n * 3.7f));
+            if (n % 2 == 0) CutLine(skin, d, h * (0.38f + 0.05f * (float)(n % 3)), h * 0.026f, Mathf.Max(20, 104 - (int)n * 6), new Color(1f, 0.22f, 0.14f), true);
+            Flash(mid.x, mid.y, JadePale, h * 0.9f, 5, 0.75f);
+            BurstSparks(mid.x, mid.y, Color.white, 9, 3.6f, d, 0.12f, 14, 1.3f);
+            BurstSparks(mid.x, mid.y, new Color(1f, 0.35f, 0.2f), 7, 2.8f, -d, 0.35f, 18, 1.2f);
             BurstSparks(x, y, JadePale, 4, 2.4f, d, 0.2f, 12, 1);
             if (n % 3 == 0) Smoke(x - d.x * h * 0.8f, y - d.y * h * 0.8f, 6);
-            shakeRequest = Mathf.Max(shakeRequest, 1.2f);
+            shakeRequest = Mathf.Max(shakeRequest, 2f);
+        }
+
+        // A cut: a line thin at both ends, there at once, then closing. (stay: a mark that holds and burns, and flares as it goes)
+        static Mesh cutMesh;
+        void CutLine(Vector2 at, Vector2 d, float length, float width, int life, Color c, bool stay)
+        {
+            if (cutMesh == null)
+            {
+                const int n = 12;
+                var v = new Vector3[(n + 1) * 2];
+                var t = new List<int>();
+                for (int i = 0; i <= n; i++)
+                {
+                    float u = i / (float)n, half = 0.5f * Mathf.Pow(Mathf.Max(0, Mathf.Sin(u * Mathf.PI)), 0.7f);
+                    v[i * 2] = new Vector3(u - 0.5f, half, 0);
+                    v[i * 2 + 1] = new Vector3(u - 0.5f, -half, 0);
+                    if (i < n) t.AddRange(new[] { i * 2, i * 2 + 2, i * 2 + 1, i * 2 + 2, i * 2 + 3, i * 2 + 1, i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 2, i * 2 + 1, i * 2 + 3 });
+                }
+                cutMesh = new Mesh { name = "cut", vertices = v, triangles = t.ToArray() };
+                cutMesh.RecalculateNormals();
+                cutMesh.RecalculateBounds();
+            }
+            float deg = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg;
+            MeshFx(cutMesh, c, true, life, (fx, t) =>
+            {
+                float open = stay ? (t > 0.88f ? 1 + (t - 0.88f) * 16 : 0.75f + 0.25f * Mathf.Sin(t * life * 0.5f)) : 1 - t * t;
+                fx.go.transform.localPosition = new Vector3(at.x, at.y, stay ? -9 : -10);
+                fx.go.transform.localRotation = Quaternion.Euler(0, 0, deg);
+                fx.go.transform.localScale = new Vector3(length * (stay ? 1 : 0.55f + 0.45f * Mathf.Min(1, t * 5)), width * open, 1);
+                fx.mat.SetColor("_Color", new Color(c.r, c.g, c.b, stay ? 1 - Mathf.Max(0, t - 0.94f) * 16 : 1 - t * t * t));
+            });
+        }
+
+        // Thousand Cuts puts the lights out: the stage behind them goes dark, and comes back with the last blow.
+        GameObject cutsNight; Material cutsNightMat; float cutsDark;
+        void CutsNight(SimWorld w)
+        {
+            Fighter by = null;
+            foreach (var f in w.fighters)
+                if (f.IsActive && f.state == FState.SPECIAL && f.stateFrame < 119 && GameData.Character(f)?.kroakus is KroakusSpec k && f.move == k.cutsMove) by = f;
+            cutsDark = Mathf.MoveTowards(cutsDark, by != null ? 0.86f : 0, by != null ? 0.09f : 0.07f);
+            if (cutsDark <= 0) { if (cutsNight != null && cutsNight.activeSelf) cutsNight.SetActive(false); return; }
+            if (cutsNight == null)
+            {
+                cutsNight = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                cutsNight.name = "cuts: the dark";
+                Object.Destroy(cutsNight.GetComponent<Collider>());
+                cutsNight.transform.SetParent(root, false);
+                cutsNight.transform.localScale = new Vector3(1400, 900, 1);
+                cutsNight.GetComponent<MeshRenderer>().sharedMaterial = cutsNightMat = Mats.Unlit(new Color(0.004f, 0.03f, 0.022f, 0), false);
+                cutsNightMat.renderQueue = 2990;
+            }
+            cutsNight.SetActive(true);
+            if (by != null) cutsNight.transform.localPosition = new Vector3((float)by.x, (float)by.y, 9);
+            cutsNightMat.SetColor("_Color", new Color(0.004f, 0.03f, 0.022f, cutsDark));
         }
 
         void KroakusLoops(SimWorld w)
         {
+            CutsNight(w);
             foreach (var f in w.fighters)
             {
                 var def = GameData.Character(f);
@@ -177,6 +242,8 @@ namespace BrawlCircuit.View
 
         void ClearKroakus()
         {
+            if (cutsNight != null) Object.Destroy(cutsNight);
+            cutsNight = null; cutsDark = 0;
             foreach (var a in kroAims.Values) foreach (var l in new[] { a.glow, a.core, a.head }) if (l != null) Object.Destroy(l.gameObject);
             kroAims.Clear();
         }

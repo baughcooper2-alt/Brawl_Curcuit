@@ -54,3 +54,9 @@ was carried into every other clip with `tools/anim/restance.py`. Awaiting the ow
 | Throws | | Fingers in his ears; a wave goodbye; a hand over his eyes; a cackle at the lever | A fist in the air |
 
 Not seen in motion yet, only in still pictures from the game.
+
+## Feedback
+
+- 2026-12-30, owner: Darwin's run looks smooth and has weight, because every step moves him. It is the model for the other fighters' runs.
+- 2026-12-30, owner: wanted the shield's "not yet" shown by hands thrown up to the camera, and no light bulbs over his head. First version
+  had his fists above his head and read as flexing; the hands now go out to the sides.

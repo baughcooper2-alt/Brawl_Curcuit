@@ -163,3 +163,8 @@ after, nearly all of it from no longer falling off the stage. Trying a weaker do
   dodged too, but she only comes out behind whoever fired it if they stand within reach (70 units).
 - **Emotes**: up, bows with a hand on the hilt; down, sits on her own tails; side, cleans the blade in the crook of her arm; left, a tail steals her tassel.
 - **Entrance**: petals blow in and gather into her. **Victories**: sheathes the sword and the click ends it; throws a petal up and cuts it; curls up in her tails.
+
+## The thrown crescent (2026-12-30, at the owner's request)
+
+After charging, the swing is slower (it lands on frame 13 of 42) and throws a crescent that crosses about three quarters of the main floor
+slowly, stronger the longer the charge. A full one holds whoever it hits in a red phase for a little over a second, then lets them go flying.

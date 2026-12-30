@@ -5253,22 +5253,9 @@
     },
     "move": "breaker",
     "scene": "darwin_lair",
-    "sceneFrames": 175,
+    "sceneFrames": 504,
     "reach": 130,
-    "sceneHits": [
-      {
-        "f": 112,
-        "dmg": 6
-      },
-      {
-        "f": 122,
-        "dmg": 6
-      },
-      {
-        "f": 132,
-        "dmg": 6
-      }
-    ]
+    "sceneHits": [{ "f": 243, "dmg": 2.4 }, { "f": 273, "dmg": 2.4 }, { "f": 303, "dmg": 2.4 }, { "f": 333, "dmg": 2.4 }, { "f": 363, "dmg": 2.4 }, { "f": 435, "dmg": 6 }]
   },
   "supers": {
     "super1": "super1",

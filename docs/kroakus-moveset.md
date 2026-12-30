@@ -80,3 +80,8 @@ Given 2026-12-24, word for word (it spells him Kroakus and Croakus; his name in 
 - **Shuriken**: Ready, deployed or returning.
 - **Kunai**: Ready, attached or retracting.
 - **Surge Meter**: Shared three-bar system
+
+## Thousand Cuts, louder (2026-12-30, at the owner's request)
+
+The stage goes dark and the camera closes in. Every cut is a line right across the picture, leaves a burning mark on the rival until the last blow, and
+throws them the other way, crying out. Timing and damage are unchanged. (`EffectsView.Kroakus.cs`, `CombatFeel.cs` "kroCut")

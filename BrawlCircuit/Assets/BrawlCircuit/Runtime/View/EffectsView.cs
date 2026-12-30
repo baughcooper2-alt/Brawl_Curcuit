@@ -3508,7 +3508,7 @@ namespace BrawlCircuit.View
         {
             ClearKaiser();
             ClearGrudge();
-            ClearKroakus(); ClearBriggs(); ClearFinn(); crnSeen.Clear(); ClearMaverick(); ClearJackpot(); ClearHazards(); ClearItems();
+            ClearKroakus(); ClearDarwin(); ClearBriggs(); ClearFinn(); crnSeen.Clear(); ClearMaverick(); ClearJackpot(); ClearHazards(); ClearItems();
             edgeWalls.Clear();
             ClearScourge();
             foreach (var fx in live)

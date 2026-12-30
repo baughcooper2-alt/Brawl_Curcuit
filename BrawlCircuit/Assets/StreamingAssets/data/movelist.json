@@ -30,18 +30,18 @@
     },
     {
      "input": "s",
-     "name": "GUN THROW",
-     "note": "Throws the banana gun. Walk over it to get it back"
+     "name": "BANANA SHIELD",
+     "note": "Puts up a wall that sends shots back. Broken, it is gone for 4 seconds"
     },
     {
      "input": "u",
      "name": "ROCK LIFT",
-     "note": "Rises on a rock and throws it. The rock breaks into shards"
+     "note": "Rises on a rock and throws it. In the air, punches straight down"
     },
     {
      "input": "d",
-     "name": "GAUNTLETS",
-     "note": "Builds one gauntlet at a time. Punches hit harder until it breaks"
+     "name": "GAUNTLETS AND BOOTS",
+     "note": "Builds gauntlets, then boots. With all four, use it in the air to fall upward"
     }
    ],
    "supers": [

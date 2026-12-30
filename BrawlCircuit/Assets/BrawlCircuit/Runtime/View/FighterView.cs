@@ -2846,6 +2846,7 @@ namespace BrawlCircuit.View
             if (isModel) UpdateArmSpread();
             if (isModel) UpdateFistAim(f, x, y);
             if (isModel) UpdateWard(time);
+            if (isModel) UpdateSceneSit(time); // (FighterView.SceneSit.cs)
             if (isModel) UpdateSceneLook(); // (FighterView.SceneLook.cs)
             if (isModel) UpdateTreads(f, dtFrames);
             if (isModel) react.Apply(f, time); // the hit reaction on top of everything that posed the bones

@@ -1,6 +1,6 @@
 // =============================================================================
 // TrainingLab.cs - TRAINING's practice lab (docs/GAME_WIKI.md, "Training"): what each training dummy does (its
-// DummySettings, put on its CpuController), its locked damage, where RESET puts everyone, and the combo counter.
+// DummySettings, put on its CpuController), locked damage (a dummy's, or your own), where RESET puts everyone, and the combo counter.
 // It reads the world after each tick and writes it only between ticks (a locked percent put back, a reset). One lab
 // lives for the whole session, so the dummies' settings carry over a restart and a trip back to the fighter select.
 // No Unity: checked by TrainingChecks.
@@ -36,6 +36,7 @@ namespace BrawlCircuit.Sim
         public static readonly string[] Spots = { "centre", "ledge", "offstage" };
         public string spot = "centre";
         public bool showCombo = true;
+        public double yourLockPct = -1; // >= 0: the players' own damage (not the dummies') goes back to this after every combo
 
         readonly Dictionary<int, DummySettings> dummies = new Dictionary<int, DummySettings>();
         bool[] isDummy = new bool[0];        // by player: a CPU (every CPU in training is a dummy)
@@ -50,6 +51,9 @@ namespace BrawlCircuit.Sim
             return d;
         }
 
+        // The damage a fighter is locked at (a dummy's own, or the players'), or below 0.
+        double LockOf(Fighter f) => IsDummy(f.player) ? Dummy(f.player).lockPct : yourLockPct;
+
         public bool IsDummy(int player) => player >= 0 && player < isDummy.Length && isDummy[player];
 
         // A new match: which players are dummies (CPUs); the combos start over.
@@ -62,7 +66,7 @@ namespace BrawlCircuit.Sim
             lastHitDmg = -1;
             lastHitKb = 0;
             foreach (var f in w.fighters)
-                if (!f.duoSecond && IsDummy(f.player) && Dummy(f.player).lockPct >= 0) w.SetPercent(f.port, Dummy(f.player).lockPct);
+                if (!f.duoSecond && LockOf(f) >= 0) w.SetPercent(f.port, LockOf(f));
         }
 
         // A dummy's settings on its CPU. Anything but "fight" plays at level 0 (the training dummy, CpuController.Think).
@@ -114,15 +118,15 @@ namespace BrawlCircuit.Sim
                     if (best == null || c.hits > best.hits || (c.hits == best.hits && c.dmg > best.dmg)) best = c.Copy();
                     live[f.port] = null;
                 }
-                if (!f.duoSecond && IsDummy(f.player) && f.IsActive)
+                if (!f.duoSecond && f.IsActive)
                 {
-                    double lockPct = Dummy(f.player).lockPct;
+                    double lockPct = LockOf(f);
                     if (lockPct >= 0 && Math.Abs(f.percent - lockPct) > 1e-9) w.SetPercent(f.port, lockPct);
                 }
             }
         }
 
-        // RESET (the 0 key, the menu's button): everyone at 0% (a locked dummy at its percent) on `spot`. False when the
+        // RESET (the 0 key, the menu's button): everyone at 0% (or their locked damage) on `spot`. False when the
         // stage has no right ledge for a ledge / offstage spot (a walk-off, a closed stage): everyone goes on their spawns.
         public bool Reset(SimWorld w)
         {
@@ -130,7 +134,7 @@ namespace BrawlCircuit.Sim
             for (int i = 0; i < live.Length; i++) live[i] = null;
             bool placed = spot == "centre" || Place(w);
             foreach (var f in w.fighters)
-                if (!f.duoSecond && IsDummy(f.player) && Dummy(f.player).lockPct >= 0) w.SetPercent(f.port, Dummy(f.player).lockPct);
+                if (!f.duoSecond && LockOf(f) >= 0) w.SetPercent(f.port, LockOf(f));
             return placed;
         }
 

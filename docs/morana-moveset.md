@@ -18,8 +18,11 @@ the longer a life lasts, the more she has to finish the job by hand.
 - **Hover (owner):** she flutters her wings rapidly and hangs in the air, **2.5 seconds at most**. Proposed: hold jump; it comes back when she lands.
 - **The tank (owner):** a set amount of gas for each life. **Nothing refills it** until she loses the life. Proposed: about 8 seconds of spraying, shown
   by the level in her tank, and only the neutral special uses it, so her other gas attacks never stop working.
-- **The cloud (owner):** what she sprays hangs for **6 seconds** and slowly damages whoever stays in it. Proposed: 1.5% a second, no flinch, never hurts her, and
+- **The cloud (owner):** what she sprays hangs for **6 seconds** and slowly damages whoever stays in it. **3.75% a second** (owner, 2026-12-30: all her poison x2.5; first 1.5%), no flinch, never hurts her, and
   overlapping gas does not add up (without the mask it does hurt her, see below). The old limit of three clouds goes, since the tank is now the limit.
+- **The mask is worn pushed up (owner, 2026-12-30, a look to try):** on top of her head, her face bare. Her left hand, the one that never takes the gun, pulls it down for
+  the neutral air and before she is in her own gas, her Final Smash included, and pushes it up again after.
+- **The tank shows what is left (owner, 2026-12-30):** two thirds of its level is gas, one third resin; it is empty only when both are gone.
 - **Resin (owner):** **3 globs a life**, no refill.
 - **The meter (owner):** her bar is in **two halves**, not three bars. Super move 1 costs one half; the Final Smash costs the full bar. That leaves no place for
   GAS MAIN, so it is dropped unless the owner wants it back.
@@ -36,7 +39,7 @@ the longer a life lasts, the more she has to finish the job by hand.
 
 | Weight | Run |
 |---|---|
-| 98 | 1.55 |
+| 98 | 1.32 (slowed 15% with the rest of the roster, owner 2026-12-30) |
 
 **How she moves:** nothing wasted. Head level, eyes on the target, never celebrating. The upper and middle arms never look hurried. The mask covers her
 face, so her eyes, brows, antennae and mandibles carry every expression.
@@ -83,7 +86,7 @@ face, so her eyes, brows, antennae and mandibles carry every expression.
 | Slot | Move | Details | Source |
 |---|---|---|---|
 | Neutral special | [gun] Hold to let the fume out slowly while the gun sways low from side to side, very slowly. She can **walk forward or back** at a slow speed, and do a **short jump** to leave the cloud higher up. The gas hangs for **6 seconds** | Proposed: starts on f14; empty, it clicks and she taps the gauge | **Owner** |
-| Side special | Lunges and latches on. They go down **flat on their back**, gripped by her legs and middle arms. **Attack** claws at them again and again until the move ends. **Special** stabs with the needle instead: less damage, but it poisons | Proposed: f16; about 1.5 seconds, less if they mash; claws 1.5% each; needle 2% once, then 1% a second for 5 seconds | **Owner** |
+| Side special | Lunges and latches on. They go down **flat on their back**, gripped by her legs and middle arms. **Attack** claws at them again and again until the move ends. **Special** stabs with the needle instead: less damage, but it poisons | Proposed: f16; about 1.5 seconds, less if they mash; claws 1.5% each; needle 2% once, then 2.5% a second for 5 seconds | **Owner** |
 | Up special | Wings flutter rapidly, she flies upward, then **flies freely in any direction** for a moment | Proposed: f9; 1 second of free flight, then she falls helpless until she lands | **Owner** |
 | Down special | Tucks the tank forward **between her legs**, needle out in front, and fires a resin glob. It **sticks to surfaces or players**, later glows and pulses, then bursts into goop. Everyone in the burst is launched and slowed. **3 a life** | Proposed: f18; glows after 2 seconds, bursts at 3; 11%, a quarter slower for 2 seconds | **Owner** |
 
@@ -96,9 +99,9 @@ face, so her eyes, brows, antennae and mandibles carry every expression.
 | Pivot grab | **Behind You**: an upper shoots back while she keeps facing front, then she turns | f9 | Kept |
 | Pummel | Quick, rapid claws, **a different arm each time**, never the one holding them | 0.9% | **Owner** |
 | Forward throw | [gun] Her free arm pulls the gun from behind her back, puts it to their chest and fires. A quick flume of smoke, and they fly forward | 8% | **Owner** |
-| Back throw | Turns, jumps, plants both feet on their torso and kicks them straight back | 10% | **Owner** |
+| Back throw | Turns with them by the throat, jumps, plants both feet on their torso and kicks them straight back. They stand upright, facing her; one who doesn't stand upright (Finn) is tipped so that his belly faces her | 10% | **Owner** |
 | Up throw | **Flue** [gun]: stands them on the nozzle and fires them up | 7% | Kept |
-| Down throw | Lifts them by the throat, **turns toward the camera** and slams them on their back on the ground behind her. She looms over them, her other arms raised and bent, ready to strike. They bounce off the ground | 7% | **Owner** |
+| Down throw | Lifts them by the throat, feet off the ground, and **holds them there a moment**. Then hauls them down to the floor behind her by the neck, her arm crossing over her as she turns round after it, and pins them. They bounce off the ground | 7% | **Owner** |
 
 ## Get-ups and ledge
 
@@ -113,8 +116,8 @@ face, so her eyes, brows, antennae and mandibles carry every expression.
 
 | Slot | Move | Numbers | Source |
 |---|---|---|---|
-| Final Smash | (Owner, 2026-12-30: the cloud is large, **its radius about half the length of the stage**.) The pressure in her valve grows out of control. She floats where she is, wings fluttering, **in one strong held pose**, while gas leaks from the tank and the cloud grows and grows. Rivals in it are slowed and damaged. A few seconds after it reaches full size the tank explodes: sharp damage through the whole cloud, and small glass shards fly out **past its edge** | about 42% in all | **Owner** |
-| Super move (one half of the meter) | Stabs the rival in front with her stinger and keeps it in for **1.5 seconds**, injecting poison. She pulls it out; they sink slowly to their knees, then to the ground, and lie there for **1 second**. She cannot attack while they sink, but has time for **one free hit** while they lie there. The poison goes on doing slow, small damage | Proposed: f12, 8%, then 1.5% a second for 8 seconds | **Owner** |
+| Final Smash | (Owner, 2026-12-30: the cloud's radius **cut in half**, to a quarter of the length of the stage; then 15% further, gas and glass: 0.2875 of it.) The pressure in her valve grows out of control. She floats where she is, wings fluttering, **in one strong held pose**, while gas leaks from the tank and the cloud grows and grows. Rivals in it are slowed and damaged. A few seconds after it reaches full size the tank explodes: sharp damage through the whole cloud, and small glass shards fly out **past its edge** | about 70% for staying in it to the end | **Owner** |
+| Super move (one half of the meter) | Stabs the rival in front with her stinger and keeps it in for **1.5 seconds**, injecting poison. She pulls it out; they sink slowly to their knees, then to the ground, and lie there for **1 second**. She cannot attack while they sink, but has time for **one free hit** while they lie there. The poison goes on doing slow, small damage | Proposed: f12, 8%, then 3.75% a second for 8 seconds | **Owner** |
 
 ## Emotes and dodges
 

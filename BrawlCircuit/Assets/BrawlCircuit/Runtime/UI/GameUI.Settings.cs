@@ -62,7 +62,7 @@ namespace BrawlCircuit
             string open = screen == Screen.HubCustom ? "ctab" + custTab : screen == Screen.HubSettings ? "tab" + hubTab : screen == Screen.HubStats ? "stab" + statsTab : screen == Screen.HubOnline ? "otab" + onlineTab : null;
             if (dx != 0 && dy != 0) return to;
             string id = hubSpots[from].id, dest = to >= 0 ? hubSpots[to].id : "";
-            int page = hubSpots.FindIndex(s => s.id == "nav" + NavCurrent());
+            int page = hubSpots.FindIndex(s => s.id == NavHere);
             if (screen == Screen.HubControls)
             {
                 int list = hubSpots.FindIndex(s => s.id == "ml" + MapOpen());
@@ -91,6 +91,7 @@ namespace BrawlCircuit
                 bool Button(int i) => i >= 0 && i < hubSpots.Count && (hubSpots[i].id == "ruNew" || hubSpots[i].id == "ruDelete" || hubSpots[i].id == "ruDone");
                 return Button(from) && Button(from + dx) ? from + dx : -1;
             }
+            if (screen == Screen.HubSocial) return dy < 0 && IsNavId(dest) && !IsNavId(id) ? page : dx != 0 && IsNavId(id) != IsNavId(dest) ? -1 : to;
             if (open == null) return to;
             if (dx != 0)
             {
@@ -101,6 +102,7 @@ namespace BrawlCircuit
                 return next >= 0 && next < hubSpots.Count && IsTabId(hubSpots[next].id) ? next : -1;
             }
             if (dy < 0 && IsTabId(id)) return page;
+            if (IsTabId(id) && dest.StartsWith("cf")) return -1; // (INFO has nothing to press: DOWN isn't the roster)
             bool fromNav = dy > 0 && IsNavId(id) && !dest.StartsWith("cf");
             if (fromNav || (!IsTabId(id) && IsTabId(dest))) return hubSpots.FindIndex(s => s.id == open);
             return to;

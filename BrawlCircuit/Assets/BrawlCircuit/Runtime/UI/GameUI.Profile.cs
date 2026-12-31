@@ -1,8 +1,8 @@
 // =============================================================================
 // GameUI.Profile.cs - the player's profile banner: a wide card with a banner picture (or a slanted colour gradient),
-// a profile icon in a hexagon frame, the player's name and a title under it. Shown as the menu's player chip (every hub
-// screen) and large in CUSTOMIZE > PROFILE, where the banner, icon and title are chosen (APPLY saves; leaving CUSTOMIZE
-// drops what wasn't applied).
+// a profile icon in a hexagon frame, the player's name and a title under it. Shown at the end of the menu's top strip
+// (every hub screen); pressing it there opens SOCIAL, where it is shown large and the banner, icon and title are chosen
+// (APPLY saves; leaving SOCIAL drops what wasn't applied).
 // The choices come from StreamingAssets/data/profile_cosmetics.json (add banners / icons / titles there, no code);
 // the applied ones are saved in PlayerPrefs (bc.profile.banner / .icon / .title).
 // =============================================================================
@@ -66,7 +66,7 @@ namespace BrawlCircuit
             }
         }
 
-        // the applied choices, and CUSTOMIZE's unapplied ones (-1: none pending)
+        // the applied choices, and SOCIAL's unapplied ones (-1: none pending)
         int ProfIndex(List<ProfileItem> list, string key)
         {
             LoadProfileData();
@@ -156,16 +156,45 @@ namespace BrawlCircuit
             HTex(hex, Bc("Fighter_Select/Hex_Frames/hex_player1.png"), Color.white, ScaleMode.ScaleToFit);
         }
 
-        // CUSTOMIZE > PROFILE: the card large, then a row each for BANNER, ICON and TITLE (LEFT / RIGHT, A or a click: the
+        // The player's card at the end of the top strip: a press opens SOCIAL. Gold round it while focused or on that page,
+        // and a bar under it for the focus, as the strip's tabs have.
+        void NavProfileCard(Rect r)
+        {
+            bool press = HubItem(NavProfile, r), here = screen == Screen.HubSocial;
+            float f = LFocusAmt(NavProfile);
+            ScaledAbout(r.center, Mathf.Lerp(1, 1.03f, f) * HubSquish(NavProfile), () =>
+            {
+                if (here || f > 0.01f) Slant(Grow(r, 6), CardLean, A(LAmber, here ? 1 : f));
+                ProfileCard(r, false);
+                if (f > 0.01f) Slant(new Rect(r.x - r.height / 2 * CardLean, r.yMax - 5, r.width, 5), CardLean, A(Color.white, f));
+            });
+            if (!press || here) return;
+            HubSfx("tab", 0.75f);
+            BcBurst("Effects/Sheets/press_burst.png", r.center, r.height * 1.8f);
+            HubGo(Screen.HubSocial);
+        }
+
+        // SOCIAL: the player's own page.
+        void DrawHubSocial()
+        {
+            PageShade();
+            HText(new Rect(PageX + 26, 142, 600, 90), "SOCIAL", 84, Color.white, TextAnchor.MiddleLeft);
+            DrawProfileRows(new Rect(PageX, 236, PageW, 560));
+            if (!ApplyButton(new Rect(PageX + 10, 846, PageW - 20, 104), ProfDirty, "prof2")) return;
+            ProfApply();
+            game.Toast("Profile updated");
+        }
+
+        // The card large, then a row each for BANNER, ICON and TITLE (LEFT / RIGHT, A or a click: the
         // next one), each showing a preview of its choice and its place in the list.
-        void DrawProfileTab(Rect panel)
+        void DrawProfileRows(Rect panel)
         {
             LoadProfileData();
-            ProfileCard(new Rect(panel.x + 26, panel.y + 14, panel.width - 52, 160), true);
+            ProfileCard(new Rect(panel.x + 26, panel.y + 14, panel.width - 52, 200), true);
             string[] names = { "BANNER", "ICON", "TITLE" };
             for (int k = 0; k < 3; k++)
             {
-                var row = new Rect(panel.x + 10, panel.y + 204 + k * 108, panel.width - 20, 88);
+                var row = new Rect(panel.x + 10, panel.y + 244 + k * 108, panel.width - 20, 88);
                 string id = "prof" + k;
                 bool press = HubItem(id, row, true);
                 int side = HubSideOf(id);

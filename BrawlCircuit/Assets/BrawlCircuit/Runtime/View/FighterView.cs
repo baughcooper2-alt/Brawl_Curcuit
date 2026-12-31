@@ -2710,6 +2710,17 @@ namespace BrawlCircuit.View
             }
             float x = Mathf.Lerp((float)f.prevX, (float)f.x, alpha) + slide.x;
             float y = Mathf.Lerp((float)f.prevY, (float)f.y, alpha) + slide.y;
+            // held in a throw: tipped over about the feet (the pivot turns, below, about the middle of the body), nearer the camera or not
+            float tipped = 0, nearer = 0;
+            if (f.state == FState.THROWN && partner != null && partner.state == FState.THROW && partner.move != null)
+            {
+                float a = (float)f.heldTilt * Mathf.Deg2Rad;
+                tipped = (float)f.heldTilt;
+                nearer = (float)f.heldZ;
+                x += f.facing * Mathf.Sin(a) * 0.5f * (float)def.height;
+                y += (Mathf.Cos(a) * 0.5f + Mathf.Sin(a) * 0.12f - 0.5f) * (float)def.height;
+                if (GameData.Character(partner).Move(partner.move) is MoveDef hm2 && hm2.victimChest && stanceProfile != null) tipped += stanceProfile.chest;
+            }
             if (slide != Vector2.zero) slide = slide.sqrMagnitude < 0.01f ? Vector2.zero : slide * Mathf.Pow(0.78f, dtFrames);
             // the hit reaction: shaking in the hitstop, a knockdown's bounce
             react.Update(f, dtFrames, time);
@@ -2761,7 +2772,7 @@ namespace BrawlCircuit.View
                 x += f.facing * ledgeShift.x * ledgeK;
                 y += ledgeShift.y * ledgeK;
             }
-            root.transform.localPosition = new Vector3(x, y + entranceDrop, 0) + entranceOffset + DiveOffset(f);
+            root.transform.localPosition = new Vector3(x, y + entranceDrop, -nearer) + entranceOffset + DiveOffset(f);
             if (root.transform.localScale.x != entranceScale) root.transform.localScale = Vector3.one * entranceScale;
             // A run-turn clip that turns the body itself (Naruto's) keeps the old facing
             // while it plays, then the facing swaps at once (Animate turns the pose it
@@ -2937,6 +2948,7 @@ namespace BrawlCircuit.View
                 float ang = Mathf.Atan2(dx, -dy) * Mathf.Rad2Deg; // 0: straight below him (upright), 180: straight above (upside down)
                 pivot.localRotation = Quaternion.Inverse(yaw) * Quaternion.Euler(0, 0, ang) * yaw;
             }
+            if (tipped != 0) pivot.localRotation = Quaternion.Inverse(yaw) * Quaternion.Euler(0, 0, -tipped * f.facing) * yaw;
             // swung round by the arms (Baymax's back throw): lying out flat, head to whoever swings them, feet flying out
             if (f.state == FState.THROWN && f.heldPose == "swung" && partner != null)
             {

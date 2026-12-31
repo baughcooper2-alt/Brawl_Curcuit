@@ -338,7 +338,7 @@ namespace BrawlCircuit.View
                         maxX = Mathf.Max(maxX, Mathf.Max((float)c.ax, (float)c.bx) + ox + (float)c.r);
                         maxY = Mathf.Max(maxY, Mathf.Max((float)c.ay, (float)c.by) + oy + (float)c.r);
                     }
-                // a Final Smash that fills half the stage (Morana's cloud): out far enough to see where it ends
+                // a Final Smash that fills a good part of the stage (Morana's cloud): out far enough to see where it ends
                 float cloud = (float)w.CloudR(f, def, f.stateFrame);
                 if (cloud > 0)
                 {

@@ -232,9 +232,13 @@ namespace BrawlCircuit.Sim
     public class TravelSpec { public double dist; public double[] curve; public int morph; }
     // A throw move's victim path (where the held victim is, relative to the thrower, by frame)
     // and the hits it takes along the way (ground-and-pound punches, choke-slam slams).
-    public class HoldKey { public int f; public double x, y, vh; public bool stay, under; } // vh: plus that many victim heights on y (-1: their head at y);
+    public class HoldKey { public int f; public double x, y, vh, tilt, z; public bool stay, under, turned, neck, chest; } // vh: plus that many victim heights on y (-1: their head at y);
                                                                                     // stay: from this key on they're left where they are (Donny walks off past them)
                                                                                     // under: he's up over them: they're drawn in under him, not kept clear of his body (Scourge's ink jet)
+                                                                                    // turned: facing the way he does (with x < 0: they look at him from behind his back)
+                                                                                    // tilt: degrees they're tipped over forward, about their feet; z: drawn that much nearer the camera
+                                                                                    // neck: x, y is where their throat is, in his hand, however tall they are (Morana's down throw)
+                                                                                    // chest: (with neck) x is where the front of their chest is, however thick they are (her boots, in her back throw)
     public class ThrowHit { public int f; public double dmg; }
     public class FreezeSpec { public int slow, hits, window, frames; }
     // Frozone's ice slide: between frames from..to he glides forward at speed, the stick guiding him up / down
@@ -480,6 +484,7 @@ namespace BrawlCircuit.Sim
         public double loopPerPercent;
         public bool mash;
         public string victimPose; // how the held victim is shown ("lieBack": pinned on their back)
+        public bool victimChest;  // ...with the front of their body square to whoever holds them, for one who doesn't stand upright (ModelProfile.chest: Finn)
         public bool standBeside;  // view: a victim lying in front isn't knelt on, he stands beside them (Sassy peeing on them)
         public IcePathSpec icePath;
         public ThrustSpec thrust;
@@ -711,7 +716,7 @@ namespace BrawlCircuit.Sim
                 then = Json.Str(o, "then"),
                 thenFull = Json.Str(o, "thenFull"),
                 mash = Json.Bool(o, "mash"),
-                victimPose = Json.Str(o, "victimPose"), standBeside = Json.Bool(o, "standBeside"),
+                victimPose = Json.Str(o, "victimPose"), victimChest = Json.Bool(o, "victimChest"), standBeside = Json.Bool(o, "standBeside"),
                 propUntil = Json.Int(o, "propUntil", -1),
                 propChoice = Json.Arr(o, "propChoice")?.ConvertAll(x => (string)x),
                 propFrom = Json.Int(o, "propFrom", 0),
@@ -987,7 +992,7 @@ namespace BrawlCircuit.Sim
             if (thr != null)
                 m.thrust = new ThrustSpec { from = Json.Int(thr, "from"), to = Json.Int(thr, "to"), every = Json.Int(thr, "every", 4), fuel = Json.Int(thr, "fuel", 100), v0 = Json.Num(thr, "v0"), accel = Json.Num(thr, "accel"), vmax = Json.Num(thr, "vmax"), fx = Json.Str(thr, "fx"), holdUp = Json.Bool(thr, "holdUp"), auto = Json.Bool(thr, "auto") };
             var hold = Json.Arr(o, "hold");
-            if (hold != null) foreach (var k in hold) m.hold.Add(new HoldKey { f = Json.Int(k, "f"), x = Json.Num(k, "x"), y = Json.Num(k, "y"), vh = Json.Num(k, "vh"), stay = Json.Bool(k, "stay"), under = Json.Bool(k, "under") });
+            if (hold != null) foreach (var k in hold) m.hold.Add(new HoldKey { f = Json.Int(k, "f"), x = Json.Num(k, "x"), y = Json.Num(k, "y"), vh = Json.Num(k, "vh"), stay = Json.Bool(k, "stay"), under = Json.Bool(k, "under"), tilt = Json.Num(k, "tilt"), z = Json.Num(k, "z"), turned = Json.Bool(k, "turned"), neck = Json.Bool(k, "neck"), chest = Json.Bool(k, "chest") });
             var hits = Json.Arr(o, "hits");
             if (hits != null) foreach (var k in hits) m.hits.Add(new ThrowHit { f = Json.Int(k, "f"), dmg = Json.Num(k, "dmg") });
             var loop = Json.Obj(o, "loop");

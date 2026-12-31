@@ -133,6 +133,27 @@
      0.012,
      0
     ]
+   },
+   {
+    "prefix": "glow_pinesfar",
+    "uv": [
+     0.025,
+     0
+    ]
+   },
+   {
+    "prefix": "glow_pinesnear",
+    "uv": [
+     0.09,
+     0
+    ]
+   },
+   {
+    "prefix": "glow_snowfall",
+    "uv": [
+     0.42,
+     0.22
+    ]
    }
   ]
  },

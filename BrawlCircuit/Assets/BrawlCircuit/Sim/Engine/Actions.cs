@@ -2974,6 +2974,7 @@ namespace BrawlCircuit.Sim
             v.facing = -f.facing;
             v.vx = v.vy = v.kbx = v.kby = 0;
             v.heldPose = null;
+            v.heldTilt = v.heldZ = 0;
             KeepClear(f, v, def, vdef, null);
         }
 
@@ -3219,6 +3220,15 @@ namespace BrawlCircuit.Sim
         }
 
         // The held victim follows a path (x forward, y up from the thrower's feet), eased between keys.
+        // Where someone's feet are with their throat at (x, y) of the holder's, tipped over by `tilt`: how far up their body it is, and how thick they lie, as shares of their height. (ChestOut: how far their chest is ahead of their feet, as a share of half their width.)
+        const double ThroatUp = 0.67, LyingThick = 0.12, ChestOut = 0.3;
+        static void ByTheNeck(double x, double y, double tilt, double vh, int faces, out double fx, out double fy)
+        {
+            double a = tilt * Math.PI / 180, s = SimMath.Sin(a), c = SimMath.Cos(a);
+            fx = x - faces * s * ThroatUp * vh;
+            fy = Math.Max(0, y - (c * ThroatUp + s * LyingThick) * vh);
+        }
+
         static void HoldAt(Fighter f, Fighter v, List<HoldKey> keys, int frame)
         {
             // past a "stay" key they're left where they are (still held: no falling, no drifting)
@@ -3237,12 +3247,24 @@ namespace BrawlCircuit.Sim
             if (frame < keys[0].f) t = 0;
             double vh = GameData.Character(v).height, ay = a.y + a.vh * vh, by = b.y + b.vh * vh;
             double was = v.x;
-            v.x = f.x + f.facing * (a.x + (b.x - a.x) * t);
+            double ax = a.x, bx = b.x, tilt = a.tilt + (b.tilt - a.tilt) * t;
+            bool turned = t < 1 ? a.turned : b.turned;
+            if (a.neck && b.neck)
+            {
+                ByTheNeck(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, tilt, vh, turned ? 1 : -1, out ax, out ay);
+                ax -= (turned ? 1 : -1) * ChestOut * BodyHalfWidth(GameData.Character(v)) * ((a.chest ? 1 - t : 0) + (b.chest ? t : 0));
+                bx = ax;
+                by = ay;
+            }
+            else if (b.neck) ByTheNeck(b.x, b.y, b.tilt, vh, b.turned ? 1 : -1, out bx, out by); // (taken up off the floor)
+            v.x = f.x + f.facing * (ax + (bx - ax) * t);
             v.y = f.y + ay + (by - ay) * t;
-            v.facing = -f.facing;
+            v.facing = turned ? f.facing : -f.facing;
+            v.heldTilt = tilt;
+            v.heldZ = a.z + (b.z - a.z) * t;
             v.vx = v.vy = v.kbx = v.kby = 0;
             if (at != null && at.under) v.x = SimMath.Approach(was, v.x, 1.8); // (from wherever his body had kept them)
-            else KeepClear(f, v, GameData.Character(f), GameData.Character(v), f.move);
+            else if (!b.neck) KeepClear(f, v, GameData.Character(f), GameData.Character(v), f.move);
         }
 
         static void GRABBED(SimWorld w, Fighter f, CharacterDef def)

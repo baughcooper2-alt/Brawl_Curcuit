@@ -14,7 +14,7 @@ TRAILS = {
     'ftilt': [('muzzle', 6.5, 13)], 'utilt': [('needle', 4, 10)], 'dtilt': [('hose', 4, 10)], 'fsmash': [('muzzle', 16.5, 19)], 'dsmash': [('boot.l', 10.4, 16), ('boot.r', 10.4, 16)],
     'nair': [('needle', 4, 27)], 'fair': [BIG('r', 7, 13), SMALLS('r', 7, 13)], 'bair': [('needle', 7, 12)], 'uair': [BIG(s, b - 3, b + 1) for b, s in zip((7, 10, 13, 16, 19, 23), 'rlrlrl')], 'dair': [('needle', 10, 33)],
     'grab': [BIG('l', 5, 10)], 'dashGrab': [BIG('l', 8, 13)], 'pivotGrab': [BIG('l', 2, 11)], 'pummel1': [BIG('r', 2, 7)], 'pummel2': [SMALLS('r', 2, 7)], 'pummel3': [SMALLS('l', 2, 7)],
-    'bthrow': [('boot.l', 26, 32), ('boot.r', 26, 32)], 'dthrow': [BIG('l', 25, 33)], 'sspecial': [BIG('l', 13, 20), BIG('r', 13, 20)], 'pinClawR': [BIG('r', 2.5, 8)], 'pinClawL': [BIG('l', 2.5, 8)], 'pinNeedle': [('needle', 5, 11)],
+    'bthrow': [('boot.l', 26, 32), ('boot.r', 26, 32)], 'dthrow': [BIG('l', 26, 36)], 'sspecial': [BIG('l', 13, 20), BIG('r', 13, 20)], 'pinClawR': [BIG('r', 2.5, 8)], 'pinClawL': [BIG('l', 2.5, 8)], 'pinNeedle': [('needle', 5, 11)],
     'uspecial': [('boot.l', 6, 16), ('boot.r', 6, 16)], 'super1': [('needle', 8, 13), ('needle', 102, 108)], 'getupAttack': [('needle', 10, 25)], 'getupAttackDown': [('needle', 10.5, 15)], 'getupAttackTrip': [('muzzle', 9.5, 16)],
 }
 # move: [(frame, where, size, no lower than)]: where it lands
@@ -22,7 +22,7 @@ HITS = {
     'jab1': [(4, 'claw.l', .7)], 'jab2': [(5, 'claw.r', .75)], 'jab3': [(8, 'claw.r', 1.05)], 'dashAttack': [(8, 'ahead', 1.0)], 'ftilt': [(9, 'muzzle', .9)], 'utilt': [(7, 'needle', .9)], 'dtilt': [(7, 'hose', .75)],
     'fsmash': [(19, 'muzzle', 1.7)], 'usmash': [(16, 'muzzle', 1.6)], 'dsmash': [(12, 'boot.l', 1.3), (12, 'boot.r', 1.3)], 'nair': [(7, 'needle', .9)], 'fair': [(9, 'claw.r', 1.0)], 'bair': [(10, 'needle', 1.3)],
     'uair': [(b, 'claw.' + s, .5 if b < 23 else 1.0) for b, s in zip((7, 10, 13, 16, 19, 23), 'rlrlrl')], 'dair': [(15, 'needle', 1.3)], 'grab': [(8, 'claw.l', .45)], 'dashGrab': [(11, 'claw.l', .45)], 'pivotGrab': [(9, 'claw.l', .45)],
-    'pummel1': [(4, 'claw.r', .45)], 'pummel2': [(4, 'claw2.r', .4)], 'pummel3': [(4, 'claw2.l', .4)], 'fthrow': [(26, 'muzzle', 1.4)], 'bthrow': [(28, 'boot.l', 1.3)], 'uthrow': [(28, 'muzzle', 1.4)], 'dthrow': [(30, 'claw.l', 1.4, .16)],
+    'pummel1': [(4, 'claw.r', .45)], 'pummel2': [(4, 'claw2.r', .4)], 'pummel3': [(4, 'claw2.l', .4)], 'fthrow': [(26, 'muzzle', 1.4)], 'bthrow': [(28, 'boot.l', 1.3)], 'uthrow': [(28, 'muzzle', 1.4)], 'dthrow': [(34, 'claw.l', 1.4, .16)],
     'sspecial': [(16, 'claw.l', .9)], 'pinClawR': [(5, 'claw.r', .6, .20)], 'pinClawL': [(5, 'claw.l', .6, .20)], 'pinNeedle': [(9, 'needle', .9, .20)], 'super1': [(12, 'needle', 1.6), (103, 'needle', 1.0)], 'uspecial': [(9, 'ahead', .8)],
     'getupAttack': [(15, 'needle', 1.0), (21, 'needle', 1.0)], 'getupAttackDown': [(14, 'needle', 1.0)], 'getupAttackTrip': [(12, 'muzzle', .9)], 'ledgeAttack': [(22, 'muzzle', 1.4)],
 }
@@ -96,7 +96,7 @@ def shapes(clip, f, right, up):
     left = clip.endswith('Left')
     move = next((m for m, (c, _) in CLIP_OF.items() if c == 'Morana_' + clip), '')
     move = move[:-4] if left else move
-    other = lambda w: w[:-1] + {'l': 'r', 'r': 'l'}[w[-1]] if left and move != 'dthrow' and w[-2:] in ('.l', '.r') else w
+    other = lambda w: w[:-1] + {'l': 'r', 'r': 'l'}[w[-1]] if left and w[-2:] in ('.l', '.r') else w
     sprite = lambda c, r, n, a0=0.0, thin=1.0, tilt=0.0: [c + r * (np.cos(a) * (right * np.cos(tilt) + up * np.sin(tilt)) + thin * np.sin(a) * (up * np.cos(tilt) - right * np.sin(tilt))) for a in a0 + np.linspace(0, 2 * np.pi, n, endpoint=False)]
 
     def disc(c, r, colour, alpha, n=14, core=0.0):

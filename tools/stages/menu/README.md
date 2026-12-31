@@ -13,7 +13,7 @@ so it matches the maps and the fighters. It replaced the imported Meshy models o
 ## Building
 
 ```
-blender -b --python tools/stages/menu/build.py -- <arena|podium|hall|darwin|koko|kaiser|grudge|echo|kroakus|briggs|finn|jackpot|scourge|cairn|maverick|kurenai> <out.glb> <art folder> [quick]
+blender -b --python tools/stages/menu/build.py -- <arena|podium|hall|darwin|koko|kaiser|grudge|echo|kroakus|briggs|finn|jackpot|scourge|cairn|maverick|kurenai|morana> <out.glb> <art folder> [quick]
 python tools/stages/menu/pack.py <out.glb> <BrawlCircuit/Assets/StreamingAssets/models/menu/...glb>
 ```
 
@@ -28,10 +28,13 @@ python tools/stages/menu/pack.py <out.glb> <BrawlCircuit/Assets/StreamingAssets/
   spotlights, in the same words as a stage's file.
 - `data/menu_environments.json` gives each fighter their colours and their room. Lamps named `glow_cyan`, `glow_gold` and
   `glow_warmwhite` take those colours; any other `glow_` material keeps its own.
+- `"scroll"` in `menu_arena.json` slides a material's picture along (the arena's ribbon board, the snow and pines outside Morana's
+  window). With reduced motion on they stand still.
 
 ## A room for a new fighter
 
 1. Add a function to `rooms.py` and its name to the list in `build.py`. A room's origin is the podium's centre, its back wall
    is 3 m behind, and it is 10.6 m wide. Leave the podium out: the game adds it.
 2. On CUSTOMIZE the fighter list covers the left 15% of the picture and the skin card the right 38%. Put what matters between.
+   A room with more to show can stand its back wall further off: Morana's carriage has it at 6 m, so its whole wall fits in the gap.
 3. Build it, pack it as `room_<name>.glb`, and add an environment with `"room": "<name>"` to `menu_environments.json`.

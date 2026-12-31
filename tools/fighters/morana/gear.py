@@ -19,17 +19,18 @@ LOOSE = [*LINKS, *WING, *SMALL, *CLAWS]                                         
 BOOT = [A(x, y, -.083) for x, y in ((-.028, .040), (.030, .036), (.004, -.020), (.050, -.030))]            # points of her sole, off the ankle
 CAP = [A(x, y, -.028) for x, y in ((-.020, -.030), (.040, -.010), (.020, -.050), (.045, -.040))]           # and of the toe, off the joint it bends at
 FOOT, PAW = (-.040, .080, .085), (-.012, .110, .050)                                                       # heel, where the toes bend, height of the ankle
+MASK_UP = A(0, .040, .080), A(-67, 0, 0)                                                                  # how the mask sits pushed up on top of her head (moved, turned): how she wears it
 GRIP, FORE_GRIP = gun_px(408, 252), gun_px(735, 250)                                                       # where a hand holds the gun
 SMALL_REST = dict(at=A(*WRIST2), f=ARM2.copy(), p=PALM2.copy(), e=A(.5, 1, 0))
 
 
 def key():
     """tank: the barrel turned (forward/under her +, to her left, rolled); tkat: moved, off the belt (metres). sting: metres out of its collar. glass: 1 whole .. 0 gone.
-    gun: 0 on her back .. 1 in her right hand; fore: 1 her left hand is on its front grip; fore2: 1 the left small hand is. mask: how far it is off her face, turned about.
+    gun: 0 on her back .. 1 in her right hand; fore: 1 her left hand is on its front grip; fore2: 1 the left small hand is. mask, maskr: how far it is off her face, turned about; pushed up on her head unless told (0, 0: over her face).
     maskz: its size (0: gone). md: her pincers thrown open, degrees. (While the mask is on they sit out through its holes, anatomy.jaw_out.) puff: ruff raised 0..1. an: antennae's outer joints, bent on.
     hose: how far the middle of the gun's hose is pulled off its hang (metres, the world's).
     L/R wu, wl: a wing up (+), back (+), twisted (degrees), off the picture's spread. L/R s: a small hand's place, sf / sp / se: as the big ones; sc: its curl. sw: 1: that place is the world's."""
-    k = {'tank': A(0, 0, 0), 'tkat': A(0, 0, 0), 'sting': 0.0, 'glass': 1.0, 'gun': 0.0, 'fore': 0.0, 'fore2': 0.0, 'mask': A(0, 0, 0), 'maskr': A(0, 0, 0), 'maskz': 1.0, 'md': 0.0, 'puff': 0.0, 'an': 0.0, 'hose': A(0, 0, 0)}
+    k = {'tank': A(0, 0, 0), 'tkat': A(0, 0, 0), 'sting': 0.0, 'glass': 1.0, 'gun': 0.0, 'fore': 0.0, 'fore2': 0.0, 'mask': MASK_UP[0].copy(), 'maskr': MASK_UP[1].copy(), 'maskz': 1.0, 'md': 0.0, 'puff': 0.0, 'an': 0.0, 'hose': A(0, 0, 0)}
     for _, U, _ in S2:
         k[U + 'wu'], k[U + 'wl'] = A(0, 0, 0), A(0, 0, 0)
         k[U + 's'], k[U + 'sf'], k[U + 'sp'], k[U + 'se'], k[U + 'sc'], k[U + 'sw'] = SMALL_REST['at'].copy(), SMALL_REST['f'].copy(), SMALL_REST['p'].copy(), SMALL_REST['e'].copy(), 0.0, 0.0

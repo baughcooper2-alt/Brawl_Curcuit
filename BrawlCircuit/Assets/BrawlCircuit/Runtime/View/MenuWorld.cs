@@ -453,6 +453,7 @@ namespace BrawlCircuit.View
             float round = Mathf.Atan2(ahead.x, ahead.z) * Mathf.Rad2Deg;
             light.Turn(180 * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(70, 150, Mathf.Abs(round))));
             if (hallway != null) hallway.SetActive(!settled && hall != 0);
+            set.HoldScroll = calm;
             set.Update(now, cam);
             var env = Current(now);
             float pulse = calm ? 1 : 0.85f + 0.15f * Mathf.Sin(now * Mathf.PI * 2 / 2.4f);

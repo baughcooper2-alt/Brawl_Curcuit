@@ -5,9 +5,9 @@
   "weight": 98,
   "walkSpeed": 0.8,
   "walkAccel": 0.09,
-  "initialDash": 1.86,
+  "initialDash": 1.58,
   "dashFrames": 12,
-  "runSpeed": 1.55,
+  "runSpeed": 1.32,
   "runAccel": 0.095,
   "traction": 0.105,
   "airSpeed": 1.12,
@@ -86,7 +86,7 @@
       "r": 6.5,
       "every": 6,
       "push": 0.55,
-      "dps": 1.5
+      "dps": 3.75
     },
     "fume": {
       "move": "fume",
@@ -130,9 +130,9 @@
       "from": 30,
       "grown": 210,
       "burst": 360,
-      "share": 0.5,
+      "share": 0.2875,
       "least": 9.6,
-      "dps": 3.5,
+      "dps": 8.75,
       "up": 13.2,
       "dmg": 20,
       "angle": 50,
@@ -1825,34 +1825,59 @@
           "vh": 0
         },
         {
-          "f": 8,
-          "x": 8.4,
-          "y": 13.2,
-          "vh": -0.5
+          "f": 7,
+          "x": 10.08,
+          "y": 16.08,
+          "vh": 0,
+          "neck": true,
+          "z": 0
         },
         {
-          "f": 13,
+          "f": 9,
+          "x": 1.2,
+          "y": 16.08,
+          "vh": 0,
+          "neck": true,
+          "z": -10,
+          "turned": true
+        },
+        {
+          "f": 12,
+          "x": -11.04,
+          "y": 16.08,
+          "vh": 0,
+          "neck": true,
+          "z": 0,
+          "turned": true
+        },
+        {
+          "f": 15,
           "x": -11.52,
-          "y": 13.2,
-          "vh": -0.5
+          "y": 13.92,
+          "vh": 0,
+          "neck": true,
+          "z": 0,
+          "turned": true
         },
         {
-          "f": 17,
-          "x": -12.48,
-          "y": 12.0,
-          "vh": -0.5
-        },
-        {
-          "f": 23,
-          "x": -12.48,
-          "y": 16.8,
-          "vh": -0.5
+          "f": 21,
+          "x": -8.64,
+          "y": 19.08,
+          "vh": 0,
+          "neck": true,
+          "z": 0,
+          "turned": true,
+          "chest": true
         },
         {
           "f": 28,
-          "x": -14.4,
-          "y": 19.2,
-          "vh": -0.5
+          "x": -8.52,
+          "y": 20.28,
+          "vh": 0,
+          "neck": true,
+          "z": 0,
+          "turned": true,
+          "chest": true
         }
       ],
       "throw": {
@@ -1861,10 +1886,10 @@
         "angle": 142,
         "bkb": 66,
         "kbg": 74,
-        "releaseX": -14.4,
-        "releaseY": 19.2,
-        "releaseVh": -0.5
+        "releaseStay": true
       },
+      "victimPose": "captured",
+      "victimChest": true,
       "events": [
         {
           "f": 9,
@@ -1955,7 +1980,7 @@
     },
     "dthrow": {
       "kind": "throw",
-      "total": 62,
+      "total": 68,
       "hold": [
         {
           "f": 1,
@@ -1964,49 +1989,125 @@
           "vh": 0
         },
         {
-          "f": 5,
+          "f": 4,
           "x": 12.0,
-          "y": 12.0,
-          "vh": -0.5
+          "y": 0.0,
+          "vh": 0
         },
         {
-          "f": 14,
-          "x": 2.88,
-          "y": 30.0,
-          "vh": -0.74
+          "f": 8,
+          "x": 11.04,
+          "y": 24.48,
+          "vh": 0,
+          "neck": true,
+          "tilt": 0,
+          "z": 0
+        },
+        {
+          "f": 11,
+          "x": 10.56,
+          "y": 26.04,
+          "vh": 0,
+          "neck": true,
+          "tilt": 0,
+          "z": 0
         },
         {
           "f": 25,
-          "x": 1.92,
-          "y": 30.0,
-          "vh": -0.74
+          "x": 10.56,
+          "y": 26.28,
+          "vh": 0,
+          "neck": true,
+          "tilt": 0,
+          "z": 0
         },
         {
-          "f": 28,
-          "x": -4.8,
-          "y": 21.6,
-          "vh": -0.6
+          "f": 27,
+          "x": 10.92,
+          "y": 25.44,
+          "vh": 0,
+          "neck": true,
+          "tilt": 6,
+          "z": 2
+        },
+        {
+          "f": 29,
+          "x": 5.04,
+          "y": 21.48,
+          "vh": 0,
+          "neck": true,
+          "tilt": 26,
+          "z": 9
         },
         {
           "f": 30,
-          "x": -10.8,
-          "y": 0.48,
-          "vh": 0
+          "x": 0.36,
+          "y": 18.0,
+          "vh": 0,
+          "neck": true,
+          "tilt": 38,
+          "z": 11
+        },
+        {
+          "f": 31,
+          "x": -2.88,
+          "y": 14.04,
+          "vh": 0,
+          "neck": true,
+          "tilt": 52,
+          "z": 11
+        },
+        {
+          "f": 32,
+          "x": -6.12,
+          "y": 9.96,
+          "vh": 0,
+          "neck": true,
+          "tilt": 67,
+          "z": 10
+        },
+        {
+          "f": 33,
+          "x": -8.52,
+          "y": 6.24,
+          "vh": 0,
+          "neck": true,
+          "tilt": 80,
+          "z": 8
+        },
+        {
+          "f": 34,
+          "x": -10.2,
+          "y": 3.36,
+          "vh": 0,
+          "neck": true,
+          "tilt": 90,
+          "z": 6
+        },
+        {
+          "f": 37,
+          "x": -10.2,
+          "y": 3.36,
+          "vh": 0,
+          "neck": true,
+          "tilt": 90,
+          "z": 6
         }
       ],
       "throw": {
-        "frame": 30,
+        "frame": 37,
         "dmg": 7,
         "angle": 104,
         "bkb": 74,
         "kbg": 42,
-        "releaseX": -10.8,
+        "releaseX": -6.48,
         "releaseY": 0.48,
         "releaseVh": 0
       },
+      "victimPose": "captured",
       "events": [
         {
-          "f": 8,
+          "f": 5,
           "t": "sfx",
           "id": "morana/reach"
         },
@@ -2016,7 +2117,7 @@
           "id": "morana/swipeBig"
         },
         {
-          "f": 30,
+          "f": 34,
           "t": "sfx",
           "id": "morana/slam"
         }
@@ -2558,7 +2659,7 @@
         {
           "f": 9,
           "t": "poison",
-          "v": 1.0,
+          "v": 2.5,
           "dur": 300
         },
         {
@@ -2840,7 +2941,7 @@
         {
           "f": 2,
           "t": "poison",
-          "v": 1.5,
+          "v": 3.75,
           "dur": 480
         },
         {

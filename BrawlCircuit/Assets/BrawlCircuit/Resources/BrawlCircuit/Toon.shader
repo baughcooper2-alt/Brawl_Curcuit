@@ -72,6 +72,7 @@ Shader "BrawlCircuit/Toon"
         _GlowMap ("Its own light (glTF emissive)", 2D) = "black" {}
         _GlowAmt ("Its own light: how bright", Float) = 1
         _Paint ("Painted over (a: how much)", Color) = (0,0,0,0)
+        _Level ("Filled up to (world x, y, slope along x, how thick its top line is; 0: not a tank)", Vector) = (0,0,0,0)
         _Cull ("Cull (2 back, 0 off: the inside faces too, darkened)", Float) = 2
         _See ("See-through by its alpha (Mats.SeeThrough sets this and the three below)", Float) = 0
         [HideInInspector] _SrcBlend ("Src", Float) = 1
@@ -282,6 +283,7 @@ Shader "BrawlCircuit/Toon"
             sampler2D _GlowMap;
             float _GlowAmt;
             fixed4 _Paint;
+            float4 _Level; // glass with something in it (Morana's tank): above this it's empty
             fixed4 frag (v2f i, fixed facing : VFACE) : SV_Target
             {
                 fixed4 t = tex2D(_MainTex, i.uv);
@@ -313,6 +315,14 @@ Shader "BrawlCircuit/Toon"
                 c = lerp(c, c * _Tint.rgb * 1.7, _TintAmt);
                 c = saturate(c) * _Dim;
                 c = lerp(c, _Paint.rgb, _Paint.a);
+                float dry = 0;
+                if (_Level.w > 0)
+                {
+                    float over = i.wp.y - _Level.y - (i.wp.x - _Level.x) * _Level.z;
+                    dry = smoothstep(-0.25, 0.25, over / _Level.w);
+                    float3 glass = lerp(float3(0.17, 0.18, 0.17), float3(0.40, 0.42, 0.38), saturate(dot(c, float3(0.299, 0.587, 0.114)))); // smoked glass, nothing behind it
+                    c = lerp(saturate(c * (1 + 0.45 * (1 - smoothstep(0, 1, abs(over / _Level.w + 0.6))))), glass, dry); // (a bright line along the top of what's left)
+                }
                 // an inside face (Cull Off: the painted fighters, whose fur is loose clumps): seen through a gap between
                 // them, drawn as the shade of a crevice rather than a hole to whatever is behind
                 if (facing < 0) c *= 0.8; // (a touch darker than the outside: blends in, no dark line)
@@ -332,7 +342,7 @@ Shader "BrawlCircuit/Toon"
                     gloss = lerp(1, saturate(1.15 - orm.g), _OrmAmt);
                     metalMap = lerp(1, orm.b, _OrmAmt);
                     // full metal with no roughness at all, which no painted surface is: a lamp, giving its own light
-                    lamp = smoothstep(0.86, 0.96, orm.b) * (1 - smoothstep(0.05, 0.14, orm.g)) * _OrmAmt;
+                    lamp = smoothstep(0.86, 0.96, orm.b) * (1 - smoothstep(0.05, 0.14, orm.g)) * _OrmAmt * (1 - dry);
                 }
                 float3 L = normalize(_WorldSpaceLightPos0.xyz);
                 float nl = saturate(dot(n, L));
@@ -410,7 +420,7 @@ Shader "BrawlCircuit/Toon"
                 lit += _Rim.rgb * pow(rim, 1 + 0.7 * _KeepColour) * _RimKeep * 1.1 * (1 + 0.5 * _BC_Fill) * (1 - _BC_Dark);
                 lit += spotRim * 0.7 * _RimKeep; // (a spotlight on a fighter: its edges catch it)
                 if (_KeepColour > 0) lit = before + (lit - before) * rimCol;
-                lit += _Emission.rgb + tex2D(_GlowMap, i.uv).rgb * _GlowAmt * (1 - _Paint.a);
+                lit += _Emission.rgb + tex2D(_GlowMap, i.uv).rgb * _GlowAmt * (1 - _Paint.a) * (1 - dry);
                 if (lamp > 0) lit = lerp(lit, lerp(c, dot(c, float3(0.3, 0.55, 0.15)) * 1.25 * _LampTint.rgb, saturate(3 * (1 - min(_LampTint.r, min(_LampTint.g, _LampTint.b))))) * (1.45 + 0.2 * sin(_Time.y * 3.1) + _LampAmt) + 0.06, lamp); // (breathing slowly)
                 if (_LampAmt > 1.7) // (past that the spots blaze, white in the middle, with their light lying on the skin round them; the rest of it stays its own colour)
                 {

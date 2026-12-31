@@ -59,8 +59,8 @@ Check it with `UI Shots -ultOnly` (`-fighters kaiser,echo` for some of them).
 
 - `GameUI.Hub.cs`: screens, focus, input, screen changes, footer. `GameUI.Lobby.cs`: the title.
   `GameUI.Custom.cs`: CUSTOMIZE.
-  `GameUI.Home.cs`: HOME and the strip of pages along the top. LB / RB go through its pages (`NavBumpers`, `GameUI.Lobby.cs`), passing over FIGHTERS, which opens the character select. `GameUI.HubPages.cs`: PLAY, ONLINE, GAME MODES. `GameUI.PausePages.cs`: the pause menu's MOVES and CONTROLS.
-  `GameUI.Pause.cs`: the pause menu and its parts (buttons, steppers, 5% sliders). `GameUI.Training.cs`: training's; game speed and the testing tools are under its ADVANCED.
+  `GameUI.Home.cs`: HOME and the strip of pages along the top. LB / RB go through its pages (`NavBumpers`, `GameUI.Lobby.cs`). `GameUI.HubPages.cs`: PLAY, ONLINE, GAME MODES. `GameUI.PausePages.cs`: the pause menu's MOVES and CONTROLS.
+  `GameUI.Pause.cs`: the pause menu and its parts (buttons, steppers, 5% sliders). `GameUI.Training.cs`: training's; game speed, your own damage and the testing tools are under its ADVANCED.
   `GameUI.Prompts.cs`: button prompts. Always ask it (`RoleKey`, `KeyLine`) for the button that does a thing, never write "A" or "B".
   `GameUI.Settings.cs`: SETTINGS, and the tab strip and rows other pages share. `GameUI.StatsPage.cs`: STATS. `GameUI.Controls.cs`: button mapping.
   `GameUI.HubSelect.cs`: what the character select does; `GameUI.PickLook.cs`: how it looks. `View/MenuWorld.cs`: the 3D arena behind them and its camera per screen
@@ -83,6 +83,9 @@ Check it with `UI Shots -ultOnly` (`-fighters kaiser,echo` for some of them).
   HOME-RUN: `GameUI.Arcade.cs`. ITEMS and replays have rows on the rules panel and STATS.
 - VS screen (`GameUI.HubVs.cs`): `ui/kit/vs/panel.png` is grey and tinted per player. Fighter pictures (`characters/<id>-vs.png`,
   `-full.png`) must all face right; the code turns the ones on the right side.
+- CUSTOMIZE > INFO (`GameUI.FighterInfo.cs`): the character select's bars, then the fighter's country, bio and quote from
+  `data/fighter_info.json`; what is empty there reads [Coming soon...].
+- SOCIAL (`GameUI.Profile.cs`): the player's banner, icon and title. It opens from the player's card at the end of the top strip.
 - CUSTOMIZE shows a tab only when there is something in it: COLORS appears by itself once a fighter's model lists skins.
 - Victory and results: `GameUI.Results.cs` is what they do, `GameUI.ResultsLook.cs` how they look. The call along the bottom, a card per
   player with their live fighter (`ResultsStage.cardTex`), then those cards heading the stats table, the best of a row on gold.
@@ -102,7 +105,7 @@ baked in.
 - In Unity: **Brawl Circuit > UI Shots (Menu + Broadcast)** plays the game and saves pictures of the title, HOME with each
   button focused, and the bars on every network with two to four players, teams and training, to `Captures/UIShots`.
   From a command line: `-executeMethod BrawlCircuit.EditorTools.UIShots.Run`, plus `-homeOnly` for the menu alone or `-resultsOnly` for
-  the victory, placings and stats (two players, four, teams, and nobody winning), `-customOnly` for CUSTOMIZE, `-pagesOnly` for SETTINGS and STATS, `-modesOnly` for PLAY, ONLINE, GAME MODES and button mapping, `-pauseOnly` for the pause menu, `-trainOnly` for training's pause menu, or `-rulesOnly` for the rules. Also `-arcadeOnly`, `-homerunOnly`, `-storyOnly`, `-itemsOnly`, `-replaysOnly`, `-teamsOnly`, `-lessonOnly`, `-onlineOnly` (every online screen and real matches
+  the victory, placings and stats (two players, four, teams, and nobody winning), `-customOnly` for CUSTOMIZE and SOCIAL, `-pagesOnly` for SETTINGS and STATS, `-modesOnly` for PLAY, ONLINE, GAME MODES and button mapping, `-pauseOnly` for the pause menu, `-trainOnly` for training's pause menu, or `-rulesOnly` for the rules. Also `-arcadeOnly`, `-homerunOnly`, `-storyOnly`, `-itemsOnly`, `-replaysOnly`, `-teamsOnly`, `-lessonOnly`, `-onlineOnly` (every online screen and real matches
   against pretend players).
 - **UI Check** does the same for the character select, the VS screen and a match; `-selectOnly` stops before the match, `-vsOnly` shows only the VS and loading screens.
 - Look at them at full size beside the reference: text inside its plate, nothing over the fighters, focus obvious at a glance.

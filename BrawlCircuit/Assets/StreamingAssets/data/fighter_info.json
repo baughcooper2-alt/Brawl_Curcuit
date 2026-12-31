@@ -1,0 +1,19 @@
+{
+  "_about": "CUSTOMIZE > INFO, one entry a fighter: 'origin' (country), 'bio' (a short backstory, up to about 300 characters) and 'quote' (one line they would say). Anything empty or left out shows [Coming soon...]. The bars come from characters/<id>.json.",
+  "fighters": {
+    "darwin": { "origin": "", "bio": "", "quote": "The evidence does not support my conclusion." },
+    "duddud": { "origin": "", "bio": "", "quote": "I gave the lunch back!" },
+    "kaiser": { "origin": "", "bio": "", "quote": "The city is dark, so the city is closed. Rooftops included." },
+    "grudge": { "origin": "", "bio": "", "quote": "I don't need a plug to be loud." },
+    "echo": { "origin": "", "bio": "", "quote": "I can hear something moving out there. Three streets over." },
+    "kroakus": { "origin": "", "bio": "", "quote": "It copied every move, and not one reason for them." },
+    "briggs": { "origin": "", "bio": "", "quote": "Nobody. Takes. My. Break." },
+    "finn": { "origin": "", "bio": "", "quote": "" },
+    "scourge": { "origin": "", "bio": "", "quote": "" },
+    "cairn": { "origin": "", "bio": "A failed experiment. Researchers tried to infuse a giant tortoise's shell and skin with diamond. It did not take: unstable crystals now grow out of him and his shell has split. He is very grumpy about it.", "quote": "" },
+    "maverick": { "origin": "", "bio": "", "quote": "" },
+    "jackpot": { "origin": "", "bio": "", "quote": "" },
+    "kurenai": { "origin": "", "bio": "", "quote": "" },
+    "morana": { "origin": "Russia", "bio": "Passed over as queen, she escaped her own execution, came back and wiped out the hive. The government saw a use for someone that ruthless, and modified her.", "quote": "" }
+  }
+}

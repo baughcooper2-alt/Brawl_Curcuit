@@ -19,7 +19,7 @@ M = {
     'nair': (7, 42), 'fair': (9, 34), 'bair': (10, 36), 'uair': (7, 44), 'dair': (15, 46),
     'nspecial': (14, 14), 'sspecial': (16, 44), 'pinClawR': (5, 14), 'pinClawL': (5, 14), 'pinNeedle': (9, 30), 'uspecial': (9, 26), 'dspecial': (18, 46),
     'grab': (8, 32), 'dashGrab': (11, 38), 'pivotGrab': (9, 36), 'pummel1': (4, 14), 'pummel2': (4, 14), 'pummel3': (4, 14),
-    'fthrow': (26, 46), 'bthrow': (28, 52), 'uthrow': (28, 50), 'dthrow': (30, 62), 'super1': (12, 150),
+    'fthrow': (26, 46), 'bthrow': (28, 52), 'uthrow': (28, 50), 'dthrow': (34, 68), 'super1': (12, 150),
     'getupAttack': (15, 46), 'getupAttackDown': (14, 46), 'getupAttackTrip': (12, 44), 'ledgeAttack': (22, 60),
     'tauntUp': (70, 150), 'tauntDown': (78, 170), 'tauntSide': (40, 130), 'tauntLeft': (64, 156),
 }
@@ -27,13 +27,13 @@ CHARGE = {'fsmash': 12, 'usmash': 11, 'dsmash': 8}                              
 
 # --- her own rules ------------------------------------------------------------------------------------------------------------------------------------------
 # (the owner: a set amount of gas and three globs a life, nothing refills them; the cloud hangs for 6 seconds; the mask goes above 110%)
-GAS = dict(tank=480, life=360, r=6.5, every=6, push=.55, dps=1.5)                       # 8 seconds of spraying, a puff every `every` frames of it
+GAS = dict(tank=480, life=360, r=6.5, every=6, push=.55, dps=3.75)                       # 8 seconds of spraying, a puff every `every` frames of it
 FUME = dict(move='fume', end='fumeEnd', walk=.30, accel=.04, hop=1.5, fall=.45, x=14.0, y=2.4, airX=10.0, airY=-.5, least=10)
 MASK = dict(at=110, share=1 / 3)                                                        # what she takes of her own gas without it
 EXPOSE = dict(up=.5, down=1 / 6, mark=50, dmg=5, kb=1.25, choke=35, immune=300)         # a frame; at `mark` a move marked gas=True does dmg more and launches kb times as far
 PIN = dict(move='pin', clawR='pinClawR', clawL='pinClawL', needle='pinNeedle', off='pinOff', frames=90, mash=3, drop=14)   # a second and a half of it, less for every press of theirs; let go `drop` under the floor
-# (its radius, full: half as wide as the stage's floor. The owner: "large and take up about 1/2 of the stage length by radius")
-FINAL = {'move': 'breaker', 'from': 30, 'grown': 210, 'burst': 360, 'share': .5, 'least': 8.0, 'dps': 3.5, 'up': 11.0, 'dmg': 20, 'angle': 50, 'bkb': 62, 'kbg': 84, 'shard': 'shard', 'shards': 16}
+# (its radius, full: .2875 as wide as the stage's floor. The owner, 2026-12-30: "cut in half", from half as wide; the same day, seen: "increase by 15%", gas and glass (which flies as far again as half the cloud). Its poison and all her others: x2.5)
+FINAL = {'move': 'breaker', 'from': 30, 'grown': 210, 'burst': 360, 'share': .2875, 'least': 8.0, 'dps': 8.75, 'up': 11.0, 'dmg': 20, 'angle': 50, 'bkb': 62, 'kbg': 84, 'shard': 'shard', 'shards': 16}
 
 
 def hb(i, start, end, x, y, r, dmg=0, angle=0, bkb=0, kbg=0, fkb=0, hitlag=1.0, type='hit', group=0, **kw):
@@ -62,11 +62,17 @@ def mv(kind, total, boxes=(), events=(), **kw):
 
 def keys(hold):
     """(frame, ahead, up, how much of their own height is added to that): -.5 their middle is there, 0 their feet."""
-    return [dict(f=h[0], x=h[1], y=h[2], vh=h[3] if len(h) > 3 else -.5) for h in hold]
+    # (a dict at the end: the rest of what GameData.HoldKey takes)
+    out = []
+    for h in hold:
+        more = h[-1] if isinstance(h[-1], dict) else {}
+        h = h[:-1] if more else h
+        out.append(dict(f=h[0], x=h[1], y=h[2], vh=h[3] if len(h) > 3 else -.5, **more))
+    return out
 
 
 def throw(total, frame, dmg, angle, bkb, kbg, hold, events=(), **kw):
-    x, y, vh = (*hold[-1][1:], -.5)[:3]
+    x, y, vh = (*(v for v in hold[-1][1:] if not isinstance(v, dict)), -.5)[:3]
     return mv('throw', total, [], events, hold=keys(hold), throw=dict(frame=frame, dmg=dmg, angle=angle, bkb=bkb, kbg=kbg, releaseX=x, releaseY=y, releaseVh=vh), **kw)
 
 
@@ -117,9 +123,15 @@ for _i in (1, 2, 3):
     m_['pummel' if _i == 1 else f'pummel{_i}'] = mv('pummel', _n(f'pummel{_i}'), pummel={'frame': M[f'pummel{_i}'][0], 'dmg': .9}, events=[sfx(2, 'swipe' if _i % 2 else 'swipe2')])
 HOLD = (1, 10.0, 0, 0)
 m_['fthrow'] = throw(_n('fthrow'), 26, 8, 38, 64, 70, [HOLD, (16, 12.4, 11.6), (26, 14.0, 11.8)], [sfx(7, 'draw'), sfx(26, 'blast'), fx(26, 'morBlast', 16.0, 13.0, 1.4)])
-m_['bthrow'] = throw(_n('bthrow'), 28, 10, 142, 66, 74, [HOLD, (8, 7.0, 11.0), (13, -9.6, 11.0), (17, -10.4, 10.0), (23, -10.4, 14.0), (28, -12.0, 16.0)], [sfx(9, 'reach'), sfx(19, 'buzz'), sfx(28, 'thud')])
+# (round behind her by the throat, on their feet; then up, standing straight, with their chest at her boots)
+_ROUND = [(7, 8.4, 13.4, 0, {}), (9, 1.0, 13.4, -10, dict(turned=True)), (12, -9.2, 13.4, 0, dict(turned=True)), (15, -9.6, 11.6, 0, dict(turned=True)), (21, -7.2, 15.9, 0, dict(turned=True, chest=True)), (28, -7.1, 16.9, 0, dict(turned=True, chest=True))]
+m_['bthrow'] = throw(_n('bthrow'), 28, 10, 142, 66, 74, [HOLD, *((f, x, y, 0, dict(neck=True, z=z, **k)) for f, x, y, z, k in _ROUND)], [sfx(9, 'reach'), sfx(19, 'buzz'), sfx(28, 'thud')], victimPose='captured', victimChest=True)
+m_['bthrow']['throw'] = dict({k: v for k, v in m_['bthrow']['throw'].items() if not k.startswith('release')}, releaseStay=True)
 m_['uthrow'] = throw(_n('uthrow'), 28, 7, 89, 70, 66, [HOLD, (9, 9.0, 12.0), (15, 6.4, 23.0, -.75), (21, 8.9, 20.7, -.35), (28, 8.4, 20.0, -.35)], [sfx(7, 'draw'), sfx(28, 'blast'), fx(28, 'morFlume', 8.4, 20.0, 1.4)])
-m_['dthrow'] = throw(_n('dthrow'), 30, 7, 104, 74, 42, [HOLD, (5, 10.0, 10.0), (14, 2.4, 25.0, -.74), (25, 1.6, 25.0, -.74), (28, -4.0, 18.0, -.6), (30, -9.0, .4, 0)], [sfx(8, 'reach'), sfx(27, 'swipeBig'), sfx(30, 'slam')])
+# (hauled down by the neck: their throat is in her claw all the way, wherever the clip has it, and the rest of them comes after it)
+_NECK = [(8, 9.2, 20.4, 0, 0), (11, 8.8, 21.7, 0, 0), (25, 8.8, 21.9, 0, 0), (27, 9.1, 21.2, 6, 2), (29, 4.2, 17.9, 26, 9), (30, .3, 15.0, 38, 11), (31, -2.4, 11.7, 52, 11), (32, -5.1, 8.3, 67, 10), (33, -7.1, 5.2, 80, 8), (34, -8.5, 2.8, 90, 6), (37, -8.5, 2.8, 90, 6)]
+m_['dthrow'] = throw(_n('dthrow'), 37, 7, 104, 74, 42, [HOLD, (4, 10.0, 0, 0), *((f, x, y, 0, dict(neck=True, tilt=t, z=z)) for f, x, y, t, z in _NECK)], [sfx(5, 'reach'), sfx(27, 'swipeBig'), sfx(34, 'slam')], victimPose='captured')
+m_['dthrow']['throw'].update(releaseX=-5.4, releaseY=.4, releaseVh=0)                  # (where the middle of them lies)
 
 # --- off the floor and off the ledge ----------------------------------------------------------------------------------------------------------------------------------
 m_['getupAttack'] = mv('ground', _n('getupAttack'), [hb(0, 15, 17, 9.4, 7.0, 6.0, 7, 361, 54, 46, **CUT), hb(1, 21, 23, -9.4, 7.0, 6.0, 7, 361, 54, 46, **CUT)], [sfx(12, 'spin')], intangible=[1, 23])
@@ -142,7 +154,7 @@ _pin = dict(hold=_under, victimPose='lie')
 m_['pin'] = mv('throw', 30, then='pin', animAt=1, **_pin)
 for _s in 'RL':
     m_['pinClaw' + _s] = mv('throw', _n('pinClawR'), [], [sfx(3, 'swipe' if _s == 'R' else 'swipe2')], hits=[dict(f=5, dmg=1.5)], then='pin', animAt=5, **_pin)
-m_['pinNeedle'] = mv('throw', _n('pinNeedle'), [], [sfx(8, 'needle'), sfx(11, 'inject'), ev(9, 'poison', v=1.0, dur=300)], hits=[dict(f=9, dmg=2)], then='pinOff', animAt=9, **_pin)
+m_['pinNeedle'] = mv('throw', _n('pinNeedle'), [], [sfx(8, 'needle'), sfx(11, 'inject'), ev(9, 'poison', v=2.5, dur=300)], hits=[dict(f=9, dmg=2)], then='pinOff', animAt=9, **_pin)
 m_['pinOff'] = throw(30, 4, 2, 58, 46, 30, [(1, 6.4, .2, 0)], [ev(5, 'vel', x=-1.3, y=1.3), sfx(4, 'buzz')], animAt=1, landKeep=True, victimPose='lie')
 m_['pinOff']['hold'] = _under
 
@@ -158,7 +170,7 @@ m_['dspecial'] = mv('special', _n('dspecial'), [], [sfx(6, 'slosh'), ev(18, 'res
 m_['super1'] = mv('special', 52, [hb(0, 12, 16, 13.0, 10.9, 5.2, **GRAB), hb(1, 12, 16, 6.0, 10.6, 5.0, **GRAB)], [sfx(3, 'slosh'), ev(10, 'vel', x=1.7), sfx(11, 'needle')],
                   commandGrab=dict(scare='super1Hold', pct=0, air=True), animAt=12, intangible=[1, 14], slide=True, traction=.12, airDrift=.3, landKeep=True)
 m_['super1Hold'] = mv('throw', 138, [], [ev(1, 'gravity', v=.4), sfx(2, 'inject'), sfx(31, 'inject'), sfx(60, 'inject'), sfx(91, 'pull'),
-                         ev(2, 'poison', v=1.5, dur=480), ev(91, 'sink', dur=47, v=60)], hits=[dict(f=2, dmg=8)], hold=[dict(f=1, x=11.0, y=0, vh=0, under=True)], victimPose='captured', animAt=1)   # (sink: to their knees over dur, then flat for v)
+                         ev(2, 'poison', v=3.75, dur=480), ev(91, 'sink', dur=47, v=60)], hits=[dict(f=2, dmg=8)], hold=[dict(f=1, x=11.0, y=0, vh=0, under=True)], victimPose='captured', animAt=1)   # (sink: to their knees over dur, then flat for v)
 m_['breaker'] = mv('special', FINAL['burst'] + 54, [], [*STILL, sfx(4, 'coil'), ev(8, 'vel', x=0, y=.55), sfx(12, 'pressure'), ev(30, 'vel', x=0, y=0), ev(FINAL['burst'] + 24, 'gravity', v=1)],
                    animAt=30, intangible=[1, FINAL['burst'] + 20], airDrift=0, landKeep=True)
 
@@ -183,7 +195,7 @@ P = {
 
 MORANA = dict(
     id='morana', name='Morana', description="A wasp in a hazmat suit, back to finish the hive that threw her out. Her gas and her resin have to last her the whole life, so she doesn't waste any.",
-    weight=98, walkSpeed=.80, walkAccel=.09, initialDash=1.86, dashFrames=12, runSpeed=1.55, runAccel=.095, traction=.105, airSpeed=1.12, airAccelBase=.012, airAccelAdd=.058,
+    weight=98, walkSpeed=.80, walkAccel=.09, initialDash=1.58, dashFrames=12, runSpeed=1.32, runAccel=.095, traction=.105, airSpeed=1.12, airAccelBase=.012, airAccelAdd=.058,
     airFriction=.011, gravity=.096, maxFall=1.56, fastFall=2.50, fullHop=2.42, shortHop=1.50, doubleJump=2.30, doubleJumps=1, jumpHSpeed=.92, jumpMomentum=.80, height=H,
     ecb=dict(w=7.0, h=19.0),
     holdAt=dict(x=11.0, y=0, vh=0),   # their throat in her claw (just clear of her, as the rest hold, is out of her reach)

@@ -167,18 +167,22 @@ namespace BrawlCircuit
 
         // ---------------------------------------------------------------- the top nav
 
-        static readonly string[] NavTabs = { "HOME", "FIGHTERS", "CUSTOMIZE", "GAME MODES", "STATS", "SETTINGS" };
+        static readonly string[] NavTabs = { "HOME", "CUSTOMIZE", "GAME MODES", "STATS", "SETTINGS" };
         static readonly Rect TitleLogoRect = new Rect(620, 24, 680, 374), NavLogoRect = new Rect(36, 14, 250, 150);
         float logoFlightT = -10;
 
+        // The tab of the strip this screen belongs to; -1: none of them, the player's card (SOCIAL).
+        const string NavProfile = "navProfile";
+        string NavHere => NavCurrent() < 0 ? NavProfile : "nav" + NavCurrent();
         int NavCurrent()
         {
             switch (screen)
             {
-                case Screen.HubCustom: return 2;
-                case Screen.HubTraining: case Screen.HubArcade: case Screen.HubHomeRun: return 3;
-                case Screen.HubStats: return 4;
-                case Screen.HubSettings: case Screen.HubControls: return 5;
+                case Screen.HubCustom: return 1;
+                case Screen.HubTraining: case Screen.HubArcade: case Screen.HubHomeRun: return 2;
+                case Screen.HubStats: return 3;
+                case Screen.HubSettings: case Screen.HubControls: return 4;
+                case Screen.HubSocial: return -1;
                 default: return 0;
             }
         }
@@ -187,7 +191,7 @@ namespace BrawlCircuit
         // The logo: the asset pack's (full on the title, compact in the corner), else the kit's.
         Texture2D LogoTex(bool full) => Bc(full ? "Title/logo_full.png" : "Title/logo_compact.png") ?? Kit("logos/brawl-circuit-logo.png");
 
-        static readonly string[] NavArt = { "home", "fighters", "customize", "training", "stats", "settings" };
+        static readonly string[] NavArt = { "home", "customize", "training", "stats", "settings" };
 
         void LNav()
         {
@@ -220,7 +224,8 @@ namespace BrawlCircuit
                 if (press && !active) { HubSfx("tab", 0.75f); NavGo(i); }
             }
             var chip = new Rect(1420, 40, 460, 76);
-            LPlate(chip, A(LNavy, 0.88f), A(LCyan, 0.9f), 0.25f, 2);
+            if (HubItem(NavProfile, chip) && screen != Screen.HubSocial) { HubSfx("tab", 0.75f); HubGo(Screen.HubSocial); }
+            LPlate(chip, A(LNavy, 0.88f), HubOn(NavProfile) || screen == Screen.HubSocial ? LAmber : A(LCyan, 0.9f), 0.25f, 2);
             LPlate(new Rect(chip.xMax - 16, chip.y, 12, chip.height), LAmber, Color.clear, 0.25f);
             HTex(new Rect(chip.x + 34, chip.y + 14, 48, 48), KitIcon("solo"), Color.white, ScaleMode.ScaleToFit);
             HText(new Rect(chip.x + 96, chip.y, 220, chip.height), "PLAYER 1", 42, LWhite, TextAnchor.MiddleLeft);
@@ -233,25 +238,24 @@ namespace BrawlCircuit
             switch (i)
             {
                 case 0: HubGo(Screen.HubMain, -1); break;
-                case 1: OpenPick(false, screen); break;
-                case 2: HubGo(Screen.HubCustom); break;
-                case 3: HubGo(Screen.HubTraining); break;
-                case 4: HubGo(Screen.HubStats); break;
-                case 5: hubTab = 0; HubGo(Screen.HubSettings); break;
+                case 1: HubGo(Screen.HubCustom); break;
+                case 2: HubGo(Screen.HubTraining); break;
+                case 3: HubGo(Screen.HubStats); break;
+                case 4: hubTab = 0; HubGo(Screen.HubSettings); break;
             }
         }
 
-        // LB / RB on a controller: the page to the left / right in the strip, round past the ends. FIGHTERS is passed over: it
-        // opens the character select, which has no strip and where the bumpers change a fighter's colours. Only while the strip
-        // is up and can be used (no card over the page, no list of jobs open).
+        // LB / RB on a controller: the page to the left / right in the strip, round past the ends. Only while the
+        // strip is up and can be used (no card over the page, no list of jobs open).
         bool NavBumpers()
         {
             int step = 0;
             foreach (var d in Controllers.Pads()) step += (Controllers.ShoulderTapped(d, 1) ? 1 : 0) - (Controllers.ShoulderTapped(d, -1) ? 1 : 0);
             if (step == 0 || hubTitle && screen == Screen.HubMain || hubModal || popupPath != null || remapDevice != null || !hubSpots.Exists(s => IsNavId(s.id))) return false;
             step = System.Math.Sign(step);
-            int n = NavTabs.Length, to = (NavCurrent() + step + n) % n;
-            if (to == 1) to += step;
+            int n = NavTabs.Length, cur = NavCurrent();
+            if (cur < 0 && step < 0) cur = n; // (the player's card is past the last tab)
+            int to = (cur + step + n) % n;
             hubMouse = false;
             HubSfx("tab", 0.75f);
             NavGo(to);

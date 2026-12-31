@@ -5,7 +5,7 @@
 //   COLORS   a model's palette skins (models.json "skins"; no tab while a fighter has none). One previews when focused and is
 //            kept only by APPLY (PlayerPrefs "bc.cos.<id>.alt", which the character select starts from).
 //   EMOTES   the fighter's own taunts, played on the pedestal.
-//   PROFILE  the player's banner, icon and title (GameUI.Profile.cs).
+//   INFO     their bars, where they come from, their bio and a line of theirs (GameUI.FighterInfo.cs).
 // Leaving drops whatever wasn't applied.
 // =============================================================================
 using System;
@@ -19,8 +19,8 @@ namespace BrawlCircuit
 {
     public partial class GameUI
     {
-        const int CustSkins = 0, CustColors = 1, CustEmotes = 2, CustProfile = 3;
-        static readonly string[] CustTabs = { "SKINS", "COLORS", "EMOTES", "PROFILE" };
+        const int CustSkins = 0, CustColors = 1, CustEmotes = 2, CustInfo = 3;
+        static readonly string[] CustTabs = { "SKINS", "COLORS", "EMOTES", "INFO" };
         const float CustX = 1190, CustW = 660; // (the right-hand column)
         static readonly string[] TauntIds = { "tauntUp", "tauntSide", "tauntDown", "tauntLeft" };
         static readonly string[] TauntNames = { "UP TAUNT", "SIDE TAUNT", "DOWN TAUNT", "LEFT TAUNT" };
@@ -44,7 +44,6 @@ namespace BrawlCircuit
         {
             custPickAlt = custHoverAlt = -1;
             custPlay = null;
-            ProfCancel();
             custYaw = custYawVel = 0;
             custDrag = false;
             pedestals?.SetYaw(5, 0);
@@ -59,7 +58,7 @@ namespace BrawlCircuit
             var prof = PickSkins(customId);
             var tabs = new List<int> { prof != null ? CustColors : CustSkins }; // (a fighter with colours has their own look among them)
             foreach (var tid in TauntIds) if (def?.Move(tid) != null) { tabs.Add(CustEmotes); break; }
-            tabs.Add(CustProfile);
+            tabs.Add(CustInfo);
             if (!tabs.Contains(custTab)) custTab = tabs[0];
             if (custYawFor != customId) { custYawFor = customId; custYaw = CustFaceYaw(customId); custYawVel = 0; custPickAlt = -1; custPlay = null; }
             if (Event.current.type == EventType.Repaint && hubFocus == null && !hubMouse) hubFocus = "cf" + roster.IndexOf(customId);
@@ -85,25 +84,15 @@ namespace BrawlCircuit
                 case CustSkins: CustSkin(); break;
                 case CustColors: CustColorGrid(prof, applied); break;
                 case CustEmotes: CustEmoteRows(def); break;
-                default: DrawProfileTab(new Rect(CustX, 276, CustW, 520)); break;
+                default: CustInfoPage(customId); break;
             }
 
             // APPLY, where there is something to choose
-            if (custTab != CustColors && custTab != CustProfile) return;
-            bool can = custTab == CustColors ? custPickAlt >= 0 && custPickAlt != applied : ProfDirty;
-            if (!CustApply(can)) return;
-            if (custTab == CustProfile)
-            {
-                ProfApply();
-                game.Toast("Profile updated");
-            }
-            else
-            {
-                PlayerPrefs.SetInt("bc.cos." + customId + ".alt", custPickAlt);
-                PlayerPrefs.Save();
-                custPickAlt = -1;
-                game.Toast(FighterName(customId) + "'s colour applied");
-            }
+            if (custTab != CustColors || !ApplyButton(new Rect(CustX + 10, 846, CustW - 20, 104), custPickAlt >= 0 && custPickAlt != applied, "col" + applied)) return;
+            PlayerPrefs.SetInt("bc.cos." + customId + ".alt", custPickAlt);
+            PlayerPrefs.Save();
+            custPickAlt = -1;
+            game.Toast(FighterName(customId) + "'s colour applied");
         }
 
         // LEFT and RIGHT between the roster and the right-hand column (`to`: where the nearest box would have been): from a
@@ -273,14 +262,14 @@ namespace BrawlCircuit
             }
         }
 
-        // APPLY, gold once something has changed; until then it says so quietly and does nothing.
-        bool CustApply(bool can)
+        // APPLY, gold once something has changed; until then it says so quietly and does nothing (`back`: the choice the
+        // focus returns to once applied).
+        bool ApplyButton(Rect r, bool can, string back)
         {
             const string id = "apply";
-            var r = new Rect(CustX + 10, 846, CustW - 20, 104);
             if (!can)
             {
-                if (hubFocus == id) hubFocus = custTab == CustProfile ? "prof2" : "col" + CustomAlt(customId); // (just applied: back to the choices)
+                if (hubFocus == id) hubFocus = back;
                 Slant(Grow(r, 2), CardLean, A(HMuted, 0.6f));
                 Slant(r, CardLean, Hex("#081A33"));
                 HText(r, "APPLIED", 56, HSilver);

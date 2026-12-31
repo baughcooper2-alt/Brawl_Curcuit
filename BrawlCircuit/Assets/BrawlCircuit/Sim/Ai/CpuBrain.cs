@@ -1045,7 +1045,7 @@ namespace BrawlCircuit.Sim
             if (!CanAct(me) || !opp.IsActive || opp.state == FState.RESPAWN || adx < 24 || adx > 80 || Math.Abs(foeY[6] - me.y) > 24) return false;
             double worth = 0.2 + me.percent / 150;
             bool gas = me.gas > 12 && s.tank - me.gas < s.tank * worth && w.gas.Count < 24 && rng.Chance(0.01 + level * 0.003);
-            bool glob = !gas && adx < 56 && me.resin > 0 && s.resin - me.resin < 1 + s.resin * (worth - 0.2) && rng.Chance(0.003 + level * 0.001);
+            bool glob = !gas && adx < 56 && me.resin > 0 && s.resin - me.resin < 1 + s.resin * (worth - 0.2) && rng.Chance(0.006 + level * 0.002);
             if (!gas && !glob) return false;
             if (dir != me.facing) { f = new F(dir * 0.35, 0); return true; }
             if (glob) { f = new F(0, -1, Btn.Special); return true; }

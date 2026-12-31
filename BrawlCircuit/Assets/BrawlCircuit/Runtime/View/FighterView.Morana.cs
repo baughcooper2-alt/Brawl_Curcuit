@@ -2,7 +2,10 @@
 // FighterView.Morana.cs - Morana's own touches on her model (CharacterDef.morana; Sim/Engine/Morana.cs):
 //   * The clips the rules swap under her: spraying (standing, walking either way, in the air), on top of somebody, the needle in, flying,
 //     and the tank filling for as long as her Final Smash takes.
-//   * Her mask: a part of the model of its own. When the rules take it off her, it flies off her face and falls; it's back on with a new life.
+//   * Her mask: a part of the model of its own, worn pushed up on top of her head. Her left hand (the right one is the gun's) pulls it down for the neutral air
+//     and before she's in gas of her own, her Final Smash included, and pushes it up again after (the clip Morana_MaskDown, laid over whatever she's doing).
+//     When the rules take it off her, it flies off and falls; it's back with a new life.
+//   * Her tank: its glass (Morana_Tank) is as full as she has gas and resin left, the top of it level however she holds it; empty when both are gone.
 //   * Her claws' trails: a line for each claw, bright yellow in the wide one of the arm.
 //   * Whoever she lets go of after the needle: down to their knees, then lying there until the rules let them up.
 // Presentation only.
@@ -25,6 +28,18 @@ namespace BrawlCircuit.View
         readonly List<Mesh> maskMeshes = new List<Mesh>();
         Vector3 maskVel, maskSpin;
         float maskAge, maskFloor;
+        // the mask: 0 up on her head .. 1 over her face; which way it's going, how far through that, how much of it is her arm's doing; frames since she last needed it down
+        const float MaskTaken = 9 / 30f, MaskOn = 17 / 30f; // (Morana_MaskDown: her claws have it; it's on)
+        static readonly string[] MaskArm = { "shoulder.l", "upperarm.l", "lowerarm.l", "hand.l", "index1.l", "index2.l", "index3.l", "middle1.l", "middle2.l", "middle3.l", "thumb1.l", "thumb2.l", "thumb3.l" };
+        static readonly string[] MaskRides = { "mask", "mandible.l", "mandible.r" };
+        bool maskDown;
+        float maskT = 1, maskArm, maskRate, maskIdle = 999;
+        readonly Dictionary<Transform, (Vector3 p, Quaternion r, Vector3 s)> maskWas = new Dictionary<Transform, (Vector3, Quaternion, Vector3)>(), maskPose = new Dictionary<Transform, (Vector3, Quaternion, Vector3)>();
+
+        readonly Dictionary<Transform, (Vector3 p, Quaternion r)> maskFrom = new Dictionary<Transform, (Vector3, Quaternion)>();
+
+        Renderer tank;
+        float tankFull = -1, tankTilt, tankTiltV, tankX, tankVX;
 
         // The clips the game swaps for what she's doing.
         bool MoranaSel(Fighter f, float time, float fr, out Sel sel)
@@ -76,6 +91,8 @@ namespace BrawlCircuit.View
                 maskOff = off;
             }
             foreach (var r in maskParts) if (r.enabled == off) r.enabled = !off;
+            if (!puppet && showClip == null && !off) WearMask(f, dtFrames);
+            FillTank(f, dtFrames);
             if (maskFlying == null) return;
             maskAge += dtFrames;
             maskVel.y -= 0.10f * dtFrames;
@@ -86,6 +103,104 @@ namespace BrawlCircuit.View
             t.localRotation = Quaternion.Euler(maskSpin * dtFrames) * t.localRotation;
             t.localScale = Vector3.one * Mathf.Clamp01((150 - maskAge) / 12);
             if (maskAge >= 150) DropMask();
+        }
+
+        // Can her left hand leave what it's doing for it?
+        bool MaskHandFree(Fighter f)
+        {
+            switch (f.state)
+            {
+                case FState.IDLE: case FState.WALK: case FState.DASH: case FState.RUN: case FState.RUN_TURN: case FState.SKID: case FState.TURN: case FState.CROUCH:
+                case FState.JUMP_SQUAT: case FState.LANDING: case FState.AIR: case FState.FALL_SPECIAL: return true;
+                case FState.AIR_ATTACK: return f.move == "nair";
+                case FState.SPECIAL: return f.move == "nspecial" || f.move == def.morana.fume || f.move == def.morana.fumeEnd || f.move == "uspecial" || def.breaker != null && f.move == def.breaker.move;
+            }
+            return false;
+        }
+
+        void WearMask(Fighter f, float dtFrames)
+        {
+            if (!rig.states.TryGetValue("maskDown", out var name) || ClipOf(name) is not GlbClip clip || Bone("head") is not Transform head || Bone("mask") is not Transform mask) return;
+            if (f.state == FState.RESPAWN) { maskDown = false; maskT = 1; maskArm = 0; maskIdle = 999; }
+            bool nair = f.state == FState.AIR_ATTACK && f.move == "nair", need = nair || f.ownGas;
+            maskIdle = need ? 0 : maskIdle + dtFrames;
+            bool want = maskIdle < 40, free = MaskHandFree(f);
+            if (want != maskDown && maskT >= 1 && free && (want || !nair))
+            {
+                maskDown = want;
+                maskT = 0;
+                maskRate = nair ? 1 / 14f : want ? 1 / 24f : 1 / 30f; // (over her face by the time the needle comes round)
+            }
+            if (maskT < 1) maskT = Mathf.Min(1, maskT + dtFrames * maskRate);
+            maskArm = Mathf.MoveTowards(maskArm, maskT < 1 && free ? 1 : 0, dtFrames / 4f);
+            float at = maskDown ? maskT : 1 - maskT; // (up again is the same thing backwards)
+            if (at <= 0 && maskArm <= 0) return;     // (every clip has it up already)
+
+            // what the clip has there, read off her own bones and put back
+            maskWas.Clear();
+            foreach (var b in bones.Values) if (b != null) maskWas[b] = (b.localPosition, b.localRotation, b.localScale);
+            clip.Apply(bones, 0);
+            var head0 = head.localRotation;
+            maskFrom.Clear();
+            foreach (var n in MaskRides) if (Bone(n) is Transform b) maskFrom[b] = (b.localPosition, b.localRotation);
+            clip.Apply(bones, at * clip.duration);
+            maskPose.Clear();
+            foreach (var n in MaskRides) if (Bone(n) is Transform b) maskPose[b] = (b.localPosition, b.localRotation, b.localScale);
+            foreach (var n in MaskArm) if (Bone(n) is Transform b) maskPose[b] = (b.localPosition, b.localRotation, b.localScale);
+            var nod = Quaternion.Inverse(head0) * head.localRotation;
+            var hand = Bone("hand.l");
+            Vector3 grip = hand != null ? head.InverseTransformPoint(hand.position) : Vector3.zero;
+            Quaternion held = hand != null ? Quaternion.Inverse(head.rotation) * hand.rotation : Quaternion.identity;
+            foreach (var kv in maskWas) { kv.Key.localPosition = kv.Value.p; kv.Key.localRotation = kv.Value.r; kv.Key.localScale = kv.Value.s; }
+
+            foreach (var n in MaskRides)
+                if (Bone(n) is Transform b && maskPose.TryGetValue(b, out var to))
+                {
+                    if (b == mask) { b.localPosition = to.p; b.localRotation = to.r; b.localScale = to.s; continue; }
+                    // (her pincers go on opening and shutting as her own clip has them, from where they come out through the mask's holes)
+                    b.localPosition += to.p - maskFrom[b].p;
+                    b.localRotation *= Quaternion.Inverse(maskFrom[b].r) * to.r;
+                }
+            // the arm: in as it reaches for it, out once it has let go
+            float arm = maskArm * Mathf.SmoothStep(0, 1, Mathf.Min(at / (MaskTaken * 0.7f), (1 - at) / ((1 - MaskOn) * 0.8f)));
+            if (arm <= 0 || hand == null) return;
+            head.localRotation *= Quaternion.Slerp(Quaternion.identity, nod, arm);
+            foreach (var n in MaskArm)
+                if (Bone(n) is Transform b && maskPose.TryGetValue(b, out var to)) b.localRotation = Quaternion.Slerp(b.localRotation, to.r, arm);
+            // (her head isn't where the clip had it: the hand goes where the mask really is)
+            float hold = arm * Mathf.SmoothStep(0, 1, Mathf.Min(at / MaskTaken, (1 - at) / (1 - MaskOn)) * 1.6f);
+            CustomClips.Reach(Bone("upperarm.l"), Bone("lowerarm.l"), hand, Vector3.Lerp(hand.position, head.TransformPoint(grip), hold));
+            hand.rotation = Quaternion.Slerp(hand.rotation, head.rotation * held, hold);
+        }
+
+        // How much is left on her back, its top level in the world and slopping after her. (Seen in a menu, she's full.)
+        void FillTank(Fighter f, float dtFrames)
+        {
+            if (tank == null)
+            {
+                foreach (var r in body.GetComponentsInChildren<SkinnedMeshRenderer>(true)) if (r.name.StartsWith("Morana_Tank")) tank = r;
+                if (tank == null) return;
+            }
+            var s = def.morana;
+            if (Bone("tank") is not Transform top || Bone("sting") is not Transform end) return;
+            // two thirds of it is gas, the last third her resin: at nothing of either there's nothing in it
+            float full = puppet || showClip != null ? 1 : 0.67f * Mathf.Clamp01(f.gas / (float)s.tank) + 0.33f * Mathf.Clamp01(f.resin / (float)Mathf.Max(1, s.resin));
+            tankFull = tankFull < 0 || full > tankFull ? full : Mathf.MoveTowards(tankFull, full, 0.01f * dtFrames);
+            // the glass: from 0.082 to 0.245 metres down the barrel, 0.0975 across at the widest (barrel.py)
+            var along = (end.position - top.position).normalized;
+            float k = Mathf.Abs(top.lossyScale.y), high = k * (0.082f * Mathf.Abs(along.y) + 0.092f * Mathf.Sqrt(Mathf.Max(0, 1 - along.y * along.y)));
+            var mid = top.position + along * (0.1635f * k);
+            if (dtFrames > 0)
+            {
+                float v = Mathf.Clamp((mid.x - tankX) / dtFrames, -4, 4);
+                tankTiltV += (-(v - tankVX) * 0.16f - tankTilt * 0.06f) * dtFrames;
+                tankTiltV *= Mathf.Pow(0.90f, dtFrames);
+                tankTilt = Mathf.Clamp(tankTilt + tankTiltV * dtFrames, -0.5f, 0.5f);
+                tankX = mid.x;
+                tankVX = v;
+            }
+            float y = mid.y + Mathf.Lerp(-high * 1.02f, high * 1.04f, tankFull);
+            foreach (var m in tank.sharedMaterials) m.SetVector("_Level", new Vector4(mid.x, y, tankTilt * Mathf.Min(1, 4 * tankFull * (1 - tankFull)), k * 0.010f));
         }
 
         // The mask as it is on her this moment, let go of: the same meshes, out of her hands.

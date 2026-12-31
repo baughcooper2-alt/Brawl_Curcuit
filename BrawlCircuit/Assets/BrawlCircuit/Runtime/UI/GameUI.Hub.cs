@@ -246,6 +246,7 @@ namespace BrawlCircuit
         {
             if (s != screen) { hubGoT = Time.unscaledTime; hubGoDir = dir; }
             if (screen == Screen.HubCustom && s != screen) LeaveCustom(); // (an unapplied colour doesn't stay: GameUI.Lobby.cs)
+            if (screen == Screen.HubSocial && s != screen) ProfCancel(); // (nor does an unapplied banner)
             // (a nav tab isn't remembered as a screen's focus: it was pressed to leave, and ENTER on coming back would
             // press it again and jump to that tab)
             hubMem[screen] = IsNavId(hubFocus) ? null : hubFocus;
@@ -478,6 +479,7 @@ namespace BrawlCircuit
                 case Screen.HubOnline: DrawHubOnline(); break;
                 case Screen.HubCustom: DrawHubCustom(); break;
                 case Screen.HubSettings: DrawHubSettings(); break;
+                case Screen.HubSocial: DrawHubSocial(); break;
                 case Screen.HubStats: DrawHubStats(); break;
                 case Screen.HubTraining: DrawHubTraining(); break;
                 case Screen.HubArcade: DrawHubArcade(); break;
@@ -517,7 +519,7 @@ namespace BrawlCircuit
         static readonly Dictionary<Screen, string> HubTitles = new Dictionary<Screen, string>
         {
             { Screen.HubMain, "MAIN MENU" }, { Screen.HubPlay, "MAIN MENU / PLAY" }, { Screen.HubOnline, "MAIN MENU / ONLINE" },
-            { Screen.HubCustom, "MAIN MENU / CUSTOMIZE" }, { Screen.HubSettings, "MAIN MENU / SETTINGS" }, { Screen.HubStats, "MAIN MENU / STATS" },
+            { Screen.HubCustom, "MAIN MENU / CUSTOMIZE" }, { Screen.HubSettings, "MAIN MENU / SETTINGS" }, { Screen.HubStats, "MAIN MENU / STATS" }, { Screen.HubSocial, "MAIN MENU / SOCIAL" },
             { Screen.HubTraining, "MAIN MENU / GAME MODES" }, { Screen.HubArcade, "MAIN MENU / GAME MODES / ARCADE" }, { Screen.HubHomeRun, "MAIN MENU / GAME MODES / HOME-RUN" }, { Screen.HubStory, "MAIN MENU / PLAY / STORY" }, { Screen.HubControls, "MAIN MENU / SETTINGS / BUTTON MAPPING" }, { Screen.HubPick, "CHARACTER SELECT" },
         };
 
@@ -539,7 +541,7 @@ namespace BrawlCircuit
                 HTex(new Rect(x + 24, y + 2, 3, 52), Tex(Color.white), HMuted);
                 HText(new Rect(x + 44, y, 340, 56), pads ? "R STICK  ROTATE" : "Q / E  ROTATE", 38, Color.white, TextAnchor.MiddleLeft);
             }
-            if (onPick || pickRules || screen == Screen.HubSettings || (screen == Screen.HubOnline && onlineTab == OnlineRulesTab && !OnlineRoom) || (ReplayTab && repFiles != null && repFiles.Count > RepRows))
+            if (onPick || pickRules || screen == Screen.HubSettings || screen == Screen.HubSocial || (screen == Screen.HubOnline && onlineTab == OnlineRulesTab && !OnlineRoom) || (ReplayTab && repFiles != null && repFiles.Count > RepRows))
             {
                 HTex(new Rect(x + 24, y + 2, 3, 52), Tex(Color.white), HMuted);
                 HTex(new Rect(x + 44, y + 6, 44, 44), KitIcon("arrow-left", true), Color.white, ScaleMode.ScaleToFit);

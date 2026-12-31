@@ -39,9 +39,9 @@ mvs('fthrow', 'Evicted', [(0, HOLD), (6, FETCH, 'out3'), (9, FETCH), (16, key(PU
 
 # --- back throw: she turns with them, jumps, and puts both boots into their middle ---------------------------------------------------------------------------------
 SWING = key(HOLD, hip=(0, .020, -.110), lean=(16, 0, 0), turn=(0, 100, 0), piv=(0, 0, .3))
-TUCK = pose(AIR, turn=(-6, 180, 0), piv=(0, 0, .45), hip=(0, .030, .150), lean=(-24, 0, 0), sp=(12, 0, 0), ch=(10, 0, 0), nk=(16, 0, 0), hd=(4, -8, 0), headw=1, L=THROAT, R=arm('reach', (.170, -.215, .770), (-.05, -1, .1), (-.95, .10, -.1), (1, .4, .1), .45), la=(.085, -.230, .420), lf=(-60, 6, 0), ra=(.085, -.235, .420), rf=(-60, 6, 0), lk=(.6, -.5, 1), rk=(.6, -.5, 1), lw=0, rw=0, tank=(-10, 0, 0))
-KICK = key(TUCK, hip=(0, .110, .150), lean=(-46, 0, 0), sp=(2, 0, 0), ch=(0, 0, 0), nk=(30, 0, 0), la=(.075, -.265, .560), lf=(-84, 4, 0), ra=(.075, -.270, .560), rf=(-84, 4, 0), Lat=(.300, -.080, .780), Rat=(.300, -.080, .770), Lc=-.3, Rc=-.3, tank=(20, 0, 0), md=28, puff=.5, **wings(-40, 10))
-mvs('bthrow', 'BothBootsBack', [(0, HOLD), (4, key(HOLD, hip=(0, .010, -.120), lean=(20, -20, 0), piv=(0, 0, .3)), 'out'), (13, key(SWING, turn=(0, 180, 0)), 'io'), (17, key(SWING, turn=(0, 180, 0), hip=(0, .010, -.170), lean=(26, 0, 0)), 'out'), (23, TUCK, 'in'), (26, key(TUCK, hip=(0, .020, .160))), (27, early(key(TUCK, hip=(0, .020, .160)), KICK, 'hip', 'lean', 'nk'), 'in'), (28, KICK, 'lin'), (32, key(KICK, hip=(0, .150, .140)), 'out'), (39, N(turn=(0, 216, 0), piv=(0, 0, .45), hip=(0, .050, -.150), lean=(32, 0, 0), nk=(-16, 24, 0), tank=(-30, -14, 0)), 'in'), (46, N(turn=(0, 336, 0), piv=(0, 0, .45), hip=(0, .020, -.110), lean=(18, 0, 0), nk=(-10, 16, 0), tank=(-6, -20, 0)), 'io'), (52, N(turn=(0, 360, 0), piv=(0, 0, .45)), 'out')], air=True)
+TUCK = pose(AIR, turn=(-6, 180, 0), piv=(0, 0, .45), hip=(0, .030, .230), lean=(-24, 0, 0), sp=(12, 0, 0), ch=(10, 0, 0), nk=(16, 0, 0), hd=(4, -8, 0), headw=1, L=THROAT, R=arm('reach', (.170, -.215, .770), (-.05, -1, .1), (-.95, .10, -.1), (1, .4, .1), .45), la=(.085, -.230, .500), lf=(-60, 6, 0), ra=(.085, -.235, .500), rf=(-60, 6, 0), lk=(.6, -.5, 1), rk=(.6, -.5, 1), lw=0, rw=0, tank=(-10, 0, 0))
+KICK = key(TUCK, hip=(0, .110, .230), lean=(-46, 0, 0), sp=(2, 0, 0), ch=(0, 0, 0), nk=(30, 0, 0), la=(.075, -.265, .640), lf=(-84, 4, 0), ra=(.075, -.270, .640), rf=(-84, 4, 0), Lat=(.300, -.080, .780), Rat=(.300, -.080, .770), Lc=-.3, Rc=-.3, tank=(20, 0, 0), md=28, puff=.5, **wings(-40, 10))
+mvs('bthrow', 'BothBootsBack', [(0, HOLD), (4, key(HOLD, hip=(0, .010, -.120), lean=(20, -20, 0), piv=(0, 0, .3)), 'out'), (13, key(SWING, turn=(0, 180, 0)), 'io'), (17, key(SWING, turn=(0, 180, 0), hip=(0, .010, -.170), lean=(26, 0, 0)), 'out'), (23, TUCK, 'in'), (26, key(TUCK, hip=(0, .020, .240))), (27, early(key(TUCK, hip=(0, .020, .240)), KICK, 'hip', 'lean', 'nk'), 'in'), (28, KICK, 'lin'), (32, key(KICK, hip=(0, .150, .215)), 'out'), (39, N(turn=(0, 216, 0), piv=(0, 0, .45), hip=(0, .050, -.150), lean=(32, 0, 0), nk=(-16, 24, 0), tank=(-30, -14, 0)), 'in'), (46, N(turn=(0, 336, 0), piv=(0, 0, .45), hip=(0, .020, -.110), lean=(18, 0, 0), nk=(-10, 16, 0), tank=(-6, -20, 0)), 'io'), (52, N(turn=(0, 360, 0), piv=(0, 0, .45)), 'out')], air=True)
 
 # --- up throw: stood on the nozzle -----------------------------------------------------------------------------------------------------------------------------------
 # (they sit on the muzzle, her claw flat on their chest to steady them)
@@ -50,19 +50,29 @@ UPGUN = pose(HOLD, hip=(0, .020, -.150), lean=(12, -4, 0), sp=(3, 0, 0), ch=(0, 
 SHOT = key(UPGUN, hip=(0, .034, -.196), lean=(18, -4, 0), nk=(-16, 4, 0), hd=(-30, -8, 0), Lat=(.300, -.090, .840), Lf=(.6, -.4, .6), Lc=-.3, Rat=(.075, -.030, .305), tank=(-50, 0, 0), md=26, **wings(-26, 12))
 mvs('uthrow', 'Flue', [(0, HOLD), (6, FETCH, 'out3'), (9, FETCH), (15, HOIST, 'io'), (21, UPGUN, 'out'), (25, key(UPGUN, hip=(0, .020, -.158))), (28, early(key(UPGUN, hip=(0, .020, -.158)), SHOT, 'R', 'L', 'hd', 'md'), 'in'), (30, SHOT, 'out'), (34, key(SHOT, hip=(0, .030, -.130), Lat=(.300, -.100, .780), Lc=-.2, Rat=(.080, -.030, .370), tank=(-6, 0, 0)), 'out'), (42, pose(DRAW, hip=(0, .030, -.060)), 'io'), (50, G, 'io')])
 
-# --- down throw: up by the throat, round to the camera, and down on their back behind her; she stands over them ---------------------------------------------------------
-LIFT = key(HOLD, hip=(0, -.010, -.020), lean=(-4, -10, 0), sp=(-6, -8, 0), ch=(-8, -8, 0), nk=(8, 20, 0), hd=(-14, -8, 0), Lat=(.150, -.130, .990), Lf=(-.05, -.6, .8), Lp=(-.95, .1, .1), Rat=(.300, -.040, .620), tank=(14, 0, 0), md=16, puff=.6)
-CHOKE = arm('down', (.030, -.400, .185), (-.10, -.55, -.85), (-.9, .2, -.2), (1, .4, .5), .45, 1)
-ARMED = dict(R=arm('over', (.300, .150, .880), (-.15, .45, .85), (-.2, -.95, .2), (1, .1, -.3), .12), l=small((.205, .060, .780), (.15, .45, .85), (-.2, -.95, .1), (1, .3, 0), .15), r=small((.205, .050, .785), (.10, .45, .85), (-.2, -.95, .1), (1, .3, 0), .15))
+# --- down throw: up off their feet by the throat, held there, then hauled down to the floor by it: the arm crosses over her and she turns after it --------------------------------
+# (the hand's places are the world's before she turns, so they turn with her. Turning to her right, her right is the camera's side: see put_down for facing left)
+def neck(xyz, f=(-.10, -1, .10), p=(-.95, .10, -.10), c=.45, e=(1, .4, -.2)):
+    return ('reach', xyz, dict(f=f, p=p, e=e, c=c, w=1))
 
 
-def put_down(s):
-    """Up by the throat, round past the camera (s: which way that is), and down on their back behind her. The rest of her arms go up, bent, and stay there."""
-    over = key(LIFT, turn=(0, -84 * s, 0), piv=(0, 0, .3), hip=(0, .030, -.030), lean=(-8, 0, 0), sp=(-6, 0, 0), ch=(-10, 0, 0), nk=(10, 0, 0), hd=(4, 0, 0), Lat=(.150, -.060, 1.010), Lf=(-.05, -.3, .95))
-    slam = N(turn=(0, -128 * s, 0), piv=(0, 0, .3), hip=(0, .030, -.215), lean=(46, 0, 0), sp=(9, 0, 0), ch=(7, 0, 0), nk=(-24, 0, 0), hd=(26, 14 * s, 0), la=(.205, -.060, .085), lf=(0, 26, 0), ra=(.200, .070, .085), rf=(0, 32, 0), lk=(1, -.7, 0), rk=(1, -.7, 0), L=CHOKE, **ARMED, tank=(-50, 0, 0), md=30, puff=1, **wings(30, -6))
-    loom = key(slam, hip=(0, .030, -.200), lean=(43, 0, 0), hd=(24, 22 * s, -8 * s), tank=(-18, 0, 0), md=16)
-    return [(0, HOLD), (5, key(HOLD, hip=(0, -.020, -.110), lean=(18, -14, 0)), 'out'), (14, LIFT, 'io'), (22, over, 'io'), (25, key(over, hip=(0, .034, -.016))), (28.2, early(over, slam, 'hip', 'turn', 'legs', 'lean', 'hd'), 'in'), (30, slam, 'lin'), (33, key(slam, hip=(0, .030, -.228), tank=(-60, 0, 0)), 'out'), (38, loom, 'io'), (50, key(loom, hip=(0, .030, -.194))), (62, key(G, turn=(0, 0, 0), piv=(0, 0, .3)), 'io')]
+CROUCH = key(HOLD, hip=(0, -.030, -.120), lean=(20, -10, 0), md=4, tank=(4, 0, 0))
+UP_ = pose(HOLD, hip=(0, -.030, -.012), lean=(-3, -16, 0), sp=(-5, -8, 0), ch=(-7, -8, 0), nk=(4, 26, 0), hd=(-16, -4, 0), L=neck((.050, -.330, .930), f=(-.10, -.85, .55)), R=arm('hang', (.330, .080, .560), (.35, .10, -.9), (-.5, -.9, 0), c=-.2), l=small((.215, -.060, .600), (.3, -.7, -.6), c=-.1), r=small((.215, -.060, .600), (.3, -.7, -.6), c=-.1), tank=(18, 0, 0), md=18, puff=.8)
+GLARE = key(UP_, hip=(0, -.040, -.022), lean=(1, -16, 0), hd=(-13, 6, -6), Lat=(.050, -.325, .945), Lc=.55, md=26, tank=(10, 0, 0), puff=1)
+YANK = pose(HOLD, hip=(0, -.010, -.120), lean=(20, -26, 0), sp=(5, -20, 0), ch=(4, -18, 0), nk=(-6, 20, 0), hd=(6, 0, 0), turn=(0, -46, 0), piv=(0, 0, .3), L=neck((-.170, -.270, .720), f=(-.85, -.50, -.15), p=(-.20, .30, -.95)), R=arm('back', (.330, .150, .640), (.5, .6, -.4), (-.3, -.6, -.7), c=-.1), tank=(-24, 20, 0), md=10)
+FLOOR = N(turn=(0, -142, 0), piv=(0, 0, .3), hip=(0, .020, -.225), lean=(48, -18, 0), sp=(9, -8, 0), ch=(7, -8, 0), nk=(-22, 14, 0), hd=(20, 6, 0), la=(.205, -.120, .085), lf=(0, 22, 0), ra=(.205, .120, .085), rf=(0, 36, 0), lk=(1, -.7, 0), rk=(1, -.7, 0), L=neck((-.050, -.400, .150), f=(-.30, -.45, -.85), p=(-.75, .20, .10), c=.5), R=arm('back', (.320, .200, .640), (.4, .7, .3), (-.3, -.7, -.5), c=.1), l=small((.200, -.080, .560), (.2, -.8, -.5), c=.1), r=small((.215, .000, .600), (.3, -.6, -.6), c=.1), tank=(-54, 0, 0), md=30, puff=1, **wings(30, -6))
 
 
-mvs('dthrow', 'PutDown', put_down(1), facing=put_down(-1), settle_feet=False, live=lambda f, k: (digits(k, 'R', [8 * sin(f * .8), 8 * sin(f * .8 - 1), 0]), more(k, puff=.3 * sin(f * .5))) if 34 <= f <= 52 else None)
+def put_down():
+    pin = key(FLOOR, hip=(0, .010, -.235), tank=(-34, 0, 0))
+    return [(0, HOLD), (4, CROUCH, 'out'), (11, UP_, 'io'), (14, GLARE, 'out'), (23, key(GLARE, hip=(0, -.044, -.030), hd=(-10, 8, -8))), (25, key(GLARE, hip=(0, -.050, -.050), lean=(4, -20, 0)), 'io'), (29.5, YANK, 'in'), (32, early(key(YANK, turn=(0, -96, 0), Lat=(-.150, -.350, .420), Lf=(-.55, -.55, -.6), Lp=(-.6, .2, -.5)), FLOOR, 'hip', 'legs', 'nk'), 'lin'), (34, FLOOR, 'lin'), (37, pin, 'out'), (44, key(pin, tank=(-14, 0, 0), hd=(14, 14, 0), md=16), 'io'), (50, key(pin, Lat=(-.010, -.380, .300), Lc=-.1, lean=(36, -10, 0), hip=(0, .010, -.180), md=12), 'io'), (68, key(G, turn=(0, 0, 0), piv=(0, 0, .3)), 'io')]
+
+
+def other_hand(keys):
+    """Facing left, the camera is on her other side: her right hand takes them as she gathers herself, and it is the same throw the other way round."""
+    both = key(CROUCH, **{n: v for n, v in flip(CROUCH).items() if n[0] == 'R'})
+    return [(0, HOLD), (4, both, 'out'), *((f, k if k is G else flip(k), *e) for f, k, *e in keys[2:])]
+
+
+mvs('dthrow', 'PutDown', put_down(), facing=other_hand(put_down()), settle_feet=False, live=lambda f, k: more(k, puff=.3 * sin(f * .5)) if 34 <= f <= 48 else None)
 STATES_ = {'grabHold': 'GrabHold'}

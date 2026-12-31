@@ -80,7 +80,7 @@ namespace BrawlCircuit.View
         readonly Vector2 shootEvery;
         readonly Color petalCol;
         readonly float[] canopy; // x0 x1 y0 y1 z0 z1: where petals fall from
-        float petalAcc, shootT = 3, windNow = 0.6f, windClock;
+        float petalAcc, shootT = 3, windNow = 0.6f, windClock, scrollClock;
         readonly bool petalsRise; // embers (the Lava Room): they drift up and burn out instead of fluttering down
         readonly List<LightGroup> lightGroups = new List<LightGroup>();
         readonly List<Mover> movers = new List<Mover>();
@@ -437,14 +437,6 @@ namespace BrawlCircuit.View
                 var node = Find(set.transform, Json.Str(mc, "node"));
                 if (node != null) movers.Add(new Mover(node, mc));
             }
-            // water and lava flowing: their textures sliding ("scroll": a material name prefix, "uv" texture widths a second)
-            foreach (var scr in Json.Arr(cfg, "scroll") ?? new List<object>())
-            {
-                string pre = Json.Str(scr, "prefix");
-                var suv = Json.Arr(scr, "uv");
-                var sv = suv != null ? new Vector2((float)(double)suv[0], (float)(double)suv[1]) : new Vector2(0.02f, 0);
-                foreach (var sm in setMats) if (sm.name.StartsWith(pre)) scrolls.Add((sm, sv));
-            }
             // "intro": the nodes that rise into place before the entrances (Titans Tower's fighting island)
             var ic = Json.Obj(cfg, "intro");
             if (ic != null && !bfForm)
@@ -524,6 +516,9 @@ namespace BrawlCircuit.View
             return true;
         }
 
+        // Reduced motion in the menus: the sliding textures stand still.
+        public bool HoldScroll;
+
         // One more model standing with this set and lit as it is (the menus' podiums, hallway and rooms), under `parent`;
         // `still`: its parts never move against each other (drawn in batches). null if it's missing.
         public GameObject Add(string model, Transform parent, bool still)
@@ -555,6 +550,13 @@ namespace BrawlCircuit.View
             var water = Shader.Find("BrawlCircuit/Water");
             // 0 keeps the legacy scenery look; opt in per map while remastering its assets and lighting.
             float materialDetail = Mathf.Clamp01((float)Json.Num(cfg, "materialDetail", 0));
+            // water and lava flowing, a train window's snow: their textures sliding ("scroll": a material name prefix, "uv" texture widths a second)
+            var slides = new List<(string prefix, Vector2 uv)>();
+            foreach (var scr in Json.Arr(cfg, "scroll") ?? new List<object>())
+            {
+                var suv = Json.Arr(scr, "uv");
+                slides.Add((Json.Str(scr, "prefix"), suv != null ? new Vector2((float)(double)suv[0], (float)(double)suv[1]) : new Vector2(0.02f, 0)));
+            }
             foreach (var r in set.GetComponentsInChildren<Renderer>())
             {
                 var ms = r.materials; // (copies: the template's stay as they are)
@@ -611,7 +613,11 @@ namespace BrawlCircuit.View
                     mats.Add(m);
                 }
                 r.materials = ms;
-                foreach (var m in ms) setMats.Add(m);
+                foreach (var m in ms)
+                {
+                    setMats.Add(m);
+                    foreach (var (prefix, uv) in slides) if (m.name.StartsWith(prefix)) scrolls.Add((m, uv));
+                }
                 // the platform takes the fighters' shadows; the far set neither casts nor takes them (cheaper, and
                 // no stray shadow of the palace across the deck)
                 bool deck = r.gameObject.name.StartsWith(Json.Str(cfg, "deck") ?? "platform");
@@ -1016,12 +1022,13 @@ namespace BrawlCircuit.View
             lastTime = time;
             // the breeze: steady, gusting now and then (the tree and grass bend harder, more petals let go)
             windClock += dt;
+            if (!HoldScroll) scrollClock += dt;
             float gust = Mathf.Clamp01((Mathf.PerlinNoise(windClock * 0.21f, 0.37f) - 0.35f) * 2.2f);
             windNow = gusts * (0.55f + 0.75f * gust);
             foreach (var m in swayMats) m.SetFloat("_Wind", windNow);
             foreach (var g in lightGroups) g.Step(dt, windClock);
             foreach (var mv in movers) mv.Step(windClock);
-            foreach (var (sm, suv) in scrolls) sm.mainTextureOffset = suv * windClock;
+            foreach (var (sm, suv) in scrolls) sm.mainTextureOffset = suv * scrollClock;
             if (cam != null)
                 foreach (var (t, depth, am, pulse) in artCards)
                 {

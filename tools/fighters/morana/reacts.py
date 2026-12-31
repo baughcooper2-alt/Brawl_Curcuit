@@ -27,8 +27,8 @@ ROUND = N(hip=(.010, .040, -.096), lean=(20, -34, -5), sp=(5, -12, 0), ch=(3, -1
 add('Turn', 11, [(0, ROUND), (5, key(ROUND, hip=(.004, .036, -.080), lean=(17, -10, -2), sp=(5, -4, 0), ch=(3, -5, 0), nk=(-6, 12, 0), tank=(-12, 20, 0)), 'out'), (11, G, 'io')])
 add('DashTurn', 11, [(0, key(ROUND, hip=(.012, .070, -.130), lean=(26, -40, -8), **wings(44, 0))), (5, key(SHOVE, lean=(42, -12, -4), nk=(-26, 10, 0), tank=(-20, -26, 0)), 'out'), (11, RUN0, 'io')], settle_feet=False)
 add('RunTurn', 14, [(0, key(HEELS, lean=(-4, -46, -6), nk=(4, 44, 0), hd=(4, -10, 0), tank=(30, -40, 0))), (6, key(SHOVE, hip=(.010, .040, -.150), lean=(34, -22, -8), nk=(-20, 22, 0), tank=(-16, -30, 0)), 'io'), (14, RUN0, 'in')], settle_feet=False)
-add('CrouchDown', 8, [(0, N(hip=(0, .040, -.110), lean=(28, 0, 0), sp=(7, 0, 0), nk=(-16, -4, 0), tank=(-26, 0, 0))), (5, key(LOWDOWN, hip=(0, .074, -.214), tank=(-50, 0, 0)), 'in'), (8, LOWDOWN, 'out')])
-add('CrouchUp', 11, [(0, key(LOWDOWN, hip=(0, .056, -.160), lean=(38, 0, 0), nk=(-24, -4, 0))), (6, N(hip=(0, .022, -.034), lean=(8, 0, 0), tank=(-22, 0, 0), puff=.4), 'out'), (11, G, 'io')])
+add('CrouchDown', 8, [(0, N(hip=(0, .040, -.110), lean=(28, 0, 0), sp=(7, 0, 0), nk=(-16, -4, 0), tank=(-4, 0, 0))), (5, key(LOWDOWN, hip=(0, .074, -.214), tank=(12, 0, 0)), 'in'), (8, LOWDOWN, 'out')])
+add('CrouchUp', 11, [(0, key(LOWDOWN, hip=(0, .056, -.160), lean=(38, 0, 0), nk=(-24, -4, 0))), (6, N(hip=(0, .022, -.034), lean=(8, 0, 0), tank=(-12, 0, 0), puff=.4), 'out'), (11, G, 'io')])
 add('LandHard', 26, [(0, key(FALL, lean=(18, 0, 0), la=G['la'], ra=G['ra'], lf=G['lf'], rf=G['rf'], lw=0, rw=0, lt=0, rt=0, hip=(0, .030, -.090))), (3, key(FOUR, hip=(0, .070, -.222), lean=(56, 0, 0), nk=(-20, -4, 0), hd=(18, -8, 0), tank=(-66, 0, 0), puff=1), 'in'), (7, key(FOUR, hip=(0, .074, -.232), lean=(58, 0, 0), nk=(-20, -4, 0), hd=(20, -8, 0), tank=(20, 0, 0)), 'out'),
                      (14, key(FOUR, hd=(2, -12, 0), puff=.8), 'io'), (26, N(hip=(0, .044, -.090), lean=(20, 0, 0), nk=(-12, -4, 0), tank=(-20, 0, 0)), 'io')])
 

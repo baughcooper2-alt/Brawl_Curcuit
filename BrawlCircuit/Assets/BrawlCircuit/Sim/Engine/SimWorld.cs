@@ -2057,7 +2057,7 @@ namespace BrawlCircuit.Sim
                 if (v == null || v.grabPartner != g.port || !(v.state == FState.GRABBED || v.state == FState.THROWN)) continue;
                 var gdef = GameData.Character(g);
                 var hm = g.state == FState.THROW && g.move != null ? gdef.Move(g.move) : null;
-                if (hm != null && hm.hold.Exists(k => (k.stay || k.under) && k.f <= g.stateFrame)) continue;
+                if (hm != null && hm.hold.Exists(k => (k.stay || k.under || k.neck) && k.f <= g.stateFrame)) continue;
                 Actions.KeepClear(g, v, gdef, GameData.Character(v), g.move);
             }
             devJostle?.Clear();

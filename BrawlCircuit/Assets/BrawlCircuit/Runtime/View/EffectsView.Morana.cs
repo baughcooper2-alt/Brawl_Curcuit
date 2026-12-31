@@ -331,7 +331,7 @@ namespace BrawlCircuit.View
             if (near > 0.4f && w.frame % 7 == 0 && bonePos?.Invoke(f.port, "tank") is Vector3 tk) { BurstSparks(tk.x, tk.y, MorCore, 4, 2.4f, Vector2.up, 0.3f, 13, 0.8f); shakeRequest = Mathf.Max(shakeRequest, 0.8f * near); }
         }
 
-        // A thinner ring than the others: it's as wide as half the stage.
+        // A thinner ring than the others: it goes as far as her cloud did.
         static Mesh morRim;
         static Mesh MorRim()
         {

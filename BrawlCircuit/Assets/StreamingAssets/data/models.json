@@ -873,7 +873,7 @@
       "rig": "finn",
       "fit": 1,
       "look": "painted",
-      "tintAmt": 0,
+      "chest": -40, "tintAmt": 0,
       "rimAmt": 0.8,
       "credit": "Original Brawl Circuit fighter (built from the owner's turnaround by tools/fighters/finn)",
       "strides": {
@@ -6365,6 +6365,7 @@
         "ledgeTrumped": "Morana_LedgeTrumped",
         "respawn": "Morana_Respawn",
         "clap": "Morana_Clap",
+        "maskDown": "Morana_MaskDown",
         "inject": "Morana_Injection",
         "injectOut": "Morana_Injection"
       },
@@ -6479,11 +6480,11 @@
         ],
         "dthrow": [
           "Morana_PutDown",
-          0.4839
+          0.5
         ],
         "dthrowLeft": [
           "Morana_PutDownLeft",
-          0.4839
+          0.5
         ],
         "getupAttack": [
           "Morana_TankKick",

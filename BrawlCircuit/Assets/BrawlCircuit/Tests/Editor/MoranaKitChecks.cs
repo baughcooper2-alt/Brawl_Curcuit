@@ -154,7 +154,7 @@ namespace BrawlCircuit.Tests
                 if (b.state == FState.DIZZY) dizzy++;
             });
             if (flinch) return "it makes them flinch";
-            if (b.percent < 8 || b.percent > 10) return $"6 seconds of it do {b.percent:0.0}";
+            if (b.percent < 21 || b.percent > 24) return $"6 seconds of it do {b.percent:0.0}";
             if (choke < 190 || choke > 210 || dizzy > 36) return $"they choke at {choke} for {dizzy}";
             if (w.fighters[0].percent > 0) return "it hurts her with her mask on";
             // exposed enough, a blow marked with a cloud does more, once
@@ -186,10 +186,40 @@ namespace BrawlCircuit.Tests
             Run(w, 240, () => { foreach (var e in w.events) if (e.type == "morMask") off++; });
             if (!a.unmasked || off != 1) return "the mask comes off " + off + " times";
             double took = a.percent - 111;
-            if (took < 1.5 || took > 2.4) return $"4 seconds of her own gas do {took:0.0}";
+            if (took < 4.2 || took > 5.6) return $"4 seconds of her own gas do {took:0.0}";
             a.y = a.prevY = w.Stage.blast.bottom - 5; a.grounded = false; a.groundId = -1; a.EnterState(FState.AIR);
             Run(w, 240);
             return a.unmasked ? "the next life starts without it" : null;
+        }
+
+        // Her mask comes down for gas of her own just before she's in it, not for a rival's, and for all of her Final Smash.
+        public static string OwnGas()
+        {
+            var w = World(120, "morana");
+            var a = w.fighters[0];
+            Run(w, 2);
+            if (a.ownGas) return "she's in gas with none about";
+            Fog(w, 40);
+            Run(w, 2);
+            if (a.ownGas) return "40 away from it she's in it";
+            int soon = -1, inside = -1, t = 0;
+            Drive(w, 90, k => I(1), () =>
+            {
+                t++;
+                if (soon < 0 && a.ownGas) soon = t;
+                if (inside < 0 && Math.Abs(a.x - 40) < C.morana.r) inside = t;
+            });
+            if (soon < 0 || inside - soon < 5) return $"running into it she knows at {soon}, and is in it at {inside}";
+            w = World(120, "morana");
+            Fog(w, 120);
+            Run(w, 2);
+            if (w.fighters[1].ownGas) return "a rival's gas brings hers down";
+            w = World(120, "darwin", true);
+            a = w.fighters[0];
+            a.surge = 100;
+            int without = 0;
+            Drive(w, 300, k => I(0, 0, k == 0 ? Btn.Super : 0), () => { if (a.move == "breaker" && a.stateFrame > 1 && !a.ownGas) without++; });
+            return without > 0 ? without + " frames of her Final Smash without it" : null;
         }
 
         public static string Resin()
@@ -262,7 +292,7 @@ namespace BrawlCircuit.Tests
             Held(0, Btn.Attack, out double claws, out string m1);
             if (!m1.Contains("pinClawR") || !m1.Contains("pinClawL") || claws < d0 + 6) return $"clawing: {m1}, {claws:0.0}";
             Held(0, Btn.Special, out double sting, out string m2);
-            if (!m2.Contains("pinNeedle") || sting < 7 || sting > 12) return $"the needle: {m2}, {sting:0.0}";
+            if (!m2.Contains("pinNeedle") || sting < 14 || sting > 19) return $"the needle: {m2}, {sting:0.0}";
             return Held(0, 0, out _, out string m3, 16, 60) > 0 && m3.Contains("pinOff") ? null : "in the air: " + m3;
         }
 
@@ -278,7 +308,7 @@ namespace BrawlCircuit.Tests
             return high < 58 || far > -45 || !helpless ? $"up to {high:0}, over to {far:0}, helpless {helpless}" : null;
         }
 
-        // The owner: one half of the bar for the needle, both for the Final Smash, whose cloud is half as wide as the stage.
+        // The owner: one half of the bar for the needle, both for the Final Smash, whose cloud's radius is 0.2875 of the stage's width.
         public static string Meter()
         {
             var w = World(14, supers: true);
@@ -301,7 +331,7 @@ namespace BrawlCircuit.Tests
             });
             if (!went || a.surge > 25) return $"one half: she does {(went ? "it" : "nothing")}, {a.surge:0} left";
             if (held < 85 || held > 102 || low < 100 || free < 50) return $"held {held}, down {low}, of it with her free {free}";
-            if (b.percent < 14) return $"the needle does {b.percent:0.0}";
+            if (b.percent < 24) return $"the needle does {b.percent:0.0}";
             return null;
         }
 
@@ -314,7 +344,7 @@ namespace BrawlCircuit.Tests
                 var b = w.fighters[1];
                 var (x1, x2, _) = w.SolidFloor();
                 a.x = a.prevX = (x1 + x2) / 2;
-                b.x = b.prevX = a.x + (x2 - x1) * 0.22;
+                b.x = b.prevX = a.x + (x2 - x1) * 0.12;
                 a.surge = 100;
                 double most = 0, before = 0, r = 0;
                 bool slow = false;
@@ -327,9 +357,9 @@ namespace BrawlCircuit.Tests
                     foreach (var e in w.events) if (e.type == "morBurst") { before = b.percent; r = e.r; }
                 });
                 if (frames < 400) return stage + ": she's in it for " + frames;
-                if (Math.Abs(most - (x2 - x1) / 2) > 1 || Math.Abs(r - most) > 1) return $"{stage}: the cloud reaches {most:0} of {x2 - x1:0}, and bursts at {r:0}";
+                if (Math.Abs(most - (x2 - x1) * 0.2875) > 1 || Math.Abs(r - most) > 1) return $"{stage}: the cloud reaches {most:0} of {x2 - x1:0}, and bursts at {r:0}";
                 if (!slow) return stage + ": they're not slowed in it";
-                if (before < 28 || b.stats.damageTaken > 50) return $"{stage}: {before:0.0} in all, {b.stats.damageTaken:0.0} with the rest";
+                if (before < 50 || b.stats.damageTaken > 85) return $"{stage}: {before:0.0} in all, {b.stats.damageTaken:0.0} with the rest";
                 if (a.percent > 0) return stage + ": it hurts her";
             }
             return null;
@@ -370,6 +400,7 @@ namespace BrawlCircuit.Tests
             yield return ("morana: the tank", Tank);
             yield return ("morana: the cloud", Cloud);
             yield return ("morana: the mask", Mask);
+            yield return ("morana: gas of her own brings her mask down", OwnGas);
             yield return ("morana: resin", Resin);
             yield return ("morana: hover", Hover);
             yield return ("morana: the pin", Pin);

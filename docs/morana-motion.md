@@ -79,6 +79,7 @@ Stage 2, the samples (`tools/fighters/morana/states.py`). Clips run at 60 frames
 |---|---|---|---|---|---|---|
 | **Idle** (loop) | Angry and holding it. The stance of the picture, breathing: two long breaths, never the same twice | The stance | In: trunk rears up, shoulders and ruff rise, wings lift, claws draw half shut. Held for a moment, trembling | Out, faster: she sinks lower and further forward than she began, claws spread, wings shiver. Once a loop her head tilts in one snap, holds dead still, snaps back | 312 | dev (stance, menace, long deep angry breaths); inf (the tilt, the claws) |
 | **Walk** (loop) | A stalk. She has all day and you do not | Toe set down first, without a sound | The lifted boot stops dead in the air ahead of her before it comes down | Weight rolls on to it; the shoulders roll over it like a cat's; the barrel swings the other way, late. Head level throughout | 48, 0.80 m | dev (gun on her back); inf (rest) |
+| **MaskDown** | Putting on her work face. Laid over whatever she is doing; backwards, it pushes the mask up again | Mask up on her head | Left claws round the filter, one short pull, head dips into it | Hand drops, mask on | 30: has it at 9, on at 17 | dev |
 | **Run** (loop) | A wasp flying at you that only uses the floor to push off | One boot stabs down | Long float between steps, both legs trailing, wings swept back and buzzing | Big claws dangle low in front, ready to snatch; small arms folded up; barrel streams behind | 28, 1.89 m | dev (gun on her back); inf (rest) |
 | **JumpSquat** | Off the floor with every limb she has | All six down: knees out wide like a grasshopper's, claws on the floor, barrel cocked up behind | Legs and arms shove together; one hard beat of the wings | Into the rise | 20 (squat: the first 8.4) | inf |
 | **Air** (loop) | A wasp in flight | | Legs folded up under her, barrel curled under and forward, claws hanging open, wings buzzing | | 40 | inf |
@@ -133,9 +134,9 @@ On every way back to standing she stops well before the end and the barrel swing
 | Grab, dash grab, pivot grab | Left claw round the throat; the pivot grab shoots back over her shoulder while she still looks the way she ran, then the rest of her comes round. The game has turned her already when it starts, so the clip begins with her back to them | 8 / 32, 11 / 38, 9 / 36 | dev (first two), kept |
 | Pummel | Three clips: right claw, small right, small left. Never the one that holds | 4 / 14 each | dev |
 | Forward throw (gun) | Free hand fetches the gun, muzzle to their chest, fires | 26 / 46 | dev |
-| Back throw | Turns with them, jumps, both boots on their torso, kicks; the same turn carries on through the landing until she faces forward again | 28 / 52 | dev |
+| Back throw | Turns with them, jumps, both boots on their torso (they stand upright, facing her), kicks; the same turn carries on through the landing until she faces forward again | 28 / 52 | dev |
 | Up throw (gun) | Flue: sat on the muzzle, claw on their chest to steady them, fired up | 28 / 50 | kept |
-| Down throw | Up by the throat, round past the camera, down on their back behind her; three arms raised and bent over them | 30 / 62 | dev |
+| Down throw | Up off their feet by the throat, held there a beat; the arm yanks across her, she turns toward the camera after it, their neck pinned to the floor behind her. Facing left, her right hand does it | 34 / 68 | dev |
 | Super move | Needle in, held 1.5 seconds while the barrel squeezes three times, out; she stands and watches them go down | 12 / 150 | dev |
 | Final Smash | Rises, one held pose, trembling harder as it builds; then the barrel bursts and she is thrown | start 36, held loops, burst 56 | dev |
 
@@ -214,7 +215,7 @@ Measured on the clips (2026-12-30) at 23 units to the metre, from the point betw
 | fthrow | 26 | muzzle | 13.7 | 19.6 |
 | bthrow | 28 | boot.l | -7.6 | 16.0 |
 | uthrow | 28 | muzzle | 8.4 | 19.7 |
-| dthrow | 30 | claw.l | -5.8 | 3.5 |
+| dthrow | 34 | claw.l | -8.5 | 2.8 |
 | sspecial | 16 | claw.l | 14.9 | 12.6 |
 | pinClawR | 5 | claw.r | 9.0 | 2.5 |
 | pinClawL | 5 | claw.l | 9.0 | 2.5 |
@@ -241,3 +242,8 @@ Measured on the clips (2026-12-30) at 23 units to the metre, from the point betw
 - 2026-12-30, playable, first version (waiting for the owner): her cloud's radius is half the floor's length on any stage (`final.share` in `moves.py`), the camera goes out to its edge, solid gas is always drawn behind the
   fighters and only thin haze in front. Found by playing her and put right: light swipes had a magenta trail (from the shared `Slash_Light` preset), a grabbed fighter stood out of her claw's reach (`holdAt`), and whoever is on
   the needle hung flat instead of standing on it (`victimPose`).
+
+- 2026-12-30, owner: in the crouch and the crawl the barrel was "pointed so high". It trails behind her now, about level with the floor.
+- 2026-12-30, owner: "Try a new look for her": the mask pushed up on top of her head, pulled down with the hand that doesn't take the gun for the neutral air, her own mist and her Final Smash. Built and seen in the game; **waiting for the owner's yes or no**.
+- 2026-12-30, owner, back throw: "the opponent's model should not lay horizontal": they stand upright and face her, so her boots press on their torso.
+- 2026-12-30, owner, down throw: the first one (carried round, slammed on their back) "was misunderstood". Lifted by the throat, held briefly, then pulled to the ground by the neck, her arm crossing over as she turns. **Approved** by the owner the same day ("All good").

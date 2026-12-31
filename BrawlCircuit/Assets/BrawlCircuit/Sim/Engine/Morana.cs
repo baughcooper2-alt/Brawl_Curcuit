@@ -10,7 +10,7 @@
 //   * Hover: jump held as she falls holds her where she is (CharacterDef.hover), so many frames each time she leaves the ground.
 //   * The pin (side special): they're on their back under her until its time runs out, sooner the more they press; Attack claws, Special is the needle.
 //   * The needle (super 1): "poison" and "sink" move events: they go to their knees, then lie there a while and can't get up until it's over.
-//   * The Final Smash: a cloud that grows round her to half as wide as the stage's floor, holds, and goes up with the tank.
+//   * The Final Smash: a cloud that grows round her to somewhat over a quarter as wide as the stage's floor (its radius), holds, and goes up with the tank.
 // =============================================================================
 using System;
 using System.Collections.Generic;
@@ -37,6 +37,7 @@ namespace BrawlCircuit.Sim
             var s = def.morana;
             if (s == null || !f.IsActive) return;
             if (f.state != FState.THROW) f.pinLeft = 0;
+            f.ownGas = f.state != FState.RESPAWN && InOwnGas(f, def, 12);
             if (f.unmasked && f.percent <= 0) f.unmasked = false; // (training put her back to 0)
             if (phase != "playing" || f.state == FState.RESPAWN) return;
             if (!f.unmasked && f.percent > s.maskAt)
@@ -108,6 +109,16 @@ namespace BrawlCircuit.Sim
         {
             double w = vd.ecbW * 0.5, up = SimMath.Clamp(y, v.y + w, v.y + Math.Max(w, vd.height - w));
             return SimMath.Hypot(x - v.x, y - up) - w;
+        }
+
+        // Is she in gas of her own, or about to be (`soon` frames on at this speed)? What her mask comes down for (Fighter.ownGas).
+        bool InOwnGas(Fighter f, CharacterDef def, double soon)
+        {
+            if (def.breaker != null && f.state == FState.SPECIAL && f.move == def.breaker.move) return true; // (her Final Smash: it's all round her)
+            double x = f.x + f.vx * soon, y = f.y + (f.grounded ? 0 : f.vy * soon);
+            foreach (var g in gas)
+                if (g.owner == f.port && (BodyGap(f, def, g.x, g.y) <= g.r || SimMath.Hypot(g.x - x, g.y - SimMath.Clamp(g.y, y, y + def.height)) <= g.r + def.ecbW * 0.5)) return true;
+            return false;
         }
 
         // Every puff drifting to a stop, gone when its time is up or something clears it; then what the rest of it does to whoever is in it.

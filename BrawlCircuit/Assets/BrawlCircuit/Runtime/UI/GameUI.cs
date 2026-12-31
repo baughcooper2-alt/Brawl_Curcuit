@@ -31,7 +31,7 @@ namespace BrawlCircuit
         bool stylesReady;
 
         enum Screen { Title, Settings, Select, Sound, Stages, Rules, Graphics, Story, StoryMap, Hub, Lessons, Online, Quick,
-                      HubMain, HubPlay, HubOnline, HubCustom, HubSettings, HubStats, HubTraining, HubArcade, HubHomeRun, HubStory, HubControls, HubPick } // (the Hub* screens last: IsHub)
+                      HubMain, HubPlay, HubOnline, HubCustom, HubSettings, HubStats, HubSocial, HubTraining, HubArcade, HubHomeRun, HubStory, HubControls, HubPick } // (the Hub* screens last: IsHub)
         Screen screen = Screen.HubMain; // the controller-first main menu (GameUI.Hub.cs); F1 there opens QUICK PLAY, F1 there comes back
         int activePlayer;
 

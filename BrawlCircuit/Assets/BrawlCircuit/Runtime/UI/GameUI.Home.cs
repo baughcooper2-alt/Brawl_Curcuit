@@ -144,7 +144,7 @@ namespace BrawlCircuit
             if (press) { customId = id; HubSfx("menu_select"); HubGo(Screen.HubCustom); }
         }
 
-        // The strip along the top of every menu page: the logo, the six pages (the one you're on in gold, sliding across when
+        // The strip along the top of every menu page: the logo, the five pages (the one you're on in gold, sliding across when
         // it changes), and the player's card.
         void LNavStrip()
         {
@@ -168,16 +168,17 @@ namespace BrawlCircuit
                 tabX = tabs[i].xMax;
             }
             int cur = NavCurrent();
-            if (navGoldAt < 0 || LCalm) { navGoldX = tabs[cur].x; navGoldW = tabs[cur].width; }
+            if (cur < 0) navGoldAt = -1; // (SOCIAL: the gold is round the player's card; back on a tab it starts there)
+            else if (navGoldAt < 0 || LCalm) { navGoldX = tabs[cur].x; navGoldW = tabs[cur].width; }
             else if (Event.current.type == EventType.Repaint)
             {
                 float go = 1 - Mathf.Exp(-Time.unscaledDeltaTime * 22);
                 navGoldX = Mathf.Lerp(navGoldX, tabs[cur].x, go);
                 navGoldW = Mathf.Lerp(navGoldW, tabs[cur].width, go);
             }
-            navGoldAt = 1;
+            if (cur >= 0) navGoldAt = 1;
             var gold = new Rect(navGoldX, bar.y, navGoldW, bar.height);
-            Slant(gold, lean, LAmber);
+            if (cur >= 0) Slant(gold, lean, LAmber);
             for (int i = 0; i < NavTabs.Length; i++)
             {
                 var r = tabs[i];
@@ -191,7 +192,7 @@ namespace BrawlCircuit
                     if (!active) Slant(r, lean, A(Hex("#1C5CAE"), f));
                     Slant(new Rect(r.x - 9, r.yMax - 5, r.width, 5), lean, A(active ? Color.white : LAmber, f)); // (focus: a bar under it, not colour alone)
                 }
-                else if (i > 0 && i != cur && i != cur + 1) Slant(new Rect(r.x - 1, r.y + 20, 3, r.height - 40), lean, A(LCyan, 0.45f));
+                else if (i > 0 && i != cur && (cur < 0 || i != cur + 1)) Slant(new Rect(r.x - 1, r.y + 20, 3, r.height - 40), lean, A(LCyan, 0.45f));
                 ScaledAbout(r.center, Mathf.Lerp(1, 1.05f, f) * sq, () =>
                 {
                     var tc = active ? TileInk : Color.white;
@@ -202,7 +203,7 @@ namespace BrawlCircuit
                 });
                 if (press && !active) { HubSfx("tab", 0.75f); BcBurst("Effects/Sheets/press_burst.png", r.center, r.height * 1.8f); NavGo(i); }
             }
-            ProfileCard(new Rect(1440, 39, 440, 72), false); // the player's own banner, icon, name and title (GameUI.Profile.cs)
+            NavProfileCard(new Rect(1440, 39, 440, 72)); // the player's own banner, icon, name and title (GameUI.Profile.cs)
         }
         float navGoldX, navGoldW, navGoldAt = -1;
     }

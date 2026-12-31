@@ -2136,8 +2136,483 @@ def kurenai(st, M, k):
     finish(st, k)
 
 
+def cutout(st, name, fn, w=512, h=512):
+    """A flat picture with holes: fn(x, y) -> colours, how much is there (0..1)."""
+    import tempfile
+    y, x = np.mgrid[:h, :w]
+    c, a = fn(((x + .5) / w).ravel(), (1 - (y + .5) / h).ravel())
+    p = os.path.join(tempfile.gettempdir(), f'_cut{os.getpid()}.png')
+    png_save(np.concatenate([np.clip(c, 0, 1), np.clip(a, 0, 1)[:, None]], 1).reshape(h, w, 4).astype(np.float32), p)
+    with open(p, 'rb') as f:
+        b = f.read()
+    os.remove(p)
+    return st.material(name, maps=[b], cut=True)
+
+
+def hexa(X, Y):
+    """How far out a place is, in hexagons (1: the edge of one a unit from middle to corner, standing on a corner)."""
+    X, Y = np.abs(X), np.abs(Y)
+    return np.maximum(X / .866, X * .577 + Y)
+
+
+def morana(st, M, k):
+    """Her armoured carriage at night, on the way to the next hive. Deeper than the other rooms (its wall is 6 m behind her), so that everything
+    in it stands in the gap between the list of fighters and the skin card: at that wall, x from -2.7 to 1.8."""
+    YW, ZT = 6.0, 3.38                                                      # the long wall, and where the roof starts to curve
+    GREEN, GUN, RUST, HIDE, TEAL, FUR = K(58, 104, 92), K(94, 100, 112), K(112, 66, 40), K(122, 62, 44), K(46, 132, 134), K(236, 218, 184)
+    TANK, INKY, RED, PAPER, HAZ = K(176, 128, 58), K(30, 32, 40), K(176, 34, 40), K(222, 198, 150), K(245, 225, 26)
+    WX, WZ, WW, WH = -.36, 2.33, 2.10, 1.46                                 # the window: middle, width, height
+    SX, SY = 1.38, 5.18                                                     # the stove
+    LX, LY, LZ = -1.92, 4.80, 3.22                                          # the lamp
+    rng = np.random.default_rng(99)
+
+    # painted steel: plates and their rivets, rust under the seams, the stove's and the lamp's light on it
+    def steel(X, Z):
+        P_ = np.stack([X, Z, 0 * X], 1)
+        a, b, g = fbm(P_ * .9, 5, 4), fbm(P_ * 4, 6, 4), fbm(P_ * 26, 7, 3)
+        c = GREEN * (.52 + .30 * a + .22 * b + .10 * g)[:, None]
+        e = np.minimum(np.abs(np.mod(X + .35, 1.32) - .66), np.abs(Z - 1.34))
+        run = fbm(np.stack([X * 9, Z * .8, 0 * X], 1), 11, 4)
+        c = mix(c, RUST * .82 * (.6 + .6 * g)[:, None], smooth(.645, .78, .55 * b + .45 * run + .20 * smooth(.30, 0, e) + .14 * smooth(.7, 0, Z)) * .85)
+        c = mix(c, c * .35, smooth(.016, .006, e))
+        c = mix(c, c * 1.45, smooth(.030, .018, e) * smooth(.012, .020, e) * .6)
+        riv = np.minimum(np.hypot(np.abs(np.abs(np.mod(X + .35, 1.32) - .66) - .055), np.mod(Z, .16) - .08), np.hypot(np.mod(X, .16) - .08, np.abs(np.abs(Z - 1.34) - .055)))
+        c = mix(c, c * 1.7 + .02, smooth(.018, .010, riv) * .8)
+        c = c * (.62 + .38 * smooth(0, .9, Z))[:, None]
+        c = c + (np.exp(-np.hypot(X - SX, (Z - .55) * 1.1) * 2.3) * .30)[:, None] * A(1, .46, .14)
+        c = c + (np.exp(-np.hypot(X - LX, Z - LZ + .35) * 1.7) * .24)[:, None] * A(1, .82, .44)
+        return c
+    L = 2 * W2
+    quad(st, 'Shell', picture(st, 'carriage', lambda u, v: steel(u * L - W2, v * ZT), 2048, 768), (0, YW, ZT / 2), L, ZT)
+    n = 10                                                                  # the roof comes over in a curve
+    t = np.arange(n + 1) / n * np.pi / 2
+    cy, cz = YW - 1.7 * (1 - np.cos(t)), ZT + 1.1 * np.sin(t)
+    V = np.array([(x, y, z) for y, z in zip(cy, cz) for x in (-W2, W2)]) * m
+    N_ = np.array([norm(A(0, -np.cos(q) / 1.7, -np.sin(q) / 1.1)) for q in t for _ in (0, 1)])
+    F = np.array([f for i in range(n) for f in ((2 * i, 2 * i + 1, 2 * i + 3), (2 * i, 2 * i + 3, 2 * i + 2))])
+    st.add('Shell', picture(st, 'carriageroof', lambda u, v: steel(u * L - W2, ZT + v * 1.6 * 0 + .9 + v) * (.80 - .30 * v)[:, None], 1024, 256), V, N_, [(u, i / n) for i in range(n + 1) for u in (0, 1)], F)
+    side = tiled(st, 'side', 'panel', K(48, 84, 78), .28, 3)
+    roof = tiled(st, 'roof', 'panel', K(40, 58, 62), .30, 7)
+    mid, half = (YW - 3.0) / 2, (YW + 3.0) / 2
+    for mat, c, h, f in ((side, (-W2 - .15, mid, HT / 2), (.15, half, HT / 2 + .1), 'r'), (side, (W2 + .15, mid, HT / 2), (.15, half, HT / 2 + .1), 'l'),
+                         (roof, (0, .6, ZT + 1.1 + .15), (W2, 3.7, .15), 'u'), (side, (0, YF_ + .1, HT + .75), (W2 + .3, .12, .75), 'f')):
+        wall(st, 'Shell', mat, A(*c) * m, tuple(A(*h) * m), faces=f)
+    for x in (-W2 + .28 - .55, W2 - .28 + .55):
+        wall(st, 'Shell', side, A(x, YF_ + .1, HT / 2) * m, tuple(A(.32, .32, HT / 2) * m), faces='flr')
+    for x in (-W2 + .02, W2 - .02):
+        k.box((x, YF_ - .02, HT / 2), (.16, .26, HT / 2), GUN * .8, METAL, 2, .006)
+        k.box((x, YF_ - .04, .30), (.24, .34, .30), GUN * .6, METAL, 2, .008)
+    k.box((0, YF_ - .02, HT + .02), (W2 + .2, .24, .17), GUN * .8, METAL, 0, .006)
+    # its ribs, the beam they spring from, the skirting
+    k.box((0, YW - .06, ZT), (W2, .07, .075), GUN * .75, METAL, 0, .006)
+    k.box((0, YW - .05, .13), (W2, .06, .13), GUN * .6, METAL, 0, .006)
+    for i in range(33):
+        x = -W2 + .2 + i * .32
+        k.tube((x, YW - .12, ZT), (x, YW - .155, ZT), .020, GUN, METAL, 6)
+        k.tube((x, YW - .10, .17), (x, YW - .135, .17), .018, GUN * .9, METAL, 6)
+    for x in (-4.95, -3.63, -2.31, -.99, .33, 1.65, 2.97, 4.29):
+        for i in range(n):
+            k.beam((x, cy[i] - .04, cz[i] - .02), (x, cy[i + 1] - .04, cz[i + 1] - .02), .10, .09, GUN * .78, METAL, up=(1, 0, 0))
+    for x in (-4.95, -3.63, 2.97, 4.29):
+        k.box((x, YW - .05, ZT / 2), (.065, .06, ZT / 2), GUN * .72, METAL, 2, .005)
+    for s in (-1, 1):                                                       # a heavy door at each end
+        k.box((s * (W2 - .05), 2.4, 1.25), (.06, .75, 1.25), GUN * .7, METAL, 2, .01)
+        k.box((s * (W2 - .10), 2.4, 1.25), (.05, .60, 1.08), GREEN * .8, METAL, 2, .01)
+        k.box((s * (W2 - .16), 1.95, 1.15), (.03, .04, .16), TANK, METAL, 2, .006)
+
+    # riveted floor plates and the worn red runner along the wall
+    def ground(p):
+        x, y = p[:, 0] / m, p[:, 1] / m
+        P_ = np.stack([x, y, 0 * x], 1)
+        a, b, g = fbm(P_ * .9, 5, 4), fbm(P_ * 5, 6, 4), fbm(P_ * 24, 7, 3)
+        c = K(74, 82, 92) * (.50 + .26 * a + .30 * b + .14 * g)[:, None]
+        ex, ey = np.abs(np.mod(x + .75, 1.5) - .75), np.abs(np.mod(y + .2, 1.8) - .9)
+        e = np.minimum(.75 - ex, .9 - ey)
+        riv = np.minimum(np.hypot(.75 - ex - .09, np.mod(y, .225) - .1125), np.hypot(.9 - ey - .09, np.mod(x, .25) - .125))
+        c = mix(c, c * .30, smooth(.022, .010, e))
+        c = mix(c, c * 1.7, smooth(.026, .016, riv) * .8)
+        c = c + (np.exp(-np.hypot(x - SX, y - SY + .5) * 1.5) * .34)[:, None] * A(1, .46, .14)
+        nap = fbm(P_ * 40, 9, 3)
+        q = np.abs(y - 3.75 - .05 * np.sin(x * 1.7) - .03 * np.sin(x * 4.1))
+        rug = K(150, 36, 44) * (.60 + .50 * nap + .24 * b)[:, None]
+        rug = mix(rug, K(204, 128, 66) * (.7 + .4 * nap)[:, None], smooth(.030, .020, np.abs(q - .56)))
+        rug = mix(rug, rug * .55, smooth(.55, .70, b) * smooth(.5, 0, q) * .7)
+        on = smooth(.68, .67, q) * ((x > -2.18) | ((x > -2.30) & (np.mod(y * 22, 1) > .35)))
+        rug = mix(rug, K(204, 128, 66), smooth(-2.13, -2.18, x))
+        c = mix(c, c * .45, smooth(.80, .66, q) * (1 - on) * (x > -2.3) * .8)
+        return mix(c, rug, on), .004 * smooth(.024, .014, riv) * (1 - on) - .004 * smooth(.022, .010, e) * (1 - on) + .004 * on * nap, np.where(on > .5, .95, .38 + .3 * b)
+    sheet(st, 'trainfloor', 'Floor', ground, -(W2 + .3) * m, (W2 + .3) * m, -7.6 * m, YW * m, 0, n=2048, h=1.0, gx=8, gy=8)
+
+    # the window. Far off, the hive she is going to; the forest and the snow go by in front of it (menu_arena.json "scroll")
+    HZ = .29
+
+    def taiga(u, v):
+        X, Y = (u - .5) * WW, v
+        P_ = np.stack([X, Y, 0 * X], 1)
+        f = fbm(P_ * A(1.6, 4.5, 1), 3, 5)
+        c = mix(np.broadcast_to(K(112, 146, 190), (len(u), 3)), K(34, 54, 100), smooth(HZ, .95, Y))
+        c = mix(c, c * .66, smooth(.48, .66, f) * .8)
+        c = c + (np.exp(-np.hypot((X - .32) * 1.5, (Y - .50) * 1.3) * 4.0) * .26)[:, None] * A(.62, .78, 1)
+        h = HZ + .035 + .055 * np.abs(np.mod(X * 21 + .6 * np.sin(X * 9), 1) - .5) * 2 + .05 * fbm(np.stack([X * 3, 0 * X, 0 * X], 1), 5, 3)
+        # the hive: a leaning tower of swollen tiers, a crown of horns, a few lamps still lit
+        z = np.clip((Y - HZ + .02) / .56, 0, 1)
+        cx = .33 + .10 * z + .025 * np.sin(z * 5)
+        wide = (.120 + .125 * np.sin(np.clip(z * 1.10 - .12, 0, 1) * np.pi) ** 1.2) * (1 + .11 * np.abs(np.sin(z * 25)))
+        on = (np.abs(X - cx) < wide * smooth(1.0, .94, z)) & (Y > HZ - .02) & (z < .995)
+        for d, tall, w in ((-.10, .11, .022), (-.02, .15, .026), (.07, .12, .022)):
+            q = (Y - HZ - .49) / tall
+            on |= (np.abs(X - .43 - d - .03 * q) < w * (1 - q)) & (q > -.4) & (q < 1)
+        side_ = np.clip((X - cx) / np.maximum(wide, .01), -1, 1)
+        hive = mix(np.broadcast_to(K(24, 30, 60), (len(u), 3)), K(70, 88, 132), smooth(-.15, -1, side_)) * (.72 + .36 * np.abs(np.sin(z * 25)))[:, None]
+        c = mix(c, hive, on * 1.0)
+        for x, y, r in ((.36, .47, .014), (.44, .52, .011), (.31, .58, .013), (.41, .64, .015), (.49, .60, .010), (.37, .73, .012), (.46, .72, .011), (.33, .36, .013), (.40, .40, .010)):
+            q = np.hypot((X - x), (Y - y) * WH)
+            c = c + (np.exp(-q / .022) * .55)[:, None] * A(1, .56, .10)
+            c = mix(c, K(255, 206, 96), smooth(r, r * .6, q))
+        c = mix(c, K(48, 68, 110), smooth(h + .006, h - .006, Y))
+        snow = mix(np.broadcast_to(K(120, 150, 196), (len(u), 3)), K(186, 208, 234), smooth(HZ, 0, Y)) * (.84 + .24 * fbm(P_ * A(3, 12, 1), 8, 4))[:, None]
+        return mix(c, snow, smooth(HZ + .012, HZ - .012, Y + .02 * np.sin(X * 5)))
+    quad(st, 'Outside', picture(st, 'glow_taiga', taiga, 1200, 808), (WX, YW - .015, WZ), WW, WH)
+
+    def pines(at, lo, hi, base, dark, light, seed):                         # at: where across a width, the picture's two ends meeting
+        g_ = np.random.default_rng(seed)
+        T = [(x, g_.uniform(lo, hi), g_.uniform(0, 9)) for x in at]
+
+        def f(u, v):
+            c, on = np.broadcast_to(dark, (len(u), 3)).copy(), np.zeros(len(u), bool)
+            for x, tall, ph in T:
+                dx = (np.mod(u - x + .5, 1) - .5) * WW / WH
+                q = np.clip((v - base) / tall, 0, 1)
+                tier = np.mod(q * 7 + .10 * np.sin(dx * 60 + ph), 1)
+                w = tall * .235 * (1 - q) ** .85 * (1.18 - .55 * tier) + .012 * tall
+                in_ = (np.abs(dx) < w) & (v > base - .02) & (v < base + tall)
+                in_ |= (np.abs(dx) < .025 * tall) & (v > base - .08) & (v < base + .1)
+                cap = smooth(.42, .06, tier) * (.55 + .45 * smooth(.2, -.6, dx / np.maximum(w, 1e-3)))
+                c = np.where(in_[:, None], mix(np.broadcast_to(dark, c.shape), light, cap * (np.abs(dx) > .03 * tall)), c)
+                on |= in_
+            hump = base + .042 + .025 * np.sin(u * 2 * np.pi * 2 + seed) + .015 * np.sin(u * 2 * np.pi * 5)
+            on_ = v < hump
+            return np.where(on_[:, None], mix(np.broadcast_to(light, c.shape), light * .72, smooth(hump, 0, v)), c), (on | on_) * 1.0
+        return f
+    quad(st, 'Outside', cutout(st, 'glow_pinesfar', pines((.13, .29, .40, .52, .83, .97), .20, .32, .17, K(40, 58, 98), K(124, 152, 196), 4), 1024, 690), (WX, YW - .025, WZ), WW, WH)
+    quad(st, 'Outside', cutout(st, 'glow_pinesnear', pines((.10, .91), .60, .74, .07, K(20, 32, 62), K(158, 184, 220), 12), 1024, 690), (WX, YW - .040, WZ), WW, WH)
+
+    def flakes(u, v):
+        g_, on = np.random.default_rng(5), np.zeros(len(u))
+        for _ in range(46):
+            x, y, l, r = g_.random(), g_.random(), g_.uniform(.012, .034), g_.uniform(.0042, .0085)
+            dx, dy = (np.mod(u - x + .5, 1) - .5) * WW / WH, np.mod(v - y + .5, 1) - .5
+            t_ = np.clip((dx * .94 + dy * .34) / l, -1, 1)
+            on = np.maximum(on, smooth(r * 1.25, r * .75, np.hypot(dx - t_ * l * .94, dy - t_ * l * .34)))
+        return np.broadcast_to(K(226, 238, 255), (len(u), 3)), on
+    quad(st, 'Outside', cutout(st, 'glow_snowfall', flakes, 1024, 690), (WX, YW - .050, WZ), WW, WH)
+
+    def frost(u, v):
+        X, Y = np.abs(np.abs(u - .5) * WW), np.abs(v - .5) * WH
+        ex = np.minimum(np.abs(X - WW * .30), WW / 2 - X)                     # (each pane freezes from its own edges)
+        ey = WH / 2 - Y
+        P_ = np.stack([u * WW, v * WH, 0 * u], 1)
+        f = fbm(P_ * 9, 3, 5)
+        d = np.minimum(ex, ey) - .10 * np.exp(-np.hypot(ex, ey) * 6) + .10 * (f - .5)
+        c = mix(np.broadcast_to(K(96, 134, 184), (len(u), 3)), K(168, 196, 228), smooth(.10, .03, d)) * (.84 + .3 * fbm(P_ * 40, 5, 3))[:, None]
+        return c, smooth(.060, .048, d)
+    quad(st, 'Outside', cutout(st, 'glow_frost', frost, 1024, 690), (WX, YW - .060, WZ), WW, WH)
+    r_, V = .26, []
+    for out_, y in ((0, .02), (-.015, .13), (.015, .165), (.135, .165), (.165, .12), (.165, 0)):    # its frame: one bar, bent round
+        a_, b_, q_ = WW / 2 - .03 + out_, WH / 2 - .03 + out_, r_ + out_
+        V.append([(WX + sx * (a_ - q_) + q_ * np.cos(q), YW - y, WZ + sz * (b_ - q_) + q_ * np.sin(q))
+                  for sx, sz, q0 in ((1, 1, 0), (-1, 1, 90), (-1, -1, 180), (1, -1, 270)) for q in np.radians(q0 + np.arange(9) * 11.25)])
+    nq = len(V[0])
+
+    def bare(p, n_, a):
+        q = p / m
+        f, g = fbm(q * 5, 4, 4), fbm(q * 38, 5, 3)
+        c = GUN * 1.35 * (.66 + .40 * f + .26 * g)[:, None]
+        c = mix(c, RUST * .8, smooth(.60, .72, f) * .5)
+        return np.clip(c, 0, 1), .001 * g, .5 + .2 * g, .3
+    bar = dict(node='Room', v=np.concatenate(V) * m, f=[(i * nq + j, (i + 1) * nq + j, (i + 1) * nq + (j + 1) % nq, i * nq + (j + 1) % nq) for i in range(5) for j in range(nq)], paint=bare, smooth=True)
+    a_, b_ = WW / 2 + .045, WH / 2 + .045
+    for x, z in [(WX + x, WZ + s * b_) for x in np.linspace(-.75, .75, 8) for s in (-1, 1)] + [(WX + s * a_, WZ + z) for z in np.linspace(-.44, .44, 5) for s in (-1, 1)] \
+            + [(WX + sx * (a_ - .098), WZ + sz * (b_ - .098)) for sx in (-1, 1) for sz in (-1, 1)]:
+        k.tube((x, YW - .16, z), (x, YW - .19, z), .020, GUN * 1.5, METAL, 8)
+    for s in (-1, 1):
+        k.beam((WX + s * WW * .30, YW - .10, WZ - WH / 2), (WX + s * WW * .30, YW - .10, WZ + WH / 2), .055, .07, GUN * 1.15, METAL, up=(0, 1, 0))
+        for z in (WZ - WH / 2 + .02, WZ + WH / 2 - .02):
+            k.box((WX + s * WW * .30, YW - .13, z), (.075, .06, .055), GUN * 1.3, METAL, 0, .008)
+
+    # the rack over it: three tanks strapped down, and between them the crown she was never given
+    RZ, x0, x1 = 3.32, WX - 1.10, WX + 1.10
+    for y, z in ((5.44, RZ + .10), (5.44, RZ - .02), (5.92, RZ - .02)):
+        k.tube((x0, y, z), (x1, y, z), .022, GUN * 1.4, METAL, 10)
+    for x in np.linspace(x0, x1, 23):
+        k.tube((x, 5.44, RZ - .02), (x, 5.92, RZ - .02), .008, GUN * 1.1, METAL, 5)
+    for x in (x0, WX - .36, WX + .36, x1):
+        k.beam((x, 5.42, RZ + .11), (x, 5.42, RZ - .05), .045, .045, GUN * 1.4, METAL)
+        k.beam((x, 5.44, RZ - .04), (x, 5.92, RZ - .12), .04, .03, GUN * 1.2, METAL)
+    prof = [(-.36, .03), (-.345, .068), (-.315, .098), (-.27, .117), (-.22, .122), (.22, .122), (.27, .117), (.315, .098), (.345, .068), (.36, .04)]
+    for x, z, f in ((WX - .72, RZ + .12, 1), (WX - .66, RZ + .345, 1), (WX + .72, RZ + .12, -1)):
+        o = A(x, 5.66, z)
+        for (a0, r0), (a1, r1) in zip(prof, prof[1:]):
+            k.tube(o + A(f * a0, 0, 0), o + A(f * a1, 0, 0), r0, TANK * 1.15, METAL, 28, r1, vary=0, bev=0)
+        for q in (-.19, .17):
+            k.tube(o + A(f * q - .034, 0, 0), o + A(f * q + .034, 0, 0), .134, HIDE * .75, CLOTH, 28, bev=0)
+            k.box(o + A(f * q, -.136, .02), (.034, .010, .034), GUN * 1.7, METAL, 0, .004)
+        k.tube(o + A(f * .36, 0, 0), o + A(f * .47, 0, 0), .030, GUN * 1.4, METAL, 10)
+        k.tube(o + A(f * .44, 0, -.02), o + A(f * .44, 0, .08), .018, GUN * 1.4, METAL, 8)
+        k.ring(o + A(f * .44, 0, .095), .018, .050, .018, RED, METAL, 14)
+    # the crown: seven points of old wax, tipped back on its rim, split down the front
+    nn, cr = 84, .205
+    CO, CR = A(WX + .02, 5.60, RZ + .105), np.array([[np.cos(.24), 0, np.sin(.24)], [0, 1, 0], [-np.sin(.24), 0, np.cos(.24)]]) @ np.array([[1, 0, 0], [0, np.cos(.22), -np.sin(.22)], [0, np.sin(.22), np.cos(.22)]])
+    gap = np.radians(4)
+    th = -np.pi / 2 + .42 + gap + np.arange(nn + 1) / nn * (2 * np.pi - 2 * gap)
+    pt = np.abs(np.mod(th * 7 / (2 * np.pi) + .15, 1) - .5) * 2
+    top = .13 + .19 * pt ** 1.15
+    jag = np.zeros(nn + 1); jag[0], jag[-1] = .05, -.03
+    ringv = []
+    for rr, zz in ((cr, 0 * top), (cr * 1.07, .045 + 0 * top), (cr * 1.01, .09 + 0 * top), (cr * 1.10, top), (cr * .98, top - .012), (cr * .84, .06 + 0 * top), (cr * .84, 0 * top)):
+        ringv.append(np.stack([rr * np.cos(th + jag * zz / .1), rr * np.sin(th + jag * zz / .1), zz], 1))
+    V = np.concatenate(ringv)
+    R_ = len(ringv)
+    F = [f for i in range(R_) for j in range(nn) for a0, b0 in ((i * (nn + 1) + j, ((i + 1) % R_) * (nn + 1) + j),) for f in ((a0, a0 + 1, b0 + 1), (a0, b0 + 1, b0))]
+    F += [(e_, e_ + i * (nn + 1), e_ + (i + 1) * (nn + 1)) for e_ in (0, nn) for i in range(1, R_ - 1)]
+
+    def wax(p, n_, a):
+        q = (p / m - CO) @ CR
+        ang, z = np.arctan2(q[:, 1], q[:, 0]) * cr / .046, q[:, 2] / .046   # cells pressed into it
+        row = np.floor(z / 1.5)
+        cell = hexa(np.mod(ang + .866 * np.mod(row, 2), 1.732) - .866, z - row * 1.5 - .75)
+        g = fbm(p * 60, 4, 3)
+        c = mix(np.broadcast_to(K(206, 128, 34), p.shape), K(255, 208, 84), smooth(.0, .26, q[:, 2])) * (.74 + .5 * g)[:, None]
+        c = mix(c, K(92, 44, 14), smooth(.78, .60, cell) * .7 * (np.hypot(q[:, 0], q[:, 1]) > cr * .95))
+        return np.clip(c, 0, 1), .001 * (g - .5), np.full(len(p), .35), 0.0
+    crown = dict(node='Crown', v=(CO + V @ CR.T) * m, f=F, paint=wax, smooth=True, texels=2.6)
+
+    # the lamp, hung clear of the rack
+    k.tube((LX, LY, LZ + .30), (LX, LY, ZT + 1.1), .016, DARK, METAL, 6)
+    k.tube((LX, LY, LZ), (LX, LY, LZ + .17), .27, GUN * .8, METAL, 24, .13)
+    k.tube((LX, LY, LZ + .17), (LX, LY, LZ + .32), .085, GUN * .9, METAL, 16, .05)
+    bulb = st.material('glow_lampglass', (1.0, .95, .74))
+    ball(st, 'Lamps', bulb, (LX, LY, LZ - .05), .115, squash=1.15)
+    for i in range(6):
+        q = i * np.pi / 3
+        arc = [A(LX + .15 * np.cos(w_) * np.cos(q), LY + .15 * np.cos(w_) * np.sin(q), LZ - .01 - .19 * np.sin(w_)) for w_ in np.linspace(0, np.pi / 2, 5)]
+        for a, b in zip(arc, arc[1:]):
+            k.tube(a, b, .010, INKY, METAL, 5)
+    k.ring((LX, LY, LZ - .10), .125, .145, .016, INKY, METAL, 20)
+
+    # her wardrobe, one door open
+    BX, BY, BW, BD, BH = -1.88, 5.62, .37, .27, 2.02                        # its middle, half its width and depth, its height
+    ZINC = K(132, 142, 152)
+    for s in (-1, 1):
+        k.box((BX + s * BW, BY, BH / 2 + .06), (.022, BD, BH / 2 - .06), ZINC, METAL, 2, .006)
+        for y in (-1, 1):
+            k.box((BX + s * (BW - .03), BY + y * (BD - .04), .05), (.035, .035, .05), ZINC * .7, METAL, 2, .004)
+    k.box((BX, BY + BD, BH / 2 + .06), (BW, .012, BH / 2 - .06), ZINC * .85, METAL, 2)
+    for z in (.12, 1.66, BH):
+        k.box((BX, BY, z), (BW + (.03 if z == BH else 0), BD + (.02 if z == BH else 0), .022), ZINC * (1 if z == BH else .8), METAL, 0, .005)
+    k.tube((BX - BW, BY - .05, 1.56), (BX + BW, BY - .05, 1.56), .014, GUN * 1.6, METAL, 8)
+    k.box((BX - .15, BY - .08, 1.72), (.13, .13, .035), TEAL * .8, CLOTH, 0, .012)
+    k.box((BX - .15, BY - .08, 1.785), (.12, .12, .030), TEAL, CLOTH, 0, .012)
+    k.box((BX + .16, BY - .08, 1.72), (.12, .13, .035), RED * .8, CLOTH, 0, .012)
+    k.box((BX + .16, BY - .08, 1.78), (.11, .12, .025), FUR * .8, CLOTH, 0, .012)
+    k.at((BX - BW, BY - BD, 0), -62)                                       # the door, swung back to us
+    k.box((-.33, 0, BH / 2 + .06), (.33, .018, BH / 2 - .07), ZINC, METAL, 2, .006)
+    for y in (-.022, .022):
+        k.box((-.33, y, BH / 2 + .06), (.27, .006, BH / 2 - .13), ZINC * .84, METAL, 2, .004)
+        for z in (.36, .43, .50, 1.62, 1.69, 1.76):
+            k.box((-.33, y * 1.4, z), (.15, .008, .016), ZINC * .45, METAL, 0, .003)
+        k.box((-.59, y * 1.7, 1.05), (.028, .016, .10), GUN * .7, METAL, 2, .005)
+    k.at()
+
+    # in it: her other suit on its hanger, the mask, her boots
+    HX_, HY_ = BX - .095, BY - .12
+    o = lambda x, y, z: A(HX_ + x, HY_ + y, z) * m
+    S = Field(A(HX_ - .27, HY_ - .17, .28) * m, A(HX_ + .27, HY_ + .17, 1.60) * m, .0030 if kit.QUICK else .0014, far=.02)
+    S.add(rough(ell(o(0, 0, 1.22), A(.150, .085, .24) * m), .0012, 24, 3))
+    S.add(ell(o(0, 0, .98), A(.120, .080, .14) * m), .006)
+    for s in (-1, 1):
+        S.add(cone(o(s * .10, 0, 1.36), o(s * .185, -.02, 1.14), .058 * m, .050 * m), .005)
+        S.add(cone(o(s * .185, -.02, 1.14), o(s * .200, -.04, .90), .050 * m, .042 * m), .003)
+        S.add(cone(o(s * .066, 0, .94), o(s * .072, -.01, .62), .068 * m, .058 * m), .005)
+        S.add(cone(o(s * .072, -.01, .62), o(s * .074, 0, .42), .058 * m, .046 * m), .003)
+        S.add(ell(o(s * .135, -.035, .70), A(.016, .040, .058) * m), .002)
+    for i in range(15):
+        q = i * 2 * np.pi / 15
+        S.add(rough(ell(o(.112 * np.cos(q), -.020 + .078 * np.sin(q), 1.425 + .022 * np.sin(i * 2.4) - .02 * np.sin(q)), A(.046, .042, .050) * m), .0024, 60, i), .002)
+
+    def cloth(p, n_):
+        q = p / m - A(HX_, HY_, 0)
+        f = fbm(p * 90, 3, 3)
+        c = TEAL * 1.25 * (.88 + .3 * f)[:, None]
+        c = mix(c, TEAL * .45, smooth(.008, .003, np.abs(q[:, 0])) * (n_[:, 1] < 0) * (q[:, 2] > .92))
+        px, pz = np.abs(np.abs(q[:, 0]) - .075), np.abs(q[:, 2] - 1.225)      # its pockets, sewn on
+        c = mix(c, TEAL * .5, (np.abs(np.maximum(px - .040, pz - .045)) < .005) * (n_[:, 1] < 0) * 1.0)
+        c = mix(c, K(70, 46, 34), smooth(.030, .024, np.abs(q[:, 2] - .985)))
+        c = mix(c, TANK * 1.3, smooth(.028, .022, np.maximum(np.abs(q[:, 2] - .985), np.abs(q[:, 0]))) * (n_[:, 1] < 0))
+        c = mix(c, K(168, 70, 50), smooth(.034, .028, np.hypot(q[:, 0] + .185, q[:, 2] - 1.22)) * (n_[:, 1] < .3))
+        return mix(c, K(255, 240, 210) * (.80 + .5 * f)[:, None], smooth(1.352, 1.372, q[:, 2] + .02 * (f - .5)))
+    suit = sculpted('Suit', S, 7000, cloth, e=.006, seed=3, grain=1.6, wet=.9, crease=.22)
+    k.tube(A(HX_, HY_, 1.45), A(HX_, HY_, 1.58), .008, GUN * 1.7, METAL, 6)
+    GX, GY, GZ = BX + .235, BY - .13, 1.20
+    o2 = lambda x, y, z: A(GX + x, GY + y, GZ + z) * m
+    G = Field(A(GX - .16, GY - .20, GZ - .24) * m, A(GX + .16, GY + .13, GZ + .20) * m, .0026 if kit.QUICK else .0011, far=.02)
+    G.add(ell(o2(0, 0, .02), A(.105, .080, .135) * m))
+    G.add(ell(o2(0, -.045, -.075), A(.062, .060, .062) * m), .004)
+    for s in (-1, 1):
+        G.add(cone(o2(s * .046, -.055, .035), o2(s * .052, -.092, .035), .042 * m, .042 * m), .001)
+    rubber = sculpted('Mask', G, 3000, lambda p, n_: K(128, 108, 92) * (.8 + .4 * fbm(p * 80, 3, 3))[:, None], e=.004, seed=5, grain=1.4, wet=.45)
+    lens = st.material('lens', (.46, .66, .72))
+    for s in (-1, 1):
+        k.ring((GX + s * .053, GY - .128, GZ + .035), .034, .049, .022, TANK * 1.3, METAL, 20, UP)
+        disk(st, 'Lamps', lens, (GX + s * .053, GY - .130, GZ + .035), .036, 18)
+    k.tube((GX, GY - .10, GZ - .085), (GX, GY - .165, GZ - .095), .046, TANK, METAL, 18)
+    k.ring((GX, GY - .168, GZ - .095), .012, .036, .010, INKY, METAL, 16, UP)
+    k.tube((GX, GY + .02, GZ + .14), (GX, GY + .06, 1.56), .010, HIDE, CLOTH, 6)
+    for a, b in (((.02, -.13, -.13), (.05, -.10, -.25)), ((.05, -.10, -.25), (.05, -.06, -.40)), ((.05, -.06, -.40), (.02, -.05, -.52))):
+        k.tube(A(GX, GY, GZ) + A(*a), A(GX, GY, GZ) + A(*b), .022, HIDE * .7, CLOTH, 10)
+    BO = Field(A(BX - .02, BY - .30, .10) * m, A(BX + .36, BY + .10, .56) * m, .0028 if kit.QUICK else .0013, far=.02)
+    for x in (.10, .255):
+        q = lambda a, b, z: A(BX + x + a, BY - .06 + b, z) * m
+        BO.add(cone(q(0, 0, .22), q(0, .005, .48), .055 * m, .060 * m))
+        BO.add(ell(q(0, -.07, .195), A(.054, .105, .046) * m), .006)
+        BO.add(box(q(0, -.05, .155), A(.056, .115, .014) * m, .001), .001)
+    boots = sculpted('Boots', BO, 2400, lambda p, n_: K(164, 116, 84) * (.8 + .4 * fbm(p * 70, 3, 3))[:, None], e=.005, seed=6, wet=.4, crease=.3)
+
+    # the bench: her case, and at its end the order the hive signed for her
+    X0, X1, BYF, BZ = -1.46, 1.02, 5.02, .54
+    for i in range(3):
+        w = (X1 - X0) / 3
+        k.box((X0 + (i + .5) * w, 5.26, BZ - .045), (w / 2 - .006, .24, .050), HIDE, CLOTH, 0, .022)
+    k.box(((X0 + X1) / 2, 5.26, BZ - .125), ((X1 - X0) / 2 + .02, .25, .032), GUN * 1.2, METAL, 0, .006)
+    for x in (X0 + .08, X1 - .08):
+        for y in (5.05, 5.47):
+            k.box((x, y, .21), (.030, .030, .21), GUN, METAL, 2, .005)
+        k.beam((x, 5.05, .08), (x, 5.47, .08), .03, .03, GUN * .9, METAL)
+        k.beam((x, 5.05, .10), (x + (.26 if x < 0 else -.26), 5.05, BZ - .16), .03, .03, GUN * .9, METAL)
+    k.at((-1.17, 5.24, BZ + .005), -7)
+    k.box((0, 0, .120), (.265, .15, .115), ZINC * .78, METAL, 0, .007)
+    k.box((0, 0, .135), (.270, .155, .006), INKY, METAL, 0, .002)
+    for x in (-1, 1):
+        for z in (.022, .222):
+            k.box((x * .248, -.140, z), (.028, .022, .022), ZINC * 1.25, METAL, 0, .008)
+        k.box((x * .15, -.156, .135), (.022, .010, .034), TANK * 1.2, METAL, 2, .004)
+        k.beam((x * .07, -.158, .150), (x * .07, -.190, .150), .018, .018, INKY, METAL)
+    k.beam((-.08, -.190, .150), (.08, -.190, .150), .026, .022, HIDE * .8, CLOTH)
+    k.at()
+
+    # the order: half unrolled over the edge, lines nobody can read, a six-sided seal snapped in two
+    OX_, OW, n = .72, .40, 26
+    path = [(5.30, BZ + .012), (5.16, BZ + .010), (5.045, BZ + .012), (5.008, BZ - .004), (4.992, BZ - .04), (4.985, BZ - .16), (4.975, BZ - .30), (4.955, BZ - .345), (4.965, BZ - .375), (4.99, BZ - .37)]
+    d = np.concatenate([[0], np.cumsum([np.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(path, path[1:])])])
+
+    def order(u, v):                                                        # v: 1 on the bench, 0 at its foot
+        X, Y = (u - .5) * OW, v * d[-1]
+        P_ = np.stack([X, Y, 0 * X], 1)
+        f, g = fbm(P_ * 16, 4, 4), fbm(P_ * 90, 5, 3)
+        c = PAPER * (.76 + .30 * f + .18 * g)[:, None]
+        c = mix(c, K(120, 78, 40), smooth(.028, .006, OW / 2 - np.abs(X) + .02 * (f - .5)) * .7)
+        ln = np.mod(Y, .034)
+        wide = .145 - .05 * np.abs(np.sin(np.floor(Y / .034) * 2.3))
+        ink = (np.abs(ln - .017 - .005 * np.sin(X * 260 + np.floor(Y / .034) * 5) * np.sin(X * 71)) < .0042) & (np.abs(X) < wide) & (np.abs(np.sin(X * 47 + np.floor(Y / .034) * 3)) > .22)
+        return mix(c, K(58, 34, 34), (ink & (Y > .165)) * .85)
+    pm = picture(st, 'order', order, 384, 512)
+    V = [A(OX_ + s * OW / 2 + .02 * (z < BZ - .1) * 0, y, z) * m for y, z in path for s in (-1, 1)]
+    st.plain('Order', pm, V, [q for i in range(len(path) - 1) for q in ((2 * i + 2, 2 * i + 3, 2 * i + 1, 2 * i),)],
+             [[(0, 1 - d[i + 1] / d[-1]), (1, 1 - d[i + 1] / d[-1]), (1, 1 - d[i] / d[-1]), (0, 1 - d[i] / d[-1])] for i in range(len(path) - 1)])
+    k.tube((OX_ - OW / 2 - .012, 5.31, BZ + .052), (OX_ + OW / 2 + .012, 5.31, BZ + .052), .048, PAPER * .95, CLOTH, 18)
+    k.tube((OX_ - OW / 2 - .02, 5.31, BZ + .052), (OX_ + OW / 2 + .02, 5.31, BZ + .052), .018, K(120, 78, 40), CLOTH, 10)
+    k.tube((OX_ - OW / 2 - .010, 4.968, BZ - .362), (OX_ + OW / 2 + .010, 4.968, BZ - .362), .022, PAPER * .9, CLOTH, 12)
+    SEAL = K(196, 40, 34)
+    corner = [A(.098 * np.sin(i * np.pi / 3), .098 * np.cos(i * np.pi / 3)) for i in range(6)]
+    split = [A(.020, .098 * .93), A(-.020, .038), A(.018, -.012), A(-.012, -.050), A(.010, -.098 * .95)]
+    for s, P, tw, off in ((1, [corner[1], corner[2], split[4], split[3], split[2], split[1], split[0]], 7, (.013, .003)), (-1, [corner[4], corner[5], split[0], split[1], split[2], split[3], split[4]], -6, (-.012, -.005))):
+        a = np.radians(tw)
+        P = [A(q[0] * np.cos(a) - q[1] * np.sin(a) + off[0], q[0] * np.sin(a) + q[1] * np.cos(a) + off[1]) for q in P]
+        c0, f_, b_y = A(OX_ + .02, 4.945, BZ - .225), .0, .035
+        area = sum(p_[0] * q_[1] - q_[0] * p_[1] for p_, q_ in zip(P, P[1:] + P[:1]))
+        P = P if area > 0 else [P[1], P[0], *P[:1:-1]]
+        nq = len(P)
+        V = [c0 + A(x, 0, z) for x, z in P] + [c0 + A(x * 1.06, b_y, z * 1.06) for x, z in P]
+        sealm = st.material('seal', maps=[jpeg(np.clip(SEAL * (.8 + .4 * fbm(np.stack([*(q_.ravel() * 6. for q_ in np.mgrid[:64, :64] / 64.), np.zeros(4096)], 1), 3, 3))[:, None], 0, 1).reshape(64, 64, 3))]) if s > 0 else sealm
+        st.plain('Order', sealm, [q * m for q in V], [tuple(range(nq)), *((i + nq, (i + 1) % nq + nq, (i + 1) % nq, i) for i in range(nq))], [[(.5 + x * 4, .5 + z * 4) for x, z in P]] + [[(0, 0), (1, 0), (1, .1), (0, .1)]] * nq)
+        if s > 0:
+            sealhi = st.material('sealmark', (.36, .035, .035))
+        # the hive's mark on it: a smaller hexagon's edge, broken with it
+        for i in ((0, 1, 2) if s > 0 else (3, 4, 5)):
+            e0, e1 = (A(.058 * np.sin(j * np.pi / 3), .058 * np.cos(j * np.pi / 3)) for j in (i, i + 1))
+            if i in (0, 3): e0 = e0 * .9 + A(s * .012, 0)
+            q = [A(p_[0] * np.cos(a) - p_[1] * np.sin(a) + off[0], p_[0] * np.sin(a) + p_[1] * np.cos(a) + off[1]) for p_ in (e0, e1)]
+            w = norm(A(q[1][1] - q[0][1], q[0][0] - q[1][0])) * .006
+            st.plain('Order', sealhi, [(c0 + A(x, -.004, z)) * m for x, z in (q[0] - w, q[1] - w, q[1] + w, q[0] + w)], [(0, 1, 2, 3), (3, 2, 1, 0)])
+
+    # the stove, its pipe bent round the map
+    IRON = K(74, 66, 68)
+    for q in (.7, 2.4, 3.9, 5.5):
+        k.beam((SX + .16 * np.cos(q), SY + .16 * np.sin(q), .22), (SX + .24 * np.cos(q), SY + .24 * np.sin(q), 0), .045, .035, IRON, METAL)
+    k.tube((SX, SY, .20), (SX, SY, .26), .20, IRON, METAL, 28, .245)
+    k.tube((SX, SY, .26), (SX, SY, .84), .225, IRON * 1.1, METAL, 28, .215)
+    k.tube((SX, SY, .84), (SX, SY, .90), .255, IRON * 1.25, METAL, 28, .235)
+    k.tube((SX, SY, .90), (SX, SY, .95), .17, IRON, METAL, 24, .10)
+    k.ring((SX, SY, .50), .20, .234, .022, IRON * 1.3, METAL, 28)
+    k.box((SX, SY - .222, .665), (.135, .022, .125), IRON * 1.2, METAL, 0, .012)
+    k.box((SX, SY - .220, .365), (.115, .020, .060), IRON * 1.2, METAL, 0, .010)
+    k.tube((SX, SY - .24, .365), (SX, SY - .275, .365), .022, TANK, METAL, 12)
+    quad(st, 'Lamps', M['fire'], (SX, SY - .2465, .665), .205, .185)
+    for i in range(6):
+        k.box((SX - .095 + i * .038, SY - .252, .665), (.0085, .008, .098), INKY, METAL, 2)
+    k.tube((SX + .15, SY - .245, .665), (SX + .15, SY - .30, .665), .014, TANK, METAL, 8)
+    pipe = [(SX, SY, .92), (SX, SY, 1.22), (SX + .05, SY + .08, 1.32), (1.745, 5.78, 1.46), (1.79, 5.84, 1.56), (1.79, 5.84, 4.2)]
+    for a, b in zip(pipe, pipe[1:]):
+        k.tube(a, b, .062, IRON * 1.2, METAL, 16, bev=0, vary=.02)
+    for z in (1.60, 2.55, 3.10):
+        k.tube((1.79, 5.84, z), (1.79, 5.84, z + .045), .075, IRON * 1.5, METAL, 16)
+
+    # the map: five hives, four of them done
+    PW, PH, PX, PZ = .74, .66, 1.265, 2.30
+    PINS = [(.17, .79), (.82, .80), (.47, .54), (.17, .22), (.76, .25)]
+
+    def chart(u, v):
+        X, Y = u * PW, v * PH
+        P_ = np.stack([X, Y, 0 * X], 1)
+        g = fbm(P_ * 40, 3, 3)
+        c = K(150, 108, 66) * (.76 + .4 * g)[:, None]
+        r = fbm(P_ * 14, 9, 3)
+        on = (np.minimum(np.minimum(u, 1 - u) * PW, np.minimum(v, 1 - v) * PH) + .03 * (r - .5) > .030)
+        land_ = fbm(P_ * 5.5, 12, 4)
+        pp = mix(np.broadcast_to(K(224, 200, 152), P_.shape), K(196, 168, 116), smooth(.46, .56, land_)) * (.86 + .24 * fbm(P_ * 9, 6, 3))[:, None]
+        pp = mix(pp, K(126, 92, 60), smooth(.010, .003, np.abs(np.mod(land_ * 7, 1) / 7 - .07)) * .75)
+        c = mix(c, pp, on * 1.0)
+        pin = [A(a * PW, b * PH) for a, b in PINS]
+        for i, (a, b) in enumerate(pin):
+            h = hexa(X - a, Y - b) / .064
+            c = mix(c, K(248, 240, 214), smooth(1.0, .94, h))
+            c = mix(c, K(96, 66, 44), smooth(.10, .05, np.abs(h - 1)))
+        for i, j in ((0, 2), (2, 4), (1, 2), (2, 3), (1, 4)):
+            a, b = pin[i], pin[j]
+            t_ = np.clip(((X - a[0]) * (b - a)[0] + (Y - a[1]) * (b - a)[1]) / ((b - a) @ (b - a)), 0, 1)
+            c = mix(c, K(206, 34, 40), smooth(.0060, .0040, np.hypot(X - a[0] - t_ * (b - a)[0], Y - a[1] - t_ * (b - a)[1])))
+        for i, (a, b) in enumerate(pin):
+            dx, dy = X - a, Y - b
+            c = mix(c, K(150, 16, 26), smooth(.0095, .0070, np.minimum(np.abs(dx - dy), np.abs(dx + dy)) * .707) * (np.maximum(np.abs(dx), np.abs(dy)) < .042))
+            if i == 4:                                                      # the next one, ringed
+                q = np.hypot(dx * .95, dy * 1.08) + .006 * np.sin(np.arctan2(dy, dx) * 2 + 1)
+                c = mix(c, K(150, 90, 8), smooth(.017, .013, np.abs(q - .098)) * .7)
+                c = mix(c, HAZ, smooth(.012, .009, np.abs(q - .098)))
+        return c
+    quad(st, 'Map', picture(st, 'chart', chart, 1024, 912), (PX, YW - .055, PZ), PW, PH)
+    for s in (-1, 1):
+        k.box((PX + s * (PW / 2 + .015), YW - .05, PZ), (.028, .035, PH / 2 + .04), HIDE * 1.25, WOOD, 2, .006)
+        k.box((PX, YW - .05, PZ + s * (PH / 2 + .015)), (PW / 2 + .04, .035, .028), HIDE * 1.25, WOOD, 0, .006)
+        k.tube((PX + s * .26, YW - .05, PZ + PH / 2 + .04), (PX, YW - .05, PZ + PH / 2 + .22), .007, HIDE, CLOTH, 5)
+    k.tube((PX, YW, PZ + PH / 2 + .22), (PX, YW - .08, PZ + PH / 2 + .22), .020, GUN * 1.6, METAL, 10)
+    for i, (a, b) in enumerate(PINS[:4]):
+        q = A(PX + (a - .5) * PW, YW - .06, PZ + (b - .5) * PH + .055)
+        k.tube(q, q - A(0, .035, 0), .024, K(238, 160, 40), METAL, 12)
+    finish(st, k, [bar, crown, suit, rubber, boots])
+
+
 ALL = dict(darwin=darwin, koko=koko, kaiser=kaiser, grudge=grudge, echo=echo, kroakus=kroakus, briggs=briggs, finn=finn, jackpot=jackpot,
-           scourge=scourge, cairn=cairn, maverick=maverick, kurenai=kurenai)
+           scourge=scourge, cairn=cairn, maverick=maverick, kurenai=kurenai, morana=morana)
 
 
 def build(who, st, M, pic, quick):

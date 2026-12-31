@@ -25,14 +25,14 @@ def jog(f, k):
 
 
 add('Jog', JOG_N, [(0, JOG)], travel=JOG_STRIDE / JOG_DUTY, loop=True, live=jog)
-LOWDOWN = pose(FOUR, hip=(0, .070, -.200))
+LOWDOWN = pose(FOUR, hip=(0, .070, -.200), tank=(20, 0, 0))                              # (the barrel trails low behind her, not up in the air: the owner)
 add('Crouch', 120, [(0, LOWDOWN)], loop=True, live=lambda f, k: (more(k, hip=(0, 0, .006 * sin(TAU * f / 120)), ch=(-2.5 * sin(TAU * f / 120), 0, 0), nk=(2.5 * sin(TAU * f / 120), 0, 0), puff=.3 + .3 * sin(TAU * f / 120 - .3), tank=(3 * sin(TAU * f / 120 - .8), 0, 0)), more(k, Rsc=.5 * (bump(f, 70, 73, 77) + bump(f, 80, 83, 87)))))
 CRAWL_N, REACHES, PLANTED = 40, .20, .62
-CRAWL = pose(FOUR, hip=(0, .110, -.272), lean=(77, 0, 0), sp=(0, 0, 0), ch=(-4, 0, 0), nk=(-40, 0, 0), hd=(4, -10, 0), lk=(1, -.45, .35), rk=(1, -.45, .35), tank=(-58, 0, 0), l=small((.150, -.120, .600), (.1, -.7, .5), c=.4), r=small((.140, -.130, .590), (.1, -.7, .5), c=.4), puff=.3, **wings(-30, 30))
+CRAWL = pose(FOUR, hip=(0, .110, -.272), lean=(77, 0, 0), sp=(0, 0, 0), ch=(-4, 0, 0), nk=(-40, 0, 0), hd=(4, -10, 0), lk=(1, -.45, .35), rk=(1, -.45, .35), tank=(32, 0, 0), l=small((.150, -.120, .600), (.1, -.7, .5), c=.4), r=small((.140, -.130, .590), (.1, -.7, .5), c=.4), puff=.3, **wings(-30, 30))
 
 
 def crawl(f, k):
-    """Opposite corners go together, each one set down before the next is lifted; the elbows and knees are the highest thing about her but the barrel."""
+    """Opposite corners go together, each one set down before the next is lifted; the elbows and knees are the highest thing about her; the barrel drags low behind."""
     c = TAU * f / CRAWL_N
     for q, o, x, mid in (('L', .5, .235, -.235), ('R', 0, .235, -.235), ('la', .05, .215, .130), ('ra', .55, .215, .130)):
         u = (f / CRAWL_N + o) % 1.0

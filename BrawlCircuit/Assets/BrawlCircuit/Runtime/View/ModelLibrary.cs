@@ -33,6 +33,7 @@ namespace BrawlCircuit.View
                                         // lines), metal (smooth shading, armour sheen, speculars), fantasy (soft cel, a glossy touch), pixel (flat, nothing
                                         // added: Terraria Guy). FighterView.Stylize sets the shader's v2 properties from it; Looks.cs has the numbers.
         public Color? breakerGlow;  // during their own Circuit Breaker they glow this colour (Aang's Avatar State: FighterView.Surge.cs)
+        public float chest;         // held up for a blow to the chest (MoveDef.victimChest): degrees tipped forward for the front of their body to face it (Finn, a shark, holds his head and belly up)
         public float lieTop;        // lying on their back: body height at the hips, as a share of standing height
                                     // (someone pinning them kneels on top: Big Lez's ground and pound)
         public float maskScale;     // Freddy's jumpscare mask on this fighter's head bone: its size (bigger cartoon heads need more)
@@ -238,7 +239,7 @@ namespace BrawlCircuit.View
             var j = Json.Parse(File.ReadAllText(Path.Combine(streamingAssets, "data", "models.json")));
             foreach (var kv in Json.Obj(j, "profiles"))
             {
-                var p = new ModelProfile { id = kv.Key, file = Json.Str(kv.Value, "file"), rig = Json.Str(kv.Value, "rig"), fit = (float)Json.Num(kv.Value, "fit", 1), posterize = (float)Json.Num(kv.Value, "posterize", 7), fur = (float)Json.Num(kv.Value, "fur", 0), lieTop = (float)Json.Num(kv.Value, "lieTop", 0.25), maskScale = (float)Json.Num(kv.Value, "maskScale", 1.25),
+                var p = new ModelProfile { id = kv.Key, file = Json.Str(kv.Value, "file"), rig = Json.Str(kv.Value, "rig"), fit = (float)Json.Num(kv.Value, "fit", 1), posterize = (float)Json.Num(kv.Value, "posterize", 7), fur = (float)Json.Num(kv.Value, "fur", 0), lieTop = (float)Json.Num(kv.Value, "lieTop", 0.25), chest = (float)Json.Num(kv.Value, "chest", 0), maskScale = (float)Json.Num(kv.Value, "maskScale", 1.25),
                     shade = (float)Json.Num(kv.Value, "shade", 1), rimAmt = (float)Json.Num(kv.Value, "rimAmt", 1), tintAmt = (float)Json.Num(kv.Value, "tintAmt", 0.14),
                     look = Json.Str(kv.Value, "look") ?? "cartoon" };
                 if (Json.Str(kv.Value, "breakerGlow") is string bg && ColorUtility.TryParseHtmlString(bg, out var bgc)) p.breakerGlow = bgc;

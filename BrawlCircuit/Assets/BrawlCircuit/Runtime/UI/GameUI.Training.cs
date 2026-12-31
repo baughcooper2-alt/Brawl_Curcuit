@@ -3,7 +3,7 @@
 //
 // Pausing in training opens this instead of the usual pause menu: resume / restart / switch fighter (every player's
 // fighter changed where they stand: DrawTrainingFighters) / leave for the fighter select, where RESET puts everyone
-// (spawns, the ledge, offstage) and the combo counter on / off. ADVANCED adds the game speed (5% to 100%) and the Frame
+// (spawns, the ledge, offstage) and the combo counter on / off. ADVANCED adds the game speed (5% to 100%), your own damage (LOCK works as a dummy's does) and the Frame
 // Lab: frame step, the hitboxes (the 2 key's combat view), ghosts, the motion log. SUPER METER puts every player's own meter (not the dummies') at a tier. Then one row per training dummy (every CPU): what it DOES (stand / walk / jump / shield / attack,
 // or FIGHT at a LEVEL), its DAMAGE (LOCK keeps it there after every combo), its DI and what it does AFTER a HIT.
 // In play: the TRAINING tag at the top right, under it the last hit / last combo / best combo card, and the combo
@@ -112,7 +112,11 @@ namespace BrawlCircuit
                     foreach (var f in you) world.DevSetBars(f, Bars(f));
             }
             GUI.enabled = true;
-            if (trainAdvanced) DrawTrainingAdvanced(new Rect(bx, my + 64, inner, 118));
+            if (trainAdvanced)
+            {
+                HBody(new Rect(p.x + 400, p.y + 22, p.width - 400 - 520, 54), "0 reset   ·   3 slow motion   ·   5 next frame   ·   F7 record", 24, HSilver, TextAnchor.MiddleRight);
+                DrawTrainingAdvanced(new Rect(bx, my + 64, inner, 118), you);
+            }
 
             float y0 = p.y + headH + (trainAdvanced ? advancedH : 0);
             if (dummies.Count == 0)
@@ -125,13 +129,28 @@ namespace BrawlCircuit
 
         bool trainAdvanced; // ADVANCED is open (kept from pause to pause)
 
-        // ADVANCED: the game speed, and the Frame Lab (FighterView.FrameLab.cs) with the keys that work it in play.
-        void DrawTrainingAdvanced(Rect r)
+        // ADVANCED: the game speed, your own damage (every player's, not the dummies'), and the Frame Lab (FighterView.FrameLab.cs).
+        void DrawTrainingAdvanced(Rect r, System.Collections.Generic.List<Fighter> you)
         {
             const float gap = 14, h = 54;
             float half = (r.width - gap) / 2, bw = (r.width - 3 * gap) / 4;
             PauseSlider("speed", new Rect(r.x, r.y, half, h), "SPEED", 160, game.devSpeed, v => game.devSpeed = Mathf.Max(0.05f, v), "%");
-            HBody(new Rect(r.x + half + gap + 20, r.y, half - 20, h), "0 reset   ·   3 slow motion   ·   5 next frame   ·   F7 record", 24, HSilver, TextAnchor.MiddleLeft);
+            if (you.Count > 0)
+            {
+                var lab = game.lab;
+                void Damage(double to)
+                {
+                    to = System.Math.Max(0, System.Math.Min(999, to));
+                    foreach (var f in you) game.DevSetPercent(f.port, to);
+                    if (lab.yourLockPct >= 0) lab.yourLockPct = to; // (locked: it keeps the new percent)
+                }
+                double pct = you[0].percent;
+                float dx = r.x + half + gap;
+                int s = PauseStepper("yourdmg", new Rect(dx, r.y, half - 2 * (130 + gap), h), "YOUR DAMAGE", pct.ToString("0") + "%", 160);
+                if (s != 0) Damage(pct + 10 * s);
+                if (PauseButton("yourzero", new Rect(r.xMax - 260 - gap, r.y, 130, h), "0%")) Damage(0);
+                if (PauseButton("yourlock", new Rect(r.xMax - 130, r.y, 130, h), "LOCK", false, lab.yourLockPct >= 0 ? 1 : 0)) lab.yourLockPct = lab.yourLockPct >= 0 ? -1 : pct;
+            }
             Rect Tool(int i) => new Rect(r.x + (bw + gap) * i, r.y + 64, bw, h);
             if (PauseButton("step", Tool(0), "FRAME STEP (4)", false, game.stepMode ? 1 : 0)) game.SetFrameStep(!game.stepMode);
             if (PauseButton("boxes", Tool(1), "HITBOXES (2)", false, game.showDebug ? 1 : 0)) game.showDebug = !game.showDebug;

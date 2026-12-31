@@ -170,6 +170,7 @@ namespace BrawlCircuit.Sim
         public bool dropped;             // this move's "drop" was used (Donny's grenade from the parachute: once a ride)
         public int loops;                // throw sequences: repeats left of the current looping throw move
         public string heldPose;          // while grabbed / thrown: the pose the grabber's move puts us in (view only)
+        public double heldTilt, heldZ;   // while thrown: tipped over forward about our feet, degrees; nearer the camera (view only: HoldKey)
         public int iceLedge = -1;        // Frozone's slide: the ice ledge he's laying (uid), -1 = none
         public double iceTravel;
         public double studs;             // the Lego man's studs (earned by dealing damage; lost on a KO)
@@ -344,6 +345,7 @@ namespace BrawlCircuit.Sim
         // Morana (Engine/Morana.cs)
         public int gas, resin;           // what's left in her tank (frames of spraying) and of her globs, this life
         public bool unmasked;            // her mask is gone for the rest of it
+        public bool ownGas;              // she's in gas of her own, or about to be: her mask comes down (FighterView.Morana.cs)
         public int arm;                  // whose turn it is among her arms (pummels, claws)
         public int pinLeft;              // frames she still has them on their back
         public double fume;              // on a rival: how much of her gas they've breathed (0-100)...
@@ -476,7 +478,7 @@ namespace BrawlCircuit.Sim
             bombWait = def.maverick?.reload ?? 0;
             gas = def.morana?.tank ?? 0;
             resin = def.morana?.resin ?? 0;
-            unmasked = false;
+            unmasked = ownGas = false;
             crystalInst = -1;
             junk = junkHits = junkNext = reels = floatUsed = 0;
             junkInst = -1;

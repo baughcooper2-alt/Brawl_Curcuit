@@ -358,7 +358,7 @@ namespace BrawlCircuit
                 Slant(new Rect(r.x + 54 + i * (pw + gap), r.yMax - 14, pw, 8), CardLean, i < lv ? col : A(Color.white, 0.16f));
         }
 
-        // Weight, speed and jumps, each bar measured from the roster's lowest to its highest.
+        // Weight, speed and jumps (here and on CUSTOMIZE > INFO), each bar measured from the roster's lowest to its highest.
         readonly float[] statShown = new float[3];
 
         void DrawFighterStats(string id, Rect r)
@@ -373,8 +373,8 @@ namespace BrawlCircuit
             float Rate(System.Func<CharacterDef, double> of)
             {
                 double lo = double.MaxValue, hi = double.MinValue;
-                foreach (var o in pick.slots)
-                    if (o != null && GameData.Character(o) is CharacterDef d) { lo = System.Math.Min(lo, of(d)); hi = System.Math.Max(hi, of(d)); }
+                foreach (var o in HubRoster())
+                    if (GameData.Character(o) is CharacterDef d) { lo = System.Math.Min(lo, of(d)); hi = System.Math.Max(hi, of(d)); }
                 return hi > lo ? Mathf.Lerp(0.2f, 1, (float)((of(def) - lo) / (hi - lo))) : 1;
             }
             var mark = FighterMarks("bcsn", id, LCyan).stripe;

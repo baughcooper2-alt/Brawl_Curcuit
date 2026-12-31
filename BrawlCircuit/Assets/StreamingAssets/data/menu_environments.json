@@ -123,7 +123,14 @@
       "rim": "#FF3B4C",
       "room": "kurenai"
     },
-    "morana_cordon": {"name": "Morana's Cordon", "cyan": "#F5E11A", "gold": "#FFA61E", "flood": "#FFF6C8", "rim": "#FFE23A"}
+    "morana_cordon": {
+      "name": "Morana's Night Train",
+      "cyan": "#F5E11A",
+      "gold": "#FFA61E",
+      "flood": "#FFF6C8",
+      "rim": "#FFE23A",
+      "room": "morana"
+    }
   },
   "fighters": {
     "darwin": {

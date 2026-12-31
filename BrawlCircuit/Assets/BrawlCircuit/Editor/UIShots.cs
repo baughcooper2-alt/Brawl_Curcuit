@@ -1645,7 +1645,7 @@ namespace BrawlCircuit.EditorTools
                 hs.SetValue(ui, kept);
             }
 
-            // CUSTOMIZE: each tab, an emote part way through, a changed profile, and where the stick leads.
+            // CUSTOMIZE: each tab, an emote part way through, SOCIAL with a changed icon, and where the stick leads.
             IEnumerator Customize()
             {
                 Set("hubTitle", false);
@@ -1687,13 +1687,25 @@ namespace BrawlCircuit.EditorTools
                 yield return On(null, "emote1", 0.7f);
                 yield return Shot("cust_emotes");
                 Moves();
-                yield return On("grudge", "ctab3", 0.5f);
-                yield return Shot("cust_profile");
+                foreach (var id in new[] { "grudge", "morana", "cairn", "finn", "echo" }) // (INFO: a quote only, a whole one, no country, nothing yet, the most jumps)
+                {
+                    yield return On(id, "ctab3", 0.5f);
+                    yield return Shot("cust_info_" + id);
+                }
+                Moves();
+                // SOCIAL, by pressing the player's card
+                yield return On(null, "navProfile", 0.4f);
+                yield return Shot("social_card_focused");
+                Set("hubPress", "navProfile");
+                yield return On(null, "prof0", 1.2f);
+                yield return Shot("social");
                 Moves();
                 yield return On(null, "prof1", 0.3f);
                 ((int[])ui.GetType().GetField("profPending", Any).GetValue(ui))[1] = 4;
                 yield return On(null, "apply", 0.5f);
-                yield return Shot("cust_apply");
+                yield return Shot("social_apply");
+                Call("HubGo", ScreenOf("HubCustom"), 1);
+                if (((int[])ui.GetType().GetField("profPending", Any).GetValue(ui))[1] != -1) Debug.LogWarning("[UIShots] WRONG: leaving SOCIAL kept an unapplied icon");
                 yield return On("duddud", "col0", 0.5f);
                 Set("custTab", 0);
                 yield return On(null, "col0", 0.4f);

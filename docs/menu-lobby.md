@@ -238,7 +238,7 @@ They remain available as a design reference.
   - the profile icon in a hexagon;
   - the player name;
   - a title.
-- Players choose the banner, icon and title in **CUSTOMIZE > PROFILE**:
+- Players choose the banner, icon and title on **SOCIAL**, opened by pressing that card (until 2026-12-30: CUSTOMIZE > PROFILE):
   - LEFT/RIGHT or A changes each row;
   - APPLY saves the choices;
   - leaving the screen drops any changes that were not applied.

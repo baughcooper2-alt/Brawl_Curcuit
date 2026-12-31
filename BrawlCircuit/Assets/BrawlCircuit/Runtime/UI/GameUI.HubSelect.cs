@@ -9,8 +9,8 @@
 //   ready against a CPU, P1 picks the CPU's fighter (one A). Both players may pick the same fighter.
 //   ADD PLAYER (+ / START, the + key, or a click): a third and a fourth seat, CPUs until someone joins; a controller that
 //   presses A with every seat taken by a player adds its own. - / SELECT (the - key, or a CPU's REMOVE) takes the last CPU
-//   away. With three or four the roster is smaller, the fighters stand in a row and each has a panel along the bottom.
-//   With everyone ready the strip under the grid turns gold: LEFT / RIGHT pick the stage, RB / R opens the RULES, A fights.
+//   away. With three or four the camera pulls back to take in their platforms, out beyond P1's and P2's.
+//   With everyone ready the stage takes the roster's place: LEFT / RIGHT pick the stage, RB / R opens the RULES, A fights.
 // =============================================================================
 using System.Collections.Generic;
 using BrawlCircuit.GameInput;
@@ -38,7 +38,7 @@ namespace BrawlCircuit
         }
         readonly PickHand[] hands = new PickHand[PickFlow.MaxSeats]; // whose hand is on each seat (null: a CPU)
 
-        // Solo (P2 a CPU): the roster on the left, P1's fighter large on the right; versus: the roster between two equal pedestals.
+        // Solo: P2 is a computer. Either way P1 stands left of the roster and P2 right of it (GameUI.PickLook.cs).
         bool PickSolo => pick != null && pick.Count == 2 && pick.seats[1].cpu;
         bool PickMany => pick != null && pick.Count > 2;
         bool PickCanAdd => pick != null && !pickTraining && pick.Count < PickFlow.MaxSeats;
@@ -423,52 +423,53 @@ namespace BrawlCircuit
             return s.pick ?? (s.focus >= 0 && s.focus < PickFlow.Slots ? pick.slots[s.focus] : null);
         }
 
-        // The stage card once everyone's ready: the stage's picture (cropped to fill, sliding in as it changes) between
-        // LEFT / RIGHT arrows (clickable), its name under it, then its form and A to fight; every line is sized down until
-        // it fits inside the card.
+        // The stage once everyone's ready, where the roster stood: its picture in the gold frame (sliding in as it changes) between
+        // two arrows (LEFT / RIGHT, or a click), its name, the rules (RB / R) and its form (UP / DOWN), then FIGHT.
         string stageCardFor;
         float stageCardAt, stageCardDir;
         void DrawStageCard(Rect r)
         {
             var st = QuickStages(pickTraining);
-            string id = st.Count > 0 ? st[pickStage % st.Count] : null;
-            if (id != stageCardFor) { stageCardDir = stageCardFor == null ? 0 : Mathf.Sign(st.IndexOf(id) - st.IndexOf(stageCardFor) == 0 ? 1 : st.IndexOf(id) - st.IndexOf(stageCardFor)); stageCardFor = id; stageCardAt = Time.unscaledTime; }
-            float k = LCalm ? 1 : EaseOutCubic(Mathf.Clamp01((Time.unscaledTime - stageCardAt) / 0.2f));
-            // the card: a drop shadow, navy, a gold edge with a thin cyan line inside it
-            HTex(new Rect(r.x + 8, r.y + 10, r.width, r.height), Tex(Color.white), new Color(0, 0, 0, 0.4f));
-            HTex(r, Tex(Color.white), A(LNavy, 0.94f));
-            Border(r, LAmber, 3);
-            Border(new Rect(r.x + 6, r.y + 6, r.width - 12, r.height - 12), A(LCyan, 0.45f), 1);
-            float pad = 18;
-            // the heading: STAGE, and where this one is in the list
-            var head = new Rect(r.x + pad, r.y + 10, r.width - pad * 2, 40);
-            HText(head, "STAGE", 34, LAmber, TextAnchor.MiddleLeft);
-            if (st.Count > 0) HBody(head, (pickStage % st.Count + 1) + " / " + st.Count, 24, LCyan, TextAnchor.MiddleRight);
-            // the picture
-            var pic = new Rect(r.x + pad, head.yMax + 4, r.width - pad * 2, r.height - (head.yMax + 4 - r.y) - (pickTraining ? 122 : 176));
-            HTex(pic, Tex(Color.white), new Color(0.05f, 0.07f, 0.14f));
-            var tex = id == null || id == "random" ? null : TryStagePreview(id) ?? TryStageThumb(id);
-            if (tex != null && Event.current.type == EventType.Repaint)
+            var ev = Event.current;
+            int at = st.Count > 0 ? pickStage % st.Count : 0;
+            string id = st.Count > 0 ? st[at] : null;
+            if (id != stageCardFor)
             {
-                float ta = tex.width / (float)tex.height, pa = pic.width / pic.height;
-                var uv = ta > pa ? new Rect((1 - pa / ta) / 2, 0, pa / ta, 1) : new Rect(0, (1 - ta / pa) / 2, 1, ta / pa);
-                var c0 = GUI.color;
-                GUI.color = new Color(c0.r, c0.g, c0.b, c0.a * k);
-                GUI.BeginClip(pic);
-                GUI.DrawTextureWithTexCoords(new Rect(stageCardDir * (1 - k) * 60, 0, pic.width, pic.height), tex, uv);
-                GUI.EndClip();
-                GUI.color = c0;
+                int step = stageCardFor == null ? 0 : st.IndexOf(id) - st.IndexOf(stageCardFor);
+                stageCardDir = stageCardFor == null ? 0 : step == 1 || step < -1 ? 1 : -1;
+                stageCardFor = id; stageCardAt = Time.unscaledTime;
             }
-            else if (id == "random") HText(pic, "?", 120, LWhite);
+            float k = LCalm ? 1 : EaseOutCubic(Mathf.Clamp01((Time.unscaledTime - stageCardAt) / 0.2f));
+            var swipe = SwipeSince(1, Time.unscaledTime - pickReadyAt - 0.06f, r.x);
+
+            const float lean = 0.12f;
+            var pic = new Rect(r.x + 44, r.y, r.width - 88, 262);
+            Shadow(pic, lean, 0.6f);
+            GoldDepth(pic, lean, 1, 10);
+            Slab(pic, lean, Flat(Hex("#0B1530")));
+            var tex = id == null || id == "random" ? null : TryStagePreview(id) ?? TryStageThumb(id);
+            if (tex != null)
+            {
+                // (the picture fills the plate, its corners included)
+                float w = pic.width + pic.height * lean, ta = tex.width / (float)tex.height, pa = w / pic.height;
+                var uv = ta > pa ? new Rect((1 - pa / ta) / 2, 0, pa / ta, 1) : new Rect(0, (1 - ta / pa) / 2, 1, ta / pa);
+                var c = new Color(0.04f, 0.08f, 0.19f);
+                Slab(pic, lean, new Look { top = c, mid = c, low = c, pic = tex, picA = k, picAt = new Rect(pic.center.x - w / 2 + stageCardDir * (1 - k) * 60, pic.y, w, pic.height), picUv = uv });
+            }
+            else if (id == "random") HText(pic, "?", 140, LWhite);
             else if (id != null) HBody(pic, "NO PICTURE YET", 26, HMuted);
-            Border(pic, A(LCyan, 0.7f), 2);
-            // the arrows over the picture's edges, on dark discs (a click steps the stage too)
+            GoldFrame(pic, lean, 1, 10);
+            if (st.Count > 0)
+            {
+                var no = new Rect(pic.xMax - 116, pic.y + 18, 90, 40);
+                NavyPlate(no, CardLean, 0.9f);
+                FitText(no, at + 1 + " / " + st.Count, 28, Color.white, TextAnchor.MiddleCenter);
+            }
             for (int side = -1; side <= 1; side += 2)
             {
-                var ar = new Rect(side < 0 ? pic.x + 10 : pic.xMax - 62, pic.center.y - 26, 52, 52);
-                HTex(ar, Tex(Color.white), new Color(0, 0.02f, 0.08f, 0.55f));
-                HTex(new Rect(ar.x + 8, ar.y + 8, 36, 36), BcOn ? Bc(side < 0 ? "Focus/arrow_left.png" : "Focus/arrow_right.png") : KitIcon(side < 0 ? "arrow-left" : "arrow-right", true), Color.white, ScaleMode.ScaleToFit);
-                var ev = Event.current;
+                var ar = new Rect((side < 0 ? r.x : r.xMax) - 30, pic.center.y - 44, 60, 88);
+                bool over = hubMouse && !pickRules && ar.Contains(ev.mousePosition);
+                Arrow(ar.center, over ? 78 : 66, side, 1);
                 if (st.Count > 0 && ev.type == EventType.MouseDown && ev.button == 0 && ar.Contains(ev.mousePosition))
                 {
                     pickStage = (pickStage + side + st.Count) % st.Count;
@@ -476,44 +477,38 @@ namespace BrawlCircuit
                     ev.Use();
                 }
             }
+
             // the name, as big as fits
-            string nm = id != null ? StageName(id).ToUpperInvariant() : "NO STAGES";
-            var nameR = new Rect(r.x + pad, pic.yMax + 6, r.width - pad * 2, 56);
-            HText(nameR, nm, HFit(nm, 50, nameR.width - 10), LWhite);
-            // its form (UP / DOWN, or a click) and FIGHT, the one gold thing here
-            var foot = new Rect(r.x + pad + 8, nameR.yMax, r.width - pad * 2 - 16, 48);
-            var ev2 = Event.current;
-            // the rules this match plays by (RB / R, or a click, to change them); training has none to win by
-            var rulesR = new Rect(foot.x, foot.y, foot.width, 46);
+            var name = new Rect(r.x + 40, pic.yMax + 18, r.width - 80, 62);
+            NamePlate(name, CardLean, 0);
+            FitText(new Rect(name.x + 44, name.y, name.width - 88, name.height), id != null ? StageName(id).ToUpperInvariant() : "NO STAGES", 54, A(LWhite, k), TextAnchor.MiddleCenter);
+            // the rules this match plays by (training has none to win by) and the stage's form
+            float y = name.yMax + 12;
+            var rulesR = new Rect(r.x - 20, y, 380, 50);
+            var form = pickTraining ? new Rect(r.center.x - 150, y, 300, 50) : new Rect(rulesR.xMax + 10, y, 290, 50);
             if (!pickTraining)
             {
-                foot.y += 54;
-                bool overRules = hubMouse && !pickRules && rulesR.Contains(ev2.mousePosition);
-                Slant(Grow(rulesR, 2), CardLean, overRules ? LAmber : A(LCyan, 0.6f));
-                Slant(rulesR, CardLean, Hex("#0E2C54"));
-                HText(new Rect(rulesR.x + 22, rulesR.y, 44, rulesR.height), hands[0]?.pad != null ? "RB" : "R", 32, LAmber);
-                HText(new Rect(rulesR.x + 76, rulesR.y, 110, rulesR.height), "RULES", 32, Color.white, TextAnchor.MiddleLeft);
-                FitText(new Rect(rulesR.x + 180, rulesR.y, rulesR.width - 206, rulesR.height), RulePresets.Current.Summary, 32, LCyan, TextAnchor.MiddleRight);
+                CustPlate(rulesR, PickOver("rules", hubMouse && !pickRules && rulesR.Contains(ev.mousePosition)), CardLean);
+                HText(new Rect(rulesR.x + 20, rulesR.y, 44, rulesR.height), hands[0]?.pad != null ? RoleKey("r", hands[0].pad).text : "R", 32, MGold);
+                HText(new Rect(rulesR.x + 72, rulesR.y, 90, rulesR.height), "RULES", 32, Color.white, TextAnchor.MiddleLeft);
+                FitText(new Rect(rulesR.x + 160, rulesR.y, rulesR.width - 184, rulesR.height), RulePresets.Current.Summary, 30, LCyan, TextAnchor.MiddleRight);
             }
-            var form = new Rect(foot.x, foot.y, foot.width * 0.56f, foot.height);
-            bool overForm = hubMouse && form.Contains(ev2.mousePosition);
-            Slant(Grow(form, 2), CardLean, overForm ? LAmber : A(LCyan, 0.6f));
-            Slant(form, CardLean, Hex("#0E2C54"));
-            LayoutMark(new Rect(form.x + 16, form.y + 8, 56, form.height - 16), StageLayouts.Played(id, game.stageLayout), LCyan);
-            FitText(new Rect(form.x + 82, form.y, form.width - 98, form.height), StageLayouts.Name(StageLayouts.Played(id, game.stageLayout)), 32, Color.white, TextAnchor.MiddleLeft);
-            var fight = new Rect(foot.x + foot.width * 0.6f, foot.y, foot.width * 0.4f, foot.height);
-            bool overFight = hubMouse && fight.Contains(ev2.mousePosition);
-            float beat = LCalm ? 1 : 1 + 0.025f * Mathf.Sin(Time.unscaledTime * 5);
-            ScaledAbout(fight.center, beat, () =>
+            CustPlate(form, PickOver("form", hubMouse && !pickRules && form.Contains(ev.mousePosition)), CardLean);
+            LayoutMark(new Rect(form.x + 22, form.y + 9, 52, form.height - 18), StageLayouts.Played(id, game.stageLayout), LCyan);
+            FitText(new Rect(form.x + 84, form.y, form.width - 108, form.height), StageLayouts.Name(StageLayouts.Played(id, game.stageLayout)), 32, Color.white, TextAnchor.MiddleLeft);
+
+            var fight = new Rect(r.center.x - 256, y + 64, 512, 82);
+            float ff = PickOver("fight", hubMouse && !pickRules && fight.Contains(ev.mousePosition));
+            ScaledAbout(fight.center, 1 + 0.03f * ff, () =>
             {
-                Slant(Grow(fight, overFight ? 4 : 2), CardLean, Color.white);
-                Slant(fight, CardLean, LAmber);
-                FitText(new Rect(fight.x + 18, fight.y, fight.width - 36, fight.height), ConfirmKey(hands[0]) + ": FIGHT!", 38, TileInk, TextAnchor.MiddleCenter, false);
+                ActionPlate(fight, ff, true, LCalm ? 0 : Mathf.Repeat(Time.unscaledTime / 2.6f, 1) * 2.6f / 0.7f);
+                FitText(new Rect(fight.x + 112, fight.y, fight.width - 224, fight.height), ConfirmKey(hands[0]) + ": FIGHT!", 56, MBrown, TextAnchor.MiddleCenter, false);
             });
-            if (ev2.type != EventType.MouseDown || ev2.button != 0) return;
-            if (!pickTraining && rulesR.Contains(ev2.mousePosition)) { pickRulesClick = true; ev2.Use(); }
-            else if (fight.Contains(ev2.mousePosition)) { pickFightClick = true; ev2.Use(); }
-            else if (form.Contains(ev2.mousePosition)) { game.stageLayout = StageLayouts.Next(LayoutStage, game.stageLayout, 1); game.SaveSetup(); HubSfx("pick_move", 0.5f); ev2.Use(); }
+            SwipeEnd(swipe);
+            if (ev.type != EventType.MouseDown || ev.button != 0) return;
+            if (!pickTraining && rulesR.Contains(ev.mousePosition)) { pickRulesClick = true; ev.Use(); }
+            else if (fight.Contains(ev.mousePosition)) { pickFightClick = true; ev.Use(); }
+            else if (form.Contains(ev.mousePosition)) { game.stageLayout = StageLayouts.Next(LayoutStage, game.stageLayout, 1); game.SaveSetup(); HubSfx("pick_move", 0.5f); ev.Use(); }
         }
 
         // The stage whose layout is being picked (none under the cursor: whichever; the layouts run in the same order for all).

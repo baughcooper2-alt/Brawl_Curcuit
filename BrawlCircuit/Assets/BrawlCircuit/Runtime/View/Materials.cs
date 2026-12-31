@@ -1,6 +1,8 @@
 // Material factory for the game's shaders (Resources/BrawlCircuit/*.shader).
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Experimental.Rendering;
+using UnityEngine.Rendering;
 
 namespace BrawlCircuit.View
 {
@@ -12,6 +14,21 @@ namespace BrawlCircuit.View
         static Shader IceShader => ice != null ? ice : (ice = Shader.Find("BrawlCircuit/Ice") ?? Shader.Find("Sprites/Default"));
         static Shader GlowShader => glow != null ? glow : (glow = Shader.Find("BrawlCircuit/Trail") ?? Shader.Find("Sprites/Default"));
         static Shader UnlitShader => unlit != null ? unlit : (unlit = Shader.Find("BrawlCircuit/Unlit") ?? Shader.Find("Sprites/Default"));
+
+        // Every shader of ours loaded and compiled at the start (GameLoop.Awake), one at a time. Never Shader.WarmupAllShaders: in Unity
+        // before 6000.0.38 it sometimes crashes the editor as Play is pressed (UUM-73239), and no try / catch can stop that.
+        public static void WarmUp()
+        {
+            var mesh = new ShaderWarmupSetup // (how our models' and quads' points are laid out)
+            {
+                vdecl = new[]
+                {
+                    new VertexAttributeDescriptor(VertexAttribute.Position), new VertexAttributeDescriptor(VertexAttribute.Normal),
+                    new VertexAttributeDescriptor(VertexAttribute.TexCoord0, VertexAttributeFormat.Float32, 2),
+                },
+            };
+            foreach (var shader in Resources.LoadAll<Shader>("BrawlCircuit")) ShaderWarmup.WarmupShader(shader, mesh);
+        }
 
         public static Color Hex(int rgb, float a = 1) => new Color(((rgb >> 16) & 255) / 255f, ((rgb >> 8) & 255) / 255f, (rgb & 255) / 255f, a);
 

@@ -78,7 +78,6 @@ namespace BrawlCircuit
 
         void DrawHubControls()
         {
-            HTex(new Rect(-400, 112, HW + 800, HH), Tex(Color.white), A(LNavy, 0.9f));
             var list = MapList();
             int n = list.Count + 1; // (+ NEW NAME)
             int at = hubFocus != null && hubFocus.StartsWith("ml") && int.TryParse(hubFocus.Substring(2), out var fi) ? fi : MapOpen();
@@ -93,6 +92,7 @@ namespace BrawlCircuit
             {
                 string id = "ml" + i;
                 var r = new Rect(80, 180 + (i - mapFirst) * 76, 410, 62);
+                var swipe = SwipeOn(-1, (i - mapFirst) * 0.8f, false, 500);
                 bool add = i == list.Count, press = MapItem(id, r);
                 float f = LFocusAmt(id);
                 if (!add && i != open && (press || !hubMouse && HubOn(id))) // (the mouse clicks one; the stick only has to reach it)
@@ -104,12 +104,13 @@ namespace BrawlCircuit
                 }
                 bool on = !add && i == open;
                 CustPlate(r, f, CardLean);
-                if (on) Slant(r, CardLean, LAmber);
+                if (on) Slab(r, CardLean, GoldLook(GoldPulse, 0.4f));
                 if (on && f > 0.01f) Slant(new Rect(r.x - 8, r.yMax - 6, r.width, 6), CardLean, A(Color.white, f));
                 var ink = on ? TileInk : Color.white;
                 HTex(new Rect(r.x + 26, r.center.y - 20, 40, 40), add || list[i].name != null ? Bc("Icons/profile.png") : list[i].dev == null ? Bc("Icons/keyboard.png") : KitIcon("controls", true), ink, ScaleMode.ScaleToFit);
                 string label = add ? "+ NEW NAME" : list[i].name != null ? list[i].name.name.ToUpperInvariant() : list[i].dev != null ? Controllers.Describe(list[i].dev).ToUpperInvariant() : "KEYBOARD";
                 FitText(new Rect(r.x + 84, r.y, r.width - 110, r.height), label, 38, ink, TextAnchor.MiddleLeft, !on);
+                SwipeEnd(swipe);
                 if (!add || !press) continue;
                 var pad = Controllers.Pads().Find(d => d is Gamepad);
                 controlsPreset = ControlPresets.Create(pad != null ? Controllers.MapFor(pad) : Controllers.Standard);
@@ -123,8 +124,12 @@ namespace BrawlCircuit
             if (controlsPreset != null && !ControlPresets.All.Contains(controlsPreset)) controlsPreset = null;
             var dev = controlsDevice >= 0 ? GameLoop.DeviceById(controlsDevice) : null;
             if (controlsDevice >= 0 && dev == null) controlsDevice = -1; // (unplugged)
-            if (controlsPreset != null) DrawNameMap(controlsPreset);
-            else if (dev != null) DrawPadMap(dev);
+            if (controlsPreset != null || dev != null)
+            {
+                var swipe = SwipeOn(1, 1);
+                if (controlsPreset != null) DrawNameMap(controlsPreset); else DrawPadMap(dev);
+                SwipeEnd(swipe);
+            }
             else DrawKeyboardMap();
             if (popupPath != null) DrawJobs();
             if (mapName.typing) DrawRename();
@@ -275,7 +280,7 @@ namespace BrawlCircuit
                 string job = stick ? (name.CStickTilt ? "TILT" : "SMASH") : sp.move ? "MOVE" : act >= 0 ? ActionNames[act] : "-";
                 bool press = !sp.move && MapItem(id, r);
                 float f = LFocusAmt(id);
-                if (sp.move) Slant(r, CardLean, A(Hex("#0D2547"), 0.95f)); // (fixed: no edge, nothing to press)
+                if (sp.move) NavyPlate(r, CardLean, 0.95f); // (fixed: no edge, nothing to press)
                 else CustPlate(r, f, CardLean);
                 Slant(new Rect(r.x, r.y, 12, r.height), CardLean, Col(sp));
                 HText(r, job, 36, Held(sp) ? LAmber : Color.white);
@@ -293,9 +298,9 @@ namespace BrawlCircuit
             var dev = controlsPreset == null && controlsDevice >= 0 ? GameLoop.DeviceById(controlsDevice) : null;
             if (controlsPreset == null && dev == null) { popupPath = null; return; } // (unplugged)
             var map = controlsPreset != null ? controlsPreset.map : Controllers.MapFor(dev);
-            HTex(new Rect(MapX - 40, 112, HW - MapX + 440, 868), Tex(Color.white), A(LNavy, 0.82f));
+            DimWindow(0.82f);
             var head = new Rect(960, 246, 500, 78);
-            Slant(head, CardLean, LAmber);
+            Slab(head, CardLean, GoldLook());
             HText(head, popupName + " BUTTON", 52, TileInk, TextAnchor.MiddleCenter, false);
             int cur = map.ActionOf(popupPath), n = ActionNames.Length;
             for (int i = 0; i <= n; i++)
@@ -327,7 +332,7 @@ namespace BrawlCircuit
             {
                 var r = new Rect(MapX + 20, 290 + i * 78, 900, 66);
                 bool now = asking && i == remapStep;
-                Slant(r, CardLean, now ? LAmber : A(Hex("#0D2547"), 0.95f));
+                if (now) Slab(r, CardLean, GoldLook(GoldPulse, 0.4f)); else NavyPlate(r, CardLean, 0.95f);
                 Slant(new Rect(r.x, r.y, 16, r.height), CardLean, ActionColors[i]);
                 HText(new Rect(r.x + 50, r.y, 300, r.height), ActionNames[i], 42, now ? TileInk : Color.white, TextAnchor.MiddleLeft, !now);
                 var set = (asking ? remapMap : map).buttons[i] ?? new string[0];
@@ -364,19 +369,23 @@ namespace BrawlCircuit
             for (int side = 0; side < 2; side++)
             {
                 float x = MapX + 20 + side * 646;
+                var swipe = SwipeOn(1, side * 1.5f);
                 HText(new Rect(x + 10, 172, 600, 78), side == 0 ? "KEYBOARD A" : "KEYBOARD B", 58, Color.white, TextAnchor.MiddleLeft);
+                SwipeEnd(swipe);
                 var rows = KeyRows(side == 0 ? Controllers.LayoutA : Controllers.LayoutB);
                 for (int i = 0; i < rows.Length; i++)
                 {
                     var (action, color, keys) = rows[i];
                     var r = new Rect(x, 264 + i * 80, 622, 68);
                     var edge = color >= 0 ? ActionColors[color] : HSilver;
-                    Slant(r, CardLean, A(Hex("#0D2547"), 0.95f));
+                    swipe = SwipeOn(1, 1 + side * 1.5f + i * 0.6f);
+                    NavyPlate(r, CardLean, 0.95f);
                     Slant(new Rect(r.x, r.y, 14, r.height), CardLean, edge);
                     HText(new Rect(r.x + 44, r.y, 220, r.height), action, 40, Color.white, TextAnchor.MiddleLeft);
                     var caps = new List<string>();
                     foreach (var key in keys) caps.Add(KeyName(key));
                     KeyCaps(r.xMax - 26, r.center.y, caps, edge);
+                    SwipeEnd(swipe);
                 }
             }
             if (Controllers.Pads().Count == 0) HText(new Rect(MapX + 20, 912, MapW - 40, 50), "PLUG IN A CONTROLLER TO CHANGE ITS BUTTONS", 36, LCyan);
@@ -416,7 +425,7 @@ namespace BrawlCircuit
 
         void DrawRename()
         {
-            HTex(new Rect(MapX - 40, 112, HW - MapX + 440, 868), Tex(Color.white), A(LNavy, 0.9f));
+            DimWindow(0.9f);
             var box = new Rect(790, 260, 840, 110);
             Slant(Grow(box, 3), CardLean, LAmber);
             Slant(box, CardLean, Hex("#081A33"));

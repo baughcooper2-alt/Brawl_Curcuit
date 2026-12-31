@@ -1,6 +1,7 @@
 // =============================================================================
-// GameUI.Mastery.cs - each fighter's mastery: matches, KOs and wins with them raise their level, and levels open looks. The
-// original and the first three colours are free; the fourth opens at level 5 and the golden CHAMPION look at level 10.
+// GameUI.Mastery.cs - each fighter's mastery: matches, KOs and wins with them raise their level, and levels open looks and KO
+// effects. The original and the first three colours are free; the fourth opens at level 5 and the golden CHAMPION look at
+// level 10. The KO effects' levels are in View/KoStyles.cs.
 // =============================================================================
 using System;
 using System.Collections.Generic;
@@ -12,7 +13,7 @@ namespace BrawlCircuit
     public partial class GameUI
     {
         [Serializable] class HubMastery { public string fighter; public int xp; }
-        public static bool allLooks; // (the picture tools: every look open)
+        public static bool allLooks; // (the picture tools: every look and KO effect open)
         const int FreeLooks = 3, FourthLevel = 5, ChampionLevel = 10, TopMastery = 20;
 
         // What a match is worth: played, won, and each KO.
@@ -59,6 +60,8 @@ namespace BrawlCircuit
             return prof == null || allLooks || LookLevel(prof, alt) <= MasteryLevel(MasteryOf(id).xp);
         }
 
+        bool KoOpen(string id, View.KoStyle ko) => allLooks || ko.level <= MasteryLevel(MasteryOf(id).xp);
+
         // A look's name as its pictures' files spell it.
         static string LookFile(string look) => look.ToLowerInvariant().Replace(' ', '-');
 
@@ -77,16 +80,17 @@ namespace BrawlCircuit
             e.xp += MatchXp(m);
             int now = MasteryLevel(e.xp);
             if (now == before) return;
-            string opened = null;
+            var opened = new List<string>();
             if (PickSkins(m.fighter) is View.ModelProfile prof)
                 for (int a = 1; a <= prof.skins.Count; a++)
                 {
                     int at = LookLevel(prof, a);
-                    if (at > before && at <= now) opened = prof.skins[a - 1].name;
+                    if (at > before && at <= now) opened.Add(prof.skins[a - 1].name + " look");
                 }
+            foreach (var ko in View.KoStyles.For(m.fighter)) if (ko.level > before && ko.level <= now) opened.Add(ko.name + " KO effect");
             string who = FighterName(m.fighter);
-            game.Toast(opened != null ? who + " mastery " + now + ": " + opened + " look unlocked" : who + " mastery " + now);
-            if (opened != null) HubSfx("unlock");
+            game.Toast(who + " mastery " + now + (opened.Count > 0 ? ": " + string.Join(", ", opened) + " unlocked" : ""));
+            if (opened.Count > 0) HubSfx("unlock");
         }
     }
 }

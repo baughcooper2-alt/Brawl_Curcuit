@@ -29,28 +29,27 @@ namespace BrawlCircuit.View
         const float Deck = 0.2457f;           // a podium's deck over the floor (metres; TOP in tools/stages/menu/arena.py)
 
         // the spots (metres, arena centre at the origin, the camera side -Z)
-        public enum Spot { TitleLeft, TitleRight, Home, Side, Workshop, InnerLeft, InnerRight }
+        public enum Spot { TitleLeft, TitleRight, Home, Workshop, AddedLeft, AddedRight }
         static readonly Vector3[] SpotAt =
         {
-            new Vector3(-2.6f, 0, 0), new Vector3(2.6f, 0, 0), new Vector3(0, 0, 1.4f), new Vector3(3.2f, 0, 3.4f), new Vector3(-5.6f, 0, 1.6f),
-            new Vector3(-2.0f, 0, 0), new Vector3(2.0f, 0, 0),
+            new Vector3(-2.6f, 0, 0), new Vector3(2.6f, 0, 0), new Vector3(0, 0, 1.4f), new Vector3(-5.6f, 0, 1.6f),
+            new Vector3(-4.8f, 0, 2.2f), new Vector3(4.8f, 0, 2.2f),
         };
-        // Three or four players (Shot.Four): the two title podiums step out and shrink, the two inner ones rise between them.
-        const float FourOuter = 3.12f, FourScale = 0.58f;
-        float four; // 0 the usual podiums .. 1 four in a row
-        float side = 1; // the solo select's second podium: 1 up .. 0 away (only that screen uses it)
+        // The third and fourth players' podiums, out beyond the first two and a step behind them: how many are wanted (Shot.Four only),
+        // and how far up each is, 0..1.
+        public int Added;
+        readonly float[] added = { 1, 1 };
 
         // the camera framings: where it stands, what it looks at (metres; solved so the fighters stand where each
         // screen's interface leaves room for them, all inside the bowl's wall)
-        public enum Shot { Title, Home, Solo, Versus, Customize, Four, Page }
+        public enum Shot { Title, Home, Versus, Customize, Four, Page }
         static readonly (Vector3 pos, Vector3 at)[] Shots =
         {
             (new Vector3(0, 1.8f, -8.6f), new Vector3(0, 1.45f, 0)),
             (new Vector3(-1.85f, 1.6f, -4.3f), new Vector3(-0.85f, 1.2f, 1.5f)), // (the fighter right of the middle: HOME's tiles are left)
-            (new Vector3(-2.0f, 2.2f, -3.0f), new Vector3(-0.5f, 1.2f, 1.5f)),
-            (new Vector3(0, 1.6f, -7.6f), new Vector3(0, 1.2f, 0)),
+            (new Vector3(0, 1.6f, -7.6f), new Vector3(0, 1.05f, 0)),
             (new Vector3(-1.5f, 1.2f, -3.0f), new Vector3(-4.66f, 1.26f, 1.17f)), // (the fighter over their name plate, between the roster and the tabs)
-            (new Vector3(0, 1.5f, -8.6f), new Vector3(0, 1.0f, 0)),
+            (new Vector3(0, 2.1f, -9.6f), new Vector3(0, 1.22f, 0)), // (pulled back from Versus until the podiums added outside the first two are in)
             (new Vector3(-1.2f, 1.25f, -6.2f), new Vector3(-0.68f, 1.25f, 1.78f)), // (SETTINGS, STATS: one fighter left of the page's column)
         };
 
@@ -64,11 +63,11 @@ namespace BrawlCircuit.View
         readonly PostFx post;
         readonly GameObject hallway;
         readonly int mainMask;          // the game's camera draws nothing while this world is up (its mask, put back in Destroy)
-        readonly Transform[] spots = new Transform[7];
-        readonly GameObject[] podiums = new GameObject[7];
-        readonly List<Material>[] leds = new List<Material>[7];
+        readonly Transform[] spots = new Transform[6];
+        readonly GameObject[] podiums = new GameObject[6];
+        readonly List<Material>[] leds = new List<Material>[6];
         readonly List<Material> roomLeds = new List<Material>();
-        readonly Color[] ledWant = new Color[7];
+        readonly Color[] ledWant = new Color[6];
         readonly List<Glow> glows = new List<Glow>();
         Vector3 fromPos, fromAt, toPos, toAt;
         float blendAt = -10;
@@ -108,8 +107,8 @@ namespace BrawlCircuit.View
                 }
             }
             catch { light.Release(); set?.Release(); Object.Destroy(root); throw; }
-            Podiums(0);
-            SidePodium(0);
+            AddedPodium(0, 0);
+            AddedPodium(1, 0);
 
             var camGo = new GameObject("Menu camera");
             camGo.transform.SetParent(root.transform, false);
@@ -175,27 +174,13 @@ namespace BrawlCircuit.View
                 }
         }
 
-        // The podiums on their way (k 0..1) to four in a row.
-        void Podiums(float k)
+        // An added podium, `k` of the way up.
+        void AddedPodium(int i, float k)
         {
-            four = k;
-            float e = Mathf.SmoothStep(0, 1, k);
-            for (int side = 0; side < 2; side++)
-            {
-                var outer = SpotAt[side];
-                outer.x = Mathf.Lerp(outer.x, side == 0 ? -FourOuter : FourOuter, e);
-                Podium(side, outer, Mathf.Lerp(1, FourScale, e));
-                int inner = (int)Spot.InnerLeft + side;
-                podiums[inner].SetActive(k > 0);
-                Podium(inner, SpotAt[inner], FourScale * Mathf.Max(0.01f, e));
-            }
-        }
-
-        void SidePodium(float k)
-        {
-            side = k;
-            podiums[(int)Spot.Side].SetActive(k > 0);
-            Podium((int)Spot.Side, SpotAt[(int)Spot.Side], Mathf.Max(0.01f, Mathf.SmoothStep(0, 1, k)));
+            added[i] = k;
+            int spot = (int)Spot.AddedLeft + i;
+            podiums[spot].SetActive(k > 0);
+            Podium(spot, SpotAt[spot], Mathf.Max(0.01f, Mathf.SmoothStep(0, 1, k)));
         }
 
         void Podium(int i, Vector3 at, float size)
@@ -422,10 +407,11 @@ namespace BrawlCircuit.View
         public void Update(float now, float dt, bool calm)
         {
             if (calm) { blendAt = -10; envAt = -10; }
-            float wantFour = shot == Shot.Four ? 1 : 0;
-            if (four != wantFour) Podiums(calm ? wantFour : Mathf.MoveTowards(four, wantFour, dt / Blend));
-            float wantSide = shot == Shot.Solo ? 1 : 0;
-            if (side != wantSide) SidePodium(calm ? wantSide : Mathf.MoveTowards(side, wantSide, dt / Blend));
+            for (int i = 0; i < added.Length; i++)
+            {
+                float want = shot == Shot.Four && i < Added ? 1 : 0;
+                if (added[i] != want) AddedPodium(i, calm ? want : Mathf.MoveTowards(added[i], want, dt / Blend));
+            }
             if (!settled && now - blendAt >= BlendTime) Settle();
             MakeRooms();
             Picture();

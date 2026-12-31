@@ -114,22 +114,20 @@ namespace BrawlCircuit
             var ic = profIcons[pending ? ProfShown(1) : ProfIndex(profIcons, "icon")];
             var ti = profTitles[pending ? ProfShown(2) : ProfIndex(profTitles, "title")];
             if (Event.current.type != EventType.Repaint) return;
-            Slant(Grow(r, 2), CardLean, A(bn.accent, 0.9f));
-            Skewed(r, CardLean, () =>
+            // the banner: its picture cropped to fill, or the gradient, with a slanted accent stripe
+            var img = bn.image != null ? Kit(bn.image) : null;
+            var look = Flat(bn.c1);
+            if (img != null)
             {
-                // the banner: its picture cropped to fill, or the gradient, with a slanted accent stripe
-                var img = bn.image != null ? Kit(bn.image) : null;
-                if (img != null)
-                {
-                    float ta = img.width / (float)img.height, ra = r.width / r.height;
-                    var uv = ta > ra ? new Rect((1 - ra / ta) / 2, 0, ra / ta, 1) : new Rect(0, (1 - ta / ra) / 2, 1, ta / ra);
-                    GUI.DrawTextureWithTexCoords(r, img, uv, true);
-                }
-                else HTex(r, Grad(bn.c1, bn.c2), Color.white);
-                Skewed(new Rect(r.x + r.width * 0.62f, r.y, r.height * 0.18f, r.height), 0, () => HTex(new Rect(r.x + r.width * 0.62f, r.y, r.height * 0.18f, r.height), Tex(Color.white), A(bn.accent, 0.35f)));
-                // a dark fade from the left, so the name always reads
-                HTex(new Rect(r.x, r.y, r.width * 0.75f, r.height), Grad(new Color(0.02f, 0.06f, 0.12f, 0.85f), new Color(0.02f, 0.06f, 0.12f, 0)), Color.white);
-            });
+                float ta = img.width / (float)img.height, ra = r.width / r.height;
+                look = Pic(look, img, ta > ra ? new Rect(r.center.x - r.height * ta / 2, r.y, r.height * ta, r.height) : new Rect(r.x, r.center.y - r.width / ta / 2, r.width, r.width / ta));
+            }
+            else look = Pic(look, Grad(bn.c1, bn.c2), r);
+            Slab(r, CardLean, look);
+            Slab(new Rect(r.x + r.width * 0.62f, r.y, r.height * 0.18f, r.height), CardLean, Flat(A(bn.accent, 0.35f)));
+            // a dark fade from the left, so the name always reads
+            Slab(new Rect(r.x, r.y, r.width * 0.75f, r.height), CardLean, Pic(Flat(Color.clear), Grad(new Color(0.02f, 0.06f, 0.12f, 0.85f), new Color(0.02f, 0.06f, 0.12f, 0)), new Rect(r.x, r.y, r.width * 0.75f, r.height)));
+            Slab(Grow(r, 2), CardLean, LineLook(A(bn.accent, 0.95f), 2.5f));
             // the icon in its hexagon
             float hh = r.height * 0.86f, hw = hh * 384f / 332f;
             var hex = new Rect(r.x + r.height * 0.1f, r.center.y - hh / 2, hw, hh);
@@ -164,7 +162,7 @@ namespace BrawlCircuit
             float f = LFocusAmt(NavProfile);
             ScaledAbout(r.center, Mathf.Lerp(1, 1.03f, f) * HubSquish(NavProfile), () =>
             {
-                if (here || f > 0.01f) Slant(Grow(r, 6), CardLean, A(LAmber, here ? 1 : f));
+                if (here || f > 0.01f) { float a = here ? 1 : f; var k = GoldLook(GoldPulse, a); k.top.a = k.mid.a = k.low.a = k.edge.a = a; Slab(Grow(r, 6), CardLean, k); }
                 ProfileCard(r, false);
                 if (f > 0.01f) Slant(new Rect(r.x - r.height / 2 * CardLean, r.yMax - 5, r.width, 5), CardLean, A(Color.white, f));
             });
@@ -177,8 +175,9 @@ namespace BrawlCircuit
         // SOCIAL: the player's own page.
         void DrawHubSocial()
         {
-            PageShade();
+            var swipe = SwipeOn(1, 0);
             HText(new Rect(PageX + 26, 142, 600, 90), "SOCIAL", 84, Color.white, TextAnchor.MiddleLeft);
+            SwipeEnd(swipe);
             DrawProfileRows(new Rect(PageX, 236, PageW, 560));
             if (!ApplyButton(new Rect(PageX + 10, 846, PageW - 20, 104), ProfDirty, "prof2")) return;
             ProfApply();
@@ -190,12 +189,15 @@ namespace BrawlCircuit
         void DrawProfileRows(Rect panel)
         {
             LoadProfileData();
+            var card = SwipeOn(1, 1);
             ProfileCard(new Rect(panel.x + 26, panel.y + 14, panel.width - 52, 200), true);
+            SwipeEnd(card);
             string[] names = { "BANNER", "ICON", "TITLE" };
             for (int k = 0; k < 3; k++)
             {
                 var row = new Rect(panel.x + 10, panel.y + 244 + k * 108, panel.width - 20, 88);
                 string id = "prof" + k;
+                var swipe = SwipeOn(1, 2 + k);
                 bool press = HubItem(id, row, true);
                 int side = HubSideOf(id);
                 if (side == 0) side = RowPress(press, row.x + 330); // (a click on the left arrow: the one before)
@@ -209,7 +211,8 @@ namespace BrawlCircuit
                 }
                 float f = LFocusAmt(id);
                 CustPlate(row, f, CardLean);
-                Slant(new Rect(row.x, row.y, 138, row.height), CardLean, f > 0.5f ? LAmber : LCobalt);
+                Slab(new Rect(row.x, row.y, 138, row.height), CardLean, f > 0.5f ? GoldLook(GoldPulse) : BlockLook);
+                PlateArrows(row, CardLean, f, 52, row.center.y);
                 HText(new Rect(row.x, row.y, 138, row.height), names[k], 38, f > 0.5f ? TileInk : Color.white, TextAnchor.MiddleCenter, f <= 0.5f);
                 var it = list[cur];
                 // a small preview of the choice
@@ -225,11 +228,11 @@ namespace BrawlCircuit
                     float hh = row.height - 12;
                     DrawProfileIcon(new Rect(pv.center.x - hh * 384f / 332f / 2, row.y + 6, hh * 384f / 332f, hh), it);
                 }
-                var ac = Color.Lerp(A(Color.white, 0.55f), LAmber, f);
-                HTex(new Rect(row.x + 152, row.center.y - 20, 40, 40), KitIcon("arrow-left", true), ac, ScaleMode.ScaleToFit);
+                Arrow(new Vector2(row.x + 172, row.center.y), 36, -1, f);
                 FitText(new Rect(row.x + (k == 2 ? 206 : 304), row.y, row.width - (k == 2 ? 326 : 424), row.height), it.name.ToUpperInvariant(), 40, Color.white, TextAnchor.MiddleLeft);
                 HBody(new Rect(row.xMax - 122, row.y, 64, row.height), (cur + 1) + " / " + list.Count, 26, LCyan, TextAnchor.MiddleCenter);
-                HTex(new Rect(row.xMax - 60, row.center.y - 20, 40, 40), KitIcon("arrow-right", true), ac, ScaleMode.ScaleToFit);
+                Arrow(new Vector2(row.xMax - 40, row.center.y), 36, 1, f);
+                SwipeEnd(swipe);
             }
         }
     }

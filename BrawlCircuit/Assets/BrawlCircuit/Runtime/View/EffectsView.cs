@@ -1200,7 +1200,7 @@ namespace BrawlCircuit.View
         }
 
         // Smoke shoved hard along the floor from the feet, `dir` (+1 / -1): it shoots out and stops dead (a lot of drag) and
-        // breaks up quickly (a shield going up, a hit on it, a smash charging). radius: a puff's size at birth.
+        // breaks up quickly (a shield going up, a hit on it). radius: a puff's size at birth.
         void SharpPuffs(float x, float y, float dir, int count, float radius, float speed)
         {
             count = Mathf.Min(count, DustMax);
@@ -2706,7 +2706,9 @@ namespace BrawlCircuit.View
             var at = new Vector2(Mathf.Clamp(((float)e.x - view.center.x) / h, -halfW + 0.1f, halfW - 0.1f), Mathf.Clamp(((float)e.y - view.center.y) / h, -0.9f, 0.9f));
 
             BreakWall(w, e, col); // the arena's edge, broken where they went through it (EffectsView.Barrier.cs)
-            if (Ko3D(at, back, halfW, col)) // the 3D bursts (EffectsView.Ko3D.cs); the flat blast below only without their shader
+            // the effect of whoever knocked them out; nobody did: their own (KoStyles.cs)
+            int by = e.by >= 0 && e.by < w.fighters.Count ? e.by : e.port;
+            if (Ko3D(koStyle?.Invoke(by) ?? KoStyles.All[0], at, back, halfW, col)) // the 3D bursts (EffectsView.Ko3D.cs); the flat blast below only without their shader
             {
                 if (VoidBody(f)) VoidKo(at);
                 shakeRequest = 6;
@@ -3311,7 +3313,7 @@ namespace BrawlCircuit.View
             }
             float k = (float)m.ChargeFraction(f.chargeFrames);
             bool start = smashCharging.Add(f.port);
-            int every = Mathf.RoundToInt(Mathf.Lerp(8, 4, k));
+            int every = Mathf.RoundToInt(Mathf.Lerp(6, 4, k)) * (lowFx ? 2 : 1);
             if (!start && (w.frame + f.port) % every != 0) return;
             // where the blow goes: its hitboxes out in front (smoke goes back), behind (smoke goes forward), or both / neither
             int fwd = 0, bwd = 0;
@@ -3322,14 +3324,44 @@ namespace BrawlCircuit.View
                 else if (hb.x < -def.height * 0.25) bwd++;
             }
             int away = fwd > 0 && bwd == 0 ? -f.facing : bwd > 0 && fwd == 0 ? f.facing : 0;
-            int n = SizedCount(start ? 3 : k > 0.6f ? 2 : 1, size);
-            float speed = (start ? 1.2f : 0.55f + 0.6f * k) * size, r = puff * (0.75f + 0.35f * k);
-            if (away != 0) SharpPuffs((float)f.x + away * size * 0.5f, (float)f.y, away, n, r, speed);
-            else
+            int n = SizedCount(start ? 4 : k > 0.5f ? 4 : 3, size);
+            float speed = (start ? 1.3f : 0.8f + 0.7f * k) * size, r = puff * (1.05f + 0.55f * k);
+            for (int dir = -1; dir <= 1; dir += 2)
             {
-                SharpPuffs((float)f.x - size * 0.5f, (float)f.y, -1, n, r, speed);
-                SharpPuffs((float)f.x + size * 0.5f, (float)f.y, 1, n, r, speed);
+                bool main = away == 0 || dir == away; // (the side the blow goes to gets a low bank of it, so the feet stand in smoke)
+                float x = (float)f.x + dir * size * (main ? 0.9f : 0.6f), share = main ? 1 : 0.55f;
+                if (start && main) StepCloud(f.port, x + dir * size * 0.8f, (float)f.y, dir, 0.95f);
+                ChargeBillows(x, (float)f.y, dir, main ? n : Mathf.Max(1, n / 2), r * share, speed * share);
             }
+        }
+
+        // The charge's own smoke: solid white billows rolling out from the feet that swell to about half the fighter's height
+        // and tear up in under half a second, so a held charge keeps a full bank of it going. They stay behind the fighter
+        // (only a thin low wisp passes in front), so the pose always reads.
+        void ChargeBillows(float x, float y, float dir, int count, float radius, float speed)
+        {
+            DirDust(x, y, dir, count + 1, speed * 1.6f, radius * 0.35f);
+            for (int i = 0; i < count; i++)
+            {
+                float r = radius * UnityEngine.Random.Range(0.75f, 1.2f);
+                puffs.Add(new PuffBatch.Puff
+                {
+                    pos = new Vector3(x + dir * radius * UnityEngine.Random.Range(0f, 0.8f), y + r * 0.6f, radius * UnityEngine.Random.Range(2.4f, 3.2f)),
+                    vel = new Vector3(dir * speed * UnityEngine.Random.Range(0.7f, 1.4f), UnityEngine.Random.Range(0.02f, 0.09f) * r, 0), drag = 0.86f, rise = 0.018f * r,
+                    size = r, grow = 1.0f,
+                    life = UnityEngine.Random.Range(20f, 28f), erodeFrom = 0.42f,
+                    lit0 = PuffWhite, lit1 = PuffWhite, shade0 = PuffShade, shade1 = PuffShade,
+                    spin = UnityEngine.Random.Range(-0.03f, 0.03f),
+                });
+            }
+            haze.Add(new PuffBatch.Puff
+            {
+                pos = new Vector3(x, y + radius * 0.3f, -2),
+                vel = new Vector3(dir * speed * UnityEngine.Random.Range(0.8f, 1.2f), 0, 0), drag = 0.84f, rise = 0.006f * radius,
+                size = radius * 0.55f, grow = 0.9f, life = UnityEngine.Random.Range(12f, 16f), erodeFrom = 0.25f, opacity = DustOpacity,
+                lit0 = PuffWhite, lit1 = PuffWhite, shade0 = PuffShade, shade1 = PuffShade,
+                spin = UnityEngine.Random.Range(-0.04f, 0.04f),
+            });
         }
 
         // Launch smoke (like Smash Ultimate): a fighter sent tumbling leaves a trail of smoke puffs laid along the path they
@@ -3458,6 +3490,11 @@ namespace BrawlCircuit.View
                 }
             puffs.Update(dtFrames);
             haze.Update(dtFrames);
+            TickLive(dtFrames);
+        }
+
+        void TickLive(float dtFrames)
+        {
             for (int i = live.Count - 1; i >= 0; i--)
             {
                 var fx = live[i];

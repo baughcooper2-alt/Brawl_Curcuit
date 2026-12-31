@@ -31,8 +31,7 @@ namespace BrawlCircuit
             HTex(new Rect(-960, -540, 3840, 2160), Tex(Color.white), new Color(0.01f, 0.03f, 0.08f, 0.72f));
             var r = new Rect(470, 330, 980, 400);
             Slant(new Rect(r.x + 14, r.y + 16, r.width, r.height), CardLean, new Color(0, 0.02f, 0.08f, 0.5f));
-            Slant(Grow(r, 4), CardLean, LCyan);
-            Slant(r, CardLean, Hex("#081A33"));
+            NavyPlate(r, CardLean);
             HText(new Rect(r.x, r.y + 30, r.width, 150), "FIRST TIME HERE?", 118, Color.white);
             bool Button(string id, Rect b, string s, bool gold)
             {
@@ -146,7 +145,7 @@ namespace BrawlCircuit
                 float t = now - lessonOverAt, k = game.reducedMotion ? 1 : EaseOutBack(Mathf.Clamp01(t / 0.35f));
                 var o = new Rect(960 - 620 * k, 400, 1240 * k, 190);
                 Slant(Grow(o, 5), CardLean, Color.white);
-                Slant(o, CardLean, LAmber);
+                Slab(o, CardLean, GoldLook());
                 if (k > 0.6f) HText(o, "YOU'RE READY TO BRAWL!", 124, TileInk, TextAnchor.MiddleCenter, false);
                 if (t > 2.6f) game.QuitToMenu();
                 return;
@@ -189,8 +188,7 @@ namespace BrawlCircuit
             else if (l.Need > 5)
             {
                 var b = new Rect(r.xMax - 330, r.y + 110, 260, 28);
-                Slant(Grow(b, 2), CardLean, A(LCyan, 0.8f));
-                Slant(b, CardLean, Hex("#0D2547"));
+                NavyPlate(b, CardLean);
                 Slant(new Rect(b.x, b.y, b.width * l.count / l.Need, b.height), CardLean, LAmber);
             }
             // past it, when it won't come

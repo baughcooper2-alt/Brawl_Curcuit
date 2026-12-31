@@ -1,6 +1,5 @@
-// The KO in 3D: one of six solid bursts (KoBurst3D: lightning, a torn hole, fire, ice, water, broken blocks) thrown back
-// into the screen from where the fighter left it, behind the stage and in front of it, on the KO layer. They come round in a shuffled order, so every six KOs
-// show all six and none comes twice running.
+// The KO in 3D: a solid burst (KoBurst3D) thrown back into the screen from where the fighter left it, behind the stage and
+// in front of it, on the KO layer. Which one: the effect whoever knocked them out has equipped (KoStyles.cs; `koStyle`).
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -10,32 +9,22 @@ namespace BrawlCircuit.View
     public partial class EffectsView
     {
         static Shader ko3dShader;
-        readonly List<int> koBag = new List<int>();
-        int koLast = -1;
+        public System.Func<int, KoStyle> koStyle; // the KO effect the fighter on a port plays (set by GameLoop)
 
-        // each style's glow behind it and its flash over the screen
-        static readonly Color[] KoGlow =
+        // The effect on its own, coming in from the left at `at`, for a picture of it (KoShow.cs), and that picture's clock.
+        public void ShowKo(KoStyle style, Vector2 at, Color col)
         {
-            new Color(0.25f, 0.85f, 1f), new Color(0.72f, 0.3f, 1f), new Color(1f, 0.5f, 0.12f),
-            new Color(0.55f, 0.88f, 1f), new Color(0.2f, 0.85f, 0.85f), new Color(1f, 0.25f, 0.7f),
-        };
-
-        KoBurst3D.Style NextKo()
-        {
-            if (koBag.Count == 0)
-                for (int i = 0; i < KoBurst3D.Names.Length; i++) koBag.Add(i);
-            int k = UnityEngine.Random.Range(0, koBag.Count);
-            if (koBag[k] == koLast) k = (k + 1) % koBag.Count;
-            koLast = koBag[k];
-            koBag.RemoveAt(k);
-            return (KoBurst3D.Style)koLast;
+            PlaceKoLayer();
+            Ko3D(style, at, Vector2.right, -at.x, col);
         }
+        public bool Showing => live.Count > 0;
+        public void TickShown(float dtFrames) => TickLive(dtFrames);
 
         // at: the KO point on the KO layer; back: the way they came; col: the player's colour. False without the shader.
         // It's thrown in depth, not just across the screen: a big fan sweeps away behind the stage, a smaller, quicker one
         // comes at the camera in front of it (gone sooner, so it never sits over whoever is still fighting), and a cone of
         // light in the player's colour with hoops running back along it goes through both.
-        bool Ko3D(Vector2 at, Vector2 back, float halfW, Color col)
+        bool Ko3D(KoStyle style, Vector2 at, Vector2 back, float halfW, Color col)
         {
             if (ko3dShader == null) ko3dShader = Shader.Find("BrawlCircuit/KoSolid");
             if (ko3dShader == null) return false;
@@ -49,16 +38,15 @@ namespace BrawlCircuit.View
             // from the very edge, so its root is off the screen
             var root0 = at + new Vector2(into.x == 0 ? 0 : -into.x * 0.12f, into.y == 0 ? 0 : -into.y * 0.12f);
             float ang = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
-            var style = NextKo();
-            var glow = KoGlow[(int)style];
+            var glow = style.glow;
 
             KoPop(at, glow, 1.2f, 24, 0.6f);
             KoPop(at, Color.white, 0.6f, 12, 0.9f);
             if (!calm) ScreenFlash(Color.Lerp(glow, Color.white, 0.5f), 0.2f, 7);
 
             float size = Mathf.Lerp(1.1f, 0.85f, Mathf.Abs(dir.y)); // (up and down there's less room)
-            KoSolidBurst(style, root0, ang, KoBackTurn, size * 0.95f, KoPace, lowFx, default);
-            if (!calm) KoSolidBurst(style, root0, ang, KoFrontTurn, size * 0.5f, KoPace * 1.5f, true, default);
+            KoSolidBurst(style.burst, root0, ang, KoBackTurn, size * 0.95f, KoPace, lowFx, default);
+            if (!calm) KoSolidBurst(style.burst, root0, ang, KoFrontTurn, size * 0.5f, KoPace * 1.5f, true, default);
             KoCone(root0, ang, Color.Lerp(col, Color.white, 0.12f), size);
             KoHoop(root0, ang, Color.Lerp(col, Color.white, 0.55f), 0, 18, 1.0f, 1.15f);
             KoHoop(root0, ang, col, 3, 22, 1.75f, 0.95f);

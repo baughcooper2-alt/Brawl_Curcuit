@@ -4,6 +4,7 @@
 // set to the states that crowd the bars most. For looking at the UI after a change; see docs/ui-guide.md.
 //   Unity -projectPath <project> -executeMethod BrawlCircuit.EditorTools.UIShots.Run     (a window, not -batchmode; quits when done; -homeOnly: no matches;
 //   -resultsOnly: just the victory, placements and stats after a match; -customOnly, -pagesOnly, -modesOnly: CUSTOMIZE; SETTINGS and STATS; PLAY, ONLINE, TRAINING and button mapping;
+//   -koOnly: every KO effect in CUSTOMIZE, then real knockouts with them;
 //   -surgeOnly: the Surge bars on the nameplates and the right trigger + A;
 //   -ultOnly: every fighter's ultimate on their own panel (-fighters kaiser,echo: only theirs), reduced motion, four players;
 //   -pauseOnly: the pause menu with its MOVES and CONTROLS, worked with a made-up controller;
@@ -127,6 +128,7 @@ namespace BrawlCircuit.EditorTools
                     PlayerPrefs.Save();
                     yield break;
                 }
+                if (Array.IndexOf(Environment.GetCommandLineArgs(), "-koOnly") >= 0) { yield return KoEffects(); yield break; }
                 if (Array.IndexOf(Environment.GetCommandLineArgs(), "-itemsOnly") >= 0) { yield return Items(); yield break; }
                 if (Array.IndexOf(Environment.GetCommandLineArgs(), "-replaysOnly") >= 0) { yield return Replays(); yield break; }
                 if (Array.IndexOf(Environment.GetCommandLineArgs(), "-resultsOnly") >= 0)
@@ -1646,6 +1648,103 @@ namespace BrawlCircuit.EditorTools
             }
 
             // CUSTOMIZE: each tab, an emote part way through, SOCIAL with a changed icon, and where the stick leads.
+            // CUSTOMIZE with `who` in the room (null: whoever is) and the focus held on one thing for a while.
+            IEnumerator On(string who, string focus, float wait)
+            {
+                if (who != null) { Set("customId", who); yield return Wait(1.4f); }
+                for (float t = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t < wait;) { Set("hubMouse", false); Set("hubFocus", focus); yield return null; }
+            }
+
+            // CUSTOMIZE > KO: a new player's (locked ones, one of them pressed), one picked and applied, every effect as it plays,
+            // and the tab with reduced motion; then real knockouts, one off each side, each with the effect of whoever did it.
+            IEnumerator KoEffects()
+            {
+                var kept = new Dictionary<string, string>();
+                foreach (var k in new[] { "bc.hub.stats", "bc.cos.darwin.ko", "bc.cos.finn.ko", "bc.cos.scourge.ko" }) kept[k] = PlayerPrefs.HasKey(k) ? PlayerPrefs.GetString(k) : null;
+                foreach (var k in kept.Keys) PlayerPrefs.DeleteKey(k);
+                Set("hubStats", null);
+                Set("hubTitle", false);
+                Set("customId", "darwin");
+                Call("HubGo", ScreenOf("HubCustom"), 1);
+                yield return Wait(2);
+                yield return On(null, "ctab4", 0.6f);
+                yield return Shot("ko_new");
+                Moves();
+                yield return On(null, "ko0", 0.35f);
+                yield return Shot("ko_locked");
+                Set("hubPress", "ko6");
+                yield return On(null, "ko6", 0.3f);
+                yield return Shot("ko_locked_pressed");
+                yield return On(null, "ko2", 1.2f);
+                Set("hubPress", "ko2");
+                yield return On(null, "ko2", 0.25f);
+                yield return Shot("ko_picked");
+                yield return On(null, "apply", 0.4f);
+                yield return Shot("ko_apply");
+                Set("hubPress", "apply");
+                yield return Wait(0.4f); // (not held on APPLY: it hands the focus to the one now in use)
+                yield return Shot("ko_applied");
+                var at = ui.GetType().GetField("hubFocus", Any).GetValue(ui) as string;
+                if (at != "ko2") Debug.LogWarning("[UIShots] WRONG: after APPLY the focus is on " + at);
+                if (PlayerPrefs.GetString("bc.cos.darwin.ko") != "fire") Debug.LogWarning("[UIShots] WRONG: APPLY didn't keep the KO effect");
+                GameUI.allLooks = true;
+                for (int i = 1; i < 7; i++) { yield return On(null, "ctab4", 0.2f); yield return On(null, "ko" + i, 0.36f); yield return Shot("ko_play_" + i); }
+                foreach (var id in GameData.CharacterOrder)
+                {
+                    yield return On(id, "ctab4", 0.5f);
+                    yield return On(null, "ko0", 0.36f);
+                    yield return Shot("ko_own_" + id);
+                    if (id != "darwin") continue;
+                    Set("hubPress", "ko0");
+                    yield return On(null, "ko0", 1.2f);
+                    yield return Shot("ko_own_picked");
+                }
+                game.reducedMotion = true;
+                yield return On(null, "ctab4", 0.2f);
+                yield return On(null, "ko0", 0.4f);
+                yield return Shot("ko_calm");
+                game.reducedMotion = false;
+                foreach (var k in new[] { "bc.cos.finn.ko", "bc.cos.scourge.ko" }) PlayerPrefs.SetString(k, "own");
+                foreach (var pair in new[] { new[] { "finn", "jackpot" }, new[] { "scourge", "kurenai" } })
+                {
+                    game.players.Clear();
+                    for (int i = 0; i < 2; i++) game.players.Add(new PlayerSetup { charId = pair[i], control = i == 1 ? "cpu" : "kbA", cpuLevel = 1 });
+                    game.teamBattle = game.training = false;
+                    game.StartMatch();
+                    float t0 = Time.realtimeSinceStartup;
+                    while ((game.world == null || game.world.phase != "playing") && Time.realtimeSinceStartup - t0 < 45)
+                    {
+                        if (game.InEntrance) game.GetType().GetMethod("SkipEntrances", Any).Invoke(game, null);
+                        yield return null;
+                    }
+                    yield return Wait(1);
+                    for (int i = 0; i < 2; i++)
+                    {
+                        var f = game.world.fighters[1 - i];
+                        var blast = game.world.Stage.blast;
+                        f.lastHitBy = i;
+                        bool side = pair[0] == "finn";
+                        f.x = side ? (i == 0 ? blast.left - 5 : blast.right + 5) : 0;
+                        f.y = side ? 60 : i == 0 ? blast.bottom - 5 : blast.top + 5;
+                        f.grounded = false;
+                        f.EnterStateDeferred(FState.AIR);
+                        int lives = f.stocks;
+                        if (!side && i == 1) f.kby = 4; // (only a hit takes anybody out over the top)
+                        for (float t = Time.realtimeSinceStartup; f.stocks == lives && Time.realtimeSinceStartup - t < 3;) yield return null;
+                        if (f.stocks == lives) Debug.LogWarning("[UIShots] WRONG: no knockout");
+                        yield return Wait(0.12f);
+                        yield return Shot("ko_match_" + pair[i] + "_1");
+                        yield return Shot("ko_match_" + pair[i] + "_2");
+                        yield return Wait(4);
+                    }
+                    game.QuitToMenu();
+                    yield return Wait(1);
+                }
+                GameUI.allLooks = false;
+                foreach (var k in kept.Keys) if (kept[k] == null) PlayerPrefs.DeleteKey(k); else PlayerPrefs.SetString(k, kept[k]);
+                PlayerPrefs.Save();
+            }
+
             IEnumerator Customize()
             {
                 Set("hubTitle", false);
@@ -1676,16 +1775,14 @@ namespace BrawlCircuit.EditorTools
                 yield return Wait(2);
                 yield return Shot("cust_skins");
                 Moves();
-                IEnumerator On(string who, string focus, float wait)
-                {
-                    if (who != null) { Set("customId", who); yield return Wait(1.4f); }
-                    for (float t = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t < wait;) { Set("hubMouse", false); Set("hubFocus", focus); yield return null; }
-                }
                 yield return On("echo", "ctab2", 0.5f);
                 yield return On(null, "emote1", 0.3f);
                 Set("hubPress", "emote1");
                 yield return On(null, "emote1", 0.7f);
                 yield return Shot("cust_emotes");
+                yield return On(null, "ctab4", 0.4f);
+                yield return On(null, "ko1", 0.35f);
+                yield return Shot("cust_ko");
                 Moves();
                 foreach (var id in new[] { "grudge", "morana", "cairn", "finn", "echo" }) // (INFO: a quote only, a whole one, no country, nothing yet, the most jumps)
                 {

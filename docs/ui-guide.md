@@ -65,11 +65,23 @@ Check it with `UI Shots -ultOnly` (`-fighters kaiser,echo` for some of them).
   `GameUI.Settings.cs`: SETTINGS, and the tab strip and rows other pages share. `GameUI.StatsPage.cs`: STATS. `GameUI.Controls.cs`: button mapping.
   `GameUI.HubSelect.cs`: what the character select does; `GameUI.PickLook.cs`: how it looks. `View/MenuWorld.cs`: the 3D arena behind them and its camera per screen
   (its models are built in code: `tools/stages/menu/README.md`; its light is `data/menu_arena.json`).
+- The menus' look (the owner's two boards, approved 2026-12-31) is in two files. Use their parts, never new plates:
+  - `GameUI.Slab.cs`: the colours (`MNavy`, `MLine`, `MGold`...), `Slab` with a `Look` (one plate, one shader: `MenuSlab.shader`) and what is
+    made of it: `NavyPlate`, `GoldFrame`, `Brackets`, `Chevrons` (the arrows beside the selected button), `Ribbon` (IN USE, SOON),
+    `ActionPlate` (APPLY, START), `TabLights` and `TabFoot` (the open tab's bars: blue, never red).
+  - `GameUI.SideBars.cs`: the side panels with their slanted gold edges, and the bars that drift up and down them. A new screen needs a line in `SideFor`.
+  - Selected gold swells softly (`GoldPulse`); arrows sway (`Sway`).
+  - Pages swipe on: `var m = SwipeOn(side, order, underTabs); ... SwipeEnd(m);` round each button, faster and faster, then a soft landing.
+    The mouse and the focus work at once, while they still move.
 - Everything is drawn in code with Unity's IMGUI on a 1920 x 1080 canvas (`HubCanvas`). Stay with it; do not add a second UI system.
 - `HubItem(id, rect)` makes a box focusable by stick, keys and mouse at once and returns true when pressed. `LFocusAmt(id)` is its
   eased focus, `HubSquish(id)` its press. `Slant` and `Skewed` draw slanted shapes, `FitText` shrinks type to its box.
-- Character select: one honeycomb, cells sharing whole edges (columns of 3, 2, 3, 2, 3, 2; `PickFlow.CellX/CellY`), a face filling each steel
-  frame. A hexagon lights in the colour of the player on it, rings nest when players share one, and the tag on its foot says who. CUSTOMIZE
+- Character select, who stands where: the roster is always in the middle, P1 left of it, P2 (or the computer) right. A third and a
+  fourth player stand further out, P3 beside P1 and P4 beside P2 (`SeatSide`, `SeatPanel`): nobody already there moves over, the camera
+  pulls back until the new platforms are in (`MenuWorld`: `Shot.Four`, `Added`) and the roster and cards make room in step (`PickRoom`).
+- Character select, the roster: one honeycomb, cells sharing whole edges (columns of 3, 2, 3, 2, 3, 2; `PickFlow.CellX/CellY`), a face filling each steel
+  frame. A hexagon lights in the colour of the player on it, rings nest when players share one, the tag on its foot says who and an arrow
+  bobs over it while they choose. `ColorLook` is the plate in a player's or a state's own colour; gold stays for what is theirs to do. CUSTOMIZE
   uses the same cells in three columns. A new fighter needs a line in `HEX_CAST` (`tools/ui/broadcast_art.py`: where the face is, how much
   shows); without one their plain portrait is used. Fourteen of its fifteen cells are taken (Morana's is the first of the
   sixth column, the last stands locked): a sixteenth fighter needs a bigger honeycomb, and CUSTOMIZE has room for fifteen too.
@@ -86,12 +98,16 @@ Check it with `UI Shots -ultOnly` (`-fighters kaiser,echo` for some of them).
 - CUSTOMIZE > INFO (`GameUI.FighterInfo.cs`): the character select's bars, then the fighter's country, bio and quote from
   `data/fighter_info.json`; what is empty there reads [Coming soon...].
 - SOCIAL (`GameUI.Profile.cs`): the player's banner, icon and title. It opens from the player's card at the end of the top strip.
+- CUSTOMIZE > KO (`GameUI.CustomKo.cs`): the effect a fighter knocks others out with, saved for each fighter. Their own runs across the top,
+  the standard ones sit under it. The focused one plays past the fighter by the match's own code (`KoShow.cs`); locked ones can be
+  watched but not picked. Names, colours and the mastery level each opens at are one table, `View/KoStyles.cs`; the shapes are
+  `KoBurst3D*.cs`. A new fighter needs a line in that table and a burst of their own (`KoStyleChecks` fails without).
 - CUSTOMIZE shows a tab only when there is something in it: COLORS appears by itself once a fighter's model lists skins.
 - Victory and results: `GameUI.Results.cs` is what they do, `GameUI.ResultsLook.cs` how they look. The call along the bottom, a card per
   player with their live fighter (`ResultsStage.cardTex`), then those cards heading the stats table, the best of a row on gold.
   Lettering on a player's colour goes through `ResInk` (dark on yellow).
-- Timing: focus 120 ms, press 80 ms down and 130 ms back, screens 300 ms. Motion never holds back input.
-- `LCalm` is the player's reduced-motion setting: no slides, glints, pulses or jolts when it is on.
+- Timing: focus 120 ms, press 80 ms down and 130 ms back, screens 300 ms, each button's swipe 460 ms (35 ms after the one before). Motion never holds back input.
+- `LCalm` is the player's reduced-motion setting: no slides, swipes, glints, pulses, sways, moving side bars or jolts when it is on.
 - Sounds: `HubSfx("menu_move" / "menu_select" / "menu_back")`.
 
 ## The art
@@ -105,7 +121,7 @@ baked in.
 - In Unity: **Brawl Circuit > UI Shots (Menu + Broadcast)** plays the game and saves pictures of the title, HOME with each
   button focused, and the bars on every network with two to four players, teams and training, to `Captures/UIShots`.
   From a command line: `-executeMethod BrawlCircuit.EditorTools.UIShots.Run`, plus `-homeOnly` for the menu alone or `-resultsOnly` for
-  the victory, placings and stats (two players, four, teams, and nobody winning), `-customOnly` for CUSTOMIZE and SOCIAL, `-pagesOnly` for SETTINGS and STATS, `-modesOnly` for PLAY, ONLINE, GAME MODES and button mapping, `-pauseOnly` for the pause menu, `-trainOnly` for training's pause menu, or `-rulesOnly` for the rules. Also `-arcadeOnly`, `-homerunOnly`, `-storyOnly`, `-itemsOnly`, `-replaysOnly`, `-teamsOnly`, `-lessonOnly`, `-onlineOnly` (every online screen and real matches
+  the victory, placings and stats (two players, four, teams, and nobody winning), `-customOnly` for CUSTOMIZE and SOCIAL, `-koOnly` for every KO effect in CUSTOMIZE and in real knockouts, `-pagesOnly` for SETTINGS and STATS, `-modesOnly` for PLAY, ONLINE, GAME MODES and button mapping, `-pauseOnly` for the pause menu, `-trainOnly` for training's pause menu, or `-rulesOnly` for the rules. Also `-arcadeOnly`, `-homerunOnly`, `-storyOnly`, `-itemsOnly`, `-replaysOnly`, `-teamsOnly`, `-lessonOnly`, `-onlineOnly` (every online screen and real matches
   against pretend players).
 - **UI Check** does the same for the character select, the VS screen and a match; `-selectOnly` stops before the match, `-vsOnly` shows only the VS and loading screens.
 - Look at them at full size beside the reference: text inside its plate, nothing over the fighters, focus obvious at a glance.

@@ -113,9 +113,11 @@ namespace BrawlCircuit
             var team = OnlineTeam();
             int n = Net.Squads(net.mode) ? Net.SquadSize : 1;
             var skins = new List<string>();
-            for (int i = 0; i < n; i++) skins.Add(CustomAlt(team[i]).ToString());
+            var kos = new List<string>();
+            for (int i = 0; i < n; i++) { skins.Add(CustomAlt(team[i]).ToString()); kos.Add(CustomKo(team[i])); }
             net.mine.fighters = string.Join(",", team.GetRange(0, n));
             net.mine.skins = string.Join(",", skins);
+            net.mine.kos = string.Join(",", kos);
             net.mine.tapJump = preset != null && preset.tapJump;
             net.mine.cStickTilt = preset != null && preset.CStickTilt;
             var st = QuickStages(false);
@@ -145,7 +147,7 @@ namespace BrawlCircuit
                 ids.RemoveAll(id => !all.Contains(id));
                 foreach (var id in all) if (ids.Count < n && !ids.Contains(id)) ids.Add(id);
                 ids = ids.GetRange(0, n);
-                s.players.Add(new NetSetup.Player { name = seat.name, charId = ids[0], squad = n > 1 ? string.Join(",", ids) : "", skins = seat.pick.skins, team = seat.team, tapJump = seat.pick.tapJump, cStickTilt = seat.pick.cStickTilt });
+                s.players.Add(new NetSetup.Player { name = seat.name, charId = ids[0], squad = n > 1 ? string.Join(",", ids) : "", skins = seat.pick.skins, kos = seat.pick.kos, team = seat.team, tapJump = seat.pick.tapJump, cStickTilt = seat.pick.cStickTilt });
             }
             return s;
         }
@@ -168,7 +170,6 @@ namespace BrawlCircuit
         void DrawHubOnline()
         {
             if (onlineMode < 0) OnlineTick();
-            PageShade();
             if (OnlineRoom) DrawOnlineRoom();
             else
             {
@@ -199,6 +200,7 @@ namespace BrawlCircuit
             {
                 string id = "online" + i;
                 var r = new Rect(PageX + 16 + i % 2 * 534, 266 + i / 2 * 166, 514, 150);
+                var swipe = SwipeOn(1, SwipeTurn(r), true);
                 bool press = HubItem(id, r), chosen = onlineMode == i;
                 float f = LFocusAmt(id);
                 int mode = i;
@@ -206,35 +208,40 @@ namespace BrawlCircuit
                 {
                     CustPlate(r, f, TileLean);
                     var block = new Rect(r.x, r.y, 140, r.height);
-                    Slant(block, TileLean, chosen ? LAmber : LCobalt);
+                    Slab(block, TileLean, chosen ? GoldLook(GoldPulse) : BlockLook);
                     HTex(new Rect(block.center.x - 42, block.center.y - 42, 84, 84), KitIcon(OnlineIcons[mode], true), chosen ? TileInk : Color.white, ScaleMode.ScaleToFit);
                     FitText(new Rect(r.x + 164, r.y + 14, r.width - 260, 76), OnlineModes[mode], 66, Color.white, TextAnchor.MiddleLeft);
                     FitText(new Rect(r.x + 156, r.y + 92, r.width - 190, 40), OnlineSizes[mode], 32, HSilver, TextAnchor.MiddleLeft, false);
                     if (chosen) CustCheck(new Rect(r.xMax - 78, r.y + 14, 58, 36));
                 });
+                SwipeEnd(swipe);
                 if (press) { onlineMode = i; PlayerPrefs.SetInt(ModeKey, i); HubSfx("menu_select"); }
             }
             for (int i = 0; i < 2; i++)
             {
                 string id = "orank" + i;
                 var r = new Rect(PageX + 16 + i * 534, 604, 514, 78);
+                var swipe = SwipeOn(1, SwipeTurn(r), true);
                 bool press = HubItem(id, r), on = onlineRanked == (i == 1);
                 float f = LFocusAmt(id);
                 int k = i;
                 ScaledAbout(r.center, Mathf.Lerp(1, 1.02f, f) * HubSquish(id), () =>
                 {
                     CustPlate(r, f, CardLean);
-                    if (on) Slant(r, CardLean, LAmber);
+                    if (on) { Slab(r, CardLean, GoldLook(GoldPulse, 0.5f)); if (f > 0.01f) Slab(Grow(r, 3), CardLean, LineLook(A(Color.white, f), 3)); }
                     HText(r, k == 0 ? "CASUAL" : "RANKED", 54, on ? TileInk : Color.white, TextAnchor.MiddleCenter, !on);
                 });
+                SwipeEnd(swipe);
                 if (press) { onlineRanked = i == 1; PlayerPrefs.SetInt(RankedKey, i); HubSfx("menu_select"); }
             }
             var plate = new Rect(PageX + 16, 702, PageW - 32, 92);
-            Slant(plate, CardLean, A(Hex("#081A33"), 0.9f));
+            var plateOn = SwipeOn(1, SwipeTurn(plate), true);
+            NavyPlate(plate, CardLean, 0.9f);
             var net = game.net;
             if (onlineRanked && game.Connected && net.ladder) RankLine(plate, onlineMode);
             else if (onlineRanked && game.Connected) FitText(Inset(plate, 0.04f, 0.1f), "RANKED NEEDS THE GAME'S OWN SERVER", 40, HSilver, TextAnchor.MiddleCenter, false);
             else OnlineLine(Inset(plate, 0.03f, 0.1f));
+            SwipeEnd(plateOn);
             bool can = game.Connected && (!onlineRanked || net.ladder);
             var b = new Rect(PageX + 16, 814, PageW - 32, 120);
             if (BigButton("find", b, "FIND MATCH", can, 84))
@@ -283,8 +290,7 @@ namespace BrawlCircuit
             HTex(new Rect(-960, -540, 3840, 2160), Tex(Color.white), new Color(0.01f, 0.03f, 0.08f, 0.72f));
             var r = new Rect(470, 300, 980, 440);
             Slant(new Rect(r.x + 14, r.y + 16, r.width, r.height), CardLean, new Color(0, 0.02f, 0.08f, 0.5f));
-            Slant(Grow(r, 4), CardLean, LCyan);
-            Slant(r, CardLean, Hex("#081A33"));
+            NavyPlate(r, CardLean);
             HText(new Rect(r.x, r.y + 26, r.width, 96), "LOOKING FOR PLAYERS", 86, Color.white);
             int need = Net.Players(net.searchMode), here = Mathf.Clamp(net.searchCount, 1, need);
             float w = 120, x0 = r.center.x - (need * w + (need - 1) * 16) / 2;
@@ -339,14 +345,17 @@ namespace BrawlCircuit
                     y += 66;
                     shown++;
                 }
+            var swipe = SwipeOn(1, 4, true);
             if (shown == 0) HText(new Rect(PageX + 16, 600, PageW - 32, 120), "NO OPEN ROOMS", 48, HMuted);
             OnlineLine(new Rect(PageX + 24, 820, PageW - 48, 44));
+            SwipeEnd(swipe);
             string at0 = PlayerPrefs.GetString("bc.online.server", "");
             if (SettingButton("oserver", new Rect(PageX + 16, 872, PageW - 32, 58), "SERVER", at0.Length > 0 ? at0.ToUpperInvariant() : "AUTOMATIC")) OpenTyping(Typed.Address, at0.ToUpperInvariant());
         }
 
         bool RoomRow(string id, Rect r, string host, string mode, string count)
         {
+            var swipe = SwipeOn(1, SwipeTurn(r), true);
             bool press = HubItem(id, r);
             float f = LFocusAmt(id);
             ScaledAbout(r.center, Mathf.Lerp(1, 1.012f, f) * HubSquish(id), () =>
@@ -357,12 +366,14 @@ namespace BrawlCircuit
                 FitText(new Rect(r.xMax - 230, r.y, 90, r.height), count, 42, Color.white, TextAnchor.MiddleCenter);
                 HText(new Rect(r.xMax - 140, r.y, 110, r.height), "JOIN", 40, f > 0.5f ? LAmber : LCyan, TextAnchor.MiddleRight);
             });
+            SwipeEnd(swipe);
             return press;
         }
 
         // A row that opens something: its name and what it is now.
         bool SettingButton(string id, Rect r, string name, string value)
         {
+            var swipe = SwipeOn(1, SwipeTurn(r), true);
             bool press = HubItem(id, r);
             float f = LFocusAmt(id);
             ScaledAbout(r.center, Mathf.Lerp(1, 1.012f, f) * HubSquish(id), () =>
@@ -371,6 +382,7 @@ namespace BrawlCircuit
                 HText(new Rect(r.x + 34, r.y, 300, r.height), name, 38, Color.white, TextAnchor.MiddleLeft);
                 FitText(new Rect(r.x + 340, r.y, r.width - 380, r.height), value, 38, f > 0.5f ? LAmber : LCyan, TextAnchor.MiddleRight);
             });
+            SwipeEnd(swipe);
             return press;
         }
 
@@ -381,10 +393,9 @@ namespace BrawlCircuit
             var net = game.net;
             float now = Time.unscaledTime;
             var head = new Rect(PageX + 16, 52, PageW - 32, 112);
-            Slant(Grow(head, 3), CardLean, LCyan);
-            Slant(head, CardLean, Hex("#081A33"));
+            NavyPlate(head, CardLean);
             var tag = new Rect(head.x, head.y, 420, head.height);
-            Slant(tag, CardLean, LAmber);
+            Slab(tag, CardLean, GoldLook());
             FitText(Inset(tag, 0.08f, 0.06f), net.quick ? "MATCH FOUND" : net.code, 88, TileInk, TextAnchor.MiddleCenter, false);
             FitText(new Rect(tag.xMax + 30, head.y, 430, head.height), OnlineModes[(int)net.mode], 72, Color.white, TextAnchor.MiddleLeft);
             if (net.startIn >= 0) HText(new Rect(head.xMax - 160, head.y, 130, head.height), net.startIn.ToString(), 92, net.startIn <= 5 ? HCoral : Color.white);
@@ -410,12 +421,7 @@ namespace BrawlCircuit
                 float f = LFocusAmt(id);
                 ScaledAbout(r.center, Mathf.Lerp(1, 1.04f, f) * HubSquish(id), () =>
                 {
-                    Slant(Grow(r, Mathf.Lerp(2, 5, f)), TileLean, on ? LAmber : Color.Lerp(A(LCyan, 0.7f), Color.white, f));
-                    Slant(r, TileLean, on ? Hex("#134382") : Hex("#0D2547"));
-                    HTex(new Rect(r.center.x - 48, r.y + 4, 96, 96), HubPortrait(who), Color.white, ScaleMode.ScaleToFit);
-                    var band = new Rect(r.x - (r.height - 30) / 2 * TileLean, r.yMax - 30, r.width, 30);
-                    Slant(band, TileLean, on ? LAmber : Hex("#07162C"));
-                    FitText(new Rect(band.x + 8, band.y, band.width - 16, band.height), LastWord(FighterName(who)).ToUpperInvariant(), 26, on ? TileInk : Color.white, TextAnchor.MiddleCenter, !on);
+                    FaceCard(r, who, on, f, 96, 30, 26);
                     if (squads && on) { var c = new Vector2(r.x + 26, r.y + 22); Circle(c, 17, LAmber); HText(new Rect(c.x - 17, c.y - 17, 34, 34), (at + 1).ToString(), 30, TileInk, TextAnchor.MiddleCenter, false); }
                 });
                 if (!press) continue;
@@ -436,7 +442,7 @@ namespace BrawlCircuit
             }
             else
             {
-                Slant(row, CardLean, A(Hex("#0D2547"), 0.45f));
+                NavyPlate(row, CardLean, 0.45f);
                 string sid = net.host < net.seats.Count ? net.seats[net.host].pick.stage : "";
                 HText(new Rect(row.x + 34, row.y, 480, row.height), "STAGE", 34, HSilver, TextAnchor.MiddleLeft, false);
                 FitText(new Rect(row.xMax - 466, row.y, 440, row.height), sid.Length == 0 || sid == "random" || !GameData.Stages.ContainsKey(sid) ? "RANDOM" : StageName(sid).ToUpperInvariant(), 34, HSilver, TextAnchor.MiddleCenter, false);
@@ -455,7 +461,7 @@ namespace BrawlCircuit
                 string rules = net.ranked ? "3 STOCK, 7:00, SUPERS" : net.host < net.seats.Count ? net.seats[net.host].pick.rules : "";
                 var t = row;
                 if (teams) t.width -= 330;
-                Slant(t, CardLean, A(Hex("#0D2547"), 0.45f));
+                NavyPlate(t, CardLean, 0.45f);
                 HText(new Rect(t.x + 34, t.y, 200, t.height), "RULES", 34, HSilver, TextAnchor.MiddleLeft, false);
                 FitText(new Rect(t.x + 220, t.y, t.width - 250, t.height), rules, 34, HSilver, TextAnchor.MiddleRight, false);
             }
@@ -476,8 +482,7 @@ namespace BrawlCircuit
             var col = s != null && s.team >= 0 ? TeamColor(s.team) : PortColor(i);
             if (s == null)
             {
-                Slant(Grow(r, 2), CardLean, A(LCyan, 0.35f));
-                Slant(r, CardLean, A(Hex("#081A33"), 0.75f));
+                NavyPlate(r, CardLean, 0.75f);
                 HText(r, "OPEN SEAT", big ? 56 : 44, HMuted, TextAnchor.MiddleCenter, false);
                 return;
             }
@@ -519,6 +524,7 @@ namespace BrawlCircuit
             }
             if (onlineTopAsked != onlineMode && Event.current.type == EventType.Repaint) { onlineTopAsked = onlineMode; net.AskTop((NetMode)onlineMode); }
             int days = Mathf.Max(0, (int)(Net.SeasonEnds(net.season) - DateTime.UtcNow).TotalDays);
+            var swipe = SwipeOn(1, 1.5f, true); // (the board comes on as one)
             HText(new Rect(PageX + 34, 330, 500, 42), Net.SeasonName(net.season), 36, LCyan, TextAnchor.MiddleLeft, false);
             HText(new Rect(PageX + PageW - 534, 330, 500, 42), days + (days == 1 ? " DAY LEFT" : " DAYS LEFT"), 36, HSilver, TextAnchor.MiddleRight, false);
             float y = 378;
@@ -536,9 +542,9 @@ namespace BrawlCircuit
                 HText(new Rect(r.xMax - 200, r.y, 170, r.height), l.rating.ToString(), 38, ink, TextAnchor.MiddleRight, false);
             }
             var plate = new Rect(PageX + 16, 842, PageW - 32, 92);
-            Slant(Grow(plate, 2), CardLean, A(LCyan, 0.7f));
-            Slant(plate, CardLean, Hex("#081A33"));
+            NavyPlate(plate, CardLean);
             RankLine(plate, onlineMode);
+            SwipeEnd(swipe);
         }
 
         // ---------------------------------------------------------------- typing a code, an address
@@ -626,8 +632,7 @@ namespace BrawlCircuit
                 if (net.go && net.play != null)
                     for (int p = 0; p < net.play.players; p++) if (p != net.me && net.play.goneAt[p] == int.MaxValue && net.play.Known(p) <= net.play.Certain && p < net.seats.Count) who = net.seats[p].name;
                 var r = new Rect(HW / 2 - 380, 430, 760, 110);
-                Slant(Grow(r, 3), CardLean, LCyan);
-                Slant(r, CardLean, A(Hex("#07162C"), 0.94f));
+                NavyPlate(r, CardLean, 0.94f);
                 FitText(Inset(r, 0.06f, 0.1f), "WAITING FOR " + (who.Length > 0 ? who : "THE OTHERS"), 60, Color.white, TextAnchor.MiddleCenter);
             }
             GUI.matrix = keep;

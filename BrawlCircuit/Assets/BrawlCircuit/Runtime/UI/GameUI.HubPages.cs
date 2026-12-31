@@ -20,24 +20,24 @@ namespace BrawlCircuit
 
         void SoonChip(Rect r, int size = 34)
         {
-            Slant(r, CardLean, LAmber);
+            Slab(r, CardLean, GoldLook(0.2f));
             HText(r, "SOON", size, TileInk, TextAnchor.MiddleCenter, false);
         }
 
-        // The mode to play: HOME's gold tile, larger, its name beside `who` (the second one turned to face the first).
+        // The mode to play: HOME's gold tile, larger, its name on the band along its foot beside `who` (the second one turned to face the first).
         bool HeroTile(string id, string name, int size, params string[] who) =>
             HomeTile(id, "play", null, new Rect(PageX, 196, PageW, 392), 0, 0, (r, f) =>
             {
-                float h = 440 * (1 + 0.03f * f);
+                float h = (who.Length == 1 ? 440 : 400) * (1 + 0.03f * f);
                 for (int i = 0; i < who.Length; i++)
                 {
                     var t = Kit("characters/" + KitId(who[i]) + "-full.png");
                     if (t == null || Event.current.type != EventType.Repaint) continue;
-                    float w = h * t.width / t.height, cx = r.x + (who.Length == 1 ? 800 : 620 + i * 250);
-                    GUI.DrawTextureWithTexCoords(new Rect(cx - w / 2, r.yMax - 12 - h, w, h), t, i == 1 ? new Rect(1, 0, -1, 1) : new Rect(0, 0, 1, 1));
+                    float w = h * t.width / t.height, cx = PageX + (who.Length == 1 ? 850 : 655 + i * 205);
+                    GUI.DrawTextureWithTexCoords(new Rect(cx - w / 2, r.yMax - 6 - h, w, h), t, i == 1 ? new Rect(1, 0, -1, 1) : new Rect(0, 0, 1, 1));
                 }
-                FitText(new Rect(r.x + 74, r.y + 60, who.Length == 1 ? 520 : 335, 272), name, size, TileInk, TextAnchor.MiddleLeft, false);
-            });
+                GoldBand(r, name, size, size + 18, 0.66f);
+            }, 1);
 
         // A mode still to come: dimmed, marked SOON.
         bool SoonTile(string id, string art, string name, int at = 0, int of = 1) => ModeTile(id, art, name, at, of, true);
@@ -46,29 +46,30 @@ namespace BrawlCircuit
         bool ModeTile(string id, string art, string name, int at = 0, int of = 1, bool soon = false)
         {
             const float gap = 24;
-            float tw = (PageW - 44 - gap * (of - 1)) / of;
-            var r = new Rect(PageX + 22 + at * (tw + gap), 632, tw, 270);
+            const float h = 270, lean = h * HomeLean; // (their boxes overlap by the lean: the gap between them is even)
+            float tw = (PageW - lean - gap * (of - 1)) / of;
+            var r = new Rect(PageX + lean / 2 + at * (tw + gap), 632, tw, h);
+            var swipe = SwipeOn(1, 2 + at * 1.2f);
             bool press = HubItem(id, r);
             float f = LFocusAmt(id);
             ScaledAbout(r.center, Mathf.Lerp(1, 1.02f, f) * HubSquish(id), () =>
             {
-                Slant(Grow(r, Mathf.Lerp(2, 5, f)), TileLean, Color.Lerp(A(LCyan, 0.7f), Color.white, f));
+                if (f < 0.99f) Shadow(r, HomeLean, 0.4f * (1 - f));
+                GoldDepth(r, HomeLean, f, 7);
+                // (the picture upright behind the leaning plate; its window in its file: 916 x 438 at 24, 24 of 960 x 640)
                 var pic = Kit("card-art/" + art + ".png");
-                if (pic != null && Event.current.type == EventType.Repaint) Skewed(r, TileLean, () =>
-                {
-                    // (the picture's window in its file: 916 x 438 at 24, 24 of 960 x 640; as much of its height as fits)
-                    float u = 912f / 960, v = 912 * r.height / r.width / 640, mid = 1 - 243f / 640;
-                    if (v > 438f / 640) { u *= 438f / 640 / v; v = 438f / 640; } // (a narrower tile: its sides cut instead)
-                    var was = GUI.color;
-                    GUI.color = was * (soon ? Color.Lerp(new Color(0.5f, 0.55f, 0.65f), new Color(0.8f, 0.82f, 0.88f), f) : Color.Lerp(new Color(0.86f, 0.88f, 0.92f), Color.white, f));
-                    GUI.DrawTextureWithTexCoords(r, pic, new Rect(480f / 960 - u / 2, mid - v / 2, u, v));
-                    GUI.color = was;
-                });
-                var band = new Rect(r.x - (r.height - 80) / 2 * TileLean, r.yMax - 80, r.width, 80);
-                Slant(band, TileLean, Color.Lerp(Hex("#07162C"), LAmber, f));
-                FitText(new Rect(band.x + 34, band.y, band.width - 60, band.height), name, 60, f > 0.5f ? TileInk : Color.white, TextAnchor.MiddleLeft, f <= 0.5f);
-                if (soon) SoonChip(new Rect(r.x + 44, r.y + 18, 120, 46));
+                float wide = r.width + r.height * HomeLean, scale = Mathf.Max(wide / 912, r.height / 438), pw = 960 * scale, ph = 640 * scale;
+                var look = Pic(Flat(Hex("#0B2344")), pic, new Rect(r.center.x - pw / 2, r.center.y - 243 * scale, pw, ph));
+                Slab(r, HomeLean, look);
+                float dim = soon ? 0.62f - 0.25f * f : 0.12f * (1 - f);
+                Slab(r, HomeLean, Flat(new Color(0.02f, 0.06f, 0.14f, dim)));
+                NameBand(r, f, name, 80, HomeLean, 60, soon);
+                GoldFrame(r, HomeLean, f, 7);
+                if (soon) Ribbon(Grow(r, -2), HomeLean, "SOON", 196, 68, 42, true);
+                Brackets(Grow(r, 4), HomeLean, f);
             });
+            if (at == 0) PlateArrows(Grow(r, 18), HomeLean, f, 74, r.yMax - 52);
+            SwipeEnd(swipe);
             if (press) HubSfx(soon ? "error" : "menu_select", soon ? 0.6f : 1); // (not open yet)
             return press;
         }
@@ -79,7 +80,6 @@ namespace BrawlCircuit
 
         void DrawHubPlay()
         {
-            PageShade();
             if (HeroTile("brawl", "BRAWL", 170, "darwin", "duddud")) OpenPick(false, Screen.HubPlay);
             if (!StoryReady) { if (SoonTile("story", "story", "STORY")) Soon("STORY"); }
             else if (ModeTile("story", "story", "STORY")) { story = null; talk = null; storyLit = -1; HubGo(Screen.HubStory); StoryView(); }
@@ -87,7 +87,6 @@ namespace BrawlCircuit
 
         void DrawHubTraining()
         {
-            PageShade();
             if (HeroTile("dummy", "DUMMY MODE", 130, "kaiser")) OpenPick(true, Screen.HubTraining);
             if (ModeTile("lesson", "dummy-mode", "HOW TO PLAY", 0, 3)) StartLesson();
             if (ModeTile("arcade", "arcade", "ARCADE", 1, 3)) HubGo(Screen.HubArcade);

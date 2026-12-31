@@ -20,10 +20,13 @@ namespace BrawlCircuit
             h.pad != null ? GameInput.Controllers.PollMenu(h.pad).stageNext
                           : UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.rKey.wasPressedThisFrame;
 
+        float pickRulesAt; // (when they opened: they swipe on)
+
         void OpenPickRules()
         {
             foreach (var m in tagMenus) if (m.open) return; // (someone is choosing a name)
             pickRules = true;
+            pickRulesAt = Time.unscaledTime;
             rulesSure = false;
             hubFocus = "ruBATTLE";
             hubPress = hubSideId = null;
@@ -89,7 +92,7 @@ namespace BrawlCircuit
             float f = LFocusAmt(id);
             ScaledAbout(b.center, Mathf.Lerp(1, 1.03f, f) * HubSquish(id), () =>
             {
-                if (gold) { Slant(Grow(b, Mathf.Lerp(2, 5, f)), CardLean, Color.white); Slant(b, CardLean, LAmber); }
+                if (gold) { Slab(b, CardLean, GoldLook(GoldPulse, 0.4f + 0.6f * f)); if (f > 0.01f) Slab(Grow(b, 6 * f), CardLean, LineLook(A(MGoldPale, f), 3)); }
                 else CustPlate(b, f, CardLean);
                 FitText(new Rect(b.x + 24, b.y, b.width - 48, b.height), text, 40, gold ? TileInk : Color.white, TextAnchor.MiddleCenter, !gold);
             });
@@ -99,12 +102,13 @@ namespace BrawlCircuit
         // Over the character select.
         void DrawPickRules()
         {
-            HTex(new Rect(-2000, -2000, 5920, 5080), Tex(Color.white), new Color(0, 0.02f, 0.07f, 0.72f));
+            DimWindow(0.72f);
             var p = new Rect(420, 149, 1080, 807);
-            HTex(new Rect(p.x + 8, p.y + 10, p.width, p.height), Tex(Color.white), new Color(0, 0, 0, 0.4f));
-            HTex(p, Tex(Color.white), A(LNavy, 0.98f));
-            Border(p, LAmber, 3);
-            HText(new Rect(p.x + 40, p.y + 10, 500, 66), "RULES", 56, LAmber, TextAnchor.MiddleLeft);
+            var swipe = SwipeSince(1, Time.unscaledTime - pickRulesAt, p.x);
+            Shadow(p, 0, 0.6f);
+            Slab(p, 0, NavyLook(0.98f));
+            GoldFrame(p, 0, 0);
+            GoldText(new Rect(p.x + 40, p.y + 10, 500, 66), "RULES", 56);
 
             const float step = 55;
             var row = new Rect(p.x + 40, p.y + 78, p.width - 80, 48);
@@ -125,6 +129,7 @@ namespace BrawlCircuit
                 HubSfx(rulesSure ? "menu_select" : "menu_back");
             }
             if (RulesButton("ruDone", new Rect(row.x + (bw + 20) * 2, by, bw, 66), "DONE", true)) { HubSfx("menu_back"); ClosePickRules(); }
+            SwipeEnd(swipe);
         }
 
         // ONLINE > RULES.

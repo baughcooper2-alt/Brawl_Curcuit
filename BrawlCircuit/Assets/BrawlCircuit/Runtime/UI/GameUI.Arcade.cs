@@ -52,28 +52,40 @@ namespace BrawlCircuit
 
         static string LastWord(string s) => s.Substring(s.LastIndexOf(' ') + 1);
 
-        // The seven, in a row; the one pressed plays.
+        // A fighter's card in a row of them: gold while it's the one, gold brackets while focused.
+        void FaceCard(Rect r, string who, bool on, float f, float pic, float bandH, int size)
+        {
+            CustPlate(r, on ? 1 : f * 0.6f, TileLean);
+            // (its face cut to the card: a long roster's cards are narrower than a face)
+            var t = HubPortrait(who);
+            if (t != null) { float pw = pic * t.width / t.height; Slab(Grow(r, -1.5f), TileLean, Pic(Flat(Color.clear), t, new Rect(r.center.x - pw / 2, r.yMax - bandH - pic * 0.84f, pw, pic))); }
+            var band = Foot(Grow(r, -1.5f), bandH, TileLean);
+            var k = GoldLook(GoldPulse); k.edgeW = 0;
+            Slab(band, TileLean, on ? k : new Look { top = Hex("#12294F"), mid = Hex("#0F2448"), low = Hex("#0B1E3E") });
+            FitText(new Rect(band.x + 8, band.y, band.width - 16, band.height), LastWord(FighterName(who)).ToUpperInvariant(), size, on ? TileInk : Color.white, TextAnchor.MiddleCenter, !on);
+            Brackets(Grow(r, -4), TileLean, f);
+        }
+
+        // Everyone, in two rows; the one pressed plays.
         void FighterRow(float y)
         {
             var ids = HubRoster();
-            const float gap = 12;
-            float w = (PageW - 44 - gap * (ids.Count - 1)) / ids.Count, h = 178;
+            const float gap = 12, h = 88;
+            int across = (ids.Count + 1) / 2; // (two rows, so a face and its name can be read)
+            float w = (PageW - 44 - gap * (across - 1)) / across;
             string now = ModeFighter();
             for (int i = 0; i < ids.Count; i++)
             {
                 string id = "mf" + i, who = ids[i];
-                var r = new Rect(PageX + 22 + i * (w + gap), y, w, h);
+                var r = new Rect(PageX + 22 + i % across * (w + gap) - i / across * (h + 14) * TileLean, y - 4 + i / across * (h + 14), w, h);
+                var swipe = SwipeOn(1, 1 + i % across * 0.35f + i / across, true);
                 bool press = HubItem(id, r), on = who == now;
                 float f = LFocusAmt(id);
                 ScaledAbout(r.center, Mathf.Lerp(1, 1.04f, f) * HubSquish(id), () =>
                 {
-                    Slant(Grow(r, Mathf.Lerp(2, 5, f)), TileLean, on ? LAmber : Color.Lerp(A(LCyan, 0.7f), Color.white, f));
-                    Slant(r, TileLean, on ? Hex("#134382") : Hex("#0D2547"));
-                    HTex(new Rect(r.center.x - 66, r.y + 8, 132, 132), HubPortrait(who), Color.white, ScaleMode.ScaleToFit);
-                    var band = new Rect(r.x - (r.height - 38) / 2 * TileLean, r.yMax - 38, r.width, 38);
-                    Slant(band, TileLean, on ? LAmber : Hex("#07162C"));
-                    FitText(new Rect(band.x + 8, band.y, band.width - 16, band.height), LastWord(FighterName(who)).ToUpperInvariant(), 30, on ? TileInk : Color.white, TextAnchor.MiddleCenter, !on);
+                    FaceCard(r, who, on, f, 124, 28, 26);
                 });
+                SwipeEnd(swipe);
                 if (press && !on) { modeFighter = who; HubSfx("menu_select"); }
                 else if (press) HubSfx("menu_move");
             }
@@ -81,28 +93,32 @@ namespace BrawlCircuit
 
         bool BigButton(string id, Rect r, string text, bool gold, int size = 92)
         {
+            var swipe = SwipeOn(1, SwipeTurn(r), true);
             bool press = HubItem(id, r);
             float f = LFocusAmt(id);
             ScaledAbout(r.center, Mathf.Lerp(1, 1.015f, f) * HubSquish(id), () =>
             {
-                Slant(new Rect(r.x + 8, r.y + 10, r.width, r.height), CardLean, new Color(0, 0.02f, 0.08f, 0.45f));
-                Slant(Grow(r, Mathf.Lerp(2, 6, f)), CardLean, Color.Lerp(A(LCyan, 0.7f), Color.white, f));
-                Slant(r, CardLean, gold ? LAmber : Color.Lerp(Hex("#0D2547"), Hex("#134382"), f));
-                FitText(Inset(r, 0.05f, 0.06f), text, size, gold ? TileInk : Color.white, TextAnchor.MiddleCenter, !gold);
+                bool arrows = gold && r.width > r.height * 5; // (room for the arrows beside the words)
+                if (arrows) ActionPlate(r, f, true, LCalm ? 0 : LGlint(id));
+                else if (gold) { Shadow(r, CardLean); Slab(r, CardLean, GoldLook(GoldPulse, 0.4f + 0.6f * f)); if (f > 0.01f) Slab(Grow(r, 5), CardLean, LineLook(A(MGoldPale, f), 3)); }
+                else { Shadow(r, CardLean); CustPlate(r, f, CardLean); }
+                FitText(arrows ? new Rect(r.x + r.height * 1.3f, r.y, r.width - r.height * 2.6f, r.height) : Inset(r, 0.05f, 0.06f), text, size, arrows ? MBrown : gold ? TileInk : Color.white, TextAnchor.MiddleCenter, !gold);
             });
+            SwipeEnd(swipe);
             return press;
         }
 
         // The record's plate: BEST, and what it is.
         void BestPlate(Rect r, string value, int medal = 0)
         {
-            Slant(Grow(r, 2), CardLean, A(LCyan, 0.7f));
-            Slant(r, CardLean, Hex("#081A33"));
+            var swipe = SwipeOn(1, SwipeTurn(r), true);
+            NavyPlate(r, CardLean);
             var tag = new Rect(r.x, r.y, 190, r.height);
-            Slant(tag, CardLean, LCobalt);
+            Slab(tag, CardLean, BlockLook);
             HText(tag, "BEST", 62, Color.white);
             FitText(new Rect(r.x + 230, r.y, r.width - 270 - (medal > 0 ? 120 : 0), r.height), value, 84, Color.white, TextAnchor.MiddleLeft);
             if (medal > 0) Medal(new Vector2(r.xMax - 90, r.center.y), 44, medal);
+            SwipeEnd(swipe);
         }
 
         static readonly Color[] MedalColors = { Color.clear, new Color(0.80f, 0.50f, 0.28f), new Color(0.80f, 0.85f, 0.92f), new Color(1f, 0.79f, 0.24f) };
@@ -124,21 +140,22 @@ namespace BrawlCircuit
         void DrawHubArcade()
         {
             if (arc != null) { if (arcEnding) DrawEnding(); else DrawStairs(); return; }
-            PageShade();
             FighterRow(196);
             for (int i = 0; i < 3; i++)
             {
                 string id = "ad" + i;
                 var r = new Rect(PageX + 22 + i * 349, 424, 338, 104);
+                var swipe = SwipeOn(1, SwipeTurn(r), true);
                 bool press = HubItem(id, r), on = arcDifficulty == i;
                 float f = LFocusAmt(id);
                 int d = i;
                 ScaledAbout(r.center, Mathf.Lerp(1, 1.02f, f) * HubSquish(id), () =>
                 {
                     CustPlate(r, f, CardLean);
-                    if (on) Slant(r, CardLean, LAmber);
+                    if (on) { Slab(r, CardLean, GoldLook(GoldPulse, 0.5f)); if (f > 0.01f) Slab(Grow(r, 3), CardLean, LineLook(A(Color.white, f), 3)); }
                     FitText(Inset(r, 0.08f, 0.05f), ArcadeRun.Levels[d], 70, on ? TileInk : Color.white, TextAnchor.MiddleCenter, !on);
                 });
+                SwipeEnd(swipe);
                 if (press) { arcDifficulty = i; HubSfx("menu_select"); }
             }
             int best = PlayerPrefs.GetInt(ArcKey(ModeFighter(), arcDifficulty), 0);
@@ -280,10 +297,9 @@ namespace BrawlCircuit
 
             // where we are, and the score
             var head = new Rect(70, 44, 760, 104);
-            Slant(Grow(head, 3), CardLean, LCyan);
-            Slant(head, CardLean, Hex("#081A33"));
+            NavyPlate(head, CardLean);
             var no = new Rect(head.x, head.y, 176, head.height);
-            Slant(no, CardLean, LAmber);
+            Slab(no, CardLean, GoldLook());
             HText(no, (arc.at + 1) + "/" + n, 76, TileInk, TextAnchor.MiddleCenter, false);
             FitText(new Rect(head.x + 206, head.y, head.width - 240, head.height), StopName(arc.Now.kind), 84, Color.white, TextAnchor.MiddleLeft);
             ArcScore(new Rect(70, 168, 480, 72));
@@ -311,8 +327,7 @@ namespace BrawlCircuit
 
         void ArcScore(Rect r)
         {
-            Slant(Grow(r, 2), CardLean, A(LCyan, 0.7f));
-            Slant(r, CardLean, Hex("#0D2547"));
+            NavyPlate(r, CardLean);
             HText(new Rect(r.x + 24, r.y, 160, r.height), "SCORE", 42, HSilver, TextAnchor.MiddleLeft);
             FitText(new Rect(r.x + 170, r.y, r.width - 200, r.height), Points(arc.score), 60, Color.white, TextAnchor.MiddleRight);
         }
@@ -402,15 +417,14 @@ namespace BrawlCircuit
             var card = new Rect(860 + 120 * (1 - s), 326, 990, 380);
             var was = GUI.color;
             GUI.color = new Color(1, 1, 1, s);
-            Slant(Grow(card, 2), CardLean, A(LCyan, 0.7f));
-            Slant(card, CardLean, Hex("#07162C"));
+            NavyPlate(card, CardLean);
             HBody(new Rect(card.x + 56, card.y + 34, card.width - 112, card.height - 60), EndingOf(arc.you), 43, Color.white);
             GUI.color = was;
             float c = In(0.9f, 0.3f);
             if (c > 0)
             {
                 ArcScore(new Rect(880, 742, 620, 84));
-                if (arcBest) { var b = new Rect(1530, 750, 290, 68); Slant(b, CardLean, HReady); HText(b, "NEW BEST", 48, Color.white); }
+                if (arcBest) { var b = new Rect(1530, 750, 290, 68); Slab(b, CardLean, GoldLook()); HText(b, "NEW BEST", 48, TileInk, TextAnchor.MiddleCenter, false); }
             }
             if (BigButton("arcDone", new Rect(880, 862, 460, 118), "DONE", true, 84) && t > 0.8f) { HubSfx("menu_select"); ArcLeave(); }
         }
@@ -421,17 +435,17 @@ namespace BrawlCircuit
 
         void DrawHubHomeRun()
         {
-            PageShade();
             FighterRow(196);
             float best = PlayerPrefs.GetFloat(HomeRunKey(ModeFighter()), 0);
             BestPlate(new Rect(PageX + 22, 424, PageW - 44, 124), best > 0 ? Metres(best) : "-", best > 0 ? HomeRun.MedalFor(best) : 0);
             for (int i = 0; i < 3; i++)
             {
                 var r = new Rect(PageX + 22 + i * 349, 584, 338, 106);
-                Slant(Grow(r, 2), CardLean, A(LCyan, 0.5f));
-                Slant(r, CardLean, Hex("#0D2547"));
+                var swipe = SwipeOn(1, SwipeTurn(r), true);
+                NavyPlate(r, CardLean);
                 Medal(new Vector2(r.x + 66, r.center.y + 10), 32, i + 1);
                 FitText(new Rect(r.x + 118, r.y, r.width - 140, r.height), HomeRun.Medals[i] + " M", 62, Color.white, TextAnchor.MiddleCenter);
+                SwipeEnd(swipe);
             }
             if (BigButton("hrGo", new Rect(PageX + 22, 726, PageW - 44, 170), "START", true, 130)) { HubSfx("menu_select"); StartHomeRun(ModeFighter()); }
         }
@@ -468,8 +482,7 @@ namespace BrawlCircuit
                 var bag = w.fighters[1];
                 var p = new Rect(700, 900, 520, 138);
                 Slant(new Rect(p.x + 8, p.y + 10, p.width, p.height), CardLean, new Color(0, 0.02f, 0.08f, 0.45f));
-                Slant(Grow(p, 3), CardLean, A(LCyan, 0.85f));
-                Slant(p, CardLean, Hex("#081A33"));
+                NavyPlate(p, CardLean);
                 HTex(new Rect(p.x + 34, p.y + 9, 120, 120), Kit("characters/bag-full.png"), Color.white, ScaleMode.ScaleToFit);
                 Percent(new Rect(p.x + 170, p.y + 4, 310, 130), 1, bag, w, 124, TextAnchor.MiddleCenter);
                 return;
@@ -500,7 +513,7 @@ namespace BrawlCircuit
             }
             if (game.run is HomeRun && w.phase == "gameover")
                 KeyLine(new Rect(560, 900, 800, 64), 48, UsePadGlyphs ? hintPad : null, Color.white, ("A", "AGAIN"), ("B", "BACK"));
-            if (hrNew && t > 0.5f) { var b = new Rect(1390, 90, 330, 90); Slant(b, CardLean, HReady); HText(b, "NEW BEST", 60, Color.white); }
+            if (hrNew && t > 0.5f) { var b = new Rect(1390, 90, 330, 90); Slab(b, CardLean, GoldLook()); HText(b, "NEW BEST", 60, TileInk, TextAnchor.MiddleCenter, false); }
         }
 
         // A fighter's name in a mode's fight: a copy is STATIC somebody.

@@ -4,6 +4,10 @@ Before planning, creating or changing any fighter, moveset or animation, use the
 (`.claude/skills/fighter-animation`). This includes vague requests such as "polish Kaiser" and larger tasks where
 animation is only one part.
 
+Before planning, creating, changing or reviewing any visual effect (hit marks, trails, explosions, projectiles, auras,
+flashes, screen shake, KO and ultimate effects), use the `fighter-vfx` skill (`.claude/skills/fighter-vfx`). Use both skills
+when a move's motion and effects change together.
+
 ## Interface work
 
 Before designing, building, reviewing or changing any menu, HUD or other screen, read `docs/ui-guide.md` and open the

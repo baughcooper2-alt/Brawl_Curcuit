@@ -28,3 +28,6 @@ tools/ai/obj/
 tools/server/bin/
 tools/server/obj/
 tools/server/*.tsv
+
+# Study screenshots from another game (fighter-vfx skill): kept on this computer only, the repo is public. Originals are in the HQ.
+/.claude/skills/fighter-vfx/references/pictures/

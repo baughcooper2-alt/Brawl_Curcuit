@@ -204,16 +204,15 @@ namespace BrawlCircuit
         {
             var hand = hands[seat];
             if (hand == null || pick.seats[seat].cpu) return;
-            bool lit = tagMenus[seat].open || seat == 0 && hubMouse && r.Contains(Event.current.mousePosition);
+            bool lit = tagMenus[seat].open || seat == 0 && hubMouse && !pickRules && r.Contains(Event.current.mousePosition);
             string tag = PickTag(seat);
-            Slant(Grow(r, 2), CardLean, lit ? LAmber : A(LCyan, 0.7f));
-            Slant(r, CardLean, Hex("#081A33"));
+            CustPlate(r, PickOver("tag" + seat, lit), CardLean);
             var g = hand.pad != null ? TagKey(hand.pad).tex : null;
-            var key = new Rect(r.x + 18, r.center.y - 17, 34, 34);
+            var key = new Rect(r.x + 22, r.center.y - 17, 34, 34);
             if (g != null) HTex(key, g, Color.white, ScaleMode.ScaleToFit);
-            else HText(new Rect(r.x + 14, r.y, 60, r.height), "TAB", 24, LAmber, TextAnchor.MiddleCenter, false);
-            float tx = g != null ? key.xMax + 12 : r.x + 84;
-            HText(new Rect(tx, r.y, r.xMax - tx - 10, r.height), tag.Length > 0 ? tag : "+ NAME", 32, tag.Length > 0 ? Color.white : HSilver, TextAnchor.MiddleLeft, false);
+            else HText(new Rect(r.x + 18, r.y, 60, r.height), "TAB", 26, MGold, TextAnchor.MiddleCenter, false);
+            float tx = g != null ? key.xMax + 12 : r.x + 90;
+            FitText(new Rect(tx, r.y, r.xMax - tx - 20, r.height), tag.Length > 0 ? tag : "+ NAME", 34, tag.Length > 0 ? Color.white : HSilver, TextAnchor.MiddleLeft, false);
             var e = Event.current;
             if (seat == 0 && e.type == EventType.MouseDown && e.button == 0 && r.Contains(e.mousePosition) && !tagMenus[0].open)
             {
@@ -227,13 +226,15 @@ namespace BrawlCircuit
         {
             var m = tagMenus[seat];
             if (!m.open) return;
-            var box = new Rect(panel.x, panel.y - 520, panel.width, 450);
-            Fill(box, new Color(0.03f, 0.04f, 0.09f, 0.94f));
-            Border(box, LCyan, 2);
+            float bw = Mathf.Clamp(panel.width, 372, 500), side = panel.width < 480 ? 14 : 30; // (four players' boxes stand side by side)
+            var box = new Rect(Mathf.Clamp(panel.center.x - bw / 2, 20, HW - 20 - bw), panel.y - 540, bw, 456);
+            Shadow(box, 0, 0.6f);
+            Slab(box, 0, NavyLook(0.97f));
+            GoldFrame(box, 0, 0);
             bool pad = hands[seat]?.pad != null;
             if (!m.typing)
             {
-                HText(new Rect(box.x, box.y + 10, box.width, 50), "P" + (seat + 1) + " NAME", 40, Color.white, TextAnchor.MiddleCenter);
+                HText(new Rect(box.x, box.y + 10, box.width, 50), "P" + (seat + 1) + " NAME", 42, Color.white, TextAnchor.MiddleCenter);
                 var items = new List<string> { "NO NAME" };
                 items.AddRange(NameTags.All);
                 items.Add("+ NEW NAME");
@@ -241,9 +242,9 @@ namespace BrawlCircuit
                 int first = Mathf.Clamp(m.idx - shown / 2, 0, Mathf.Max(0, items.Count - shown));
                 for (int i = first; i < Mathf.Min(items.Count, first + shown); i++)
                 {
-                    var row = new Rect(box.x + 30, box.y + 70 + (i - first) * 52, box.width - 60, 46);
+                    var row = new Rect(box.x + side + 8, box.y + 70 + (i - first) * 54, box.width - side * 2 - 16, 46);
                     bool on = i == m.idx;
-                    Slant(row, 0.2f, on ? LAmber : Hex("#10294A"));
+                    if (on) Slab(row, 0.2f, GoldLook(GoldPulse, 0.7f)); else CustPlate(row, 0, 0.2f);
                     bool worn = i > 0 && i < items.Count - 1 && items[i] == PickTag(seat) || i == 0 && PickTag(seat).Length == 0;
                     HText(row, items[i] + (worn ? "  ✓" : ""), 30, on ? TileInk : Color.white, TextAnchor.MiddleCenter, false);
                 }
@@ -254,12 +255,12 @@ namespace BrawlCircuit
             }
             HText(new Rect(box.x, box.y + 10, box.width, 46), "NEW NAME", 36, Color.white, TextAnchor.MiddleCenter);
             var field = new Rect(box.x + 60, box.y + 60, box.width - 120, 56);
-            Fill(field, new Color(1, 1, 1, 0.1f));
+            CustPlate(field, 0.6f, 0);
             bool caret = Mathf.Repeat(Time.unscaledTime, 1) < 0.6f;
             HText(field, m.text + (caret && m.text.Length < NameTags.MaxLen ? "_" : " "), 40, Color.white, TextAnchor.MiddleCenter, false);
             if (pad)
             {
-                DrawTypeKeys(m, new Rect(box.x + 30, box.y + 130, box.width - 60, 250), 26);
+                DrawTypeKeys(m, new Rect(box.x + side, box.y + 132, box.width - side * 2, 256), 26);
                 KeyLine(new Rect(box.x, box.yMax - 44, box.width, 36), 22, hands[seat].pad, ("a", "TYPE"), ("b", "RUB OUT"), ("start", "SAVE"));
             }
             else HBody(new Rect(box.x, box.yMax - 60, box.width, 50), "TYPE A NAME     ENTER  SAVE     ESC  BACK", 24, HSilver);
@@ -276,7 +277,7 @@ namespace BrawlCircuit
                 var kr = letter ? new Rect(r.x + i % KeyCols * kw, r.y + i / KeyCols * kh, kw - 6, kh - 6) : new Rect(r.x + (i - letters) * aw, r.y + (rows - 1) * kh, aw - 6, kh - 6);
                 string label = !letter ? KeyActions[i - letters] : NameTags.Keys[i] == ' ' ? "␣" : m.colon && NameTags.Keys[i] == '!' ? ":" : NameTags.Keys[i].ToString();
                 bool on = i == m.key;
-                Fill(kr, on ? LAmber : new Color(1, 1, 1, 0.08f));
+                if (on) Slab(kr, 0, GoldLook(GoldPulse, 0.7f)); else { var key = NavyLook(); key.edge = A(MLine, 0.5f); key.edgeW = 1.5f; Slab(kr, 0, key); }
                 HText(kr, label, size, on ? TileInk : Color.white, TextAnchor.MiddleCenter, false);
             }
         }

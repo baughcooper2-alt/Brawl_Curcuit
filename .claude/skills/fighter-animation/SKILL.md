@@ -20,6 +20,8 @@ A developer's direction can break a principle on purpose (a comic, symmetrical p
 constraint throughout: fit clips to the frame counts and hitboxes in `moves.py`. If a move cannot look right in its
 frames, say so and propose new numbers instead of quietly changing them.
 
+This skill covers the body. For anything drawn around it (trails, hit marks, dust, glow, flashes, shake), use `fighter-vfx`.
+
 ## 1. Write the motion brief before any keys
 
 Read everything the developers have given: the request, `docs/<fighter>-moveset.md`, key art, `handoff/<fighter>/`.

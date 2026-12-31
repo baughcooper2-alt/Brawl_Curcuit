@@ -183,7 +183,7 @@ namespace BrawlCircuit
             if (e.type != EventType.Repaint) return false;
             if (hubModal && !id.StartsWith("modal")) return false;
             hubSpots.Add(new HubSpot { id = id, r = r, side = side });
-            if (hubMouse && r.Contains(e.mousePosition))
+            if (hubMouse && r.Contains(e.mousePosition + new Vector2(swipeShift, 0)))
             {
                 hubHover = id;
                 if (hubFocus != id) { hubFocus = id; HubMoveSfx(); }
@@ -355,6 +355,7 @@ namespace BrawlCircuit
         // Leaving the hub screens (a match, QUICK PLAY): the 3D pedestals go.
         internal void HubLeave()
         {
+            LeaveCustomKo();
             pedestals?.Destroy();
             pedestals = null;
             menuWorld?.Destroy();
@@ -373,7 +374,7 @@ namespace BrawlCircuit
             switch (screen)
             {
                 case Screen.HubMain: return View.MenuWorld.Shot.Home;
-                case Screen.HubPick: return PickSolo ? View.MenuWorld.Shot.Solo : PickMany ? View.MenuWorld.Shot.Four : View.MenuWorld.Shot.Versus;
+                case Screen.HubPick: return PickMany ? View.MenuWorld.Shot.Four : View.MenuWorld.Shot.Versus;
                 case Screen.HubCustom: return View.MenuWorld.Shot.Customize;
                 default: return View.MenuWorld.Shot.Page;
             }
@@ -388,7 +389,7 @@ namespace BrawlCircuit
             if (hubTitle && screen == Screen.HubMain) return;
             if (screen == Screen.HubMain) id = HomeFighter();
             else if (screen == Screen.HubCustom) { id = customId; spot = View.MenuWorld.Spot.Workshop; }
-            else if (screen == Screen.HubPick && pick != null && PickSolo) id = pick.seats[0].pick;
+            else if (screen == Screen.HubPick && pick != null && PickSolo) { id = pick.seats[0].pick; spot = View.MenuWorld.Spot.TitleLeft; }
         }
 
         // Where pedestal `slot` stands in the arena on this screen (GameUI.Lobby.cs / HubSelect.cs use these slots).
@@ -396,10 +397,10 @@ namespace BrawlCircuit
         {
             switch (slot)
             {
-                case 0: return PickSolo ? View.MenuWorld.Spot.Home : View.MenuWorld.Spot.TitleLeft;
-                case 1: return PickSolo ? View.MenuWorld.Spot.Side : PickMany ? View.MenuWorld.Spot.InnerLeft : View.MenuWorld.Spot.TitleRight;
-                case 6: return View.MenuWorld.Spot.InnerRight; // (the select's players 3 and 4: PedSlot)
-                case 7: return View.MenuWorld.Spot.TitleRight;
+                case 0: return View.MenuWorld.Spot.TitleLeft;
+                case 1: return View.MenuWorld.Spot.TitleRight;
+                case 6: return View.MenuWorld.Spot.AddedLeft; // (the select's players 3 and 4: PedSlot)
+                case 7: return View.MenuWorld.Spot.AddedRight;
                 case 2: return View.MenuWorld.Spot.Home;
                 case 3: return View.MenuWorld.Spot.TitleLeft;
                 case 4: return View.MenuWorld.Spot.TitleRight;
@@ -423,9 +424,11 @@ namespace BrawlCircuit
             }
             if (pedestals == null) pedestals = menuWorld != null ? new PedestalStage(game.transform, menuWorld) : new PedestalStage(game.transform);
             pedestals.Update(Time.unscaledTime, Time.unscaledDeltaTime);
+            TickKoShow();
             pedestals.calm = LCalm;
             if (menuWorld != null)
             {
+                menuWorld.Added = screen == Screen.HubPick && pick != null ? pick.Count - 2 : 0;
                 menuWorld.Go(WorldShot());
                 WorldFeature(out var fid, out var fspot);
                 // (a fighter's own room only in CUSTOMIZE; everywhere else the main arena)
@@ -471,7 +474,12 @@ namespace BrawlCircuit
             float u = Mathf.Clamp01((Time.unscaledTime - hubGoT) / HubSlide);
             float ease = 1 - (1 - u) * (1 - u) * (1 - u);
             var canvas = GUI.matrix;
-            if (u < 1) GUI.matrix = canvas * Matrix4x4.Translate(new Vector3(hubGoDir * HubSlideX * (1 - ease), 0, 0));
+            swiping = 0;
+            swipeShift = 0;
+            smoothSlants = true;
+            bool panels = !(hubTitle && screen == Screen.HubMain) && !(screen == Screen.HubPick && vsAt >= 0) && screen != Screen.HubStory && !ArcFull;
+            if (panels) DrawSidePanels(); // (GameUI.SideBars.cs)
+            else if (u < 1) GUI.matrix = canvas * Matrix4x4.Translate(new Vector3(hubGoDir * HubSlideX * (1 - ease), 0, 0)); // (their buttons swipe on: GameUI.Slab.cs)
             switch (screen)
             {
                 case Screen.HubMain: if (hubTitle) DrawHubTitle(); else DrawHubMain(); break;
@@ -513,6 +521,7 @@ namespace BrawlCircuit
                 string mem = screen == Screen.HubControls ? "ml" + MapOpen() : hubMem.TryGetValue(screen, out var m) ? m : null;
                 hubFocus = mem != null && hubSpots.Exists(s => s.id == mem) ? mem : hubSpots[0].id;
             }
+            smoothSlants = false;
             GUI.matrix = keep;
         }
 
@@ -530,7 +539,7 @@ namespace BrawlCircuit
             if (screen == Screen.HubPick) LPickHeader(); else if (!ArcFull && !OnlineRoom) LNav(); // (GameUI.Lobby.cs)
 
             var foot = new Rect(0, HH - 100, 1024, 100);
-            KitDraw(foot, "footer-left");
+            FootBar(foot.y);
             bool pads = UsePadGlyphs;
             float x = 56, y = foot.y + 24;
             bool onPick = screen == Screen.HubPick && !pickRules;
@@ -541,14 +550,33 @@ namespace BrawlCircuit
                 HTex(new Rect(x + 24, y + 2, 3, 52), Tex(Color.white), HMuted);
                 HText(new Rect(x + 44, y, 340, 56), pads ? "R STICK  ROTATE" : "Q / E  ROTATE", 38, Color.white, TextAnchor.MiddleLeft);
             }
-            if (onPick || pickRules || screen == Screen.HubSettings || screen == Screen.HubSocial || (screen == Screen.HubOnline && onlineTab == OnlineRulesTab && !OnlineRoom) || (ReplayTab && repFiles != null && repFiles.Count > RepRows))
+            bool change = onPick || pickRules || screen == Screen.HubSettings || screen == Screen.HubSocial || (screen == Screen.HubOnline && onlineTab == OnlineRulesTab && !OnlineRoom) || (ReplayTab && repFiles != null && repFiles.Count > RepRows);
+            if (change)
             {
                 HTex(new Rect(x + 24, y + 2, 3, 52), Tex(Color.white), HMuted);
                 HTex(new Rect(x + 44, y + 6, 44, 44), KitIcon("arrow-left", true), Color.white, ScaleMode.ScaleToFit);
                 HTex(new Rect(x + 84, y + 6, 44, 44), KitIcon("arrow-right", true), Color.white, ScaleMode.ScaleToFit);
                 HText(new Rect(x + 140, y, 260, 56), onPick ? "NAVIGATE" : "CHANGE", 38, Color.white, TextAnchor.MiddleLeft);
             }
+            footEnd = x + (screen == Screen.HubCustom ? 330 : change ? 300 : screen == Screen.HubMain ? 110 : 60);
             // (no BCSN logo in the menus: the network's mark is on the fight HUD only)
+        }
+
+        // The bar the prompts stand on: from the window's own left edge to just past them, its gold line stepping down at the end.
+        float footEnd = 700, footNow = 700;
+        void FootBar(float y)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            footNow = LCalm ? footEnd : Mathf.Lerp(footNow, footEnd, 1 - Mathf.Exp(-14 * Time.unscaledDeltaTime));
+            float h = HH + TopRoom - y, left = -SideRoom - 200;
+            const float lean = -1.15f;
+            var r = new Rect(left, y, footNow + h * 0.575f - left, h);
+            Slab(r, lean, new Look { top = Hex("#0E3264"), mid = Hex("#08204A"), low = Hex("#051330") });
+            var gold = Flat(Hex("#F2C04A"));
+            Slab(new Rect(left, y - 1.5f, footNow - left, 3.5f), 0, gold);
+            float step = h * 0.88f;
+            Slab(new Rect(footNow + step * 0.575f - 2.6f, y - 1, 5.2f, step), lean, gold);
+            Slab(new Rect(footNow + step * 1.15f - 1, y + step - 2.5f, 58, 3.5f), 0, gold);
         }
 
         // A button prompt: the controller's own button for `role` (RoleKey) or a key cap (the keyboard), then what it does.

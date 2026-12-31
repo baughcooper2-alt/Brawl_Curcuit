@@ -33,8 +33,8 @@ namespace BrawlCircuit
         // Tabs as the strip of pages is: gold on the open one. Focusing one opens it; returns the open one.
         int TabStrip(Rect bar, string prefix, IList<int> tabs, string[] names, int open)
         {
-            Slant(Grow(bar, 2), CardLean, A(LCyan, 0.85f));
-            Slant(bar, CardLean, Hex("#081A33"));
+            var swipe = SwipeOn(1, 0);
+            NavyPlate(bar, CardLean);
             float w = bar.width / tabs.Count;
             for (int i = 0; i < tabs.Count; i++)
             {
@@ -45,10 +45,19 @@ namespace BrawlCircuit
                 float f = LFocusAmt(id);
                 if (HubOn(id)) open = tab;
                 bool on = open == tab;
-                if (on) { Slant(r, CardLean, LAmber); LGlintBar(r, LGlint(id), CardLean); }
-                if (f > 0.01f) Slant(new Rect(r.x - 9, r.yMax - 6, r.width, 6), CardLean, A(Color.white, f));
+                if (on)
+                {
+                    var k = GoldLook(GoldPulse, 0.4f + 0.5f * f);
+                    k.glint = LCalm ? 0 : LGlint(id);
+                    Slab(r, CardLean, k);
+                    TabFoot(r, CardLean);
+                    if (f > 0.01f) Slab(Grow(r, 2), CardLean, LineLook(A(Color.white, f), 3)); // (focus: a white line round it)
+                }
+                else if (i > 0 && open != tabs[i - 1]) Slab(new Rect(r.x - 1, r.y, 2, r.height), CardLean, Flat(MLine));
                 HText(r, names[tab], 38, on ? TileInk : Color.white, TextAnchor.MiddleCenter, !on);
             }
+            SwipeEnd(swipe);
+            SwipeTab(open);
             return open;
         }
 
@@ -108,13 +117,6 @@ namespace BrawlCircuit
             return to;
         }
 
-        // The right-hand column, darkened so its rows read over the arena.
-        void PageShade()
-        {
-            HTex(new Rect(480, 112, 420, 970), Grad(A(LNavy, 0), A(LNavy, 0.9f)), Color.white);
-            HTex(new Rect(900, 112, 1020, 970), Tex(Color.white), A(LNavy, 0.9f));
-        }
-
         // Which way a pressed row steps: A or ENTER the next value; a click on its left arrow the one before.
         int RowPress(bool press, float middle) => !press ? 0 : hubMouse && Event.current.mousePosition.x < middle && Event.current.mousePosition.x > middle - 300 ? -1 : 1;
 
@@ -129,7 +131,6 @@ namespace BrawlCircuit
 
         void DrawHubSettings()
         {
-            PageShade();
             hubTab = TabStrip(new Rect(PageX, 176, PageW, 68), "tab", SetTabIds, SetTabs, hubTab);
             switch (hubTab)
             {
@@ -202,13 +203,15 @@ namespace BrawlCircuit
         {
             const string id = "mapping";
             var r = SetRow(0);
+            var swipe = SwipeOn(1, SwipeTurn(r), true);
             bool press = HubItem(id, r);
             float f = LFocusAmt(id);
             ScaledAbout(r.center, Mathf.Lerp(1, 1.012f, f) * HubSquish(id), () =>
             {
                 RowPlate(r, f, "controls", "BUTTON MAPPING");
-                HTex(new Rect(r.xMax - 84, r.center.y - 24, 48, 48), KitIcon("arrow-right", true), Color.Lerp(Color.white, LAmber, f), ScaleMode.ScaleToFit);
+                Arrow(new Vector2(r.xMax - 60, r.center.y), 38, 1, f);
             });
+            SwipeEnd(swipe);
             if (press) { HubSfx("menu_select"); OpenControls(Screen.HubSettings); }
 
             // player 1's keys, as the game reads them
@@ -218,16 +221,20 @@ namespace BrawlCircuit
                 ("MOVE", new[] { k.up[0], k.left[0], k.down[0], k.right[0] }), ("JUMP", k.jump), ("ATTACK", k.attack), ("SPECIAL", k.special), ("SMASH", null),
                 ("SHIELD", k.shield), ("GRAB", k.grab), ("SURGE", k.amp), ("WALK", k.walk),
             };
-            HText(new Rect(PageX + 24, 392, 700, 60), "PLAYER 1 KEYBOARD", 44, LCyan, TextAnchor.MiddleLeft);
+            swipe = SwipeOn(1, 2, true);
+            HText(new Rect(PageX + 24, 392, 700, 60), "PLAYER 1 KEYBOARD", 44, MGold, TextAnchor.MiddleLeft);
+            SwipeEnd(swipe);
             for (int i = 0; i < rows.Length; i++)
             {
                 float cw = (PageW - 40) / 2;
                 var c = new Rect(PageX + 10 + i / 5 * (cw + 20), 460 + i % 5 * 92, cw, 76);
-                Slant(c, CardLean, A(Hex("#0D2547"), 0.95f));
+                swipe = SwipeOn(1, SwipeTurn(c), true);
+                NavyPlate(c, CardLean, 0.96f);
                 HText(new Rect(c.x + 30, c.y, 200, c.height), rows[i].what, 42, Color.white, TextAnchor.MiddleLeft);
                 var caps = new List<string>();
                 if (rows[i].keys == null) caps.Add("ARROWS"); else foreach (var key in rows[i].keys) caps.Add(KeyName(key));
                 KeyCaps(c.xMax - 30, c.center.y, caps); // (GameUI.Controls.cs)
+                SwipeEnd(swipe);
             }
         }
 
@@ -238,12 +245,15 @@ namespace BrawlCircuit
             if (icon != null)
             {
                 var block = new Rect(r.x, r.y, 112, r.height);
-                Slant(block, CardLean, Color.Lerp(LCobalt, LAmber, f));
+                Slab(block, CardLean, f > 0.5f ? GoldLook(GoldPulse) : BlockLook);
                 HTex(new Rect(block.center.x - 26, block.center.y - 26, 52, 52), KitIcon(icon, true), Color.Lerp(Color.white, TileInk, f), ScaleMode.ScaleToFit);
                 tx = r.x + 146;
             }
+            PlateArrows(r, CardLean, f, Mathf.Min(54, r.height * 0.62f), r.center.y);
             HText(new Rect(tx, r.y, 480, r.height), name, Mathf.RoundToInt(Mathf.Clamp(r.height * 0.6f, 32, 50)), Color.white, TextAnchor.MiddleLeft);
         }
+
+        static Look PipLook(Color top, Color mid, Color low, float a) => new Look { top = A(top, a), mid = A(mid, a), low = A(low, a) };
 
         int SettingRow(string id, Rect r, string icon, string name, string value, int toggle = -1) => SettingRow(id, r, icon, name, value, toggle, -1, out _);
 
@@ -252,6 +262,7 @@ namespace BrawlCircuit
         int SettingRow(string id, Rect r, string icon, string name, string value, int toggle, float fill, out float slid)
         {
             slid = -1;
+            var swipe = SwipeOn(1, SwipeTurn(r), true);
             bool press = HubItem(id, r, true);
             int d = HubSideOf(id);
             float f = LFocusAmt(id), vw = 440, vx = r.xMax - vw - 26;
@@ -280,7 +291,9 @@ namespace BrawlCircuit
                     for (int i = 0; i < pips; i++)
                     {
                         var p = new Rect(vx + i * step, r.center.y - 21, step - 4, 42);
-                        Slant(p, CardLean, Color.Lerp(A(HMuted, 0.35f), Color.Lerp(LCyan, LAmber, f), Mathf.Clamp01(shown - i)));
+                        float full = Mathf.Clamp01(shown - i);
+                        Slab(p, CardLean, Flat(Hex("#17294A")));
+                        if (full > 0) Slab(p, CardLean, f > 0.5f ? PipLook(MGoldPale, MGold, MGoldLow, full) : PipLook(Hex("#8CCBEC"), Hex("#3E8FD0"), Hex("#2668A8"), full));
                     }
                     HText(new Rect(vx + pips * step, r.y, vw - pips * step, r.height), value, size, Color.white, TextAnchor.MiddleRight);
                 }
@@ -288,19 +301,20 @@ namespace BrawlCircuit
                 {
                     float h = Mathf.Min(46, r.height - 14), on = Eased(id, toggle);
                     var track = new Rect(vx + vw - 130, r.center.y - h / 2, 124, h);
-                    Slant(Grow(track, 2), CardLean, A(Color.white, 0.6f));
-                    Slant(track, CardLean, Color.Lerp(Hex("#081A33"), HReady, on));
-                    Slant(new Rect(track.x + 4 + on * 62, track.y + 4, 54, h - 8), CardLean, Color.Lerp(HSilver, Color.white, on));
+                    Slab(track, CardLean, NavyLook());
+                    if (on > 0.01f) { var k = GoldLook(GoldPulse * f); k.top.a = k.mid.a = k.low.a = k.edge.a = on; Slab(track, CardLean, k); }
+                    Slab(new Rect(track.x + 5 + on * 60, track.y + 5, 54, h - 10), CardLean, Flat(Color.Lerp(Hex("#7E9BBC"), Color.white, on)));
                     HText(new Rect(vx, r.y, vw - 156, r.height), value, size, toggle == 1 ? Color.white : HSilver, TextAnchor.MiddleRight);
                 }
                 else
                 {
-                    var ac = Color.Lerp(A(Color.white, 0.55f), LAmber, f);
-                    HTex(new Rect(vx, r.center.y - 20, 40, 40), KitIcon("arrow-left", true), ac, ScaleMode.ScaleToFit);
+                    float ah = Mathf.Min(34, r.height * 0.62f);
+                    Arrow(new Vector2(vx + 20, r.center.y), ah, -1, f);
                     FitText(new Rect(vx + 46, r.y, vw - 92, r.height), value, size, Color.white, TextAnchor.MiddleCenter);
-                    HTex(new Rect(vx + vw - 40, r.center.y - 20, 40, 40), KitIcon("arrow-right", true), ac, ScaleMode.ScaleToFit);
+                    Arrow(new Vector2(vx + vw - 20, r.center.y), ah, 1, f);
                 }
             });
+            SwipeEnd(swipe);
             if (d != 0) HubSfx(toggle == 1 ? "toggle_off" : toggle == 0 ? "toggle_on" : "slide", 0.7f);
             return d;
         }

@@ -17,7 +17,7 @@ namespace BrawlCircuit.Sim
 {
     public static class NetMsg
     {
-        public const byte Version = 6; // (a game whose packets differ: bump it)
+        public const byte Version = 7; // (a game whose packets differ: bump it)
         public const byte Hello = 1, Welcome = 2, Ask = 3, State = 4, Input = 5, Frame = 6, Find = 7, Found = 8, Bye = 9;
 
         public static NetWriter Begin(byte type)
@@ -180,6 +180,7 @@ namespace BrawlCircuit.Sim
     {
         public string fighters = "";    // "darwin", or "darwin,echo,briggs"
         public string skins = "";       // "0", or "0,2,1": SkinTable's numbers
+        public string kos = "";         // "own", or "own,fire,ice": their KO effects (KoStyles)
         public bool tapJump, cStickTilt, ready;
         public string stage = "";       // the one in charge's: "random", or "<id>", "<id>:<layout>"
         public string rules = "";       // ...and a line about their rules, for the others to read
@@ -188,6 +189,7 @@ namespace BrawlCircuit.Sim
         {
             w.Str(fighters);
             w.Str(skins);
+            w.Str(kos);
             w.Bool(tapJump);
             w.Bool(cStickTilt);
             w.Bool(ready);
@@ -197,7 +199,7 @@ namespace BrawlCircuit.Sim
 
         public static NetPick Read(ref NetReader r) => new NetPick
         {
-            fighters = Net.Plain(r.Str(), 64), skins = Net.Plain(r.Str(), 24), tapJump = r.Bool(), cStickTilt = r.Bool(), ready = r.Bool(),
+            fighters = Net.Plain(r.Str(), 64), skins = Net.Plain(r.Str(), 24), kos = Net.Plain(r.Str(), 48), tapJump = r.Bool(), cStickTilt = r.Bool(), ready = r.Bool(),
             stage = Net.Plain(r.Str(), 40), rules = Net.Plain(r.Str(), 60),
         };
     }
@@ -270,7 +272,7 @@ namespace BrawlCircuit.Sim
 
         public sealed class Player
         {
-            public string name = "", charId = "", squad = "", skins = "";
+            public string name = "", charId = "", squad = "", skins = "", kos = "";
             public int team = -1;
             public bool tapJump, cStickTilt;
         }
@@ -302,6 +304,7 @@ namespace BrawlCircuit.Sim
                 w.Str(p.charId);
                 w.Str(p.squad);
                 w.Str(p.skins);
+                w.Str(p.kos);
                 w.U8(p.team + 1);
                 w.Bool(p.tapJump);
                 w.Bool(p.cStickTilt);
@@ -318,7 +321,7 @@ namespace BrawlCircuit.Sim
             };
             int n = Math.Min(r.U8(), 8);
             for (int i = 0; i < n; i++)
-                s.players.Add(new Player { name = Net.Name(r.Str()), charId = r.Str(), squad = r.Str(), skins = Net.Plain(r.Str(), 24), team = r.U8() - 1, tapJump = r.Bool(), cStickTilt = r.Bool() });
+                s.players.Add(new Player { name = Net.Name(r.Str()), charId = r.Str(), squad = r.Str(), skins = Net.Plain(r.Str(), 24), kos = Net.Plain(r.Str(), 48), team = r.U8() - 1, tapJump = r.Bool(), cStickTilt = r.Bool() });
             return s;
         }
 
@@ -347,7 +350,7 @@ namespace BrawlCircuit.Sim
                 timeBattle = timeBattle, timeLimit = timeLimit, surge = surge, surgeRate = surgeRate, launchRate = launchRate,
                 movement = movement, supers = supers,
             };
-            foreach (var p in players) cfg.players.Add(new PlayerConfig { charId = p.charId, squad = p.squad.Length > 0 ? p.squad : null, team = p.team, tapJump = p.tapJump, cStickTilt = p.cStickTilt });
+            foreach (var p in players) cfg.players.Add(new PlayerConfig { charId = p.charId, squad = p.squad.Length > 0 ? p.squad : null, ko = p.kos, team = p.team, tapJump = p.tapJump, cStickTilt = p.cStickTilt });
             return cfg;
         }
     }

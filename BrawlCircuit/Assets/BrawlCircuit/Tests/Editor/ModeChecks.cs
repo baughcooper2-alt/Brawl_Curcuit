@@ -25,7 +25,7 @@ namespace BrawlCircuit.Tests
         static Replay Recorded(out SimWorld w)
         {
             var cfg = new WorldConfig { stageId = "canopy", seed = 41, stocks = 2, hazards = true, surge = true, supers = true, launchRate = 1.1 };
-            foreach (var id in new[] { "darwin", "duddud", "briggs", "kroakus" }) cfg.players.Add(new PlayerConfig { charId = id });
+            foreach (var id in new[] { "darwin", "duddud", "briggs", "kroakus" }) cfg.players.Add(new PlayerConfig { charId = id, ko = id == "briggs" ? "own" : "fire" });
             var r = new Replay { cfg = cfg, data = 7, when = 12345 };
             for (int i = 0; i < 4; i++) { r.tags.Add(i == 0 ? "ONE" : ""); r.controls.Add("cpu"); r.skins.Add(i); r.levels.Add(7); }
             w = SimWorld.Create(cfg);
@@ -49,7 +49,7 @@ namespace BrawlCircuit.Tests
             var file = r.Bytes();
             var b = Replay.Read(file);
             if (b == null) return "its own file isn't read";
-            if (b.ticks.Count != r.ticks.Count || b.kos.Count != r.kos.Count || b.tags[0] != "ONE" || b.skins[3] != 3 || b.when != r.when) return "something was lost in the file";
+            if (b.ticks.Count != r.ticks.Count || b.kos.Count != r.kos.Count || b.tags[0] != "ONE" || b.skins[3] != 3 || b.when != r.when || b.cfg.players[2].ko != "own") return "something was lost in the file";
             if (r.kos.Count == 0) return "no knockout in the whole match";
             var w = SimWorld.Create(b.cfg);
             foreach (var i in b.ticks) w.Step(i);

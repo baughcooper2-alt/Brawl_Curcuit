@@ -131,6 +131,7 @@ namespace BrawlCircuit.Sim
         public int team = -1;   // team battle: the team (0 red, 1 blue, 2 green, 3 yellow); -1: solo, on a team of their own
         public string squad;    // SQUADS: who they bring, in order ("darwin,echo,briggs"; charId is the first): each stock lost sends in the next
         public string charm;    // the Knight's charm (CharacterDef.charms id; null: none)
+        public string ko;       // the KO effect they play (Runtime/View/KoStyles id; one each for a squad, "own,fire,ice"): only ever seen, never in the rules
         // Story mode (Sim/Story/StoryMatch.cs):
         public int stocks;          // their own stocks (0: the world's)
         public double startDamage;  // the percent they start at

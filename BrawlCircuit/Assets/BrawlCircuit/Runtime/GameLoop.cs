@@ -292,7 +292,7 @@ namespace BrawlCircuit
             Gfx.Load();
             Gfx.Changed += () => performance = Gfx.Current.particles; // (the PARTICLES row is the old PERFORMANCE level)
             // every shader of ours loaded and compiled now, not the first time its effect shows in the middle of a match
-            try { Resources.LoadAll<Shader>("BrawlCircuit"); Shader.WarmupAllShaders(); }
+            try { Mats.WarmUp(); }
             catch (Exception e) { Debug.LogWarning("Brawl Circuit: shader warm-up skipped: " + e.Message); }
             try
             {
@@ -551,7 +551,8 @@ namespace BrawlCircuit
                 // A named control preset brings its own tap jump and right stick settings (and mapping, see Poll).
                 var pre = p.control != "cpu" ? ControlPresets.Find(p.preset) : null;
                 presets.Add(pre);
-                cfg.players.Add(new PlayerConfig { charId = roll.chars[cfg.players.Count], tapJump = pre != null ? pre.tapJump : p.tapJump,
+                string who = roll.chars[cfg.players.Count];
+                cfg.players.Add(new PlayerConfig { charId = who, tapJump = pre != null ? pre.tapJump : p.tapJump, ko = p.control == "cpu" ? KoStyles.Own : GameUI.CustomKo(who), // (the computer's fighters show off their own)
                     cStickTilt = pre != null && pre.CStickTilt, team = teamBattle && !devMode ? p.team : -1, charm = null }); // (the Knight's charms are out for now: no picker on the select, none in the match)
             }
             run?.Setup(cfg);
@@ -583,6 +584,7 @@ namespace BrawlCircuit
         {
             var clock = new LoadClock("match");
             world = SimWorld.Create(cfg);
+            koPicks = cfg.players.ConvertAll(p => p.ko ?? "");
             clock.Lap("rules");
 
             cpus.Clear();
@@ -669,7 +671,7 @@ namespace BrawlCircuit
             Bench();
             clock.Lap("fighters");
             effects = new EffectsView(viewRoot) { viewRect = cameraRig.ViewRect, cam = cameraRig.cam, lowFx = performance == PerformanceLow,
-                                              liteFinish = performance < PerformanceHigh, bonePos = BoneAt, propBottom = PropBottomAt, anchorDrag = AnchorDragAt };
+                                              liteFinish = performance < PerformanceHigh, bonePos = BoneAt, propBottom = PropBottomAt, anchorDrag = AnchorDragAt, koStyle = KoOf };
             effects.WarmKo(world);
             effects.WarmFinish(); // (the finishing blow's burst ready before it's needed)
             clock.Lap("effects");
@@ -1078,6 +1080,18 @@ namespace BrawlCircuit
             }
         }
 
+        List<string> koPicks = new List<string>(); // each player's KO effect (PlayerConfig.ko)
+
+        // The KO effect the fighter on this port plays: in a squad, the one picked for whoever is in.
+        KoStyle KoOf(int port)
+        {
+            var f = world.fighters[port];
+            var picks = (f.player < koPicks.Count ? koPicks[f.player] : "").Split(',');
+            string who = f.baseChar ?? f.charId;
+            int at = f.squad != null ? System.Array.IndexOf(f.squad, who) : 0;
+            return KoStyles.Of(picks[Mathf.Clamp(at, 0, picks.Length - 1)], who);
+        }
+
         public CpuController Cpu(int port) => port >= 0 && port < cpus.Count ? cpus[port] : null;
 
         public void DevSetCpu(int port, int level, string behavior)
@@ -1139,6 +1153,7 @@ namespace BrawlCircuit
             players[player].charId = id;
             players[player].random = false;
             players[player].skin = players[player].skin2 = 0;
+            if (players[player].control != "cpu") koPicks[player] = GameUI.CustomKo(id);
             SaveSetup();
             // (two of the same fighter: the next colours nobody else on them has, as on the fighter select)
             int alt = 0;

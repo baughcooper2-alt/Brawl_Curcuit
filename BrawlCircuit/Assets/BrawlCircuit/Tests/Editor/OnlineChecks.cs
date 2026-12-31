@@ -107,7 +107,7 @@ namespace BrawlCircuit.Tests
         {
             var s = new NetSetup { match = 513, delay = 5, seed = 0xdeadbeef, stageId = "arena_v2", layout = "trio", battlefield = true, platforms = true, stocks = 4,
                                    timeBattle = true, timeLimit = 180, surge = true, surgeRate = 1.5, launchRate = 0.8, items = 2 };
-            s.players.Add(new NetSetup.Player { name = "ANN", charId = "darwin", squad = "darwin,echo,briggs", skins = "3,0,1", tapJump = true, team = 1 });
+            s.players.Add(new NetSetup.Player { name = "ANN", charId = "darwin", squad = "darwin,echo,briggs", skins = "3,0,1", kos = "own,fire,ice", tapJump = true, team = 1 });
             s.players.Add(new NetSetup.Player { name = "BO", charId = "kaiser", skins = "2", cStickTilt = true });
             var w = new NetWriter();
             s.Write(w);
@@ -115,14 +115,14 @@ namespace BrawlCircuit.Tests
             var b = NetSetup.Read(ref r);
             var w2 = new NetWriter();
             b.Write(w2);
-            if (!r.ok || Convert.ToBase64String(w.ToArray()) != Convert.ToBase64String(w2.ToArray()) || b.players[0].team != 1 || b.players[1].team != -1 || b.surgeRate != 1.5)
+            if (!r.ok || Convert.ToBase64String(w.ToArray()) != Convert.ToBase64String(w2.ToArray()) || b.players[0].team != 1 || b.players[1].team != -1 || b.surgeRate != 1.5 || b.ToConfig().players[0].ko != "own,fire,ice")
                 return "NetSetup didn't come back the same";
-            var p = new NetPick { fighters = "darwin,echo,briggs", skins = "0,2,1", tapJump = true, ready = true, stage = "arena_v2:trio", rules = "3 STOCKS" };
+            var p = new NetPick { fighters = "darwin,echo,briggs", skins = "0,2,1", kos = "own,fire,ice", tapJump = true, ready = true, stage = "arena_v2:trio", rules = "3 STOCKS" };
             w = new NetWriter();
             p.Write(w);
             r = new NetReader(w.ToArray(), w.Length, 0);
             var q = NetPick.Read(ref r);
-            if (!r.ok || q.fighters != p.fighters || q.skins != p.skins || !q.tapJump || q.cStickTilt || !q.ready || q.stage != p.stage || q.rules != p.rules)
+            if (!r.ok || q.fighters != p.fighters || q.skins != p.skins || q.kos != p.kos || !q.tapJump || q.cStickTilt || !q.ready || q.stage != p.stage || q.rules != p.rules)
                 return "NetPick didn't come back the same";
             if (Net.Name("<b>me</b>").IndexOf('<') >= 0) return "a name should lose its markup";
             // every stick position the game makes (InputFrame.Quantize's hundredths) and every button comes back bit for bit

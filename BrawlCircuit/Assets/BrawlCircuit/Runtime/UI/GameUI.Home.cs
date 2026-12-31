@@ -6,8 +6,8 @@
 //   ONLINE MATCH  Echo (the online page; marked SOON until there is online play)
 //   the player's fighter, live in 3D, over their name in a broadcast lower third: LEFT / RIGHT change them, A opens CUSTOMIZE.
 // The tiles are art (ui/kit/home, drawn by tools/ui/broadcast_art.py at twice their size); the words are live type over them.
-// Focus (stick, keys or mouse alike): the tile lifts, its edge lights, a glint crosses it and its fighters step up; a press
-// squeezes it. Everything answers at once: the tiles' slide in never holds a press back. Reduced motion: no slides or glints.
+// Focus (stick, keys or mouse alike): a gold frame, arrows beside it, a glint across it and its fighters step up; a press
+// squeezes it. Everything answers at once: the tiles' way on never holds a press back. Its plates, frames and arrows: GameUI.Slab.cs.
 // Also the top strip every menu page shares (LNavStrip). See docs/ui-guide.md.
 // =============================================================================
 using System.Collections.Generic;
@@ -17,38 +17,77 @@ namespace BrawlCircuit
 {
     public partial class GameUI
     {
-        const float TileLean = 0.16f, TileArtPad = 14;
+        const float TileLean = 0.16f, HomeLean = 0.28f; // (HOME's and the mode pages' big tiles lean as far as the strip of pages)
         static readonly Color TileInk = Hex("#0B1830");
 
         // How far in a piece of the page is, 0..1: each starts a moment after the one before.
         float HomeIn(int order) => LCalm ? 1 : EaseOutCubic(Mathf.Clamp01((Time.unscaledTime - hubGoT - order * 0.045f) / 0.26f));
 
-        // One tile. `rise`: how far its fighters stand over its top edge.
-        bool HomeTile(string id, string plate, string art, Rect r, float rise, int order, System.Action<Rect, float> words)
+        // The left edge of a leaning plate at height `y`, and the arrows pointing at it.
+        static float LeftAt(Rect r, float lean, float y) => r.x + (r.center.y - y) * lean;
+        void PlateArrows(Rect r, float lean, float f, float h, float y)
         {
-            bool press = HubItem(id, r);
-            float f = LFocusAmt(id), inn = HomeIn(order);
-            var m = GUI.matrix;
-            var c = GUI.color;
-            GUI.matrix = m * Matrix4x4.Translate(new Vector3(-70 * (1 - inn), 0, 0));
-            GUI.color = new Color(c.r, c.g, c.b, c.a * inn);
-            ScaledAbout(r.center, Mathf.Lerp(1, 1.025f, f) * HubSquish(id), () =>
+            if (f <= 0.01f) return;
+            float x = LeftAt(r, lean, y);
+            h = Mathf.Min(h, (x + SideRoom) / 2.15f); // (all three stay in the window, smaller where there's no room beside the plate)
+            Chevrons(new Vector2(x - h * 0.16f, y), h, f);
+        }
+
+        // A picture filling `at`, for a Slab.
+        static Look Pic(Look k, Texture t, Rect at, float a = 1) { k.pic = t; k.picAt = at; k.picUv = new Rect(0, 0, 1, 1); k.picA = t != null ? a : 0; return k; }
+
+        // One big tile, `box` its reach across. `rise`: how far its fighters stand over its top edge. A gold frame with the arrows beside it
+        // while focused, a thin gold line else. `side`: the side of the screen it comes on from. `arrows` 1: from the left, -1: from the right.
+        bool HomeTile(string id, string plate, string art, Rect box, float rise, int order, System.Action<Rect, float> words, int side = -1, int arrows = 1, bool soon = false)
+        {
+            var swipe = SwipeOn(side, order);
+            bool press = HubItem(id, box);
+            float f = LFocusAmt(id);
+            var r = Unlean(box, HomeLean);
+            ScaledAbout(box.center, Mathf.Lerp(1, 1.02f, f) * HubSquish(id), () =>
             {
-                Slant(new Rect(r.x + 10, r.y + 12, r.width - r.height * TileLean, r.height), TileLean, new Color(0, 0.02f, 0.08f, 0.35f)); // its shadow
-                var pr = Grow(r, plate == "play" ? TileArtPad * r.width / 760 : TileArtPad); // (its glow grows with it)
-                HTex(pr, Kit("home/tile-" + plate + "-idle.png"), Color.white);
-                if (f > 0.01f) HTex(pr, Kit("home/tile-" + plate + "-focus.png"), A(Color.white, f));
-                LGlintBar(new Rect(r.x + 30, r.y + 3, r.width - 60, r.height - 6), LGlint(id), TileLean, 0.4f);
+                if (f < 0.99f) Shadow(r, HomeLean, 0.4f * (1 - f));
+                GoldDepth(r, HomeLean, f);
+                Slab(r, HomeLean, Pic(Flat(Hex(plate == "play" ? "#F5A81C" : "#0B2344")), Kit("home/tile-" + plate + "-idle.png"), box));
+                if (f > 0.01f && plate != "play") Slab(r, HomeLean, Pic(Flat(Color.clear), Kit("home/tile-" + plate + "-focus.png"), box, f));
+                GoldFrame(r, HomeLean, f);
                 // the fighters, a step up while it's focused (their feet stay behind the plate's edge)
-                var ar = new Rect(r.x, r.y - rise, r.width, r.height + rise);
-                float k = 1 + 0.035f * f;
-                if (art != null) HTex(new Rect(ar.center.x - ar.width * k / 2, ar.yMax - ar.height * k, ar.width * k, ar.height * k), Kit("home/art-" + art + ".png"), Color.white);
+                var ar = new Rect(box.x, box.y - rise, box.width, box.height + rise);
+                float k = 1 + 0.03f * f;
+                if (art != null) HTex(new Rect(ar.center.x - ar.width * k / 2, ar.yMax - ar.height * k, ar.width * k, ar.height * k), Kit("home/art-" + art + ".png"), soon ? new Color(0.45f, 0.5f, 0.6f, 1) : Color.white);
                 words(r, f);
+                if (soon) Ribbon(Grow(r, -2), HomeLean, "SOON", 190, 66, 40, true);
+                if (LGlint(id) < 1 && !LCalm) { var g = Flat(Color.clear); g.top = g.mid = g.low = new Color(1, 1, 1, 0.02f); g.glint = LGlint(id); Slab(r, HomeLean, g); }
             });
-            GUI.color = c;
-            GUI.matrix = m;
-            if (press) { HubSfx("menu_select"); BcBurst("Effects/Sheets/press_burst.png", r.center, r.height * 1.5f); }
+            float ah = box.height * 0.32f, ay = box.yMax - ah * 0.78f;
+            if (arrows > 0) PlateArrows(Grow(r, 5), HomeLean, f, ah, ay);
+            else if (arrows < 0 && f > 0.01f) Chevrons(new Vector2(LeftAt(r, HomeLean, ay) + r.width + 5 + ah * 0.16f, ay), ah, f, -1);
+            SwipeEnd(swipe);
+            if (press) { HubSfx("menu_select"); BcBurst("Effects/Sheets/press_burst.png", box.center, box.height * 1.5f); }
             return press;
+        }
+
+        // The dark band along a gold tile's foot, clearing toward its right, and its name in gold on it.
+        void GoldBand(Rect r, string s, int size, float h, float reach = 0.62f)
+        {
+            var b = Foot(Grow(r, -4), h, HomeLean);
+            var dark = Hex("#1C1206");
+            float w = b.width * reach;
+            var at = new Rect(b.x + w * 0.45f, b.y, w * 0.55f, h);
+            var full = new Rect(b.x, b.y, w, h);
+            Slab(full, HomeLean, Pic(Flat(A(dark, 0)), Grad(A(dark, 0.84f), A(dark, 0)), at));
+            Slab(new Rect(b.x + h * HomeLean / 2, b.y - 1, w, 2.5f), 0, Pic(Flat(A(MGoldPale, 0)), Grad(A(MGoldPale, 0.95f), A(MGoldPale, 0)), new Rect(b.x + w * 0.3f, b.y - 1, w * 0.7f, 2.5f)));
+            GoldText(new Rect(b.x + 34, b.y + 2, w, h), s, size);
+        }
+
+        // A tile's name on a navy band along its foot: gold under dark letters while focused.
+        void NameBand(Rect r, float f, string s, float h, float lean, int size, bool dim = false, bool gold = false)
+        {
+            var b = Foot(Grow(r, -1.5f), h, lean);
+            Slab(b, lean, new Look { top = A(Hex("#12305A"), 0.96f), mid = A(Hex("#0A2142"), 0.96f), low = A(Hex("#061731"), 0.96f) });
+            if (f > 0.01f || gold) { var k = GoldLook(GoldPulse); k.edgeW = 0; float a = gold ? 1 : f; k.top.a = k.mid.a = k.low.a = a; Slab(b, lean, k); }
+            bool ink = gold || f > 0.5f;
+            FitText(new Rect(b.x + 26, b.y, b.width - 46, b.height), s, size, ink ? TileInk : dim ? HMuted : Color.white, TextAnchor.MiddleLeft, !ink);
         }
 
         void DrawHubMain()
@@ -61,26 +100,11 @@ namespace BrawlCircuit
                 LFidget(2, id);
             }
 
-            if (HomeTile("play", "play", "play", new Rect(76, 272, 760, 276), 48, 0, (r, f) =>
-                {
-                    HText(new Rect(r.x + 54, r.y + 40, 400, 190), "PLAY", 158, TileInk, TextAnchor.MiddleLeft, false);
-                })) HubGo(Screen.HubPlay);
+            if (HomeTile("play", "play", "play", new Rect(132, 262, 820, 318), 54, 0, (r, f) => GoldBand(r, "PLAY", 116, 122))) HubGo(Screen.HubPlay);
             // the name on a band across the tile's foot, the fighters behind it
-            void Band(Rect r, float f, string s)
-            {
-                const float h = 66;
-                var b = new Rect(r.x + h * TileLean / 2 + 3, r.yMax - h - 3, r.width - r.height * TileLean - 6, h);
-                Slant(b, TileLean, Color.Lerp(Hex("#07162C"), LAmber, f));
-                HText(new Rect(b.x + 22, b.y, b.width - 30, b.height), s, 50, f > 0.5f ? TileInk : Color.white, TextAnchor.MiddleLeft, f <= 0.5f);
-            }
-            if (HomeTile("local", "half", "local", new Rect(48, 590, 376, 252), 30, 1, (r, f) => Band(r, f, "LOCAL MATCH"))) OpenPick(false, Screen.HubMain);
-            if (HomeTile("onlineMatch", "half", "online", new Rect(420, 590, 376, 252), 30, 2, (r, f) =>
-                {
-                    Band(r, f, "ONLINE MATCH");
-                    var soon = new Rect(r.x + 38, r.y + 14, 84, 34); // (there's no online play yet: said before the press, not after)
-                    Slant(soon, 0.3f, LAmber);
-                    HText(soon, "SOON", 25, TileInk, TextAnchor.MiddleCenter, false);
-                })) HubGo(Screen.HubOnline);
+            if (HomeTile("local", "half", "local", new Rect(98, 630, 430, 252), 30, 1, (r, f) => NameBand(r, f, "LOCAL MATCH", 70, HomeLean, 52))) OpenPick(false, Screen.HubMain);
+            // (there's no online play yet: said before the press, not after)
+            if (HomeTile("onlineMatch", "half", "online", new Rect(478, 630, 430, 252), 30, 2, (r, f) => NameBand(r, f, "ONLINE MATCH", 70, HomeLean, 52, true), -1, -1, true)) HubGo(Screen.HubOnline);
 
             if (id != null) HomeNamePlate(id);
 
@@ -95,13 +119,29 @@ namespace BrawlCircuit
             }
         }
 
-        // The player's fighter named as a broadcast names them: the stripe in their colour, P1, the name. A new fighter's name
-        // wipes in. LEFT / RIGHT (or a click on either arrow) change them; A opens CUSTOMIZE.
+        // A name's plate: navy between two gold ends, a line along its top and foot.
+        void NamePlate(Rect r, float lean, float f)
+        {
+            Shadow(r, lean, 0.4f);
+            var k = NavyLook(); k.edgeW = 0; k.glow = A(Hex("#FFC22E"), f * (0.6f + 0.4f * GoldPulse)); k.glowW = 34; k.inner = 0.3f * f;
+            Slab(r, lean, k);
+            var line = Color.Lerp(MLine, Color.Lerp(MGold, MGoldPale, GoldPulse), f);
+            float lw = Mathf.Lerp(3, 7, f);
+            Slab(new Rect(r.x + (r.height / 2 - lw / 2) * lean, r.y, r.width, lw), 0, Flat(line));
+            Slab(new Rect(r.x - (r.height / 2 - lw / 2) * lean, r.yMax - lw, r.width, lw), 0, Flat(line));
+            var end = new Look { top = Hex("#C98A2E"), mid = Color.Lerp(Hex("#FFE68A"), Hex("#FFFBE0"), GoldPulse), low = Hex("#D69A34"), edge = MGoldPale, edgeW = 1.5f, glow = A(Hex("#FFC22E"), 0.35f), glowW = 10 };
+            Slab(new Rect(r.x, r.y, 22, r.height), lean, end);
+            Slab(new Rect(r.xMax - 22, r.y, 22, r.height), lean, end);
+        }
+
+        // The player's fighter: < P1 the name >. A new fighter's name wipes in. LEFT / RIGHT (or a click on either arrow) change them; A
+        // opens CUSTOMIZE.
         void HomeNamePlate(string id)
         {
             const string pid = "homeFighter";
             var r = new Rect(960, 846, 640, 104);
             const float lean = 0.3f;
+            var swipe = SwipeOn(1, 2);
             bool press = HubItem(pid, r, true);
             int side = HubSideOf(pid);
             if (press && hubMouse)
@@ -109,28 +149,17 @@ namespace BrawlCircuit
                 float mx = Event.current.mousePosition.x;
                 if (mx < r.x + 110) { side = -1; press = false; } else if (mx > r.xMax - 110) { side = 1; press = false; }
             }
-            float f = LFocusAmt(pid), inn = HomeIn(3);
-            var m = GUI.matrix;
-            var c = GUI.color;
-            GUI.matrix = m * Matrix4x4.Translate(new Vector3(60 * (1 - inn), 0, 0));
-            GUI.color = new Color(c.r, c.g, c.b, c.a * inn);
-            var mark = FighterMarks("bcsn", id, LCyan).stripe;
-            ScaledAbout(r.center, HubSquish(pid), () =>
+            float f = LFocusAmt(pid);
+            ScaledAbout(r.center, Mathf.Lerp(1, 1.02f, f) * HubSquish(pid), () =>
             {
-                if (f > 0.01f) Slant(Grow(r, 5), lean, A(LAmber, f));
-                else Slant(Grow(r, 2), lean, A(LCyan, 0.85f));
-                Slant(r, lean, Color.Lerp(Hex("#081A33"), Hex("#134382"), f));
-                Slant(new Rect(r.x, r.y, 18, r.height), lean, mark);
-                Slant(new Rect(r.x + 26, r.y, 84, r.height), lean, HP1);
-                HText(new Rect(r.x + 26, r.y, 84, r.height), "P1", 54, Color.white);
+                NamePlate(r, lean, f);
+                HText(new Rect(r.x + 98, r.y, 80, r.height), "P1", 48, MGold);
                 float w = LCalm ? 1 : EaseOutCubic(Mathf.Clamp01(LSwapAge(2) / 0.22f));
-                HText(new Rect(r.x + 170 + 40 * (1 - w), r.y, r.width - 260, r.height), FighterName(id).ToUpperInvariant(), 84, A(Color.white, w), TextAnchor.MiddleCenter);
-                var ac = Color.Lerp(A(Color.white, 0.55f), LAmber, f);
-                HTex(new Rect(r.x + 126, r.center.y - 22, 44, 44), KitIcon("arrow-left", true), ac, ScaleMode.ScaleToFit);
-                HTex(new Rect(r.xMax - 66, r.center.y - 22, 44, 44), KitIcon("arrow-right", true), ac, ScaleMode.ScaleToFit);
+                FitText(new Rect(r.x + 176 + 40 * (1 - w), r.y, r.width - 270, r.height), FighterName(id).ToUpperInvariant(), 84, A(Color.white, w), TextAnchor.MiddleCenter);
+                Arrow(new Vector2(r.x + 66, r.center.y), 44, -1, f);
+                Arrow(new Vector2(r.xMax - 66, r.center.y), 44, 1, f);
             });
-            GUI.color = c;
-            GUI.matrix = m;
+            SwipeEnd(swipe);
 
             if (side != 0)
             {
@@ -156,8 +185,7 @@ namespace BrawlCircuit
                 DrawKey(new Rect(bar.x - 58, bar.center.y - 23, 46, 46), RoleKey("lb"));
                 DrawKey(new Rect(bar.xMax + 12, bar.center.y - 23, 46, 46), RoleKey("rb"));
             }
-            Slant(Grow(bar, 2), lean, A(LCyan, 0.85f));
-            Slant(bar, lean, Hex("#081A33"));
+            NavyPlate(bar, lean);
             // (each tab as wide as its word asks, the room left over shared out)
             var tabs = new Rect[NavTabs.Length];
             float words = 0, tabX = bar.x;
@@ -178,7 +206,7 @@ namespace BrawlCircuit
             }
             if (cur >= 0) navGoldAt = 1;
             var gold = new Rect(navGoldX, bar.y, navGoldW, bar.height);
-            if (cur >= 0) Slant(gold, lean, LAmber);
+            if (cur >= 0) { Slab(gold, lean, GoldLook(GoldPulse, 0.7f)); TabLights(gold, lean); }
             for (int i = 0; i < NavTabs.Length; i++)
             {
                 var r = tabs[i];
@@ -189,16 +217,17 @@ namespace BrawlCircuit
                 int tab = i;
                 if (f > 0.01f)
                 {
-                    if (!active) Slant(r, lean, A(Hex("#1C5CAE"), f));
-                    Slant(new Rect(r.x - 9, r.yMax - 5, r.width, 5), lean, A(active ? Color.white : LAmber, f)); // (focus: a bar under it, not colour alone)
+                    // (focus: a line round it, not colour alone)
+                    if (!active) Slab(r, lean, new Look { top = A(Hex("#2A6CC0"), f), mid = A(Hex("#17488C"), f), low = A(Hex("#103769"), f) });
+                    Slab(Grow(r, active ? 2 : 0), lean, new Look { edge = A(active ? Color.white : Color.Lerp(MGold, MGoldPale, GoldPulse), f), edgeW = 3, glow = A(Hex("#FFC22E"), 0.6f * f), glowW = 18 });
                 }
-                else if (i > 0 && i != cur && (cur < 0 || i != cur + 1)) Slant(new Rect(r.x - 1, r.y + 20, 3, r.height - 40), lean, A(LCyan, 0.45f));
+                else if (i > 0 && i != cur && (cur < 0 || i != cur + 1)) Slab(new Rect(r.x - 1, r.y + 20, 2.5f, r.height - 40), lean, Flat(A(MLine, 0.6f)));
                 ScaledAbout(r.center, Mathf.Lerp(1, 1.05f, f) * sq, () =>
                 {
                     var tc = active ? TileInk : Color.white;
                     const int size = 30;
                     float iz = 30, tw = TextWidth(NavTabs[tab], size), x = r.center.x - (iz + 8 + tw) / 2;
-                    HTex(new Rect(x, r.center.y - iz / 2, iz, iz), Bc("Icons/" + NavArt[tab] + ".png"), tc, ScaleMode.ScaleToFit);
+                    HTex(new Rect(x, r.center.y - iz / 2, iz, iz), Bc("Icons/" + NavArt[tab] + ".png"), active ? tc : Color.Lerp(Hex("#8FB0CC"), Color.white, f), ScaleMode.ScaleToFit);
                     HText(new Rect(x + iz + 8, r.y, tw + 4, r.height), NavTabs[tab], size, tc, TextAnchor.MiddleLeft, !active);
                 });
                 if (press && !active) { HubSfx("tab", 0.75f); BcBurst("Effects/Sheets/press_burst.png", r.center, r.height * 1.8f); NavGo(i); }

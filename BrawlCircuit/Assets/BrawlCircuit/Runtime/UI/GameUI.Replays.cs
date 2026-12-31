@@ -51,8 +51,10 @@ namespace BrawlCircuit
             if (repFiles.Count == 0)
             {
                 var none = new Rect(PageX + 10, 470, PageW - 20, 120);
-                Slant(none, CardLean, A(Hex("#0D2547"), 0.95f));
+                var swipe = SwipeOn(1, 1, true);
+                NavyPlate(none, CardLean, 0.95f);
                 HText(none, "NO REPLAYS YET", 54, HSilver);
+                SwipeEnd(swipe);
                 return;
             }
             int pages = (repFiles.Count + RepRows - 1) / RepRows;
@@ -65,20 +67,20 @@ namespace BrawlCircuit
                 var r = f.r;
                 string id = "rep" + i;
                 var row = new Rect(PageX + 14, 270 + i * 99, PageW - 28, 89);
+                var swipe = SwipeOn(1, SwipeTurn(row), true);
                 bool press = HubItem(id, row, pages > 1);
                 float k = LFocusAmt(id);
                 float dim = f.plays ? 1 : 0.45f;
                 ScaledAbout(row.center, Mathf.Lerp(1, 1.012f, k) * HubSquish(id), () =>
                 {
-                    Slant(Grow(row, Mathf.Lerp(1.5f, 4, k)), CardLean, Color.Lerp(A(LCyan, 0.55f), Color.white, k));
-                    Slant(row, CardLean, Color.Lerp(Hex(at % 2 == 0 ? "#0D2547" : "#081A33"), Hex("#134382"), k));
+                    CustPlate(row, k, CardLean);
                     // who fought, the winner on a gold plate
                     float x = row.x + 26, w = r.Players > 2 ? 78 : 96;
                     for (int p = 0; p < r.Players; p++)
                     {
                         var pr = new Rect(x + p * (w + 6), row.y + 6, w, row.height - 12);
                         bool won = r.winner == p || r.winnerTeam >= 0 && r.cfg.players[p].team == r.winnerTeam;
-                        Slant(pr, CardLean, won ? LAmber : Hex("#1B3358"));
+                        Slab(pr, CardLean, won ? GoldLook() : BlockLook);
                         HTex(new Rect(pr.center.x - 36, pr.y + 2, 72, 72), HubPortrait(r.cfg.players[p].charId), new Color(dim, dim, dim, 1), ScaleMode.ScaleToFit);
                     }
                     float tx = row.x + 370;
@@ -87,8 +89,9 @@ namespace BrawlCircuit
                     HText(new Rect(tx + 326, row.y, 200, row.height), day.ToString("d MMM  HH:mm", System.Globalization.CultureInfo.InvariantCulture).ToUpperInvariant(), 32, A(HSilver, dim), TextAnchor.MiddleLeft);
                     if (!f.plays) HText(new Rect(row.xMax - 170, row.y, 140, row.height), "OLD", 36, HMuted, TextAnchor.MiddleRight);
                     else HText(new Rect(row.xMax - 130, row.y, 100, row.height), Length(r.Length), 42, Color.white, TextAnchor.MiddleRight);
-                    if (r.saved) { var c = new Rect(row.x + 366 + 326 + 172, row.center.y - 18, 70, 36); Slant(c, CardLean, HReady); HText(c, "KEPT", 26, Color.white); }
+                    if (r.saved) { var c = new Rect(row.x + 366 + 326 + 172, row.center.y - 18, 70, 36); Slab(c, CardLean, GoldLook()); HText(c, "KEPT", 26, TileInk, TextAnchor.MiddleCenter, false); }
                 });
+                SwipeEnd(swipe);
                 int side = HubSideOf(id);
                 if (side != 0) { repPage = (repPage + side + pages) % pages; HubSfx("slide", 0.6f); }
                 if (press) { repOpen = f; repSure = 0; hubMem[screen] = id; hubFocus = null; hubSpots.Clear(); HubSfx("menu_select"); return; }
@@ -107,8 +110,7 @@ namespace BrawlCircuit
             var f = repOpen;
             var r = new Rect(430, 280, 1060, 520);
             Slant(new Rect(r.x + 14, r.y + 16, r.width, r.height), CardLean, new Color(0, 0.02f, 0.08f, 0.5f));
-            Slant(Grow(r, 4), CardLean, LCyan);
-            Slant(r, CardLean, Hex("#081A33"));
+            NavyPlate(r, CardLean);
             int n = f.r.Players;
             for (int p = 0; p < n; p++)
             {
@@ -255,16 +257,14 @@ namespace BrawlCircuit
             var r = game.watching;
             float n = Mathf.Max(1, r.ticks.Count);
             var plate = new Rect(330, 116, 1260, 128);
-            Slant(Grow(plate, 2), CardLean, A(LCyan, 0.8f));
-            Slant(plate, CardLean, A(Hex("#081A33"), 0.94f));
+            NavyPlate(plate, CardLean, 0.94f);
             var state = new Rect(plate.x, plate.y, 190, plate.height);
-            Slant(state, CardLean, LAmber);
+            Slab(state, CardLean, GoldLook());
             FitText(Inset(state, 0.08f, 0.1f), game.replayHold ? "PAUSED" : RepSpeedNames[Mathf.Max(0, Array.IndexOf(RepSpeeds, game.replaySpeed))], 62, TileInk, TextAnchor.MiddleCenter, false);
             var bar = new Rect(plate.x + 330, plate.y + 24, 750, 22);
             HText(new Rect(plate.x + 206, bar.y - 16, 110, 54), Length(game.replayAt), 40, Color.white, TextAnchor.MiddleRight);
             HText(new Rect(bar.xMax + 18, bar.y - 16, 110, 54), Length(r.ticks.Count), 40, HSilver, TextAnchor.MiddleLeft);
-            Slant(Grow(bar, 2), CardLean, A(LCyan, 0.8f));
-            Slant(bar, CardLean, Hex("#0D2547"));
+            NavyPlate(bar, CardLean);
             Slant(new Rect(bar.x, bar.y, bar.width * game.replayAt / n, bar.height), CardLean, LAmber);
             foreach (var (t, p) in r.kos) Slant(new Rect(bar.x + bar.width * t / n - 3, bar.y - 6, 6, bar.height + 12), CardLean, HCoral);
             var pad = UsePadGlyphs ? HintPad() : null;

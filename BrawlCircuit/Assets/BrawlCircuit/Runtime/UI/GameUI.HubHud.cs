@@ -140,7 +140,12 @@ namespace BrawlCircuit
             foreach (var st in new[] { title, h2, label, pct, banner, chip, bigName }) st.CalcSize(all);
         }
         void V5Art(float x, float y, float w, float h, string piece) => HTex(new Rect(x - ArtPad, y - ArtPad, w + 2 * ArtPad, h + 2 * ArtPad), V5(piece), Color.white);
-        static void Slant(Rect r, float lean, Color c) => Skewed(r, lean, () => HTex(r, Tex(Color.white), c));
+        static bool smoothSlants; // (true while a menu page draws: its edges by the shader, GameUI.Slab.cs)
+        static void Slant(Rect r, float lean, Color c)
+        {
+            if (smoothSlants) Slab(r, lean, Flat(c));
+            else Skewed(r, lean, () => HTex(r, Tex(Color.white), c));
+        }
 
         // --- the whole broadcast layer ---------------------------------------------------------------------------------
         const float HudPanelFoot = 26; // (the panels' gap from the bottom of the screen)

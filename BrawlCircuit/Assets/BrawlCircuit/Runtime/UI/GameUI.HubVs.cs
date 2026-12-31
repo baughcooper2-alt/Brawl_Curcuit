@@ -42,29 +42,19 @@ namespace BrawlCircuit
 
         void DrawFightBanner()
         {
-            bool ready = pick != null && pick.AllReady;
-            if (ready && !pickWasReady) pickReadyAt = Time.unscaledTime;
-            pickWasReady = ready;
-            if (!ready || vsAt >= 0) return;
-            var pack = Bc("Fighter_Select/ready_to_brawl.png");
-            if (pack != null)
-            {
-                // the asset pack's READY TO BRAWL plate, swiping in from the left with a light streak behind it
-                float kk = game.reducedMotion ? 1 : EaseOutCubic(Mathf.Clamp01((Time.unscaledTime - pickReadyAt) / 0.25f));
-                // over the stage card, where the roster stood (solo: the left column; versus: the middle)
-                var pr = PickSolo ? new Rect(60 - 1920 * (1 - kk), 190, 800, 140) : new Rect(560 - 1920 * (1 - kk), 215, 800, 140);
-                if (!game.reducedMotion) HTex(new Rect(pr.x - 300, pr.center.y - 40, pr.width + 600, 80), Bc("Effects/light_streak.png"), new Color(1, 1, 1, 0.6f * kk));
-                float pp = game.reducedMotion ? 1 : 1 + 0.02f * Mathf.Sin(Time.unscaledTime * 5);
-                ScaledAbout(pr.center, pp, () => HTex(pr, pack, Color.white, ScaleMode.ScaleToFit));
-                return;
-            }
-            var art = Kit("components/fight-banner.png");
-            if (art == null) return;
-            float k = EaseOutCubic(Mathf.Clamp01((Time.unscaledTime - pickReadyAt) / 0.25f));
-            var r = PickSolo ? new Rect(40 - 1920 * (1 - k), 190, 840, 140) : new Rect(460 - 1920 * (1 - k), 215, 1000, 140);
-            HTex(r, art, Color.white, ScaleMode.StretchToFill);
-            float pulse = game.reducedMotion ? 1 : 0.85f + 0.15f * Mathf.Sin(Time.unscaledTime * 5);
-            HText(new Rect(r.x, r.y, r.width, r.height - 10), "READY TO BRAWL!", 84, new Color(1, 0.85f, 0.3f, pulse), TextAnchor.MiddleCenter);
+            if (!pick.AllReady || vsAt >= 0) return;
+            // across the top of where the roster stood: the gold plate swiping in from the left with a light streak behind it
+            var r = new Rect(600, 164, 720, 112);
+            var swipe = SwipeSince(-1, Time.unscaledTime - pickReadyAt, r.xMax);
+            if (!LCalm) HTex(new Rect(r.x - 300, r.center.y - 34, r.width + 600, 68), Bc("Effects/light_streak.png"), new Color(1, 1, 1, 0.6f));
+            Shadow(r, CardLean, 0.6f);
+            GoldDepth(r, CardLean, 1);
+            float t = Time.unscaledTime - pickReadyAt - SwipeTime;
+            var k = GoldLook(GoldPulse, 0.8f); k.edge = MGoldPale; k.edgeW = 3; k.glint = LCalm ? 0 : t / 0.6f;
+            Slab(r, CardLean, k);
+            Slab(Grow(r, -9), CardLean, LineLook(A(MGoldDark, 0.55f), 2));
+            FitText(new Rect(r.x + 50, r.y, r.width - 100, r.height), "READY TO BRAWL!", 96, TileInk, TextAnchor.MiddleCenter, false);
+            SwipeEnd(swipe);
         }
 
         const float VsLean = 0.16f, VsHit = 0.42f; // how the panels lean, and when VS lands

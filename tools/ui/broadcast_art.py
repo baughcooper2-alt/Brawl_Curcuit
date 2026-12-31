@@ -470,34 +470,31 @@ def dot(P, O, L, A): O(32, 32, 29)
 
 # ---------------------------------------------------------------- the home screen's tiles: a plate (idle, focused) and the fighters standing in it
 
-TILES = {'play': (760, 276), 'half': (376, 252)}
-TLEAN, TPAD = .16, 14
+TILES = {'play': (820, 318), 'half': (430, 252)}
+TLEAN = .28
 
 
 def tile(name):
+    """What is inside a tile, square: the game leans it, cuts it and frames it (GameUI.Slab.cs)."""
     w, h = TILES[name]
     for state in ('idle', 'focus'):
-        im = canvas(w, h, TPAD)
-        shape = para(0, 0, w, h, TLEAN)
-        m = mask(im.size, shape, TPAD)
+        im = canvas(w, h)
         gold = name == 'play'
         top, low = ((255, 214, 74), (240, 150, 18)) if gold else ((24, 78, 150), (9, 34, 78)) if state == 'focus' else ((14, 42, 78), (5, 17, 37))
-        paste(im, gradient(im.size, top, low, 1 if gold else .96), m)
+        im.alpha_composite(gradient(im.size, top, low, 1))
         # two broad slashes, the circuit's own mark, and the lighter slab the match bars carry
         sl = Image.new('RGBA', im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(sl)
         c = (255, 240, 170, 105) if gold else (40, 130, 210, 62)
         for x0, wd in ((.50, .07), (.60, .16)):
-            d.polygon(up([(w * x0 + 90, 0), (w * (x0 + wd) + 90, 0), (w * (x0 + wd) - 50, h), (w * x0 - 50, h)], TPAD), fill=c)
-        paste(im, sl, m)
+            d.polygon(up([(w * x0 + 90, 0), (w * (x0 + wd) + 90, 0), (w * (x0 + wd) - 50, h), (w * x0 - 50, h)]), fill=c)
+        im.alpha_composite(sl)
         if gold:                                          # printed dots fading off to the left, as on a fight poster
             dots = Image.new('RGBA', im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(dots)
-            for iy in range(0, 27):
-                for ix in range(0, 34):
-                    x, y = 14 + ix * 11 + (iy % 2) * 5.5, 8 + iy * 10; r = 3.6 * (1 - ix / 34) * (iy / 27)
-                    if r > .5: d.ellipse([(x + TPAD - r) * Q, (y + TPAD - r) * Q, (x + TPAD + r) * Q, (y + TPAD + r) * Q], fill=(196, 96, 0, 120))
-            paste(im, dots, m)
-        if state == 'focus': stroke(im, shape, (255, 255, 255) if gold else (255, 202, 48), 5, pad=TPAD, glow=5)
-        else: stroke(im, shape, (255, 232, 140) if gold else (40, 178, 216), 2, pad=TPAD)
+            for iy in range(0, 31):
+                for ix in range(0, 38):
+                    x, y = 14 + ix * 11 + (iy % 2) * 5.5, 8 + iy * 10; r = 3.6 * (1 - ix / 38) * (iy / 31)
+                    if r > .5: d.ellipse([(x - r) * Q, (y - r) * Q, (x + r) * Q, (y + r) * Q], fill=(196, 96, 0, 120))
+            im.alpha_composite(dots)
         save(im, f'tile-{name}-{state}', HOME)
 
 
@@ -564,6 +561,19 @@ def hexagons():
     save(im, 'hex-frame', PICK)
     im = blank(); stroke(im, hexagon(FRAME / 2), (255, 255, 255), FRAME, pad=HPAD, glow=5); save(im, 'hex-ring', PICK)
     im = blank(); paste(im, gradient(im.size, (12, 30, 56), (6, 17, 34), .8), m); save(im, 'hex-empty', PICK)
+    # the one in use, on CUSTOMIZE: bevelled gold round the face and a gold foot for the words; and the two strokes standing off its right side
+    im = blank(); gold = gradient(im.size, (255, 226, 122), (236, 158, 34), 1)
+    paste(im, gold, ImageChops.subtract(m, mask(im.size, hexagon(12), HPAD)))
+    foot = Image.new('L', im.size, 0); ImageDraw.Draw(foot).rectangle([0, (HPAD + h - 40) * Q, im.width, im.height], fill=255)
+    paste(im, gradient(im.size, (255, 214, 84), (244, 176, 44), 1), ImageChops.multiply(m, foot))
+    stroke(im, hexagon(1.2), (255, 243, 190), 2, pad=HPAD); stroke(im, hexagon(.2), (122, 74, 14), 1.4, pad=HPAD); stroke(im, hexagon(12), (122, 74, 14), 1.6, pad=HPAD)
+    d = ImageDraw.Draw(im); d.rectangle([0, (HPAD + h - 40) * Q, im.width, im.height], fill=(0, 0, 0, 0)); paste(im, gradient(im.size, (255, 214, 84), (244, 176, 44), 1), ImageChops.multiply(m, foot))
+    stroke(im, hexagon(1.2), (255, 243, 190), 2, pad=HPAD); save(im, 'hex-use', PICK)
+    im = blank(); o = hexagon(-9)
+    lerp = lambda a, b, t: (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+    for a, b, t0, t1 in ((o[1], o[2], .16, 1), (o[2], o[3], 0, .84)):
+        stroke(im, [lerp(a, b, t0), lerp(a, b, t1)], (255, 208, 74), 3.6, closed=False, pad=HPAD, glow=3)
+    save(im, 'hex-mark', PICK)
     for who, (cx, cy, span) in HEX_CAST.items():
         src = Image.open(os.path.join(KIT, 'portraits', who + '.png')).convert('RGBA')
         k = span * src.width / w                           # the portrait's pixels to one of the hexagon's units
@@ -604,9 +614,9 @@ if __name__ == '__main__':
     if ONLY == 'flood': floods()
     if ONLY in ('', 'home'):
         for t in TILES: tile(t)
-        tile_art('play', TILES['play'], (('kaiser', 468, 268, 40), ('grudge', 612, 344, 34)), 48)
-        tile_art('local', TILES['half'], (('koko', 270, 210, -40), ('darwin', 142, 222, -44)), 30)
-        tile_art('online', TILES['half'], (('echo', 214, 226, -52),), 30)
+        tile_art('play', TILES['play'], (('kaiser', 494, 306, 44), ('grudge', 652, 392, 38)), 54)
+        tile_art('local', TILES['half'], (('koko', 300, 212, -46), ('darwin', 166, 224, -50)), 30)
+        tile_art('online', TILES['half'], (('echo', 232, 228, -56),), 30)
     if ONLY in ('', 'pick'): hexagons()
     if ONLY in ('', 'vs'): versus()
     for o in (OUT, HOME, PICK, VS): print(o, len([f for f in os.listdir(o) if f.endswith('.png')]), 'pictures,', sum(os.path.getsize(os.path.join(o, f)) for f in os.listdir(o)) // 1024, 'KB')

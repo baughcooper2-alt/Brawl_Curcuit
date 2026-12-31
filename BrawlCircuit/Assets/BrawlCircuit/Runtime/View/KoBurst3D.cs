@@ -3,6 +3,7 @@
 // ko-concepts.png: lightning (Circuit Breaker), a torn hole with tentacles and shards (Reality Fracture), flame petals
 // (Firebloom), ice spikes that shatter (Glacial Crash), curling waves (Tidal Surge) and breaking blocks (System Failure).
 // A seventh, Barrier, is the arena's edge breaking (EffectsView.Barrier.cs): hexagon plates blown off a wall across +x.
+// The rest are the fighters' own (KoBurst3D.Fighters.cs). Who plays which, their names and what opens them: KoStyles.cs.
 // Plain arithmetic only (no engine calls), so tools/fx/ko_preview can run it outside Unity; EffectsView.Ko3D.cs draws it.
 using System;
 using System.Collections.Generic;
@@ -10,10 +11,13 @@ using UnityEngine;
 
 namespace BrawlCircuit.View
 {
-    public sealed class KoBurst3D
+    public sealed partial class KoBurst3D
     {
-        public enum Style { Circuit, Reality, Fire, Ice, Water, System, Barrier } // (Names: the six that are KOs)
-        public static readonly string[] Names = { "circuit-breaker", "reality-fracture", "firebloom", "glacial-crash", "tidal-surge", "system-failure" };
+        public enum Style
+        {
+            Circuit, Reality, Fire, Ice, Water, System, Barrier,
+            Darwin, Koko, Kaiser, Grudge, Echo, Kroakus, Briggs, Finn, Scourge, Tuga, Maverick, Jackpot, Kurenai, Morana,
+        }
         public const float Life = 84;          // frames, start to nothing left
         const float Out = 13, End = 54;        // out in the first, breaking up from the second
 
@@ -35,7 +39,7 @@ namespace BrawlCircuit.View
             public int kind;
             public Vector3[] nodes;            // a bolt's kinks / a block bar's corners
         }
-        class Bit { public Vector3 at, vel, axis; public float size, delay, spin, life, stretch; public Color c; public int shape; }
+        class Bit { public Vector3 at, vel, axis; public float size, delay, spin, life, stretch, fall; public Color c; public int shape; }
 
         float R(float a, float b) => a + (float)rng.NextDouble() * (b - a);
         static float Clamp01(float x) => x < 0 ? 0 : x > 1 ? 1 : x;
@@ -77,7 +81,8 @@ namespace BrawlCircuit.View
                 case Style.Ice: MakeIce(lite); break;
                 case Style.Water: MakeWater(lite); break;
                 case Style.Barrier: MakeBarrier(lite); break;
-                default: MakeSystem(lite); break;
+                case Style.System: MakeSystem(lite); break;
+                default: MakeFighter(lite); break;
             }
         }
 
@@ -94,6 +99,7 @@ namespace BrawlCircuit.View
                     case Style.Water: Wave(s, age); break;
                     default: Bar(s, age); break;
                 }
+            foreach (var p in parts) p(age);
             foreach (var b in bits) DrawBit(b, age);
         }
 
@@ -334,7 +340,7 @@ namespace BrawlCircuit.View
                 bits.Add(new Bit
                 {
                     at = at, vel = V(push, at.y * R(0.5f, 1.4f) + R(-0.1f, 0.25f), at.z * R(0.9f, 2.0f)), axis = ax.normalized, size = R(0.032f, 0.07f),
-                    delay = r * 9, spin = R(0.07f, 0.2f) * (rng.Next(2) * 2 - 1), life = R(38, 62), stretch = 1, c = i % 4 == 0 ? pale : i % 4 == 3 ? deep : c, shape = 4,
+                    delay = r * 9, spin = R(0.07f, 0.2f) * (rng.Next(2) * 2 - 1), life = R(38, 62), stretch = 1, fall = 0.45f, c = i % 4 == 0 ? pale : i % 4 == 3 ? deep : c, shape = 4,
                 });
             }
             for (int i = 0; i < (lite ? 8 : 22); i++)
@@ -374,7 +380,8 @@ namespace BrawlCircuit.View
         void AddBit(Vector3 dir, float dist, float size, Color c, int shape, float life, float stretch)
         {
             var ax = V(R(-1, 1), R(-1, 1), R(-1, 1)); if (ax.sqrMagnitude < 0.01f) ax = V(0, 1, 0);
-            bits.Add(new Bit { at = dir * 0.06f, vel = dir * dist, axis = ax.normalized, size = size, c = c, shape = shape, life = life, stretch = stretch, delay = R(0, 5), spin = R(-0.16f, 0.16f) });
+            float fall = shape == 0 ? 0.05f : style == Style.Fire ? -0.35f : style == Style.Water || style == Style.Finn ? 0.8f : style == Style.Reality ? 0 : style == Style.System ? 0.1f : 0.45f;
+            bits.Add(new Bit { at = dir * 0.06f, vel = dir * dist, axis = ax.normalized, size = size, c = c, shape = shape, life = life, stretch = stretch, fall = fall, delay = R(0, 5), spin = R(-0.16f, 0.16f) });
         }
 
         void DrawBit(Bit b, float age)
@@ -382,8 +389,7 @@ namespace BrawlCircuit.View
             float t = (age - b.delay) / b.life;
             if (t <= 0 || t >= 1) return;
             float o = 1 - (1 - t) * (1 - t) * (1 - t);
-            float fall = b.shape == 0 ? 0.05f : style == Style.Fire ? -0.35f : style == Style.Water ? 0.8f : style == Style.Reality ? 0 : style == Style.System ? 0.1f : 0.45f;
-            var p = b.at + b.vel * o + down * (fall * t * t);
+            var p = b.at + b.vel * o + down * (b.fall * t * t);
             float r = b.size * Smooth(0, 0.08f, t) * (1 - Smooth(0.6f, 1, t));
             if (style == Style.Reality) p = p * (1 - Smooth(0.72f, 1, t));   // drawn back into the hole
             if (r < 0.002f) return;
@@ -421,18 +427,23 @@ namespace BrawlCircuit.View
         readonly float[] cos = new float[33], sin = new float[33];
         int cosN;
 
+        // Room for m rings of n sides, and the table of the way round one.
+        void Room(int m, int n)
+        {
+            int n1 = n + 1;
+            if (ring.Length < m * n1) { ring = new Vector3[m * n1]; dirs = new Vector3[m * n1]; shade = new Color[m * n]; }
+            if (shade.Length < m * n) shade = new Color[m * n];
+            if (cosN == n) return;
+            cosN = n;
+            for (int k = 0; k <= n; k++) { cos[k] = Cos((float)(k * Math.PI * 2 / n)); sin[k] = Sin((float)(k * Math.PI * 2 / n)); }
+        }
+
         // A tube along pts. Side k of n faces the angle (k + 0.5) / n round it; 3/4 of the way round is toward the camera.
         // flat: hard edges. caps: closed ends.
         void Tube(List<Vector3> pts, List<float> rad, int n, float squash, bool flat, Func<float, int, Color> colour, bool caps = false)
         {
             int m = pts.Count, n1 = n + 1;
-            if (ring.Length < m * n1) { ring = new Vector3[m * n1]; dirs = new Vector3[m * n1]; shade = new Color[m * n]; }
-            if (shade.Length < m * n) shade = new Color[m * n];
-            if (cosN != n)
-            {
-                cosN = n;
-                for (int k = 0; k <= n; k++) { cos[k] = Cos((float)(k * Math.PI * 2 / n)); sin[k] = Sin((float)(k * Math.PI * 2 / n)); }
-            }
+            Room(m, n);
             for (int i = 0; i < m; i++)
             {
                 var d = (pts[Math.Min(m - 1, i + 1)] - pts[Math.Max(0, i - 1)]);
@@ -532,14 +543,30 @@ namespace BrawlCircuit.View
             }
         }
 
-        void Ball(Vector3 p, Vector3 r, Color c, int n, int m)
+        // The ways out of a ball n round and m from pole to pole (its poles along x), worked out once a size.
+        static readonly Dictionary<int, Vector3[]> globes = new Dictionary<int, Vector3[]>();
+        static Vector3[] Globe(int n, int m)
         {
-            int first = verts.Count;
+            if (globes.TryGetValue(n * 100 + m, out var g)) return g;
+            g = new Vector3[(m + 1) * (n + 1)];
             for (int i = 0; i <= m; i++)
                 for (int k = 0; k <= n; k++)
                 {
                     float a = (float)(i * Math.PI / m), b = (float)(k * Math.PI * 2 / n);
-                    var d = V(Sin(a) * Cos(b), Cos(a), Sin(a) * Sin(b));
+                    g[i * (n + 1) + k] = V(Cos(a), Sin(a) * Cos(b), Sin(a) * Sin(b));
+                }
+            return globes[n * 100 + m] = g;
+        }
+
+        void Ball(Vector3 p, Vector3 r, Color c, int n, int m)
+        {
+            int first = verts.Count;
+            var globe = Globe(n, m);
+            for (int i = 0; i <= m; i++)
+                for (int k = 0; k <= n; k++)
+                {
+                    var g = globe[i * (n + 1) + k];
+                    var d = V(g.y, g.x, g.z);              // (its poles up and down)
                     verts.Add(p + V(d.x * r.x, d.y * r.y, d.z * r.z)); normals.Add(d); hull.Add(d); colors.Add(c);
                 }
             for (int i = 0; i < m; i++)

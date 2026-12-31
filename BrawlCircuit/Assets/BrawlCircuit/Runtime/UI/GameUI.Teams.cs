@@ -46,9 +46,7 @@ namespace BrawlCircuit
         void DrawTeamsChip(Rect r)
         {
             var e = Event.current;
-            bool over = hubMouse && r.Contains(e.mousePosition);
-            Slant(Grow(r, 2), CardLean, over ? LAmber : A(LCyan, 0.85f));
-            Slant(r, CardLean, Hex(over ? "#134382" : "#081A33"));
+            CustPlate(r, PickOver("teams", hubMouse && !pickRules && r.Contains(e.mousePosition)), CardLean);
             var pad = hands[0]?.pad as Gamepad;
             var key = new Rect(r.x + 30, r.center.y - 20, 40, 40);
             DrawKey(key, pad != null ? PadKey(pad, "buttonWest") : new KeyArt { text = "T" });

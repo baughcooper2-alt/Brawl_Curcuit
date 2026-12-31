@@ -15,6 +15,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../
 from synth import R, T, band, crack, curve, env, formants, mix, noise, rng, room, save, thump, tone, voice
 
 THROAT = [(430, 150, 1.0), (980, 220, 0.8), (2300, 420, 0.30)]                               # wide and deep
+hum = lambda s, a, b: np.sin(2 * np.pi * np.cumsum(curve(s, [(0, a), (1, b)])) / R) * env(s, [(0, 0), (0.6, 1), (1, 0)])
 ring = lambda s, f, d=4: sum(tone(s, f * k, d * (1 + 0.5 * i)) * a for i, (k, a) in enumerate(((1, 1), (2.76, 0.6), (5.40, 0.35), (8.93, 0.18))))   # struck steel
 air = lambda s, lo, hi, pts: band(noise(s), lo, hi) * env(s, pts) * 2.2
 
@@ -95,3 +96,11 @@ if __name__ == '__main__':
             save('announcer/' + f, room(x + 0.35 * band(x, 80, 260), 0.5, 0.2), 0.9)
     except (OSError, subprocess.CalledProcessError, IndexError) as e:
         print('no speech on this machine: announcer not made', e)
+
+if __name__ == '__main__' or __name__ == 'jade':                             # the end of Thousand Cuts: hand signs, a giant kunai of jade, its fall, the strike, the burst
+    for i, f in enumerate((620, 700, 780)):
+        save('kroakus/sign_%d' % (i + 1), room(mix((0, 0.9 * thump(0.09, 190, 90)), (0, 0.5 * air(0.05, 900, 5000, [(0, 1), (1, 0)])), (0.015, 0.35 * ring(0.42, f, 6))), 0.3, 0.2), 0.6)
+    save('kroakus/jade_rise', room(mix((0, air(0.95, 300, 3800, [(0, 0), (0.75, 1), (1, 0.1)])), (0, 0.6 * hum(0.95, 98, 196)), *[(0.12 * i, 0.22 * ring(0.7, 520 * 1.26 ** i, 3)) for i in range(5)]), 0.5, 0.25), 0.7)
+    save('kroakus/jade_fall', mix((0, air(0.34, 500, 7000, [(0, 0.1), (0.8, 1), (1, 0)])), (0, 0.3 * hum(0.30, 900, 220))), 0.75)
+    save('kroakus/jade_strike', room(mix((0, thump(0.55, 130, 38)), (0, 0.35 * crack(0.20, 300, 5000)), (0, 0.55 * ring(1.0, 410, 3)), (0.02, 0.5 * air(0.4, 120, 1800, [(0, 1), (1, 0)]))), 0.5, 0.25), 0.9)
+    save('kroakus/jade_burst', room(mix((0, thump(0.75, 105, 30)), (0, 0.4 * crack(0.30, 500, 8000)), (0, 0.8 * air(0.8, 200, 6000, [(0, 1), (0.2, 0.5), (1, 0)])), *[(0.03 + 0.045 * i, 0.26 * ring(0.5, 1500 + 377 * (i * 5 % 7), 6)) for i in range(9)]), 0.6, 0.28), 0.95)

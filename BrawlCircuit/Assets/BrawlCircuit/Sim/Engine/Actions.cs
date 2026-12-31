@@ -340,7 +340,8 @@ namespace BrawlCircuit.Sim
             // the Knight's Focus: special with the shield held, on the ground (not up: that's still his up special out of shield)
             if (def.focus != null && f.grounded && f.Held(Btn.Shield) && y < Mech.STICK_TILT && def.Move(def.focus) != null) id = def.focus;
             id = Gear(f, id);
-            id = SimWorld.GauntletMove(f, def, id); // Darwin: the right gauntlet's build, then the left's, then nothing
+            id = SimWorld.GauntletMove(f, def, id); // Darwin: the right gauntlet's build, the left's, his boots', then the boots themselves
+            id = SimWorld.WardMove(f, def, id); // ...his banana shield, or a shrug while he hasn't got one
             id = SimWorld.OverchargeMove(w, f, def, id); // Koko: mid-combo, the shockwave tap instead of the reload
             id = w.SwapMove(f, def, id); // ...now the Swap Blast
             if (id == null) return false;
@@ -923,6 +924,7 @@ namespace BrawlCircuit.Sim
                     case "clones": w.SendClones(f, def); break;
                     case "spirit": w.LightSpirit(f, def); break;
                     case "moon": w.MoonShot(f, def, e); break;
+                    case "ward": w.TossWard(f, def, e); break;
                     case "ghost": w.CallGhost(f, def); break;
                     case "puddle": // Finn's water on the floor, v to each side of x ahead, for dur frames
                         w.FinnPuddle(f, def, e.x ?? 0, e.v, e.dur);
@@ -2125,6 +2127,7 @@ namespace BrawlCircuit.Sim
             if (w.CairnSpecial(f, def, m)) return; // his Geode, and his Circuit Breaker's turret (Cairn.cs)
             if (w.MaverickSpecial(f, def, m)) return; // his swoop, his gust and Carpet Rollout (Maverick.cs)
             if (w.MoranaSpecial(f, def, m)) return; // her fume and her Final Smash (Morana.cs)
+            if (w.BootsSpecial(f, def, m)) return; // Darwin's anti-gravity boots (Darwin.cs)
             if (w.GrudgeSpecial(f, def, m)) return; // Grudge's jar, lunge, climbing and Dash Barrage (Grudge.cs)
             RunMoveEvents(w, f, def, m);
             w.StopAtEdge(f, def); // (Kurenai's dashes)
@@ -3111,7 +3114,10 @@ namespace BrawlCircuit.Sim
                 if (m.mash && m.loopMax > 0 && f.buf[BI.Attack] == 0) f.loops = Math.Min(m.loopMax, f.loops + 1);
             }
             if (v != null && f.stateFrame == release)
+            {
                 w.pendingThrows.Add(new PendingThrow { attacker = f.port, victim = v.port, move = f.move, assisted = false });
+                if (f.tideWith != 0) w.TideThrow(f, v.port);
+            }
             if (f.stateFrame >= m.total)
             {
                 if (v != null && m.throwData == null)

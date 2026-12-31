@@ -202,7 +202,8 @@ namespace BrawlCircuit
             if (world.breakerScene != null)
             {
                 if (game.breakerScene?.def?.bodyCam != null) { DrawBodyCam(world, f, w, h); return; } // (Kaiser's: GameUI.BodyCam.cs)
-                if (f < 8) Fill(new Rect(0, 0, w, h), new Color(0, 0, 0, 1 - f / 8f), false);
+                bool wash = game.breakerScene?.def?.wash == true;
+                if (f < 8 && !wash) Fill(new Rect(0, 0, w, h), new Color(0, 0, 0, 1 - f / 8f), false);
                 float st = game.breakerScene?.Static(f / 60f) ?? 0;
                 if (st > 0) DrawStatic(w, h, st);
                 // the scene's banners: a line called out low on the screen ("Captain Jack Sparrow", "SKADOOSH!", Ralph's
@@ -227,6 +228,7 @@ namespace BrawlCircuit
                     DrawFighterHud(new Rect((w - 282) / 2, h - 112 - h * 0.11f, 282, 100), world.breakerVictim, world.fighters[world.breakerVictim]);
                 if (game.breakerScene?.def?.cinema == true) { DrawCinema(world, f, w, h); return; } // (GameUI.Slice.cs)
                 // the end: a giant white flash (the last blow's), held white for its last few frames, then the match
+                if (wash) { DrawWashScene(f, world.breakerFrames, w, h); return; }
                 int fl = world.breakerFrames - f;
                 if (fl < 18) WhiteOut(w, h, 1 - (fl - 4) / 14f);
                 return;
@@ -250,7 +252,8 @@ namespace BrawlCircuit
         // every frame).
         void BreakerAfterglow(SimWorld world, float w, float h)
         {
-            bool on = world.breakerBy >= 0 && world.breakerScene != "call" && BreakerScenes.For(world.breakerScene)?.bodyCam == null; // (footage cuts straight back)
+            DrawWashMatch(world, w, h);
+            bool on = world.breakerBy >= 0 && world.breakerScene != "call" && BreakerScenes.For(world.breakerScene)?.bodyCam == null && !(BreakerScenes.For(world.breakerScene) is BreakerSceneDef wd && wd.wash && !Blasts(wd)); // (footage cuts straight back)
             if (breakerWas && !on && sliceStill == null) breakerFlashAt = Time.unscaledTime;
             breakerWas = on;
             DrawSlice(w, h);

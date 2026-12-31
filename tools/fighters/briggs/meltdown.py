@@ -1,4 +1,4 @@
-"""Briggs's ultimate, "Mining Meltdown": its cutscene, 8 s (data/breakers.json "scenes", played by Runtime/View/BreakerScene.cs):
+"""Briggs's ultimate, "Mining Meltdown": its cutscene, 9.2 s (data/breakers.json "scenes", played by Runtime/View/BreakerScene.cs):
   python3 meltdown.py
 
 They drop through the roof of the mine; he slings the one he caught into a cart full of dynamite and sets it rolling; he races it
@@ -6,12 +6,14 @@ down the shaft, smashing the props that hold the roof up, so the rocks come down
 with a mountain of TNT in it; he turns his back on the bang, and the roof rains down.
 Times in seconds, lengths in Briggs's heights: +x is down the shaft (yaw 0 faces it, 90 the camera), the camera looks from -z."""
 import json
+import math
 import os
 
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../BrawlCircuit/Assets/StreamingAssets/data/breakers.json')
 B, V = 0, 1
 HITS = [f / 60 for f in (96, 196, 236, 276, 408)]                          # (moves.py, breaker.sceneHits)
-LAND, SMASH, BOOM, END = HITS[0], HITS[1:4], HITS[4], 8.0
+LAND, SMASH, BOOM, END = HITS[0], HITS[1:4], HITS[4], 9.2
+CUT = BOOM + 0.74                                                           # from the bang to him, his back to it
 DROP, KICK, EDGE = 0.62, 2.05, 5.35
 X0, SPEED = 1.35, 7.0
 RIM = X0 + SPEED * (EDGE - KICK - 0.12)                                     # where the track stops
@@ -19,6 +21,7 @@ PILE = RIM + 7.6
 LOW = -1.9                                                                  # the cavern's floor
 LANE = -0.80                                                                # he runs beside the track, on the camera's side
 SEAT = 0.80                                                                 # how high they stand on the load
+PX = PILE - (RIM - 0.62)                                                     # the pile, from where he stands
 cartx = lambda t: X0 if t < KICK else X0 + SPEED * max(0, t - KICK - 0.12)
 
 clip = lambda t, a, c, **k: dict(t=t, actor=a, clip='Briggs_' + c, **k)
@@ -41,8 +44,8 @@ for i, h in enumerate(SMASH):
     lead = {'DashAttack_Shoulder': 0.167, 'Jab3_BothClaws': 0.167}[c]
     clips += [clip(round(h - lead, 4), B, c, fade=3), state(round(h + 0.24, 4), B, 'run', fade=7)]
     path += [at(h, B, x=round(cartx(h) + 0.75, 3), ease='linear')]
-clips += [clip(EDGE - 0.42, B, 'Skid', fade=4), clip(EDGE - 0.10, B, 'Idle', loop=True, fade=10), clip(6.02, B, 'Taunt_Headlamp', fade=10), clip(BOOM + 0.06, B, 'ShieldHit', fade=2), clip(BOOM + 0.55, B, 'Clap', loop=True, fade=10)]
-path += [at(EDGE - 0.42, B, x=round(RIM - 1.7, 3), ease='linear'), at(EDGE - 0.05, B, x=round(RIM - 0.62, 3), z=LANE, yaw=0, ease='out'), at(5.75, B, yaw=0, z=LANE), at(6.02, B, yaw=118, z=LANE + 0.1), at(END, B, yaw=112)]
+clips += [clip(EDGE - 0.42, B, 'Skid', fade=4), clip(EDGE - 0.10, B, 'Idle', loop=True, fade=10), clip(CUT - 0.05, B, 'Taunt_Headlamp', fade=4), clip(CUT + 0.10, B, 'ShieldHit', fade=2), clip(CUT + 0.62, B, 'Clap', loop=True, fade=10)]
+path += [at(EDGE - 0.42, B, x=round(RIM - 1.7, 3), ease='linear'), at(EDGE - 0.05, B, x=round(RIM - 0.62, 3), z=LANE, yaw=0, ease='out'), at(BOOM, B, yaw=0, z=LANE), at(CUT - 0.05, B, yaw=118, z=LANE + 0.1), at(END, B, yaw=112)]
 # the cart, and them in it: along the rails, off the end, over the top, down into it
 T = [KICK, KICK + 0.24] + [EDGE]
 ride = [key(0, x=X0, y=0.07, z=0, yaw=0, roll=0, ease='linear'), key(LAND, y=0.07), key(LAND + 0.05, y=0.0, roll=-2), key(LAND + 0.16, y=0.11, roll=1), key(LAND + 0.28, y=0.07, roll=0), key(KICK, x=X0, y=0.07, roll=0), key(KICK + 0.05, roll=-7), key(KICK + 0.24, x=X0 + SPEED * .10, y=0.07, roll=0, ease='in')]
@@ -111,9 +114,19 @@ for i, h in enumerate(SMASH):
         gx = cartx(T1) + dx * 0.6
         put('boulder', [T0 - 0.12, T1 + 1.2], size=(r, r, r), keys=[key(T0 - 0.12, x=round(gx - 0.5, 3), y=2.75, z=0.0, roll=0, ease='linear'), key(T1, x=round(gx, 3), y=SEAT + (0.75 if q == 0 else 0.25), z=-0.05 * q, roll=-60, ease='in'),
                                                                      key(T1 + 0.22, x=round(gx + 0.9 + 0.3 * q, 3), y=SEAT + 1.0 - 0.3 * q, z=-0.55 - 0.3 * q, roll=-200, ease='out'), key(T1 + 0.62, x=round(gx + 1.5 + 0.5 * q, 3), y=r, z=-1.1 - 0.4 * q, roll=-380, ease='in'), key(T1 + 1.1, x=round(gx + 2.0 + 0.5 * q, 3), y=r, roll=-460, ease='out')])
+# the shaft caving in behind them: once the first prop is gone the roof follows them down it, rock after rock, and stays where it fell
+q, t = 0, SMASH[0] + 0.16
+while t < EDGE + 0.75:
+    ra = (0.46, 0.30, 0.62, 0.36, 0.52, 0.26)[q % 6]
+    x, z = min(cartx(t), RIM) - 2.3 + 0.55 * math.sin(q * 2.4), (0.62, -0.35, 0.10, 0.95, -0.62, 0.35)[q % 6]
+    put('boulder', [round(t, 3), -1], size=(ra, ra, ra), keys=[key(t, x=round(x, 3), y=2.9, z=z, roll=40 * q, ease='linear'), key(t + 0.36, x=round(x + 0.25, 3), y=round(ra * 0.75, 3), roll=40 * q - 110, ease='in'), key(t + 0.48, y=round(ra * 0.75 + 0.18, 3), roll=40 * q - 150, ease='out'), key(t + 0.60, x=round(x + 0.45, 3), y=round(ra * 0.70, 3), roll=40 * q - 175, ease='in')])
+    if q % 5 == 2:                                                              # and the timbers with it
+        put('beam', [round(t, 3), -1], keys=[key(t, x=round(x + 0.5, 3), y=2.1, z=0.05, pitch=0, roll=0), key(t + 0.34, x=round(x + 0.9, 3), y=0.75, pitch=20 * (-1) ** q, roll=-46, ease='in'), key(t + 0.5, x=round(x + 1.0, 3), y=0.35, pitch=26 * (-1) ** q, roll=-62, ease='in')])
+    t += 0.075; q += 1
+CAVE = q
 # the roof coming down behind him at the end
 for q in range(11):
-    t0, r = BOOM + 0.16 + 0.085 * q, (0.20, 0.12, 0.16, 0.10, 0.26)[q % 5]
+    t0, r = CUT + 0.10 + 0.085 * q, (0.20, 0.12, 0.16, 0.10, 0.26)[q % 5]
     x, z = RIM - 2.6 + (q * 1.37) % 4.6, (0.9, -0.1, 1.3, 0.35, -1.5)[q % 5]
     put('boulder', [t0, -1], size=(r, r, r), keys=[key(t0, x=round(x, 3), y=3.1, z=z, roll=0, ease='linear'), key(t0 + 0.42, x=round(x + 0.1, 3), y=r, roll=-90, ease='in'), key(t0 + 0.55, y=r + 0.22, roll=-140, ease='out'), key(t0 + 0.68, x=round(x + 0.3, 3), y=r * .9, roll=-190, ease='in')])
 
@@ -131,11 +144,12 @@ camera = [
     # low, behind his shoulder
     key(SMASH[1] + 0.365, x=c0(SMASH[1] + 0.365) - 2.3, y=0.85, z=-2.3, tx=c0(SMASH[1] + 0.365) + 1.6, ty=0.85, tz=-0.3, fov=50, roll=4, ease='linear'),
     key(SMASH[2] + 0.40, x=c0(SMASH[2] + 0.40) - 1.6, y=0.95, z=-2.6, tx=c0(SMASH[2] + 0.40) + 1.8, ty=0.85, tz=-0.2, fov=50, roll=2, ease='linear'),
-    # the end of the line: out over the cavern
-    key(SMASH[2] + 0.405, x=RIM + 3.4, y=1.2, z=-7.6, tx=RIM + 2.4, ty=0.45, tz=0, fov=42, roll=0), key(EDGE + 0.55, x=RIM + 3.6, y=1.3, z=-7.4, tx=RIM + 3.2, ty=0.45, fov=42),
-    key(5.98, x=RIM + 4.3, y=1.2, z=-7.0, tx=RIM + 4.0, ty=0.3, fov=42),
+    # the end of the line: beside the cart as it leaves the rails, round it as it goes over, down after it into the pile
+    key(SMASH[2] + 0.405, x=RIM - 0.5, y=0.75, z=-3.6, tx=RIM - 1.9, ty=0.75, tz=0, fov=46, roll=3), key(EDGE, x=RIM + 1.0, y=0.85, z=-4.0, tx=RIM + 0.1, ty=0.95, fov=46, roll=0, ease='linear'),
+    key(EDGE + 0.45 * FLY, x=RIM + 4.4, y=1.25, z=-4.3, tx=RIM + 3.1, ty=1.15, tz=0, fov=46, roll=-6, ease='linear'), key(EDGE + 0.80 * FLY, x=RIM + 6.9, y=0.6, z=-5.0, tx=RIM + 5.7, ty=-0.15, fov=48, roll=-8, ease='linear'),
+    key(BOOM, x=RIM + 6.6, y=0.0, z=-6.2, tx=PILE - 0.6, ty=-0.75, fov=50, roll=-4, ease='out'), key(CUT, x=RIM + 5.8, y=0.4, z=-8.6, tx=PILE - 0.4, ty=0.2, fov=52, roll=0, ease='out'),
     # he has better things to look at
-    key(5.985, x=RIM - 1.25, y=0.62, z=-3.15, tx=RIM - 0.25, ty=0.78, tz=0, fov=38, roll=-2), key(BOOM, x=RIM - 1.15, y=0.62, z=-2.95, tx=RIM - 0.30, ty=0.80, fov=36), key(END, x=RIM - 1.35, y=0.66, z=-3.6, tx=RIM - 0.45, ty=0.80, fov=38, roll=0)]
+    key(CUT + 0.005, x=RIM - 1.25, y=0.62, z=-3.15, tx=RIM - 0.25, ty=0.78, tz=0, fov=38, roll=-2), key(CUT + 0.35, x=RIM - 1.15, y=0.62, z=-2.95, tx=RIM - 0.30, ty=0.80, fov=36), key(END, x=RIM - 1.35, y=0.66, z=-3.6, tx=RIM - 0.45, ty=0.80, fov=38, roll=0)]
 camera = [{k: round(v, 3) if isinstance(v, float) and k != 't' else v for k, v in c.items()} for c in camera]
 
 events = [
@@ -152,13 +166,16 @@ for i, h in enumerate(SMASH):
                sfx(h + 0.32, 'briggs/rocks', 0.9), dict(t=round(h + 0.32, 4), actor=V, shake=0.9, dur=0.18), fx(h + 0.32, V, 'stars', (0.1, 0.8, 0), count=6), fx(h + 0.32, V, 'bricks', (0.1, 0.8, 0), color='#7d6a66', count=8)]
 events += [
     sfx(EDGE - 0.42, 'briggs/brake', 0.8), fx(EDGE - 0.2, B, 'dust', (0.3, 0.05, 0), size=1.0), sfx(EDGE, 'briggs/clang', 0.9, pitch=0.8), fx(EDGE, V, 'boardSparks', (-0.4, -0.7, -0.3), count=14), sfx(EDGE + 0.05, 'briggs/rail_out', 0.8),
-    sfx(6.35, 'briggs/click', 1.0), sfx(6.32, 'briggs/fuse', 0.9),
-    sfx(BOOM, 'briggs/erupt', 1.0), sfx(BOOM, 'combat/hit_boom_1', 1.0), sfx(BOOM + 0.05, 'combat/hit_boom_2', 0.9, pitch=0.75), sfx(BOOM + 0.25, 'briggs/rockslide', 1.0), dict(t=BOOM, actor=B, shake=3.0, dur=1.0),
-    fx(BOOM + 0.02, B, 'explosion', (3.4, 0.5, 0), size=2.6), fx(BOOM + 0.10, B, 'explosion', (2.2, 1.5, 0), size=2.0), fx(BOOM + 0.20, B, 'explosion', (4.0, 1.8, 0), size=2.4), fx(BOOM + 0.02, B, 'flash', (2.6, 0.8, 0), color='#ffd9a0', size=5),
-    sfx(BOOM + 0.62, 'lines/briggs_taunt_1', 1.0)]
-events += [fx(BOOM + 0.6 + 0.12 * i, B, 'dust', ((-1.2, 0.7, -0.4, 1.0)[i % 4], 0.05, (1.0, 0.2, 1.3, 0.5)[i % 4]), size=0.8) for i in range(8)]
+    sfx(EDGE + 0.35, 'voice/briggs_grunt_2', 0.5), sfx(BOOM - 0.42, 'briggs/fuse', 1.0), sfx(BOOM - 0.06, 'briggs/crash', 0.9),
+    sfx(BOOM, 'briggs/erupt', 1.0), sfx(BOOM, 'combat/hit_boom_1', 1.0), sfx(BOOM + 0.05, 'combat/hit_boom_2', 0.9, pitch=0.75), sfx(BOOM + 0.25, 'briggs/rockslide', 1.0), dict(t=BOOM, actor=B, shake=3.4, dur=1.1),
+    *[fx(BOOM + d, B, 'explosion', (PX + x, y, z), size=q) for d, x, y, z, q in ((0.0, -0.4, -0.6, 0, 4.6), (0.08, 1.6, -0.4, 0.4, 3.8), (0.17, -2.0, 0.0, 0.2, 3.6), (0.26, 0.4, 0.9, 0, 5.2), (0.38, 2.4, 0.9, 0.3, 4.0), (0.48, -1.0, 1.8, 0, 4.4))],
+    fx(BOOM + 0.03, B, 'ring', (PX, -0.7, 0), color='#ffd28a', size=5.0), fx(BOOM + 0.16, B, 'bricks', (PX - 0.4, 0, 0), color='#5a4a44', count=26, size=2.0), fx(BOOM + 0.12, B, 'dustHaze', (PX, -0.6, 0), count=8, size=2.4),
+    fx(CUT + 0.02, B, 'explosion', (3.4, 0.5, 0), size=2.4), fx(CUT + 0.12, B, 'explosion', (2.3, 1.5, 0), size=1.9), sfx(CUT + 0.04, 'combat/hit_boom_2', 0.8, pitch=0.7), sfx(CUT + 0.2, 'briggs/rockslide', 0.8), dict(t=CUT + 0.03, actor=B, shake=1.8, dur=0.7),
+    sfx(CUT + 0.72, 'lines/briggs_taunt_1', 1.0)]
+events += [q for i in range(0, CAVE, 2) for t in [SMASH[0] + 0.16 + 0.075 * i + 0.36] for q in (fx(t, V, 'dust', (min(cartx(t - 0.36), RIM) - 2.1 - min(cartx(t), RIM), 0.05 - SEAT, 0.2), size=1.3),) + ((sfx(t, 'briggs/rocks', 0.6, pitch=round(0.8 + 0.05 * (i % 5), 2)), dict(t=round(t, 4), actor=V, shake=0.7, dur=0.16)) if i % 4 == 0 else ())]
+events += [fx(CUT + 0.5 + 0.12 * i, B, 'dust', ((-1.2, 0.7, -0.4, 1.0)[i % 4], 0.05, (1.0, 0.2, 1.3, 0.5)[i % 4]), size=0.8) for i in range(8)]
 
-scene = dict(title='Mining Meltdown', end=END, bg='#0b0709', white=[[BOOM, 0.32]], silent=[0, END], actors=[dict(char='victim')], status=dict(sounds='placeholder: made in sounds.py'),
+scene = dict(title='Mining Meltdown', end=END, bg='#0b0709', white=[[BOOM, 0.16], [CUT, 0.14]], silent=[0, END], actors=[dict(char='victim')], status=dict(sounds='placeholder: made in sounds.py'),
              clips=sorted(clips, key=lambda c: c['t']), path=sorted(path, key=lambda c: c['t']), camera=camera, events=sorted(events, key=lambda c: c['t']),
              emitters=[{'from': 0.7, 'to': 5.2, 'fx': 'dustDrift', 'actor': V, 'at': [0, 0.6, -0.8], 'rate': 5, 'size': 1.0}, {'from': KICK + 0.1, 'to': EDGE, 'fx': 'boardSparks', 'actor': V, 'at': [-0.45, -0.72, -0.25], 'rate': 9, 'size': 0.6}], set=pieces)
 

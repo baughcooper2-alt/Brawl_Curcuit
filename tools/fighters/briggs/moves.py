@@ -179,7 +179,7 @@ BRIGGS = dict(
         cargo=dict(move='uthrow', base=130, perPercent=1.5, max=330, armor=7),
         sink=dict(move='dsmash', to=27, reach=26, pull=0.62, **{'from': 13}),
         ball=dict(move='fthrow', **{'from': 8})),
-    breaker=dict(name='MINING MELTDOWN', move='breaker', reach=44, scene='briggs_mine', sceneFrames=480, sceneHits=[dict(f=f, dmg=d) for f, d in ((96, 4), (196, 3), (236, 3), (276, 3), (408, 6))]),
+    breaker=dict(name='MINING MELTDOWN', move='breaker', reach=44, scene='briggs_mine', sceneFrames=552, sceneHits=[dict(f=f, dmg=d) for f, d in ((96, 4), (196, 3), (236, 3), (276, 3), (408, 6))]),
     supers=dict(super1='super1', super2='super2', names=['ROCKSLIDE', 'RUNAWAY CART', 'MINING MELTDOWN']),
     projectiles=P, moves=M)
 

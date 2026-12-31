@@ -169,3 +169,18 @@ is still his Circuit Breaker. The pull, ticks, slam and slowing floor need code.
   special's rings, still gameplay, are drawn electric blue instead of violet.
 - **Still on the old animation**: grabs, throws, pummel, get-up and ledge attacks, the up special, the amplified specials,
   the burst and the Circuit Breaker. Also getting up from lying down, lie, grab hold and the up taunt.
+
+## Shield and boots (2026-12-30, at the owner's request; these replace what is said above)
+
+- **Side special, BANANA SHIELD** (the banana gun throw is gone). He fiddles with a projector and tosses it down; where it lands a tall
+  wall of light stands. Rivals' shots come back off it as his. Blows and shots wear it down (20 of damage breaks it). Broken or lost,
+  there is none for 4 seconds. Asked for while one is out or on its way back, he throws up his hands to the camera (`sspecialNo`).
+- **Down special, two more builds.** After both gauntlets, a right and a left anti-gravity boot. Gauntlets still wear out after five
+  punches; the boots stay until he is KO'd. With all four on, down special in the air turns him over and he falls upward: he hangs from the
+  underside of a platform and walks along it, or stands out from its side. 6 seconds in all, back when he stands on the ground. Down special
+  again, an attack or a jump turns them off.
+- **Up special in the air** is now a punch straight down, facing the camera. On the ground it is as it was.
+- The light bulbs over his head are gone; the brain on his panel still counts Eureka.
+- **Ultimate, PORTAL:** 8.4 seconds, the same damage in all. The laboratory, the chair, the coils and the scene are made by
+  `tools/fighters/darwin/lair.py`. Whoever is caught really sits in the chair, whatever their size (`FighterView.SceneSit.cs`).
+- Rules: `Sim/Engine/Darwin.cs`. Drawing: `EffectsView.Darwin.cs`, `FighterView.Darwin.cs`.

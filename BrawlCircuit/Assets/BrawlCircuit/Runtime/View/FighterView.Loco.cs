@@ -90,6 +90,21 @@ namespace BrawlCircuit.View
             }
         }
 
+        // --- Each step carries them ----------------------------------------------------------------------------------------
+        float pushW;
+
+        // A run goes on by its steps: the body gains on the ground as a foot pushes off and loses a little as the next one lands
+        // (two steps in a cycle, one bound for a galloper), round the spot the rules have it on. Drawing only.
+        void StepPush(Fighter f, float dtFrames)
+        {
+            bool on = f.state == FState.RUN && f.grounded && f.hitlag <= 0 && Gait.stepPush > 0;
+            pushW = Mathf.MoveTowards(pushW, on ? 1 : 0, dtFrames / 8f);
+            if (pushW <= 0 || !rig.states.TryGetValue("run", out var clip)) return;
+            float stride = StrideLength("run"), turns = Gait.gallop ? 1 : 2;
+            float at = (walkPhase / stride - FootPhase(clip) - Gait.pushAt) * turns * 2 * Mathf.PI;
+            root.transform.position += Vector3.right * (lastFacing * pushW * Gait.stepPush * stride / (turns * 2 * Mathf.PI) * Mathf.Sin(at) * holder.lossyScale.y);
+        }
+
         // --- Run-turn pivot ------------------------------------------------------------------------------------------------
         Vector3 pivotLocal;        // the planted foot, in the body's own frame as the swing began
         Quaternion pivotFrom;      // the body's turn as the swing began

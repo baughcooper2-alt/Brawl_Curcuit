@@ -43,7 +43,11 @@ namespace BrawlCircuit.Sim
                 var spec = GameData.Character(a).breaker;
                 if (spec != null)
                     foreach (var h in spec.sceneHits)
-                        if (h.f == breakerFrame) SceneHit(a, fighters[breakerVictim], h.dmg);
+                        if (h.f == breakerFrame)
+                        {
+                            SceneHit(a, fighters[breakerVictim], h.dmg);
+                            foreach (var o in fighters) if (a.tideWith != 0 && o.port != breakerVictim && (a.tideWith & (1 << o.port)) != 0 && o.IsActive) SceneHit(a, o, h.dmg); // (all Finn's wave took)
+                        }
             }
             if (breakerFrame < breakerFrames) return;
             string scene = breakerScene;
@@ -87,6 +91,7 @@ namespace BrawlCircuit.Sim
             breakerFrames = Math.Max(1, spec.sceneFrames);
             breakerFrame = 0;
             slowTicks = 0;
+            TideOver(f);
             events.Add(new SimEvent { type = "breakerScene", port = v.port, attacker = f.port, id = spec.scene, x = v.x, y = v.y });
         }
 

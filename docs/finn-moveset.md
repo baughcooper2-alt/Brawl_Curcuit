@@ -117,3 +117,48 @@ Given 2026-12-25, word for word. The picture that came with it: `handoff/finn/fi
 - There are two rolls for the "dodge roll": forward is the somersault with a barrel twist through it, backward is thrown by his tail.
 - The neutral special with nothing to swallow lets out a weak squirt, so the button is never dead.
 - "Bioluminescent markings in a colorful pattern": his spots change colour on the right emote.
+
+## The Big Deep, more cinematic (2026-12-30, at the owner's request)
+
+9.8 seconds (it was 8), the same damage in all. The reef and the whirl are as before. Then the light goes out, and a giant whale shark (our idea: his
+mother; the same model, seven times the size) comes up out of the black under the rival, takes them on her nose through the surface, and leaps
+across a sunset with Finn beside her. The scene is made by `tools/fighters/finn/deep.py`; the sky is `backdrops/finn_sunset.png`.
+
+## Deep Sea Rampage (2026-12-30, the owner's idea, in place of The Big Deep)
+
+1. A tidal wave three times his height runs out ahead of him. It catches up to about 66 units away (it was 35).
+2. The one caught sinks past drowned columns, and the light goes out. Only the blue spots on him can be seen.
+3. He races round them and the currents build. Jellyfish shock them, three swordfish run them through, an octopus wraps round them, an anglerfish bites.
+4. Stillness; then he charges straight through them.
+5. A geyser throws them back into the match. He lands on his belly, laughing, his tail wagging.
+
+9.4 seconds, 20 damage in the scene, as before. The match engine catches one opponent, not several. The scene is made by
+`tools/fighters/finn/deep.py`, the animals by `tools/fighters/finn/props.py`. The section above this one describes a version no longer in the game.
+
+## Deep Sea Rampage, second version (2026-12-30, at the owner's word; this replaces the first where they differ)
+
+- **Start:** he throws his head back and yells at the sky, all of him glowing blue. A wave as high as a platform rises about 36 units behind
+  him, picks him up and crosses the whole stage at 2.6 units a tick (`Sim/Engine/Finn.cs`, "The tide").
+- **It takes everyone it meets**, not only the first: each takes the same damage and goes up with the geyser. The cutscene shows one of them.
+- **If it meets nobody**, he hops off before the edge, and the wave runs over the end of the stage, sinks and thins away in 66 ticks.
+- **No cuts:** water rises over the screen into the cutscene and runs off it afterwards (`GameUI.Wash.cs`, the scene's `wash`). The camera is one
+  unbroken line from the wave to the geyser. The scene is 11.2 s.
+- **Pitch black:** nothing of the place shows. The only light is his own (`glow` in the scene, `_BC_GlowAt` in Toon.shader), so the opponent and the
+  animals are seen only when he is near them.
+- **The animals, one at a time, no biting:** jellyfish bump, swordfish ram, octopus slap, hammerhead ram. Each comes in with the turning water, hits and
+  is carried off before the next; the whirlpool grows with every hit. The anglerfish is gone.
+- Damage of the scene is still 20 in all, and the geyser's launch is the same.
+
+## Deep Sea Rampage, third version (2026-12-30, at the owner's word; this replaces the second where they differ)
+
+- The start (yell, glow, the wave across the stage) and the pitch black sea stay. **No other animals and no whirlpool: only Finn.**
+- **In the dark** he is a streak of blue: six times through the opponent, each from another side and sooner than the last (`ZIPS` in `deep.py`). The seventh
+  blow comes from straight below and drives them out of the sea.
+- **From above:** the cutscene goes on. The camera rises with them and looks down on the night sea. A light grows under the water, and he bursts
+  out of it, brighter and brighter, white at the end, mouth open.
+- **The last strike is the bite.** It goes off like a bomb: three white flashes, never more than three in a second, and the match is behind the last one. The
+  opponent is launched there out of a white blast in place of the geyser. With Reduce Flashes on, the screen goes dark in place of white.
+- 10.7 s. Damage of the scene is still 20 in all: 1, 1, 1, 2, 2, 2, then 3 out of the sea, then 8 for the bite.
+- He still lands on his belly, laughing and wagging his tail.
+
+Touched up the same day, at the owner's word: no star of light round him. His own spots blaze instead, brighter and brighter, their light spilling over (the match's bloom on this scene). Coming out of the sea throws up real water: a jagged wall with foam tips, a jet, drops, and foam rings left on the surface (`crown`, `ripple` in `props.py`). His spots show under the water before he leaps.

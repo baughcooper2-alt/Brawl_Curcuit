@@ -43,7 +43,7 @@ namespace BrawlCircuit.View
         {
             if (whiteSwing) // (the bright thin copy laid over each is left out: one clean arc)
             {
-                if (thick > 14) WhiteArc(x, y, deg, half, thick / 100f, from, to, life, slide, wait, spin);
+                if (thick > 14) WhiteArc(x, y, deg, half, thick / 100f, from, to, life, slide, wait, spin, own: EchoLook);
                 return;
             }
             float w0 = wait / (life + wait);
@@ -64,7 +64,7 @@ namespace BrawlCircuit.View
         {
             if (whiteSwing)
             {
-                if (c != EchoPale && c != DkLilac && c != DkYellow && c != EchoDeep) WhiteArc(x, y, 0, 180, thick / 100f, from, to, life, 0, wait, 0, flat, rise);
+                if (c != EchoPale && c != DkLilac && c != DkYellow && c != EchoDeep) WhiteArc(x, y, 0, 180, thick / 100f, from, to, life, 0, wait, 0, flat, rise, own: EchoLook);
                 return;
             }
             float w0 = wait / (life + wait), z = !flat && Mathf.Max(from, to) > 7 ? BehindZ : -2.7f;
@@ -125,19 +125,71 @@ namespace BrawlCircuit.View
             int s = f != null ? f.facing : 1;
             float x = (float)(e.x + e.dx), y = (float)(e.y + e.dy), r = Mathf.Max(1, (float)e.r);
             float ahead = s > 0 ? 0 : 180;
-            // a swing's sound is plain white: the colour is for a hit (his supers keep theirs)
+            // a swing's sound is hard-edged violet waves going the way the hit goes (his supers keep their big soft light)
             if (Fx60On && f != null && WhiteMove(f.move) && e.type != "echoGather")
             {
-                if (e.type == "echoSpark" || e.type == "echoArc" || e.type == "echoFlash") return true; // (his arm's own trail shows those)
-                if (e.type == "echoArcLow")
-                {
-                    WhiteArc(x - s * r * 0.7f, Mathf.Max(0.6f, y), ahead, 80, 0.2f, r * 1.2f, r * 1.35f, 13, 0, 0, s * 90, true);
-                    return true;
-                }
+                if (EchoAim(e, f.move, s, x, y, r)) return true;
                 whiteSwing = true;
             }
             try { return EchoDraw(e, f, s, x, y, r, ahead); }
             finally { whiteSwing = false; }
+        }
+
+        // Violet with a deep edge: reads on a bright stage and on a dark one.
+        static readonly AnimeLook EchoLook = Look(Motif.Sound, "#6418dc", "#cc8dff", "#ffffff", "#0c1240", "#3a2a9e", "#19d3c5", "#e6fffb", "#7dfff0");
+
+        // Sound sent one way: `n` crescents out of one spot, one inside the other, the first going furthest. The tip of the first
+        // ends `reach` from there, which is where the move stops hitting.
+        void EchoWaves(float x, float y, float deg, int half, float reach, int n, float life, float every = 1.5f, float thick = 1.15f)
+        {
+            for (int i = 0; i < n; i++)
+            {
+                float to = reach * (1 - 0.62f * i / Mathf.Max(1, n)), deep = Mathf.Clamp(thick / to, 0.09f, 0.24f);
+                WhiteArc(x, y, deg, half, deep, to * 0.45f, to, life - i, 0, i * every, 0, own: EchoLook);
+            }
+        }
+
+        // A swing's sound, aimed: false if this effect has no one direction (a bubble, a spin, a ring on the floor) and is drawn as it is.
+        // (e.x, e.y) is his feet, and every reach below is measured from them against the move's hit areas in characters/echo.json.
+        bool EchoAim(SimEvent e, string move, int s, float x, float y, float r)
+        {
+            float cx = (float)e.x, cy = (float)e.y, ahead = s > 0 ? 0 : 180;
+            int side = x < cx ? -1 : 1;                       // the way it goes, for one that can go back
+            float out_ = side > 0 ? 0 : 180;
+            switch (e.type)
+            {
+                case "echoSpark": EchoWaves(x - s * 3, y, ahead, 40, 5, 2, 10); return true;               // off a fist
+                case "echoArc": EchoWaves(cx + s * 2.2f, y, ahead, 56, x * s - cx * s + 0.5f + r * 0.1f, 2, 11); return true; // off a cross: wider
+                case "echoArcLow": // a wing low across the floor
+                    WhiteArc(x - s * r * 0.7f, Mathf.Max(0.6f, y), ahead, 80, 0.24f, r * 1.2f, r * 1.4f, 13, 0, 0, s * 90, true, own: EchoLook);
+                    EchoWaves(cx + s * 2.5f, cy + 1, ahead + s * 12, 30, 8, 2, 12);
+                    return true;
+                case "echoDome": // the bubble he keeps round him
+                    WhiteArc(x, y, 90, 180, 0.14f, r * 0.8f, r * 1.04f, 15, 0, 0, 40, own: EchoLook);
+                    return true;
+                case "echoFlash": return true;                                                             // (the waves show where it came from)
+                case "echoCone": EchoWaves(x - s * 2, y, ahead, 36, r * 1.1f, 4, 16); return true;
+                case "echoUp": EchoWaves(x, y - 2.5f, 90, 34, r * 1.6f, 3, 14); return true;               // straight up off his fist
+                case "echoDown": EchoWaves(x, y + 3, -90, 62, r * 0.75f, 4, 17); return true;
+                case "echoSlip": EchoWaves(x, y + 2, -90, 42, r * 1.1f, 2, 11); return true;               // under his feet, the way he falls
+                case "echoTwin": EchoWaves(x, y, 0, 38, r * 1.15f, 3, 15); EchoWaves(x, y, 180, 38, r * 1.15f, 3, 15); return true;
+                case "echoPillar": EchoWaves(x, y, 90, 26, r * 0.95f, 5, 20, 1.5f, 1.9f); shakeRequest = Mathf.Max(shakeRequest, 2.5f); return true;
+                case "echoBlast": // the clap: a wide cone thrown forward
+                    EchoWaves(cx + s * 2, y, ahead, 48, r * 1.2f, 4, 20, 1.5f, 1.9f);
+                    Dust(x, cy, 6, r * 0.3f);
+                    shakeRequest = Mathf.Max(shakeRequest, 3.5f);
+                    return true;
+                case "echoRing":
+                    if (move.StartsWith("getup")) { EchoWaves(cx + side, y, out_, 40, 8.4f, 2, 12); return true; }
+                    if (move == "ftilt") { EchoWaves(cx + s * 2, y + 0.4f, ahead, 34, 7, 3, 13); return true; }          // off his heel
+                    if (move == "bair") { EchoWaves(cx + side, y, out_, 42, 8.6f, 3, 13); return true; }                 // off both heels, behind him
+                    EchoWaves(cx, y, ahead, 62, r * 1.75f, 2, 13);                                                      // off his chest
+                    return true;
+                case "echoFloor": // a stomp: along the floor both ways, over the ring it leaves
+                    if (r > 9) for (int i = -1; i <= 1; i += 2) EchoWaves(x + i * 1.5f, cy + 1, 90 - i * 72, 24, r * 0.98f, 3, 16);
+                    return false;
+            }
+            return false;
         }
 
         bool EchoDraw(SimEvent e, Fighter f, int s, float x, float y, float r, float ahead)

@@ -375,8 +375,8 @@ namespace BrawlCircuit.View
             }
         }
 
-        // Held by a joker, not by Darwin's mind (whose cage would be drawn round them).
-        bool HeldByJoker(Fighter f) => f.psyHold > 0 && f.psyHoldBy >= 0 && FxFighter(f.psyHoldBy) is Fighter by && GameData.Character(by)?.jackpot != null;
+        // Held by a joker (or in Kurenai's red phase), not by Darwin's mind (whose cage would be drawn round them).
+        bool HeldByJoker(Fighter f) => f.psyHold > 0 && f.psyHoldBy >= 0 && FxFighter(f.psyHoldBy) is Fighter by && (GameData.Character(by)?.jackpot != null || GameData.Character(by)?.kurenai != null);
 
         // The wind off his umbrella, as it goes.
         public void JkBreeze(float x, float y, Vector2 vel, float r)

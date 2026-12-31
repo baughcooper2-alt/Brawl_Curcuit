@@ -47,6 +47,12 @@ namespace BrawlCircuit.View
             [Range(0, 2)] public float landShake;
             [Tooltip("The ground rumbling the whole time they run, between the steps too (camera; thousandths of the picture's height). 0: not at all.")]
             [Range(0, 4)] public float runRumble;
+            [Tooltip("How much of a run comes in its steps: 0.3 is 30% faster than the run on a push-off and 30% slower on a landing. 0: an even glide.")]
+            [Range(0, 0.6f)] public float stepPush = 0.28f;
+            [Tooltip("Where in the run cycle the push-off is, after the left foot has landed (0 to 1).")]
+            [Range(0, 1)] public float pushAt = 0.22f;
+            [Tooltip("One bound in a run cycle, not two steps (four legs).")]
+            public bool gallop;
         }
 
         public Fighter everyone = new Fighter { id = "*" };

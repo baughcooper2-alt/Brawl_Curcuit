@@ -5,9 +5,9 @@
   "weight": 132,
   "walkSpeed": 0.52,
   "walkAccel": 0.07,
-  "initialDash": 1.52,
+  "initialDash": 1.35,
   "dashFrames": 13,
-  "runSpeed": 1.46,
+  "runSpeed": 1.25,
   "runAccel": 0.08,
   "traction": 0.105,
   "ground": { "brake": 1.7, "dashRise": 4, "runTurn": 8 },
@@ -133,7 +133,7 @@
     "move": "breaker",
     "reach": 44,
     "scene": "briggs_mine",
-    "sceneFrames": 480,
+    "sceneFrames": 552,
     "sceneHits": [
       {
         "f": 96,

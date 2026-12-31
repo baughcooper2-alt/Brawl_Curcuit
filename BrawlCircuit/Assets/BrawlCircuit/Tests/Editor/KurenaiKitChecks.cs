@@ -126,8 +126,8 @@ namespace BrawlCircuit.Tests
             if (some <= little || some >= all || most != all) return $"held on it's {some}, then {most} of {all}";
             if (tap <= 0) return "a small crescent misses";
             if (half < tap * 1.15 || full < half * 1.4) return $"small {tap:0.0}, half {half:0.0}, full {full:0.0}";
-            if (Crescent(50, 155).dmg > 0) return "half a charge crosses the stage";
-            if (Crescent(110, 155).dmg <= 0) return "all of it doesn't cross the stage";
+            if (Crescent(50, 155).dmg > 0 || Crescent(110, 155).dmg > 0) return "a crescent goes further than three quarters of the stage";
+            if (Crescent(110, 120).dmg <= 0) return "a full one doesn't go most of the way across";
             // held, nothing leaves the sword; and with something in it, holding on gathers more instead of swinging
             var w = World(60);
             bool shot = false;

@@ -5,12 +5,16 @@
   "weight": 86,
   "walkSpeed": 0.7,
   "walkAccel": 0.12,
-  "initialDash": 2.02,
+  "initialDash": 1.66,
   "dashFrames": 9,
-  "runSpeed": 1.86,
+  "runSpeed": 1.55,
   "runAccel": 0.15,
   "traction": 0.125,
-  "ground": { "brake": 2.1, "dashRise": 1, "runTurn": 5 },
+  "ground": {
+    "brake": 2.1,
+    "dashRise": 1,
+    "runTurn": 5
+  },
   "airSpeed": 1.26,
   "airAccelBase": 0.014,
   "airAccelAdd": 0.062,
@@ -117,7 +121,26 @@
       "first": 14,
       "last": 88,
       "every": 6,
-      "dmg": 1.6
+      "dmg": 1.4,
+      "fall": {
+        "above": 90,
+        "signs": [
+          104,
+          116,
+          128,
+          140,
+          152,
+          164
+        ],
+        "summon": 176,
+        "drop": 222,
+        "strike": 230,
+        "burst": 262,
+        "up": 36,
+        "back": 17,
+        "dmg": 2.6,
+        "proj": "jadeBurst"
+      }
     },
     "recall": "recall",
     "crescentMoves": [
@@ -359,6 +382,35 @@
         "group": 0,
         "rehit": 0,
         "type": "slash"
+      }
+    },
+    "jadeBurst": {
+      "speed": 0,
+      "life": 3,
+      "gravity": 0,
+      "r": 16.0,
+      "visual": "none",
+      "color": 8188042,
+      "pierce": true,
+      "reflect": false,
+      "hitbox": {
+        "id": 0,
+        "start": 0,
+        "end": 0,
+        "x": 0,
+        "y": 0,
+        "r": 16.0,
+        "dmg": 18,
+        "angle": 40,
+        "bkb": 72,
+        "kbg": 92,
+        "fkb": 0,
+        "hitlag": 2.2,
+        "sdi": 1,
+        "shieldDmg": 0,
+        "group": 0,
+        "rehit": 0,
+        "type": "explosion"
       }
     }
   },
@@ -3508,19 +3560,18 @@
     },
     "thousandCuts": {
       "kind": "special",
-      "total": 150,
+      "total": 320,
       "airDrift": 0,
       "intangible": [
         1,
-        124
+        300
       ],
       "hidden": [
         8,
         90
       ],
-      "landKeep": true,
-      "landingLag": 14,
-      "animAt": 118,
+      "landingLag": 16,
+      "animAt": 226,
       "events": [
         {
           "f": 1,
@@ -3540,42 +3591,14 @@
           "x": 0,
           "y": 8,
           "v": 1.4
-        },
-        {
-          "f": 100,
-          "t": "fx",
-          "id": "kroCatch",
-          "x": 0,
-          "y": 16
-        },
-        {
-          "f": 124,
-          "t": "gravity",
-          "v": 1
         }
       ],
-      "hitboxes": [
-        {
-          "id": 0,
-          "start": 118,
-          "end": 121,
-          "x": 8.0,
-          "y": 10.0,
-          "r": 15.0,
-          "dmg": 18,
-          "angle": 40,
-          "bkb": 72,
-          "kbg": 92,
-          "fkb": 0,
-          "hitlag": 2.2,
-          "sdi": 1,
-          "shieldDmg": 0,
-          "group": 0,
-          "rehit": 0,
-          "type": "slash"
-        }
-      ],
-      "anim": "thousandCuts"
+      "hitboxes": [],
+      "anim": "thousandCuts",
+      "viewFace": {
+        "from": 92,
+        "to": 172
+      }
     },
     "tauntUp": {
       "kind": "ground",

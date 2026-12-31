@@ -300,6 +300,17 @@ def foxfire(P, O, L, A):                                                  # a fl
     P((43, 39), (35, 43), (36, 47), (41, 44))
 
 
+def banana(P, O, L, A):                                                   # a banana standing in front of a tall shield
+    P((10, 3), (54, 3), (54, 61), (10, 61)); P((15, 8), (49, 8), (49, 56), (15, 56), f=0)
+    P((38, 11), (43, 13), (43, 20), (45, 32), (40, 45), (29, 53), (20, 51), (20, 47), (28, 43), (34, 33), (35, 21))
+
+
+def boot(P, O, L, A):                                                     # a heavy boot, and the lines under it that hold it up
+    P((14, 3), (38, 3), (38, 24), (56, 30), (60, 38), (60, 44), (12, 44), (12, 26))
+    P((12, 11), (40, 11), (40, 15), (12, 15), f=0)
+    P((17, 49), (55, 49), (52, 53), (20, 53)); P((25, 57), (47, 57), (44, 61), (28, 61))
+
+
 def moon(P, O, L, A):                                                     # a crescent, opening left, with a cut of light beside it
     O(33, 32, 29); O(21, 27, 25, 0)
     P((4, 40), (30, 26), (12, 46))
@@ -589,7 +600,7 @@ if __name__ == '__main__':
             if net != 'plain': bug(net)
         floods()
         busts()
-        for f, w in ((claws, 64), (honey, 64), (shield, 64), (waves, 96), (target, 64), (drone, 96), (blasters, 128), (arms, 128), (fist, 64), (brain, 64), (dot, 64), (crescent, 64), (kunai, 64), (crate, 64), (rock, 64), (drop, 64), (bubble, 64), (crystal, 64), (bomb, 64), (foxfire, 64), (moon, 64), (tank, 64), (resin, 64), (gasmask, 64)): icon(f.__name__, f, w)
+        for f, w in ((claws, 64), (honey, 64), (shield, 64), (waves, 96), (target, 64), (drone, 96), (blasters, 128), (arms, 128), (fist, 64), (brain, 64), (banana, 64), (boot, 64), (dot, 64), (crescent, 64), (kunai, 64), (crate, 64), (rock, 64), (drop, 64), (bubble, 64), (crystal, 64), (bomb, 64), (foxfire, 64), (moon, 64), (tank, 64), (resin, 64), (gasmask, 64)): icon(f.__name__, f, w)
     if ONLY == 'flood': floods()
     if ONLY in ('', 'home'):
         for t in TILES: tile(t)

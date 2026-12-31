@@ -5,9 +5,9 @@
  "weight": 87,
  "walkSpeed": 0.74,
  "walkAccel": 0.1,
- "initialDash": 2.02,
+ "initialDash": 1.65,
  "dashFrames": 11,
- "runSpeed": 1.88,
+ "runSpeed": 1.5,
  "runAccel": 0.11,
  "traction": 0.105,
  "ground": {

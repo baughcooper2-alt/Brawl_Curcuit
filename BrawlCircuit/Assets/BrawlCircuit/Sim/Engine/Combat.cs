@@ -896,7 +896,7 @@ namespace BrawlCircuit.Sim
         {
             var vdef = GameData.Character(v);
             StartLaunch(w, v, v.psyHoldBy, new PendingLaunch { kb = v.psyHoldKb, angle = v.psyHoldAngle }, 2);
-            w.events.Add(new SimEvent { type = v.psyHoldBy >= 0 && GameData.Character(w.fighters[v.psyHoldBy]).jackpot != null ? "jokerLetGo" : "psyRelease", port = v.port, attacker = v.psyHoldBy, x = v.x, y = v.y + vdef.height * 0.5, kb = v.psyHoldKb, angle = v.psyHoldAngle });
+            w.events.Add(new SimEvent { type = v.psyHoldBy >= 0 && GameData.Character(w.fighters[v.psyHoldBy]).jackpot != null ? "jokerLetGo" : v.psyHoldBy >= 0 && GameData.Character(w.fighters[v.psyHoldBy]).kurenai != null ? "kurPhaseOut" : "psyRelease", port = v.port, attacker = v.psyHoldBy, x = v.x, y = v.y + vdef.height * 0.5, kb = v.psyHoldKb, angle = v.psyHoldAngle });
         }
 
         // The Surge Meter's break out of a combo (Meter.cs): every rival within Mech.BURST_RADIUS of f is pushed straight off (no
@@ -1667,6 +1667,8 @@ namespace BrawlCircuit.Sim
                 }
             }
 
+            foreach (var a in fighters) // Finn's tide takes whoever it reaches (Finn.cs)
+                if (a.tide > 0 && w.TideCatch(a) is Fighter met) grabs.Add(new HitSrc { attacker = a, victim = met, key = met.port });
             // Grabs (a fighter hit this tick can neither grab nor be grabbed).
             foreach (var g in grabs)
             {

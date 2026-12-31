@@ -1,141 +1,214 @@
-"""Finn's ultimate, "The Big Deep": its cutscene, 8 s (data/breakers.json "scenes", played by Runtime/View/BreakerScene.cs):
+"""Finn's ultimate, "Deep Sea Rampage" (the owner's idea, 2026-12-30; third version the same day, at the owner's word: only Finn in it, and a
+bite that goes off like a bomb): its cutscene, 10.7 s (data/breakers.json "scenes", finn_sea, played by Runtime/View/BreakerScene.cs):
   python deep.py
 
-The surge has carried them out to sea. They sink through the dark; two big happy eyes come out of it, and he bumps them into play. He
-races through the glowing coral, and the current behind him bowls them after him: through the arch, off a coral as round and soft as a
-ball, off another. He swims rings round them till the water itself is turning, then it's a race to the top, them in front, the whole spiral
-behind; and out they go.
-Times in seconds, lengths in Finn's heights: +x is along the reef (yaw 0 faces it, 90 the camera), the camera looks from -z."""
+His wave (Sim/Engine/Finn.cs) has gone over them all. One shot from there on: they sink past drowned columns until there is no light at all. Blue
+spots come in under them. Then he is a streak: through them, out into the black, round, and through them again from somewhere else, six times, each
+sooner than the last; the seventh comes from straight below and drives them out of the sea. The camera goes up with them and over, and looks down:
+they hang in the night air, a light grows under the water, he bursts out of it brighter and brighter, white by the time he gets to them, and bites.
+It goes off: three white flashes (no more than three in a second), and the match is behind the last. All there is to see by is him.
+Times in seconds, lengths in Finn's heights: +x is to the right, the camera looks from -z; a turn of -90 (yaw) faces away from it."""
 import json
 import os
-from math import cos, exp as np_exp, pi, sin
+from math import atan2, cos, degrees, exp, hypot, pi, radians, sin, sqrt
 
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../BrawlCircuit/Assets/StreamingAssets/data/breakers.json')
 F, V = 0, 1
-BUMP, REEF1, REEF2, LAP1, LAP2, TAIL, OUT = HITS = [f / 60 for f in (110, 190, 250, 276, 292, 310, 392)]     # (moves.py, breaker.sceneHits)
-END = 8.0
-GO, RISE = BUMP + 0.24, TAIL + 0.16
-B1, B2 = 7.4, 12.2                                                          # the two round corals
-MID = 14.6                                                                  # where he swims his rings
-TOP = 9.0                                                                   # the surface
+ZIPS = [f / 60 for f in (207, 249, 285, 315, 342, 366)]                     # (these, UP and BITE: moves.py, breaker.sceneHits)
+UP, BITE = 411 / 60, 573 / 60
+END = 10.7
+DARK, SPOTS = 2.3, 2.45                                                     # no light; his spots
+SURF, LEAP = UP + 0.42, 8.40                                                # they leave the water; so does he
+VY, TOP = 3.4, 13.0                                                         # how high they hang; the surface
+OUT = -1.45                                                                 # (his spots put out)
 
 clip = lambda t, a, c, **k: dict(t=round(t, 4), actor=a, clip='Finn_' + c, **k)
 state = lambda t, a, s, **k: dict(t=round(t, 4), actor=a, state=s, **k)
-at = lambda t, a, **k: dict(t=round(t, 4), actor=a, **{q: round(v, 3) if isinstance(v, float) else v for q, v in k.items()})
-sfx = lambda t, s, vol=0.9, **k: dict(t=round(t, 4), actor=F, sfx=s, vol=vol, **k)
-fx = lambda t, a, kind, p=(0, 0, 0), **k: dict(t=round(t, 4), actor=a, fx=kind, at=list(p), **k)
 key = lambda t, **k: dict(t=round(t, 4), **{q: round(v, 3) if isinstance(v, float) else v for q, v in k.items()})
-shake = lambda t, a, s, d=0.25: dict(t=round(t, 4), actor=a, shake=s, dur=d)
+at = lambda t, a, **k: dict(key(t, **k), actor=a)
+sfx = lambda t, s, vol=0.9, **k: dict(t=round(t, 4), actor=F, sfx='finn/' + s, vol=vol, **k)
+fx = lambda t, a, kind, p=(0, 0, 0), **k: dict(t=round(t, 4), actor=a, fx=kind, at=list(p), **k)
+shake = lambda t, s, d=0.25: dict(t=round(t, 4), actor=V, shake=s, dur=d)
+soft = lambda u: (lambda q: q * q * (3 - 2 * q))(min(1, max(0, u)))
 
-clips = [clip(0, F, 'Swim', loop=True), clip(1.36, F, 'SwimFast', loop=True, fade=8), clip(BUMP + 0.04, F, 'SwimLaugh', loop=True, fade=5), clip(GO + 0.12, F, 'SwimFast', loop=True, fade=8),
-         clip(2.72, F, 'SwimTwirl', fade=5), clip(3.50, F, 'SwimFast', loop=True, fade=6), clip(TAIL + 0.10, F, 'SwimFast', loop=True, fade=6), clip(OUT + 0.02, F, 'SwimLaugh', loop=True, fade=6),
-         state(0, V, 'tumble'), state(BUMP, V, 'hitAir', fade=1), state(BUMP + 0.62, V, 'tumble', fade=8), state(REEF1, V, 'hitAir', fade=1), state(REEF1 + 0.50, V, 'tumble', fade=8), state(REEF2, V, 'hitAir', fade=1),
-         state(LAP1, V, 'hitAir', fade=1), state(LAP2, V, 'hitAir', fade=1), state(TAIL, V, 'launch', fade=1), state(OUT, V, 'launch', fade=1)]
-path = [at(0, V, x=0.2, y=4.4, z=0, yaw=160, tilt=-30), at(1.45, V, x=0.75, y=1.55, z=0, tilt=30, ease='out'), at(BUMP, V, x=0.78, y=1.42, z=0, tilt=20),
-        at(BUMP + 0.30, V, x=1.7, y=2.35, z=0.1, tilt=170, ease='out'), at(GO + 0.30, V, x=2.3, y=2.0, z=0.1, tilt=230)]
-# he comes up out of the dark, straight at the camera; stops, looks; then a nudge
-path += [at(0, F, x=-4.2, y=1.5, z=7.0, yaw=40, tilt=0), at(0.95, F, x=-1.6, y=1.15, z=0.7, yaw=52, ease='linear'), at(1.36, F, x=-0.95, y=1.05, z=0.0, yaw=12, tilt=6, ease='out'), at(BUMP - 0.10, F, x=-1.15, y=0.95, z=0, yaw=0, tilt=0), at(BUMP, F, x=-0.05, y=1.10, z=0, yaw=0, tilt=-14, ease='in'),
-         at(BUMP + 0.14, F, x=0.10, y=1.2, z=0, tilt=-20, ease='out'), at(GO, F, x=0.05, y=1.2, z=0, yaw=14, tilt=0)]
-# through the reef: over and under, them bowled along in his wake
-way = [(GO + 0.40, 2.4, 1.10, -0.35, 0), (2.72, 4.5, 1.30, 0.0, -14), (2.98, 6.0, 1.55, 0.35, 4), (REEF1, 7.3, 1.95, 0.9, 12), (3.50, 9.4, 1.10, 0.5, 14), (3.86, 11.4, 0.95, -0.35, -8), (REEF2, 13.0, 1.75, -0.5, -12)]
-path += [at(t, F, x=x, y=y, z=z, yaw=0, tilt=q, ease='linear') for t, x, y, z, q in way]
-path += [at(2.72, V, x=3.0, y=1.55, z=0.0, tilt=330, ease='in'), at(REEF1, V, x=B1 - 0.32, y=1.28, z=0.0, tilt=560, ease='linear'), at(REEF1 + 0.34, V, x=B1 + 1.6, y=2.55, z=-0.1, tilt=760, ease='out'), at(REEF2, V, x=B2 - 0.30, y=1.25, z=0.0, tilt=1060, ease='in'),
-         at(REEF2 + 0.42, V, x=MID, y=2.15, z=0.0, tilt=1300, ease='out')]
-# rings round them, faster and faster, tighter and tighter
-n, t0 = 30, REEF2
-for i in range(1, n + 1):
-    u = i / n
-    a = pi * 0.92 + 2 * pi * 2.25 * (0.55 * u + 0.45 * u * u)
-    ram = max(np_exp(-((t0 + (TAIL - 0.06 - t0) * u - h) / 0.05) ** 2) for h in (LAP1, LAP2))   # (in at them, twice)
-    r = 1.75 - 0.45 * u - 0.75 * ram
-    path.append(at(t0 + (TAIL - 0.06 - t0) * u, F, x=MID + r * -cos(a), y=1.55 + 0.35 * sin(a * 0.5) - 0.35 * u + 0.45 * ram, z=-r * sin(a), yaw=round(-(a * 180 / pi) + 90 + 180, 1), tilt=0, ease='linear'))
-path[-n] = {**path[-n], 'yaw': path[-n]['yaw']}
-lag = path[-1]['yaw']
-for i, u in enumerate((0.25, 0.5, 0.75, 1.0)):
-    path.append(at(REEF2 + 0.42 + (TAIL - REEF2 - 0.42) * u, V, x=MID + 0.12 * (-1) ** i, y=2.15 + 0.10 * sin(i), z=0.08 * (-1) ** (i // 2), tilt=round(1300 + 520 * u), ease='linear'))
-# and up
-up = lambda t: 1.0 + (TOP - 1.0) * ((t - RISE) / (OUT - RISE)) ** 1.35 if t > RISE else 1.0
-path += [at(TAIL, F, x=MID - 0.1, y=0.55, z=0, tilt=-55, ease='linear'), at(RISE, F, x=MID, y=0.75, tilt=-90, ease='linear')]
-for i in range(1, 9):
-    t = RISE + (OUT - RISE) * i / 8
-    path += [at(t, F, x=MID + 0.35 * sin(i * 1.5), y=up(t) - 0.6, z=0.35 * cos(i * 1.5) - 0.2, tilt=-90, ease='linear'), at(t, V, x=MID + 0.10 * sin(i * 2.1), y=up(t) + 1.35, z=0.0, tilt=round(1820 + 95 * i), ease='linear')]
-path += [at(OUT + 0.55, V, x=MID + 1.6, y=TOP + 5.6, z=-1.6, tilt=3100, ease='out'), at(END, V, x=MID + 2.4, y=TOP + 7.4, z=-3.4, tilt=3900, ease='linear'),
-         at(OUT + 0.42, F, x=MID - 0.25, y=TOP + 1.75, z=-1.7, yaw=lag, tilt=-60, ease='out'), at(OUT + 0.85, F, x=MID - 0.45, y=TOP + 2.0, z=-1.7, tilt=0), at(END, F, x=MID - 0.7, y=TOP + 0.75, z=-1.7, tilt=26, ease='in')]
-# (turned to where the camera will be while he's out of the picture's way)
-face = round(lag / 360) * 360 + 90
-path = [{**k, 'yaw': face} if k['actor'] == F and k['t'] >= round(OUT + 0.42, 4) and 'yaw' in k else k for k in path]
-path.append(at(OUT + 0.10, F, yaw=lag))
-# flattened by every blow, and springing back out of it
-path += [at(0, V, sx=1.0, sy=1.0)]
-for t, k in ((BUMP, .8), (REEF1, 1.0), (REEF2, 1.0), (LAP1, .5), (LAP2, .5), (TAIL, .8), (OUT, 1.0)):
-    path += [at(t - 0.03, V, sx=1.0, sy=1.0), at(t, V, sx=1 + .30 * k, sy=1 - .34 * k, ease='linear'), at(t + 0.09, V, sx=1 - .16 * k, sy=1 + .22 * k, ease='out'), at(t + 0.19, V, sx=1.0, sy=1.0)]
 
+def curve(points):
+    """A smooth line through (t, value, value, ...): it goes through every point without stopping at any."""
+    T = [p[0] for p in points]
+    n = len(points)
+    def slope(i, k):
+        a, b = max(0, i - 1), min(n - 1, i + 1)
+        return (points[b][k] - points[a][k]) / (T[b] - T[a]) if 0 < i < n - 1 else 0.0
+    def f(t):
+        t = min(T[-1], max(T[0], t))
+        i = max(j for j in range(n - 1) if T[j] <= t)
+        h = T[i + 1] - T[i]
+        u = (t - T[i]) / h
+        a, b, c, d = 2 * u ** 3 - 3 * u * u + 1, u ** 3 - 2 * u * u + u, 3 * u * u - 2 * u ** 3, u ** 3 - u * u
+        return [a * points[i][k] + b * h * slope(i, k) + c * points[i + 1][k] + d * h * slope(i + 1, k) for k in range(1, len(points[0]))]
+    return f
+
+
+def ticks(a, b, step=0.05):
+    n = max(1, round((b - a) / step))
+    return [a + (b - a) * i / n for i in range(n + 1)]
+
+
+def heading(f, t, last=None, d=0.02):
+    """The way something going along f faces at t, (yaw, pitch), its yaw never jumping a turn."""
+    a, b = f(t - d), f(t + d)
+    v = [b[i] - a[i] for i in range(3)]
+    yaw = degrees(atan2(-v[2], v[0]))
+    while last is not None and yaw - last > 180: yaw -= 360
+    while last is not None and yaw - last < -180: yaw += 360
+    return yaw, degrees(atan2(v[1], hypot(v[0], v[2])))
+
+
+# --- him: in out of the dark, then through them again and again -------------------------------------------------------------------------------------
+def way(az, el): return [cos(radians(az)) * cos(radians(el)), sin(radians(el)), sin(radians(az)) * cos(radians(el))]
+# where he comes from each time (round from the right, up): never from close by the camera
+FROM = [way(180, -8), way(28, 14), way(165, 38), way(8, -30), way(150, 6), way(35, 42)]
+HANG = TOP + 6.6                                                            # where they float, out of the water
+KNOCK = 1.15
+
+
+def hit_at(i): return [0.0, VY, 0.0]
+
+
+pts = [(SPOTS - 0.05, -7.5, VY - 1.6, 3.4), (2.85, -4.4, VY - 1.4, 1.6), (3.12, -5.4, VY - 0.8, 0.9)]
+for i, (t, d) in enumerate(zip(ZIPS, FROM)):
+    pts += [(t - 0.13, d[0] * 4.6, VY + d[1] * 4.6, d[2] * 4.6), (t, 0.0, VY, 0.0), (t + 0.13, -d[0] * 4.6, VY - d[1] * 4.6, -d[2] * 3.4)]
+    n = [-q for q in d]                                                     # out there he turns, for the next
+    e = FROM[i + 1] if i + 1 < len(FROM) else (0.1, -1.0, 0.1)
+    m = [n[k] + e[k] for k in range(3)]
+    l = max(0.3, sqrt(sum(q * q for q in m)))
+    gap = (ZIPS + [UP])[i + 1] - t
+    pts.append((t + gap / 2, m[0] / l * 7.2, max(0.8, VY + m[1] / l * 6.0), max(-1.5, m[2] / l * 7.2)))
+pts += [(UP - 0.16, 0.05, VY - 5.6, 0.1), (UP, 0.0, VY - 0.3, 0.0), (UP + 0.30, 0.1, TOP - 4.2, 0.0), (UP + 0.62, -2.4, TOP - 2.6, 0.3), (UP + 0.95, -7.0, TOP - 5.0, 0.6), (LEAP - 0.22, -7.2, TOP - 4.0, 0.2),
+        (LEAP, -6.0, TOP + 0.1, 0.0), (LEAP + 0.42, -4.3, TOP + 4.2, 0.0), (BITE - 0.28, -2.6, HANG + 0.35, 0.0), (BITE, -0.95, HANG + 0.05, 0.0), (END, -0.75, HANG + 0.1, 0.0)]
+him = curve(pts)
+lamp = curve([(0, OUT), (SPOTS, OUT), (SPOTS + 0.35, 2.6), (ZIPS[0], 4.6), (UP, 6.0), (UP + 0.9, 4.0), (LEAP - 0.2, 6.0), (LEAP, 8.2), (LEAP + 0.55, 10.0), (BITE - 0.25, 13.0), (BITE, 17.0), (END, 17.0)])
+path, yaw = [at(0, F, x=-20, y=0.5, z=10, yaw=0, tilt=0, bank=0, lamp=OUT)], None
+for t in ticks(SPOTS - 0.05, END, 1 / 60):
+    p = him(t)
+    if t < BITE - 0.05: yaw, up = heading(him, t, yaw, 0.012)
+    if t > LEAP + 0.1:                                                      # (in the air: at them, levelling out)
+        k = soft((t - LEAP - 0.1) / 0.6)
+        up, yaw = up * (1 - k) + 6 * k, yaw + (round(yaw / 360) * 360 - yaw) * k
+    spin = sum(360 * soft((t - q + 0.17) / 0.34) for q in ZIPS + [UP])
+    path.append(at(t, F, x=p[0], y=p[1], z=p[2], yaw=round(yaw, 1), tilt=round(-(1.0 if t > UP - 0.3 else 0.8) * up, 1), bank=round(spin, 1), lamp=lamp(t)[0], ease='linear'))
+
+# --- the one caught: knocked along by each blow, drawn back in; then out of the sea, and hung in the air ----------------------------------------------
+sink = curve([(0, -0.3, 10.6, 0.0), (1.1, 0.0, 7.0, 0.0), (DARK, 0.0, VY + 0.6, 0.0), (ZIPS[0], 0.0, VY, 0.0), (UP, 0.0, VY, 0.0)])
+rise = curve([(UP, 0.0, VY, 0.0), (UP + 0.10, 0.0, VY + 2.4, 0.0), (SURF, 0.0, TOP, 0.0), (SURF + 0.45, 0.05, HANG - 1.6, 0.0), (SURF + 0.95, 0.0, HANG - 0.05, 0.0), (BITE, 0.0, HANG, 0.0), (END, 0.0, HANG, 0.0)])
+def them(t):
+    if t > UP: return rise(t)
+    p = sink(t)
+    for h, d in zip(ZIPS, FROM):
+        if t > h:
+            s = t - h
+            e = (1 - exp(-s * 26)) * exp(-s * 5.5) * KNOCK * 1.5             # out at once, and back before the next
+            p = [p[i] - d[i] * e for i in range(3)]
+    return p
+turning = curve([(0, -40.0), (1.1, 60.0), (DARK, 150.0), (ZIPS[0], 190.0)] + [(t, 190.0 + 170 * (i + 1)) for i, t in enumerate(ZIPS[1:])] + [(UP, 1230.0), (SURF, 1560.0), (SURF + 0.9, 1800.0), (BITE, 1870.0), (END, 1880.0)])
+for t in ticks(0, END, 0.025):
+    p = them(t)
+    path.append(at(t, V, x=p[0], y=p[1], z=p[2], tilt=round(turning(t)[0], 1), ease='linear'))
+path += [at(0, V, yaw=160, sx=1.0, sy=1.0)]
+for t, k in [(q, .55 + .08 * i) for i, q in enumerate(ZIPS)] + [(UP, 1.1), (BITE, 1.0)]:
+    path += [at(t - 0.02, V, sx=1.0, sy=1.0), at(t, V, sx=1 + .30 * k, sy=1 - .34 * k, ease='linear'), at(t + 0.09, V, sx=1 - .16 * k, sy=1 + .22 * k, ease='out'), at(t + 0.20, V, sx=1.0, sy=1.0)]
+
+clips = [clip(0, F, 'SwimFast', loop=True), clip(LEAP - 0.1, F, 'SwimFast', loop=True, fade=6, speed=0.8), clip(BITE - 0.57, F, 'ForwardAir', fade=8, speed=0.35), state(0, V, 'tumble')]
+for t in ZIPS: clips.append(state(t, V, 'hitAir', fade=2))
+clips += [state(UP, V, 'launch', fade=2), state(SURF + 0.5, V, 'tumble', fade=16), state(BITE, V, 'hitAir', fade=1)]
+
+# --- the place ---------------------------------------------------------------------------------------------------------------------------------
 pieces = []
 def put(model, keys, on=None, size=(1, 1, 1), **kw):
     pieces.append({q: v for q, v in dict(model='finn_' + model if model else None, on=on, size=list(size), keys=keys, **kw).items() if v is not None})
 
 
 still = lambda **k: [dict(t=0, **k)]
-UNDER = [0, OUT]
-for i in range(-2, 5):
-    put('seabed', still(x=6 * i - 1.0, y=0.0, z=0.0), UNDER)
-for q, (x, z, s, y) in enumerate(((-1.9, 1.7, 1.0, 20), (3.2, 1.5, 1.2, 70), (6.1, 1.9, 0.9, 200), (9.3, 1.3, 1.25, 130), (10.9, 2.4, 1.4, 10), (15.9, 2.0, 1.1, 300), (17.4, 1.2, 1.3, 90), (1.0, -1.7, 0.5, 40), (8.8, -1.8, 0.5, 160))):
-    put(('coral', 'coral2')[q % 2], still(x=x, y=0.05 + 0.12 * max(0, z - 1.4), z=z, yaw=y), UNDER, (s, s, s))
-for q, (x, z, s, y) in enumerate(((-3.2, 2.6, 1.2, 0), (1.5, 2.6, 1.0, 40), (4.6, 2.9, 1.3, 100), (8.1, 2.8, 1.1, 170), (12.7, 2.7, 1.3, 220), (14.6, 3.1, 1.5, 30), (18.6, 2.6, 1.2, 80), (5.2, -2.1, 0.7, 60), (11.0, -2.2, 0.6, 10))):   # it sways
-    put('kelp', [key(0.45 * k, x=x, y=0.15 * max(0, z - 1.4), z=z, yaw=y, roll=4.5 * sin(1.1 * k + q), pitch=2.5 * cos(0.9 * k + q)) for k in range(0, 16)], UNDER, (s, s, s))
-for x, z, s, y in ((0.2, 2.1, 1.0, 10), (5.6, 1.2, 0.8, -20), (10.2, 1.5, 1.0, 25), (13.6, 2.2, 1.1, -10), (16.8, 2.5, 1.2, 15)):
-    put('fan', still(x=x, y=0.10 * max(0, z - 1.2), z=z, yaw=y), UNDER, (s, s, s))
-put('arch', still(x=4.9, y=-0.15, z=0.1), UNDER, (1.15, 1.15, 1.15))
-for x, h in ((B1, REEF1), (B2, REEF2)):                                     # squashed as they come down on it, and springing back
-    put('brain', [key(0, x=x, y=0, z=0.05, sx=1.0, sy=1.0, sz=1.0), key(h, sx=1.0, sy=1.0, sz=1.0), key(h + 0.05, sx=1.22, sy=0.66, sz=1.22, ease='out'), key(h + 0.20, sx=0.90, sy=1.18, sz=0.90), key(h + 0.34, sx=1.07, sy=0.92, sz=1.07), key(h + 0.50, sx=1.0, sy=1.0, sz=1.0)], UNDER, (1.15, 1.15, 1.15))
-for x0, x1, y, z, a, b in ((-6, 3.0, 2.6, 2.4, 0, 3.0), (15, 6.0, 2.9, 1.9, 1.9, 4.4), (4, 17, 3.2, 2.7, 2.6, 5.4), (20, 11, 1.2, 1.7, 3.9, 6.5)):
-    put('shoal', [key(a, x=float(x0), y=y, z=z, yaw=0 if x1 > x0 else 180, ease='linear'), key(b, x=float(x1), y=y + 0.3, z=z)], [a, min(b, OUT)])
-for i in range(5):
-    put('rays', [key(k * 1.6, x=-3.4 + 5.2 * i + 0.25 * sin(k * 1.7 + i), y=6.4, z=2.0 - 0.5 * (i % 2), yaw=6 * sin(k + i)) for k in range(5)], UNDER, (1.0, 1.3, 1.0))
-put(None, still(x=MID, y=TOP, z=0, pitch=0), [RISE - 0.2, END], (16, 1, 16), water='top')
-# the whirl he makes, then the spiral that carries them up
-put(None, [key(REEF2 + 0.35, x=MID, y=0.05, z=0, yaw=0, sx=0.4, sy=0.1, sz=0.4, ease='linear'), key(TAIL, yaw=-900, sx=1.0, sy=1.0, sz=1.0), key(RISE + 0.35, yaw=-1500, sx=0.8, sy=1.5, sz=0.8)], [REEF2 + 0.35, RISE + 0.35], (1.9, 2.7, 1.9), water='funnel')
-put(None, [key(RISE, x=MID, y=-0.4, z=0.05, roll=90, sx=0.12, ease='linear'), key(OUT, sx=1.02), key(OUT + 0.4, sx=1.42, ease='out'), key(END, sx=1.12)], [RISE, END], (TOP + 0.6, 1.25, 1.25), water='geyser')
-put(None, [key(RISE, x=MID, y=-0.4, z=-0.05, roll=90, pitch=0, sx=0.10, ease='linear'), key(OUT, sx=0.94), key(OUT + 0.4, sx=1.62, ease='out'), key(END, sx=1.25)], [RISE, END], (TOP + 0.6, 0.72, 0.72), water='geyser')
+SEEN = (0, SPOTS - 0.1)                                                     # nothing of the place shows in the dark, not even by him
+for i in range(-3, 4):
+    put('seabed_dark', still(x=6 * i, y=0.0, z=2.0), SEEN, (1, 1, 1.6))
+put('ruins', still(x=0.4, y=-0.1, z=2.6), SEEN)
+put('ruins', still(x=2.0, y=-0.6, z=9.5, yaw=172), SEEN, (1.5, 1.6, 1.2))
+for q, (x, z, s, y) in enumerate(((-7.8, 2.6, 2.0, 0), (-4.9, 5.8, 2.6, 40), (-1.4, 4.2, 1.6, 100), (2.4, 6.4, 2.8, 170), (5.4, 3.0, 1.8, 220), (8.2, 5.8, 2.6, 30))):
+    put('kelp_dark', [key(0.45 * k, x=x, y=0.1, z=z, yaw=y, roll=4.5 * sin(1.1 * k + q), pitch=2.5 * cos(0.9 * k + q)) for k in range(0, 7)], SEEN, (s, s, s))
+for i in range(6):                                                          # the last of the daylight, going
+    put('rays', [key(k * 0.55, x=-7.0 + 2.9 * i + 0.25 * sin(k * 1.7 + i), y=12.6, z=5.0 - 0.9 * (i % 2), yaw=6 * sin(k + i), sy=[1.0, 0.95, 0.8, 0.5, 0.05][k], sx=[1.0, 0.8, 0.5, 0.22, 0.02][k]) for k in range(5)], [0, 2.2], (1.2, 2.4, 1.2))
+put(None, still(x=0, y=TOP, z=4), [0, 1.30], (60, 1, 40), water='top')
 
-camera = [
-    # they sink; something's coming
-    key(0, x=0.5, y=2.7, z=-3.9, tx=0.25, ty=3.2, tz=0.4, fov=44, roll=-4), key(0.85, x=0.45, y=1.55, z=-3.7, tx=-0.25, ty=1.75, tz=0.4, roll=0), key(1.36, x=0.35, y=1.40, z=-3.2, tx=-0.10, ty=1.35, tz=0, fov=42), key(BUMP, x=0.40, y=1.35, z=-3.3, tx=0.30, ty=1.40, fov=40),
-    key(GO, x=0.9, y=1.5, z=-3.6, tx=0.9, ty=1.6, tz=0, fov=44),
-    # beside them down the reef
-    key(2.72, x=4.0, y=1.35, z=-4.0, tx=3.9, ty=1.40, tz=0, fov=46, roll=3, ease='linear'), key(REEF1, x=7.2, y=1.20, z=-3.9, tx=7.2, ty=1.45, fov=44, roll=0), key(3.45, x=8.8, y=1.35, z=-4.1, tx=8.6, ty=1.75, fov=46),
-    # from in front: he's coming, and so are they
-    key(3.455, x=15.4, y=1.05, z=-1.5, tx=10.0, ty=1.55, tz=0.1, fov=40, roll=-5, ease='linear'), key(REEF2, x=14.9, y=1.15, z=-3.1, tx=12.1, ty=1.45, tz=0, fov=42, roll=-3), key(REEF2 + 0.28, x=16.0, y=1.25, z=-2.4, tx=13.0, ty=1.70, fov=42, roll=0),
-    # the rings
-    key(REEF2 + 0.285, x=MID, y=3.4, z=-4.6, tx=MID, ty=1.5, tz=0, fov=46, roll=0), key(TAIL, x=MID + 0.5, y=2.5, z=-4.5, tx=MID, ty=1.7, fov=46, roll=7), key(RISE, x=MID + 0.5, y=2.3, z=-4.5, tx=MID, ty=1.9, roll=0)]
-for i in range(1, 9):                                                       # up with them
-    t = RISE + (OUT - RISE) * i / 8
-    camera.append(key(t, x=MID + 0.5 - 1.1 * i / 8, y=up(t) - 1.2 + 0.5 * i / 8, z=-4.6, tx=MID, ty=up(t) + 0.45, tz=0, fov=46 + i, roll=1.5 * i, ease='linear'))
-camera += [key(OUT + 0.005, x=MID - 1.2, y=TOP + 0.75, z=-5.6, tx=MID + 0.1, ty=TOP + 1.3, tz=0, fov=46, roll=0), key(OUT + 0.55, x=MID - 1.3, y=TOP + 0.9, z=-5.7, tx=MID + 0.2, ty=TOP + 2.7, fov=50, ease='out'), key(OUT + 0.95, x=MID - 1.2, y=TOP + 1.0, z=-4.8, tx=MID - 0.3, ty=TOP + 2.0, fov=42), key(END, x=MID - 1.2, y=TOP + 0.9, z=-4.2, tx=MID - 0.5, ty=TOP + 1.5, fov=40)]
+# what he leaves in the water behind him, each time through
+for t, d in zip(ZIPS, FROM):
+    y, r = degrees(atan2(d[2], -d[0])), degrees(atan2(-d[1], hypot(d[0], d[2])))
+    k = lambda s: dict(x=-d[0] * s, y=VY - d[1] * s, z=-d[2] * s)
+    put('dash', [key(t - 0.16, yaw=y, roll=r, sx=0.3, sy=0.4, sz=0.4, **k(-4.5), ease='in'), key(t, yaw=y, roll=r, sx=1.5, sy=0.7, sz=0.7, **k(-0.2), ease='linear'), key(t + 0.14, yaw=y, roll=r, sx=2.0, sy=0.7, sz=0.7, **k(4.6)), key(t + 0.32, yaw=y, roll=r, sx=0.5, sy=0.05, sz=0.05, **k(8.0))], [t - 0.16, t + 0.32], (1.3, 0.9, 0.9))
+put('dash', [key(UP - 0.18, x=0, y=VY - 5, z=0, roll=90, sx=0.3, sy=0.4, sz=0.4, ease='in'), key(UP, y=VY - 0.4, sx=1.7, sy=0.8, sz=0.8, ease='linear'), key(SURF, y=TOP - 1.5, sx=2.4), key(SURF + 0.12, y=TOP - 1.0, sx=0.4, sy=0.1, sz=0.1)], [UP - 0.18, SURF + 0.12], (1.4, 1.0, 1.0))
 
-events = [sfx(0, 'finn/under', 0.9), sfx(0.55, 'finn/giggle', 0.8), fx(0.02, V, 'bubbles', (0, 0.2, -0.3), count=8), sfx(1.40, 'finn/huh', 0.8)]
-for t, p in ((BUMP, 0.9), (REEF1, 1.05), (REEF2, 1.15), (TAIL, 0.9)):
-    events += [sfx(t, 'finn/bonk' if t in (BUMP, TAIL) else 'finn/boing', 1.0, pitch=p), shake(t, V, 1.3), fx(t, V, 'stars', (0, 0.5, -0.2), count=7), fx(t, V, 'bubbles', (0, 0.4, -0.3), count=9), fx(t, V, 'ring', (0, 0.4, -0.2), color='#9ef1ff', size=0.9), fx(t, V, 'flash', (0, 0.4, -0.2), color='#c8f6ff', size=0.7)]
-# what lands: the match's own hit mark, a crack of coral off the reef, and the picture held for a moment (BreakerScene.Held)
-hit = lambda t, k, d, p=(0, 0.45, -0.25): dict(t=round(t, 4), actor=V, hit=k, dir=d, at=list(p))
-events += [hit(BUMP, .7, 40), hit(REEF1, .9, 50), hit(REEF2, .9, 40), hit(LAP1, .4, 180), hit(LAP2, .4, 0), hit(TAIL, .7, 90), hit(OUT, 1.0, 80)]
-for t in (REEF1, REEF2):
-    events += [fx(t, V, 'bricks', (0, -0.05, -0.2), size=1.3, count=9, color='#ff6f9c'), shake(t, V, 2.4, 0.35), sfx(t, 'finn/slam', 0.9)]
-for t in (LAP1, LAP2):
-    events += [sfx(t, 'finn/bonk', 0.9, pitch=1.15), shake(t, V, 1.2), fx(t, V, 'bubbles', (0, 0.4, -0.3), count=5)]
-events += [sfx(BUMP, 'finn/slam', 0.7, pitch=1.2), sfx(TAIL, 'finn/slam', 0.8, pitch=1.1), shake(BUMP, V, 2.0, 0.3), shake(TAIL, V, 2.0, 0.3)]
-events += [sfx(BUMP + 0.12, 'finn/giggle', 0.9), sfx(GO + 0.05, 'finn/current', 0.9), sfx(2.72, 'finn/current', 0.9, pitch=1.15), sfx(3.45, 'finn/giggle', 0.9, pitch=1.08), sfx(REEF2 + 0.3, 'finn/whirl', 0.9), sfx(TAIL - 0.05, 'finn/tail', 1.0),
-           sfx(RISE, 'finn/tide', 1.0), shake(RISE, F, 1.0, 1.2), sfx(OUT, 'finn/geyser', 1.0), sfx(OUT, 'finn/erupt', 1.0), shake(OUT, F, 3.0, 0.8), sfx(OUT + 0.4, 'finn/giggle', 1.0), fx(OUT + 0.02, F, 'splash', (0, 0.6, 0), size=2.4), fx(OUT + 0.05, F, 'spray', (0.4, 1.0, -0.6), size=2.2),
-           fx(OUT + 0.10, F, 'spray', (-0.9, 0.8, -0.6), size=2.0)]
-events += [fx(OUT + 0.2 + 0.13 * i, F, 'spray', ((0.9, -1.1, 1.6, -0.3)[i % 4], 0.3 + 0.3 * (i % 3), -0.4), size=1.3) for i in range(8)]
+# the top of the sea, from above; what they, and then he, throw up coming through it
+put('sea', [key(SURF - 0.3 + 0.5 * k, x=0.25 * sin(k), y=TOP - 0.25 + 0.06 * sin(1.7 * k), z=0.2 * cos(k)) for k in range(9)], [SURF - 0.02, END + 0.5])
+for x, a, w in ((0.0, SURF, 1.7), (-6.0, LEAP, 2.1)):
+    up = lambda q: max(0.02, 1 - ((q - 0.30) / 0.52) ** 2) if q > 0.30 else 1 - (1 - q / 0.30) ** 3      # (up fast, and falling back)
+    for turned, wide, high, late in ((0, 1.0, 1.0, 0.0), (47, 0.62, 1.5, 0.05)):
+        ks = []
+        for q in ticks(0, 0.80, 0.04):
+            h = max(0.02, up(q))
+            ks.append(key(a + late + q, x=x, y=TOP - 0.25 - 0.5 * soft((q - 0.55) / 0.25), z=0, yaw=turned, sx=wide * w * (0.35 + 0.95 * (q / 0.8) ** 0.6), sy=high * 2.6 * h, sz=wide * w * (0.35 + 0.95 * (q / 0.8) ** 0.6), ease='linear'))
+        put('crown', ks, [a + late, a + late + 0.80])
+    for late, big in ((0.10, 4.6), (0.42, 3.6), (0.80, 2.6)):               # and the rings it leaves
+        put('ripple', [key(a + late, x=x, y=TOP + 0.16, z=0, yaw=70 * late * 5, sx=0.4, sz=0.4, ease='out'), key(a + late + 1.5, sx=big, sz=big)], [a + late, a + late + 1.5])
+
+# his spots, coming up under the water before he does; and the bite going off: a ball of light
+put('spots', [key(t, x=-7.0 + 1.0 * soft((t - LEAP + 0.75) / 0.75), y=TOP + 0.30, z=0, yaw=8 * sin(t * 9), sx=0.5 + 1.0 * soft((t - LEAP + 0.75) / 0.75), sy=0.3, sz=0.5 + 1.0 * soft((t - LEAP + 0.75) / 0.75), ease='linear') for t in ticks(LEAP - 0.75, LEAP + 0.04, 0.05)], [LEAP - 0.75, LEAP + 0.04])
+put('blast', [key(BITE, x=-0.45, y=HANG, z=0, sx=0.1, sy=0.1, sz=0.1, ease='out'), key(BITE + 0.30, sx=2.6, sy=0.6, sz=2.6, ease='linear'), key(END, sx=9.0, sy=1.0, sz=9.0)], [BITE, END + 0.5])
+
+# --- the camera: one line, from the wave to the bite; at the end from over their heads ------------------------------------------------------------------
+#                 t     from: x     y         z     at: x    y         z    fov   roll
+shot = curve([(0.00,  0.9, 8.6, -3.0,  -0.3, 10.7, 0.0, 52.0, -10.0),
+              (0.70,  0.8, 6.9, -3.6,   0.0, 8.6, 0.0, 50.0, -4.0),
+              (1.40, -0.9, 4.2, -5.6,   0.1, 5.9, 0.3, 50.0, 2.0),
+              (2.10, -1.4, 4.3, -4.8,   0.0, 4.3, 0.3, 48.0, 2.0),
+              (2.75, -1.3, 4.7, -3.4,  -0.6, VY - 0.1, 0.0, 47.0, -2.0),
+              (3.45, -0.4, 4.2, -3.5,   0.1, VY + 0.25, 0.0, 47.0, -3.0),
+              (4.30,  0.7, 3.9, -3.4,   0.0, VY + 0.25, 0.0, 47.0, 3.0),
+              (5.20,  1.0, 3.2, -3.3,   0.0, VY + 0.25, 0.0, 48.0, 5.0),
+              (6.10,  0.2, 2.7, -3.5,   0.0, VY + 0.3, 0.0, 50.0, 0.0),
+              (UP,   -0.2, 2.8, -4.2,   0.0, VY + 0.9, 0.0, 54.0, -2.0),
+              (SURF,  -0.3, 10.0, -5.2,   0.0, TOP - 0.1, 0.0, 56.0, 0.0),
+              (SURF + 0.45, -0.6, TOP + 8.5, -5.2, -0.2, HANG - 1.3, 0.0, 52.0, 0.0),
+              (SURF + 0.95, -1.4, TOP + 12.6, -2.8, -1.4, HANG - 1.0, 0.0, 50.0, 0.0),
+              (LEAP + 0.10, -2.7, TOP + 13.0, -2.0, -2.8, HANG - 1.5, 0.0, 52.0, 0.0),
+              (LEAP + 0.60, -1.8, TOP + 11.8, -1.8, -1.9, HANG, 0.0, 48.0, 0.0),
+              (BITE - 0.25, -0.9, TOP + 10.4, -1.5, -0.9, HANG + 0.2, 0.0, 44.0, 0.0),
+              (BITE, -0.45, TOP + 9.9, -1.4, -0.45, HANG + 0.2, 0.0, 42.0, 0.0),
+              (BITE + 0.12, -0.45, TOP + 10.8, -1.5, -0.45, HANG + 0.2, 0.0, 50.0, 0.0),
+              (END, -0.45, TOP + 12.5, -1.7, -0.45, HANG + 0.2, 0.0, 55.0, 0.0)])
+camera = [key(t, **dict(zip(('x', 'y', 'z', 'tx', 'ty', 'tz', 'fov', 'roll'), shot(t))), ease='linear') for t in ticks(0, END, 0.05)]
+
+# --- sound and water ----------------------------------------------------------------------------------------------------------------------------
+blow = lambda t, k: [fx(t, V, 'ring', (0, 0.4, -0.3), color='#2a7cff', size=1.2 + 1.2 * k), fx(t, V, 'bubbles', (0, 0.4, -0.3), count=round(8 + 14 * k)), shake(t, 1.6 + 2.6 * k, 0.12 + 0.16 * k)]
+events = [sfx(0, 'under', 1.0), fx(0.02, V, 'bubbles', (0, 0.4, -0.3), count=26), shake(0, 1.2, 0.8), sfx(1.6, 'under', 1.0, pitch=0.6),
+          sfx(SPOTS + 0.05, 'twinkle', 0.7, pitch=0.6), sfx(SPOTS + 0.35, 'giggle', 0.6, pitch=0.85)]
+for i, t in enumerate(ZIPS):
+    events += [sfx(t - 0.20, 'spin', 0.7, pitch=1.0 + 0.09 * i), sfx(t, ('bonk', 'slam')[i % 2], 1.0, pitch=0.95 + 0.06 * i), sfx(t, ('wet_1', 'wet_2')[i % 2], 0.8, pitch=0.9), *blow(t, 0.25 + 0.09 * i)]
+events += [sfx(UP - 0.40, 'charge', 0.9), sfx(UP, 'slam', 1.0, pitch=0.75), sfx(UP, 'blast', 0.8), *blow(UP, 1.0), sfx(SURF, 'geyser', 1.0), shake(SURF, 2.6, 0.4),
+           sfx(LEAP - 0.55, 'under', 0.9, pitch=1.2), sfx(LEAP, 'erupt', 1.0), shake(LEAP, 2.4, 0.4), sfx(LEAP + 0.1, 'fill', 1.0, pitch=0.8), sfx(LEAP + 0.6, 'charge', 1.0, pitch=1.3),
+           sfx(BITE - 0.03, 'chomp', 1.0, pitch=0.8), sfx(BITE, 'burst', 1.0, pitch=0.7), sfx(BITE + 0.02, 'blast', 1.0, pitch=0.8), sfx(BITE + 0.36, 'erupt', 0.9, pitch=0.7), shake(BITE, 5.0, 0.9)]
+for t, x in ((SURF, 0.0), (LEAP, -6.0)):
+    events += [fx(t + 0.05 * i, F if x else V, 'spray', ((0.6, -0.7, 0.2)[i % 3], -0.3, (0.5, -0.2, -0.6)[i % 3]), size=1.8) for i in range(4)]
+
+dim = [[0, 1, 0.6], [0.9, 0.85, 0.6], [DARK, 0.0, 0.0], [SURF, 0.0, 0.0], [SURF + 0.30, 0.42, 0.5], [LEAP, 0.34, 0.4], [BITE, 0.16, 0.3], [END, 0.16, 0.3]]
+white = [[BITE, 0.40], [BITE + 0.40, 0.40], [BITE + 0.80, 1.4]]
 
 USED = {os.path.splitext(q)[0] for q in os.listdir(os.path.join(os.path.dirname(DATA), '../sounds/finn'))}
-missing = sorted({e['sfx'][5:] for e in events if e.get('sfx', '').startswith('finn/')} - USED)
+missing = sorted({e['sfx'][5:] for e in events if 'sfx' in e} - USED)
 
-scene = dict(title='The Big Deep', end=END, bg='#04103a', white=[[OUT - 0.02, 0.30]], silent=[0, END], hud=[BUMP - 0.15, OUT + 0.9], actors=[dict(char='victim')], status=dict(sounds='placeholder: made in sounds.py'),
-             clips=sorted(clips, key=lambda c: c['t']), path=sorted(path, key=lambda c: c['t']), camera=sorted(camera, key=lambda c: c['t']), events=sorted(events, key=lambda c: c['t']),
-             emitters=[{'from': 0.1, 'to': 6.4, 'fx': 'bubbles', 'actor': V, 'at': [0, 0.3, -0.2], 'rate': 5, 'size': 0.8}, {'from': 0.4, 'to': 6.4, 'fx': 'bubbles', 'actor': F, 'at': [0.2, 0.3, 0.2], 'rate': 7, 'size': 0.7},
-                       {'from': 0, 'to': 5.2, 'fx': 'dustDrift', 'actor': V, 'at': [0, -0.6, 0.6], 'rate': 6, 'size': 1.0, 'color': '#7ff4ff'}], set=pieces)
+scene = dict(title='Deep Sea Rampage', end=END, bg='#052a5c', wash=True, light=dict(sun='#bfe4ff', power=0.85, pitch=62, yaw=-20, sky='#4f8fd0', mid='#2c5a9c', ground='#10284e', rim='#58b8ff', rimAmt=0.8), dim=[[round(q, 3) for q in k] for k in dim],
+             glow=dict(color='#3f94ff', reach=5.2, power=2.2), silent=[0, END], hud=[ZIPS[0] - 0.15, BITE + 0.15], white=[[round(q, 3) for q in k] for k in white], actors=[dict(char='victim')], status=dict(sounds='placeholder: made in sounds.py'),
+             clips=sorted(clips, key=lambda c: c['t']), path=sorted(path, key=lambda c: c['t']), camera=camera, events=sorted(events, key=lambda c: c['t']),
+             emitters=[{'from': 0.0, 'to': 1.9, 'fx': 'bubbles', 'actor': V, 'at': [0, 0.3, -0.2], 'rate': 12, 'size': 0.9}], set=pieces)
 
 if __name__ == '__main__':
     raw = open(DATA, encoding='utf8', newline='').read()

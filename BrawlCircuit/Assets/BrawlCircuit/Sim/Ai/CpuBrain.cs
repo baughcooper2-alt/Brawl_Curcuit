@@ -1128,7 +1128,8 @@ namespace BrawlCircuit.Sim
         // Is there any point in it now?
         static bool Wants(Fighter me, CharacterDef def, string n)
         {
-            if (def.gauntlets != null && n == "dspecial") return me.gauntletR <= 0 || me.gauntletL <= 0;
+            if (def.gauntlets != null && n == "dspecial") return me.grounded && (me.gauntletR <= 0 || me.gauntletL <= 0 || (def.boots != null && !(me.bootR && me.bootL)));
+            if (def.ward != null && n == "sspecial") return me.grounded && me.wardOn == 0 && me.wardCool <= 0;
             if (def.honey != null && n == "nspecial") return me.percent > 30 && me.honey > def.honey.max * 0.5;
             if (def.recon != null && n == "dspecial") return !me.recon || me.overcharge > 0; // (Koko's cannon loaded: back to the arms to fire it)
             if (def.jackpot != null && n == "dspecial") return me.junk == 0; // (something in his hands already: use that)

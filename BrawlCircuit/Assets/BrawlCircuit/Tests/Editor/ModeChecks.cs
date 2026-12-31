@@ -93,7 +93,7 @@ namespace BrawlCircuit.Tests
             {
                 // (a platform between them: down through it, or up onto it)
                 if (you.grounded && you.y > foe.y + 12 && Math.Abs(gap) < 30) { if (beat < 4) i.ly = -1; return; }
-                if (you.y < foe.y - 12 && Math.Abs(gap) < 30) { if (beat < 10 || beat >= 20 && beat < 30) i.buttons |= Btn.Jump; return; }
+                if (you.y < foe.y - 12 && Math.Abs(gap) < 30) { if (beat < 10 || beat >= 20 && beat < 30) i.buttons |= Btn.Jump; if (!you.grounded) i.lx = Math.Sign(gap) * 0.45; return; }
                 if (!near) i.lx = Math.Sign(gap) * 0.45; else if (Math.Sign(gap) != you.facing && beat == 20) i.lx = Math.Sign(gap) * 0.4;
             }
             switch (l.Step)

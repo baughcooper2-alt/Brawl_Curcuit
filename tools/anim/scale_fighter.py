@@ -34,6 +34,8 @@ def _scale(c, k):
     boxes(c["hurtboxes"])
     sc(c["ledgeHang"], ("x", "y"))
     sc(c.get("holdAt"), ("x", "y"))
+    sc(c.get("ward"), ("h",))
+    sc(c.get("boots"), ("loop",))  # (how far one round of his walk goes)
     for part, sub, keys in KIT:
         sc((c.get(part) or {}).get(sub), keys)
     for m in c["moves"].values():

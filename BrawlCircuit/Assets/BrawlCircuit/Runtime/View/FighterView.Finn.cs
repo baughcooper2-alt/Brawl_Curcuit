@@ -152,6 +152,7 @@ namespace BrawlCircuit.View
         static readonly int LampTint = Shader.PropertyToID("_LampTint"), LampAmt = Shader.PropertyToID("_LampAmt");
         float gillGlow;
         bool gillLit;
+        public float sceneLamp; // a cutscene's say over them: brighter by, or below 0 darker (-1.45: out)
 
         // His spots and gills are lamps in his paint (Toon.shader): how bright, and in his neutral emote what colour.
         void UpdateFinnGlow(Fighter f, float time, float dtFrames)
@@ -169,9 +170,16 @@ namespace BrawlCircuit.View
             }
             else if (m != null && f.move.StartsWith("super")) want = 0.9f;
             else if (m != null && (f.charging || f.move == "nspecial" || f.move == "uspecial")) want = 0.6f;
+            if (m != null && (f.move == "breaker" || f.move == "breakerRide")) // calling the sea: all of him alight, blue
+            {
+                float k = f.move == "breaker" ? Mathf.Clamp01(f.stateFrame / 12f) : 1;
+                want = 1.3f * k + 0.25f * Mathf.Sin(time * 14) * k;
+                c = Color.Lerp(Color.white, new Color(0.10f, 0.55f, 1), k);
+            }
             if (f.belly != 0) want = Mathf.Max(want, 0.35f + 0.2f * Mathf.Sin(time * 8));
             if (f.state == FState.HITSTUN || f.state == FState.DOWN_WAIT) want = -0.35f; // (knocked out of him)
             gillGlow = Mathf.MoveTowards(gillGlow, want, dtFrames * 0.08f);
+            if (sceneLamp != 0) { gillGlow = sceneLamp > 0 ? sceneLamp * 0.25f : sceneLamp; if (sceneLamp > 0) c = Color.Lerp(new Color(0.05f, 0.42f, 1), new Color(0.72f, 0.92f, 1), (sceneLamp - 7) / 7); } // (blue, and not so bright that it turns white)
             bool on = Mathf.Abs(gillGlow) > 0.004f || c != Color.white;
             if (!on && !gillLit) return;
             gillLit = on;

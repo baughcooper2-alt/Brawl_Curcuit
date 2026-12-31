@@ -224,6 +224,14 @@ namespace BrawlCircuit.View
             shakeRequest = Mathf.Max(shakeRequest, wide * 0.22f);
         }
 
+        // ...in a colour of its own, faint enough to see through (the currents in the dark of his ultimate).
+        public static void TintSea(Material m, Color c)
+        {
+            m.SetColor("_Deep", new Color(c.r * 0.10f, c.g * 0.12f, c.b * 0.30f, 0.07f));
+            m.SetColor("_Mid", new Color(c.r * 0.30f, c.g * 0.35f, c.b * 0.55f, 0.12f));
+            m.SetColor("_Foam", new Color(c.r, c.g, c.b, 0.55f));
+        }
+
         // Moving water for a cutscene's set (BreakerScene.cs): 1 high (or long), sized by its piece.
         public static Material SeaPiece(Transform holder, string kind)
         {
@@ -324,10 +332,15 @@ namespace BrawlCircuit.View
                 case "finSpit": SeaJet(fx - dir * 3, fy, new Vector2(dir, 0.04f), 12 * v, 3.2f * v, 13); return true;
                 case "finSlam": SeaSplash(fx, fy, 1.5f * v); SeaFlat(fx, fy, 22 * v, 20); shakeRequest = Mathf.Max(shakeRequest, 3.6f * v); return true;
                 case "finWhirl": Whirl(w, e.port); return true;
-                case "finSurge":
-                    Droplets(fx, fy + 2, SeaPale, 14, new Vector2(dir, 0.5f), 0.6f, 2.6f, 1.6f, 26);
-                    SeaSplash(fx, fy, 1.3f * v);
-                    shakeRequest = Mathf.Max(shakeRequest, 3);
+                case "finCall": // his yell: rings of light off him, and the sea answering
+                    for (int i = 0; i < 4; i++) { float s = 14 + i * 9; Later(i * 5, () => Ring(fx, fy, i % 2 == 0 ? Sea : SeaPale, s * v, 16)); }
+                    Droplets(fx, fy - 8, SeaPale, lowFx ? 6 : 16, Vector2.up, 1.4f, 1.6f, 1.5f, 34);
+                    shakeRequest = Mathf.Max(shakeRequest, 2.4f);
+                    return true;
+                case "finBite": // the last bite of his ultimate going off: light in every direction, and the sea that came with it
+                    for (int i = 0; i < 4; i++) { float s = 26 + i * 16; Later(i * 4, () => Ring(fx, fy, i % 2 == 0 ? Color.white : Sea, s * v, 18)); }
+                    Droplets(fx, fy, SeaPale, lowFx ? 10 : 30, Vector2.up, 3.1f, 3.4f, 2.0f, 44);
+                    shakeRequest = Mathf.Max(shakeRequest, 6);
                     return true;
                 case "finGeyser": SeaGeyser(fx, fy, 38 * v, 9 * v, 40); return true;
                 case "finGulp": Ring(x, y, SeaPale, 8, 10); SeaBubbles(x, y, 6, 4, 1.6f); return true;
@@ -446,6 +459,7 @@ namespace BrawlCircuit.View
                 var def = GameData.Character(f);
                 if (def?.finn == null) continue;
                 float x = (float)f.x, y = (float)f.y, dir = f.facing;
+                DrawTide(w, f);
                 bool on = f.IsActive && f.surfing;
                 if (on || finnWaves.ContainsKey(f.port))
                 {
@@ -482,6 +496,48 @@ namespace BrawlCircuit.View
             }
         }
 
+        // The wave of his ultimate: up out of nothing behind him, across the stage, and over its end, where it sinks and thins away.
+        readonly Dictionary<int, (GameObject go, Material mat, Material mat2)> finnTides = new Dictionary<int, (GameObject, Material, Material)>();
+        void DrawTide(SimWorld w, Fighter f)
+        {
+            bool on = f.tide > 0;
+            if (!on && !finnTides.ContainsKey(f.port)) return;
+            if (!finnTides.TryGetValue(f.port, out var q))
+            {
+                q = (new GameObject("finn tide P" + (f.port + 1)), SeaMat(9, 6, 2.6f, 0, 0.88f, 0.65f), SeaMat(7, 5, 1.8f, 0, 0.90f, 0.5f));
+                q.go.transform.SetParent(root, false);
+                for (int i = 0; i < 2; i++) // one, and another close behind it
+                {
+                    var g = new GameObject("wave");
+                    g.transform.SetParent(q.go.transform, false);
+                    g.AddComponent<MeshFilter>().sharedMesh = WaveMesh();
+                    g.AddComponent<MeshRenderer>().sharedMaterial = i == 0 ? q.mat : q.mat2;
+                }
+                finnTides[f.port] = q;
+            }
+            q.go.SetActive(on);
+            if (!on) return;
+            float x = (float)f.tideX, y = (float)f.tideY, dir = f.tideDir;
+            float up = Mathf.SmoothStep(0, 1, f.tide / 18f), gone = Mathf.Clamp01(f.tideOut / (float)SimWorld.TideGone), high = 33 * up * (1 - 0.80f * Mathf.Pow(gone, 1.3f));
+            float sink = 26 * gone * gone;
+            PoseWave(q.go.transform.GetChild(0), x - dir * 6, y - sink, dir, high, w.frame);
+            PoseWave(q.go.transform.GetChild(1), x - dir * 24, y - sink - 1, dir, high * 0.72f, w.frame + 9);
+            foreach (var m in new[] { q.mat, q.mat2 })
+            {
+                m.SetFloat(SeaT, SeaClock);
+                m.SetFloat(SeaFade, 0.95f * (1 - gone * gone));
+                m.SetFloat(SeaFrom, gone * 0.9f - 0.12f);
+            }
+            if (w.breakerBy >= 0) return;
+            if (w.frame % 3 == 0 && gone < 0.7f)
+            {
+                SeaSpray(x + dir * high * 0.45f, y - sink + high * 0.92f, 8 * (1 - gone), new Vector2(dir, 0.7f));
+                SeaSpray(x + dir * high * 0.30f, y - sink + 1.5f, 7 * (1 - gone), new Vector2(dir, 0.5f));
+            }
+            if (f.tideOut == 1) { SeaSplash((float)f.tideEdge, y, 2.2f); shakeRequest = Mathf.Max(shakeRequest, 3); } // (over the end)
+            if (f.tideOut == 0) shakeRequest = Mathf.Max(shakeRequest, 0.7f);
+        }
+
         public static void PoseWave(Transform t, float x, float y, float dir, float high, int frame)
         {
             t.localPosition = new Vector3(x, y - 0.3f, 0.5f);
@@ -513,6 +569,8 @@ namespace BrawlCircuit.View
             finnPools.Clear();
             foreach (var q in finnWaves.Values) { Object.Destroy(q.go); Object.Destroy(q.mat); }
             finnWaves.Clear();
+            foreach (var q in finnTides.Values) { Object.Destroy(q.go); Object.Destroy(q.mat); Object.Destroy(q.mat2); }
+            finnTides.Clear();
         }
     }
 }

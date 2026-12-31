@@ -167,6 +167,21 @@ namespace BrawlCircuit.Feel
                         foreach (var v in list) v.react.OnHit(e, blow, f);
                         break;
                     }
+                    case "kroCut": // Thousand Cuts: every one of them thrown the other way by it, and it hurts
+                    {
+                        int way = (int)e.level % 2 == 0 ? 1 : -1;
+                        var cut = new SimEvent { type = "hit", port = e.port, attacker = e.attacker, x = e.x, y = f.y + (e.y - f.y) * ((int)e.level % 3 == 1 ? 0.7 : 1.4), kb = 60, angle = way > 0 ? 25 : 155, dir = way, hitlag = 2, grounded = true };
+                        var blow = new AttackInfo { power = 0.85, tier = 2, fx = HitFx.Empty };
+                        foreach (var v in list) { v.react.OnHit(cut, blow, f); v.Ouch(1); v.Blink(new Color(0.75f, 0.16f, 0.10f), 1, 4); }
+                        break;
+                    }
+                    case "kroStrike": // the giant kunai comes down on them: squashed into the floor by it
+                    {
+                        var down = new SimEvent { type = "hit", port = e.port, attacker = e.attacker, x = e.x, y = f.y + 20, kb = 90, angle = 270, dir = 1, hitlag = 6, grounded = true };
+                        var blow = new AttackInfo { power = 1, tier = 2, fx = HitFx.Empty };
+                        foreach (var v in list) { v.react.OnHit(down, blow, f); v.Ouch(1); v.Blink(new Color(0.20f, 0.75f, 0.42f), 2, 4); }
+                        break;
+                    }
                     case "launch":
                         foreach (var v in list) v.react.OnLaunch(e, f);
                         break;

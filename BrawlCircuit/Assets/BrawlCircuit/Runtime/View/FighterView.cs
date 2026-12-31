@@ -387,6 +387,7 @@ namespace BrawlCircuit.View
                 foreach (var mv in def.moves.Values) AddMoveProps(mv, model.transform);
                 // Darwin's gauntlets (CharacterDef.gauntlets), worn while they last: skinned round his own hands (tools/fighters/darwin/gauntlets.py)
                 if (def.gauntlets != null) { AddWorn("gauntlet_worn_r", model.transform); AddWorn("gauntlet_worn_l", model.transform); }
+                if (def.boots != null) { AddWorn("boot_worn_r", model.transform); AddWorn("boot_worn_l", model.transform); }
                 // the crewmate can end up doing anyone's moves (his copy): everyone's props are ready on him
                 if (def.copiesHits)
                     foreach (var other in GameData.Characters.Values)
@@ -657,7 +658,20 @@ namespace BrawlCircuit.View
             return builtinFont;
         }
 
-        void FitToHeight(Transform model, float height)
+// How far through its hit clip a stunned fighter is: into the worst of it at the clip's own speed, then the way back spread over
+        // the stun that is left, so they never stand calmly while they still can't move. In the air there's no way back until they
+        // land or can act: they hang in the worst of it.
+        const float Worst = 0.3f;
+        static float Reeling(Fighter f, float fr, float length)
+        {
+            float v = (fr + 2) / length;
+            if (v <= Worst) return v;
+            if (!f.grounded) return Worst;
+            float peak = Worst * length - 2, end = Mathf.Max(length - 2, fr + (float)f.hitstun);
+            return Mathf.Min(1, Worst + (1 - Worst) * (fr - peak) / Mathf.Max(1, end - peak));
+        }
+
+                void FitToHeight(Transform model, float height)
         {
             // Bounds of the body meshes (weapons in hand slots and hidden move props excluded:
             // a parachute over the head would otherwise shrink the whole fighter).
@@ -1506,6 +1520,8 @@ namespace BrawlCircuit.View
             {
                 if (f.gauntletR > 0) (gear ??= new HashSet<string>()).Add(PropKey("gauntlet_worn_r", null));
                 if (f.gauntletL > 0) (gear ??= new HashSet<string>()).Add(PropKey("gauntlet_worn_l", null));
+                if (f.bootR) (gear ??= new HashSet<string>()).Add(PropKey("boot_worn_r", null));
+                if (f.bootL) (gear ??= new HashSet<string>()).Add(PropKey("boot_worn_l", null));
             }
             foreach (var kv in props)
             {
@@ -2474,7 +2490,7 @@ namespace BrawlCircuit.View
                     string hk = react.HitClip(f, rig.states, out bool held);
                     if (held) return State(hk, false, 0.3f);
                     if (hk == "launch") return State(hk, true, time);
-                    return State(hk, false, Mathf.Min(1, (fr + 2) / (22f + 12f * react.Power)));
+                    return State(hk, false, Reeling(f, fr, 22f + 12f * react.Power));
                 }
                 // held: its own held stance (struggling), flinching while it's pummelled; a move's own held pose comes first
                 case FState.GRABBED when onKnees && HasState("crouch"): return State("crouch", false, Mathf.Min(1, fr / 12f) * (crouchPlay ? 1 : 0.3f)); // (Cairn hauls them down: FighterView.Cairn.cs)
@@ -2503,6 +2519,7 @@ namespace BrawlCircuit.View
                 case FState.CHUTE: return rig.states.ContainsKey("chute") ? State("chute", true, time) : State("air", true, time);
                 case FState.BURIED when f.pinned: return State("lie", true, time); // flat under Mr. Monopoly's iron
                 case FState.BURIED: return rig.states.ContainsKey("stuck") ? State("stuck", true, time) : State("idle", true, time);
+                case FState.KNOCKDOWN when (f.stateFrame < 1 ? f.vx * f.facing > 0.05 : f.downFaceDown) && HasState("lieDownFace"): return State("lieDownFace", false, Mathf.Min(1, fr / 26f)); // (flat on their front, not onto the back and over)
                 case FState.KNOCKDOWN: return State("lieDown", false, Mathf.Min(1, fr / 26f));
                 case FState.DOWN_WAIT when f.downFaceDown && HasState("lieFaceDown"): return State("lieFaceDown", true, time);
                 case FState.DOWN_WAIT: return State("lie", true, time);
@@ -2672,7 +2689,7 @@ namespace BrawlCircuit.View
             if (InHisMouth(f, partner)) inPortal = true; // (Finn has them: FighterView.Finn.cs)
             if (SimWorld.Vanished(f)) inPortal = true; // (Kroakus's smoke dodge: gone till he comes out of it)
             root.SetActive(!hidden && !inPortal && !forceHidden);
-            tag.gameObject.SetActive(!hidden && !tagHidden && !NoTags);
+            tag.gameObject.SetActive(!hidden && !tagHidden && !NoTags && !Falling(f)); // (Falling: Kroakus at his hand signs, nothing over his face)
             if (hidden)
             {
                 shield.SetActive(false);
@@ -2791,8 +2808,10 @@ namespace BrawlCircuit.View
             if (!float.IsNaN(entranceYaw)) root.transform.localRotation = Quaternion.Euler(0, entranceYaw, 0) * Quaternion.Euler(0, 0, -entrancePitch);
             else if (isModel) root.transform.localRotation = Quaternion.AngleAxis(MotionLean(f, dtFrames), Vector3.forward) * root.transform.localRotation;
             if (isModel) ApplyPivot(turnBlend < 1, dtFrames);
+            if (isModel) BootsTurn(f, dtFrames);
             if (f.state == FState.WALK || f.state == FState.DASH || f.state == FState.RUN || f.state == FState.THROW) walkPhase += StepPace(f) * dtFrames;
             if (isModel) UpdateWalkCycle(f, dtFrames);
+            if (isModel) StepPush(f, dtFrames);
 
             float sf = f.hitlag > 0 ? 0 : Mathf.Clamp01(alpha);
             // A tick the fighter sat out (slowed, Po tired, Baymax's flat battery) leaves its frame where it was:
@@ -2831,6 +2850,7 @@ namespace BrawlCircuit.View
             if (isModel) UpdateArmSpread();
             if (isModel) UpdateFistAim(f, x, y);
             if (isModel) UpdateWard(time);
+            if (isModel) UpdateSceneSit(time); // (FighterView.SceneSit.cs)
             if (isModel) UpdateSceneLook(); // (FighterView.SceneLook.cs)
             if (isModel) UpdateTreads(f, dtFrames);
             if (isModel) react.Apply(f, time); // the hit reaction on top of everything that posed the bones
@@ -2933,7 +2953,7 @@ namespace BrawlCircuit.View
             bool blink = Mathf.FloorToInt(time * 20) % 2 == 0;
             struckFor = f.hitlag > 0 && f.pendingLaunch != null ? struckFor + dtFrames : 0;
             var mv = f.move != null ? def.Move(f.move) : null;
-            if (Calling >= 0) emission = Color.black; // (their moment: in their own colours)
+            if (Calling >= 0 || def.kroakus != null && f.state == FState.SPECIAL && f.move == def.kroakus.cutsMove) emission = Color.black; // (their moment: in their own colours)
             else if (f.mateLock) emission = new Color(0.35f, 0.2f, 0.6f) * (0.7f + 0.3f * Mathf.Sin(Time.unscaledTime * 5)); // Checkmate: a violet hold
             else if (f.invincible > 0 && blink) emission = new Color(0.5f, 0.5f, 0.5f);
             else if (f.intangible > 0 || f.iframe) emission = new Color(0.22f, 0.28f, 0.34f) * (def.cairn != null ? 0.3f : 1); // a cool tint: still reads as safe, but the pose shows through

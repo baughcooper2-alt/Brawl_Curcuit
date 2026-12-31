@@ -457,25 +457,61 @@ namespace BrawlCircuit.Sim
         }
 
         // --- Thousand Cuts ----------------------------------------------------------------------------------------------------------------
+        // The cuts, then the Jade Fall: he is above them, six hand signs, a giant kunai of jade comes at the last one, drives them down
+        // to whatever floor is under them, stands in it, and bursts. (f.aimX, f.aimY: where it comes down.)
         bool ThousandCuts(Fighter f, KroakusSpec k)
         {
+            if (f.stateFrame > k.fallBurst + 10) return false; // (he drops from up there by himself)
             Hang(f);
+            if (f.stateFrame == k.fallBurst + 10) { f.gravityMult = 1; f.driftMult = 1; return false; }
+            if (f.stateFrame > k.fallBurst) return false;
             var v = Caught(f);
-            if (f.stateFrame >= 118) return false;
-            if (!HoldVictim(v, v != null ? v.x : 0, v != null ? v.y : 0, 1)) return false;
+            bool falling = f.stateFrame > k.fallDrop && f.stateFrame <= k.fallStrike && v != null;
+            double down = falling ? Math.Max(0, v.y - f.aimY) / (k.fallStrike - f.stateFrame + 1) : 0;
+            if (!HoldVictim(v, v != null ? v.x : 0, v != null ? v.y - down : 0, Math.Max(1, down)))
+            {
+                if (f.stateFrame >= k.cutsFirst) f.stateFrame = k.fallBurst + 9; // (they got away: nothing to call it down on)
+                return false;
+            }
+            var vd = GameData.Character(v);
             int n = f.stateFrame - k.cutsFirst;
             if (n >= 0 && f.stateFrame <= k.cutsLast && n % k.cutsEvery == 0)
             {
                 SceneHit(f, v, k.cutsDmg);
-                events.Add(new SimEvent { type = "kroCut", port = v.port, attacker = f.port, x = v.x, y = v.y + GameData.Character(v).height * 0.5, level = n / k.cutsEvery });
+                events.Add(new SimEvent { type = "kroCut", port = v.port, attacker = f.port, x = v.x, y = v.y + vd.height * 0.5, level = n / k.cutsEvery });
             }
-            if (f.stateFrame == 89) // and there he is, in front of them, his hand up for the crescent
+            if (f.stateFrame == k.fallAbove) // out of the smoke over their head
             {
-                double x = v.x - f.facing * 13;
-                if (!RoomAt(GameData.Character(f), x, v.y)) { x = v.x + f.facing * 13; f.facing = -f.facing; }
+                var def = GameData.Character(f);
+                double x = v.x - f.facing * k.fallBack, up = k.fallUp;
+                while (up > 8 && (!RoomAt(def, x, v.y + up) || v.y + up + def.ecbH > Stage.blast.top - 6)) up -= 4;
+                if (!RoomAt(def, x, v.y + up)) { x = v.x + f.facing * k.fallBack; f.facing = -f.facing; }
+                f.grounded = false;
+                f.groundId = -1;
                 f.x = f.prevX = x;
-                f.y = f.prevY = v.y;
+                f.y = f.prevY = v.y + up;
+                f.aimX = v.x;
+                double floor = double.NegativeInfinity;
+                foreach (var s in Stage.surfaces) if (v.x >= s.x1 && v.x <= s.x2 && s.YAt(v.x) <= v.y + 1) floor = Math.Max(floor, s.YAt(v.x));
+                if (floor < v.y - 120) floor = Math.Max(v.y - 34, Stage.blast.bottom + 30); // (nothing under them: it takes them down through the air and bursts there)
+                f.aimY = Math.Min(v.y, floor);
                 events.Add(new SimEvent { type = "smokeOut", port = f.port, x = f.x, y = f.y + 9 });
+                events.Add(new SimEvent { type = "kroAbove", port = f.port, x = f.x, y = f.y + def.height * 0.5 });
+            }
+            int sign = Array.IndexOf(k.fallSigns, f.stateFrame);
+            if (sign >= 0) events.Add(new SimEvent { type = "kroSign", port = f.port, x = f.x, y = f.y + 11, level = sign });
+            if (f.stateFrame == k.fallSummon) events.Add(new SimEvent { type = "kroSummon", port = f.port, x = v.x, y = v.y });
+            if (f.stateFrame == k.fallDrop) events.Add(new SimEvent { type = "kroDrop", port = f.port, x = v.x, y = v.y });
+            if (f.stateFrame == k.fallStrike)
+            {
+                SceneHit(f, v, k.fallDmg);
+                events.Add(new SimEvent { type = "kroStrike", port = v.port, attacker = f.port, x = v.x, y = v.y });
+            }
+            if (f.stateFrame == k.fallBurst)
+            {
+                v.gravityMult = 1;
+                events.Add(new SimEvent { type = "kroBurst", port = v.port, attacker = f.port, x = v.x, y = v.y });
+                Projectiles.Spawn(this, f, GameData.Character(f), k.fallShot, (v.x - f.x) * f.facing, v.y - f.y + 9);
             }
             return false;
         }

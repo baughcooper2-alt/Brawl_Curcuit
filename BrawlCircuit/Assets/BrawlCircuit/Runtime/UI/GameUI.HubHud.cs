@@ -704,6 +704,9 @@ namespace BrawlCircuit
                     int punches = Mathf.Max(0, f.gauntletR) + Mathf.Max(0, f.gauntletL);
                     Icon("fist", 1, punches > 0, CMagenta, punches > 0 ? "×" + punches : null);
                     Icon("brain", 1, f.eureka > 0, CPink, f.eureka > 0 ? "×" + f.eureka : null);
+                    // his banana shield: up, on its way back (seconds), ready; his boots: one, both, seconds left while they're on
+                    Icon("banana", 1, f.wardCool <= 0, CYellow, f.wardOn != 0 ? "OUT" : f.wardCool > 0 ? Mathf.CeilToInt(f.wardCool / 60f) + "s" : null);
+                    Icon("boot", 1, f.bootR || f.bootL, CCyan, f.bootsOn ? Mathf.CeilToInt(f.bootsLeft / 60f) + "s" : f.bootR && !f.bootL ? "1/2" : null);
                     break;
                 }
             }

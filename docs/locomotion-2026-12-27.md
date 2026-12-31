@@ -113,3 +113,11 @@ The feet now take steps in dash attacks too (`FighterView.Steps.cs`, `Lunge`): l
 slide, fly or roll (the `Glides` list there). Share of the attack a planted foot slides, before and after: Kaiser 38% to 4%, Briggs
 46% to 7%, Scourge 47% to 5%, Darwin 78% to 42%, Echo 87% to 58%, Cairn 45% to 32%, Koko 34% to 29%. Grudge, Kroakus and Finn pounce
 or slide by design and are unchanged.
+
+## Runs matched to their steps (2026-12-30)
+
+The owner: Koko and Echo ran too fast for their legs, Finn slid through his gallop; make each step move them, as Darwin's do. For every
+fighter but Darwin, Tuga, Scourge and Maverick the ground speed came down and the stride was measured again from the clip, so the legs keep
+the pace they had or slower. New in `LocomotionSettings`: `stepPush` (how much the body gains as a foot pushes off and loses as one lands;
+drawing only), `pushAt` (when in the step) and `gallop` (one push for all four feet: Finn).
+Run speed before and after: Koko 1.7 to 1.3, Echo 1.75 to 1.3; Finn now 1.4, Kroakus 1.55, Briggs 1.25, Kaiser 1.5, Grudge 1.45, Jackpot 1.5, Kurenai 1.55.

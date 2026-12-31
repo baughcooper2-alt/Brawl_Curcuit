@@ -48,11 +48,14 @@ MonoBehaviour:
     stepShake: 0.4
     landShake: 1.1
     runRumble: 0
+    stepPush: 0.12
+    pushAt: 0.22
+    gallop: 0
   - id: "briggs"
     stepHeight: 0.085
     footLock: 1
     footIk: 1
-    strideLength: 2.1
+    strideLength: 1.8
     walkStride: 1.5
     strideFrames: {x: 8, y: 120}
     lean: 0.9
@@ -65,6 +68,9 @@ MonoBehaviour:
     stepShake: 0.45
     landShake: 1.2
     runRumble: 1.2
+    stepPush: 0.28
+    pushAt: 0.22
+    gallop: 0
   - id: "cairn"
     stepHeight: 0.085
     footLock: 1
@@ -82,6 +88,9 @@ MonoBehaviour:
     stepShake: 0.45
     landShake: 1.2
     runRumble: 1.2
+    stepPush: 0.12
+    pushAt: 0.22
+    gallop: 0
   - id: "scourge"
     stepHeight: 0.09
     footLock: 1
@@ -100,11 +109,14 @@ MonoBehaviour:
     stepShake: 0.22
     landShake: 0.7
     runRumble: 0
+    stepPush: 0.12
+    pushAt: 0.22
+    gallop: 0
   - id: "finn"
     stepHeight: 0.085
     footLock: 1
     footIk: 1
-    strideLength: 1.7
+    strideLength: 1.34
     walkStride: 1.5
     strideFrames: {x: 8, y: 120}
     lean: 0.8
@@ -117,11 +129,14 @@ MonoBehaviour:
     stepShake: 0.14
     landShake: 0.5
     runRumble: 0
+    stepPush: 0.34
+    pushAt: 0.22
+    gallop: 1
   - id: "jackpot"
     stepHeight: 0.08
     footLock: 1
     footIk: 1
-    strideLength: 1.55
+    strideLength: 1.24
     walkStride: 1.2
     strideFrames: {x: 8, y: 120}
     lean: 1.0
@@ -134,11 +149,14 @@ MonoBehaviour:
     stepShake: 0
     landShake: 0
     runRumble: 0
+    stepPush: 0.28
+    pushAt: 0.22
+    gallop: 0
   - id: "kaiser"
     stepHeight: 0.08
     footLock: 1
     footIk: 1
-    strideLength: 1.55
+    strideLength: 1.31
     walkStride: 1
     strideFrames: {x: 8, y: 120}
     lean: 1.0
@@ -151,11 +169,14 @@ MonoBehaviour:
     stepShake: 0
     landShake: 0
     runRumble: 0
+    stepPush: 0.28
+    pushAt: 0.22
+    gallop: 0
   - id: "grudge"
     stepHeight: 0.07
     footLock: 1
     footIk: 1
-    strideLength: 1.95
+    strideLength: 1.64
     walkStride: 1
     strideFrames: {x: 8, y: 120}
     lean: 1.1
@@ -168,11 +189,14 @@ MonoBehaviour:
     stepShake: 0
     landShake: 0
     runRumble: 0
+    stepPush: 0.28
+    pushAt: 0.22
+    gallop: 0
   - id: "kroakus"
     stepHeight: 0.11
     footLock: 1
     footIk: 1
-    strideLength: 1.95
+    strideLength: 1.62
     walkStride: 1.5
     strideFrames: {x: 8, y: 120}
     lean: 1.1
@@ -185,11 +209,14 @@ MonoBehaviour:
     stepShake: 0
     landShake: 0
     runRumble: 0
+    stepPush: 0.28
+    pushAt: 0.22
+    gallop: 0
   - id: "duddud"
     stepHeight: 0.1
     footLock: 1
     footIk: 1
-    strideLength: 1.5
+    strideLength: 1.05
     walkStride: 1.4
     strideFrames: {x: 8, y: 120}
     lean: 1.2
@@ -202,11 +229,14 @@ MonoBehaviour:
     stepShake: 0
     landShake: 0
     runRumble: 0
+    stepPush: 0.28
+    pushAt: 0.22
+    gallop: 0
   - id: "echo"
     stepHeight: 0.09
     footLock: 1
     footIk: 1
-    strideLength: 1.45
+    strideLength: 1.08
     walkStride: 1.45
     strideFrames: {x: 8, y: 120}
     lean: 1.2
@@ -219,3 +249,26 @@ MonoBehaviour:
     stepShake: 0
     landShake: 0
     runRumble: 0
+    stepPush: 0.28
+    pushAt: 0.22
+    gallop: 0
+  - id: "kurenai"
+    stepHeight: 0.08
+    footLock: 1
+    footIk: 1
+    strideLength: 0.95
+    walkStride: 1
+    strideFrames: {x: 8, y: 120}
+    lean: 1.0
+    landCompression: 0.045
+    stepCompression: 0.02
+    runCrouch: 0
+    brakeCompression: 0.04
+    settleFrames: 8
+    stepDust: 1
+    stepShake: 0
+    landShake: 0
+    runRumble: 0
+    stepPush: 0.28
+    pushAt: 0.22
+    gallop: 0

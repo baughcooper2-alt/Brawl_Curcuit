@@ -133,3 +133,9 @@ Given 2026-12-24, word for word. It calls him Quarry in places; that is Briggs. 
 - **Power 2**: Summon explosive cart, launch, impact and explosion.
 - **Smashes**: Charge, hold, release and recovery for all three directions.
 - **Ultimate**: Activation, successful capture, missed activation, cinematic sequence and return to the arena.
+
+## Mining Meltdown, the cave-in (2026-12-30, at the owner's request)
+
+9.2 seconds. Once the first prop is knocked out the roof comes down behind them all the way along the shaft and stays where it fell. The camera
+goes over the edge with the cart, down into the dynamite, and sees it go up; only then to Briggs with his back to it. Hits and damage are
+unchanged. (`tools/fighters/briggs/meltdown.py`)

@@ -5,12 +5,16 @@
   "weight": 106,
   "walkSpeed": 0.66,
   "walkAccel": 0.09,
-  "initialDash": 1.86,
+  "initialDash": 1.5,
   "dashFrames": 12,
-  "runSpeed": 1.78,
+  "runSpeed": 1.4,
+  "ground": {
+    "brake": 2.0,
+    "dashRise": 3,
+    "runTurn": 7
+  },
   "runAccel": 0.1,
   "traction": 0.11,
-  "ground": { "brake": 2.0, "dashRise": 3, "runTurn": 7 },
   "airSpeed": 1.06,
   "airAccelBase": 0.012,
   "airAccelAdd": 0.052,
@@ -117,44 +121,48 @@
     }
   },
   "breaker": {
-    "name": "THE BIG DEEP",
+    "name": "DEEP SEA RAMPAGE",
     "pose": {
       "move": "tauntSide",
       "from": 46,
       "to": 74
     },
     "move": "breaker",
-    "reach": 50,
+    "reach": 125,
     "scene": "finn_sea",
-    "sceneFrames": 480,
+    "sceneFrames": 642,
     "sceneHits": [
       {
-        "f": 110,
+        "f": 207,
+        "dmg": 1
+      },
+      {
+        "f": 249,
+        "dmg": 1
+      },
+      {
+        "f": 285,
+        "dmg": 1
+      },
+      {
+        "f": 315,
+        "dmg": 2
+      },
+      {
+        "f": 342,
+        "dmg": 2
+      },
+      {
+        "f": 366,
+        "dmg": 2
+      },
+      {
+        "f": 411,
         "dmg": 3
       },
       {
-        "f": 190,
-        "dmg": 4
-      },
-      {
-        "f": 250,
-        "dmg": 3
-      },
-      {
-        "f": 276,
-        "dmg": 1
-      },
-      {
-        "f": 292,
-        "dmg": 1
-      },
-      {
-        "f": 310,
-        "dmg": 1
-      },
-      {
-        "f": 392,
-        "dmg": 7
+        "f": 573,
+        "dmg": 8
       }
     ]
   },
@@ -3299,13 +3307,12 @@
     },
     "breaker": {
       "kind": "special",
-      "total": 70,
-      "airDrift": 0.2,
-      "slide": true,
+      "total": 60,
+      "airDrift": 0,
       "traction": 0.3,
       "intangible": [
         1,
-        15
+        20
       ],
       "commandGrab": {
         "scare": "breakerThrow",
@@ -3331,94 +3338,41 @@
           "id": "finn/fill"
         },
         {
-          "f": 14,
-          "t": "vel",
-          "x": 1.2
+          "f": 11,
+          "t": "sfx",
+          "id": "finn/howl"
         },
         {
-          "f": 15,
+          "f": 12,
           "t": "fx",
-          "id": "finSurge",
-          "x": 8,
-          "y": 0.4,
+          "id": "finCall",
+          "x": 4,
+          "y": 14,
           "v": 1.0
         },
         {
-          "f": 15,
+          "f": 20,
           "t": "sfx",
           "id": "finn/tide"
-        },
-        {
-          "f": 32,
-          "t": "velMul",
-          "x": 0.3
-        },
-        {
-          "f": 32,
-          "t": "gravity",
-          "v": 1
         }
       ],
-      "hitboxes": [
-        {
-          "id": 0,
-          "start": 16,
-          "end": 30,
-          "x": 13.0,
-          "y": 9.0,
-          "r": 9.0,
-          "dmg": 0,
-          "angle": 0,
-          "bkb": 0,
-          "kbg": 0,
-          "fkb": 0,
-          "hitlag": 1,
-          "sdi": 1,
-          "shieldDmg": 0,
-          "group": 0,
-          "rehit": 0,
-          "type": "grab"
-        },
-        {
-          "id": 1,
-          "start": 18,
-          "end": 32,
-          "x": 26.0,
-          "y": 9.0,
-          "r": 9.0,
-          "dmg": 0,
-          "angle": 0,
-          "bkb": 0,
-          "kbg": 0,
-          "fkb": 0,
-          "hitlag": 1,
-          "sdi": 1,
-          "shieldDmg": 0,
-          "group": 0,
-          "rehit": 0,
-          "type": "grab"
-        },
-        {
-          "id": 2,
-          "start": 16,
-          "end": 28,
-          "x": 3.0,
-          "y": 8.0,
-          "r": 7.0,
-          "dmg": 0,
-          "angle": 0,
-          "bkb": 0,
-          "kbg": 0,
-          "fkb": 0,
-          "hitlag": 1,
-          "sdi": 1,
-          "shieldDmg": 0,
-          "group": 0,
-          "rehit": 0,
-          "type": "grab"
-        }
-      ],
+      "hitboxes": [],
       "anim": "breaker"
+    },
+    "breakerRide": {
+      "kind": "special",
+      "total": 40,
+      "airDrift": 0,
+      "landKeep": true,
+      "landingLag": 0,
+      "animAt": 2,
+      "anim": "breakerRide",
+      "commandGrab": {
+        "scare": "breakerThrow",
+        "pct": 0,
+        "air": true
+      },
+      "hitboxes": []
     },
     "breakerThrow": {
       "kind": "throw",
@@ -3487,15 +3441,38 @@
         {
           "f": 31,
           "t": "fx",
-          "id": "finGeyser",
-          "x": 0,
-          "y": 0.4,
-          "v": 2.0
+          "id": "finBite",
+          "x": 3,
+          "y": 12,
+          "v": 1.0
         },
         {
           "f": 32,
           "t": "sfx",
-          "id": "finn/geyser"
+          "id": "finn/burst"
+        },
+        {
+          "f": 32,
+          "t": "sfx",
+          "id": "finn/blast"
+        },
+        {
+          "f": 58,
+          "t": "fx",
+          "id": "finSplash",
+          "x": 0,
+          "y": 0.4,
+          "v": 1.6
+        },
+        {
+          "f": 58,
+          "t": "sfx",
+          "id": "finn/slam"
+        },
+        {
+          "f": 66,
+          "t": "sfx",
+          "id": "finn/giggle"
         }
       ],
       "hitboxes": [],

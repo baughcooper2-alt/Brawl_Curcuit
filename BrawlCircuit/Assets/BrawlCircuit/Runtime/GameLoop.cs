@@ -174,6 +174,14 @@ namespace BrawlCircuit
             return p.HasValue ? viewRoot.InverseTransformPoint(p.Value) : (Vector3?)null;
         }
 
+        // Where a fighter's anchor scrapes along the floor now, in the view root's space: EffectsView's anchorDrag.
+        Vector3? AnchorDragAt(int port)
+        {
+            if (world == null || port < 0 || port >= fighterViews.Count || port >= world.fighters.Count) return null;
+            var p = fighterViews[port].AnchorDrag(world.fighters[port]);
+            return p.HasValue ? viewRoot.InverseTransformPoint(p.Value) : (Vector3?)null;
+        }
+
         // Where a bone of a fighter's model is now, in the view root's space: EffectsView's bonePos.
         Vector3? BoneAt(int port, string bone)
         {
@@ -661,7 +669,7 @@ namespace BrawlCircuit
             Bench();
             clock.Lap("fighters");
             effects = new EffectsView(viewRoot) { viewRect = cameraRig.ViewRect, cam = cameraRig.cam, lowFx = performance == PerformanceLow,
-                                              liteFinish = performance < PerformanceHigh, bonePos = BoneAt, propBottom = PropBottomAt };
+                                              liteFinish = performance < PerformanceHigh, bonePos = BoneAt, propBottom = PropBottomAt, anchorDrag = AnchorDragAt };
             effects.WarmKo(world);
             effects.WarmFinish(); // (the finishing blow's burst ready before it's needed)
             clock.Lap("effects");

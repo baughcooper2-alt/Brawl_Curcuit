@@ -4,6 +4,7 @@
   "description": "The league floor at dusk: the stage held high over the ring, a full bowl of fans all round, the big screen over it all.",
   "layout": "triangle",
   "thumb": "arena_v2",
+  "slantedUnder": true,
   "solids": [
     {
       "x1": -78,
@@ -11,7 +12,8 @@
       "y1": -15,
       "y2": 0,
       "ledges": true
-    }
+    },
+    { "stand": true, "x1": -61, "x2": 61, "y1": -600, "y2": -10 }
   ],
   "platforms": [
     {

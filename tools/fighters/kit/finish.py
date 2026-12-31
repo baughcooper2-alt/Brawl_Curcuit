@@ -97,8 +97,9 @@ def occlusion(objs, rays=48, reach=0.16):
     return out
 
 
-def ridges(o, sharp=20, step=0.002):
+def ridges(o, sharp=20, step=None):
     """A finder of the distance to a part's nearest hard outer edge (where paint chips and catches the light), or None."""
+    step = step or getattr(paint, 'EDGE_STEP', 0.002)             # (finer: no beads along a worn edge)
     import bmesh
     from mathutils.kdtree import KDTree
     bm = bmesh.new()
@@ -172,11 +173,12 @@ def spread(img, mask, steps=10):
     return img
 
 
-def save(img, name, folder, data):
-    im = bpy.data.images.new(name, SIZE, SIZE, alpha=False, is_data=data)
+def save(img, name, folder, data, alpha=None):
+    im = bpy.data.images.new(name, SIZE, SIZE, alpha=alpha is not None, is_data=data)
     if data:
         im.colorspace_settings.name = 'Non-Color'
-    im.pixels.foreach_set(np.concatenate([img, np.ones((SIZE, SIZE, 1))], 2).astype(np.float32).ravel())
+    im.pixels.foreach_set(np.concatenate([img, np.ones((SIZE, SIZE, 1)) if alpha is None else alpha], 2).astype(np.float32).ravel())
+    im.alpha_mode = 'CHANNEL_PACKED'
     im.filepath_raw = os.path.join(folder, name + '.png')
     im.file_format = 'PNG'
     im.save()
@@ -197,7 +199,8 @@ def join(objs, name):
 
 
 def run(objs, folder, log, name=NAME, skin=True):
-    """The whole finish. A thing he holds has its own name and no skin; a painter may hand back a fifth value, the light it gives off."""
+    """The whole finish. A thing he holds has its own name and no skin; a painter may hand back a fifth value, the light it gives off.
+    paint.SEE_THROUGH: painter -> how solid each place is (0..1); a mesh with such a part gets a see-through material."""
     solid = [o for o in objs if o['painter'] not in GLOW]
     glow = [o for o in objs if o['painter'] in GLOW]
     for o in solid:
@@ -237,6 +240,8 @@ def run(objs, folder, log, name=NAME, skin=True):
     log('overlapping texels:', int(clash.sum()))
     log('texels', len(px), f'{len(np.unique(py * SIZE + px)) / SIZE ** 2:.0%} of the atlas used')
     col, orm, hgt, lum = np.zeros((len(px), 3)), np.zeros((len(px), 3)), np.zeros(len(px)), None
+    clear = {k: v for k, v in getattr(paint, 'SEE_THROUGH', {}).items() if k in kinds}
+    see = np.ones((len(px), 1)) if clear else None
     for i, k in enumerate(kinds):
         ids = np.nonzero(tg == i)[0]
         if k in edged:
@@ -254,6 +259,8 @@ def run(objs, folder, log, name=NAME, skin=True):
             if own:
                 lum = np.zeros((len(px), 3)) if lum is None else lum
                 lum[j] = own[0]
+            if k in clear:
+                see[j, 0] = clear[k](p)
             a = val[j, 6]
             shade = 0.50 + 0.50 * paint.smooth(0.25, 0.95, a)                    # soft painted shadow in the creases
             if k in ('eyes', 'lens'):
@@ -286,7 +293,10 @@ def run(objs, folder, log, name=NAME, skin=True):
             dl += np.where(ok, ln, 0)
         N[..., ch] = np.clip(-dh / np.maximum(dl, 1e-6), -0.9, 0.9)
     N /= np.linalg.norm(N, axis=2, keepdims=True)
-    ims = [save(spread(A_, mask), name.lower() + '_basecolor', folder, False), save(spread(N * 0.5 + 0.5, mask), name.lower() + '_normal', folder, True), save(spread(B_, mask), name.lower() + '_orm', folder, True)]
+    if clear:
+        S_ = grid(0, 1)
+        S_[py, px] = see
+    ims = [save(spread(A_, mask), name.lower() + '_basecolor', folder, False, spread(S_, mask) if clear else None), save(spread(N * 0.5 + 0.5, mask), name.lower() + '_normal', folder, True), save(spread(B_, mask), name.lower() + '_orm', folder, True)]
     if lum is not None:
         E_ = grid(0, 3)
         E_[py, px] = lum
@@ -303,6 +313,10 @@ def run(objs, folder, log, name=NAME, skin=True):
         t.image = im
         tx.append(t)
     nt.links.new(tx[0].outputs[0], bs.inputs['Base Color'])
+    if clear:
+        nt.links.new(tx[0].outputs[1], bs.inputs['Alpha'])
+        mat.surface_render_method = 'BLENDED'
+        mat.use_backface_culling = False
     nm = nt.nodes.new('ShaderNodeNormalMap')
     nt.links.new(tx[1].outputs[0], nm.inputs['Color'])
     nt.links.new(nm.outputs[0], bs.inputs['Normal'])

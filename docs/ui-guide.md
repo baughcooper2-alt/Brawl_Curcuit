@@ -41,6 +41,7 @@ Gauges come from the live match (`KitStateRow`):
   stopped growing. In Full Plating a shield and its seconds.
 - Kurenai: her spirit fire's seconds while it burns (Power 2).
 - Maverick: his rack, four bombs. A spent one is dark, and the next one coming back fills with honey from the bottom.
+- Morana: her tank (a bar: nothing refills it until her next life), the resin globs left, her gas mask (OFF once it has flown off).
 
 A new fighter needs a stripe and dot colour (`FighterMarks`), a row in `KitStateRow` and `HasKitState`, and a face cut in
 `tools/ui/broadcast_art.py` (`FACE`). For their ultimate, a line in `FloodFace` (`GameUI.Flood.cs`): where their head is in their portrait. Without them it still works, with its player's colour and plain portrait.
@@ -67,10 +68,11 @@ Check it with `UI Shots -ultOnly` (`-fighters kaiser,echo` for some of them).
 - Everything is drawn in code with Unity's IMGUI on a 1920 x 1080 canvas (`HubCanvas`). Stay with it; do not add a second UI system.
 - `HubItem(id, rect)` makes a box focusable by stick, keys and mouse at once and returns true when pressed. `LFocusAmt(id)` is its
   eased focus, `HubSquish(id)` its press. `Slant` and `Skewed` draw slanted shapes, `FitText` shrinks type to its box.
-- Character select: one honeycomb, cells sharing whole edges (columns of 3, 2, 3, 2, 3; `PickFlow.CellX/CellY`), a face filling each steel
+- Character select: one honeycomb, cells sharing whole edges (columns of 3, 2, 3, 2, 3, 2; `PickFlow.CellX/CellY`), a face filling each steel
   frame. A hexagon lights in the colour of the player on it, rings nest when players share one, and the tag on its foot says who. CUSTOMIZE
   uses the same cells in three columns. A new fighter needs a line in `HEX_CAST` (`tools/ui/broadcast_art.py`: where the face is, how much
-  shows); without one their plain portrait is used. All thirteen cells are taken: a fourteenth needs a bigger honeycomb (CUSTOMIZE has room for fifteen).
+  shows); without one their plain portrait is used. Fourteen of its fifteen cells are taken (Morana's is the first of the
+  sixth column, the last stands locked): a sixteenth fighter needs a bigger honeycomb, and CUSTOMIZE has room for fifteen too.
 - Rules (`GameUI.RulesPanel.cs`): on the character select, once everyone is ready, the stage card's RULES (RB / R) opens them;
   ONLINE > RULES has the same rows for `RulePresets.Online`, kept apart from the local sets: a room's owner plays by them. A new rule goes in
   `RuleRows` once and shows in both.
@@ -111,6 +113,7 @@ baked in.
 ### The Surge bar on the nameplates
 
 - Three parts, SUPER 1 / SUPER 2 / ULT, filling left to right. The one a press would play right now has a white ring.
+  Morana's is in two halves, SUPER / ULT (the owner: her super costs one bar, half of the whole meter): draw `world.BarsOf(owner)` bars, never three.
 - Wide (two-player) plates also show the buttons that player would press and the move's name: grey while nothing is
   filled, white for a super, gold for the ultimate. Three- and four-player plates have room for the bars and ring only: name and
   stocks, then percent and gauges, then the bars, all beside a portrait as tall as the plate (130 high, 100 without the bars).

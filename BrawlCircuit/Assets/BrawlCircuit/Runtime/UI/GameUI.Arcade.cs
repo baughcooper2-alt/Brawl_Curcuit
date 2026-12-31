@@ -380,6 +380,7 @@ namespace BrawlCircuit
             "maverick" => "Maverick loops the bowl twice with the belt in his pouch and salutes everyone he has bombed. On the way out he lets go of something. It is confetti, four crates of it. He says he meant to do that. The belt turns up a week later, at the bottom of his lunch.",
             "jackpot" => "Jackpot bets the belt on one hand of cards that same night, and wins a second belt. He gives it to the doorman. Then he tips his hat to the empty seats, flips a coin for the last bus home, and walks, because it landed on its edge.",
             "kurenai" => "Kurenai does not stay for the belt. When the lights come up it is hanging from the tallest gate in the city, tied with a strip of red cloth, and seven people swear they each saw her leave by a different street. All of them are right.",
+            "morana" => "Morana does not come up for the belt. She was sent here with one name on a list, and it was not on this card. She crosses out the arena, changes her filter and walks to the station. In a hive far to the north, a queen hears that she won, and stops sleeping.",
             _ => "The lights stay on all night. The Circuit has a new champion.",
         };
 

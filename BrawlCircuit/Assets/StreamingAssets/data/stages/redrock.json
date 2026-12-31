@@ -4,6 +4,7 @@
   "description": "Race day over the red canyons: people on the ledges, on their trucks, along the pit wall, and the buggies tearing past below.",
   "layout": "pair",
   "thumb": "redrock",
+  "slantedUnder": true,
   "solids": [
     {
       "x1": -78,
@@ -11,7 +12,8 @@
       "y1": -30,
       "y2": 0,
       "ledges": true
-    }
+    },
+    { "stand": true, "x1": -58, "x2": 58, "y1": -600, "y2": -25 }
   ],
   "platforms": [
     {

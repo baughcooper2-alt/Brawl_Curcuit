@@ -86,8 +86,9 @@ MonoBehaviour:
     stepHeight: 0.09
     footLock: 1
     footIk: 1
-    strideLength: 1.3
-    walkStride: 1.1
+    strideLength: 1.793
+    walkStride: 1.517
+    trailFoot: 1
     strideFrames: {x: 8, y: 120}
     lean: 1.0
     landCompression: 0.065

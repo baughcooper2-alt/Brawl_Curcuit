@@ -15,7 +15,7 @@
 import math
 from loco import gait, TAU
 
-HEIGHT = 24
+HEIGHT = 26.4
 DESIGN_HEIGHT = 24        # (box radii below are game units at his size)
 RIGID_BELOW = 0           # (the Meshy mesh is one smooth skin: no loose pieces to pin)
 BONE_LENGTH_FROM_CHILD = True  # (the Meshy GLB keeps no bone tails)

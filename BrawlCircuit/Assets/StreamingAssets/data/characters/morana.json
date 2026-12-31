@@ -1,0 +1,3009 @@
+{
+  "id": "morana",
+  "name": "Morana",
+  "description": "A wasp in a hazmat suit, back to finish the hive that threw her out. Her gas and her resin have to last her the whole life, so she doesn't waste any.",
+  "weight": 98,
+  "walkSpeed": 0.8,
+  "walkAccel": 0.09,
+  "initialDash": 1.86,
+  "dashFrames": 12,
+  "runSpeed": 1.55,
+  "runAccel": 0.095,
+  "traction": 0.105,
+  "airSpeed": 1.12,
+  "airAccelBase": 0.012,
+  "airAccelAdd": 0.058,
+  "airFriction": 0.011,
+  "gravity": 0.096,
+  "maxFall": 1.56,
+  "fastFall": 2.5,
+  "fullHop": 2.42,
+  "shortHop": 1.5,
+  "doubleJump": 2.3,
+  "doubleJumps": 1,
+  "jumpHSpeed": 0.92,
+  "jumpMomentum": 0.8,
+  "height": 27.6,
+  "ecb": {
+    "w": 8.4,
+    "h": 22.8
+  },
+  "holdAt": {
+    "x": 13.2,
+    "y": 0.0,
+    "vh": 0
+  },
+  "hurtboxes": [
+    {
+      "x1": 0.0,
+      "y1": 3.84,
+      "x2": 0.0,
+      "y2": 9.6,
+      "r": 4.08
+    },
+    {
+      "x1": 0.48,
+      "y1": 12.48,
+      "x2": 1.2,
+      "y2": 17.52,
+      "r": 5.16
+    },
+    {
+      "x1": 2.16,
+      "y1": 22.08,
+      "x2": 2.4,
+      "y2": 22.8,
+      "r": 4.08
+    }
+  ],
+  "ledgeHang": {
+    "x": 8.28,
+    "y": 26.22
+  },
+  "shieldY": 13.2,
+  "shieldR": 16.32,
+  "crawlSpeed": 0.34,
+  "crawlLow": 0.6,
+  "hover": {
+    "frames": 150,
+    "drift": 0.75
+  },
+  "model": {
+    "profile": "morana",
+    "color": 15254042,
+    "accent": 2762274,
+    "scale": 1
+  },
+  "ground": {
+    "brake": 2.1,
+    "dashRise": 2,
+    "runTurn": 6
+  },
+  "morana": {
+    "gas": {
+      "tank": 480,
+      "life": 360,
+      "r": 6.5,
+      "every": 6,
+      "push": 0.55,
+      "dps": 1.5
+    },
+    "fume": {
+      "move": "fume",
+      "end": "fumeEnd",
+      "walk": 0.3,
+      "accel": 0.04,
+      "hop": 1.5,
+      "fall": 0.45,
+      "x": 16.8,
+      "y": 2.88,
+      "airX": 12.0,
+      "airY": -0.6,
+      "least": 10
+    },
+    "resin": 3,
+    "mask": {
+      "at": 110,
+      "share": 0.3333333333333333
+    },
+    "expose": {
+      "up": 0.5,
+      "down": 0.16666666666666666,
+      "mark": 50,
+      "dmg": 5,
+      "kb": 1.25,
+      "choke": 35,
+      "immune": 300
+    },
+    "pin": {
+      "move": "pin",
+      "clawR": "pinClawR",
+      "clawL": "pinClawL",
+      "needle": "pinNeedle",
+      "off": "pinOff",
+      "frames": 90,
+      "mash": 3,
+      "drop": 14
+    },
+    "final": {
+      "move": "breaker",
+      "from": 30,
+      "grown": 210,
+      "burst": 360,
+      "share": 0.5,
+      "least": 9.6,
+      "dps": 3.5,
+      "up": 13.2,
+      "dmg": 20,
+      "angle": 50,
+      "bkb": 62,
+      "kbg": 84,
+      "shard": "shard",
+      "shards": 16
+    }
+  },
+  "gearMoves": {
+    "nspecial": [
+      [
+        "empty",
+        "fumeDry"
+      ]
+    ],
+    "pummel": [
+      [
+        "arm:1",
+        "pummel2"
+      ],
+      [
+        "arm:2",
+        "pummel3"
+      ]
+    ]
+  },
+  "breaker": {
+    "name": "OVERPRESSURE",
+    "move": "breaker",
+    "reach": 60,
+    "pose": {
+      "move": "tauntSide",
+      "from": 50,
+      "to": 90
+    }
+  },
+  "supers": {
+    "super1": "super1",
+    "bars": 2,
+    "names": [
+      "LETHAL DOSE",
+      "",
+      "OVERPRESSURE"
+    ]
+  },
+  "projectiles": {
+    "resin": {
+      "speed": 1.9,
+      "vy": 1.0,
+      "life": 180,
+      "gravity": 0.085,
+      "r": 2.88,
+      "visual": "morana_resin",
+      "color": 16763924,
+      "sticks": true,
+      "fuse": true,
+      "burst": "goo",
+      "stickBurst": "resinOn",
+      "reflect": false,
+      "hitbox": {
+        "id": 0,
+        "start": 0,
+        "end": 0,
+        "x": 0.0,
+        "y": 0.0,
+        "dmg": 0,
+        "angle": 0,
+        "bkb": 0,
+        "kbg": 0,
+        "fkb": 0,
+        "hitlag": 1,
+        "sdi": 1,
+        "shieldDmg": 0,
+        "group": 0,
+        "rehit": 0,
+        "type": "hit",
+        "mist": true,
+        "r": 2.88
+      }
+    },
+    "resinOn": {
+      "speed": 0,
+      "life": 180,
+      "gravity": 0,
+      "r": 2.88,
+      "visual": "morana_resin",
+      "color": 16763924,
+      "latch": "body",
+      "fuse": true,
+      "burst": "goo",
+      "pierce": true,
+      "reflect": false,
+      "hitbox": {
+        "id": 0,
+        "start": 0,
+        "end": 0,
+        "x": 0.0,
+        "y": 0.0,
+        "dmg": 0,
+        "angle": 0,
+        "bkb": 0,
+        "kbg": 0,
+        "fkb": 0,
+        "hitlag": 1,
+        "sdi": 1,
+        "shieldDmg": 0,
+        "group": 0,
+        "rehit": 0,
+        "type": "hit",
+        "mist": true,
+        "r": 0.0
+      }
+    },
+    "goo": {
+      "speed": 0,
+      "gravity": 0,
+      "life": 5,
+      "r": 12.6,
+      "explode": 12.6,
+      "visual": "none",
+      "color": 16763924,
+      "pierce": true,
+      "reflect": false,
+      "hitbox": {
+        "id": 0,
+        "start": 0,
+        "end": 0,
+        "x": 0.0,
+        "y": 0.0,
+        "r": 12.6,
+        "dmg": 11,
+        "angle": 74,
+        "bkb": 58,
+        "kbg": 64,
+        "fkb": 0,
+        "hitlag": 1.3,
+        "sdi": 1,
+        "shieldDmg": 0,
+        "group": 0,
+        "rehit": 0,
+        "type": "hit",
+        "slow": 120
+      }
+    },
+    "shard": {
+      "speed": 0,
+      "gravity": 0,
+      "life": 60,
+      "r": 2.64,
+      "visual": "morana_shard",
+      "color": 16050266,
+      "pierce": true,
+      "reflect": false,
+      "hitbox": {
+        "id": 0,
+        "start": 0,
+        "end": 0,
+        "x": 0.0,
+        "y": 0.0,
+        "r": 3.12,
+        "dmg": 6,
+        "angle": 361,
+        "bkb": 44,
+        "kbg": 50,
+        "fkb": 0,
+        "hitlag": 0.8,
+        "sdi": 1,
+        "shieldDmg": 0,
+        "group": 0,
+        "rehit": 0,
+        "type": "hit"
+      }
+    }
+  },
+  "moves": {
+    "jab1": {
+      "kind": "ground",
+      "total": 16,
+      "next": "jab2",
+      "window": [
+        6,
+        15
+      ],
+      "events": [
+        {
+          "f": 2,
+          "t": "sfx",
+          "id": "morana/swipe"
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 4,
+          "end": 5,
+          "x": 14.16,
+          "y": 15.84,
+          "r": 4.56,
+          "dmg": 2.2,
+          "angle": 361,
+          "bkb": 12,
+          "kbg": 14,
+          "fkb": 0,
+          "hitlag": 0.8,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "slash"
+        },
+        {
+          "id": 1,
+          "start": 4,
+          "end": 5,
+          "x": 7.68,
+          "y": 15.12,
+          "r": 4.56,
+          "dmg": 2.2,
+          "angle": 361,
+          "bkb": 12,
+          "kbg": 14,
+          "fkb": 0,
+          "hitlag": 0.8,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "slash"
+        }
+      ],
+      "anim": "jab1"
+    },
+    "jab2": {
+      "kind": "ground",
+      "total": 18,
+      "next": "jab3",
+      "window": [
+        8,
+        17
+      ],
+      "events": [
+        {
+          "f": 3,
+          "t": "sfx",
+          "id": "morana/swipe2"
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 5,
+          "end": 6,
+          "x": 15.36,
+          "y": 15.72,
+          "r": 4.68,
+          "dmg": 2.5,
+          "angle": 361,
+          "bkb": 12,
+          "kbg": 14,
+          "fkb": 0,
+          "hitlag": 0.8,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "slash"
+        },
+        {
+          "id": 1,
+          "start": 5,
+          "end": 6,
+          "x": 8.16,
+          "y": 15.6,
+          "r": 4.68,
+          "dmg": 2.5,
+          "angle": 361,
+          "bkb": 12,
+          "kbg": 14,
+          "fkb": 0,
+          "hitlag": 0.8,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "slash"
+        }
+      ],
+      "anim": "jab2"
+    },
+    "jab3": {
+      "kind": "ground",
+      "total": 30,
+      "events": [
+        {
+          "f": 5,
+          "t": "sfx",
+          "id": "morana/swipeBig"
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 8,
+          "end": 10,
+          "x": 14.88,
+          "y": 9.6,
+          "r": 6.0,
+          "dmg": 4.5,
+          "angle": 40,
+          "bkb": 60,
+          "kbg": 62,
+          "fkb": 0,
+          "hitlag": 1.2,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "slash"
+        },
+        {
+          "id": 1,
+          "start": 8,
+          "end": 10,
+          "x": 7.2,
+          "y": 12.48,
+          "r": 5.76,
+          "dmg": 4.5,
+          "angle": 40,
+          "bkb": 60,
+          "kbg": 62,
+          "fkb": 0,
+          "hitlag": 1.2,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "slash"
+        }
+      ],
+      "anim": "jab3"
+    },
+    "dashAttack": {
+      "kind": "ground",
+      "total": 38,
+      "slide": true,
+      "traction": 0.055,
+      "events": [
+        {
+          "f": 3,
+          "t": "sfx",
+          "id": "morana/buzz"
+        },
+        {
+          "f": 5,
+          "t": "vel",
+          "x": 2.5
+        },
+        {
+          "f": 8,
+          "t": "sfx",
+          "id": "morana/thud"
+        },
+        {
+          "f": 21,
+          "t": "sfx",
+          "id": "morana/rake"
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 8,
+          "end": 11,
+          "x": 14.76,
+          "y": 9.12,
+          "r": 6.0,
+          "dmg": 9,
+          "angle": 60,
+          "bkb": 58,
+          "kbg": 72,
+          "fkb": 0,
+          "hitlag": 1.3,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 1,
+          "start": 8,
+          "end": 11,
+          "x": 4.8,
+          "y": 7.68,
+          "r": 6.0,
+          "dmg": 9,
+          "angle": 60,
+          "bkb": 58,
+          "kbg": 72,
+          "fkb": 0,
+          "hitlag": 1.3,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 2,
+          "start": 12,
+          "end": 19,
+          "x": 12.0,
+          "y": 8.16,
+          "r": 5.76,
+          "dmg": 6,
+          "angle": 70,
+          "bkb": 50,
+          "kbg": 52,
+          "fkb": 0,
+          "hitlag": 1.0,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ],
+      "anim": "dashAttack"
+    },
+    "ftilt": {
+      "kind": "ground",
+      "total": 32,
+      "events": [
+        {
+          "f": 2,
+          "t": "sfx",
+          "id": "morana/draw"
+        },
+        {
+          "f": 7,
+          "t": "sfx",
+          "id": "morana/pipe"
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 9,
+          "end": 11,
+          "x": 25.2,
+          "y": 16.8,
+          "r": 5.04,
+          "dmg": 8,
+          "angle": 361,
+          "bkb": 34,
+          "kbg": 86,
+          "fkb": 0,
+          "hitlag": 1.3,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit",
+          "gas": true
+        },
+        {
+          "id": 1,
+          "start": 9,
+          "end": 11,
+          "x": 15.6,
+          "y": 16.08,
+          "r": 5.04,
+          "dmg": 8,
+          "angle": 361,
+          "bkb": 34,
+          "kbg": 86,
+          "fkb": 0,
+          "hitlag": 1.3,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit",
+          "gas": true
+        },
+        {
+          "id": 2,
+          "start": 9,
+          "end": 11,
+          "x": 7.2,
+          "y": 15.6,
+          "r": 4.8,
+          "dmg": 7,
+          "angle": 361,
+          "bkb": 32,
+          "kbg": 80,
+          "fkb": 0,
+          "hitlag": 1.0,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit",
+          "gas": true
+        }
+      ],
+      "anim": "ftilt"
+    },
+    "utilt": {
+      "kind": "ground",
+      "total": 28,
+      "events": [
+        {
+          "f": 3,
+          "t": "sfx",
+          "id": "morana/slosh"
+        },
+        {
+          "f": 7,
+          "t": "sfx",
+          "id": "morana/vent"
+        },
+        {
+          "f": 7,
+          "t": "fx",
+          "id": "morVent",
+          "x": 2.4,
+          "y": 27.6,
+          "v": 1.0
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 7,
+          "end": 11,
+          "x": 2.4,
+          "y": 31.92,
+          "r": 6.96,
+          "dmg": 7,
+          "angle": 88,
+          "bkb": 46,
+          "kbg": 82,
+          "fkb": 0,
+          "hitlag": 1.0,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 1,
+          "start": 7,
+          "end": 11,
+          "x": 1.2,
+          "y": 20.88,
+          "r": 6.24,
+          "dmg": 7,
+          "angle": 88,
+          "bkb": 46,
+          "kbg": 82,
+          "fkb": 0,
+          "hitlag": 1.0,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ],
+      "anim": "utilt"
+    },
+    "dtilt": {
+      "kind": "ground",
+      "total": 26,
+      "crouch": true,
+      "events": [
+        {
+          "f": 5,
+          "t": "sfx",
+          "id": "morana/whip"
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 7,
+          "end": 9,
+          "x": 18.12,
+          "y": 2.64,
+          "r": 4.56,
+          "dmg": 5,
+          "angle": 150,
+          "bkb": 0,
+          "kbg": 0,
+          "fkb": 26,
+          "hitlag": 0.9,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 1,
+          "start": 7,
+          "end": 9,
+          "x": 10.08,
+          "y": 3.12,
+          "r": 4.56,
+          "dmg": 5,
+          "angle": 120,
+          "bkb": 0,
+          "kbg": 0,
+          "fkb": 26,
+          "hitlag": 0.9,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ],
+      "anim": "dtilt"
+    },
+    "fsmash": {
+      "kind": "ground",
+      "total": 52,
+      "charge": {
+        "frame": 12,
+        "max": 60,
+        "dmg": 0.375
+      },
+      "slide": true,
+      "traction": 0.08,
+      "events": [
+        {
+          "f": 3,
+          "t": "sfx",
+          "id": "morana/draw"
+        },
+        {
+          "f": 19,
+          "t": "sfx",
+          "id": "morana/blast"
+        },
+        {
+          "f": 19,
+          "t": "fx",
+          "id": "morBlast",
+          "x": 32.4,
+          "y": 15.0,
+          "v": 1.5
+        },
+        {
+          "f": 20,
+          "t": "vel",
+          "x": -0.9
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 19,
+          "end": 21,
+          "x": 32.4,
+          "y": 15.0,
+          "r": 7.92,
+          "dmg": 16,
+          "angle": 361,
+          "bkb": 36,
+          "kbg": 97,
+          "fkb": 0,
+          "hitlag": 1.6,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit",
+          "gas": true
+        },
+        {
+          "id": 1,
+          "start": 19,
+          "end": 21,
+          "x": 20.4,
+          "y": 14.64,
+          "r": 6.0,
+          "dmg": 16,
+          "angle": 361,
+          "bkb": 36,
+          "kbg": 97,
+          "fkb": 0,
+          "hitlag": 1.6,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit",
+          "gas": true
+        }
+      ],
+      "anim": "fsmash"
+    },
+    "usmash": {
+      "kind": "ground",
+      "total": 48,
+      "charge": {
+        "frame": 11,
+        "max": 60
+      },
+      "events": [
+        {
+          "f": 3,
+          "t": "sfx",
+          "id": "morana/draw"
+        },
+        {
+          "f": 9,
+          "t": "sfx",
+          "id": "morana/thud"
+        },
+        {
+          "f": 16,
+          "t": "sfx",
+          "id": "morana/blast"
+        },
+        {
+          "f": 16,
+          "t": "fx",
+          "id": "morFlume",
+          "x": 3.72,
+          "y": 25.2,
+          "v": 1.6
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 16,
+          "end": 19,
+          "x": 3.72,
+          "y": 31.2,
+          "r": 7.92,
+          "dmg": 15,
+          "angle": 90,
+          "bkb": 40,
+          "kbg": 98,
+          "fkb": 0,
+          "hitlag": 1.6,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 1,
+          "start": 16,
+          "end": 19,
+          "x": 3.72,
+          "y": 43.2,
+          "r": 7.44,
+          "dmg": 15,
+          "angle": 90,
+          "bkb": 40,
+          "kbg": 98,
+          "fkb": 0,
+          "hitlag": 1.6,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 2,
+          "start": 16,
+          "end": 18,
+          "x": 4.8,
+          "y": 16.8,
+          "r": 6.0,
+          "dmg": 11,
+          "angle": 85,
+          "bkb": 40,
+          "kbg": 88,
+          "fkb": 0,
+          "hitlag": 1.2,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ],
+      "anim": "usmash"
+    },
+    "dsmash": {
+      "kind": "ground",
+      "total": 44,
+      "charge": {
+        "frame": 8,
+        "max": 60
+      },
+      "events": [
+        {
+          "f": 3,
+          "t": "sfx",
+          "id": "morana/claws"
+        },
+        {
+          "f": 10,
+          "t": "sfx",
+          "id": "morana/swipeBig"
+        },
+        {
+          "f": 12,
+          "t": "sfx",
+          "id": "morana/thud"
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 12,
+          "end": 14,
+          "x": 17.04,
+          "y": 4.08,
+          "r": 6.48,
+          "dmg": 13,
+          "angle": 32,
+          "bkb": 42,
+          "kbg": 88,
+          "fkb": 0,
+          "hitlag": 1.5,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 1,
+          "start": 12,
+          "end": 14,
+          "x": -15.84,
+          "y": 4.08,
+          "r": 6.48,
+          "dmg": 13,
+          "angle": 148,
+          "bkb": 42,
+          "kbg": 88,
+          "fkb": 0,
+          "hitlag": 1.5,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 2,
+          "start": 12,
+          "end": 14,
+          "x": 0.0,
+          "y": 4.8,
+          "r": 7.2,
+          "dmg": 11,
+          "angle": 45,
+          "bkb": 42,
+          "kbg": 80,
+          "fkb": 0,
+          "hitlag": 1.3,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ],
+      "anim": "dsmash"
+    },
+    "nair": {
+      "kind": "air",
+      "total": 42,
+      "landingLag": 10,
+      "autoCancel": [
+        1,
+        32
+      ],
+      "events": [
+        {
+          "f": 4,
+          "t": "sfx",
+          "id": "morana/spin"
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 7,
+          "end": 10,
+          "x": 0.0,
+          "y": 15.6,
+          "r": 13.92,
+          "dmg": 9,
+          "angle": 361,
+          "bkb": 34,
+          "kbg": 84,
+          "fkb": 0,
+          "hitlag": 1.1,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "slash"
+        },
+        {
+          "id": 1,
+          "start": 11,
+          "end": 26,
+          "x": 0.0,
+          "y": 15.12,
+          "r": 12.72,
+          "dmg": 6,
+          "angle": 361,
+          "bkb": 26,
+          "kbg": 62,
+          "fkb": 0,
+          "hitlag": 1.0,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "slash"
+        }
+      ],
+      "anim": "nair"
+    },
+    "fair": {
+      "kind": "air",
+      "total": 34,
+      "landingLag": 11,
+      "autoCancel": [
+        1,
+        28
+      ],
+      "events": [
+        {
+          "f": 7,
+          "t": "sfx",
+          "id": "morana/swipeBig"
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 9,
+          "end": 11,
+          "x": 13.92,
+          "y": 18.0,
+          "r": 5.76,
+          "dmg": 9,
+          "angle": 361,
+          "bkb": 32,
+          "kbg": 88,
+          "fkb": 0,
+          "hitlag": 1.2,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "slash"
+        },
+        {
+          "id": 1,
+          "start": 9,
+          "end": 11,
+          "x": 6.72,
+          "y": 17.28,
+          "r": 5.52,
+          "dmg": 9,
+          "angle": 361,
+          "bkb": 32,
+          "kbg": 84,
+          "fkb": 0,
+          "hitlag": 1.2,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "slash"
+        }
+      ],
+      "anim": "fair"
+    },
+    "bair": {
+      "kind": "air",
+      "total": 36,
+      "landingLag": 13,
+      "autoCancel": [
+        1,
+        30
+      ],
+      "events": [
+        {
+          "f": 5,
+          "t": "sfx",
+          "id": "morana/slosh"
+        },
+        {
+          "f": 9,
+          "t": "sfx",
+          "id": "morana/needle"
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 10,
+          "end": 12,
+          "x": -15.12,
+          "y": 15.48,
+          "r": 5.76,
+          "dmg": 13,
+          "angle": 142,
+          "bkb": 34,
+          "kbg": 98,
+          "fkb": 0,
+          "hitlag": 1.5,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "slash",
+          "gas": true
+        },
+        {
+          "id": 1,
+          "start": 10,
+          "end": 12,
+          "x": -7.2,
+          "y": 15.12,
+          "r": 5.76,
+          "dmg": 12,
+          "angle": 142,
+          "bkb": 32,
+          "kbg": 92,
+          "fkb": 0,
+          "hitlag": 1.3,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "slash",
+          "gas": true
+        }
+      ],
+      "anim": "bair"
+    },
+    "uair": {
+      "kind": "air",
+      "total": 44,
+      "landingLag": 12,
+      "autoCancel": [
+        1,
+        36
+      ],
+      "events": [
+        {
+          "f": 6,
+          "t": "sfx",
+          "id": "morana/swipe2"
+        },
+        {
+          "f": 9,
+          "t": "sfx",
+          "id": "morana/swipe"
+        },
+        {
+          "f": 12,
+          "t": "sfx",
+          "id": "morana/swipe2"
+        },
+        {
+          "f": 15,
+          "t": "sfx",
+          "id": "morana/swipe"
+        },
+        {
+          "f": 18,
+          "t": "sfx",
+          "id": "morana/swipe2"
+        },
+        {
+          "f": 22,
+          "t": "sfx",
+          "id": "morana/swipeBig"
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 7,
+          "end": 8,
+          "x": 2.04,
+          "y": 32.88,
+          "r": 6.48,
+          "dmg": 1.2,
+          "angle": 88,
+          "bkb": 0,
+          "kbg": 0,
+          "fkb": 26,
+          "hitlag": 0.35,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "slash"
+        },
+        {
+          "id": 1,
+          "start": 7,
+          "end": 8,
+          "x": 2.4,
+          "y": 24.72,
+          "r": 5.76,
+          "dmg": 1.2,
+          "angle": 88,
+          "bkb": 0,
+          "kbg": 0,
+          "fkb": 26,
+          "hitlag": 0.35,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "slash"
+        },
+        {
+          "id": 2,
+          "start": 10,
+          "end": 11,
+          "x": 2.04,
+          "y": 32.88,
+          "r": 6.48,
+          "dmg": 1.2,
+          "angle": 88,
+          "bkb": 0,
+          "kbg": 0,
+          "fkb": 26,
+          "hitlag": 0.35,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 1,
+          "rehit": 0,
+          "type": "slash"
+        },
+        {
+          "id": 3,
+          "start": 10,
+          "end": 11,
+          "x": 2.4,
+          "y": 24.72,
+          "r": 5.76,
+          "dmg": 1.2,
+          "angle": 88,
+          "bkb": 0,
+          "kbg": 0,
+          "fkb": 26,
+          "hitlag": 0.35,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 1,
+          "rehit": 0,
+          "type": "slash"
+        },
+        {
+          "id": 4,
+          "start": 13,
+          "end": 14,
+          "x": 2.04,
+          "y": 32.88,
+          "r": 6.48,
+          "dmg": 1.2,
+          "angle": 88,
+          "bkb": 0,
+          "kbg": 0,
+          "fkb": 26,
+          "hitlag": 0.35,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 2,
+          "rehit": 0,
+          "type": "slash"
+        },
+        {
+          "id": 5,
+          "start": 13,
+          "end": 14,
+          "x": 2.4,
+          "y": 24.72,
+          "r": 5.76,
+          "dmg": 1.2,
+          "angle": 88,
+          "bkb": 0,
+          "kbg": 0,
+          "fkb": 26,
+          "hitlag": 0.35,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 2,
+          "rehit": 0,
+          "type": "slash"
+        },
+        {
+          "id": 6,
+          "start": 16,
+          "end": 17,
+          "x": 2.04,
+          "y": 32.88,
+          "r": 6.48,
+          "dmg": 1.2,
+          "angle": 88,
+          "bkb": 0,
+          "kbg": 0,
+          "fkb": 26,
+          "hitlag": 0.35,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 3,
+          "rehit": 0,
+          "type": "slash"
+        },
+        {
+          "id": 7,
+          "start": 16,
+          "end": 17,
+          "x": 2.4,
+          "y": 24.72,
+          "r": 5.76,
+          "dmg": 1.2,
+          "angle": 88,
+          "bkb": 0,
+          "kbg": 0,
+          "fkb": 26,
+          "hitlag": 0.35,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 3,
+          "rehit": 0,
+          "type": "slash"
+        },
+        {
+          "id": 8,
+          "start": 19,
+          "end": 20,
+          "x": 2.04,
+          "y": 32.88,
+          "r": 6.48,
+          "dmg": 1.2,
+          "angle": 88,
+          "bkb": 0,
+          "kbg": 0,
+          "fkb": 26,
+          "hitlag": 0.35,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 4,
+          "rehit": 0,
+          "type": "slash"
+        },
+        {
+          "id": 9,
+          "start": 19,
+          "end": 20,
+          "x": 2.4,
+          "y": 24.72,
+          "r": 5.76,
+          "dmg": 1.2,
+          "angle": 88,
+          "bkb": 0,
+          "kbg": 0,
+          "fkb": 26,
+          "hitlag": 0.35,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 4,
+          "rehit": 0,
+          "type": "slash"
+        },
+        {
+          "id": 10,
+          "start": 23,
+          "end": 25,
+          "x": 0.96,
+          "y": 34.32,
+          "r": 6.96,
+          "dmg": 3,
+          "angle": 88,
+          "bkb": 48,
+          "kbg": 122,
+          "fkb": 0,
+          "hitlag": 1.3,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 5,
+          "rehit": 0,
+          "type": "slash"
+        },
+        {
+          "id": 11,
+          "start": 23,
+          "end": 25,
+          "x": 1.68,
+          "y": 25.68,
+          "r": 6.0,
+          "dmg": 3,
+          "angle": 88,
+          "bkb": 48,
+          "kbg": 122,
+          "fkb": 0,
+          "hitlag": 1.3,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 5,
+          "rehit": 0,
+          "type": "slash"
+        }
+      ],
+      "anim": "uair"
+    },
+    "dair": {
+      "kind": "air",
+      "total": 46,
+      "landingLag": 18,
+      "autoCancel": [
+        1,
+        38
+      ],
+      "events": [
+        {
+          "f": 1,
+          "t": "velMul",
+          "x": 0.7,
+          "y": 0.3
+        },
+        {
+          "f": 1,
+          "t": "gravity",
+          "v": 0.4
+        },
+        {
+          "f": 8,
+          "t": "sfx",
+          "id": "morana/slosh"
+        },
+        {
+          "f": 14,
+          "t": "gravity",
+          "v": 1
+        },
+        {
+          "f": 14,
+          "t": "vel",
+          "y": -2.2
+        },
+        {
+          "f": 14,
+          "t": "sfx",
+          "id": "morana/needle"
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 15,
+          "end": 17,
+          "x": -0.48,
+          "y": 0.72,
+          "r": 5.76,
+          "dmg": 12,
+          "angle": 272,
+          "bkb": 22,
+          "kbg": 88,
+          "fkb": 0,
+          "hitlag": 1.5,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "slash"
+        },
+        {
+          "id": 1,
+          "start": 18,
+          "end": 32,
+          "x": -0.48,
+          "y": 1.2,
+          "r": 5.52,
+          "dmg": 8,
+          "angle": 62,
+          "bkb": 34,
+          "kbg": 66,
+          "fkb": 0,
+          "hitlag": 1.0,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "slash"
+        }
+      ],
+      "anim": "dair"
+    },
+    "grab": {
+      "kind": "grab",
+      "total": 32,
+      "events": [
+        {
+          "f": 5,
+          "t": "sfx",
+          "id": "morana/reach"
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 8,
+          "end": 10,
+          "x": 14.4,
+          "y": 14.88,
+          "r": 5.28,
+          "dmg": 0,
+          "angle": 0,
+          "bkb": 0,
+          "kbg": 0,
+          "fkb": 0,
+          "hitlag": 1.0,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "grab"
+        },
+        {
+          "id": 1,
+          "start": 8,
+          "end": 10,
+          "x": 7.68,
+          "y": 14.4,
+          "r": 4.8,
+          "dmg": 0,
+          "angle": 0,
+          "bkb": 0,
+          "kbg": 0,
+          "fkb": 0,
+          "hitlag": 1.0,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "grab"
+        }
+      ],
+      "anim": "grab"
+    },
+    "dashGrab": {
+      "kind": "grab",
+      "total": 38,
+      "slide": true,
+      "events": [
+        {
+          "f": 8,
+          "t": "sfx",
+          "id": "morana/reach"
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 11,
+          "end": 13,
+          "x": 15.6,
+          "y": 13.2,
+          "r": 5.4,
+          "dmg": 0,
+          "angle": 0,
+          "bkb": 0,
+          "kbg": 0,
+          "fkb": 0,
+          "hitlag": 1.0,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "grab"
+        },
+        {
+          "id": 1,
+          "start": 11,
+          "end": 13,
+          "x": 8.4,
+          "y": 13.2,
+          "r": 4.92,
+          "dmg": 0,
+          "angle": 0,
+          "bkb": 0,
+          "kbg": 0,
+          "fkb": 0,
+          "hitlag": 1.0,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "grab"
+        }
+      ],
+      "anim": "dashGrab"
+    },
+    "pivotGrab": {
+      "kind": "grab",
+      "total": 36,
+      "events": [
+        {
+          "f": 5,
+          "t": "sfx",
+          "id": "morana/reach"
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 9,
+          "end": 11,
+          "x": 14.4,
+          "y": 16.8,
+          "r": 5.76,
+          "dmg": 0,
+          "angle": 0,
+          "bkb": 0,
+          "kbg": 0,
+          "fkb": 0,
+          "hitlag": 1.0,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "grab"
+        },
+        {
+          "id": 1,
+          "start": 9,
+          "end": 11,
+          "x": 7.68,
+          "y": 15.6,
+          "r": 5.04,
+          "dmg": 0,
+          "angle": 0,
+          "bkb": 0,
+          "kbg": 0,
+          "fkb": 0,
+          "hitlag": 1.0,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "grab"
+        }
+      ],
+      "anim": "pivotGrab"
+    },
+    "pummel": {
+      "kind": "pummel",
+      "total": 14,
+      "pummel": {
+        "frame": 4,
+        "dmg": 0.9
+      },
+      "events": [
+        {
+          "f": 2,
+          "t": "sfx",
+          "id": "morana/swipe"
+        }
+      ],
+      "hitboxes": [],
+      "anim": "pummel"
+    },
+    "pummel2": {
+      "kind": "pummel",
+      "total": 14,
+      "pummel": {
+        "frame": 4,
+        "dmg": 0.9
+      },
+      "events": [
+        {
+          "f": 2,
+          "t": "sfx",
+          "id": "morana/swipe2"
+        }
+      ],
+      "hitboxes": [],
+      "anim": "pummel2"
+    },
+    "pummel3": {
+      "kind": "pummel",
+      "total": 14,
+      "pummel": {
+        "frame": 4,
+        "dmg": 0.9
+      },
+      "events": [
+        {
+          "f": 2,
+          "t": "sfx",
+          "id": "morana/swipe"
+        }
+      ],
+      "hitboxes": [],
+      "anim": "pummel3"
+    },
+    "fthrow": {
+      "kind": "throw",
+      "total": 46,
+      "hold": [
+        {
+          "f": 1,
+          "x": 12.0,
+          "y": 0.0,
+          "vh": 0
+        },
+        {
+          "f": 16,
+          "x": 14.88,
+          "y": 13.92,
+          "vh": -0.5
+        },
+        {
+          "f": 26,
+          "x": 16.8,
+          "y": 14.16,
+          "vh": -0.5
+        }
+      ],
+      "throw": {
+        "frame": 26,
+        "dmg": 8,
+        "angle": 38,
+        "bkb": 64,
+        "kbg": 70,
+        "releaseX": 16.8,
+        "releaseY": 14.16,
+        "releaseVh": -0.5
+      },
+      "events": [
+        {
+          "f": 7,
+          "t": "sfx",
+          "id": "morana/draw"
+        },
+        {
+          "f": 26,
+          "t": "sfx",
+          "id": "morana/blast"
+        },
+        {
+          "f": 26,
+          "t": "fx",
+          "id": "morBlast",
+          "x": 19.2,
+          "y": 15.6,
+          "v": 1.4
+        }
+      ],
+      "hitboxes": [],
+      "anim": "fthrow"
+    },
+    "bthrow": {
+      "kind": "throw",
+      "total": 52,
+      "hold": [
+        {
+          "f": 1,
+          "x": 12.0,
+          "y": 0.0,
+          "vh": 0
+        },
+        {
+          "f": 8,
+          "x": 8.4,
+          "y": 13.2,
+          "vh": -0.5
+        },
+        {
+          "f": 13,
+          "x": -11.52,
+          "y": 13.2,
+          "vh": -0.5
+        },
+        {
+          "f": 17,
+          "x": -12.48,
+          "y": 12.0,
+          "vh": -0.5
+        },
+        {
+          "f": 23,
+          "x": -12.48,
+          "y": 16.8,
+          "vh": -0.5
+        },
+        {
+          "f": 28,
+          "x": -14.4,
+          "y": 19.2,
+          "vh": -0.5
+        }
+      ],
+      "throw": {
+        "frame": 28,
+        "dmg": 10,
+        "angle": 142,
+        "bkb": 66,
+        "kbg": 74,
+        "releaseX": -14.4,
+        "releaseY": 19.2,
+        "releaseVh": -0.5
+      },
+      "events": [
+        {
+          "f": 9,
+          "t": "sfx",
+          "id": "morana/reach"
+        },
+        {
+          "f": 19,
+          "t": "sfx",
+          "id": "morana/buzz"
+        },
+        {
+          "f": 28,
+          "t": "sfx",
+          "id": "morana/thud"
+        }
+      ],
+      "hitboxes": [],
+      "anim": "bthrow"
+    },
+    "uthrow": {
+      "kind": "throw",
+      "total": 50,
+      "hold": [
+        {
+          "f": 1,
+          "x": 12.0,
+          "y": 0.0,
+          "vh": 0
+        },
+        {
+          "f": 9,
+          "x": 10.8,
+          "y": 14.4,
+          "vh": -0.5
+        },
+        {
+          "f": 15,
+          "x": 7.68,
+          "y": 27.6,
+          "vh": -0.75
+        },
+        {
+          "f": 21,
+          "x": 10.68,
+          "y": 24.84,
+          "vh": -0.35
+        },
+        {
+          "f": 28,
+          "x": 10.08,
+          "y": 24.0,
+          "vh": -0.35
+        }
+      ],
+      "throw": {
+        "frame": 28,
+        "dmg": 7,
+        "angle": 89,
+        "bkb": 70,
+        "kbg": 66,
+        "releaseX": 10.08,
+        "releaseY": 24.0,
+        "releaseVh": -0.35
+      },
+      "events": [
+        {
+          "f": 7,
+          "t": "sfx",
+          "id": "morana/draw"
+        },
+        {
+          "f": 28,
+          "t": "sfx",
+          "id": "morana/blast"
+        },
+        {
+          "f": 28,
+          "t": "fx",
+          "id": "morFlume",
+          "x": 10.08,
+          "y": 24.0,
+          "v": 1.4
+        }
+      ],
+      "hitboxes": [],
+      "anim": "uthrow"
+    },
+    "dthrow": {
+      "kind": "throw",
+      "total": 62,
+      "hold": [
+        {
+          "f": 1,
+          "x": 12.0,
+          "y": 0.0,
+          "vh": 0
+        },
+        {
+          "f": 5,
+          "x": 12.0,
+          "y": 12.0,
+          "vh": -0.5
+        },
+        {
+          "f": 14,
+          "x": 2.88,
+          "y": 30.0,
+          "vh": -0.74
+        },
+        {
+          "f": 25,
+          "x": 1.92,
+          "y": 30.0,
+          "vh": -0.74
+        },
+        {
+          "f": 28,
+          "x": -4.8,
+          "y": 21.6,
+          "vh": -0.6
+        },
+        {
+          "f": 30,
+          "x": -10.8,
+          "y": 0.48,
+          "vh": 0
+        }
+      ],
+      "throw": {
+        "frame": 30,
+        "dmg": 7,
+        "angle": 104,
+        "bkb": 74,
+        "kbg": 42,
+        "releaseX": -10.8,
+        "releaseY": 0.48,
+        "releaseVh": 0
+      },
+      "events": [
+        {
+          "f": 8,
+          "t": "sfx",
+          "id": "morana/reach"
+        },
+        {
+          "f": 27,
+          "t": "sfx",
+          "id": "morana/swipeBig"
+        },
+        {
+          "f": 30,
+          "t": "sfx",
+          "id": "morana/slam"
+        }
+      ],
+      "hitboxes": [],
+      "anim": "dthrow"
+    },
+    "getupAttack": {
+      "kind": "ground",
+      "total": 46,
+      "intangible": [
+        1,
+        23
+      ],
+      "events": [
+        {
+          "f": 12,
+          "t": "sfx",
+          "id": "morana/spin"
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 15,
+          "end": 17,
+          "x": 11.28,
+          "y": 8.4,
+          "r": 7.2,
+          "dmg": 7,
+          "angle": 361,
+          "bkb": 54,
+          "kbg": 46,
+          "fkb": 0,
+          "hitlag": 1.0,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "slash"
+        },
+        {
+          "id": 1,
+          "start": 21,
+          "end": 23,
+          "x": -11.28,
+          "y": 8.4,
+          "r": 7.2,
+          "dmg": 7,
+          "angle": 361,
+          "bkb": 54,
+          "kbg": 46,
+          "fkb": 0,
+          "hitlag": 1.0,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "slash"
+        }
+      ],
+      "anim": "getupAttack"
+    },
+    "getupAttackDown": {
+      "kind": "ground",
+      "total": 46,
+      "intangible": [
+        1,
+        20
+      ],
+      "events": [
+        {
+          "f": 14,
+          "t": "sfx",
+          "id": "morana/vent"
+        },
+        {
+          "f": 14,
+          "t": "fx",
+          "id": "morLow",
+          "x": 9.6,
+          "y": 2.4,
+          "v": 1.0
+        },
+        {
+          "f": 14,
+          "t": "fx",
+          "id": "morLow",
+          "x": -9.6,
+          "y": 2.4,
+          "v": 1.0
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 14,
+          "end": 18,
+          "x": 13.2,
+          "y": 4.32,
+          "r": 7.2,
+          "dmg": 7,
+          "angle": 361,
+          "bkb": 54,
+          "kbg": 46,
+          "fkb": 0,
+          "hitlag": 1.0,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 1,
+          "start": 14,
+          "end": 18,
+          "x": -13.2,
+          "y": 4.32,
+          "r": 7.2,
+          "dmg": 7,
+          "angle": 361,
+          "bkb": 54,
+          "kbg": 46,
+          "fkb": 0,
+          "hitlag": 1.0,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ],
+      "anim": "getupAttackDown"
+    },
+    "getupAttackTrip": {
+      "kind": "ground",
+      "total": 44,
+      "intangible": [
+        1,
+        15
+      ],
+      "events": [
+        {
+          "f": 4,
+          "t": "sfx",
+          "id": "morana/draw"
+        },
+        {
+          "f": 10,
+          "t": "sfx",
+          "id": "morana/pipe"
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 12,
+          "end": 14,
+          "x": 21.6,
+          "y": 7.2,
+          "r": 6.0,
+          "dmg": 5,
+          "angle": 361,
+          "bkb": 50,
+          "kbg": 42,
+          "fkb": 0,
+          "hitlag": 1.0,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 1,
+          "start": 12,
+          "end": 14,
+          "x": 10.8,
+          "y": 6.72,
+          "r": 6.0,
+          "dmg": 5,
+          "angle": 361,
+          "bkb": 50,
+          "kbg": 42,
+          "fkb": 0,
+          "hitlag": 1.0,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ],
+      "anim": "getupAttackTrip"
+    },
+    "ledgeAttack": {
+      "kind": "ground",
+      "total": 60,
+      "intangible": [
+        1,
+        30
+      ],
+      "events": [
+        {
+          "f": 9,
+          "t": "sfx",
+          "id": "morana/draw"
+        },
+        {
+          "f": 22,
+          "t": "sfx",
+          "id": "morana/blast"
+        },
+        {
+          "f": 22,
+          "t": "fx",
+          "id": "morBlast",
+          "x": 6.0,
+          "y": 10.08,
+          "v": 1.4
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 22,
+          "end": 25,
+          "x": 15.6,
+          "y": 7.68,
+          "r": 7.68,
+          "dmg": 9,
+          "angle": 45,
+          "bkb": 86,
+          "kbg": 26,
+          "fkb": 0,
+          "hitlag": 1.2,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 1,
+          "start": 22,
+          "end": 25,
+          "x": 4.8,
+          "y": 7.68,
+          "r": 6.24,
+          "dmg": 9,
+          "angle": 45,
+          "bkb": 86,
+          "kbg": 26,
+          "fkb": 0,
+          "hitlag": 1.2,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ],
+      "anim": "ledgeAttack"
+    },
+    "nspecial": {
+      "kind": "special",
+      "total": 14,
+      "animAt": 14,
+      "then": "fume",
+      "landKeep": true,
+      "airDrift": 0.5,
+      "events": [
+        {
+          "f": 2,
+          "t": "sfx",
+          "id": "morana/draw"
+        }
+      ],
+      "hitboxes": [],
+      "anim": "nspecial"
+    },
+    "fume": {
+      "kind": "special",
+      "total": 600,
+      "animAt": 1,
+      "landKeep": true,
+      "airDrift": 0.5,
+      "hitboxes": [],
+      "anim": "fume"
+    },
+    "fumeEnd": {
+      "kind": "special",
+      "total": 20,
+      "animAt": 1,
+      "landKeep": true,
+      "airDrift": 0.5,
+      "hitboxes": [],
+      "anim": "fumeEnd"
+    },
+    "fumeDry": {
+      "kind": "special",
+      "total": 54,
+      "animAt": 26,
+      "landKeep": true,
+      "airDrift": 0.5,
+      "events": [
+        {
+          "f": 3,
+          "t": "sfx",
+          "id": "morana/click"
+        },
+        {
+          "f": 10,
+          "t": "sfx",
+          "id": "morana/click"
+        },
+        {
+          "f": 26,
+          "t": "sfx",
+          "id": "morana/tap"
+        },
+        {
+          "f": 32,
+          "t": "sfx",
+          "id": "morana/tap"
+        }
+      ],
+      "hitboxes": [],
+      "anim": "fumeDry"
+    },
+    "sspecial": {
+      "kind": "special",
+      "total": 44,
+      "commandGrab": {
+        "scare": "pin",
+        "pct": 0,
+        "air": true
+      },
+      "slide": true,
+      "traction": 0.08,
+      "airDrift": 0.2,
+      "landingLag": 18,
+      "oncePerAir": true,
+      "landKeep": true,
+      "events": [
+        {
+          "f": 1,
+          "t": "velMul",
+          "x": 0.3,
+          "y": 0.2
+        },
+        {
+          "f": 1,
+          "t": "gravity",
+          "v": 0.4
+        },
+        {
+          "f": 4,
+          "t": "sfx",
+          "id": "morana/coil"
+        },
+        {
+          "f": 14,
+          "t": "vel",
+          "x": 3.1,
+          "y": 0.75
+        },
+        {
+          "f": 14,
+          "t": "gravity",
+          "v": 0.55
+        },
+        {
+          "f": 14,
+          "t": "sfx",
+          "id": "morana/buzz"
+        },
+        {
+          "f": 25,
+          "t": "gravity",
+          "v": 1
+        },
+        {
+          "f": 25,
+          "t": "velMul",
+          "x": 0.5
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 16,
+          "end": 23,
+          "x": 13.2,
+          "y": 13.92,
+          "r": 6.48,
+          "dmg": 0,
+          "angle": 0,
+          "bkb": 0,
+          "kbg": 0,
+          "fkb": 0,
+          "hitlag": 1.0,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "grab"
+        },
+        {
+          "id": 1,
+          "start": 16,
+          "end": 23,
+          "x": 6.0,
+          "y": 10.8,
+          "r": 6.48,
+          "dmg": 0,
+          "angle": 0,
+          "bkb": 0,
+          "kbg": 0,
+          "fkb": 0,
+          "hitlag": 1.0,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "grab"
+        }
+      ],
+      "anim": "sspecial"
+    },
+    "pin": {
+      "kind": "throw",
+      "total": 30,
+      "then": "pin",
+      "animAt": 1,
+      "hold": [
+        {
+          "f": 1,
+          "x": 7.68,
+          "y": 0.24,
+          "vh": 0,
+          "under": true
+        }
+      ],
+      "victimPose": "lie",
+      "hitboxes": [],
+      "anim": "pin"
+    },
+    "pinClawR": {
+      "kind": "throw",
+      "total": 14,
+      "hits": [
+        {
+          "f": 5,
+          "dmg": 1.5
+        }
+      ],
+      "then": "pin",
+      "animAt": 5,
+      "hold": [
+        {
+          "f": 1,
+          "x": 7.68,
+          "y": 0.24,
+          "vh": 0,
+          "under": true
+        }
+      ],
+      "victimPose": "lie",
+      "events": [
+        {
+          "f": 3,
+          "t": "sfx",
+          "id": "morana/swipe"
+        }
+      ],
+      "hitboxes": [],
+      "anim": "pinClawR"
+    },
+    "pinClawL": {
+      "kind": "throw",
+      "total": 14,
+      "hits": [
+        {
+          "f": 5,
+          "dmg": 1.5
+        }
+      ],
+      "then": "pin",
+      "animAt": 5,
+      "hold": [
+        {
+          "f": 1,
+          "x": 7.68,
+          "y": 0.24,
+          "vh": 0,
+          "under": true
+        }
+      ],
+      "victimPose": "lie",
+      "events": [
+        {
+          "f": 3,
+          "t": "sfx",
+          "id": "morana/swipe2"
+        }
+      ],
+      "hitboxes": [],
+      "anim": "pinClawL"
+    },
+    "pinNeedle": {
+      "kind": "throw",
+      "total": 30,
+      "hits": [
+        {
+          "f": 9,
+          "dmg": 2
+        }
+      ],
+      "then": "pinOff",
+      "animAt": 9,
+      "hold": [
+        {
+          "f": 1,
+          "x": 7.68,
+          "y": 0.24,
+          "vh": 0,
+          "under": true
+        }
+      ],
+      "victimPose": "lie",
+      "events": [
+        {
+          "f": 8,
+          "t": "sfx",
+          "id": "morana/needle"
+        },
+        {
+          "f": 9,
+          "t": "poison",
+          "v": 1.0,
+          "dur": 300
+        },
+        {
+          "f": 11,
+          "t": "sfx",
+          "id": "morana/inject"
+        }
+      ],
+      "hitboxes": [],
+      "anim": "pinNeedle"
+    },
+    "pinOff": {
+      "kind": "throw",
+      "total": 30,
+      "hold": [
+        {
+          "f": 1,
+          "x": 7.68,
+          "y": 0.24,
+          "vh": 0,
+          "under": true
+        }
+      ],
+      "throw": {
+        "frame": 4,
+        "dmg": 2,
+        "angle": 58,
+        "bkb": 46,
+        "kbg": 30,
+        "releaseX": 7.68,
+        "releaseY": 0.24,
+        "releaseVh": 0
+      },
+      "animAt": 1,
+      "landKeep": true,
+      "victimPose": "lie",
+      "events": [
+        {
+          "f": 4,
+          "t": "sfx",
+          "id": "morana/buzz"
+        },
+        {
+          "f": 5,
+          "t": "vel",
+          "x": -1.3,
+          "y": 1.3
+        }
+      ],
+      "hitboxes": [],
+      "anim": "pinOff"
+    },
+    "uspecial": {
+      "kind": "special",
+      "total": 88,
+      "animAt": 9,
+      "swim": {
+        "from": 21,
+        "to": 81,
+        "speed": 1.35,
+        "accel": 0.16,
+        "level": true
+      },
+      "airDrift": 0.4,
+      "helpless": true,
+      "landingLag": 20,
+      "ledgeGrabFrom": 14,
+      "events": [
+        {
+          "f": 1,
+          "t": "velMul",
+          "x": 0.3,
+          "y": 0
+        },
+        {
+          "f": 1,
+          "t": "gravity",
+          "v": 0
+        },
+        {
+          "f": 2,
+          "t": "sfx",
+          "id": "morana/coil"
+        },
+        {
+          "f": 8,
+          "t": "sfx",
+          "id": "morana/wings"
+        },
+        {
+          "f": 9,
+          "t": "vel",
+          "x": 0.3,
+          "y": 2.7
+        },
+        {
+          "f": 22,
+          "t": "sfx",
+          "id": "morana/fly"
+        },
+        {
+          "f": 82,
+          "t": "gravity",
+          "v": 1
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 9,
+          "end": 13,
+          "x": 2.4,
+          "y": 21.6,
+          "r": 7.68,
+          "dmg": 6,
+          "angle": 82,
+          "bkb": 60,
+          "kbg": 56,
+          "fkb": 0,
+          "hitlag": 1.0,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        },
+        {
+          "id": 1,
+          "start": 9,
+          "end": 13,
+          "x": 1.2,
+          "y": 10.8,
+          "r": 7.2,
+          "dmg": 6,
+          "angle": 82,
+          "bkb": 60,
+          "kbg": 56,
+          "fkb": 0,
+          "hitlag": 1.0,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "hit"
+        }
+      ],
+      "anim": "uspecial"
+    },
+    "dspecial": {
+      "kind": "special",
+      "total": 46,
+      "animAt": 18,
+      "landKeep": true,
+      "airDrift": 0.6,
+      "events": [
+        {
+          "f": 6,
+          "t": "sfx",
+          "id": "morana/slosh"
+        },
+        {
+          "f": 18,
+          "t": "resin",
+          "id": "resin",
+          "x": 11.4,
+          "y": 10.2
+        }
+      ],
+      "hitboxes": [],
+      "anim": "dspecial"
+    },
+    "super1": {
+      "kind": "special",
+      "total": 52,
+      "commandGrab": {
+        "scare": "super1Hold",
+        "pct": 0,
+        "air": true
+      },
+      "animAt": 12,
+      "intangible": [
+        1,
+        14
+      ],
+      "slide": true,
+      "traction": 0.12,
+      "airDrift": 0.3,
+      "landKeep": true,
+      "events": [
+        {
+          "f": 3,
+          "t": "sfx",
+          "id": "morana/slosh"
+        },
+        {
+          "f": 10,
+          "t": "vel",
+          "x": 1.7
+        },
+        {
+          "f": 11,
+          "t": "sfx",
+          "id": "morana/needle"
+        }
+      ],
+      "hitboxes": [
+        {
+          "id": 0,
+          "start": 12,
+          "end": 16,
+          "x": 15.6,
+          "y": 13.08,
+          "r": 6.24,
+          "dmg": 0,
+          "angle": 0,
+          "bkb": 0,
+          "kbg": 0,
+          "fkb": 0,
+          "hitlag": 1.0,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "grab"
+        },
+        {
+          "id": 1,
+          "start": 12,
+          "end": 16,
+          "x": 7.2,
+          "y": 12.72,
+          "r": 6.0,
+          "dmg": 0,
+          "angle": 0,
+          "bkb": 0,
+          "kbg": 0,
+          "fkb": 0,
+          "hitlag": 1.0,
+          "sdi": 1,
+          "shieldDmg": 0,
+          "group": 0,
+          "rehit": 0,
+          "type": "grab"
+        }
+      ],
+      "anim": "super1"
+    },
+    "super1Hold": {
+      "kind": "throw",
+      "total": 138,
+      "hits": [
+        {
+          "f": 2,
+          "dmg": 8
+        }
+      ],
+      "hold": [
+        {
+          "f": 1,
+          "x": 13.2,
+          "y": 0.0,
+          "vh": 0,
+          "under": true
+        }
+      ],
+      "victimPose": "captured",
+      "animAt": 1,
+      "events": [
+        {
+          "f": 1,
+          "t": "gravity",
+          "v": 0.4
+        },
+        {
+          "f": 2,
+          "t": "sfx",
+          "id": "morana/inject"
+        },
+        {
+          "f": 2,
+          "t": "poison",
+          "v": 1.5,
+          "dur": 480
+        },
+        {
+          "f": 31,
+          "t": "sfx",
+          "id": "morana/inject"
+        },
+        {
+          "f": 60,
+          "t": "sfx",
+          "id": "morana/inject"
+        },
+        {
+          "f": 91,
+          "t": "sfx",
+          "id": "morana/pull"
+        },
+        {
+          "f": 91,
+          "t": "sink",
+          "dur": 47,
+          "v": 60
+        }
+      ],
+      "hitboxes": [],
+      "anim": "super1Hold"
+    },
+    "breaker": {
+      "kind": "special",
+      "total": 414,
+      "animAt": 30,
+      "intangible": [
+        1,
+        380
+      ],
+      "airDrift": 0,
+      "landKeep": true,
+      "events": [
+        {
+          "f": 1,
+          "t": "vel",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "f": 1,
+          "t": "gravity",
+          "v": 0
+        },
+        {
+          "f": 4,
+          "t": "sfx",
+          "id": "morana/coil"
+        },
+        {
+          "f": 8,
+          "t": "vel",
+          "x": 0,
+          "y": 0.55
+        },
+        {
+          "f": 12,
+          "t": "sfx",
+          "id": "morana/pressure"
+        },
+        {
+          "f": 30,
+          "t": "vel",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "f": 384,
+          "t": "gravity",
+          "v": 1
+        }
+      ],
+      "hitboxes": [],
+      "anim": "breaker"
+    },
+    "tauntUp": {
+      "kind": "ground",
+      "total": 150,
+      "animAt": 70,
+      "events": [
+        {
+          "f": 30,
+          "t": "sfx",
+          "id": "morana/beep"
+        },
+        {
+          "f": 70,
+          "t": "sfx",
+          "id": "morana/beep"
+        }
+      ],
+      "hitboxes": [],
+      "anim": "tauntUp"
+    },
+    "tauntDown": {
+      "kind": "ground",
+      "total": 170,
+      "animAt": 78,
+      "events": [
+        {
+          "f": 44,
+          "t": "sfx",
+          "id": "morana/screw"
+        },
+        {
+          "f": 78,
+          "t": "sfx",
+          "id": "morana/screw"
+        },
+        {
+          "f": 110,
+          "t": "sfx",
+          "id": "morana/breath"
+        }
+      ],
+      "hitboxes": [],
+      "anim": "tauntDown"
+    },
+    "tauntSide": {
+      "kind": "ground",
+      "total": 130,
+      "animAt": 40,
+      "events": [
+        {
+          "f": 26,
+          "t": "sfx",
+          "id": "morana/scrape"
+        }
+      ],
+      "hitboxes": [],
+      "anim": "tauntSide"
+    },
+    "tauntLeft": {
+      "kind": "ground",
+      "total": 156,
+      "animAt": 64,
+      "events": [
+        {
+          "f": 20,
+          "t": "sfx",
+          "id": "morana/draw"
+        },
+        {
+          "f": 64,
+          "t": "sfx",
+          "id": "morana/vent"
+        },
+        {
+          "f": 64,
+          "t": "fx",
+          "id": "morPuff",
+          "x": -12.0,
+          "y": 18.0,
+          "v": 1.0
+        }
+      ],
+      "hitboxes": [],
+      "anim": "tauntLeft"
+    }
+  }
+}

@@ -77,6 +77,13 @@ Maverick (2026-12-28) adds three things: a move that is a flight with bombs let 
 pieces (`maverick/film.py` into `breakers.json`, `maverick/props.py`), and sounds made by one script (`maverick/sounds.py`). To add one fighter's pictures
 without redrawing everyone's, cut `FACE` and `HEX_CAST` in `broadcast_art.py` down to them and call `busts()` and `hexagons()`.
 
+Morana (2026-12-30: model, sample clips and moveset approved one after the other, then made playable) is built by `tools/fighters/morana`: `states.py`, `ground.py`, `air.py`, `specials.py`,
+`grabs.py`, `rest.py` and `reacts.py` (hit reactions, tumbles, the trophy) are her clips, `effects.py` the yellow trails and hits of the preview films, `sounds.py` her sounds, `art.py` her portraits,
+`trophy.py` her line in `victories.json`. `python3 tools/fighters/morana/publish.py <finished.glb>` puts the model and her clip table into the game. She adds to the kit: `sculpt.PIECES`, for things that
+come off or are only shown sometimes, each a mesh and texture of its own on the same bones (`Morana_Mask`, `_Lens`, `_Gun`, `_Wings`); `paint.SEE_THROUGH`, for glass and wings (the game draws them:
+`Materials.cs`, `Toon.shader`); `kit/organic.py` and `kit/fields.py`, which were Maverick's. `FighterView.Morana.cs` hides `_Mask` and `_Lens` when her mask is off; her pincers belong to the body and
+move through the mask's holes by the rig. All her pieces together are 61,997 triangles, three under `ModelCheck.cs`'s budget: nothing more fits.
+
 ## Baking a few clips without Blender
 
 `kit/quickbake.py` writes changed clips into a finished model: from the fighter's folder,

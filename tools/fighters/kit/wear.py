@@ -26,6 +26,7 @@ LOOKS = {
                     victory=dict(smile=1, browCock=.9, cheek=.5, lidu=22, jaw=4), defeat=dict(LOSE, browSad=1.3, frown=1.6, lidu=20)),
     'kurenai': dict(full=dict(browDown=.35, smile=.3, lidu=17), head=dict(browDown=.6, browCock=.5, smile=.45, lidu=18), vs=dict(jaw=12, browDown=1.1, lipUp=.7, lipDown=.35, cheek=.4, lidu=10),
                     victory=dict(smile=.7, browCock=.6, lidu=26), defeat=dict(LOSE, browSad=1.3, frown=2.8, lidu=26)),
+    'morana': dict(full=dict(browDown=.4), head=dict(browDown=.5, lidu=5), vs=dict(browDown=.9, lidd=6), victory=dict(browDown=.2, lidu=10), defeat=dict(browSad=.6, lidu=28, lidd=8)),      # (what shows of her through the mask's glass)
     'finn': dict(full=dict(jaw=12, smile=1, browUp=.4, cheek=.3), head=dict(jaw=15, smile=1.1, browUp=.5, cheek=.4), vs=dict(browDown=.5, cheek=.3, iris=.4),
                  victory=dict(jaw=26, smile=1, browUp=.6, cheek=.5), defeat=dict(LOSE, browSad=1.3, frown=1.4)),
     'cairn': dict(full=dict(browDown=.3), head=dict(browDown=.45, frown=.2, lidu=6), vs=dict(jaw=24, browDown=1.1, lipDown=.4, cheek=.6),

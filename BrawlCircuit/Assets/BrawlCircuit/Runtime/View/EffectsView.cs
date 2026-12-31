@@ -1622,6 +1622,7 @@ namespace BrawlCircuit.View
             if (MaverickEvent(w, e)) return; // his bombs and his wind (EffectsView.Maverick.cs)
             if (JackpotEvent(w, e)) return; // his cards, chips and coins (EffectsView.Jackpot.cs)
             if (KurenaiEvent(w, e)) return; // her crescents, petals and copies (EffectsView.Kurenai.cs)
+            if (MoranaEvent(w, e)) return; // her gas, resin and needle (EffectsView.Morana.cs)
             if (EchoFx(e)) return; // Echo's (EffectsView.Echo.cs)
             if (KitFx(e)) return; // Darwin's and Koko's colours (EffectsView.DarwinKoko.cs)
             if (ScourgeEvent(w, e)) return; // his anchor, ink and sea (EffectsView.Scourge.cs)
@@ -3019,6 +3020,7 @@ namespace BrawlCircuit.View
             MaverickLoops(w); // where his bombs land, his fuse, the wind he makes (EffectsView.Maverick.cs)
             JackpotLoops(w); // his reels, his joker, his wheel (EffectsView.Jackpot.cs)
             KurenaiLoops(w); // the fire on her tails, a crescent gathering (EffectsView.Kurenai.cs)
+            MoranaLoops(w); // her clouds, the jet off her gun (EffectsView.Morana.cs)
             UpdatePuddles(w);
             UpdateAfflictions(w);
             UpdateBodyFire(w);
@@ -3506,7 +3508,7 @@ namespace BrawlCircuit.View
         {
             ClearKaiser();
             ClearGrudge();
-            ClearKroakus(); ClearBriggs(); ClearFinn(); crnSeen.Clear(); ClearMaverick(); ClearJackpot(); ClearHazards(); ClearItems();
+            ClearKroakus(); ClearBriggs(); ClearFinn(); crnSeen.Clear(); ClearMaverick(); ClearJackpot(); ClearMorana(); ClearHazards(); ClearItems();
             edgeWalls.Clear();
             ClearScourge();
             foreach (var fx in live)

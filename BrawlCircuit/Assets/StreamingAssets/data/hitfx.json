@@ -1499,6 +1499,206 @@
           "layerVolume": 0.7
         }
       }
+    },
+    "morana": {
+      "_note": "Morana: what she swings leaves yellow: claws, boots, the needle, the gun's barrel, the hose. Her gas and resin are drawn by themselves (EffectsView.Morana.cs) and never burn.",
+      "attack": {
+        "preset": "Slash_Medium",
+        "trail": "#ffe01a",
+        "trailRim": "#fac20a",
+        "trailOwn": true,
+        "trailStyle": "edge",
+        "glint": "#fff26a",
+        "noFire": true,
+        "swing": "swing_strike"
+      },
+      "moves": {
+        "jab1": {
+          "preset": "Slash_Light", "trail": "#ffe01a",
+          "swing": "swing_light"
+        },
+        "jab2": {
+          "preset": "Slash_Light", "trail": "#ffe01a",
+          "swing": "swing_light"
+        },
+        "jab3": {
+          "preset": "Slash_Medium",
+          "trailBoth": true
+        },
+        "dashAttack": {
+          "preset": "Normal_Medium",
+          "trailBoth": true,
+          "swing": "swing_heavy",
+          "impact": "thump"
+        },
+        "ftilt": {
+          "preset": "Normal_Medium",
+          "trailPart": "muzzle",
+          "impact": "whack",
+          "layer": "mat_metal",
+          "layerVolume": 0.6
+        },
+        "utilt": {
+          "preset": "Slash_Medium",
+          "trailPart": "needle",
+          "layer": "mat_goo",
+          "layerVolume": 0.5
+        },
+        "dtilt": {
+          "preset": "Slash_Light", "trail": "#ffe01a",
+          "trailPart": "hose",
+          "impact": "smack"
+        },
+        "fsmash": {
+          "preset": "Normal_Heavy",
+          "trailPart": "muzzle",
+          "trail": "none",
+          "impact": "boom",
+          "layer": "mat_goo",
+          "layerVolume": 0.5
+        },
+        "usmash": {
+          "preset": "Normal_Heavy",
+          "trail": "none",
+          "impact": "boom",
+          "layer": "mat_goo",
+          "layerVolume": 0.5
+        },
+        "dsmash": {
+          "preset": "Normal_Heavy",
+          "trailBoth": true,
+          "swing": "swing_kick",
+          "impact": "kraack"
+        },
+        "nair": {
+          "preset": "Slash_Medium",
+          "trailPart": "needle",
+          "layer": "mat_spin",
+          "layerVolume": 0.4
+        },
+        "fair": {
+          "preset": "Slash_Medium",
+          "trailScale": 1.3
+        },
+        "bair": {
+          "preset": "Slash_Heavy",
+          "trailPart": "needle",
+          "swing": "swing_blade"
+        },
+        "uair": {
+          "preset": "Slash_Light", "trail": "#ffe01a",
+          "trailBoth": true,
+          "swing": "swing_rapid"
+        },
+        "dair": {
+          "preset": "Normal_Heavy",
+          "trailPart": "needle",
+          "swing": "swing_heavy",
+          "impact": "meteor"
+        },
+        "grab": {
+          "preset": "Slash_Light", "trail": "#ffe01a"
+        },
+        "dashGrab": {
+          "preset": "Slash_Light", "trail": "#ffe01a"
+        },
+        "pivotGrab": {
+          "preset": "Slash_Light", "trail": "#ffe01a"
+        },
+        "pummel": {
+          "preset": "Slash_Light", "trail": "#ffe01a"
+        },
+        "pummel2": {
+          "preset": "Slash_Light", "trail": "#ffe01a"
+        },
+        "pummel3": {
+          "preset": "Slash_Light", "trail": "#ffe01a"
+        },
+        "fthrow": {
+          "preset": "Normal_Heavy",
+          "trail": "none",
+          "impact": "boom",
+          "layer": "mat_goo",
+          "layerVolume": 0.5
+        },
+        "bthrow": {
+          "preset": "Normal_Heavy",
+          "trailBoth": true,
+          "swing": "swing_kick",
+          "impact": "kick"
+        },
+        "uthrow": {
+          "preset": "Normal_Heavy",
+          "trail": "none",
+          "impact": "boom",
+          "layer": "mat_goo",
+          "layerVolume": 0.5
+        },
+        "dthrow": {
+          "preset": "Normal_Heavy",
+          "impact": "thump",
+          "swing": "swing_heavy"
+        },
+        "getupAttack": {
+          "preset": "Normal_Medium",
+          "trailPart": "needle"
+        },
+        "getupAttackDown": {
+          "preset": "Normal_Medium",
+          "trail": "none",
+          "layer": "mat_goo",
+          "layerVolume": 0.5
+        },
+        "getupAttackTrip": {
+          "preset": "Normal_Medium",
+          "trailPart": "muzzle",
+          "impact": "whack",
+          "layer": "mat_metal",
+          "layerVolume": 0.5
+        },
+        "ledgeAttack": {
+          "preset": "Normal_Medium",
+          "trail": "none",
+          "impact": "boom",
+          "layer": "mat_goo",
+          "layerVolume": 0.5
+        },
+        "sspecial": {
+          "preset": "Slash_Medium",
+          "trailBoth": true
+        },
+        "pinClawR": {
+          "preset": "Slash_Light", "trail": "#ffe01a"
+        },
+        "pinClawL": {
+          "preset": "Slash_Light", "trail": "#ffe01a"
+        },
+        "pinNeedle": {
+          "preset": "Slash_Heavy",
+          "trailPart": "needle",
+          "swing": "swing_blade"
+        },
+        "uspecial": {
+          "preset": "Normal_Light"
+        },
+        "super1": {
+          "preset": "Slash_Heavy",
+          "trailPart": "needle",
+          "swing": "swing_blade",
+          "impact": "kraack"
+        },
+        "proj:goo": {
+          "preset": "Normal_Heavy",
+          "trail": "none",
+          "impact": "boom",
+          "layer": "mat_goo",
+          "layerVolume": 0.8
+        },
+        "proj:shard": {
+          "preset": "Slash_Light", "trail": "#ffe01a",
+          "trail": "none"
+        }
+      }
     }
   }
 }

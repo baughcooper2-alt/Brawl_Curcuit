@@ -73,6 +73,10 @@ Shader "BrawlCircuit/Toon"
         _GlowAmt ("Its own light: how bright", Float) = 1
         _Paint ("Painted over (a: how much)", Color) = (0,0,0,0)
         _Cull ("Cull (2 back, 0 off: the inside faces too, darkened)", Float) = 2
+        _See ("See-through by its alpha (Mats.SeeThrough sets this and the three below)", Float) = 0
+        [HideInInspector] _SrcBlend ("Src", Float) = 1
+        [HideInInspector] _DstBlend ("Dst", Float) = 0
+        [HideInInspector] _ZWrite ("ZWrite", Float) = 1
     }
     SubShader
     {
@@ -162,6 +166,8 @@ Shader "BrawlCircuit/Toon"
             Name "FORWARD"
             Tags { "LightMode"="ForwardBase" }
             Cull [_Cull]
+            Blend [_SrcBlend] [_DstBlend]
+            ZWrite [_ZWrite]
             CGPROGRAM
             #pragma target 3.0
             #pragma vertex vert
@@ -175,7 +181,7 @@ Shader "BrawlCircuit/Toon"
             fixed4 _Color, _Rim, _Tint, _Emission;
             sampler3D _Skin, _SkinTo;
             float _SkinOn, _SkinMix;
-            float _RimKeep, _TintAmt, _Hue, _Dim, _Posterize, _FurUV, _Cutoff, _TrueColour;
+            float _RimKeep, _TintAmt, _Hue, _Dim, _Posterize, _FurUV, _Cutoff, _TrueColour, _See;
             float _ShadeSoft, _Band2, _Spec, _Gloss, _Metal, _BC_Reflect;
             sampler2D _BumpMap, _OrmMap;
             float _Sat, _BumpAmt, _OrmAmt, _KeepColour, _LampAmt;
@@ -289,7 +295,7 @@ Shader "BrawlCircuit/Toon"
                     float big = smoothstep(0.05, 0.24, max(abs(dif.r), max(abs(dif.g), abs(dif.b))));
                     t.rgb = soft + dif * lerp(1 - 0.85 * small, 1, big);
                 }
-                if (_Cutoff > 0) clip(t.a * _Color.a - _Cutoff); // cut-out decals (eyes, mouths)
+                if (_Cutoff > 0) clip(t.a * _Color.a - (_See > 0 ? 0.004 : _Cutoff)); // cut-out decals (eyes, mouths)
                 float edge = 1;
                 if (_Dissolve > 0) { edge = DissolveEdge(i.wp); clip(edge); }
                 float3 c = t.rgb * _Color.rgb;
@@ -401,7 +407,7 @@ Shader "BrawlCircuit/Toon"
                 // far out: a little more contrast round the middle tones
                 if (_BC_Fill > 0) lit = lerp(lit, saturate((lit - 0.42) * 1.16 + 0.42), _BC_Fill * 0.6);
                 if (_Dissolve > 0) lit += _DissolveGlow.rgb * (1 - saturate(edge / 0.05)) * 1.5; // the glowing edge
-                return fixed4(lit, 1);
+                return fixed4(lit, _See > 0 ? t.a * _Color.a : 1);
             }
             ENDCG
         }

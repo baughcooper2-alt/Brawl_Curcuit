@@ -613,6 +613,55 @@
     "CHERRY LAUNCH",
     "TAIL SLAM"
    ]
+  },
+  {
+   "id": "morana",
+   "specials": [
+    {
+     "input": "n",
+     "name": "FUME",
+     "note": "Hold to let the gas out. You can walk and jump with it. It has to last the life"
+    },
+    {
+     "input": "s",
+     "name": "PIN",
+     "note": "Lands on them and holds them down. Attack claws, Special stabs"
+    },
+    {
+     "input": "u",
+     "name": "TAKE WING",
+     "note": "Straight up, then fly any way for a moment"
+    },
+    {
+     "input": "d",
+     "name": "RESIN",
+     "note": "Sticks to the floor or to them, then goes off. Three a life"
+    }
+   ],
+   "supers": [
+    "Half the meter: the needle goes in and stays in. They go down",
+    "",
+    "The whole meter: a cloud over half the stage, then it blows"
+   ],
+   "names": [
+    "CLAW OVER CLAW",
+    "LOW PASS",
+    "BARREL CHECK",
+    "RELIEF VALVE",
+    "HOSE DRAG",
+    "POINT BLANK",
+    "ARTILLERY",
+    "BOTH BOOTS",
+    "SOMERSAULT",
+    "ACROSS THE FACE",
+    "NEEDLE BACK",
+    "OVER HER HEAD",
+    "DRAIN COVER",
+    "EVICTED",
+    "OVER THE EDGE",
+    "FLUE",
+    "PUT DOWN"
+   ]
   }
  ]
 }

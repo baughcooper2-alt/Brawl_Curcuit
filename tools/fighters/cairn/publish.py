@@ -10,7 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.append(os.path.join(HERE, '../kit'))
 
 from acts import C, CLIP_OF, STATES
-from moves import UNIT
+from moves import SIZE, UNIT
 
 GAME = os.path.join(HERE, '../../../BrawlCircuit/Assets/StreamingAssets')
 BUILT = os.path.join(HERE, '../../../handoff/cairn/cairn.glb')
@@ -23,7 +23,7 @@ def write(P):
     tall = 22.0 / UNIT                                              # (strides are in his heights)
     prof['strides'] = {k: round(C['Cairn_' + STATES[k]][1] / tall, 3) for k in ('walkSlow', 'walk', 'run', 'dash')}
     prof['keepLunge'] = sorted(m for m in CLIP_OF if not m.startswith(('getup', 'taunt', 'ledge')))
-    prof['ledgeShift'] = [1.0, 0.0]
+    prof['ledgeShift'] = [SIZE, 0.0]
     prof['fullLanding'] = True
     d['rigs']['cairn'] = {'anims': None, 'rootBone': 'hips', 'states': {**{k: 'Cairn_' + v for k, v in STATES.items()}, 'clap': 'Cairn_Clap'}, 'moves': {k: list(v) for k, v in CLIP_OF.items()}}
     open(P, 'w', encoding='utf-8').write(json.dumps(d, indent=2, ensure_ascii=False) + '\n')

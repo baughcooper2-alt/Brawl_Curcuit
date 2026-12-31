@@ -76,18 +76,18 @@ namespace BrawlCircuit.Sim
         }
     }
 
-    // The character select's rules, with no drawing: two to four seats (Add / Remove), a honeycomb of thirteen where only filled slots can be
+    // The character select's rules, with no drawing: two to four seats (Add / Remove), a honeycomb of fifteen where only filled slots can be
     // focused, each seat's focus independent of its pick, A to pick then A again to be ready, B to step back (unready,
     // then unpick, then leave). Every seat but P1's is a CPU until a player joins it; once P1 is ready, P1's input picks for the CPUs, one after another.
     // Seats may pick the same fighter. Runtime/UI/GameUI.HubSelect.cs draws it; Tests/Editor/MenuNavChecks.cs checks it.
     public sealed class PickFlow
     {
-        public const int Slots = 13, MaxSeats = 4;
+        public const int Slots = 15, MaxSeats = 4;
 
-        // The honeycomb: five columns of 3, 2, 3, 2 and 3 cells, every other one half a cell lower. A slot's column, and how far
-        // down it is in half cells; the slots run left to right, top to bottom.
-        public const int Columns = 5, HalfRows = 6;
-        static readonly int[] cellX = { 0, 2, 4, 1, 3, 0, 2, 4, 1, 3, 0, 2, 4 }, cellY = { 0, 0, 0, 1, 1, 2, 2, 2, 3, 3, 4, 4, 4 };
+        // The honeycomb: six columns of 3, 2, 3, 2, 3 and 2 cells, every other one half a cell lower. A slot's column, and how far
+        // down it is in half cells; the first thirteen run left to right, top to bottom, and the sixth column came after them (nobody moved).
+        public const int Columns = 6, HalfRows = 6;
+        static readonly int[] cellX = { 0, 2, 4, 1, 3, 0, 2, 4, 1, 3, 0, 2, 4, 5, 5 }, cellY = { 0, 0, 0, 1, 1, 2, 2, 2, 3, 3, 4, 4, 4, 1, 3 };
         public static int CellX(int slot) => cellX[slot];
         public static int CellY(int slot) => cellY[slot];
 

@@ -4,10 +4,15 @@ Home: the anchor's in his hand. Away: it's out on its chain, flying, lodged or o
 ends in Away is what its Home one turns into while it is.      python3 moves.py"""
 import json
 import os
+import sys
+
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../anim'))
+from scale_fighter import grow
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../..')
 OUT = os.path.join(ROOT, 'BrawlCircuit/Assets/StreamingAssets/data/characters/scourge.json')
 H = 20.0
+SIZE = 1.08  # how much bigger than that he stands in the game: every length below is grown by it as the file is written (tools/anim/scale_fighter.py)
 
 
 def hb(i, start, end, x, y, r, dmg=0, angle=0, bkb=0, kbg=0, fkb=0, hitlag=1, type='hit', group=0, **kw):
@@ -116,8 +121,8 @@ M['ledgeAttackAway'] = mv('ground', 54, [hb(0, 23, 26, 14.0, 5.0, 5.0, 8, 45, 84
 # --- specials, Home --------------------------------------------------------------------------------------------------
 # the longer it's held the further the anchor carries; it knocks whoever it hits away and comes back, or drops and he's Away
 M['nspecial'] = mv('special', 62, [], [ev(20, 'proj', id='anchorShot', x=13, y=12.2), ev(20, 'fx', id='anchorCannon', x=11, y=12.2, v=1.0), ev(20, 'velMul', x=0.3), ev(20, 'accel', x=-0.9, v=1.4)], charge={'frame': 14, 'max': 50}, airDrift=0.3, landingLag=12, landKeep=True)
-M['sspecial'] = mv('special', 60, [], [ev(1, 'fallCap', v=0.7), ev(24, 'proj', id='anchorLob', x=8, y=20), ev(30, 'fallCap', v=1)], airDrift=0.6, landingLag=10, landKeep=True)
-M['uspecial'] = mv('special', 64, [], [ev(1, 'velMul', x=0.4, y=0.1), ev(1, 'gravity', v=0.35), ev(12, 'proj', id='anchorUp', x=1.5, y=20, ifNoTether=True), ev(34, 'gravity', v=1)],
+M['sspecial'] = mv('special', 60, [], [ev(1, 'fallCap', v=0.7), ev(24, 'proj', id='anchorLob', x=8, y=18.8), ev(30, 'fallCap', v=1)], airDrift=0.6, landingLag=10, landKeep=True)
+M['uspecial'] = mv('special', 64, [], [ev(1, 'velMul', x=0.4, y=0.1), ev(1, 'gravity', v=0.35), ev(12, 'proj', id='anchorUp', x=1.5, y=18.8, ifNoTether=True), ev(34, 'gravity', v=1)],
                    tether=dict(range=78, speed=4.4, fly=7.5, **{'from': 12}), helpless=True, landingLag=22, airDrift=0.3)
 M['uspecialPull'] = mv('special', 40, [hb(0, 3, 40, 3.0, 12.0, 6.0, 4, 70, 60, 30)], pullSpeed=4.6, pullStop=11, landingLag=10, airDrift=0.2, turn=True)
 M['dspecial'] = mv('special', 56, [hb(0, 18, 21, 8.0, 3.4, 5.6, 11, 58, 56, 66, hitlag=1.3), hb(1, 18, 21, -8.0, 3.4, 5.6, 11, 122, 56, 66, hitlag=1.3), hb(2, 18, 21, 5.0, 9.0, 5.0, 11, 70, 56, 66)],
@@ -170,7 +175,7 @@ P = {
 
 SCOURGE = dict(
     id='scourge', name='Scourge', description='Octopus pirate with a ship\'s anchor up his sleeve. With it he hits hardest of anyone; throw it, and he is lighter, quicker and all tentacles until he hauls it back.',
-    weight=118, walkSpeed=0.52, walkAccel=0.07, initialDash=1.5, dashFrames=13, runSpeed=1.25, runAccel=0.08, traction=0.072, airSpeed=1.0, airAccelBase=0.01, airAccelAdd=0.036,
+    weight=118, walkSpeed=0.52, walkAccel=0.07, initialDash=1.5, dashFrames=13, runSpeed=1.25, runAccel=0.08, traction=0.072, ground=dict(brake=2.7, dashRise=3, runTurn=7), airSpeed=1.0, airAccelBase=0.01, airAccelAdd=0.036,
     airFriction=0.014, gravity=0.105, maxFall=1.85, fastFall=2.95, fullHop=2.22, shortHop=1.48, doubleJump=2.05, doubleJumps=1, jumpHSpeed=0.85, jumpMomentum=0.75, height=H,
     ecb=dict(w=5.6, h=18.0),
     hurtboxes=[dict(x1=0, y1=3.2, x2=0, y2=6.4, r=3.8), dict(x1=0, y1=8.4, x2=0.4, y2=12.0, r=4.8), dict(x1=1.4, y1=15.2, x2=1.6, y2=16.4, r=3.8)],
@@ -206,5 +211,5 @@ def impact(m):
 
 
 if __name__ == '__main__':
-    json.dump(SCOURGE, open(OUT, 'w'), indent=2)
+    json.dump(grow(SCOURGE, SIZE), open(OUT, 'w'), indent=2)
     print(len(M), 'moves,', len(P), 'projectiles ->', os.path.normpath(OUT))

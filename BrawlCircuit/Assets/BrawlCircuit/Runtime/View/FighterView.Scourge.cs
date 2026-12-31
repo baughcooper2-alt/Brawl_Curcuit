@@ -2,6 +2,8 @@
 // FighterView.Scourge.cs - Scourge's own touches on his model (CharacterDef.anchor):
 //   * The anchor is in his fist while he's Home. Out on its chain, or run over the side with somebody on it (keelhaul), it's drawn
 //     by ProjectilesView.Scourge.cs instead. It strikes as a weapon; without it his long arms and his other tentacles do.
+//   * Walking or running with it down, its lowest point scrapes along the floor (AnchorDrag): faint grit and a scratch
+//     (EffectsView.Scourge.cs) and a very quiet scrape (sounds.json "drag").
 //   * Its engraving glows: a slow breath in his hand, bright on a blow, brighter still the longer a smash is held.
 //   * Camouflage (his left taunt): all of him but the hat goes the colour of the floor.
 //   * His Final Smash: over the back of the stage and down into the sea, gone while the Kraken's up, and back the way he went.
@@ -58,6 +60,49 @@ namespace BrawlCircuit.View
             camo = Mathf.MoveTowards(camo, blending ? 1 : 0, dtFrames / 9f);
             if (camo > 0 || was > 0)
                 foreach (var m in camoMats) m.SetColor(PaintId, new Color(FloorColour.r, FloorColour.g, FloorColour.b, 0.94f * Mathf.SmoothStep(0, 1, camo)));
+        }
+
+        // --- The anchor dragged along the floor ----------------------------------------------------------------------------
+        Vector3[] anchorRim; // its outermost points, in its own space (it never bends)
+
+        // Where it scrapes along the floor now (world), as it's drawn: null when it's off the floor, or he isn't going anywhere.
+        public Vector3? AnchorDrag(Fighter f)
+        {
+            if (def.anchor == null || puppet || attached.Count == 0 || AnchorElsewhere(f) || !f.grounded || f.hitlag > 0
+                || f.state != FState.WALK && f.state != FState.RUN || Mathf.Abs((float)f.vx) < 0.05f) return null;
+            var t = attached[0].go.transform;
+            anchorRim ??= Rim(t);
+            var low = new Vector3(0, float.MaxValue, 0);
+            foreach (var p in anchorRim)
+            {
+                var at = t.TransformPoint(p);
+                if (at.y < low.y) low = at;
+            }
+            float floor = holder.position.y;
+            if (low.y - floor > 0.03f * (float)def.height * holder.lossyScale.y) return null;
+            low.y = floor;
+            return low;
+        }
+
+        static Vector3[] Rim(Transform t)
+        {
+            var far = new Dictionary<Vector3, (float d, Vector3 p)>();
+            foreach (var mf in t.GetComponentsInChildren<MeshFilter>(true))
+                foreach (var v in mf.sharedMesh.vertices)
+                {
+                    var p = t.InverseTransformPoint(mf.transform.TransformPoint(v));
+                    for (int x = -2; x <= 2; x++) for (int y = -2; y <= 2; y++) for (int z = -2; z <= 2; z++)
+                    {
+                        var way = new Vector3(x, y, z);
+                        float d = Vector3.Dot(p, way);
+                        if (way != Vector3.zero && (!far.TryGetValue(way, out var was) || d > was.d)) far[way] = (d, p);
+                    }
+                }
+            var rim = new HashSet<Vector3>();
+            foreach (var v in far.Values) rim.Add(v.p);
+            var list = new Vector3[rim.Count];
+            rim.CopyTo(list);
+            return list;
         }
 
         // The anchor's materials, and everything's but the hat's: the hat gets one of its own, cut out of his skin by its bones.

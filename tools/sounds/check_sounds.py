@@ -31,7 +31,7 @@ for c, own in sheet.items():
         for k, q in own.get(sec, {}).items():
             need(q.split()[0] if q else None, c + " " + k)
             if sec == "loops":
-                there = k == "drone" or (k[5:] in moves if k.startswith("move:") else any(p == k or k[-1] == "*" and p.startswith(k[:-1]) for p in shots))
+                there = k == "drone" or k == "drag" and "anchor" in d or (k[5:] in moves if k.startswith("move:") else any(p == k or k[-1] == "*" and p.startswith(k[:-1]) for p in shots))
                 if not there: bad.append("%s: a loop for '%s', which he does not have" % (c, k))
     only = []
     for k, m in moves.items():

@@ -665,7 +665,7 @@ namespace BrawlCircuit.EditorTools
                     }
                 }
                 Debug.Log("[UIShots] controller " + hid.layout + " " + hid.GetType().Name + " key " + BrawlCircuit.GameInput.Controllers.DeviceKey(hid));
-                var who = new[] { "darwin", "duddud", "kaiser", "grudge", "echo", "kroakus", "briggs", "finn", "scourge", "cairn", "maverick", "jackpot", "kurenai" };
+                var who = new[] { "darwin", "duddud", "kaiser", "grudge", "echo", "kroakus", "briggs", "finn", "scourge", "cairn", "maverick", "jackpot", "kurenai", "morana" };
                 int good = 0, bad = 0;
                 for (int n = 0; n <= who.Length; n++)
                 {
@@ -694,7 +694,7 @@ namespace BrawlCircuit.EditorTools
                             var f = game.world.fighters[p];
                             var def = GameData.Character(f.charId);
                             string want = level == 1 ? def.supers.super1 : level == 2 ? def.supers.super2 : def.breaker.move;
-                            if (want == null) continue; // (no super for one bar: Cairn)
+                            if (want == null) continue; // (no super for one bar: Cairn; or for two: Morana)
                             if (keys && p == 1) continue;
                             var d = keys ? UnityEngine.InputSystem.Keyboard.current : p == 0 ? hid : (UnityEngine.InputSystem.InputDevice)pad;
                             for (float t = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t < 14 && !(f.grounded && f.state == FState.IDLE);) yield return null;
@@ -918,7 +918,7 @@ namespace BrawlCircuit.EditorTools
                     {
                         var f = game.world.fighters[1];
                         int i = plats.Count - 1;
-                        f.x = (plats[i].x1 + plats[i].x2) / 2; f.y = plats[i].y; f.grounded = true; f.groundId = 1 + i; f.vx = f.vy = 0;
+                        f.x = (plats[i].x1 + plats[i].x2) / 2; f.y = plats[i].y; f.grounded = true; f.groundId = game.world.BaseStage.solids.Count + i; f.vx = f.vy = 0;
                     }
                     yield return Wait(1.5f);
                     yield return Shot("layout_" + id + (layout == "" ? "" : "_" + layout));
@@ -1302,7 +1302,7 @@ namespace BrawlCircuit.EditorTools
                 game.LeaveRun();
                 yield return Wait(2.2f);
                 yield return Shot("arc_ending");
-                foreach (var who in new[] { "darwin", "duddud", "grudge", "kaiser", "kroakus", "briggs", "finn", "scourge", "cairn", "maverick", "jackpot", "kurenai" })
+                foreach (var who in new[] { "darwin", "duddud", "grudge", "kaiser", "kroakus", "briggs", "finn", "scourge", "cairn", "maverick", "jackpot", "kurenai", "morana" })
                 {
                     typeof(BrawlCircuit.Sim.ArcadeRun).GetField("you").SetValue(arc, who);
                     yield return Wait(0.2f);
@@ -1698,14 +1698,14 @@ namespace BrawlCircuit.EditorTools
                 Set("custTab", 0);
                 yield return On(null, "col0", 0.4f);
                 yield return Shot("cust_koko");
-                foreach (var id in new[] { "kaiser", "echo", "kroakus", "briggs", "finn", "scourge", "cairn", "maverick", "jackpot", "kurenai" })
+                foreach (var id in new[] { "kaiser", "echo", "kroakus", "briggs", "finn", "scourge", "cairn", "maverick", "jackpot", "kurenai", "morana" })
                 {
                     yield return On(id, "col0", 1.6f);
                     yield return Shot("cust_room_" + id);
                 }
                 yield return On("darwin", "col0", 0.3f);
                 yield return Shot("cust_glide");
-                foreach (var id in new[] { "darwin", "duddud", "kaiser", "grudge", "echo", "kroakus", "briggs", "finn", "scourge", "cairn", "maverick", "jackpot", "kurenai" })
+                foreach (var id in new[] { "darwin", "duddud", "kaiser", "grudge", "echo", "kroakus", "briggs", "finn", "scourge", "cairn", "maverick", "jackpot", "kurenai", "morana" })
                     for (int a = 1; a < 6; a += Array.IndexOf(Environment.GetCommandLineArgs(), "-looks") > 0 ? 1 : 4)
                     {
                         yield return On(id, "col" + a, a == 1 ? 1.4f : 0.5f);

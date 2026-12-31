@@ -522,6 +522,53 @@ namespace BrawlCircuit.Sim
             return false;
         }
 
+        // An up special (or the helpless fall it ends in, or Grudge climbing on from it) that has just bumped the underside of the
+        // deck close in under a ledge: from here SlideToLedge takes them round the corner to it instead of dropping them. Holding
+        // down, or having only just let go of a ledge, turns it down as it does a grab.
+        public static bool StartLedgeSlide(SimWorld w, Fighter f, CharacterDef def, StageDef stage)
+        {
+            bool climbing = def.climb != null && f.move == def.climb.wall;
+            bool up = f.state == FState.FALL_SPECIAL
+                || (f.state == FState.SPECIAL && f.move != null && (climbing || f.move.StartsWith("uspecial", StringComparison.Ordinal)));
+            if (!up || f.ledgeRegrabLock > 0 || f.input.ly <= -0.5) return false;
+            for (int i = 0; i < stage.ledges.Count; i++)
+            {
+                var L = stage.ledges[i];
+                if (f.duoMate >= 0 && w.ledgeOwner[i] == f.duoMate) continue;
+                double under = (L.x - f.x) * L.side;
+                if (under < 0 || under > stage.LedgeGrace) continue;
+                if (Math.Abs(f.y + def.ecbH - stage.solids[L.solidIndex].y1) > 0.05) continue; // (it was that deck, not a brick below it)
+                f.slideLedge = i;
+                if (climbing) f.EnterState(FState.FALL_SPECIAL); // (her claws come out of the wall)
+                f.vx = f.vy = f.kbx = f.kby = 0;
+                return true;
+            }
+            return false;
+        }
+
+        // A tick of that slide: out along the underside until they're clear of it, then up to the ledge. Anything else happening to
+        // them (a hit, most of all) ends it. True: it moved them this tick.
+        public static bool SlideToLedge(SimWorld w, Fighter f, CharacterDef def, StageDef stage)
+        {
+            if (f.slideLedge < 0) return false;
+            if (f.state != FState.SPECIAL && f.state != FState.FALL_SPECIAL) { f.slideLedge = -1; return false; }
+            var L = stage.ledges[f.slideLedge];
+            f.vx = f.vy = f.kbx = f.kby = 0;
+            double step = Mech.LEDGE_GRACE_SPEED, clear = L.x + L.side * (def.ecbW + 0.01);
+            if ((clear - f.x) * L.side > 0) { f.x = SimMath.Approach(f.x, clear, step); return true; }
+            double dx = L.x + L.side * def.ledgeHangX - f.x, dy = L.y - def.ledgeHangY - f.y, d = SimMath.Hypot(dx, dy);
+            if (d <= step)
+            {
+                int ledge = f.slideLedge;
+                f.slideLedge = -1;
+                Actions.GrabLedge(w, f, def, ledge);
+                return true;
+            }
+            f.x += dx / d * step;
+            f.y += dy / d * step;
+            return true;
+        }
+
         public static int FindGrabbableLedge(SimWorld w, Fighter f, CharacterDef def, StageDef stage)
         {
             if (f.ledgeRegrabLock > 0) return -1;

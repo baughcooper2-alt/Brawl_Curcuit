@@ -29,13 +29,13 @@ namespace BrawlCircuit.Sim
             bool both = f.Buffered(BI.Amp), one = f.Buffered(BI.Super);
             if (!both && !one) return;
             if (f.duoSecond || f.possessedBy >= 0) return;
-            int bars = w.SurgeBars(f);
+            int bars = w.SurgeBars(f), burst = System.Math.Min((int)Mech.BURST_BARS, w.BarsOf(f));
 
             // BURST_BARS bars: break out of a combo
-            if (both && (f.state == FState.HITSTUN || f.state == FState.TUMBLE) && bars >= (int)Mech.BURST_BARS)
+            if (both && (f.state == FState.HITSTUN || f.state == FState.TUMBLE) && bars >= burst)
             {
                 Spent(f);
-                w.SpendBars(f, (int)Mech.BURST_BARS);
+                w.SpendBars(f, burst);
                 f.hitstun = 0;
                 f.hitlag = 0;
                 f.kbx = f.kby = 0;

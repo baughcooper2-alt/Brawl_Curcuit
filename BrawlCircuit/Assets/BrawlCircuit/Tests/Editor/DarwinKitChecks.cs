@@ -371,7 +371,7 @@ namespace BrawlCircuit.Tests
                             var w = SimWorld.Create(cfg);
                             var a = w.fighters[0];
                             Run(w, 30);
-                            a.surge = SimWorld.SurgeBar * bars;
+                            a.surge = Math.Min(100, w.BarOf(a) * bars);
                             bool did = false;
                             for (int i = 0; i < 14 && !did; i++)
                             {

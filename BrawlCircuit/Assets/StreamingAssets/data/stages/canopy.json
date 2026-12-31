@@ -4,6 +4,7 @@
   "description": "A research camp high in the jungle: tree houses, rope bridges and a waterfall, with the whole crew out on the decks to watch.",
   "layout": "wide",
   "thumb": "canopy",
+  "slantedUnder": true,
   "solids": [
     {
       "x1": -78,
@@ -11,7 +12,10 @@
       "y1": -30,
       "y2": 0,
       "ledges": true
-    }
+    },
+    { "stand": true, "x1": -58, "x2": 58, "y1": -44, "y2": -25 },
+    { "stand": true, "x1": -46, "x2": 46, "y1": -60, "y2": -25 },
+    { "stand": true, "x1": -31, "x2": 31, "y1": -600, "y2": -25 }
   ],
   "platforms": [
     {

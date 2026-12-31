@@ -43,6 +43,7 @@ namespace BrawlCircuit.Sim
         public bool dream;          // view: a Dream Nail hit (a gold shimmer instead of a spark)
         public bool unblockable;    // a shield doesn't stop it, up in time or not (Cairn's Bedrock Slam)
         public double crystal;      // >0: only out if the move spent at least this share of its crystal cost (Cairn: MoveDef.crystal)
+        public bool gas;            // hits harder on whoever has breathed enough of her gas (Morana: Engine/Morana.cs)
         public double alt;          // >0: more damage the further the one it belongs to has dropped (Maverick: Engine/Maverick.cs)
         public bool yields;         // beaten by any blow that lands on him the same moment (Scourge hauling himself down his chain)
         public bool trip;           // a grounded target is tripped flat (KNOCKDOWN) instead of launched (Jack Sparrow's scabbard, his banana)
@@ -99,7 +100,7 @@ namespace BrawlCircuit.Sim
                 yields = Json.Bool(o, "yield"),
                 unblockable = Json.Bool(o, "unblockable"),
                 crystal = Json.Num(o, "crystal"),
-                alt = Json.Num(o, "alt"),
+                alt = Json.Num(o, "alt"), gas = Json.Bool(o, "gas"),
                 curse = Json.Int(o, "curse"),
                 curseMult = Json.Num(o, "curseMult", 1.25),
                 mark = Json.Int(o, "mark"),
@@ -1200,8 +1201,9 @@ namespace BrawlCircuit.Sim
     public class Hurtbox { public double x1, y1, x2, y2, r; }
 
     // The Surge Meter's SUPERS mode (WorldConfig.supers; Meter.cs): 1 bar plays super1, 2 bars super2, the full meter the
-    // fighter's Circuit Breaker as before. names: the HUD's three stage chips (SUPER 1, SUPER 2, the ultimate).
-    public class SupersSpec { public string super1, super2; public string[] names = { "SUPER 1", "SUPER 2", "ULTIMATE" }; }
+    // fighter's Circuit Breaker as before. names: the HUD's three stage chips (SUPER 1, SUPER 2, the ultimate). bars: how many the whole
+    // meter is in for this fighter (0: Mech.SURGE_BARS; Morana's is in two halves: one is her super, both the ultimate).
+    public class SupersSpec { public int bars; public string super1, super2; public string[] names = { "SUPER 1", "SUPER 2", "ULTIMATE" }; }
 
     // Darwin's gauntlets (down special, SimWorld.Gauntlets): each finished build puts one on a hand (the right first, then
     // the left: its build is leftMove); while one is on, his punches (MoveDef.punch) deal mult x damage, and each landed
@@ -1803,6 +1805,37 @@ namespace BrawlCircuit.Sim
             };
         }
     }
+    // Morana's kit (Engine/Morana.cs says what each is for).
+    public class MoranaSpec
+    {
+        public int tank, life, every, least, resin, choke, immune, pinFrames, pinMash;      // frames of gas a life; a puff's life, one every so many frames; the shortest spray; globs a life
+        public double r, push, dps, walk, accel, hop, fall, x, y, airX, airY;               // a puff's size, how it leaves the nozzle, what it does a second; how she moves while she sprays, where the nozzle is
+        public double maskAt, maskShare, up, down, mark, markDmg, markKb, pinDrop;
+        public string fume, fumeEnd, pin, clawR, clawL, needle, off;
+        public CloudSpec final;
+        public static MoranaSpec From(object o)
+        {
+            if (o == null) return null;
+            object g = Json.Obj(o, "gas"), f = Json.Obj(o, "fume"), m = Json.Obj(o, "mask"), e = Json.Obj(o, "expose"), p = Json.Obj(o, "pin"), c = Json.Obj(o, "final");
+            return new MoranaSpec
+            {
+                tank = Json.Int(g, "tank"), life = Json.Int(g, "life"), r = Json.Num(g, "r"), every = System.Math.Max(1, Json.Int(g, "every", 6)), push = Json.Num(g, "push"), dps = Json.Num(g, "dps"),
+                fume = Json.Str(f, "move"), fumeEnd = Json.Str(f, "end"), walk = Json.Num(f, "walk"), accel = Json.Num(f, "accel"), hop = Json.Num(f, "hop"), fall = Json.Num(f, "fall", 1), least = Json.Int(f, "least"),
+                x = Json.Num(f, "x"), y = Json.Num(f, "y"), airX = Json.Num(f, "airX"), airY = Json.Num(f, "airY"), resin = Json.Int(o, "resin"),
+                maskAt = Json.Num(m, "at"), maskShare = Json.Num(m, "share"), up = Json.Num(e, "up"), down = Json.Num(e, "down"), mark = Json.Num(e, "mark"), markDmg = Json.Num(e, "dmg"), markKb = Json.Num(e, "kb", 1),
+                choke = Json.Int(e, "choke"), immune = Json.Int(e, "immune"),
+                pin = Json.Str(p, "move"), clawR = Json.Str(p, "clawR"), clawL = Json.Str(p, "clawL"), needle = Json.Str(p, "needle"), off = Json.Str(p, "off"),
+                pinFrames = Json.Int(p, "frames"), pinMash = Json.Int(p, "mash"), pinDrop = Json.Num(p, "drop"),
+                final = new CloudSpec
+                {
+                    from = Json.Int(c, "from"), grown = Json.Int(c, "grown"), burst = Json.Int(c, "burst"), shards = Json.Int(c, "shards"), shard = Json.Str(c, "shard"), share = Json.Num(c, "share"), least = Json.Num(c, "least"),
+                    up = Json.Num(c, "up"), dps = Json.Num(c, "dps"), dmg = Json.Num(c, "dmg"), angle = Json.Num(c, "angle"), bkb = Json.Num(c, "bkb"), kbg = Json.Num(c, "kbg"),
+                },
+            };
+        }
+    }
+    // Her Final Smash's cloud, in the move's frames: from `least` across to `share` of the stage's floor (its radius), its middle `up` from her feet; then the blast and the glass.
+    public class CloudSpec { public int from, grown, burst, shards; public string shard; public double share, least, up, dps, dmg, angle, bkb, kbg; }
     // Carpet Rollout, in the move's frames: he goes up, comes over from..to with the first of `count` bombs at `drop`: in pairs, `pair`
     // frames apart, one every `every` frames all told; he's down again by `landed`. high: how far up the screen he crosses (0..1).
     public class CarpetSpec { public int After(int i) => every * 2 * (i / 2) + pair * (i % 2); public string move; public int count, every, pair, up, from, drop, to, down, landed; public double rise, high; }
@@ -1952,6 +1985,7 @@ namespace BrawlCircuit.Sim
         public CairnSpec cairn;                              // Cairn's kit (Engine/Cairn.cs; null for everyone else)
         public KurenaiSpec kurenai;                          // Kurenai's kit (Engine/Kurenai.cs)
         public MaverickSpec maverick;                        // Maverick's kit (Engine/Maverick.cs)
+        public MoranaSpec morana;                            // Morana's kit (Engine/Morana.cs)
         public FinnSpec finn;                                // Finn's kit (Engine/Finn.cs; null for everyone else)
         public BarrageSpec barrage;
         // How their weight starts, stops and turns (JSON "ground"): brake, how much harder than standing friction they stop once a
@@ -2236,7 +2270,7 @@ namespace BrawlCircuit.Sim
             var sup = Json.Obj(o, "supers");
             if (sup != null)
             {
-                c.supers = new SupersSpec { super1 = Json.Str(sup, "super1"), super2 = Json.Str(sup, "super2") };
+                c.supers = new SupersSpec { super1 = Json.Str(sup, "super1"), super2 = Json.Str(sup, "super2"), bars = Json.Int(sup, "bars") };
                 var nm = Json.Arr(sup, "names");
                 if (nm != null && nm.Count == 3) c.supers.names = new[] { (string)nm[0], (string)nm[1], (string)nm[2] };
             }
@@ -2271,6 +2305,7 @@ namespace BrawlCircuit.Sim
             c.cairn = CairnSpec.From(Json.Obj(o, "cairn"));
             c.kurenai = KurenaiSpec.From(Json.Obj(o, "kurenai"));
             c.maverick = MaverickSpec.From(Json.Obj(o, "maverick"));
+            c.morana = MoranaSpec.From(Json.Obj(o, "morana"));
             c.jackpot = JackpotSpec.From(Json.Obj(o, "jackpot"));
             c.lunge = LungeSpec.From(Json.Obj(o, "lunge"));
             c.barrage = BarrageSpec.From(Json.Obj(o, "barrage"));
@@ -2393,7 +2428,9 @@ namespace BrawlCircuit.Sim
         }
     }
 
-    public class Solid { public double x1, x2, y1, y2; public bool ledges; }
+    // stand: what holds a floating deck up (a tower, a trunk, a rock pillar: stage JSON "stand"): a wall all the way down, with no
+    // top of its own to stand on (StageDef.TopOf). It starts a little up inside the deck: no seam between the two to slip into.
+    public class Solid { public double x1, x2, y1, y2; public bool ledges, stand; }
 
     public class RoofDef { public double y; } // (a closed box's ceiling: StageDef.roof)
 
@@ -2503,6 +2540,9 @@ namespace BrawlCircuit.Sim
         public string layout;
         public List<int> pieces;
         public List<LiftDef> lifts;
+        public bool slantedUnder;         // the deck's underside slopes in below its ledges (stage JSON "slantedUnder"); else it's flat
+        // How far in under a ledge an up special may bump the underside and still be slid round to it.
+        public double LedgeGrace => slantedUnder ? Mech.LEDGE_GRACE_SLANTED : Mech.LEDGE_GRACE_FLAT;
         public double deckScale = 1;
 
         public StageDef ShallowCopy() => (StageDef)MemberwiseClone();
@@ -2598,6 +2638,12 @@ namespace BrawlCircuit.Sim
 
         static StageRect RectFrom(object o) => new StageRect { left = Json.Num(o, "left"), right = Json.Num(o, "right"), top = Json.Num(o, "top"), bottom = Json.Num(o, "bottom") };
 
+        // A solid's top as a floor. A stand's is put out of reach (as an empty block slot's is): every solid keeps its surface at its
+        // own index, and nothing lands on, or is placed on, the inside of the deck.
+        public static Surface TopOf(Solid so, int i) => so.stand
+            ? new Surface { x1 = 1e9, x2 = 1e9, y = -1e9, solid = true, solidIndex = i }
+            : new Surface { x1 = so.x1, x2 = so.x2, y = so.y2, solid = true, solidIndex = i };
+
         public static StageDef From(object o)
         {
             var s = new StageDef { id = Json.Str(o, "id"), name = Json.Str(o, "name"), description = Json.Str(o, "description"), backdrop = Json.Str(o, "backdrop"),
@@ -2619,7 +2665,7 @@ namespace BrawlCircuit.Sim
             var crowd = Json.Arr(o, "crowd");
             if (crowd != null) s.crowd = new[] { (double)crowd[0], (double)crowd[1] };
             foreach (var x in Json.Arr(o, "solids"))
-                s.solids.Add(new Solid { x1 = Json.Num(x, "x1"), x2 = Json.Num(x, "x2"), y1 = Json.Num(x, "y1"), y2 = Json.Num(x, "y2"), ledges = Json.Bool(x, "ledges") });
+                s.solids.Add(new Solid { x1 = Json.Num(x, "x1"), x2 = Json.Num(x, "x2"), y1 = Json.Num(x, "y1"), y2 = Json.Num(x, "y2"), ledges = Json.Bool(x, "ledges"), stand = Json.Bool(x, "stand") });
             foreach (var x in Json.Arr(o, "platforms"))
                 s.platforms.Add(new Surface { x1 = Json.Num(x, "x1"), x2 = Json.Num(x, "x2"), y = Json.Num(x, "y"), solidIndex = -1 });
             foreach (var x in Json.Arr(o, "spawns"))
@@ -2641,6 +2687,7 @@ namespace BrawlCircuit.Sim
             s.fixedForm = Json.Bool(o, "fixedForm");
             s.origin = Json.Str(o, "origin");
             s.ownLayout = Json.Str(o, "layout");
+            s.slantedUnder = Json.Bool(o, "slantedUnder");
             s.hazard = HazardDef.Parse(Json.Obj(o, "hazard"));
             s.lighting = Json.Obj(o, "lighting");
             s.look = Json.Obj(o, "look");
@@ -2667,7 +2714,7 @@ namespace BrawlCircuit.Sim
             for (int i = 0; i < s.solids.Count; i++)
             {
                 var so = s.solids[i];
-                s.surfaces.Add(new Surface { x1 = so.x1, x2 = so.x2, y = so.y2, solid = true, solidIndex = i });
+                s.surfaces.Add(TopOf(so, i));
                 if (so.ledges)
                 {
                     s.ledges.Add(new Ledge { x = so.x1, y = so.y2, side = -1, solidIndex = i });

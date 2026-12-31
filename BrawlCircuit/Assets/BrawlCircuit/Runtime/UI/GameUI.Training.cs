@@ -105,10 +105,11 @@ namespace BrawlCircuit
             string[] tiers = { "EMPTY", "TIER 1", "TIER 2", "FULL" };
             for (int i = 0; i < tiers.Length; i++)
             {
-                int bars = i;
-                bool at = you.Count > 0 && you.TrueForAll(f => world.SurgeBars(f) == bars);
+                int tier = i;
+                int Bars(Fighter f) => tier == 3 ? world.BarsOf(f) : System.Math.Min(tier, world.BarsOf(f) - 1); // (Morana's meter is in two halves: no TIER 2)
+                bool at = you.Count > 0 && you.TrueForAll(f => world.SurgeBars(f) == Bars(f)) && !(tier == 2 && you.TrueForAll(f => world.BarsOf(f) < 3));
                 if (PauseButton("meter" + i, new Rect(bx + (bw + gap) * (2 + i), my, bw, 54), tiers[i], false, GUI.enabled ? at ? 1 : 0 : -1))
-                    foreach (var f in you) world.DevSetBars(f, bars);
+                    foreach (var f in you) world.DevSetBars(f, Bars(f));
             }
             GUI.enabled = true;
             if (trainAdvanced) DrawTrainingAdvanced(new Rect(bx, my + 64, inner, 118));

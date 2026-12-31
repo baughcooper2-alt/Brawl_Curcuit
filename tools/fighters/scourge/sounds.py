@@ -48,6 +48,16 @@ def splash(s, lo=250, hi=5200):
 
 rumble = lambda s, lo=28, hi=150: band(noise(s), lo, hi) * 4
 
+def drag(s=3.0):
+    """The anchor's point drawn slowly over stone, for as long as he walks (a loop: everything in it comes round in s seconds)."""
+    turn = lambda n, at=0.0: np.sin(2 * np.pi * (n * T(s) / s + at))
+    grit = band(noise(s), 6, 30)                                                              # it sticks and slips
+    grit = np.clip(0.55 + 0.45 * grit / np.abs(grit).std() * 0.6, 0.15, 1.3)
+    stone = band(noise(s), 260, 1500) + 0.35 * band(noise(s), 1500, 3600)
+    ring = band(noise(s), 505, 545, 0.05) + 0.6 * band(noise(s), 815, 860, 0.05)             # the iron humming with it
+    return (stone + 1.1 * ring) * grit * (0.8 + 0.14 * turn(2) + 0.06 * turn(5, 0.3))
+
+
 if __name__ == '__main__':
     for i in range(3):
         k = (1.0, 0.92, 1.08)[i]
@@ -99,6 +109,7 @@ if __name__ == '__main__':
     save('lines/scourge_spawn', room(mix((0, growl(0.7, 66, 1.2)), (0.7, ha(1.0)), (0.92, ha(0.94)), (1.14, ha(0.88)))), 0.85)
     save('lines/scourge_taunt_1', room(mix((0, ha(1.05)), (0.22, ha(1.0)), (0.44, growl(0.5, 70, 1.3)))), 0.85)
     save('lines/scourge_victory', room(mix((0, ha(1.0)), (0.21, ha(1.08)), (0.42, ha(1.0)), (0.63, ha(0.93)), (0.86, ha(0.86)), (1.14, growl(0.9, 80, 1.5))), 0.5, 0.22), 0.85)
+    save('scourge/drag_loop', drag(), 0.45)
     try:
         announce('scourge', 'Scourge', ())
     except (OSError, subprocess.CalledProcessError) as e:

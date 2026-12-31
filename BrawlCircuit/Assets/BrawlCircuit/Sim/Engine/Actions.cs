@@ -234,6 +234,7 @@ namespace BrawlCircuit.Sim
                 case "ninja": return f.ninjaTimer > 0; // Club Penguin with his black belt
                 case "air": return !f.grounded;
                 case "dry": return f.bombs <= 0; // Maverick with nothing left in his rack
+                case "empty": return f.gas <= 0; // Morana with nothing left in her tank
                 case "away": return f.anchorOut; // Scourge without his anchor
                 case "recon": return f.recon; // Kaiser with his goggles down
                 case "gauntlet:1": return f.gauntletR > 0 != f.gauntletL > 0; // Darwin with one gauntlet on
@@ -244,6 +245,7 @@ namespace BrawlCircuit.Sim
                 int what = tag[5] - '0';
                 return what == 0 ? f.junkHits <= 0 : f.junk == what && f.junkHits > 0 && (world == null || world.Armed(f, what));
             }
+            if (tag.StartsWith("arm:")) return f.arm % 3 == tag[4] - '0'; // Morana's next arm
             if (tag.StartsWith("grip:")) return f.grabPartner >= 0 && f.grabMove == tag.Substring(5); // held by that move's grab (Darwin's Gravity Slam)
             if (tag.StartsWith("chest:")) return f.tgChest == tag.Substring(6); // Terraria Guy's chest weapon
             if (tag.StartsWith("out:")) // at least n of his shots of that id out (Terraria Guy's bananas: "out:tgBanana:3"; his glove: "out:tgGlove")
@@ -908,6 +910,9 @@ namespace BrawlCircuit.Sim
                     case "boost": w.Boost(f, m, e); break;            // ...up, as high as that buys
                     case "plating": w.PlateUp(f, def); break;
                     case "bomb": w.DropBomb(f, def, e); break;        // Maverick lets one go (Maverick.cs)
+                    case "resin": w.ThrowResin(f, def, e); break;     // Morana's glob (Morana.cs)
+                    case "poison": w.Inject(f, e); break;             // ...what the needle leaves in whoever she holds
+                    case "sink": w.Sink(f, e); break;                 // ...and letting them go down
                     case "nuke": w.Nuke(f, def, e.id); break;         // ...and the big one, for whoever stands near
                     case "dice": w.RollDice(f, def, e); break;       // Jackpot's (Jackpot.cs)
                     case "deal": w.DealCard(f, def, e); break;
@@ -2119,6 +2124,7 @@ namespace BrawlCircuit.Sim
             if (w.KurenaiSpecial(f, def, m)) return; // her Phantom Step pressed again (Kurenai.cs)
             if (w.CairnSpecial(f, def, m)) return; // his Geode, and his Circuit Breaker's turret (Cairn.cs)
             if (w.MaverickSpecial(f, def, m)) return; // his swoop, his gust and Carpet Rollout (Maverick.cs)
+            if (w.MoranaSpecial(f, def, m)) return; // her fume and her Final Smash (Morana.cs)
             if (w.GrudgeSpecial(f, def, m)) return; // Grudge's jar, lunge, climbing and Dash Barrage (Grudge.cs)
             RunMoveEvents(w, f, def, m);
             w.StopAtEdge(f, def); // (Kurenai's dashes)
@@ -2599,6 +2605,8 @@ namespace BrawlCircuit.Sim
         {
             if (f.stateFrame >= f.subState)
             {
+                if (f.sunk > 0 && f.grounded) { f.EnterState(FState.GETUP); return; } // (flat on the floor since Morana let go)
+                if (f.choking) { ToIdleOrAir(f); return; }
                 f.shieldHP = Mech.SHIELD_MAX;
                 if (f.passedOut) // Po wakes up from passing out with some energy back
                 {
@@ -3047,7 +3055,7 @@ namespace BrawlCircuit.Sim
             f.grabTimer--;
             if (f.grabTimer <= 0) { ReleaseGrab(w, f, v); return; }
             if (f.stateFrame < Mech.GRAB_ACTIONABLE) return;
-            if (f.Consume(BI.Attack) || f.Consume(BI.Grab)) { f.EnterState(FState.PUMMEL, Gear(f, "pummel")); return; }
+            if (f.Consume(BI.Attack) || f.Consume(BI.Grab)) { f.EnterState(FState.PUMMEL, Gear(f, "pummel")); f.arm++; return; }
             double x = Lx(f), y = Ly(f);
             if (f.cAge <= Mech.BUFFER_FRAMES)
             {
@@ -3086,6 +3094,7 @@ namespace BrawlCircuit.Sim
             var v = Partner(w, f);
             var m = MoveOf(f);
             if (m != null && m.carry != null) { Carry(w, f, def, m, v); return; }
+            if (w.Pinned(f, def, v)) return; // Morana on top of them (Morana.cs)
             RunMoveEvents(w, f, def, m); // e.g. Buzz's jetpack blast on his up throw
             int release = m.throwData != null ? m.throwData.frame : int.MaxValue;
             if (v != null && f.stateFrame < release)

@@ -23,6 +23,8 @@ namespace BrawlCircuit.View
             [Range(0.5f, 3)] public float strideLength = 1;
             [Tooltip("The same for a walk.")]
             [Range(0.5f, 3)] public float walkStride = 1;
+            [Tooltip("For legs slowed a long way: a foot whose leg runs out before its swing trails behind until then, instead of coming down a second time.")]
+            public bool trailFoot;
             [Tooltip("The fewest and most frames one full stride (two steps) may be played over, whatever the speed.")]
             public Vector2 strideFrames = new Vector2(8, 120);
             [Tooltip("How far the body tips into its speed, and back as it brakes (1: up to 9 degrees).")]

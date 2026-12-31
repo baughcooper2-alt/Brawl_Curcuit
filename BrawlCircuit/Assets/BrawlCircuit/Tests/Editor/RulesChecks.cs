@@ -61,14 +61,14 @@ namespace BrawlCircuit.Tests
             Run(w, 1);
             double gain = f.surge - before, want = 10 * Mech.SURGE_PER_DAMAGE + passive / sec;
             if (Math.Abs(gain - want) > 1e-6) return $"10% taken filled {gain:0.000}, expected {want:0.000}";
-            // hits landed fill it more than hits taken, but not just after spending bars (a super's own)
+            // hits landed fill it less than hits taken, and not just after spending bars (a super's own)
             before = f.surge;
             f.stats.damageDealt += 10;
             Run(w, 1);
             gain = f.surge - before;
             want = 10 * Mech.SURGE_PER_HIT + passive / sec;
             if (Math.Abs(gain - want) > 1e-6) return $"10% dealt filled {gain:0.000}, expected {want:0.000}";
-            if (Mech.SURGE_PER_HIT <= Mech.SURGE_PER_DAMAGE) return "being hit fills the meter as fast as hitting";
+            if (Mech.SURGE_PER_HIT >= Mech.SURGE_PER_DAMAGE) return "hitting fills the meter as fast as being hit";
             var s = World(c => c.surge = true);
             var a = s.fighters[0];
             a.surge = 50;

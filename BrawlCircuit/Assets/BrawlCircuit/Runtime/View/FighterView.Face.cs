@@ -36,6 +36,7 @@ namespace BrawlCircuit.View
                 case "finn": return new FaceKind { jaw = 30, lidU = 140, lidD = 48, look = 10, cocky = 0.4f, fierce = 0, sour = 2, pinch = 0.3f, worry = 1.4f };
                 case "jackpot": return new FaceKind { jaw = 24, lidU = 62, lidD = 30, look = 12, cocky = 0.9f, fierce = 0.3f, sour = 1.8f, pinch = 0.4f, worry = 1.2f };
                 case "kurenai": return new FaceKind { jaw = 26, lidU = 62, lidD = 26, look = 13, cocky = 0.7f, fierce = 0.5f, sour = 1.4f, pinch = 0.4f, worry = 1.2f };
+                case "morana": return new FaceKind { jaw = 20, lidU = 60, lidD = 26, look = 11, cocky = 0, fierce = 0.35f, sour = 1, pinch = 0.3f, worry = 0.7f }; // (cold: her sculpted stare is her calm face, and little moves it)
                 case "cairn": return new FaceKind { jaw = 26, lidU = 62, lidD = 28, look = 10, cocky = 0, fierce = 0, sour = 1.2f, worry = 0.8f }; // (his sculpted scowl is his calm face)
                 case "maverick": return new FaceKind { jaw = 24, lidU = 72, lidD = 17, look = 13, cocky = 0.5f, fierce = 0.4f, sour = 1 }; // (his faces are a table: FighterView.Maverick.cs)
                 default: return new FaceKind { jaw = 22, lidU = 62, lidD = 28, look = 12, cocky = 0.3f, fierce = 0.3f, sour = 1 };

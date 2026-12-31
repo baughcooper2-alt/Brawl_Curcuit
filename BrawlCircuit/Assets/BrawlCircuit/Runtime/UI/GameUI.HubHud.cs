@@ -80,7 +80,7 @@ namespace BrawlCircuit
 
         // The stripe beside a fighter's portrait and their stock dots, as on the owner's boards.
         static readonly Color CPink = Hex("#FF2E9A"), CCyan = Hex("#28E0F6"), CLime = Hex("#A8F03C"), CYellow = Hex("#FFC928"), CRed = Hex("#F0263A"),
-            CMagenta = Hex("#E044FF"), CHoney = Hex("#FFA61E"), CJade = Hex("#3FE08A"), CTeal = Hex("#35E6C8"), CCrystal = Hex("#2FE6CC"), CBomb = Hex("#FF4B33");
+            CMagenta = Hex("#E044FF"), CHoney = Hex("#FFA61E"), CJade = Hex("#3FE08A"), CTeal = Hex("#35E6C8"), CCrystal = Hex("#2FE6CC"), CBomb = Hex("#FF4B33"), CGas = Hex("#F5E11A");
 
         static (Color stripe, Color dots) FighterMarks(string net, string id, Color port)
         {
@@ -99,6 +99,7 @@ namespace BrawlCircuit
                 "maverick" => (CBomb, CHoney),
                 "jackpot" => (CYellow, CLime),
                 "kurenai" => (CRed, CRed),
+                "morana" => (CGas, CHoney),
                 _ => (port, port),
             };
             return (s, net == "cage" ? CRed : d);
@@ -261,7 +262,7 @@ namespace BrawlCircuit
                 if (names != null)
                 {
                     int buy = SuperBuy(owner, world);
-                    SurgeSegments(look, new Rect(x + 628, y + 18, 262, 46), owner, world.SurgeReady(f), SuperLabels(names), Vector2.zero, buy);
+                    SurgeSegments(look, new Rect(x + 628, y + 18, 262, 46), owner, world, world.SurgeReady(f), SuperLabels(names), Vector2.zero, buy);
                     SuperLine(look, new Rect(x + 600, y + 76, 262, 46), i, names, buy);
                 }
                 else
@@ -269,7 +270,7 @@ namespace BrawlCircuit
                 bool word = net == "bcsn";
                 if (word) FitText(new Rect(x + 626, y + 40, 78, 38), "SURGE", 30, Color.white, TextAnchor.MiddleLeft);
                 float sx = word ? x + 712 : x + 636;
-                SurgeSegments(look, new Rect(sx, y + 42, x + 878 - sx, 33), owner, world.SurgeReady(f), null, new Vector2(-17, 40));
+                SurgeSegments(look, new Rect(sx, y + 42, x + 878 - sx, 33), owner, world, world.SurgeReady(f), null, new Vector2(-17, 40));
                 }
             }
             GUI.color = old;
@@ -307,7 +308,7 @@ namespace BrawlCircuit
                 var owner = world.SurgeOwner(f);
                 var names = SuperNames(owner, world);
                 bool supers = names != null;
-                SurgeSegments(look, new Rect(tx - 14, y + 94, x + 420 - tx + 14, 30), owner, world.SurgeReady(f), supers ? SuperLabels(names) : null, Vector2.zero, supers ? SuperBuy(owner, world) : 0);
+                SurgeSegments(look, new Rect(tx - 14, y + 94, x + 420 - tx + 14, 30), owner, world, world.SurgeReady(f), supers ? SuperLabels(names) : null, Vector2.zero, supers ? SuperBuy(owner, world) : 0);
             }
             GUI.color = old;
             if (world.surge && !gone)
@@ -324,9 +325,10 @@ namespace BrawlCircuit
             return n != null && n.Length >= (int)Mech.SURGE_BARS ? new List<string>(n) : null;
         }
 
-        // The bars' names. No name for the first super: the fighter has none, their cheapest takes two bars (Cairn).
-        static readonly List<string> AllSupers = new List<string> { "SUPER 1", "SUPER 2", "ULT" }, NoFirstSuper = new List<string> { "", "SUPER 2", "ULT" };
-        static List<string> SuperLabels(List<string> names) => names[0] == "" ? NoFirstSuper : AllSupers;
+        // The bars' names. No name for the first super: the fighter has none, their cheapest takes two bars (Cairn). None for the second: their
+        // meter is two halves, a super and the ultimate (Morana).
+        static readonly List<string> AllSupers = new List<string> { "SUPER 1", "SUPER 2", "ULT" }, NoFirstSuper = new List<string> { "", "SUPER 2", "ULT" }, Halves = new List<string> { "SUPER", "ULT" };
+        static List<string> SuperLabels(List<string> names) => names[0] == "" ? NoFirstSuper : names[1] == "" ? Halves : AllSupers;
 
         // Which super the meter would play now (Sim/Engine/Meter.cs): 1, 2, 3 (the ultimate), 0 none yet.
         static int SuperBuy(Fighter owner, SimWorld world)
@@ -442,9 +444,9 @@ namespace BrawlCircuit
         // The Surge Meter's bars: slanted lamps filling left to right. Each names what it buys: PWR 1 (an amplified special),
         // PWR 2 (a second one), ULT (every bar: the Circuit Breaker, or a break out of a combo), or the fighter's own supers. All full: gold, glowing.
         // `under`: the names below the lamps, moved by this much; zero: inside them. `buy`: the one a press would play now, ringed white.
-        void SurgeSegments(NetLook look, Rect r, Fighter owner, bool ready, List<string> names, Vector2 under, int buy = 0)
+        void SurgeSegments(NetLook look, Rect r, Fighter owner, SimWorld world, bool ready, List<string> names, Vector2 under, int buy = 0)
         {
-            int n = Mathf.Max(1, (int)Mech.SURGE_BARS);
+            int n = world.BarsOf(owner);
             const float gap = 7;
             float w = (r.width - gap * (n - 1)) / n;
             double bar = 100.0 / n;
@@ -454,7 +456,7 @@ namespace BrawlCircuit
             {
                 var c = new Rect(r.x + b * (w + gap), r.y, w, r.height);
                 float fill = full ? 1 : Mathf.Clamp01((float)((owner.surge - b * bar) / bar));
-                bool lit = fill >= 0.999f, next = buy == b + 1;
+                bool lit = fill >= 0.999f, next = buy == (b == n - 1 ? 3 : b + 1);
                 var col = full && !look.boxed ? HudGold : look.seg; // (CAGE's stay red inside the gold)
                 Skewed(c, SegLean, () =>
                 {
@@ -475,12 +477,12 @@ namespace BrawlCircuit
                     FitText(new Rect(c.x + under.x - 2, c.y + under.y, c.width + 4, 26), label, 21, lit ? Color.white : look.soft, TextAnchor.MiddleCenter, false);
                 else FitText(c, label, 25, lit && !look.boxed ? new Color(0.09f, 0.05f, 0.04f) : fill > 0.35f ? Color.white : lit ? Color.white : look.soft, TextAnchor.MiddleCenter, !lit || look.boxed);
             }
-            BarFilledSting(r, owner);
+            BarFilledSting(r, owner, n);
         }
 
         // --- the fighter's own gauges --------------------------------------------------------------------------------------
         // Read live from the fighter: lit in its colour while it's in play, grey while it isn't. `small`: no words.
-        static bool HasKitState(string id) => id is "grudge" or "kaiser" or "duddud" or "echo" or "darwin" or "kroakus" or "briggs" or "finn" or "scourge" or "cairn" or "maverick" or "jackpot" or "kurenai";
+        static bool HasKitState(string id) => id is "grudge" or "kaiser" or "duddud" or "echo" or "darwin" or "kroakus" or "briggs" or "finn" or "scourge" or "cairn" or "maverick" or "jackpot" or "kurenai" or "morana";
         readonly float[] crystalWas = new float[8]; // where each one's crystal bar was a moment ago: what a move just took shows pale, then goes
         readonly float[] kitWide = new float[8]; // how wide each fighter's row came out last time: too wide for its place, it's drawn smaller
 
@@ -676,6 +678,18 @@ namespace BrawlCircuit
                     Icon("foxfire", 1, f.spiritLeft > 0, CRed, f.spiritLeft > 0 ? Mathf.CeilToInt(f.spiritLeft / 60f) + "s" : null);
                     break;
                 }
+                case "morana":
+                {
+                    // what is left on her back for this life: her tank, her globs of resin; and her mask, until it goes
+                    var kit = def.morana;
+                    float ih = small ? 30 : 34, bw = small ? 62 : 150, fill = Mathf.Clamp01(f.gas / (float)kit.tank);
+                    var b = Next(ih + 8 + bw, f.gas > 0, CGas);
+                    HTex(new Rect(b.x, b.center.y - ih / 2, ih, ih), V5("icon-tank"), f.gas > 0 ? CGas : A(look.soft, 0.42f));
+                    Track(new Rect(b.x + ih + 8, b.center.y - 9, bw, 18), fill, fill > 0.25f ? CGas : CHoney, 0);
+                    Icon("resin", 1, f.resin > 0, CGas, small ? f.resin.ToString() : "\u00d7" + f.resin);
+                    Icon("gasmask", 1, !f.unmasked, CGas, small || !f.unmasked ? null : "OFF");
+                    break;
+                }
                 case "jackpot":
                 {
                     // what the slot machine paid and how many hits it's good for; his dice, while they're out
@@ -712,9 +726,8 @@ namespace BrawlCircuit
         // second) on the end of the bar that just filled.
         readonly Dictionary<int, int> barsShown = new Dictionary<int, int>();
         readonly Dictionary<int, (float at, int bar)> barSting = new Dictionary<int, (float, int)>();
-        void BarFilledSting(Rect r, Fighter owner)
+        void BarFilledSting(Rect r, Fighter owner, int n)
         {
-            int n = Mathf.Max(1, (int)Mech.SURGE_BARS);
             int bars = Mathf.Clamp((int)(owner.surge / (100.0 / n) + 1e-6), 0, n);
             if (barsShown.TryGetValue(owner.port, out int was) && bars > was) barSting[owner.port] = (Time.unscaledTime, bars);
             barsShown[owner.port] = bars;

@@ -892,6 +892,7 @@ namespace BrawlCircuit.Sim
             if (def.kurenai != null && Trade(w, me, opp, def, out var trade)) return trade;
             if (def.kurenai != null && Moonlight(w, me, opp, def, stuck, foeOff, out var moon)) return moon;
             if (def.maverick != null && Raid(w, me, opp, def, stuck, foeOff, out var bombs)) return bombs;
+            if (def.morana != null && Exterminate(w, me, opp, def, stuck, foeOff, out var fog)) return fog;
 
             var s = me.state;
             if (s == FState.SHIELD || CanAct(me) || s == FState.AIR || (s == FState.TUMBLE && me.hitstun <= 0) || s == FState.LANDING)
@@ -955,6 +956,7 @@ namespace BrawlCircuit.Sim
             if (dy < -14 && OnThin(w, me)) { f = new F(0, -1); queue = Repeat(new F(), 6); return true; } // down off the platform
             double c = rng.Next();
             if (def.maverick != null && me.bombs == 0 && stuck == 0 && adx < 60 && c < 0.6) goal = "back"; // (room to load)
+            else if (me.fume > 35 && stuck == 0 && level >= 4) goal = "back"; // (out of Morana's gas)
             else if (stuck > 0 || c < sk.press) goal = "in";
             else if (adx < 34 && c < sk.press + 0.1) goal = "back";
             else goal = "hold";
@@ -1022,6 +1024,43 @@ namespace BrawlCircuit.Sim
             if (!raid || me.bombs == 0 || me.hoverUsed >= def.maverick.glideFrames) { raid = false; return false; }
             f = new F(Math.Abs(dx) < 5 ? 0 : dir, 0, Btn.Jump);
             return true;
+        }
+
+        // Morana: gas laid between her and them, backing out of it, and a glob now and then. What she has is for the whole life, so she only
+        // spends what the damage she has taken says that life is worth so far.
+        int spray;
+        bool Exterminate(SimWorld w, Fighter me, Fighter opp, CharacterDef def, int stuck, bool foeOff, out F f)
+        {
+            f = new F();
+            var s = def.morana;
+            double dx = foeX[6] - me.x, adx = Math.Abs(dx);
+            int dir = dx >= 0 ? 1 : -1;
+            if (me.state == FState.SPECIAL && me.move == s.fume)
+            {
+                Bounds(w, out double l, out double r, out double _);
+                if (--spray <= 0 || adx < 16) return true; // (let go of)
+                f = new F(adx < 44 && me.x - dir * 12 > l && me.x - dir * 12 < r ? -dir * 0.8 : 0, 0, Btn.Special);
+                return true;
+            }
+            if (!CanAct(me) || !opp.IsActive || opp.state == FState.RESPAWN || adx < 24 || adx > 80 || Math.Abs(foeY[6] - me.y) > 24) return false;
+            double worth = 0.2 + me.percent / 150;
+            bool gas = me.gas > 12 && s.tank - me.gas < s.tank * worth && w.gas.Count < 24 && rng.Chance(0.01 + level * 0.003);
+            bool glob = !gas && adx < 56 && me.resin > 0 && s.resin - me.resin < 1 + s.resin * (worth - 0.2) && rng.Chance(0.003 + level * 0.001);
+            if (!gas && !glob) return false;
+            if (dir != me.facing) { f = new F(dir * 0.35, 0); return true; }
+            if (glob) { f = new F(0, -1, Btn.Special); return true; }
+            spray = rng.Int(40, 90);
+            queue = Repeat(new F(0, 0, Btn.Special), 14);
+            f = new F(0, 0, Btn.Special);
+            return true;
+        }
+
+        // ...with them under her: claws, or the needle while there's time for the poison to be worth it.
+        F PinOption(SimWorld w, Fighter me, CharacterDef def)
+        {
+            if (me.pinLeft <= 0 || w.frame % 6 >= 2) return new F();
+            bool sting = me.pinLeft < 40 && Actions.Partner(w, me) is Fighter v && v.poisonTimer <= 0 && rng.Chance(level * 0.03);
+            return new F(0, 0, sting ? Btn.Special : Btn.Attack);
         }
 
         // Kurenai: with room to, power into the sword; with some in it and them near enough to fight, her ghost.
@@ -1095,6 +1134,7 @@ namespace BrawlCircuit.Sim
             if (def.jackpot != null && n == "dspecial") return me.junk == 0; // (something in his hands already: use that)
             if (def.cairn != null && n == "nspecial") return me.crystal < def.cairn.bar.full * 0.7;
             if (def.maverick != null && n == "nspecial") return me.bombs > 0;
+            if (def.morana != null && n == "nspecial") return false; // (Exterminate)
             if (def.kurenai != null && n == "dspecial") return !me.ghostOn && me.moon > 0; // (with it out: Trade)
             if (def.kurenai != null && n == "nspecial") return me.moon >= def.kurenai.moon.full * (me.ghostOn ? 0.95 : 0.3); // (there has to be a crescent in the sword)
             return true;

@@ -62,6 +62,8 @@ def make(name, v, f, tris):
         bpy.context.view_layer.objects.active = o
         bpy.ops.object.modifier_apply(modifier='s')
         decimate(o, tris)
+    elif name.removesuffix('.l').removesuffix('.r') in getattr(sculpt, 'LEAN', {}):      # a hard part, drawn finer than the game needs it
+        decimate(o, sculpt.LEAN[name.removesuffix('.l').removesuffix('.r')])
     me = o.data
     me.polygons.foreach_set('use_smooth', [True] * len(me.polygons))
     if not tris and getattr(sculpt, 'CRISP', False):      # hard parts: flat faces, all the turning on their bevels
@@ -88,12 +90,13 @@ def made(parts):
     return out
 
 
+PIECES = () if PROP else getattr(sculpt, 'PIECES', (('Extra', sculpt.EXTRA_TEXTURE, sculpt.extra),) if hasattr(sculpt, 'extra') else ())      # (name, texture, parts)
 objs = made((PROP or sculpt).parts())
 log('total', sum(len(o.data.loop_triangles) for o in objs))
 
 if DRAFT:
     from paint import FLAT
-    for o in objs:
+    for o in objs + [o for _, _, more in PIECES for o in made(more())]:
         m = bpy.data.materials.new(o.name)
         c = FLAT[o['painter']]
         m.diffuse_color = (*c, 1)
@@ -111,8 +114,8 @@ else:
         bpy.ops.export_scene.gltf(filepath=os.path.join(folder, PROP.NAME.lower() + '.glb'), export_format='GLB', export_yup=True, export_apply=True, export_tangents=False, export_animations=False)
     else:
         finish.run(objs, folder, log)
-        if hasattr(sculpt, 'extra'):                                 # what only comes out now and then: a mesh and a texture of its own, on the same bones
-            finish.SIZE = sculpt.EXTRA_TEXTURE
-            finish.run(made(sculpt.extra()), folder, log, sculpt.NAME + '_Extra')
+        for tag, size, more in PIECES:                                # what only comes out now and then, comes off, or is see-through: a mesh and a texture of its own, on the same bones
+            finish.SIZE = size
+            finish.run(made(more()), folder, log, sculpt.NAME + '_' + tag)
 bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(args[0]))
 log('saved')

@@ -137,8 +137,8 @@
         "dashAttack"
       ],
       "ledgeShift": [
-        3.8,
-        3.5
+        4.18,
+        3.85
       ],
       "look": "painted",
       "tintAmt": 0,
@@ -1048,7 +1048,7 @@
         "utilt"
       ],
       "ledgeShift": [
-        1.0,
+        1.08,
         0.0
       ],
       "goodSide": 1,
@@ -1197,7 +1197,7 @@
         "utiltLeft"
       ],
       "ledgeShift": [
-        1.0,
+        1.2,
         0.0
       ],
       "fullLanding": true,
@@ -1624,6 +1624,114 @@
             0.227
           ],
           "table": "models/palettes/kurenai-champion.png",
+          "gold": true
+        }
+      ],
+      "skinDefault": "Original"
+    },
+    "morana": {
+      "file": "assets/models/morana.glb",
+      "rig": "morana",
+      "fit": 1,
+      "look": "painted",
+      "tintAmt": 0,
+      "rimAmt": 0.8,
+      "credit": "Original Brawl Circuit fighter (built from the owner's key art by tools/fighters/morana)",
+      "strides": {
+        "walkSlow": 0.8,
+        "walk": 1.312,
+        "run": 1.887,
+        "dash": 1.887
+      },
+      "keepLunge": [
+        "bair",
+        "bairLeft",
+        "bthrow",
+        "dair",
+        "dashAttack",
+        "dashGrab",
+        "dsmash",
+        "dsmashLeft",
+        "dspecial",
+        "dthrow",
+        "dthrowLeft",
+        "dtilt",
+        "fair",
+        "fairLeft",
+        "fsmash",
+        "fthrow",
+        "ftilt",
+        "grab",
+        "jab1",
+        "jab2",
+        "jab3",
+        "nair",
+        "nspecial",
+        "pinClawL",
+        "pinClawR",
+        "pinNeedle",
+        "pivotGrab",
+        "pummel",
+        "pummel2",
+        "pummel3",
+        "sspecial",
+        "super1",
+        "uair",
+        "usmash",
+        "uspecial",
+        "uthrow",
+        "utilt"
+      ],
+      "fullLanding": true,
+      "seeThrough": [
+        "Morana_Wings",
+        "Morana_Lens"
+      ],
+      "skins": [
+        {
+          "name": "Hornet",
+          "swatch": [
+            1.0,
+            0.416,
+            0.11
+          ],
+          "table": "models/palettes/morana-hornet.png"
+        },
+        {
+          "name": "Cuckoo Wasp",
+          "swatch": [
+            0.133,
+            0.816,
+            0.722
+          ],
+          "table": "models/palettes/morana-cuckoo-wasp.png"
+        },
+        {
+          "name": "Winter Queen",
+          "swatch": [
+            0.812,
+            0.902,
+            0.965
+          ],
+          "table": "models/palettes/morana-winter-queen.png"
+        },
+        {
+          "name": "Red Alert",
+          "swatch": [
+            0.847,
+            0.125,
+            0.173
+          ],
+          "table": "models/palettes/morana-red-alert.png"
+        },
+        {
+          "name": "Champion",
+          "swatch": [
+            1.0,
+            0.784,
+            0.227
+          ],
+          "table": "models/palettes/morana-champion.png",
           "gold": true
         }
       ],
@@ -6180,6 +6288,276 @@
         "tauntLeft": [
           "Kurenai_EmoteLeft_Tails",
           0.4167
+        ]
+      }
+    },
+    "morana": {
+      "anims": null,
+      "rootBone": "hips",
+      "states": {
+        "idle": "Morana_Idle",
+        "walk": "Morana_Jog",
+        "run": "Morana_Run",
+        "jumpSquat": "Morana_JumpSquat",
+        "air": "Morana_Air",
+        "fall": "Morana_Fall",
+        "land": "Morana_Land",
+        "djump": "Morana_DoubleJump",
+        "hover": "Morana_Hover",
+        "airDodge": "Morana_AirDodge",
+        "sspecialHold": "Morana_Pin",
+        "sspecialEnd": "Morana_PinOff",
+        "nspecialHold": "Morana_Fume",
+        "nspecialWalk": "Morana_FumeWalk",
+        "nspecialWalkBack": "Morana_FumeWalkBack",
+        "nspecialAir": "Morana_FumeAir",
+        "nspecialEnd": "Morana_FumeEnd",
+        "nspecialDry": "Morana_FumeDry",
+        "uspecialFly": "Morana_FreeFlight",
+        "fallSpecial": "Morana_Spent",
+        "final": "Morana_PressureStart",
+        "finalHold": "Morana_PressureHold",
+        "finalLast": "Morana_PressureLast",
+        "finalBurst": "Morana_PressureBurst",
+        "grabHold": "Morana_GrabHold",
+        "walkSlow": "Morana_Walk",
+        "crouch": "Morana_Crouch",
+        "crawl": "Morana_Crawl",
+        "roll": "Morana_Roll",
+        "rollBack": "Morana_RollBack",
+        "lie": "Morana_LieUp",
+        "lieFaceDown": "Morana_LieDownFace",
+        "hang": "Morana_Hang",
+        "idleFidget": "Morana_IdleFidget",
+        "dash": "Morana_Run",
+        "initialDash": "Morana_InitialDash",
+        "dashTurn": "Morana_DashTurn",
+        "skid": "Morana_Skid",
+        "runTurn": "Morana_RunTurn",
+        "turn": "Morana_Turn",
+        "crouchDown": "Morana_CrouchDown",
+        "crouchUp": "Morana_CrouchUp",
+        "landFallSpecial": "Morana_LandHard",
+        "shieldOn": "Morana_ShieldOn",
+        "shield": "Morana_Shield",
+        "shieldOff": "Morana_ShieldOff",
+        "shieldHit": "Morana_ShieldHit",
+        "shieldBreak": "Morana_ShieldBreak",
+        "dizzy": "Morana_Dizzy",
+        "parry": "Morana_Parry",
+        "spotDodge": "Morana_SpotDodge",
+        "hit": "Morana_Hit",
+        "hitHeavy": "Morana_HitHeavy",
+        "hitFront": "Morana_HitFront",
+        "hitBack": "Morana_HitBack",
+        "hitAbove": "Morana_HitAbove",
+        "hitBelow": "Morana_HitBelow",
+        "hitAir": "Morana_HitAir",
+        "hitStagger": "Morana_HitStagger",
+        "launch": "Morana_Launch",
+        "tumble": "Morana_Tumble",
+        "thrown": "Morana_Thrown",
+        "captured": "Morana_Captured",
+        "capturedHit": "Morana_CapturedHit",
+        "stuck": "Morana_Stuck",
+        "lieDown": "Morana_LieDown",
+        "getUp": "Morana_GetUp",
+        "getUpDown": "Morana_GetUpDown",
+        "getUpTrip": "Morana_GetUpTrip",
+        "tech": "Morana_Tech",
+        "techRoll": "Morana_TechRoll",
+        "techRollBack": "Morana_TechRollBack",
+        "ledgeWait": "Morana_Hang",
+        "ledgeCatch": "Morana_LedgeCatch",
+        "ledgeGetup": "Morana_LedgeGetup",
+        "ledgeRoll": "Morana_LedgeRoll",
+        "ledgeJump": "Morana_LedgeJump",
+        "ledgeTrumped": "Morana_LedgeTrumped",
+        "respawn": "Morana_Respawn",
+        "clap": "Morana_Clap",
+        "inject": "Morana_Injection",
+        "injectOut": "Morana_Injection"
+      },
+      "moves": {
+        "nair": [
+          "Morana_Somersault",
+          0.1667
+        ],
+        "fair": [
+          "Morana_AcrossTheFace",
+          0.2647
+        ],
+        "fairLeft": [
+          "Morana_AcrossTheFaceLeft",
+          0.2647
+        ],
+        "bair": [
+          "Morana_NeedleBack",
+          0.2778
+        ],
+        "bairLeft": [
+          "Morana_NeedleBackLeft",
+          0.2778
+        ],
+        "uair": [
+          "Morana_ClawOverClaw",
+          0.1591
+        ],
+        "dair": [
+          "Morana_DrainCover",
+          0.3261
+        ],
+        "jab1": [
+          "Morana_Jab1",
+          0.25
+        ],
+        "jab2": [
+          "Morana_Jab2",
+          0.2778
+        ],
+        "jab3": [
+          "Morana_Jab3",
+          0.2667
+        ],
+        "dashAttack": [
+          "Morana_LowPass",
+          0.2105
+        ],
+        "ftilt": [
+          "Morana_BarrelCheck",
+          0.2812
+        ],
+        "utilt": [
+          "Morana_ReliefValve",
+          0.25
+        ],
+        "dtilt": [
+          "Morana_HoseDrag",
+          0.2692
+        ],
+        "fsmash": [
+          "Morana_PointBlank",
+          0.3654
+        ],
+        "usmash": [
+          "Morana_Artillery",
+          0.3333
+        ],
+        "dsmash": [
+          "Morana_BothBoots",
+          0.2727
+        ],
+        "dsmashLeft": [
+          "Morana_BothBootsLeft",
+          0.2727
+        ],
+        "grab": [
+          "Morana_Throat",
+          0.25
+        ],
+        "dashGrab": [
+          "Morana_ThroatRunning",
+          0.2895
+        ],
+        "pivotGrab": [
+          "Morana_BehindYou",
+          0.25
+        ],
+        "pummel": [
+          "Morana_Pummel1",
+          0.2857
+        ],
+        "pummel2": [
+          "Morana_Pummel2",
+          0.2857
+        ],
+        "pummel3": [
+          "Morana_Pummel3",
+          0.2857
+        ],
+        "fthrow": [
+          "Morana_Evicted",
+          0.5652
+        ],
+        "bthrow": [
+          "Morana_BothBootsBack",
+          0.5385
+        ],
+        "uthrow": [
+          "Morana_Flue",
+          0.56
+        ],
+        "dthrow": [
+          "Morana_PutDown",
+          0.4839
+        ],
+        "dthrowLeft": [
+          "Morana_PutDownLeft",
+          0.4839
+        ],
+        "getupAttack": [
+          "Morana_TankKick",
+          0.3261
+        ],
+        "getupAttackDown": [
+          "Morana_BothWays",
+          0.3043
+        ],
+        "getupAttackTrip": [
+          "Morana_FromTheKnees",
+          0.2727
+        ],
+        "ledgeAttack": [
+          "Morana_OverTheEdge",
+          0.3667
+        ],
+        "tauntUp": [
+          "Morana_BadAir",
+          0.4667
+        ],
+        "tauntDown": [
+          "Morana_NewFilter",
+          0.4588
+        ],
+        "tauntSide": [
+          "Morana_TheLine",
+          0.3077
+        ],
+        "tauntLeft": [
+          "Morana_OverHerShoulder",
+          0.4103
+        ],
+        "nspecial": [
+          "Morana_FumeStart",
+          1.0
+        ],
+        "sspecial": [
+          "Morana_Spring",
+          0.3636
+        ],
+        "pinClawR": [
+          "Morana_PinClawR",
+          0.3571
+        ],
+        "pinClawL": [
+          "Morana_PinClawL",
+          0.3571
+        ],
+        "pinNeedle": [
+          "Morana_PinNeedle",
+          0.3
+        ],
+        "uspecial": [
+          "Morana_TakeWing",
+          0.3462
+        ],
+        "dspecial": [
+          "Morana_Resin",
+          0.3913
+        ],
+        "super1": [
+          "Morana_Injection",
+          0.08
         ]
       }
     }

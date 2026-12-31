@@ -35,6 +35,16 @@ namespace BrawlCircuit.View
             return m;
         }
 
+        // A fighter's part you can see through (glass, an insect's wing), as much as its picture's alpha says; its shadow stays as it was.
+        public static void SeeThrough(Material m)
+        {
+            m.SetFloat("_See", 1);
+            m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            m.SetFloat("_ZWrite", 0);
+            m.renderQueue = 2990; // (before the smoke and flashes in front of them)
+        }
+
         public static Material Unlit(Color c, bool additive = false) => SetUnlit(new Material(UnlitShader), c, additive);
 
         // A prop's parts whose material is named "glow_..." drawn as light in their colour (Bill Cipher's ghostly hands, his

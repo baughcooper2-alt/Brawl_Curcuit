@@ -94,7 +94,16 @@
     "dspecial": { "min": 8, "max": 28, "at": 17, "per": 0.25, "dmg": 13, "kb": 119 },
     "super2": { "use": "setup" },
     "breaker": { "min": 4, "max": 24, "at": 11, "dmg": 40 }
-  },
+  }
+,
   "kurenai": {"nspecial": {"min": 14, "max": 120, "at": 17, "per": 0.22, "dmg": 10, "kb": 82}, "sspecial": {"min": 8, "max": 58, "at": 7, "per": 0.19, "dmg": 9, "kb": 85}, "uspecial": {"min": 0, "max": 10, "at": 8, "per": 0, "dmg": 12, "kb": 95, "air": 1}, "super1": {"min": 8, "max": 105, "at": 16, "per": 0.22, "dmg": 21, "kb": 115}, "super2": {"use": "setup"}, "breaker": {"min": 4, "max": 58, "at": 27, "dmg": 40}},
-  "jackpot": {"nspecial": {"min": 14, "max": 60, "at": 40, "per": 0.6, "dmg": 9, "kb": 70}, "sspecial": {"min": 10, "max": 150, "at": 16, "per": 0.42, "dmg": 9, "kb": 80}, "uspecial": {"min": 4, "max": 12, "at": 9, "per": 0, "dmg": 13, "kb": 95, "air": 1}, "dspecial": {"use": "setup"}, "super1": {"min": 8, "max": 110, "at": 32, "per": 0.3, "dmg": 22, "kb": 120}, "super2": {"min": 4, "max": 46, "at": 20, "dmg": 24, "kb": 130}, "breaker": {"min": 6, "max": 50, "at": 17, "dmg": 42}}
+  "jackpot": {"nspecial": {"min": 14, "max": 60, "at": 40, "per": 0.6, "dmg": 9, "kb": 70}, "sspecial": {"min": 10, "max": 150, "at": 16, "per": 0.42, "dmg": 9, "kb": 80}, "uspecial": {"min": 4, "max": 12, "at": 9, "per": 0, "dmg": 13, "kb": 95, "air": 1}, "dspecial": {"use": "setup"}, "super1": {"min": 8, "max": 110, "at": 32, "per": 0.3, "dmg": 22, "kb": 120}, "super2": {"min": 4, "max": 46, "at": 20, "dmg": 24, "kb": 130}, "breaker": {"min": 6, "max": 50, "at": 17, "dmg": 42}},
+  "morana": {
+    "nspecial": { "use": "setup" },
+    "sspecial": { "min": 10, "max": 34, "at": 17, "per": 0.2, "dmg": 11, "kb": 60 },
+    "uspecial": { "min": 0, "max": 10, "at": 9, "per": 0, "dmg": 6, "kb": 80, "air": 1 },
+    "dspecial": { "use": "trap" },
+    "super1": { "min": 6, "max": 26, "at": 13, "dmg": 22, "kb": 60 },
+    "breaker": { "min": 4, "max": 80, "at": 60, "dmg": 40 }
+  }
 }

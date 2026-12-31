@@ -485,6 +485,17 @@ namespace BrawlCircuit.Audio
                     case "kurNoGhost": Play(File("kurenai/ghostNone"), 0.5f); break;
                     case "kurGhostCut": Play(File(e.id != null && e.id.EndsWith("smash") ? "kurenai/ghostBig" : "kurenai/ghostCut"), 0.55f, 0.95f + 0.1f * UnityEngine.Random.value); break;
                     case "kurSpiritOut": Play(File("kurenai/out"), 0.6f); break;
+                    // Morana: her mask, her tank, what her gas and resin do (her moves' own sounds are in morana.json)
+                    case "morMask": Play(File("morana/maskOff"), 0.85f); break;
+                    case "morHover": Play(File("morana/wings"), 0.4f, 1.1f); break;
+                    case "morDry": Play(File("morana/dry"), 0.6f); break;
+                    case "morResin": Play(File("morana/glob"), 0.65f, 1.1f - 0.08f * (float)e.level); break;
+                    case "gasTick": Play(File("morana/sizzle"), 0.18f, 0.9f + 0.2f * UnityEngine.Random.value); break;
+                    case "choke": Play(File("morana/choke"), 0.75f); break;
+                    case "gasBlow": Play(File("morana/ignite"), 0.6f, 0.95f + 0.1f * UnityEngine.Random.value); break;
+                    case "gasClear": Play(File("morana/clear"), 0.35f); break;
+                    case "morBurst": Play(File("morana/burst"), 1); break;
+                    case "explode" when e.id == "goo": Play(File("morana/goo"), 0.8f, 0.95f + 0.1f * UnityEngine.Random.value); break;
                     // Jackpot: his dice, his slot machine and what it pays (his moves' own sounds are in jackpot.json)
                     case "diceLand": Play(Variant("jackpot/dieLand"), 0.7f); Play(File(e.level <= 5 ? "jackpot/lose" : "jackpot/ding"), e.level <= 5 ? 0.4f : 0.5f, e.level >= 9 ? 1.25f : 1); break;
                     case "dicePop": Play(File("jackpot/dicePop"), 0.8f); break;

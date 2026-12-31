@@ -8,7 +8,7 @@ import math
 from loco import gait, TAU
 from posekit import *
 
-HEIGHT = DESIGN_HEIGHT = 24
+HEIGHT, DESIGN_HEIGHT = 26.4, 24
 MODEL_H = 0.953
 RIGID_BELOW = 0
 BODY_FRAME = ("head", "chest", "spine")

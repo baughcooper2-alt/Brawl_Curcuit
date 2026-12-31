@@ -31,6 +31,7 @@
     <Compile Include="../BrawlCircuit/Assets/BrawlCircuit/Tests/Editor/CairnKitChecks.cs" />
     <Compile Include="../BrawlCircuit/Assets/BrawlCircuit/Tests/Editor/MaverickKitChecks.cs" />
     <Compile Include="../BrawlCircuit/Assets/BrawlCircuit/Tests/Editor/KurenaiKitChecks.cs" />
+    <Compile Include="../BrawlCircuit/Assets/BrawlCircuit/Tests/Editor/MoranaKitChecks.cs" />
     <Compile Include="../BrawlCircuit/Assets/BrawlCircuit/Tests/Editor/JackpotKitChecks.cs" />
     <Compile Include="../BrawlCircuit/Assets/BrawlCircuit/Tests/Editor/MenuNavChecks.cs" />
     <Compile Include="../BrawlCircuit/Assets/BrawlCircuit/Tests/Editor/ItemChecks.cs" />

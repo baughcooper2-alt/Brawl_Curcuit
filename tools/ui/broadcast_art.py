@@ -252,7 +252,7 @@ def bug(net):
 # ---------------------------------------------------------------- the fighters' busts, cut to the panel's slant
 
 # where the face is on ui/kit/portraits/<id>.png (fractions): the centre it's framed on, and how much of it shows
-FACE = {'darwin': (.50, .43, .74), 'koko': (.455, .51, .70), 'echo': (.56, .57, .88), 'kaiser': (.56, .47, .80), 'grudge': (.52, .47, .82), 'kroakus': (.50, .45, .84), 'briggs': (.50, .50, .88), 'finn': (.50, .50, .96), 'scourge': (.50, .50, .86), 'cairn': (.60, .56, .72), 'maverick': (.56, .46, .80), 'jackpot': (.50, .55, .84), 'kurenai': (.50, .50, .84)}
+FACE = {'darwin': (.50, .43, .74), 'koko': (.455, .51, .70), 'echo': (.56, .57, .88), 'kaiser': (.56, .47, .80), 'grudge': (.52, .47, .82), 'kroakus': (.50, .45, .84), 'briggs': (.50, .50, .88), 'finn': (.50, .50, .96), 'scourge': (.50, .50, .86), 'cairn': (.60, .56, .72), 'maverick': (.56, .46, .80), 'jackpot': (.50, .55, .84), 'kurenai': (.50, .50, .84), 'morana': (.54, .50, .60)}
 
 
 def busts():
@@ -303,6 +303,26 @@ def foxfire(P, O, L, A):                                                  # a fl
 def moon(P, O, L, A):                                                     # a crescent, opening left, with a cut of light beside it
     O(33, 32, 29); O(21, 27, 25, 0)
     P((4, 40), (30, 26), (12, 46))
+
+
+def tank(P, O, L, A):
+    """Morana: the tank on her back: banded, the needle under it, its valve on top."""
+    P((25, 2), (39, 2), (39, 8), (35, 8), (35, 13), (29, 13), (29, 8), (25, 8))
+    O(32, 30, 19); P((15, 38), (49, 38), (40, 52), (24, 52)); P((27, 50), (37, 50), (32, 63))
+    for y in (22, 32, 42): L([(8, y), (32, y + 3.5), (56, y)], 3.4, 0)
+
+
+def resin(P, O, L, A):
+    """Morana: a glob of it, one drop running down."""
+    O(29, 26, 20); O(43, 34, 14); O(19, 38, 12); P((36, 40), (50, 40), (46, 56), (40, 56)); O(43, 55, 5.5); P((14, 40), (24, 40), (22, 52), (17, 52)); O(19.5, 52, 3.6)
+    A(29, 26, 13, 185, 265, 4.5, 0)
+
+
+def gasmask(P, O, L, A):
+    """Morana: her gas mask, from in front."""
+    P((14, 12), (22, 4), (42, 4), (50, 12), (55, 30), (48, 44), (40, 50), (24, 50), (16, 44), (9, 30))
+    O(20.5, 25, 9.5, 0); O(43.5, 25, 9.5, 0); O(20.5, 25, 5); O(43.5, 25, 5)
+    O(32, 48, 14, 0); O(32, 48, 11.5); L([(26, 44), (38, 44)], 2.4, 0); L([(25, 48.5), (39, 48.5)], 2.4, 0); L([(26, 53), (38, 53)], 2.4, 0)
 
 
 def honey(P, O, L, A):
@@ -500,7 +520,7 @@ HPAD = 30                            # room round it for a ring's glow
 FRAME = 9                            # how wide the steel frame is; the fighter stays inside it
 # the face on ui/kit/portraits/<id>.png (fractions): its centre, and how much of the picture's width the hexagon shows
 HEX_CAST = {'darwin': (.46, .47, .66), 'koko': (.50, .52, .64), 'kaiser': (.56, .47, .72), 'grudge': (.52, .47, .64), 'echo': (.58, .60, .78), 'kroakus': (.56, .35, .54),
-            'briggs': (.57, .46, .60), 'finn': (.54, .43, .80), 'scourge': (.52, .47, .70), 'cairn': (.60, .60, .64), 'maverick': (.55, .58, .68), 'jackpot': (.62, .35, .72), 'kurenai': (.52, .47, .66)}
+            'briggs': (.57, .46, .60), 'finn': (.54, .43, .80), 'scourge': (.52, .47, .70), 'cairn': (.60, .60, .64), 'maverick': (.55, .58, .68), 'jackpot': (.62, .35, .72), 'kurenai': (.52, .47, .66), 'morana': (.54, .50, .50)}
 
 
 def hexagon(inset=0):
@@ -569,7 +589,7 @@ if __name__ == '__main__':
             if net != 'plain': bug(net)
         floods()
         busts()
-        for f, w in ((claws, 64), (honey, 64), (shield, 64), (waves, 96), (target, 64), (drone, 96), (blasters, 128), (arms, 128), (fist, 64), (brain, 64), (dot, 64), (crescent, 64), (kunai, 64), (crate, 64), (rock, 64), (drop, 64), (bubble, 64), (crystal, 64), (bomb, 64), (foxfire, 64), (moon, 64)): icon(f.__name__, f, w)
+        for f, w in ((claws, 64), (honey, 64), (shield, 64), (waves, 96), (target, 64), (drone, 96), (blasters, 128), (arms, 128), (fist, 64), (brain, 64), (dot, 64), (crescent, 64), (kunai, 64), (crate, 64), (rock, 64), (drop, 64), (bubble, 64), (crystal, 64), (bomb, 64), (foxfire, 64), (moon, 64), (tank, 64), (resin, 64), (gasmask, 64)): icon(f.__name__, f, w)
     if ONLY == 'flood': floods()
     if ONLY in ('', 'home'):
         for t in TILES: tile(t)

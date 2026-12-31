@@ -4,6 +4,7 @@
   "description": "Open day at the power station on the ice: warm benches cut in the glacier, hot cocoa, and the core burning green under the northern lights.",
   "layout": "glide",
   "thumb": "aurora",
+  "slantedUnder": true,
   "solids": [
     {
       "x1": -78,
@@ -11,7 +12,8 @@
       "y1": -30,
       "y2": 0,
       "ledges": true
-    }
+    },
+    { "stand": true, "x1": -39, "x2": 39, "y1": -600, "y2": -25 }
   ],
   "platforms": [
     {

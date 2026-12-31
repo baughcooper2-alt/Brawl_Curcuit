@@ -24,7 +24,7 @@ namespace BrawlCircuit
         Rect TileRect(int i)
         {
             float w = PickSolo ? 168 : 160, h = w * 166f / 192;
-            float x = PickSolo ? 80 : 960 - w * 2, y = PickSolo ? 190 : 206;
+            float x = PickSolo ? 80 : 960 - w * (0.75f * PickFlow.Columns + 0.25f) / 2, y = PickSolo ? 190 : 206;
             return new Rect(x + PickFlow.CellX(i) * w * 0.75f, y + PickFlow.CellY(i) * h / 2, w, h);
         }
 

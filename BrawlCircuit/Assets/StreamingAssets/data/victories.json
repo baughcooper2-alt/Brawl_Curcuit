@@ -876,6 +876,79 @@
      ]
     }
    ]
+  },
+  "morana": {
+   "title": "Champion",
+   "winsAt": 0.55,
+   "end": 2.6,
+   "enterUntil": 0,
+   "clips": [
+    {
+     "t": 0,
+     "clip": "Morana_Trophy",
+     "fade": 1
+    },
+    {
+     "t": 1.15,
+     "clip": "Morana_TrophyHold",
+     "loop": true,
+     "fade": 6
+    }
+   ],
+   "props": [
+    {
+     "id": "trophy",
+     "scale": 0.118,
+     "phases": [
+      {
+       "t": 0,
+       "bone": "hand.l",
+       "pos": [
+        0.0403,
+        0.074,
+        0.0227
+       ],
+       "rot": [
+        -56.0,
+        -40.77,
+        32.03
+       ]
+      }
+     ]
+    }
+   ],
+   "events": [
+    {
+     "t": 0.55,
+     "fx": "confetti",
+     "n": 34,
+     "at": [
+      -0.8,
+      0.45,
+      0
+     ]
+    },
+    {
+     "t": 0.55,
+     "fx": "confetti",
+     "n": 34,
+     "at": [
+      0.8,
+      0.45,
+      0
+     ]
+    },
+    {
+     "t": 0.55,
+     "fx": "sparkles",
+     "bone": "hand.l",
+     "at": [
+      0,
+      0.25,
+      0
+     ]
+    }
+   ]
   }
  }
 }

@@ -3,10 +3,12 @@
 //   * deep yellow for whatever he strikes with: his hit mark (a hard gold star with an amber edge, its embers flung along the
 //     blow), the anchor's landing, its call home, the smoky cannon shot that sends it off
 //   * his ink: the flintlock's, the jet of his down throw, and its drips on whoever it's on till it wears off
+//   * his anchor dragged along as he walks: slow grit, a dull ember now and then, and a scratch that fades behind it
 //   * the sea in his boot, and what else was in there; the shine off his anchor; the wounds closing when he's been let alone
 //   * the Kraken: its scene (KrakenScene.cs), and whoever's in the water
 // Presentation only.
 // =============================================================================
+using System.Collections.Generic;
 using BrawlCircuit.Feel;
 using BrawlCircuit.Sim;
 using UnityEngine;
@@ -290,9 +292,55 @@ namespace BrawlCircuit.View
             return true;
         }
 
-        // What goes on for a while: ink dripping off whoever's in it.
+        // The anchor's point along the floor: heavy and slow. Low dust that hangs where it was raised and settles, grit rolling
+        // to a stop, a dull ember now and then, and a pale scratch behind it that fades.
+        const int ScratchEvery = 4;
+        readonly Dictionary<int, Vector3> scratchFrom = new Dictionary<int, Vector3>();
+        readonly Dictionary<int, float> dustDue = new Dictionary<int, float>();
+
+        void AnchorScrape(SimWorld w, Fighter f)
+        {
+            if (!(anchorDrag?.Invoke(f.port) is Vector3 at)) { scratchFrom.Remove(f.port); return; }
+            float way = Mathf.Sign((float)f.vx);
+            if (w.frame % ScratchEvery == 0)
+            {
+                if (scratchFrom.TryGetValue(f.port, out var from) && Mathf.Abs(at.x - from.x) < 12) Scratch(from, at);
+                scratchFrom[f.port] = at;
+            }
+            // (dust by how far it has gone, so it lies in one low bank and not in balls)
+            dustDue.TryGetValue(f.port, out float due);
+            due += Mathf.Abs((float)f.vx) + 0.12f;
+            bool puff = due >= (lowFx ? 3.4f : 1.5f);
+            dustDue[f.port] = puff ? 0 : due;
+            if (puff)
+                haze.Add(new PuffBatch.Puff
+                {
+                    pos = new Vector3(at.x - way * Random.Range(0f, 1.6f), at.y + Random.Range(0.2f, 0.5f), at.z + Random.Range(-0.6f, 0.6f)),
+                    vel = new Vector3(way * 0.05f, 0.01f, 0), drag = 0.95f, rise = 0.012f, size = Random.Range(0.65f, 1.15f), grow = 1.2f,
+                    life = Random.Range(28f, 44f), erodeFrom = 0.1f, opacity = 0.3f,
+                    lit0 = LandDustLit, lit1 = LandDustLit, shade0 = LandDustShade, shade1 = LandDustShade, spin = Random.Range(-0.01f, 0.01f),
+                });
+            if (lowFx) return;
+            if (w.frame % 9 == 0) Droplets(at.x, at.y + 0.3f, DustShade, 1, new Vector2(-way, 0.9f), 0.5f, 0.45f, 0.42f, 26, 0.035f);
+            if (w.frame % 23 == 0) Droplets(at.x, at.y + 0.3f, Amber, 1, new Vector2(-way, 1.3f), 0.4f, 0.55f, 0.38f, 22, 0.035f);
+        }
+
+        void Scratch(Vector3 a, Vector3 b)
+        {
+            float bite = Random.Range(0.35f, 1f); // (it skips and digs in)
+            Spawn(PrimitiveType.Cube, DustLit, false, 48, (fx, t) =>
+            {
+                fx.go.transform.localPosition = (a + b) * 0.5f + new Vector3(0, 0.06f, 0);
+                fx.go.transform.localRotation = Quaternion.FromToRotation(Vector3.right, b - a);
+                fx.go.transform.localScale = new Vector3((b - a).magnitude + 0.05f, 0.09f * bite, 0.3f * (1 - 0.5f * t));
+                fx.mat.SetColor("_Color", new Color(DustLit.r, DustLit.g, DustLit.b, 0.32f * bite * (1 - t)));
+            });
+        }
+
+        // What goes on for a while: his anchor along the floor, ink dripping off whoever's in it.
         void ScourgeLoops(SimWorld w)
         {
+            foreach (var f in w.fighters) if (GameData.Character(f)?.anchor != null) AnchorScrape(w, f);
             foreach (var f in w.fighters)
                 if (f.inkSlow > 0 && f.IsActive && w.frame % 4 == 0)
                 {
@@ -305,6 +353,8 @@ namespace BrawlCircuit.View
         {
             kraken?.Destroy();
             kraken = null;
+            scratchFrom.Clear();
+            dustDue.Clear();
         }
     }
 }

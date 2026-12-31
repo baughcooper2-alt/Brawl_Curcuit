@@ -57,7 +57,7 @@ namespace BrawlCircuit.Sim
             if (id == "") id = Clean(st.ownLayout);
             if (id == "") return st;
             if (id == "flat") return st.WithoutPlatforms();
-            if (st.WalkOff || st.Closed || st.solids.Count != 1 || st.platforms.Count != 3) return st;
+            if (st.WalkOff || st.Closed || st.solids.FindAll(o => !o.stand).Count != 1 || st.platforms.Count != 3) return st;
 
             var s = st.ShallowCopy();
             var deck = st.solids[0];
@@ -96,8 +96,9 @@ namespace BrawlCircuit.Sim
                 case "lifts":
                     Put(0, -48, 14, wide);
                     Put(1, 48, 14, wide);
-                    lifts.Add(new LiftDef { platform = 0, dy = 44, period = 600 });
-                    lifts.Add(new LiftDef { platform = 1, dy = 44, period = 600, phase = 0.5 });
+                    // (both set off from halfway, level with each other and clear of everyone's heads: one up, the other down)
+                    lifts.Add(new LiftDef { platform = 0, dy = 44, period = 600, phase = 0.25 });
+                    lifts.Add(new LiftDef { platform = 1, dy = 44, period = 600, phase = 0.75 });
                     break;
                 case "stairs":
                     Put(0, -48, low - 3, wide);
@@ -113,6 +114,12 @@ namespace BrawlCircuit.Sim
             double grow = reach - half;
             s.solids = new List<Solid> { new Solid { x1 = mid - reach, x2 = mid + reach, y1 = deck.y1, y2 = deck.y2, ledges = deck.ledges } };
             s.surfaces = new List<Surface> { new Surface { x1 = mid - reach, x2 = mid + reach, y = deck.y2, solid = true, solidIndex = 0 } };
+            for (int i = 1; i < st.solids.Count; i++) // (what holds the deck up, stretched with it as its model is)
+            {
+                var o = st.solids[i];
+                s.solids.Add(new Solid { x1 = mid + (o.x1 - mid) * s.deckScale, x2 = mid + (o.x2 - mid) * s.deckScale, y1 = o.y1, y2 = o.y2, stand = true });
+                s.surfaces.Add(StageDef.TopOf(s.solids[i], i));
+            }
             s.ledges = new List<Ledge>();
             if (deck.ledges)
             {

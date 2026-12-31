@@ -1324,6 +1324,7 @@ namespace BrawlCircuit.Sim
             w.projectiles = projectiles.ConvertAll(p => p.Clone());
             w.blocks = blocks.ConvertAll(b => b.Clone());
             w.puddles = puddles.ConvertAll(p => p.Clone());
+            w.gas = gas.ConvertAll(g => g.Clone());
             w.ice = ice.ConvertAll(l => l.Clone());
             w.items = items.ConvertAll(i => i.Clone());
             w.newProjectiles = new List<Projectile>();
@@ -1409,6 +1410,9 @@ namespace BrawlCircuit.Sim
             f.ghostOn = f.ghostSwapped = false;
             f.ghostStay = 0;
             f.ghostMove = null;
+            f.fume = f.fumeImmune = f.gasIn = f.sunk = f.pinLeft = 0; // (Morana's gas, breathed out)
+            f.fumeBy = -1;
+            f.choking = false;
             f.element = 0; // the Card-Jitsu enchantment wears off with the stock
             f.belts = 0;   // ...and so do his belts and his ninja form
             f.ninjaTimer = 0;
@@ -1860,6 +1864,7 @@ namespace BrawlCircuit.Sim
             Actions.CutJump(f, def);
             Actions.RunStateMachine(this, f, def);
             def = GameData.Character(f);
+            if (Physics.SlideToLedge(this, f, def, stage)) return def;
             var res = Physics.Step(this, f, def, stage);
             if (res.ran)
             {
@@ -1885,6 +1890,7 @@ namespace BrawlCircuit.Sim
                     int li = Physics.FindGrabbableLedge(this, f, def, stage);
                     if (li >= 0) Actions.GrabLedge(this, f, def, li);
                 }
+                if (res.ceiling && Physics.StartLedgeSlide(this, f, def, stage)) return def;
                 if (def.climb != null) GrudgeMoved(f, def, stage, res);
                 if (def.kroakus != null) KroakusMoved(f, def, res);
                 if (def.briggs != null) BriggsMoved(f, def, res);
@@ -2059,6 +2065,7 @@ namespace BrawlCircuit.Sim
             Projectiles.Step(this, stage);
             devContacts?.Clear();
             Combat.Resolve(this);
+            if (live) TickGas(); // (Morana.cs; after the blows and blasts that clear it)
             if (live) { TickHazards(); TickStageItems(); TickTeam(); } // (after everyone's own hits: theirs come first)
             if (live) TickBosses();  // (what all of it did to a boss's health: Boss.cs)
 
@@ -2311,6 +2318,7 @@ namespace BrawlCircuit.Sim
         {
             projectiles.Clear();
             puddles.Clear();
+            gas.Clear();
             pendingPummels.Clear();
             pendingThrows.Clear();
             for (int i = 0; i < ledgeOwner.Length; i++) ledgeOwner[i] = -1;

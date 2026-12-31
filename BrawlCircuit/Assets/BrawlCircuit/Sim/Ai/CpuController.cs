@@ -153,7 +153,7 @@ namespace BrawlCircuit.Sim
         {
             if (!w.surge) return false;
             int bars = w.SurgeBars(me);
-            if (burstWanted && (me.state == FState.HITSTUN || me.state == FState.TUMBLE) && me.hitstun > 12 && bars >= (int)Mech.BURST_BARS) return true;
+            if (burstWanted && (me.state == FState.HITSTUN || me.state == FState.TUMBLE) && me.hitstun > 12 && bars >= System.Math.Min((int)Mech.BURST_BARS, w.BarsOf(me))) return true;
             return ampWanted && !w.SurgeReady(me) && me.state == FState.SPECIAL && me.stateFrame <= 6 && bars >= 1 && me.move != null
                    && Meter.AmpOf(GameData.Character(me), me.move) is string amp && GameData.Character(me).Move(amp) != null;
         }
@@ -481,7 +481,9 @@ namespace BrawlCircuit.Sim
                 case FState.GRAB_HOLD:
                     return ThrowOption(w, me);
                 case FState.THROW:
-                    return SimWorld.Carrying(me, def) ? CargoOption(w, me, def) : new F();
+                    return SimWorld.Carrying(me, def) ? CargoOption(w, me, def) : def.morana != null ? PinOption(w, me, def) : new F();
+                case FState.THROWN: // (on their back under Morana: pressing gets them out sooner)
+                    return w.fighters[Math.Max(0, me.grabPartner)].pinLeft > 0 && r.Chance(0.04 + lvl * 0.02) ? new F(0, 0, Btn.Jump) : new F();
                 case FState.CHUTE: case FState.BURIED:
                     return ChuteEscape(w, me);
             }

@@ -80,7 +80,7 @@ namespace BrawlCircuit.Tests
             {
                 var w = World("arena_v2", layout);
                 var f = w.fighters[0];
-                int surf = 1;
+                int surf = w.BaseStage.solids.Count; // (the first platform's: after the solids' own)
                 var s = w.Stage.surfaces[surf];
                 f.x = (s.x1 + s.x2) / 2 + 3; f.y = s.y; f.grounded = true; f.groundId = surf; f.vx = f.vy = 0;
                 w.fighters[1].x = 60;
@@ -106,10 +106,98 @@ namespace BrawlCircuit.Tests
             var f = w.fighters[0];
             w.fighters[1].x = 60;
             Run(w, 100);
-            var s = w.Stage.surfaces[1];
+            int surf = w.BaseStage.solids.Count;
+            var s = w.Stage.surfaces[surf];
             f.x = (s.x1 + s.x2) / 2; f.y = s.y + 0.4; f.vx = 0; f.vy = 0; f.grounded = false; f.groundId = -1; f.EnterState(FState.AIR);
             Run(w, 20);
-            return f.grounded && f.groundId == 1 ? null : "it went past him (" + f.state + ", y " + f.y + ", the lift " + w.Stage.surfaces[1].y + ")";
+            return f.grounded && f.groundId == surf ? null : "it went past him (" + f.state + ", y " + f.y + ", the lift " + w.Stage.surfaces[surf].y + ")";
+        }
+
+        // The lifts are level with each other as the match opens, over everyone's heads.
+        public static string LiftsStartLevel()
+        {
+            double tallest = 0;
+            foreach (var c in GameData.CharacterOrder) tallest = Math.Max(tallest, GameData.Character(c).ecbH);
+            foreach (var id in GameData.StageOrder)
+            {
+                var ps = World(id, "lifts").Stage.platforms;
+                if (Math.Abs(ps[0].y - ps[1].y) > 1e-9 || Math.Abs(ps[0].y - 36) > 1e-9) return id + ": they start at " + ps[0].y + " and " + ps[1].y;
+                if (ps[0].y < tallest + 5) return id + ": they start in someone's head";
+            }
+            return null;
+        }
+
+        // Flown at what holds the deck up, from either side and as fast as a launch, nobody gets into it or out the other side.
+        public static string NobodyPassesUnder()
+        {
+            foreach (var id in GameData.StageOrder)
+                foreach (var layout in new[] { "", "wide", "small" })
+                {
+                    if (!World(id, layout).Stage.solids.Exists(s => s.stand)) return id + ": nothing holds its deck up";
+                    foreach (var c in GameData.CharacterOrder)
+                        foreach (int side in new[] { -1, 1 })
+                            foreach (double speed in new[] { 1.0, 4.0, 9.0 })
+                            {
+                                var w = World(id, layout);
+                                var def = GameData.Character(c);
+                                var st = w.Stage;
+                                var stand = st.solids.Find(s => s.stand);
+                                var f = w.fighters[0];
+                                f.x = side * (stand.x2 + 30); f.y = stand.y2 - def.ecbH - 4; f.grounded = false; f.groundId = -1; f.EnterState(FState.AIR);
+                                for (int k = 0; k < 60; k++)
+                                {
+                                    f.vx = -side * speed; f.vy = 0;
+                                    Physics.MoveAndCollide(f, def, st);
+                                    double mid = f.y + def.ecbH / 2;
+                                    if (f.x * side <= 0) return id + " / " + layout + ": " + c + " went through at " + speed;
+                                    foreach (var s in st.solids) if (s.stand && mid > s.y1 && mid < s.y2 && f.x * side < s.x2 + def.ecbW - 1e-6) return id + " / " + layout + ": " + c + " is inside it at " + f.x;
+                                }
+                            }
+                }
+            return null;
+        }
+
+        // An up special that bumps the underside within the grace distance of a ledge slides round to it; one further in doesn't,
+        // nor does one with the stick held down. A hit on the way knocks them out of it.
+        public static string BumpedUpSpecialsReachTheLedge()
+        {
+            foreach (var id in GameData.StageOrder)
+                foreach (var c in GameData.CharacterOrder)
+                    foreach (int side in new[] { -1, 1 })
+                        foreach (var (off, how) in new[] { (-0.5, "in"), (0.5, "out"), (-0.5, "down"), (-0.5, "hit") })
+                        {
+                            var def = GameData.Character(c);
+                            if (def.kroakus != null) continue; // (his is a chain thrown at the ledge: it never rises into the deck)
+                            var cfg = new WorldConfig { stageId = id, seed = 5, stocks = 3, skipCountdown = true };
+                            cfg.players.Add(new PlayerConfig { charId = c }); cfg.players.Add(new PlayerConfig { charId = "echo" });
+                            var w = SimWorld.Create(cfg);
+                            var st = w.Stage;
+                            var deck = st.solids[0];
+                            double grace = GameData.Stage(id).slantedUnder ? 14 : 5, under = grace + off;
+                            double room = deck.x2 - st.solids[1].x2 - def.ecbW; // (what's solid under the deck may leave less than that)
+                            if (how == "out" && under >= room) continue;
+                            under = Math.Min(under, room - 0.1);
+                            if (under < 0) continue;
+                            var f = w.fighters[0];
+                            string at = id + ": " + c + " " + under.ToString("0.0") + " under the " + (side < 0 ? "left" : "right") + " edge (" + how + ") ";
+                            f.grounded = false; f.groundId = -1;
+                            f.EnterState(FState.SPECIAL, "uspecial", true);
+                            f.stateFrame = 28; // (its rise begun, nothing left in it that sets their speed)
+                            f.x = side * (deck.x2 - under); f.y = deck.y1 - def.ecbH - 1; f.vx = 0; f.vy = 3;
+                            bool slid = false, hung = false;
+                            for (int k = 0; k < 40 && !hung; k++)
+                            {
+                                if (how == "hit" && slid) f.EnterState(FState.HITSTUN);
+                                w.Step(new[] { InputFrame.Make(0, how == "down" ? -1 : 0, 0, 0, 0), InputFrame.Neutral });
+                                if (how == "hit" && slid) { if (f.slideLedge >= 0) return at + "slides on through a hit"; break; }
+                                slid |= f.slideLedge >= 0;
+                                hung = f.state == FState.LEDGE_CATCH || f.state == FState.LEDGE_HANG;
+                                if (slid && !hung && f.x * side < deck.x2 && f.y + def.ecbH > deck.y1 + 0.01) return at + "cuts through the deck";
+                            }
+                            if (how == "in" && (!slid || !hung || f.facing != -side)) return at + "doesn't reach the ledge (" + f.state + ")";
+                            if ((how == "out" || how == "down") && slid) return at + "is slid to it";
+                        }
+            return null;
         }
 
         // Two worlds fed the same, one of them rolled back and played again, end the same (online play).
@@ -191,6 +279,9 @@ namespace BrawlCircuit.Tests
             yield return ("Layouts: everyone can jump up", EveryoneReachesThem);
             yield return ("Layouts: a moving platform carries its riders", RidersAreCarried);
             yield return ("Layouts: a rising lift catches a faller", ALiftCatches);
+            yield return ("Layouts: the lifts start level", LiftsStartLevel);
+            yield return ("Layouts: what holds the deck up is solid", NobodyPassesUnder);
+            yield return ("Ledge: an up special that bumps the underside slides round to it", BumpedUpSpecialsReachTheLedge);
             yield return ("Layouts: the same after a rollback", RollsBackTheSame);
             yield return ("Hazards: announced, then one hit each", HazardsWarnThenHit);
             yield return ("Hazards: none with the rule off", HazardsStayOff);

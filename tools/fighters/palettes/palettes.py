@@ -115,6 +115,15 @@ FIGHTERS = {
             ('Flamingo',   '#ff7fb4', dict(feather=(340, .5, 1.0, .34), bill=(24, .35, .42), leather=(196, .85, 1.0), cloth=(262, .45, .80), bomb=(48, 1.0, 1.15))),
             ('Arctic',     '#8fd8f0', dict(feather=(200, .5, 1.0, .15), bill=(26, 1.0, 1.0), leather=(212, .40, 1.5), cloth=(204, .70, 1.15), bomb=(206, .95, 1.10))),
         ]),
+    # (the yellow of her tank stays: it's what her gas looks like)
+    'morana': dict(kit='morana', parts=dict(
+        shell=(41, 9, .55, 1, .35, 1), suit=(176, 24, .20, 1, .08, .95), ruff=(38, 14, .08, .42, .55, 1), leather=(26, 14, .20, .55, .08, .55)),
+        palettes=[
+            ('Hornet',       '#ff6a1c', dict(shell=(16, 1.05, 1.0), suit=(228, .30, .42), ruff=(20, 1.3, .80), leather=(14, 1.1, .8))),
+            ('Cuckoo Wasp',  '#22d0b8', dict(shell=(172, .95, .90), suit=(292, .80, .85), ruff=(300, .5, .95), leather=(262, .6, .9))),
+            ('Winter Queen', '#cfe6f6', dict(shell=(206, .28, 1.35), suit=(220, 1.05, .90), ruff=(210, .25, 1.05), leather=(214, .55, .95))),
+            ('Red Alert',    '#d8202c', dict(shell=(45, .95, 1.05), suit=(356, 1.25, .95), ruff=(30, .4, .62), leather=(220, .25, .55))),
+        ]),
     # His looks are painted, not only recoloured (../scourge/skins.py): these tables are for his pictures and whatever wears no paint of its own.
     'scourge': dict(kit='scourge', parts=dict(
         skin=(352, 15, .46, 1, .08, 1), cloth=(284, 46, .04, .50, .03, .62), gold=(33, 14, .44, 1, .30, 1), pale=(12, 20, .08, .42, .62, 1), eye=(53, 8, .55, 1, .60, 1)),

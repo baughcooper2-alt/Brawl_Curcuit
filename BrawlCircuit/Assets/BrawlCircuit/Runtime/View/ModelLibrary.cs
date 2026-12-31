@@ -72,6 +72,7 @@ namespace BrawlCircuit.View
         // when the model loads and carried by that bone alone, so it can't slide or tear (FighterView.Dome.cs)
         public DomeSpec dome;
         public bool speedTrail;     // a streak behind him whenever he's moving fast (XLR8: GameLoop -> EffectsView.SpeedTrail)
+        public List<string> seeThrough = new List<string>(); // parts that let what's behind them through, by their picture's alpha (Morana's wings, her lenses)
         public List<string> skinOnly = new List<string>(); // parts drawn only by a skin whose colours name them (Luxo's lampshade spots: Luxo Plant's)
         public string sprite;       // a 2D pixel-art fighter (Terraria Guy): his sprite folder under StreamingAssets/sprites (FighterView.Sprite.cs)
         public float spritePx;      // ...his body's height in pixels (his frames scaled so it's the character's height)
@@ -358,6 +359,7 @@ namespace BrawlCircuit.View
                     foreach (var e in sp) p.studioParts.Add((e.Key, e.Value as string ?? e.Key));
                 }
                 foreach (var s in Json.Arr(kv.Value, "skinOnly") ?? new List<object>()) p.skinOnly.Add((string)s);
+                foreach (var s in Json.Arr(kv.Value, "seeThrough") ?? new List<object>()) p.seeThrough.Add((string)s);
                 p.bulbBone = Json.Str(kv.Value, "bulbBone");
                 if (Json.Obj(kv.Value, "dome") is Dictionary<string, object> dm)
                 {

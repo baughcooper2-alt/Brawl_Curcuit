@@ -29,6 +29,7 @@ namespace BrawlCircuit.Sim
             TickMaverick(f, def);
             TickJackpot(f, def);
             TickKurenai(f, def);
+            TickMorana(f, def);
             if (def.eureka != null && f.eureka > 0 && (f.state == FState.ATTACK || f.state == FState.AIR_ATTACK) && f.eurekaInst != f.moveInstance)
             {
                 var m = Actions.MoveOf(f);

@@ -300,6 +300,7 @@ namespace BrawlCircuit.View
                 case "finn": main = Sea; light = SeaPale; deep = new Color(0.02f, 0.10f, 0.42f); return true;
                 case "kroakus": main = new Color(0.16f, 0.78f, 0.42f); light = JadePale; deep = new Color(0.02f, 0.2f, 0.12f); return true;
                 case "kurenai": main = KrRed; light = KrPale; deep = KrDeep; return true;
+                case "morana": main = MorGold; light = MorCore; deep = MorDeep; return true;
                 case "jackpot": main = JkGold; light = JkPale; deep = new Color(0.03f, 0.26f, 0.13f); return true;
                 case "cairn": main = CrnTeal; light = CrnPale; deep = new Color(0.02f, 0.16f, 0.34f); return true;
                 case "maverick": main = MavWind; light = Color.white; deep = new Color(0.30f, 0.34f, 0.44f); return true;

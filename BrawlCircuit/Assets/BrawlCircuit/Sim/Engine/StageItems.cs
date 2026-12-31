@@ -206,7 +206,7 @@ namespace BrawlCircuit.Sim
                     var o = SurgeOwner(f);
                     if (o.surge >= 100 - 1e-6) return; // (full: left for someone who can use it)
                     int before = SurgeBars(f);
-                    o.surge = def.id == "bolt" ? 100 : Math.Min(100, o.surge + SurgeBar);
+                    o.surge = def.id == "bolt" ? 100 : Math.Min(100, o.surge + BarOf(o));
                     double y = f.y + GameData.Character(f).height * 0.5;
                     if (o.surge >= 100 - 1e-6)
                     {

@@ -46,7 +46,7 @@ namespace BrawlCircuit.Sim
         public static string RivalOf(string id) => id switch
         {
             "darwin" => "duddud", "duddud" => "darwin", "echo" => "kroakus", "kroakus" => "echo",
-            "grudge" => "briggs", "briggs" => "darwin", "finn" => "kroakus", "scourge" => "finn", "cairn" => "darwin", "maverick" => "echo", "kurenai" => "grudge", "jackpot" => "kaiser", _ => "briggs",
+            "grudge" => "briggs", "briggs" => "darwin", "finn" => "kroakus", "scourge" => "finn", "cairn" => "darwin", "maverick" => "echo", "kurenai" => "grudge", "morana" => "kurenai", "jackpot" => "kaiser", _ => "briggs",
         };
 
         public ArcadeRun(string you, int skin, int difficulty, uint seed, IList<string> roster, IList<string> stages)

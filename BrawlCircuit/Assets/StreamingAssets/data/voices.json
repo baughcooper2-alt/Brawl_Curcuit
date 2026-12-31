@@ -15,7 +15,8 @@
     "cairn": "cairn_spawn",
     "maverick": "maverick_spawn",
     "jackpot": "jackpot_spawn",
-    "kurenai": "kurenai_spawn"
+    "kurenai": "kurenai_spawn",
+    "morana": "morana_spawn"
   },
   "victory": {
     "darwin": "darwin_victory",
@@ -30,7 +31,8 @@
     "cairn": "cairn_victory",
     "maverick": "maverick_victory",
     "jackpot": "jackpot_victory",
-    "kurenai": "kurenai_victory"
+    "kurenai": "kurenai_victory",
+    "morana": "morana_victory"
   },
   "counter": {
     "darwin": [

@@ -122,7 +122,8 @@
       "flood": "#FFE3DE",
       "rim": "#FF3B4C",
       "room": "kurenai"
-    }
+    },
+    "morana_cordon": {"name": "Morana's Cordon", "cyan": "#F5E11A", "gold": "#FFA61E", "flood": "#FFF6C8", "rim": "#FFE23A"}
   },
   "fighters": {
     "darwin": {
@@ -203,6 +204,7 @@
       "emote": "tauntDown"
     },
     "jackpot": {"environment": "jackpot_casino", "entrance": "tauntUp", "fidget": "tauntSide", "ready": "tauntLeft", "emote": "tauntDown"},
-    "kurenai": {"environment": "kurenai_dojo", "entrance": "tauntUp", "fidget": "tauntLeft", "ready": "tauntSide", "emote": "tauntDown"}
+    "kurenai": {"environment": "kurenai_dojo", "entrance": "tauntUp", "fidget": "tauntLeft", "ready": "tauntSide", "emote": "tauntDown"},
+    "morana": {"environment": "morana_cordon", "entrance": "tauntUp", "fidget": "tauntDown", "ready": "tauntSide", "emote": "tauntLeft"}
   }
 }

@@ -380,7 +380,7 @@ namespace BrawlCircuit.Tests
             if (!string.IsNullOrEmpty(c.supers?.super1)) return "he has a first super";
             foreach (int facing in new[] { 1, -1 })
             {
-                var w = World(80);
+                var w = World(80, "duddud"); // (somebody low: a bomb goes off early on anyone tall enough to be in its way)
                 var a = w.fighters[0];
                 a.x = a.prevX = 20; a.facing = facing;
                 a.EnterState(FState.SPECIAL, "super2");
@@ -484,13 +484,13 @@ namespace BrawlCircuit.Tests
         {
             var used = new HashSet<string>();
             int air = 0, glided = 0;
-            foreach (var (foe, seed) in new[] { ("darwin", 3u), ("echo", 4u) })
+            foreach (var (foe, seed) in new[] { ("darwin", 3u), ("echo", 4u), ("darwin", 5u) })
             {
                 var cfg = new WorldConfig { stageId = "circuit", seed = seed, stocks = 3, skipCountdown = true, surge = true, supers = true };
                 cfg.players.Add(new PlayerConfig { charId = "maverick" });
                 cfg.players.Add(new PlayerConfig { charId = foe });
                 var w = SimWorld.Create(cfg);
-                var cpus = new[] { new CpuController(0, 9, 11), new CpuController(1, 9, 12) };
+                var cpus = new[] { new CpuController(0, 9, seed + 8), new CpuController(1, 9, seed + 9) };
                 var inp = new InputFrame[2];
                 for (int t = 0; t < 5400 && w.phase == "playing"; t++)
                 {

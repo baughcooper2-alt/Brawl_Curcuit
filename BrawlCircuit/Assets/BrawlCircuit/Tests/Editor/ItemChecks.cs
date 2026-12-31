@@ -69,11 +69,11 @@ namespace BrawlCircuit.Tests
 
         static string Played()
         {
-            (uint, int, int, int, int) Once()
+            (uint, int, int, int, int) Once(int match)
             {
                 var w = World(2, 4, "canopy");
                 var cpus = new List<CpuController>();
-                for (int i = 0; i < 4; i++) cpus.Add(new CpuController(i, 7, 5u + (uint)i));
+                for (int i = 0; i < 4; i++) cpus.Add(new CpuController(i, 7, 5u + (uint)(i + 4 * match)));
                 int fall = 0, got = 0, thrown = 0, hit = 0;
                 for (int t = 0; t < 60 * 70 && w.phase != "gameover"; t++)
                 {
@@ -85,10 +85,16 @@ namespace BrawlCircuit.Tests
                 }
                 return ((uint)WorldHash.Of(w), fall, got, thrown, hit);
             }
-            var a = Once();
-            if (Once() != a) return "it ended differently the second time";
-            if (a.Item2 < 4 || a.Item3 < 1 || a.Item4 < 1 || a.Item5 < 1) return $"dropped {a.Item2}, used {a.Item3}, thrown {a.Item4}, hits {a.Item5}";
-            Console.WriteLine($"  (items in a match: dropped {a.Item2}, used {a.Item3}, thrown {a.Item4}, hits {a.Item5})");
+            var a = Once(0);
+            if (Once(0) != a) return "it ended differently the second time";
+            // over three matches (any one of them can go by without, say, an item eaten)
+            for (int m = 1; m < 3; m++)
+            {
+                var b = Once(m);
+                a = (a.Item1, a.Item2 + b.Item2, a.Item3 + b.Item3, a.Item4 + b.Item4, a.Item5 + b.Item5);
+            }
+            if (a.Item2 < 12 || a.Item3 < 3 || a.Item4 < 3 || a.Item5 < 3) return $"dropped {a.Item2}, used {a.Item3}, thrown {a.Item4}, hits {a.Item5}";
+            Console.WriteLine($"  (items in three matches: dropped {a.Item2}, used {a.Item3}, thrown {a.Item4}, hits {a.Item5})");
             return null;
         }
 

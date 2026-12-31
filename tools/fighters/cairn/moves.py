@@ -4,9 +4,14 @@ What each move is: docs/cairn-moveset.md. The rules of his own (the crystal bar,
 python3 moves.py writes the file and prints the table."""
 import json
 import os
+import sys
+
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../anim'))
+from scale_fighter import grow
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../BrawlCircuit/Assets/StreamingAssets/data/characters/cairn.json')
 H, UNIT = 22.0, 20.2
+SIZE = 1.2  # how much bigger than that he stands in the game: every length below is grown by it as the file is written (tools/anim/scale_fighter.py)
 BAR = dict(full=100, start=50, perSecond=6, geode=3.0, pause=180, perDamage=1.0, least=4, most=20)          # the crystal bar (start: what a new stock has)
 
 
@@ -55,12 +60,12 @@ M['jab5'] = mv('ground', 48, [hb(0, 12, 14, 14.0, 11.4, 5.0, 7, 42, 54, 82, hitl
 # --- dash attack and tilts ------------------------------------------------------------------------------------------------------------------
 M['dashAttack'] = mv('ground', 64, [hb(0, 14, 18, 7.6, 11.4, 7.6, 14, 46, 62, 78, hitlag=1.5), hb(1, 19, 26, 6.6, 9.0, 6.6, 9, 60, 52, 60)], [sfx(6, 'grunt'), sfx(13, 'shellBash'), sfx(30, 'roll'), sfx(54, 'step')], slide=True, traction=0.13)
 M['ftilt'] = mv('ground', 46, [hb(0, 13, 15, 16.0, 12.0, 4.8, 13, 361, 36, 92, hitlag=1.4), hb(1, 13, 15, 8.0, 12.0, 4.6, 12, 361, 34, 88, hitlag=1.3)], [sfx(10, 'swing')])
-M['utilt'] = mv('ground', 42, [hb(0, 11, 14, 5.4, 24.6, 5.2, 11, 88, 44, 84), hb(1, 11, 13, 5.4, 16.0, 5.0, 10, 88, 44, 80)], [sfx(8, 'swing')])
+M['utilt'] = mv('ground', 42, [hb(0, 11, 14, 5.4, 24.6, 5.2, 11, 88, 44, 84), hb(1, 11, 13, 5.4, 14.2, 5.0, 10, 88, 44, 80)], [sfx(8, 'swing')])
 M['dtilt'] = mv('ground', 40, [hb(0, 11, 14, 14.4, 2.8, 4.6, 9, 78, 40, 34, trip=True), hb(1, 11, 14, 7.6, 2.8, 4.6, 9, 78, 40, 34, trip=True)], [sfx(8, 'sweep')], crouch=True)
 
 # --- smashes --------------------------------------------------------------------------------------------------------------------------------
 M['fsmash'] = mv('ground', 74, [hb(0, 26, 28, 18.6, 11.0, 5.8, 17, 361, 32, 100, hitlag=1.9), hb(1, 26, 28, 10.4, 11.0, 5.4, 16, 361, 32, 98, hitlag=1.7)], [sfx(3, 'pick'), sfx(22, 'heavy')], charge={'frame': 16, 'max': 60}, crystal=dict(cost=25, add=10, charge=True))
-M['usmash'] = mv('ground', 68, [hb(0, 22, 25, 0.0, 26.4, 7.4, 18, 90, 34, 96, hitlag=1.7), hb(1, 22, 24, 0.0, 17.0, 6.8, 16, 90, 34, 90, hitlag=1.5)], [sfx(3, 'grunt'), sfx(19, 'heavy')], charge={'frame': 13, 'max': 60})
+M['usmash'] = mv('ground', 68, [hb(0, 22, 25, 0.0, 26.4, 7.4, 18, 90, 34, 96, hitlag=1.7), hb(1, 22, 24, 0.0, 15.4, 6.8, 16, 90, 34, 90, hitlag=1.5)], [sfx(3, 'grunt'), sfx(19, 'heavy')], charge={'frame': 13, 'max': 60})
 M['dsmash'] = mv('ground', 84, [hb(0, 30, 33, 0.0, 5.0, 11.0, 18, 52, 40, 94, hitlag=1.9), hb(1, 30, 33, 0.0, 5.0, 14.0, 18, 52, 40, 94, hitlag=1.9, crystal=0.5), hb(2, 30, 33, 0.0, 5.0, 17.0, 18, 52, 40, 94, hitlag=1.9, crystal=1.0)], [sfx(3, 'grunt'), ev(13, 'fx', id='crnDust', x=0, y=0.4, v=0.7), ev(30, 'crystal'), ev(30, 'fx', id='crnSlam', x=0, y=0.4, v=1.0), sfx(30, 'slam')], charge={'frame': 11, 'max': 60}, crystal=dict(cost=15, add=7))
 
 # --- in the air -----------------------------------------------------------------------------------------------------------------------------
@@ -100,7 +105,7 @@ M['geode'] = mv('special', 120, [], [ev(1, 'fallCap', v=1.2)], airDrift=0.2, lan
 M['geodeOut'] = mv('special', 22, [], [ev(8, 'fx', id='crnChips', x=-2, y=13, v=0.6), sfx(7, 'shellOut')], airDrift=0.3, landingLag=10, animAt=8, landKeep=True)
 
 # --- side special, Shard Shot: rips it off his back; held, a bigger one comes away -------------------------------------------------------------
-M['sspecial'] = mv('special', 56, [], [ev(1, 'fallCap', v=0.9), sfx(4, 'grunt'), ev(18, 'fx', id='crnChips', x=-3, y=16, v=0.7), sfx(18, 'snap'), sfx(22, 'heavy'), ev(24, 'crystal'), ev(24, 'proj', id='shard', x=11.0, y=17.0)], charge={'frame': 14, 'max': 40}, airDrift=0.2, landingLag=12, animAt=24, landKeep=True, 
+M['sspecial'] = mv('special', 56, [], [ev(1, 'fallCap', v=0.9), sfx(4, 'grunt'), ev(18, 'fx', id='crnChips', x=-3, y=16, v=0.7), sfx(18, 'snap'), sfx(22, 'heavy'), ev(24, 'crystal'), ev(24, 'proj', id='shard', x=11.0, y=15.0)], charge={'frame': 14, 'max': 40}, airDrift=0.2, landingLag=12, animAt=24, landKeep=True, 
                    crystal=dict(cost=8, most=33))
 
 # --- up special, Booster: his back turned to the floor, and the crystals go off under him -----------------------------------------------------
@@ -183,7 +188,7 @@ def impact(m):
 
 
 if __name__ == '__main__':
-    json.dump(CAIRN, open(OUT, 'w'), indent=2)
+    json.dump(grow(CAIRN, SIZE), open(OUT, 'w'), indent=2)
     for n, m in M.items():
         d = m.get('throw', {}).get('dmg') or m.get('pummel', {}).get('dmg') or max([h['dmg'] for h in m['hitboxes']], default=0)
         print(f"{n:16s} {m['total']:4d} frames  lands on {impact(m):3d}  {d or '':>4}  {m.get('crystal', '')}")

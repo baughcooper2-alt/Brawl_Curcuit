@@ -1,8 +1,8 @@
 // =============================================================================
 // Surge.cs - the Surge Meter and the Circuit Breaker (the GAME RULES' SURGE METER: WorldConfig.surge).
 //
-//   * The meter (Fighter.surge, 0-100) fills by landing hits (Mech.SURGE_PER_HIT for every percent dealt, none for
-//     SURGE_SPENT_HOLD frames after spending bars), a little by being hit (SURGE_PER_DAMAGE) and slowly by itself (SURGE_FILL_SECONDS), x the rules' surgeRate. An M&M's pair share their
+//   * The meter (Fighter.surge, 0-100) fills mostly by being hit (Mech.SURGE_PER_DAMAGE for every percent taken), a little by landing hits (SURGE_PER_HIT, none for
+//     SURGE_SPENT_HOLD frames after spending bars) and slowly by itself (SURGE_FILL_SECONDS), x the rules' surgeRate. An M&M's pair share their
 //     leader's.
 //   * It fills in Mech.SURGE_BARS bars ("surgeBar" as each fills, "surgeReady" when they all have: the fighter glows,
 //     FighterView.Surge.cs) that stay until they're spent: both bumpers spend them (Meter.cs) on an amplified special
@@ -24,13 +24,16 @@ namespace BrawlCircuit.Sim
 
         // One bar's worth of the meter, and how many whole bars a fighter has to spend.
         public static double SurgeBar => 100 / Mech.SURGE_BARS;
-        public int SurgeBars(Fighter f) => surge ? (int)System.Math.Floor((SurgeOwner(f).surge + 1e-6) / SurgeBar) : 0;
+        public int SurgeBars(Fighter f) => surge ? (int)System.Math.Floor((SurgeOwner(f).surge + 1e-6) / BarOf(f)) : 0;
+        // How many bars a fighter's own meter is in (SupersSpec.bars: Morana's is in two halves), and one of them.
+        public int BarsOf(Fighter f) => GameData.Character(SurgeOwner(f)).supers is SupersSpec s && s.bars > 0 ? s.bars : (int)Mech.SURGE_BARS;
+        public double BarOf(Fighter f) => 100.0 / BarsOf(f);
 
         // Spends n bars of f's meter (their owner's).
         public void SpendBars(Fighter f, int n)
         {
             var o = SurgeOwner(f);
-            o.surge = System.Math.Max(0, o.surge - n * SurgeBar);
+            o.surge = System.Math.Max(0, o.surge - n * BarOf(f));
             if (o.surge < 1e-6) o.surge = 0;
             o.surgeFull = 0;
             o.surgeHold = (int)Mech.SURGE_SPENT_HOLD;
@@ -81,7 +84,7 @@ namespace BrawlCircuit.Sim
         public void DevFillSurge()
         {
             if (!surge) return;
-            foreach (var f in fighters) if (!f.duoSecond && f.IsActive) DevSetBars(f, (int)Mech.SURGE_BARS);
+            foreach (var f in fighters) if (!f.duoSecond && f.IsActive) DevSetBars(f, BarsOf(f));
         }
 
         // Training and dev mode: f's meter at exactly this many bars (0: empty, all of them: full), between ticks. It fills on
@@ -90,9 +93,9 @@ namespace BrawlCircuit.Sim
         {
             if (!surge) return;
             var o = SurgeOwner(f);
-            int before = SurgeBars(o), all = (int)Mech.SURGE_BARS;
+            int before = SurgeBars(o), all = BarsOf(o);
             bars = System.Math.Max(0, System.Math.Min(all, bars));
-            o.surge = bars == all ? 100 : bars * SurgeBar;
+            o.surge = bars == all ? 100 : bars * BarOf(o);
             o.surgeFull = 0;
             o.surgeHold = 0;
             if (!o.IsActive || bars < all && bars <= before) return;

@@ -5,6 +5,7 @@ import os
 from acts import CLIP_OF, STATES
 from away import JOG_AWAY, RUN_AWAY, WALK_AWAY
 from clips import CLIPS
+from moves import SIZE
 
 P = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../BrawlCircuit/Assets/StreamingAssets/data/models.json')
 raw = open(P, encoding='utf-8').read()
@@ -14,7 +15,7 @@ PACE = {k: CLIPS['Scourge_' + STATES[k]][1] for k in ('walkSlow', 'walk', 'run',
 prof = d['profiles'].setdefault('scourge', dict(file='assets/models/scourge.glb', rig='scourge', fit=1, look='painted', tintAmt=0, rimAmt=0.8, credit="Original Brawl Circuit fighter (built from the owner's key art by tools/fighters/scourge)"))
 prof['strides'] = {k: round(v / TALL, 3) for k, v in PACE.items()}
 prof['keepLunge'] = sorted(m for m in CLIP_OF if ':' not in m and not m.startswith(('getup', 'taunt', 'ledge')))
-prof['ledgeShift'] = [1.0, 0.0]
+prof['ledgeShift'] = [SIZE, 0.0]
 prof['goodSide'] = 1                                                # (menus show the art's side of him)
 prof['attach'] = [dict(file='assets/models/props/scourge_anchor.glb', bone='handslot.r')]     # (props.py)
 prof['fullLanding'] = True                                          # (his landing plays out at its own pace)

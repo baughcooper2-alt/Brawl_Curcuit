@@ -136,6 +136,7 @@ namespace BrawlCircuit.View
                 var vel = new Vector2((float)p.vx, (float)p.vy);
                 if (UpdateKurenai(e, p, pd, x, y, vel, alpha)) continue; // crescents, copies of herself (ProjectilesView.Kurenai.cs)
                 if (UpdateJackpot(e, p, pd, x, y, vel, alpha)) continue; // cards, dice, bin lid (ProjectilesView.Jackpot.cs)
+                if (UpdateMorana(e, p, pd, x, y, vel, alpha)) continue; // resin, glass (ProjectilesView.Morana.cs)
                 if (UpdatePixel(e, p, pd, x, y, vel)) continue; // Terraria Guy's pixel-art things (ProjectilesView.Pixel.cs)
                 if (UpdateElemental(e, p, x, y, vel, time, dtFrames)) continue; // fire, acid, ice, energy, bolts (ProjectilesView.Elements.cs)
                 switch (e.visual)
@@ -562,6 +563,7 @@ namespace BrawlCircuit.View
                 else if (e.visual.StartsWith("finn_")) effects.SeaPop(pos.x, pos.y, e.r);
                 else if (KurenaiShot(e.visual)) effects.KrSpent(pos.x, pos.y, e.r, e.visual);
                 else if (JackpotShot(e.visual)) effects.JkSpent(pos.x, pos.y, e.r, e.visual);
+                else if (MoranaShot(e.visual)) { } // (stuck, or up: its own event)
                 else if (e.visual.StartsWith("cairn_")) effects.CrystalBreak(pos.x, pos.y, e.r);
                 else if (e.visual == "briggs_cart") effects.Wreck(pos.x, pos.y + 5, 1);
                 else if (e.visual == "briggs_tnt" || e.visual == "briggs_bigcart") { } // (up they go: the blast is its own)
@@ -712,6 +714,7 @@ namespace BrawlCircuit.View
             if (e.visual == "none" || e.visual == "wrgeyser" || e.visual == AnchorVisual) return e; // (the anchor: UpdateAnchors)
             if (KurenaiShot(e.visual)) { CreateKurenai(e); return e; } // (ProjectilesView.Kurenai.cs)
             if (JackpotShot(e.visual)) { CreateJackpot(e, p, pd); return e; } // (ProjectilesView.Jackpot.cs)
+            if (MoranaShot(e.visual)) { CreateMorana(e, p); return e; } // (ProjectilesView.Morana.cs)
             if (e.visual.StartsWith("finn_")) // Finn's water and bubbles
             {
                 bool wave = e.visual == "finn_wave", bubble = e.visual == "finn_bubble";

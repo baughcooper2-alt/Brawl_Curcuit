@@ -331,6 +331,15 @@ namespace BrawlCircuit.Sim
         public double dropFrom;          // the highest he's been on this fall
         public bool gliding;             // wings spread this frame (set again each tick; hoverUsed: how much of it he's used)
         public double carpetX;           // Carpet Rollout: where he comes down again
+        // Morana (Engine/Morana.cs)
+        public int gas, resin;           // what's left in her tank (frames of spraying) and of her globs, this life
+        public bool unmasked;            // her mask is gone for the rest of it
+        public int arm;                  // whose turn it is among her arms (pummels, claws)
+        public int pinLeft;              // frames she still has them on their back
+        public double fume;              // on a rival: how much of her gas they've breathed (0-100)...
+        public int fumeBy = -1, fumeImmune, gasIn; // ...whose, frames they can't be exposed again, frames in it since it last hurt
+        public bool choking;             // coughing it up (DIZZY)
+        public int sunk;                 // going to their knees for this many frames of DIZZY, then flat (her super)
         public int barShot, barLeft;     // Dash Barrage: which lunge, frames left to aim it...
         public double barAngle, barX, barY, barLen; // ...where the bar points, where the leap or the lunge began, how far this lunge goes
         public double overshield;        // Master Chief: his shield gauge (CharacterDef.overshield; empty while his Overshield is up)
@@ -369,6 +378,7 @@ namespace BrawlCircuit.Sim
         public int assisting = -1;       // ...the leader's move instance its current move is helping with
         // Ledge
         public int ledgeId = -1, ledgeRegrabLock;
+        public int slideLedge = -1;      // the ledge an up special that bumped the deck's underside is being slid round to (Physics.StartLedgeSlide)
         public int portalLock;   // ticks before a door / vent (stage portals) can take them again
         public int glassLock;    // ticks before another slam into breakable glass counts (one slam, one hit)
         public bool ledgeFresh = true;
@@ -454,6 +464,9 @@ namespace BrawlCircuit.Sim
             crystalWait = plating = 0;
             bombs = def.maverick?.bombs ?? 0;
             bombWait = def.maverick?.reload ?? 0;
+            gas = def.morana?.tank ?? 0;
+            resin = def.morana?.resin ?? 0;
+            unmasked = false;
             crystalInst = -1;
             junk = junkHits = junkNext = reels = floatUsed = 0;
             junkInst = -1;

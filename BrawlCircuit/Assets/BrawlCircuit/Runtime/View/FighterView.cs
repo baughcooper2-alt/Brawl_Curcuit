@@ -744,6 +744,7 @@ namespace BrawlCircuit.View
                     // no ink outline around cut-out decals (it would trace the whole card)
                     m.SetFloat("_Outline", m.HasProperty("_Cutoff") && m.GetFloat("_Cutoff") > 0 ? 0 : 0.0035f);
                     BrawlCircuit.Render.Looks.Apply(m, profile?.look ?? "cartoon"); // how the light sits on it (Runtime/Render/Looks.cs)
+                    if (profile != null && profile.seeThrough.Exists(r.name.StartsWith)) Mats.SeeThrough(m);
                     if (profile?.look == "painted") { m.SetFloat("_KeepColour", 1); m.SetFloat("_Sat", 1.14f); } // the lights keep its paint's colours (Toon.shader), a little richer
                     if (painted && skin.flow != null) FlowOn(m, skin, sig);
                     else if (table != null && !painted && m.HasProperty("_SkinOn"))
@@ -2352,6 +2353,7 @@ namespace BrawlCircuit.View
             }
             if (f.state != FState.GRAB_RELEASE) wasHeld = f.state == FState.GRABBED || f.state == FState.THROWN;
             if (JackpotSel(f, time, out var gambler)) return gambler; // (standing with it, floating under it: FighterView.Jackpot.cs)
+            if (MoranaSel(f, time, fr, out var wasp)) return wasp; // (spraying, on top of them, flying, her tank filling: FighterView.Morana.cs)
             switch (f.state)
             {
                 // stopped out of a dash or run but still sliding: braked into the skid until they've slowed (cosmetic)
@@ -2492,6 +2494,7 @@ namespace BrawlCircuit.View
                 case FState.SHIELD_BREAK when rig.states.ContainsKey("dizzy"): return State("dizzy", false, Mathf.Min(0.45f, fr / 50f));
                 case FState.GRAB_RELEASE: case FState.SHIELD_BREAK: return State("hitHeavy", false, 0.3f);
                 case FState.DIZZY when f.passedOut && rig.states.ContainsKey("lie"): return State("lie", true, time); // Po asleep
+                case FState.DIZZY when f.sunk > 0: return SunkSel(f, time, fr); // (Morana's needle: FighterView.Morana.cs)
                 // Grudge's side special: slowly down onto their knees, held there, up at the end
                 case FState.DIZZY when f.kneel && rig.states.ContainsKey("crouch"):
                     return fr < 16 ? State("hitHeavy", false, 0.2f + 0.01f * fr) : fr > f.subState - 10 ? State("hit", false, 0.7f) : State("crouch", false, Mathf.Min(1, (fr - 16) / 26f));
@@ -2821,6 +2824,7 @@ namespace BrawlCircuit.View
             if (isModel) UpdateNeck(f);
             if (isModel) UpdateLook(f, dtFrames);  // the head toward the nearest rival (FighterView.Layers.cs)
             if (isModel) UpdatePlant(f, dtFrames); // feet that are down stay put
+            if (AnchorDrag(f).HasValue) Feel.CombatFeel.Instance?.combatAudio?.Drag(def.id); // (FighterView.Scourge.cs)
             if (isModel) UpdateOffFloor(f); // ...and no hand or foot goes through the floor
             if (isModel) UpdateAirLegs(f, dtFrames); // knees up in the air (FighterView.Layers.cs)
             if (isModel) UpdateHoldBreath(f, time, dtFrames); // breathing while holding a grab
@@ -3315,6 +3319,7 @@ namespace BrawlCircuit.View
             MaverickLook(f, dtFrames); // (the bombs left on his crate, his map: FighterView.Maverick.cs)
             KurenaiLook(f, dtFrames); // (her copies, the trail of her fire: FighterView.Kurenai.cs)
             JackpotLook(f, sel.clip, dtFrames); // (what the slot machine paid, in his hand: FighterView.Jackpot.cs)
+            MoranaLook(f, dtFrames); // (her mask, on or off: FighterView.Morana.cs)
 
             if (limbs.Count > 0 && (curClip == null || sel.key.StartsWith("move")))
             {
@@ -3678,7 +3683,8 @@ namespace BrawlCircuit.View
         static readonly string[,] RigBones = { { "muzzle.l", "ServoWrist.L" }, { "muzzle.r", "ServoWrist.R" } }, TailBones = { { "tail.11", "tail.08" } },
             FoxTails = { { "tail.05", "tail.02" }, { "cloth_tail_mid_l.05", "cloth_tail_mid_l.02" }, { "cloth_tail_mid_r.05", "cloth_tail_mid_r.02" }, { "cloth_tail_up_l.05", "cloth_tail_up_l.02" }, { "cloth_tail_up_r.05", "cloth_tail_up_r.02" } }, // (Kurenai's)
             WingBones = { { "one3.l", "hand.l" }, { "one3.r", "hand.r" } }, BillBones = { { "pouch_tip", "head" } }; // (Maverick's: the feather that leads, the end of his beak)
-        static string[,] StrikeBones(string part) => part == "rig" ? RigBones : part == "tail" ? TailBones : part == "foxtails" ? FoxTails : part == "wing" ? WingBones : part == "bill" ? BillBones : LimbBones;
+        static string[,] StrikeBones(string part) => part == "rig" ? RigBones : part == "tail" ? TailBones : part == "foxtails" ? FoxTails : part == "wing" ? WingBones : part == "bill" ? BillBones
+            : part == "needle" ? NeedleBones : part == "muzzle" ? MuzzleBones : part == "hose" ? HoseBones : LimbBones; // (the last three Morana's)
 
         // The bottom middle of the prop the current move shows (shown and drawn: a jetpack's nozzles), world space; null if none.
         public Vector3? MovePropBottom(Fighter f)
@@ -3761,7 +3767,7 @@ namespace BrawlCircuit.View
                 if (!bones.TryGetValue(Clean(limbs[i, 0]), out var end) || !bones.TryGetValue(Clean(limbs[i, 1]), out var from)) continue;
                 bool kick = i == 2 || i == 3;
                 if (kick && armsOnly) continue;
-                float reach = hgt * (kick ? 0.02f : 0.045f);
+                float reach = hgt * (kick ? 0.02f : look?.trailPart == "needle" ? 0.1f : 0.045f);
                 var dir = (end.position - from.position).normalized;
                 float dist = (Local(end.position + dir * reach) - at).magnitude;
                 if (dist >= best) continue;
@@ -4015,6 +4021,7 @@ namespace BrawlCircuit.View
                 }
                 // the accents: thin streaks following the fist / foot, each a little off its middle
                 var side = new Vector3(-dir.y, dir.x, 0);
+                if (!ClawTrails(st, hgt * 0.05f, dtFrames)) // (Morana's: one for each claw)
                 for (int i = 0; i < accents.Length; i++)
                 {
                     if (!accented) { accents[i].Step(false, Vector3.zero, Vector3.zero, dtFrames); continue; }
@@ -4450,6 +4457,7 @@ namespace BrawlCircuit.View
             DestroyKroGear();
             DestroyGhosts(); // (FighterView.FrameLab.cs)
             DestroyFoxes(); // (FighterView.Kurenai.cs)
+            DropMask(); // (FighterView.Morana.cs)
             Object.Destroy(root);
             if (psyHolder != null) { Object.Destroy(psyHolder.gameObject); PsyFeet.Remove(port); } // Darwin's motes (FighterView.Psychic.cs)
             ForgetHead();

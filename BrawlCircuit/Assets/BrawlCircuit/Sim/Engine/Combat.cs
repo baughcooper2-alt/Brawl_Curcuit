@@ -443,6 +443,7 @@ namespace BrawlCircuit.Sim
             if (MoveCharges(a) && !src.projectile) dmg *= ChargeMult(a);
             if (!src.projectile && !src.throwing && a.port != v.port) dmg += w.CrystalBlow(a, adef, src.staleKey, src.hx, src.hy); // Cairn's crystals breaking on them
             if (!src.projectile && a.port != v.port) dmg += SimWorld.DropBonus(a, adef, hb); // Maverick, from high up
+            double gasKb = w.GasBlow(a, adef, v, hb, ref dmg); // Morana, on someone full of her gas
             if (src.aerial && a.shortHopAerial) dmg *= Mech.SHORT_HOP_AERIAL_DAMAGE;
             if (w.PlayerCount == 2) dmg *= Mech.ONE_V_ONE_DAMAGE_MULT;
             if (a.teamBoost > 0) dmg *= SimWorld.TeamPower;
@@ -712,6 +713,7 @@ namespace BrawlCircuit.Sim
 
             double kb = ComputeKnockback(hb.fkb, hb.bkb, hb.kbg, v.percent, dmg, SimWorld.Weight(v, vdef)) * RageMult(a.percent) * w.launchRate; // (the rules' LAUNCH RATE)
             if (mark != null) kb *= mark.markKb;
+            kb *= gasKb;
             if (ench == "water") kb *= adef.enchant.waterKb; // water: sent further...
             if (vdef.weights != null && v.weightsOff > 0) kb *= vdef.weights.kbMult; // Rock Lee without his weights flies further
             if (hb.sneaker && adef.sneakers != null && a.sneakers > 0) kb *= adef.sneakers.kbMult; // a kick in Jake's Super Sneakers
@@ -868,6 +870,24 @@ namespace BrawlCircuit.Sim
             {
                 type = "hit", port = v.port, attacker = a.port, x = v.x, y = v.y + vdef.height * 0.5, dmg = dmg, kb = kb, angle = ang, hitlag = hl,
                 move = "breaker", moveChar = a.charId, grounded = wasGrounded, full = true, dir = dir,
+            });
+        }
+
+        // Morana's tank going up (Morana.cs Overpressure): like a Circuit Breaker's blast, nothing stops it, out from the middle of it.
+        public static void TankBlast(SimWorld w, Fighter a, Fighter v, CloudSpec c)
+        {
+            var vdef = GameData.Character(v);
+            bool wasGrounded = v.grounded;
+            v.percent = Math.Min(999, v.percent + c.dmg);
+            v.stats.damageTaken += c.dmg;
+            a.stats.damageDealt += c.dmg;
+            int dir = v.x > a.x ? 1 : v.x < a.x ? -1 : a.facing, hl = HitlagFrames(c.dmg, 1);
+            double ang = dir > 0 ? c.angle : 180 - c.angle, kb = ComputeKnockback(0, c.bkb, c.kbg, v.percent, c.dmg, SimWorld.Weight(v, vdef)) * w.launchRate;
+            StartLaunch(w, v, a.port, new PendingLaunch { kb = kb, angle = ang }, hl);
+            w.events.Add(new SimEvent
+            {
+                type = "hit", port = v.port, attacker = a.port, x = v.x, y = v.y + vdef.height * 0.5, dmg = c.dmg, kb = kb, angle = ang, hitlag = hl,
+                move = a.move, moveChar = a.charId, grounded = wasGrounded, full = true, dir = dir,
             });
         }
 

@@ -222,6 +222,14 @@ namespace BrawlCircuit.Audio
             }
         }
 
+        // Something of theirs dragged along the floor, for as long as FighterView says so each picture (Scourge's anchor).
+        public void Drag(string charId)
+        {
+            var own = SoundSheet.Current.Of(charId);
+            if (own == null || sinceTick > 0.2f) return;
+            foreach (var l in own.loops) if (l.id == "drag") Last(l.cue);
+        }
+
         void Last(Cue c)
         {
             if (string.IsNullOrEmpty(c.sound)) return;

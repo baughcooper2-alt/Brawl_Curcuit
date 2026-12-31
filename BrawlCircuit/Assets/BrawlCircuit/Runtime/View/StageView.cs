@@ -40,6 +40,7 @@ namespace BrawlCircuit.View
             foreach (var s in stage.solids)
             {
                 if (painted) break;
+                if (s.stand) continue; // (the set's own model)
                 float w = (float)(s.x2 - s.x1), h = (float)(s.y2 - s.y1), cx = (float)(s.x1 + s.x2) / 2;
                 var top = Mats.Primitive(PrimitiveType.Cube, root.transform, deck);
                 top.transform.localPosition = new Vector3(cx, (float)s.y2 - 2, 0);

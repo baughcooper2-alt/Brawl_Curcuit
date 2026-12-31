@@ -34,6 +34,7 @@ namespace BrawlCircuit
             "kroakus" => (0.54f, 0.17f, 0.68f),
             "kurenai" => (0.50f, 0.20f, 0.80f),
             "maverick" => (0.54f, 0.33f, 0.92f),
+            "morana" => (0.545f, 0.35f, 0.70f),
             "scourge" => (0.54f, 0.25f, 0.84f),
             _ => (0.5f, 0.1f, 0.8f),
         };

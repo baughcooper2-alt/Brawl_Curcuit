@@ -153,7 +153,7 @@ namespace BrawlCircuit
                             "TIME battle: how long it lasts. STOCK battle: NONE, or when time runs out the most stocks left wins.\nA tie when time runs out goes to Sudden Death: one stock each, at 300%.") ?? hover;
             y += 42;
             hover = RuleRow(new Rect(x, y, rw, 38), "SURGE METER", rules.surge ? "ON" : "OFF", true, (d, wrap) => rules.surge = !rules.surge,
-                            "A meter under each fighter's portrait: it fills as they land hits, and a little as they are hit.\nIts three bars pay for power moves (METER MODE).") ?? hover;
+                            "A meter under each fighter's portrait: it fills as they are hit, and a little as they land hits.\nIts three bars pay for power moves (METER MODE).") ?? hover;
             y += 42;
             hover = RuleRow(new Rect(x, y, rw, 38), "SURGE SPEED", MatchRules.SurgeSpeedNames[rules.surgeSpeed], rules.surge,
                             (d, wrap) => rules.surgeSpeed = Step(rules.surgeSpeed, d, 0, MatchRules.SurgeSpeedNames.Length - 1, wrap),

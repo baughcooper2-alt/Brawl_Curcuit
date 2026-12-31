@@ -751,6 +751,8 @@ namespace BrawlCircuit.View
         public Func<int, string, Vector3?> bonePos;
         // Where the bottom of the prop a fighter's move shows is now (Perry's jetpack: its nozzles), in the effects' space.
         public Func<int, Vector3?> propBottom;
+        // Where Scourge's anchor scrapes along the floor now, in the effects' space (null: it doesn't).
+        public Func<int, Vector3?> anchorDrag;
 
         // The finishing blow's launch (their "launch" event, as the burst ends): the speed lines, the way they actually fly.
         int finishPort = -1;

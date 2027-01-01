@@ -27,15 +27,18 @@ Their words on the character, and on how specific moves should look and feel. Qu
 - Things that trail behind (hair, tail, cloth, props) and how loosely:
 - Signature habit that turns up across clips:
 - Would never:
+- Faces (calm, effort, strike, light pain, heavy pain, launched, pleased, tired), and how far the jaw really opens:
+- Hands at rest and on each weapon or prop:
 
 ## Against the roster
 For each existing fighter: one line on how the same action (jump, jab, landing) differs.
 
 ## Clips
-| Clip or move | Intent and feeling | Wind-up | Impact pose | Follow-through | Hit frame / total | Source |
-|---|---|---|---|---|---|---|
+| Clip or move | Intent and feeling | Wind-up | Impact pose | Follow-through | Hit frame / total | Face | Facing left | Source |
+|---|---|---|---|---|---|---|---|---|
 Source: "dev" when the developers specified it, "inferred" when you did.
 For movement and reaction clips, use the three pose columns for start, extreme and settle. Mark loops.
+Face: only where it differs from what the game does by itself. Facing left: "fine", or what is hidden and needs its own version.
 
 ## Feedback
 Date, clip, approved or rejected, and why.

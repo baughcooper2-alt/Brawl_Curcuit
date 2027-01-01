@@ -31,3 +31,6 @@ tools/server/*.tsv
 
 # Study screenshots from another game (fighter-vfx skill): kept on this computer only, the repo is public. Originals are in the HQ.
 /.claude/skills/fighter-vfx/references/pictures/
+
+# The same for the fighter-animation skill's study screenshots.
+/.claude/skills/fighter-animation/references/pictures/

@@ -1,6 +1,6 @@
 ---
 name: fighter-animation
-description: How to plan, key, check and review fighter animation in Brawl Circuit so it is dynamic, readable and unique to the character. Use whenever adding or designing a new fighter, writing a moveset or motion brief, authoring or changing any clip (idle, walk, jump, land, dodge, attack, aerial, special, throw, taunt, hit reaction), tuning move timing that affects a clip, or when animation is called bland, stiff, floaty, weak, robotic or same-y, even if the user names only the character or the move.
+description: How to plan, key, check and review fighter animation in Brawl Circuit so it is dynamic, readable and unique to the character. Use whenever adding or designing a new fighter, writing a moveset or motion brief, authoring or changing any clip (idle, walk, jump, land, dodge, attack, aerial, special, throw, taunt, hit reaction), planning a fighter's facial expressions, grips or left-facing versions, tuning move timing that affects a clip, or when animation is called bland, stiff, floaty, weak, robotic or same-y, even if the user names only the character or the move.
 ---
 
 # Fighter animation
@@ -11,16 +11,33 @@ fighter. Knowing the principles has not been enough to prevent them, so follow t
 
 When guidance conflicts, follow this order:
 
-1. What the developers said about this move or character.
+1. What the developers said about this move or character, then [references/team-rules.md](references/team-rules.md).
 2. The character's personality and body.
 3. How the archetype usually moves.
-4. The general principles here.
+4. Sakurai's principles: the topic pages below, drawn from [references/transcripts.md](references/transcripts.md).
 
 A developer's direction can break a principle on purpose (a comic, symmetrical pose, for example). Gameplay data is a
 constraint throughout: fit clips to the frame counts and hitboxes in `moves.py`. If a move cannot look right in its
 frames, say so and propose new numbers instead of quietly changing them.
 
 This skill covers the body. For anything drawn around it (trails, hit marks, dust, glow, flashes, shake), use `fighter-vfx`.
+
+## Which page to read
+
+| Working on | Read | Pictures |
+|---|---|---|
+| Any clip: character, exaggeration, movement | [principles.md](references/principles.md) | |
+| Attacks: wind-up, hit pose, follow-through, hit areas, timing | [attacks.md](references/attacks.md) | 01 to 04, 12 |
+| Idles, taunts, held poses, silhouettes | [posing.md](references/posing.md) | 03, 05 |
+| Flinches, staggers, launches | [damage.md](references/damage.md) | 07 |
+| Expressions, hands, grips | [faces-and-hands.md](references/faces-and-hands.md) | 08, 11 |
+| Squash, growing parts, whip curves, facing, blending | [body-tricks.md](references/body-tricks.md) | 06, 09, 10, 13 |
+| What the game already does and where the gaps are | [our-game.md](references/our-game.md) | |
+| Building it in `kit` | [keying-in-the-kit.md](references/keying-in-the-kit.md) | |
+
+[picture-guide.md](references/picture-guide.md) says what each picture shows. Open the pictures for the topic in hand from
+`references/pictures/` before posing: the before-and-after ones (03-10 to 03-12, 05-01, 08-06) teach the most. That folder is kept out of Git because the repo
+is public, so it can be missing; the guide works without it. Never force-add it. Read the transcript when a rule decides something important.
 
 ## 1. Write the motion brief before any keys
 
@@ -39,13 +56,13 @@ themselves in the game when built as `cloth_` bones. `tools/fighters/README.md` 
 
 ## 2. Design the key poses
 
-Read [references/principles.md](references/principles.md) before posing. It covers attacks, impact poses, hit reactions,
-movement, stance and hitboxes.
+Read [references/principles.md](references/principles.md) and the page for the kind of clip before posing.
 
 - Settle the idle stance first. Nearly everything starts from it, so a late change to it ripples through every clip.
 - For each attack, design the impact pose first, then the wind-up that contrasts with it, then the follow-through.
 - For each movement clip, ask what this character does with it that no one else on the roster would.
 - Push each pose past what looks sufficient. It will be small on screen and seen for a few frames.
+- Plan the face, the grip and the view from the left side with the pose, not after it.
 
 ## 3. Key the motion
 
@@ -83,7 +100,10 @@ frames, the 4th is the hit itself. Start there, then compare with a sheet of the
 - At the impact frame, is this unmistakably a hit, and is the striking part extended toward the
   target, inside the hitbox given in `moves.py`?
 - Does force travel through the body, or does everything arrive together?
-- Does the body carry on past the hit and use the recovery?
+- Is the outline already different on frame 1 or 2, and is the load held until just before the hit?
+- Does the body carry on past the hit and use the recovery? On the last key, does the fighter look ready but not reset?
+- Facing left, can you still see the face and the action? If not, does it have a `Left` version?
+- Do the fingers wrap the weapon naturally wherever the pose is held, and does the face match the moment? Judge the face in the game or with `kit/faces.py`: clips do not hold it.
 - With the costume removed, would you still know which fighter this is? Compare with another fighter's same clip.
 - Does it do what the developers asked for?
 
@@ -94,7 +114,7 @@ have consistently been too timid. Still frames hide rhythm, so also look at a GI
 
 Show the user the sheets. Say what each clip is meant to express, which flags remain and why, and what has not been
 seen in motion in the game. When the user approves or rejects something, record it with their reason under "Feedback"
-in the fighter's motion brief. If it applies to every fighter, propose an edit to this skill.
+in the fighter's motion brief. If it applies to every fighter, add it to `references/team-rules.md` in their words, with the date.
 
 ## Limits
 

@@ -39,6 +39,37 @@ they cannot rescue one that moves as a block. A new fighter's `gear.py` needs it
 
 **Alive holds.** Use `live=` for breath, tremble and strain. A held pose with nothing moving looks frozen.
 
+**Hold, then strike.** To keep a load until just before the hit ([attacks.md](attacks.md)), repeat the wind-up as a second key a little deeper than the first, two
+or three frames before impact, instead of one long ease from wind-up to hit:
+
+```python
+# the hit is on frame 18
+(0, WIND),                                                  # the view blends into it over 2 frames by itself
+(14, key(WIND, hip=WIND['hip'] + A(0, .01, -.02)), 'io'),   # sinking a little further, never still
+# ...then the overlap keys above, and HIT on 18
+```
+
+**Hold the attack after the hit.** Key the overshoot, then a second key that is still clearly the attack at about half of the recovery. Start the way
+back after that. The last key is the pose the player gets control in: ready, not reset.
+
+**Hit past the peak.** For a swing, put HIT where the weapon has already come through the target line, and let the arc's middle key be the
+frame before it.
+
+## Body tricks in the kit
+
+What they are for is in [body-tricks.md](body-tricks.md).
+
+- **Changing a part's size** (a fist, a belly). Name the bone in `SCALED` in the fighter's `gear.py`, add a number for it to `gear.key()`, and return its size from `gear.scale(p)`.
+  Morana's `puff` and `ruff` are a working example. Size passes to everything hanging from that bone, so a bigger hand also enlarges what it holds. To keep volume, widen the
+  other two axes as one shrinks: for a height of `1 - s`, about `1 + s / 2` each. Rebake every clip after adding a bone to `SCALED`.
+- **Grips.** `motion.grip(stick, fingers)` lays the weapon along `stick` and turns the knuckles square to it, which is the rule in
+  [faces-and-hands.md](faces-and-hands.md#hands-and-grips). Give `stick` the weapon's true line, not the forearm's, and the slant appears. The curl `c` and the `form`
+  rows then shape each finger.
+- **Past-straight elbows.** Arms and legs are solved from the hand's place, so they stop at straight. Fake the curve with the wrist, the shoulder and a chest twist. Flipping the
+  elbow direction `e` for a frame might bend it the other way, but nobody has tried that here: look at it frame by frame if you do.
+- **A left-facing version.** Register the clip under the move's key plus `Left`. Morana's `basics.py` (`facing`) builds one by flipping the same keys.
+- **Faces** are not keyed in clips. The game adds them (`FighterView.Face.cs`), so write them in the brief and build them there.
+
 ## What the game does at the ends of a clip
 
 Verified in `FighterView.cs` (`TransitionFrames`, `MoveSel`) in December 2026. Check again if clips behave otherwise.
